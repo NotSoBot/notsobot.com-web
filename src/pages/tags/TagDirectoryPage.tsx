@@ -233,7 +233,8 @@ export function TagDirectoryPage() {
         ) : null}
       </PageHero>
 
-      <div className='container-page py-8'>
+      {/* `data-state` is the list's: loading, error (nothing to show), empty or ready */}
+      <div className='container-page py-8' data-state={(isPending) ? 'loading' : (isError && !items.length) ? 'error' : (!items.length) ? 'empty' : 'ready'}>
         {(isPending) ? (
           <TagGridSkeleton/>
         ) : (isError && !items.length) ? (
@@ -292,6 +293,7 @@ function TagCard({ item, search, period }: {item: TagDirectoryItem, search: stri
   const [ hovered, setHovered ] = useState(false);
   return (
     <li
+      data-tag-id={item.id}
       className='group relative flex flex-col rounded-lg border border-line bg-surface transition-colors hover:border-subtle/50'
       onPointerEnter={(event) => {
         preloadTagDetail();

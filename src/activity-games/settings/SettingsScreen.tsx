@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ArrowLeft, ExternalLink, type LucideIcon } from 'lucide-react';
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   createMemoryRouter,
   matchRoutes,
@@ -12,7 +12,8 @@ import {
   type RouteObject,
 } from 'react-router';
 
-import { AuthProvider } from '@/auth';
+import { AuthProvider, useAuth, type AuthContextValue } from '@/auth';
+import { AuthContext } from '@/auth/AuthContext';
 import { FullPageMessage } from '@/components/ui/FullPageMessage';
 import { Spinner } from '@/components/ui/Spinner';
 import { ToastProvider } from '@/components/ui/Toast';
@@ -22,7 +23,8 @@ import { isChunkLoadError } from '@/lib/chunkReload';
 import { createQueryClient } from '@/lib/queryClient';
 import { cn } from '@/lib/utils';
 
-import { ActivitySettingsHostContext, useActivitySettingsHost, type ActivitySettingsHost } from './context';
+import { ActivitySettingsHostContext, useActivitySettingsHost, type ActivitySettingsHost, type ActivitySettingsScreenProps } from './context';
+import { holdsSession, type SettingsFrameView } from './frameState';
 
 
 // What the Activity's dashboard screens share (Server settings, src/activity-games/server, and Your settings,
@@ -46,18 +48,16 @@ const LEAVE_PATH = '/leave';
 
 export type SettingsRouter = ReturnType<typeof createMemoryRouter>;
 
-// which of the two screens a frame is (the Activity's own names for them), and where it is: its first page's code or
-// whose settings these are still loading, there, or not loaded. On the frame's element as `data-screen` and
-// `data-state`, for a test or an agent to read (a form's own state is on its save bar)
+// which of the two screens a frame is (the Activity's own names for them), on its element as `data-screen` next to
+// where it is (`data-state`, `data-failure`: ./frameState)
 export type SettingsScreenName = 'server_settings' | 'user_settings';
-export type SettingsFrameState = 'loading' | 'ready' | 'error';
 
 const FRAME = 'mx-auto flex min-h-[var(--editor-height,100dvh)] w-full max-w-4xl flex-col gap-4 px-4 pt-3 pb-[calc(1.5rem+var(--saib,0px))]';
 const BACK = '-ml-2 inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-muted hover:bg-surface hover:text-fg';
 
 
 // `createRouter` makes the screen's router once (`createSettingsRouter`), it's where a screen seeds the cache too
-export function SettingsScreen({ siteUrl, openExternal, onBack, createRouter }: ActivitySettingsHost & {createRouter: () => SettingsRouter}) {
+export function SettingsScreen({ siteUrl, openExternal, onBack, renewing, createRouter }: ActivitySettingsScreenProps & {createRouter: () => SettingsRouter}) {
   // the latest callbacks, for the router made once below
   const latest = useRef({openExternal, onBack});
   latest.current = {openExternal, onBack};
@@ -73,13 +73,37 @@ export function SettingsScreen({ siteUrl, openExternal, onBack, createRouter }: 
   return (
     <QueryClientProvider client={settingsQueryClient}>
       <AuthProvider>
-        <ActivitySettingsHostContext.Provider value={host}>
-          <ToastProvider>
-            <RouterProvider router={router}/>
-          </ToastProvider>
-        </ActivitySettingsHostContext.Provider>
+        <HeldSession renewing={renewing}>
+          <ActivitySettingsHostContext.Provider value={host}>
+            <ToastProvider>
+              <RouterProvider router={router}/>
+            </ToastProvider>
+          </ActivitySettingsHostContext.Provider>
+        </HeldSession>
       </AuthProvider>
     </QueryClientProvider>
+  );
+}
+
+
+// whether the session below is the one kept through a token renewal (`HeldSession`), for the frame's quiet line
+const SessionHeldContext = createContext(false);
+
+// While the Activity renews its token (./frameState `holdsSession`), everything below (the layouts, the pages) sees the
+// session it had: the same user and token, so nothing unmounts, a page's unsaved edits stay and its queries keep their
+// keys. Once the new token's user is in it's the live session again, and the pages fetch with it
+function HeldSession({ renewing, children }: {renewing: boolean, children: ReactNode}) {
+  const auth = useAuth();
+  // the last authenticated session (set while rendering: it's the previous render's, React allows that)
+  const [ last, setLast ] = useState<AuthContextValue | null>(null);
+  if (auth.status === 'authenticated' && auth !== last) {
+    setLast(auth);
+  }
+  const held = holdsSession({renewing, status: auth.status, had: last !== null});
+  return (
+    <AuthContext.Provider value={(held && last) ? last : auth}>
+      <SessionHeldContext.Provider value={held}>{children}</SessionHeldContext.Provider>
+    </AuthContext.Provider>
   );
 }
 
@@ -187,21 +211,38 @@ function SettingsLoading({ screen }: {screen: SettingsScreenName}) {
 
 
 // A screen's layout around its pages: Back and the full dashboard's link (`dashboardUrl`) on top, then the screen's own
-// header, tabs and page (`children`). `state`: whether whose settings these are (the server, the person) has loaded
-export function SettingsFrame({ screen, state, dashboardUrl, children }: {
+// header, tabs and page (`children`). `view`: whether whose settings these are (the server, the person) has loaded
+export function SettingsFrame({ screen, view, dashboardUrl, children }: {
   screen: SettingsScreenName,
-  state: SettingsFrameState,
+  view: SettingsFrameView,
   dashboardUrl: string,
   children: ReactNode,
 }) {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const held = useContext(SessionHeldContext);
   return (
-    <div data-screen={screen} data-state={state} className={FRAME}>
+    <div
+      data-screen={screen}
+      data-state={view.state}
+      data-failure={view.failure ?? undefined}
+      data-renewing={(held) ? 'true' : undefined}
+      aria-busy={held || undefined}
+      className={FRAME}
+    >
       <div className='flex items-center justify-between gap-2'>
-        <button type='button' onClick={() => navigate(LEAVE_PATH)} className={BACK}>
-          <ArrowLeft aria-hidden className='size-4'/>{t('games.choice.back')}
-        </button>
+        <div className='flex min-w-0 items-center gap-2'>
+          <button type='button' onClick={() => navigate(LEAVE_PATH)} className={BACK}>
+            <ArrowLeft aria-hidden className='size-4'/>{t('games.choice.back')}
+          </button>
+          {/* the token's being renewed: the page stays as it was, this says why a save may wait a moment */}
+          {(held) ? (
+            <span className='inline-flex min-w-0 items-center gap-1.5 text-xs text-subtle'>
+              <Spinner className='size-3.5 shrink-0 border' label={t('activity.settings.renewing')}/>
+              <span aria-hidden className='truncate'>{t('activity.settings.renewing')}</span>
+            </span>
+          ) : null}
+        </div>
         {/* opened in the browser by `useSiteLinks` */}
         <a
           href={dashboardUrl}

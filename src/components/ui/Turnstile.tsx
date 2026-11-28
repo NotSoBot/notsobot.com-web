@@ -102,7 +102,8 @@ export function Turnstile({ siteKey, onToken, resetKey = 0, className }: {
           },
         });
         widget.current = {api, id};
-        setState('waiting');
+        // a visitor Cloudflare already trusts can get the token (or an error) before `render` returns: that answer stays
+        setState((current) => (current === 'loading') ? 'waiting' : current);
       } catch {
         setState('unavailable');
       }

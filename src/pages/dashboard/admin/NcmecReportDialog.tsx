@@ -1,5 +1,5 @@
 import { CircleCheck, Copy, Download, FileText, ShieldAlert } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 import { DialogError } from '@/components/ui/DialogError';
 import { Modal } from '@/components/ui/Modal';
@@ -11,6 +11,7 @@ import { cn, downloadBlob } from '@/lib/utils';
 
 import { UserCell } from './adminUi';
 import { BLOCK_REASON_MAX } from './BlockUserDialog';
+import { ncmecCanSubmit, ncmecFormState, ncmecSetup } from './moderationState';
 
 
 // what's DMed to them with the block: nothing about the report or an investigation
@@ -208,27 +209,33 @@ function NcmecDraftDialog({ reportId, onClose }: {reportId: string, onClose: () 
 export function NcmecReportLine({ report, className }: {report: NcmecReportSummary, className?: string}) {
   const [ viewing, setViewing ] = useState(false);
   const test = report.environment !== 'production';
-  if (report.status === 'draft') {
-    return (
-      <div className={cn('flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-warning-text', className)}>
-        <span>NCMEC report drafted, not sent: file it on NCMEC’s website</span>
-        <button type='button' className='text-white underline' onClick={() => setViewing(true)}>View report</button>
-        {(viewing) ? <NcmecDraftDialog reportId={report.id} onClose={() => setViewing(false)}/> : null}
-      </div>
-    );
+  const { status } = report;
+  switch (status) {
+    case 'draft':
+      return (
+        <div className={cn('flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-warning-text', className)} data-state={status}>
+          <span>NCMEC report drafted, not sent: file it on NCMEC’s website</span>
+          <button type='button' className='text-white underline' onClick={() => setViewing(true)}>View report</button>
+          {(viewing) ? <NcmecDraftDialog reportId={report.id} onClose={() => setViewing(false)}/> : null}
+        </div>
+      );
+    case 'finished':
+      return (
+        <p className={cn('flex items-center gap-1.5 text-sm text-success-text', className)} data-state={status}>
+          <CircleCheck aria-hidden className='size-4 shrink-0'/>
+          <span>Reported to NCMEC: CyberTipline #{report.report_id}{(test) ? ' (test environment, not a real report)' : ''}</span>
+        </p>
+      );
+    case 'failed':
+      return <p className={cn('text-sm break-words text-danger-text', className)} data-state={status}>NCMEC report failed{(test) ? ' (test)' : ''}: {report.error}</p>;
+    case 'submitting':
+      return <p className={cn('text-sm text-muted', className)} data-state={status}>An NCMEC report is being filed…</p>;
+    default: {
+      // a status from a newer api: say it as it is rather than guess
+      const unknown: never = status;
+      return <p className={cn('text-sm text-muted', className)} data-state={String(unknown)}>NCMEC report: {String(unknown)}</p>;
+    }
   }
-  if (report.status === 'finished') {
-    return (
-      <p className={cn('flex items-center gap-1.5 text-sm text-success-text', className)}>
-        <CircleCheck aria-hidden className='size-4 shrink-0'/>
-        <span>Reported to NCMEC: CyberTipline #{report.report_id}{(test) ? ' (test environment, not a real report)' : ''}</span>
-      </p>
-    );
-  }
-  if (report.status === 'failed') {
-    return <p className={cn('text-sm break-words text-danger-text', className)}>NCMEC report failed{(test) ? ' (test)' : ''}: {report.error}</p>;
-  }
-  return <p className={cn('text-sm text-muted', className)}>An NCMEC report is being filed…</p>;
 }
 
 
@@ -257,13 +264,32 @@ export function NcmecReportDialog({ flag, onClose }: {flag: ContentFlag, onClose
   const [ escalate, setEscalate ] = useState('');
   const [ confirmed, setConfirmed ] = useState(false);
   const [ done, setDone ] = useState<NcmecReportDetail | null>(null);
+  // set from the click until the request settles: `isPending` only renders a moment later, and a second click in
+  // between would file a second report
+  const submitting = useRef(false);
+  // false once closed or left behind (the page navigated away): the result still gets its toast then
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
-  const configured = !!status.data?.configured;
-  const production = status.data?.environment === 'production';
+  const setup = ncmecSetup(status);
+  const configured = setup !== 'unconfigured';
+  const production = setup === 'production';
   const pending = report.isPending;
+  const canSubmit = ncmecCanSubmit(setup);
 
   const submit = () => {
-    report.mutate({flagId: flag.id, body: {
+    if (submitting.current) {
+      return;
+    }
+    submitting.current = true;
+    // `mutateAsync`, not `mutate`'s callbacks: those don't run once this has unmounted, and whether a CyberTipline
+    // report went out mustn't be lost with it
+    report.mutateAsync({flagId: flag.id, body: {
       incident_type: incidentType,
       file_viewed: fileViewed,
       generative_ai: generativeAi,
@@ -273,13 +299,18 @@ export function NcmecReportDialog({ flag, onClose }: {flag: ContentFlag, onClose
       notes: notes.trim() || null,
       block,
       block_reason: blockReason.trim() || null,
-    }}, {
-      onSuccess: ({ report: filed }) => {
-        setDone(filed);
-        toast((filed.status === 'draft')
-          ? 'Saved and drafted: file the report on NCMEC’s website'
-          : `Filed CyberTipline report #${filed.report_id}${(filed.environment === 'production') ? '' : ' (test)'}`);
-      },
+    }}).then(({ report: filed }) => {
+      setDone(filed);
+      toast((filed.status === 'draft')
+        ? 'Saved and drafted: file the report on NCMEC’s website'
+        : `Filed CyberTipline report #${filed.report_id}${(filed.environment === 'production') ? '' : ' (test)'}`);
+    }, (error: unknown) => {
+      // shown in the dialog while it's open
+      if (!mounted.current) {
+        toast(`NCMEC report on flag #${flag.id} failed: ${ncmecErrorMessage(error)}`, 'error');
+      }
+    }).finally(() => {
+      submitting.current = false;
     });
   };
 
@@ -287,10 +318,12 @@ export function NcmecReportDialog({ flag, onClose }: {flag: ContentFlag, onClose
     <Modal labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-xl'>
       <form
         className='p-5 sm:p-6'
-        data-state={(pending) ? 'saving' : (report.isError) ? 'error' : (done) ? 'done' : 'idle'}
+        data-state={ncmecFormState({pending, error: report.isError, done})}
+        data-setup={setup}
+        data-report-status={done?.status}
         onSubmit={(event) => {
           event.preventDefault();
-          if (!pending && !done && !status.isPending && confirmed) {
+          if (!pending && !done && canSubmit && confirmed) {
             submit();
           }
         }}
@@ -300,8 +333,14 @@ export function NcmecReportDialog({ flag, onClose }: {flag: ContentFlag, onClose
           Report flag #{flag.id} to NCMEC?
         </h2>
 
-        {(status.isPending) ? (
+        {(setup === 'checking') ? (
           <p className='mt-3 text-sm text-muted'>Checking NCMEC setup…</p>
+        ) : (setup === 'failed') ? (
+          // not "isn't set up": that's only known once the api says so, and the button says what it'll do by it
+          <DialogError className='mt-3'>
+            Couldn’t check NCMEC setup: {ncmecErrorMessage(status.error)}{' '}
+            <button type='button' className='underline' disabled={status.isFetching} onClick={() => status.refetch()}>Retry</button>
+          </DialogError>
         ) : (!configured) ? (
           <div className='mt-3 rounded-md border border-danger/40 bg-danger/15 p-3 text-sm'>
             <p className='font-semibold text-white'>NCMEC reporting isn’t set up.</p>
@@ -407,7 +446,7 @@ export function NcmecReportDialog({ flag, onClose }: {flag: ContentFlag, onClose
             />
 
             <div className='mt-4 rounded-md border border-danger/40 p-3'>
-              <Check checked={confirmed} onChange={setConfirmed} disabled={pending || status.isPending}>
+              <Check checked={confirmed} onChange={setConfirmed} disabled={pending || !canSubmit}>
                 This is apparent child sexual exploitation and I’m reporting it to NCMEC
               </Check>
             </div>
@@ -423,9 +462,9 @@ export function NcmecReportDialog({ flag, onClose }: {flag: ContentFlag, onClose
         <div className='mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
           <button type='button' className='btn btn-secondary' onClick={onClose} disabled={pending}>{(done) ? 'Close' : 'Cancel'}</button>
           {(!done) ? (
-            <button type='submit' className='btn btn-danger' disabled={pending || status.isPending || !confirmed}>
+            <button type='submit' className='btn btn-danger' disabled={pending || !canSubmit || !confirmed}>
               {(pending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
-              {(!configured) ? 'Hold and draft report' : (production) ? 'Report to NCMEC' : 'Send test report'}
+              {(setup === 'unconfigured') ? 'Hold and draft report' : (setup === 'test') ? 'Send test report' : 'Report to NCMEC'}
             </button>
           ) : null}
         </div>

@@ -9,7 +9,8 @@ import { Spinner } from './Spinner';
 
 
 // Yes/no dialog for destructive actions. With `confirmPhrase`, the confirm button stays disabled
-// until that exact text is typed; with `acknowledgement`, until its checkbox is ticked.
+// until that exact text is typed; with `acknowledgement`, until its checkbox is ticked. The form's `data-state` is
+// `idle`, `pending` or `error` (docs/ui-state.md's dialog forms).
 export function ConfirmDialog({
   title,
   description,
@@ -45,6 +46,7 @@ export function ConfirmDialog({
     <Modal labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-md'>
       <form
         className='p-5 sm:p-6'
+        data-state={(pending) ? 'pending' : (error) ? 'error' : 'idle'}
         onSubmit={(event) => {
           event.preventDefault();
           if (ready && !pending) {

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Flag, Gamepad2, LetterText, PenLine, Spool, Trophy, Wand2, type LucideIcon } from 'lucide-react';
+import { CircleDot, Flag, Gamepad2, LetterText, PenLine, Spool, Trophy, Wand2, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
@@ -15,6 +15,7 @@ export const GUIDE_ICONS: Readonly<Record<GuideSlug | UpcomingGuideSlug, LucideI
   'game-points': Trophy,
   'media-editor': Wand2,
   'letter-trail': LetterText,
+  'drop-four': CircleDot,
   'hold-the-line': PenLine,
   'loose-ends': Spool,
   'retro': Gamepad2,
@@ -22,10 +23,12 @@ export const GUIDE_ICONS: Readonly<Record<GuideSlug | UpcomingGuideSlug, LucideI
 
 
 // The guides in the site's language. The router's loader (or pagePreload, for a page the worker rendered) has them
-// loaded already, so this only waits after a language switch, when the page shows a spinner rather than English
+// loaded already, so this only waits after a language switch, when the page shows a spinner rather than English.
+// Failing to load means the English guides' chunk failed too (an old deploy, offline): that's the route's error page
+// (a stale chunk reloads the site), like the docs' own, not a spinner that never stops
 export function useGuides() {
   const { language } = useI18n();
-  return useQuery(guidesQuery(language));
+  return useQuery({...guidesQuery(language), throwOnError: true});
 }
 
 

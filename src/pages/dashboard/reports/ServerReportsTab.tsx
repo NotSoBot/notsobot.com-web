@@ -33,6 +33,7 @@ import {
 import { cn, formatDate, formatDateTime } from '@/lib/utils';
 
 import { GuildIcon } from '../servers/GuildIcon';
+import { listView } from '../files/listView';
 import { EmptyState, ErrorPanel, Skeleton } from '../ui';
 import { REPORT_STATUSES, reportJumpUrl, reportStatusInfo, ROW_EDGE_BAR } from './reportLabels';
 import { ReportThread } from './ReportThread';
@@ -74,6 +75,7 @@ export function ServerReportsTab() {
   // closing the modal or stepping to another report with a reply typed but not sent asks first, like the Bot tab
   const guard = useReplyGuard({openId, open, close});
   const steppingBack = useStepBackFromEmptyPage({page, setPage, data, isPlaceholderData, pageSize: ME_REPORTS_PAGE_SIZE});
+  const listState = listView({pending: isPending, steppingBack, failed: isError, count: items.length});
   const pagination = {
     page,
     count: data?.count ?? 0,
@@ -105,25 +107,27 @@ export function ServerReportsTab() {
         </label>
       </div>
 
-      {(isPending || steppingBack) ? (
-        <ListSkeleton/>
-      ) : (isError && !items.length) ? (
-        <ErrorPanel title={t('sreports.load_error')} message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
-      ) : (!items.length) ? (
-        <EmptyState icon={<MessageSquareWarning className='size-10'/>} title={t((filtered) ? 'reports.empty_search' : 'sreports.empty')}>
-          {(filtered) ? t('reports.empty_search_description') : (
-            rich('sreports.empty_description', {code: (chunk) => <code className='text-fg'>{chunk}</code>, b: (chunk) => <span className='text-fg'>{chunk}</span>})
-          )}
-        </EmptyState>
-      ) : (
-        <>
-          {(pagination.count > ME_REPORTS_PAGE_SIZE) ? <Pagination {...pagination} className='mt-0 mb-4'/> : null}
-          <ul className={cn('card divide-y divide-line transition-opacity', isPlaceholderData && 'opacity-60')}>
-            {items.map((report) => <ReportRow key={report.id} report={report} onOpen={open}/>)}
-          </ul>
-          {(pagination.count > ME_REPORTS_PAGE_SIZE) ? <Pagination {...pagination}/> : null}
-        </>
-      )}
+      <div data-state={listState}>
+        {(listState === 'loading') ? (
+          <ListSkeleton/>
+        ) : (listState === 'error') ? (
+          <ErrorPanel title={t('sreports.load_error')} message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
+        ) : (listState === 'empty') ? (
+          <EmptyState icon={<MessageSquareWarning className='size-10'/>} title={t((filtered) ? 'reports.empty_search' : 'sreports.empty')}>
+            {(filtered) ? t('reports.empty_search_description') : (
+              rich('sreports.empty_description', {code: (chunk) => <code className='text-fg'>{chunk}</code>, b: (chunk) => <span className='text-fg'>{chunk}</span>})
+            )}
+          </EmptyState>
+        ) : (
+          <>
+            {(pagination.count > ME_REPORTS_PAGE_SIZE) ? <Pagination {...pagination} className='mt-0 mb-4'/> : null}
+            <ul className={cn('card divide-y divide-line transition-opacity', isPlaceholderData && 'opacity-60')}>
+              {items.map((report) => <ReportRow key={report.id} report={report} onOpen={open}/>)}
+            </ul>
+            {(pagination.count > ME_REPORTS_PAGE_SIZE) ? <Pagination {...pagination}/> : null}
+          </>
+        )}
+      </div>
 
       {(openItem) ? (
         <AdminTagModal labelledBy={TITLE_ID} previousId={previousId} nextId={nextId} onNavigate={guard.open} onClose={guard.close} footer={false} stickyClose>
@@ -297,10 +301,11 @@ function MuteButton({ report }: {report: SentGuildReport}) {
       className='btn btn-secondary min-w-0 flex-1 px-2 sm:flex-none sm:px-3'
       disabled={mutation.isPending}
       title={t((muted) ? 'sreports.dms_on_title' : 'sreports.dms_off_hint')}
-      onClick={() => mutation.mutate(!muted, {
-        onSuccess: () => toast(translate((muted) ? 'sreports.dms_on_toast' : 'sreports.dms_off_toast')),
-        onError: (error) => toast(errorMessage(error), 'error'),
-      })}
+      // not per-call callbacks: stepping to the next report unmounts this one, and they'd never run
+      onClick={() => mutation.mutateAsync(!muted).then(
+        () => toast(translate((muted) ? 'sreports.dms_on_toast' : 'sreports.dms_off_toast')),
+        (error) => toast(errorMessage(error), 'error'),
+      )}
     >
       {(mutation.isPending) ? <Spinner className='size-4'/> : <Icon aria-hidden className='hidden size-4 shrink-0 sm:block'/>}
       <span className='truncate'>{t((muted) ? 'sreports.dms_on' : 'sreports.stop_dms')}</span>

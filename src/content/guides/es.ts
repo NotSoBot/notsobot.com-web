@@ -74,7 +74,7 @@ export const GUIDES_SPANISH: GuideBook = {
               '**Global**: salas que salen en la Actividad de todos los servidores. La gente de otros servidores ve tu nombre y avatar de Discord, y tú los suyos.',
             ]},
             {kind: 'text', text: 'Busca salas por nombre, elige un juego y ordénalas por **Llenándose**, **Jugando ahora** o **Más nuevas**.'},
-            {kind: 'text', text: '**Partida rápida** te mete en la sala de espera con más jugadores de la pestaña en la que estás. Se salta las salas con contraseña, las de solo mirar, las salas de las que te expulsaron y las partidas en solitario. Si no hay ninguna, crea una nueva para ti.'},
+            {kind: 'text', text: '**Partida rápida** te mete en la sala de espera con más jugadores de la pestaña en la que estás. Si no hay ninguna, te mete en la partida en curso con más jugadores y juegas desde la ronda actual. Se salta las salas con contraseña, las de solo mirar, las llenas, las salas de las que te expulsaron y las partidas en solitario. Si no hay nada a lo que unirte, crea una nueva para ti.'},
             {kind: 'text', text: 'Al crear una sala con **Nueva sala** eliges:'},
             {kind: 'list', items: [
               'Un nombre. Si lo dejas vacío, lleva el tuyo.',
@@ -82,7 +82,7 @@ export const GUIDES_SPANISH: GuideBook = {
               '**Todos** o **Contraseña**. Con contraseña, solo quien la sepa puede jugar o mirar.',
               '**Solo mirar**: quien entre a partir de ese momento solo mira. Tú y quienes ya estén jugando seguís jugando.',
             ]},
-            {kind: 'tip', text: 'Puedes tener 2 salas abiertas en un servidor y 1 sala global a la vez, y en un servidor caben 20. Las partidas en solitario no cuentan. Una sala desaparece unos 10 minutos después de que todos se van.'},
+            {kind: 'tip', text: 'Puedes tener 2 salas abiertas en un servidor y 1 sala global a la vez, y en un servidor caben 20. Las partidas en solitario no cuentan. Una sala sale de la lista en cuanto todos se van y se cierra un minuto después.'},
           ],
         },
         {
@@ -94,6 +94,7 @@ export const GUIDES_SPANISH: GuideBook = {
               'Quien **crea** la sala puede cambiarle el nombre y la contraseña, activar o quitar solo mirar, expulsar gente y cerrarla.',
               'En una sala del servidor, los moderadores del servidor también pueden expulsar gente y cerrarla. Las salas globales las moderan quien las crea y el equipo de NotSoBot, no los moderadores del servidor.',
               'Quien ha sido expulsado no puede volver a esa sala. Cerrar una sala termina su partida y manda a todos a la lista de salas.',
+              'También se puede expulsar a alguien durante una partida, desde los puntajes o el botón Personas.',
             ]},
             {kind: 'tip', text: 'Terminar una partida antes devuelve a todos a la sala de espera. Los puntos que cada uno llevaba igual se suman a su total.'},
           ],
@@ -146,7 +147,8 @@ export const GUIDES_SPANISH: GuideBook = {
           blocks: [
             {kind: 'list', items: [
               'Quien mira ve toda la partida en directo, pero no responde. Pulsa **Mirar** en una sala, o **Solo mirar** entre partidas.',
-              'Quien mira puede pulsar **Unirme** para jugar desde la siguiente bandera, salvo que la sala sea de solo mirar.',
+              'Quien mira puede pulsar **Unirme** para jugar desde la bandera actual, salvo que la sala sea de solo mirar o esté llena.',
+              'Si entras a una sala llena (32 jugadores), pasas a mirar. **Unirme** aparece en cuanto se libera un lugar.',
               'No se espera a quienes miran, así que una bandera termina antes igual cuando todos los jugadores han respondido.',
             ]},
           ],
@@ -262,11 +264,11 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'text', text: 'Solo el anfitrión los cambia, antes de empezar una partida o cuando termina.'},
             {kind: 'facts', items: [
               {label: 'Cuadrícula', value: '**4×4** (por defecto) o **5×5**. Una más grande tiene más palabras, y más largas.'},
-              {label: 'Tiempo por ronda', value: '60, 80 (por defecto) o 120 segundos.'},
+              {label: 'Tiempo por ronda', value: '60 (por defecto), 80 o 120 segundos.'},
               {label: 'Rondas', value: 'De 1 a 5 por partida, 1 por defecto.'},
             ]},
             {kind: 'text', text: 'Las cuadrículas se eligen para tener muchas palabras: normalmente 30 o más en una de 4×4 y 60 o más en una de 5×5.'},
-            {kind: 'text', text: 'Tras una ronda, sus palabras se ven durante 10 segundos antes de la siguiente. El anfitrión puede pulsar **Siguiente ronda** para seguir antes.'},
+            {kind: 'text', text: 'Tras una ronda, sus palabras se ven durante 15 segundos antes de la siguiente (10 si la jugaste solo). El anfitrión puede pulsar **Siguiente ronda** para seguir antes.'},
           ],
         },
         {
@@ -295,13 +297,105 @@ export const GUIDES_SPANISH: GuideBook = {
       ],
     },
 
+    'drop-four': {
+      title: 'Drop Four',
+      summary: 'Dos jugadores se turnan para soltar fichas en un tablero. Cuatro en línea gana.',
+      quick: [
+        'Dos jugadores se turnan para soltar una ficha en una columna. Cae al hueco libre más bajo.',
+        'Cuatro fichas tuyas en línea ganan: en horizontal, en vertical o en diagonal.',
+        'Un tablero lleno sin línea es un empate.',
+        'Cada turno tiene un reloj. Si se te acaba dos veces seguidas, pierdes la partida.',
+        'Juega solo contra NotSoBot en Fácil, Normal o Difícil.',
+        'Ganar suma 12 a tus [puntos de juego](guide:game-points), empatar 6 y perder 3. Las partidas contra NotSoBot no suman.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una partida',
+          blocks: [
+            {kind: 'text', text: 'Drop Four se juega en salas en la Actividad de Discord de NotSoBot y en notsogames.com, como [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Usa `/games play` en un canal, o pulsa **Mess Around** en NotSoBot en el lanzador de apps de Discord y elige **Juegos**.',
+              'En la pestaña Juegos, elige **Drop Four**.',
+              'Pulsa **Jugar** en una sala con un jugador esperando, usa **Partida rápida**, crea la tuya con **Nueva sala** o pulsa **Jugar solo** para jugar contra NotSoBot.',
+              'Cuando hay dos jugadores en la sala, el anfitrión pulsa **Empezar juego**. Quien entre después mira.',
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Soltar fichas',
+          blocks: [
+            {kind: 'text', text: 'En tu turno, toca cualquier parte de una columna (o haz clic) y tu ficha cae al hueco libre más bajo. Con ratón, tu ficha espera sobre la columna que señalas. Con teclado, **Tab** pasa de columna en columna y **Enter** suelta.'},
+            {kind: 'text', text: 'Tu ficha aparece junto a tu nombre arriba: azul con un aro o ámbar con un punto. Ahí se ilumina de quién es el turno, con su reloj debajo.'},
+            {kind: 'tip', text: '**Rendirse**, bajo el tablero, termina la partida como derrota tuya. Antes te lo pregunta otra vez.'},
+          ],
+        },
+        {
+          id: 'winning',
+          title: 'Ganar',
+          blocks: [
+            {kind: 'list', items: [
+              'Cuatro fichas tuyas en línea recta ganan: en horizontal, en vertical o en diagonal. El tablero marca la línea.',
+              'Si el tablero se llena sin ninguna línea, es un empate.',
+              'Quedarte sin tiempo dos veces seguidas, irte más de 15 segundos o rendirte pierde la partida.',
+            ]},
+            {kind: 'text', text: 'En **Jugar otra vez**, quien perdió empieza.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'El reloj del turno',
+          blocks: [
+            {kind: 'text', text: 'Cada turno tiene un reloj, 30 segundos por defecto. Si se acaba, cae una ficha por ti en la columna más central con sitio. Es un aviso: una segunda vez seguida y pierdes la partida. Soltar una ficha tú mismo lo borra.'},
+            {kind: 'text', text: 'Una sala puede quitar el reloj, pero las salas globales siempre juegan con uno: con **Sin reloj**, usan 30 segundos.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes',
+          blocks: [
+            {kind: 'text', text: 'Solo el anfitrión los cambia, antes de empezar una partida o cuando termina.'},
+            {kind: 'facts', items: [
+              {label: 'Tablero', value: '**7×6** (por defecto), **8×7** o **9×7**, columnas por filas.'},
+              {label: 'Línea', value: '**Cuatro** en línea, o **Cinco** en el tablero de 9×7.'},
+              {label: 'Reloj del turno', value: 'Sin reloj, 15, 30 (por defecto) o 60 segundos.'},
+              {label: 'NotSoBot', value: 'Solo en **Jugar solo**, en lugar del reloj del turno: **Fácil**, **Normal** (por defecto) o **Difícil**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jugar contra NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Jugar solo** en la lista de salas, con Drop Four elegido, empieza al momento una partida contra NotSoBot. Se juega en tu navegador: sin sala, sin reloj del turno, y sigue funcionando con una conexión lenta.'},
+            {kind: 'list', items: [
+              '**Fácil** mira un par de jugadas por delante y a veces juega al azar. **Normal** siempre aprovecha una victoria y bloquea la tuya. **Difícil** piensa mucho más lejos.',
+              'Las partidas contra NotSoBot no suman puntos de juego ni cuentan en tu historial ni en tus estadísticas de Drop Four. Tus victorias contra cada nivel se cuentan en el dispositivo donde juegas.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas, espectadores y puntos',
+          blocks: [
+            {kind: 'text', text: 'Las salas funcionan igual que las de Flag Guesser: de este servidor o globales, con contraseña o solo para mirar, el anfitrión y el creador, expulsar gente e invitaciones. Mira [las salas de Flag Guesser](guide:flag-guesser#rooms) para los detalles.'},
+            {kind: 'list', items: [
+              'Una sala tiene dos asientos. Los demás miran la partida en directo.',
+              'Al terminar, ganar suma **12** a tus [puntos de juego](guide:game-points), empatar **6** y perder **3**. Una partida que termina en menos de 8 jugadas no suma, pero cuenta en tu historial.',
+              'Si quien creó la sala o un moderador expulsa a un jugador a mitad de partida, gana el otro, y nadie recibe puntos por ella. Al expulsado tampoco le queda en su historial. No puedes expulsar a tu propio rival: ríndete o cierra la sala.',
+            ]},
+          ],
+        },
+      ],
+    },
     'hold-the-line': {
       title: 'Hold the Line',
-      summary: 'Dibuja líneas para proteger a Pip, la rana, de abejas, bombas, rocas, pinchos y lava hasta que se acabe el tiempo.',
+      summary: 'Dibuja una línea para proteger a Pip, la rana, de abejas, bombas, rocas, pinchos y lava hasta que se acabe el tiempo.',
       quick: [
-        'Dibuja líneas en el tablero y pulsa **Empezar**. Pip tiene que aguantar hasta que se acabe el tiempo.',
-        'Las líneas gastan la tinta de la barra que hay sobre el tablero. **Deshacer** quita la última línea y te devuelve su tinta.',
-        'Al empezar, tus líneas caen. Una línea en un perno se balancea en él, y una con un perno en cada punta no se mueve.',
+        'Dibuja una línea en el tablero y pulsa **Empezar**. Pip tiene que aguantar hasta que se acabe el tiempo.',
+        'Tu línea gasta la tinta de la barra que hay sobre el tablero, y la marca del medio es la mitad. **Deshacer** quita la línea y te devuelve su tinta para dibujar otra; después de Empezar es **Reiniciar**.',
+        'Al empezar, tu línea cae. Una línea en un perno se balancea en él, y una con un perno en cada punta no se mueve.',
         'Pip tiene 3 corazones. Una picadura de abeja le quita 1 y una bomba 2, salvo que haya algo sólido en medio.',
         'Los pinchos, las minas, la lava, una roca rodando o caerse del tablero acaban con el intento al momento.',
         'Estrellas: una por aguantar, otra por no perder corazones y otra por usar la mitad de la tinta o menos.',
@@ -322,14 +416,14 @@ export const GUIDES_SPANISH: GuideBook = {
         },
         {
           id: 'drawing',
-          title: 'Dibujar líneas',
+          title: 'Dibujar tu línea',
           blocks: [
             {kind: 'list', items: [
               'Pulsa en el tablero y arrastra para dibujar una línea, con el ratón, el dedo o un lápiz. Suelta para terminarla.',
-              'Dibuja todas las líneas que quieras mientras te quede tinta. La barra sobre el tablero muestra cuánta queda.',
-              'Una línea no atraviesa el suelo, otra línea ni a Pip. Se para donde algo le corta el paso.',
+              'Tienes una línea por intento, mientras te quede tinta. La barra sobre el tablero muestra cuánta queda, y la marca del medio es la mitad.',
+              'Una línea no atraviesa el suelo ni a Pip. Se para contra lo que le corte el paso, y si pulsas sobre algo sólido, empieza donde arrastras fuera de ello.',
               'Puedes dibujar sobre la lava, pero una línea que la toca se quema en cuanto pulsas Empezar.',
-              '**Deshacer** quita la última línea y te devuelve su tinta. **Reiniciar** borra el tablero y empieza el nivel de nuevo.',
+              '**Deshacer** quita la línea y te devuelve su tinta para dibujar otra. Al pulsar Empezar, el mismo botón pasa a ser **Reiniciar**, que empieza el nivel de nuevo.',
             ]},
             {kind: 'tip', text: 'Con teclado, **Espacio** o **Intro** es Empezar, **Z** es Deshacer y **R** es Reiniciar.'},
           ],
@@ -340,12 +434,12 @@ export const GUIDES_SPANISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Mientras dibujas, nada se mueve. **Empezar** pone en marcha el reloj de la esquina superior derecha y todo cobra vida:'},
             {kind: 'list', items: [
-              'Tus líneas se vuelven sólidas y caen, salvo que las sujete un perno.',
+              'Tu línea se vuelve sólida y cae, salvo que la sujete un perno.',
               'Las abejas salen de su colmena y van directas a por Pip.',
               'Cada bomba hace la cuenta atrás del número que lleva y luego explota.',
               'Las rocas ruedan, algunas caen desde arriba al rato, y las cajas y las minas sueltas se vienen abajo.',
             ]},
-            {kind: 'text', text: 'Pip lo logra si le queda algún corazón cuando el reloj llega a cero. Después de Empezar, tus líneas ya no cambian: para rehacerlas, pulsa **Reiniciar**, o **Reintentar** cuando acabe el intento.'},
+            {kind: 'text', text: 'Pip lo logra si le queda algún corazón cuando el reloj llega a cero. Después de Empezar, tu línea ya no cambia: para rehacerla, pulsa **Reiniciar**, o **Reintentar** cuando acabe el intento.'},
           ],
         },
         {
@@ -357,7 +451,6 @@ export const GUIDES_SPANISH: GuideBook = {
               'Empieza o termina una línea cerca de un perno y se engancha a él.',
               'Una línea en un perno gira alrededor de él, pero no cae.',
               'Una línea con un perno en cada punta queda sujeta por los dos y no se mueve: un puente o una pared fija.',
-              'Un perno puede sujetar más de una línea.',
             ]},
           ],
         },
@@ -369,7 +462,7 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'facts', items: [
               {label: 'Picadura de abeja', value: '1 corazón. Después de un golpe, Pip parpadea un momento y mientras tanto no le pueden volver a picar.'},
               {label: 'Explosión de bomba', value: '2 corazones, salvo que haya algo sólido entre la bomba y Pip, como una línea. El círculo discontinuo alrededor de una bomba muestra su alcance.'},
-              {label: 'Un golpe fuerte', value: '1 corazón, cuando una caja, una bomba o una de tus líneas cae rápido sobre Pip.'},
+              {label: 'Un golpe fuerte', value: '1 corazón, cuando una caja, una bomba o tu línea cae rápido sobre Pip.'},
             ]},
             {kind: 'text', text: 'Una explosión también aparta todo lo que tiene cerca, Pip incluido, aunque menos si está detrás de una línea.'},
           ],
@@ -395,7 +488,7 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'facts', items: [
               {label: 'Aguantó', value: 'A Pip le queda algún corazón cuando se acaba el tiempo.'},
               {label: 'Sin perder corazones', value: 'Pip termina con los 3 corazones.'},
-              {label: 'La mitad de la tinta o menos', value: 'Tus líneas usaron la mitad de la tinta del nivel o menos.'},
+              {label: 'La mitad de la tinta o menos', value: 'Tu línea usó la mitad de la tinta del nivel o menos: es la marca del medio de la barra de tinta.'},
             ]},
             {kind: 'text', text: 'Se guardan tus mejores estrellas de cada nivel, y la lista de niveles muestra tu total. Con una estrella basta para abrir el siguiente, así que puedes volver a por las demás más tarde.'},
           ],
@@ -434,7 +527,7 @@ export const GUIDES_SPANISH: GuideBook = {
               '**En notsogames.com:** abre **Loose Ends** en la página de inicio, o ve a `notsogames.com/loose-ends`.',
               '**En la Actividad:** usa `/games play` (o pulsa **Trastear** en NotSoBot en el lanzador de apps de Discord y elige **Juegos**) y elige **Loose Ends** en la pestaña Juegos.',
             ]},
-            {kind: 'text', text: 'Después juega el **Puzle del día**, o elige un tamaño en **Tableros** para jugar su siguiente nivel.'},
+            {kind: 'text', text: 'Después juega el **Puzle del día**, o elige un tamaño en **Tableros** y pulsa **Jugar** para su siguiente nivel.'},
           ],
         },
         {
@@ -475,7 +568,7 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'hints',
           title: 'Pistas',
           blocks: [
-            {kind: 'text', text: '**Pista** coloca un hilo de la solución del propio puzle, el del primer par que aún no está unido. Los hilos que estorban se cortan, y como casi todos los tableros tienen más de una solución, puede que no coincida con la que estás armando. Usa todas las que necesites: cualquier pista te quita la estrella de sin pistas en ese intento.'},
+            {kind: 'text', text: '**Pista** coloca un hilo de la solución del propio puzle, el del primer par que aún no está unido. Los hilos que estorban se cortan, y como casi todos los tableros tienen más de una solución, puede que no coincida con la que estás armando. Usa todas las que necesites: cualquier pista te quita la estrella de sin pistas en ese intento. La primera **Pista** de un intento pregunta antes: púlsala otra vez para usarla.'},
           ],
         },
         {
@@ -484,7 +577,7 @@ export const GUIDES_SPANISH: GuideBook = {
           blocks: [
             {kind: 'list', items: [
               'Hay cinco tamaños de tablero, de 5×5 a 9×9.',
-              'Cada tamaño tiene sus propios niveles, y nunca se acaban. Su botón abre el nivel siguiente al más alto que hayas resuelto.',
+              'Cada tamaño tiene sus propios niveles, y nunca se acaban. Su tarjeta empieza en el nivel siguiente al más alto que hayas resuelto; usa ‹ y › para volver a cualquier nivel resuelto y jugarlo otra vez para conseguir más estrellas. Se guardan tus mejores estrellas de cada nivel, y no pierdes tu avance.',
               'Cada tamaño empieza fácil, con muchos hilos cortos, y se vuelve más difícil hasta más o menos el nivel 40. Los tableros difíciles tienen menos hilos, más largos, y menos jugadas obligadas.',
               'A partir del nivel 40, todos los niveles siguen siendo difíciles, cada uno a su manera.',
               'No hay límite de tiempo ni de movimientos, reinicios o pistas. Una pista solo cuesta la estrella Sin pistas.',
@@ -532,10 +625,10 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'earning',
           title: 'Ganar puntos',
           blocks: [
-            {kind: 'text', text: 'Todos los juegos suman al mismo total. Los puntos de [Flag Guesser](guide:flag-guesser) cuentan uno a uno. En [Letter Trail](guide:letter-trail) se puntúa más en el mismo tiempo, así que cuenta una cuarta parte de su puntuación, redondeada hacia arriba: una partida de 50 suma 13.'},
+            {kind: 'text', text: 'Todos los juegos suman al mismo total. Los puntos de [Flag Guesser](guide:flag-guesser) cuentan uno a uno. En [Letter Trail](guide:letter-trail) se puntúa más en el mismo tiempo, así que cuenta una cuarta parte de su puntuación, redondeada hacia arriba: una partida de 50 suma 13. En [Drop Four](guide:drop-four), ganar suma 12, empatar 6 y perder 3.'},
             {kind: 'list', items: [
               '**En el chat:** cada bandera que aciertas en `/games flag-guesser` cuenta al momento.',
-              '**En la Actividad:** tu puntuación cuenta cuando termina la partida, tras la última bandera o ronda, o cuando el anfitrión la termina antes. Todos los que tienen puntos los reciben, incluso alguien expulsado a mitad.',
+              '**En la Actividad:** tu puntuación cuenta cuando termina la partida: tras la última bandera o ronda, cuando el anfitrión la termina antes, o un minuto después de que todos se hayan ido (cerraron la Actividad, perdieron la conexión) si nadie vuelve. Todos los que tienen puntos los reciben, incluso alguien expulsado a mitad.',
               'Los puntos ganados en un servidor cuentan para la clasificación de ese servidor. Los de una sala global o un MD solo cuentan para la clasificación global.',
             ]},
             {kind: 'tip', text: 'Las puntuaciones finales de una partida en la Actividad dicen cuántos puntos sumó a tu total.'},
@@ -609,7 +702,7 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'text', text: 'Retro admite juegos de NES, SNES, Game Boy, Game Boy Color y Game Boy Advance.'},
             {kind: 'list', items: [
               'Lee el propio archivo para saber de qué consola es, así que el nombre da igual.',
-              'Un .zip también vale: Retro lo abre y carga el primer juego que encuentra dentro.',
+              'Un .zip también vale. Con un juego dentro, empieza; con varios, se agregan todos a **Tus juegos** para que elijas. También puedes elegir o soltar varios archivos a la vez.',
               'Si un archivo no es un juego que Retro pueda abrir, se rechaza con una línea que explica por qué.',
             ]},
           ],
@@ -668,17 +761,18 @@ export const GUIDES_SPANISH: GuideBook = {
               '**Sonido:** **Silenciar** y **Volumen**, guardados en este dispositivo.',
               '**Reiniciar juego:** empieza de nuevo. Se pierde todo lo que hayas hecho desde la última vez que el juego guardó; tus estados guardados se mantienen.',
             ]},
-            {kind: 'tip', text: 'La X de arriba a la izquierda cierra el juego y te lleva a Tus juegos. Antes guarda la partida del propio juego.'},
+            {kind: 'tip', text: 'La X de arriba a la izquierda cierra el juego y te lleva a Tus juegos. Retro guarda tu avance, y la partida del propio juego, así que la próxima vez que lo abras puedes **Continuar** donde lo dejaste o **Empezar de nuevo**. Solo pregunta antes si no pudo guardar tu avance (por ejemplo, si el dispositivo está lleno). En notsogames.com, el botón Atrás del navegador hace lo mismo.'},
           ],
         },
         {
           id: 'saves',
           title: 'Estados guardados y partidas del juego',
           blocks: [
-            {kind: 'text', text: 'Retro guarda dos tipos de partidas, las dos en este dispositivo:'},
+            {kind: 'text', text: 'Retro guarda tres tipos de partidas, todas en este dispositivo:'},
             {kind: 'facts', items: [
               {label: 'Estados guardados', value: 'Una instantánea del juego tal como está ahora, hecha desde el menú. Cada juego tiene 4 espacios, cada uno con una imagen de la pantalla y cuándo se guardó. **Guardar** llena un espacio (y sustituye lo que tenía), **Cargar** te devuelve a él.'},
               {label: 'Partidas del juego', value: 'Las partidas que guarda el propio juego, en los juegos que pueden guardar. Retro las guarda automáticamente cada vez que el juego guarda, y siguen ahí la próxima vez que empiezas el juego.'},
+              {label: 'Donde lo dejaste', value: 'Retro también guarda el juego tal como estaba cuando lo cerraste, cuando cambiaste a otra cosa, o cada 30 segundos mientras juegas. No ocupa ninguno de tus 4 espacios. Cuando vuelves a abrir el juego, **Continuar** te lleva ahí y **Empezar de nuevo** abre el juego desde la última vez que guardó. Si el juego guardó por su cuenta después de ese punto, Retro lo avisa y sugiere **Empezar de nuevo**.'},
             ]},
             {kind: 'text', text: 'En notsogames.com, **Exportar partida** descarga la partida del propio juego como un archivo .sav, e **Importar partida** carga una: el juego se reinicia con ella, y sustituye a la que había aquí. La Actividad no tiene exportar ni importar.'},
           ],
@@ -692,7 +786,7 @@ export const GUIDES_SPANISH: GuideBook = {
               'notsogames.com y la Actividad guardan cada uno lo suyo. Un juego cargado en uno no está en el otro.',
               'Las partidas hechas en la Actividad se quedan en Discord, en ese dispositivo. Aún no se pueden pasar a notsogames.com.',
               'Otro dispositivo u otro navegador empieza vacío.',
-              'Una ventana privada lo olvida todo al cerrarse, y borrar los datos del sitio lo elimina todo. Retro te avisa cuando este navegador no guarda nada.',
+              'Una ventana privada guarda tus juegos y partidas solo hasta que se cierra la página, y borrar los datos del sitio lo elimina todo. Retro te avisa cuando este navegador no guarda nada.',
             ]},
             {kind: 'tip', text: '¿Quieres una copia de tu progreso? En notsogames.com, exporta la partida del juego y guarda el archivo.'},
           ],

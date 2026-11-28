@@ -115,10 +115,14 @@ function useGuideOpened(slug: GuideSlug): boolean {
 
 
 // the guides in a language: right away when they've loaded before, otherwise their chunk. Another language's chunk that
-// fails gives the English guides (loadGuides), so this only fails when the English ones do
+// fails gives the English guides (loadGuides), so this only fails when the English ones do. `state` is the sheet's and
+// the lobby card's `data-state`. A failure is the language's that failed: switching language mid-way loads (and shows
+// loading for) the new one instead of the old one's error
+export type GuideBookState = 'loading' | 'failed' | 'ready';
+
 export function useGuideBook(language: Language) {
   const [ fetched, setFetched ] = useState<{language: Language, book: GuideBook} | null>(null);
-  const [ failed, setFailed ] = useState(false);
+  const [ failedLanguage, setFailedLanguage ] = useState<Language | null>(null);
   const [ attempt, setAttempt ] = useState(0);
   const book = loadedGuides(language) ?? ((fetched?.language === language) ? fetched.book : null);
 
@@ -130,11 +134,11 @@ export function useGuideBook(language: Language) {
     loadGuides(language).then((loaded) => {
       if (alive) {
         setFetched({language, book: loaded});
-        setFailed(false);
+        setFailedLanguage(null);
       }
     }, () => {
       if (alive) {
-        setFailed(true);
+        setFailedLanguage(language);
       }
     });
     return () => {
@@ -142,11 +146,14 @@ export function useGuideBook(language: Language) {
     };
   }, [language, attempt]);
 
+  const failed = failedLanguage === language && !book;
+  const state: GuideBookState = (book) ? 'ready' : (failed) ? 'failed' : 'loading';
   return {
     book,
-    failed: failed && !book,
+    failed,
+    state,
     retry: () => {
-      setFailed(false);
+      setFailedLanguage(null);
       setAttempt((value) => value + 1);
     },
   };
@@ -213,7 +220,7 @@ export function GuideSheet({ guide: firstGuide, onClose }: {guide: GuideSlug, on
   const idPrefix = useId();
   const headerRef = useRef<HTMLElement>(null);
   const switcherRef = useRef<HTMLElement>(null);
-  const { book, failed, retry } = useGuideBook(language);
+  const { book, failed, state, retry } = useGuideBook(language);
   // the guide shown, and the section a `guide:<slug>#<section>` link asked for
   const [ shown, setShown ] = useState<{slug: GuideSlug, section: string | null, switched: boolean, link: boolean}>({slug: firstGuide, section: null, switched: false, link: false});
   // the sections unfolded, of the guide shown
@@ -288,7 +295,7 @@ export function GuideSheet({ guide: firstGuide, onClose }: {guide: GuideSlug, on
 
   return (
     <Modal anchor='top' labelledBy={titleId} onClose={onClose} stickyClose className='max-w-lg'>
-      <div className='flex flex-col gap-4 p-4 sm:p-6'>
+      <div className='flex flex-col gap-4 p-4 sm:p-6' data-state={state} data-guide={shown.slug}>
         <header ref={headerRef} className='flex scroll-mt-12 flex-col gap-1 pr-10'>
           <p className='section-label'>{t('guides.sheet.guide')}</p>
           <h2 id={titleId} tabIndex={-1} className='font-display text-xl font-semibold text-white outline-none'>{guide?.title ?? t(openLabel(shown.slug))}</h2>
@@ -395,7 +402,7 @@ export function HowToPlayCard({ guide: slug, rules, open, onToggle, className }:
 }) {
   const { t, language } = useI18n();
   const openExternal = useContext(OpenExternalContext);
-  const { book, failed, retry } = useGuideBook(language);
+  const { book, failed, state, retry } = useGuideBook(language);
   const [ sheet, setSheet ] = useState<GuideSlug | null>(null);
   const bodyId = useId();
   const guide = book?.guides[slug] ?? null;
@@ -430,7 +437,7 @@ export function HowToPlayCard({ guide: slug, rules, open, onToggle, className }:
         </button>
       </h2>
       {(open) ? (
-        <div id={bodyId} className='flex flex-col gap-3 border-t border-line px-4 pt-3 pb-4'>
+        <div id={bodyId} className='flex flex-col gap-3 border-t border-line px-4 pt-3 pb-4' data-state={state}>
           {(guide) ? (
             <ol className='flex flex-col gap-2 text-sm leading-relaxed text-fg'>
               {shown.map((rule, index) => (

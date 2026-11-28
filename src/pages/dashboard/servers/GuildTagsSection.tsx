@@ -41,6 +41,8 @@ export function GuildTagsSection({ guild }: {guild: UserGuild}) {
   const pages = tags.data?.pages ?? [];
   const items = pages.flatMap((page) => page.items);
   const count = pages[0]?.count;
+  // a failed Load older (or refetch) keeps the tags already shown, the error goes by the button instead
+  const listState = (tags.isPending) ? 'loading' : (tags.error && !items.length) ? 'error' : (items.length) ? 'ready' : 'empty';
 
   return (
     <Panel
@@ -48,20 +50,20 @@ export function GuildTagsSection({ guild }: {guild: UserGuild}) {
       accent='#eb459e'
       description={(canRemove) ? t('stags.description_manage') : t('stags.description', {permission: AREA_PERMISSION.tags})}
     >
-      <div className='space-y-3'>
+      <div data-state={listState} className='space-y-3'>
         <div className='flex flex-wrap items-center justify-between gap-3'>
           <SearchInput className='min-w-0 flex-1' size='sm' value={search} onValueChange={setSearch} placeholder={t('stags.search_placeholder')} aria-label={t('stags.search_label')}/>
           {(count !== undefined) ? <p className='text-sm text-muted'>{plural('stags.count', count)}</p> : null}
         </div>
 
-        {(tags.isPending) ? (
+        {(listState === 'loading') ? (
           <div aria-hidden className='space-y-2'>
             <Skeleton className='h-14 w-full bg-surface-2'/>
             <Skeleton className='h-14 w-full bg-surface-2'/>
           </div>
-        ) : (tags.error) ? (
+        ) : (listState === 'error') ? (
           <InlineError onRetry={() => void tags.refetch()} retrying={tags.isRefetching}>{errorMessage(tags.error, t('stags.load_error'))}</InlineError>
-        ) : (items.length) ? (
+        ) : (listState === 'ready') ? (
           <ul className='divide-y divide-line rounded-md border border-line'>
             {items.map((tag) => (
               <TagRow
@@ -80,7 +82,10 @@ export function GuildTagsSection({ guild }: {guild: UserGuild}) {
           </EmptyState>
         )}
 
-        {(tags.hasNextPage) ? (
+        {(tags.isFetchNextPageError) ? (
+          <InlineError onRetry={() => void tags.fetchNextPage()} retrying={tags.isFetchingNextPage}>{errorMessage(tags.error, t('stags.load_error'))}</InlineError>
+        ) : null}
+        {(tags.hasNextPage && !tags.isFetchNextPageError) ? (
           <button type='button' className='btn btn-secondary btn-sm' disabled={tags.isFetchingNextPage} onClick={() => void tags.fetchNextPage()}>
             {(tags.isFetchingNextPage) ? <Spinner className='size-3.5'/> : null}
             {t('stags.load_older')}

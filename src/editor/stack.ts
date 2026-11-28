@@ -158,14 +158,36 @@ export function hasStill(steps: Array<EditorStep>): boolean {
 }
 
 
+// the effects that put a file on the media: on a still picture a moving file plays through, the picture lasts as
+// long as it (the api's `medias_overlay`, and `PLAYS_THROUGH_EFFECTS` in its editor catalogue, keep the two in step)
+const PLAYS_THROUGH_EFFECTS = new Set(['overlay', 'greenscreenoverlay', 'blend', 'greenscreen', 'watermark']);
+
+// a visible plays-through step with a video picked, before any Still Frame: a picture under it becomes a video. After a
+// Still Frame the file is cut to its first frame (the api's compiler), so it stays a picture
+export function overlaysVideo(steps: Array<EditorStep>, assets: Array<EditorAsset> = []): boolean {
+  for (const step of steps) {
+    if (step.hidden) {
+      continue;
+    }
+    if (step.effect === STILL_EFFECT_ID) {
+      return false;
+    }
+    if (PLAYS_THROUGH_EFFECTS.has(step.effect) && assets.find((item) => item.id === step.params.media)?.kind === 'video') {
+      return true;
+    }
+  }
+  return false;
+}
+
+
 // what the media is at the end of the stack, what the effect picker offers next (a Still Frame makes it an image, so
 // nothing that moves or plays sound can follow it, the api refuses those)
-export function stackKind(sourceKind: EditorMediaKind, steps: Array<EditorStep>): EditorMediaKind {
+export function stackKind(sourceKind: EditorMediaKind, steps: Array<EditorStep>, assets: Array<EditorAsset> = []): EditorMediaKind {
   if (sourceKind === 'video' && hasStill(steps)) {
     return 'image';
   }
-  // Add Audio makes a picture a video (it can't follow a Still Frame, the api refuses that)
-  return (sourceKind === 'image' && addsAudio(steps)) ? 'video' : sourceKind;
+  // Add Audio, or a video overlaid on it, makes a picture a video (neither can follow a Still Frame)
+  return (sourceKind === 'image' && (addsAudio(steps) || overlaysVideo(steps, assets))) ? 'video' : sourceKind;
 }
 
 

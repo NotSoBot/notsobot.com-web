@@ -6,7 +6,10 @@ import { cn } from '@/lib/utils';
 
 // Before/after slider for command previews. Pointer events cover mouse, touch and pen;
 // the handle is a focusable slider so it also works from the keyboard. Both images are fitted (not cropped) into the
-// box, which takes `aspectRatio` (the result's), so a result a few pixels off the input's size still lines up
+// box, which takes `aspectRatio` (the result's), so a result a few pixels off the input's size still lines up.
+// A drag belongs to the pointer that started it (a second finger does nothing), and ends however that pointer lets go:
+// up, cancelled (the page took a vertical swipe), its capture lost, or a mouse moving with no button down.
+// `data-state` is `idle` or `dragging`
 export function ImageComparison({ before, after, aspectRatio = 1, className }: {
   before: string,
   after: string,
@@ -15,7 +18,8 @@ export function ImageComparison({ before, after, aspectRatio = 1, className }: {
 }) {
   const { t } = useI18n();
   const [ position, setPosition ] = useState(50);
-  const [ dragging, setDragging ] = useState(false);
+  // the pointer dragging the handle, null when none is
+  const [ dragging, setDragging ] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const moveTo = (clientX: number) => {
@@ -26,9 +30,30 @@ export function ImageComparison({ before, after, aspectRatio = 1, className }: {
   };
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (dragging !== null) {
+      return;
+    }
     event.currentTarget.setPointerCapture(event.pointerId);
-    setDragging(true);
+    setDragging(event.pointerId);
     moveTo(event.clientX);
+  };
+
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerId !== dragging) {
+      return;
+    }
+    // the button came up somewhere this element never heard about
+    if (event.pointerType === 'mouse' && !event.buttons) {
+      setDragging(null);
+      return;
+    }
+    moveTo(event.clientX);
+  };
+
+  const endDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerId === dragging) {
+      setDragging(null);
+    }
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -53,16 +78,18 @@ export function ImageComparison({ before, after, aspectRatio = 1, className }: {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(position)}
+      data-state={(dragging === null) ? 'idle' : 'dragging'}
       onPointerDown={onPointerDown}
-      onPointerMove={(event) => dragging && moveTo(event.clientX)}
-      onPointerUp={() => setDragging(false)}
-      onPointerCancel={() => setDragging(false)}
+      onPointerMove={onPointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onLostPointerCapture={endDrag}
       onKeyDown={onKeyDown}
       style={style}
       className={cn(
         // sideways drags move the slider, up and down still scrolls the page under the finger
         'relative w-full max-w-xs touch-pan-y overflow-hidden rounded border border-line bg-deep select-none',
-        dragging ? 'cursor-ew-resize' : 'cursor-pointer',
+        (dragging !== null) ? 'cursor-ew-resize' : 'cursor-pointer',
         className,
       )}
     >

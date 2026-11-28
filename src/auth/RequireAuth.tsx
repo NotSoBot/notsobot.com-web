@@ -25,7 +25,7 @@ export function RequireAuth({ children }: {children?: ReactNode}) {
 
   if (status === 'loading') {
     return (
-      <FullPageMessage>
+      <FullPageMessage state='loading'>
         <Spinner/>
       </FullPageMessage>
     );
@@ -33,7 +33,7 @@ export function RequireAuth({ children }: {children?: ReactNode}) {
 
   if (status === 'error') {
     return (
-      <FullPageMessage title={t('ui.session_error.title')} description={t('ui.session_error.description')}>
+      <FullPageMessage state='error' title={t('ui.session_error.title')} description={t('ui.session_error.description')}>
         <button type='button' className='btn btn-secondary' onClick={retry}>{t('common.retry')}</button>
       </FullPageMessage>
     );

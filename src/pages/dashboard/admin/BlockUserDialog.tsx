@@ -9,6 +9,7 @@ import { errorMessage, usePatchAdminUserMutation } from '@/lib/api/dashboardQuer
 import { cn, formatDateTime } from '@/lib/utils';
 
 import { ExactDate, UserCell } from './adminUi';
+import { dialogFormState } from './moderationState';
 
 
 export const BLOCK_REASON_MAX = 2000;
@@ -100,7 +101,7 @@ export function BlockUserDialog({ user, blocked: blockedNow, blockedReason: bloc
     <Modal labelledBy={titleId} onClose={() => !mutation.isPending && onClose()} className='max-w-lg'>
       <form
         className='p-5 sm:p-6'
-        data-state={(mutation.isPending) ? 'saving' : (mutation.isError) ? 'error' : 'idle'}
+        data-state={dialogFormState(mutation)}
         onSubmit={(event) => {
           event.preventDefault();
           if (!mutation.isPending) {

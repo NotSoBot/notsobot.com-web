@@ -14,7 +14,8 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['src/**/*.test.{ts,tsx}'],
+    // worker/ too: its pure helpers (api.ts, pages.ts), type-checked by worker/tsconfig.json
+    include: ['src/**/*.test.{ts,tsx}', 'worker/**/*.test.ts'],
     environment: 'happy-dom',
     // a test that fakes the clock or a global puts it back for the next one
     restoreMocks: true,

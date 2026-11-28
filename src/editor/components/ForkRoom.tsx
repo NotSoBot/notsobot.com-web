@@ -47,6 +47,7 @@ function ForkDialog({ host, state, onClose }: {host: EditorHost, state: ReturnTy
   return (
     <Modal anchor='top' labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-md'>
       <form
+        data-state={(pending) ? 'pending' : (error) ? 'error' : 'idle'}
         className='flex flex-col gap-4 p-5 sm:p-6'
         onSubmit={(event) => {
           event.preventDefault();

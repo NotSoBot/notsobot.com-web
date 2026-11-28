@@ -13,6 +13,7 @@ import { cn, formatDate, formatDateTime, formatNumber, NO_AUTOFILL, toDate } fro
 
 import { InlineError, Skeleton } from '../../ui';
 import { adminUserPath, Hint, InfoTip } from '../adminUi';
+import { queryViewState } from '../queryState';
 import { bytes, DailyBars, dayLabel, Metric, MetricGrid, plural, RankedList, STAT_COLORS, StatsSection, SubHeading } from './statsUi';
 
 
@@ -169,7 +170,7 @@ function StorageBreakdown({ stats }: {stats: AdminFileStats}) {
 function UploadsChart({ days }: {days: number}) {
   const { data, isPending, isError, isFetching, error } = useAdminStatsQuery<AdminUploadStats>('uploads', days);
   // same states as StatsSection: a failed refresh keeps the old bars but says they're from before it
-  const state = (isPending) ? 'loading' : (!data) ? 'failed' : (isError) ? 'stale' : (isFetching) ? 'refreshing' : 'ready';
+  const state = queryViewState({isPending, hasData: !!data, isError, isFetching});
   const [ measure, setMeasure ] = useState<Measure>('count');
   const format = (value: number) => (measure === 'count') ? formatNumber(value) : bytes(value);
 

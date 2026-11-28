@@ -77,7 +77,10 @@ export function HubPage() {
         <h2 className='sr-only'>{t('hub.badge')}</h2>
         <HubBrowser
           host={host}
-          loggedIn={status === 'authenticated'}
+          // only a known logged out visitor is asked to log in: while the session is still being checked (or the check
+          // failed) Try goes on to the template's link, whose page waits for it, and a report goes with the stored token.
+          // A Try pressed in the first moments used to ask someone logged in to log in again
+          loggedIn={status !== 'anonymous'}
           openCode={templateCode ?? null}
           onOpenCode={onOpenCode}
           onTry={(template) => navigate(Routes.EDITOR_TEMPLATE.replace(':templateCode', template.code))}

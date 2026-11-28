@@ -45,7 +45,7 @@ const SORTERS: Record<ReminderSortBy, (a: Reminder, b: Reminder) => number> = {
 
 export function RemindersPage() {
   const { t, rich } = useI18n();
-  const { data, isPending, isError, error, isRefetching, refetch } = useMeRemindersQuery();
+  const { data, isPending, error, isRefetching, refetch } = useMeRemindersQuery();
   // only for server names, reminders still show (as "a server") when the guild list can't load
   const guilds = useMeGuildsQuery();
   const guildNames = useMemo(() => new Map((guilds.data ?? []).map((guild) => [guild.id, guild.name])), [guilds.data]);
@@ -99,7 +99,8 @@ export function RemindersPage() {
 
       {(isPending) ? (
         <ListSkeleton/>
-      ) : (isError) ? (
+      ) : (!data) ? (
+        // only when nothing loaded: a failed background refetch keeps what's on screen
         <ErrorPanel title={t('reminders.load_error')} message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
       ) : (!items.length) ? (
         <EmptyState icon={<AlarmClock className='size-10'/>} title={t((serverId) ? 'reminders.empty_server' : 'reminders.empty')}>

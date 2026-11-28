@@ -32,10 +32,13 @@ function useReportMode(): 'account' | 'anonymous' | 'login' | null {
 // A button that opens the report dialog (or logs in first when anonymous reports aren't set up). `children` is the
 // button's content, the icon and label by default
 export function ReportButton({ subject, className, children }: {subject: ReportSubject, className?: string, children?: ReactNode}) {
-  const { login } = useAuth();
+  const { status, login } = useAuth();
   const { t } = useI18n();
   const mode = useReportMode();
   const [ open, setOpen ] = useState(false);
+  // a stored login still being checked reads as logged out: a click then would send someone who's logged in off to
+  // Discord (like AddTagButton, the button keeps its focus and does nothing for that moment)
+  const checking = mode === 'login' && status === 'loading';
 
   if (!mode) {
     return null;
@@ -45,7 +48,16 @@ export function ReportButton({ subject, className, children }: {subject: ReportS
     <>
       <button
         type='button'
-        onClick={() => (mode === 'login') ? login() : setOpen(true)}
+        aria-disabled={checking || undefined}
+        onClick={() => {
+          if (mode === 'login') {
+            if (!checking) {
+              login();
+            }
+          } else {
+            setOpen(true);
+          }
+        }}
         title={t((mode === 'login') ? ((subject.type === 'tag') ? 'report.login_tag' : 'report.login_bug') : (subject.type === 'tag') ? 'report.tag_title' : 'report.bug_title')}
         className={className}
       >

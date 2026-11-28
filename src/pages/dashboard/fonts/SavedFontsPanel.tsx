@@ -12,6 +12,7 @@ import { errorMessage, useGuildScope, useSavedFontsMutation, useSavedFontsQuery,
 import { formatDate, formatMemory } from '@/lib/utils';
 
 import { MEDIA_FONT_CHOICES, type Choice } from '../settings/settingsChoices';
+import { listView } from '../files/listView';
 import { Field, InlineError, Panel, Skeleton } from '../ui';
 import { EditButton, RemoveButton } from '../servers/ServerSections';
 
@@ -66,6 +67,8 @@ export function SavedFontsPanel({ guildId, editable = true, readOnly, hideDescri
   const limit = data?.limit ?? ((guildId) ? DEFAULT_LIMIT.guild : DEFAULT_LIMIT.user);
   const premium = data?.premium ?? true;
   const full = limit <= items.length;
+  // a failed refetch keeps the fonts (and the add form) it had
+  const listState = listView({pending: isPending, failed: !!error, count: items.length});
 
   const run = async (action: SavedFontAction, success: string): Promise<boolean> => {
     try {
@@ -87,88 +90,90 @@ export function SavedFontsPanel({ guildId, editable = true, readOnly, hideDescri
       description={(hideDescription) ? undefined : rich('fonts.panel_description', {code: (chunk) => <code className='text-fg'>{chunk}</code>})}
       readOnly={(editable) ? undefined : readOnly}
     >
-      {(!isPending && !error && !premium) ? (
+      {((listState === 'ready' || listState === 'empty') && !premium) ? (
         <p className='mb-3 text-sm text-muted'>
           {rich((guildId) ? 'fonts.server_needs_premium' : 'fonts.needs_premium', {link: premiumLink})}
         </p>
       ) : null}
 
-      {(isPending) ? (
-        <div aria-hidden className='space-y-2'>
-          <Skeleton className='h-12 w-full bg-surface-2'/>
-          <Skeleton className='h-12 w-full bg-surface-2'/>
-        </div>
-      ) : (error) ? (
-        <InlineError onRetry={() => refetch()} retrying={isRefetching}>{errorMessage(error, t('fonts.load_error'))}</InlineError>
-      ) : (items.length) ? (
-        <>
-          <Field label={t('fonts.preview_label')} hint={t('fonts.preview_hint')} className='mb-3'>
-            {(props) => (
-              <input
-                {...props}
-                className='input'
-                maxLength={100}
-                placeholder={t('fonts.preview_default')}
-                value={previewText}
-                onChange={(event) => setPreviewText(event.target.value)}
-              />
-            )}
-          </Field>
-          <ul className='space-y-2'>
-            {items.map((font) => (
-              <li key={font.id} className='flex items-start gap-3 rounded-md border border-line bg-deep py-2.5 pr-1 pl-3'>
-                {(renamingId === font.id) ? (
-                  <RenameForm
-                    font={font}
-                    busy={busyKey === font.id}
-                    disabled={mutation.isPending}
-                    onCancel={() => setRenamingId(null)}
-                    onSave={async (name) => {
-                      if (await run({kind: 'rename', fontId: font.id, name}, t('fonts.renamed'))) {
-                        setRenamingId(null);
-                      }
-                    }}
-                  />
-                ) : (
-                  <>
-                    <div className='min-w-0 flex-1'>
-                      <div className='truncate text-xs text-subtle'>
-                        <code className='text-fg'>{font.name}</code> • {formatMemory(font.size, (font.size < 1024 * 1024) ? 0 : 1)} • {t('fonts.added_on', {date: formatDate(font.created)})}
+      <div data-state={listState}>
+        {(listState === 'loading') ? (
+          <div aria-hidden className='space-y-2'>
+            <Skeleton className='h-12 w-full bg-surface-2'/>
+            <Skeleton className='h-12 w-full bg-surface-2'/>
+          </div>
+        ) : (listState === 'error') ? (
+          <InlineError onRetry={() => refetch()} retrying={isRefetching}>{errorMessage(error, t('fonts.load_error'))}</InlineError>
+        ) : (listState === 'ready') ? (
+          <>
+            <Field label={t('fonts.preview_label')} hint={t('fonts.preview_hint')} className='mb-3'>
+              {(props) => (
+                <input
+                  {...props}
+                  className='input'
+                  maxLength={100}
+                  placeholder={t('fonts.preview_default')}
+                  value={previewText}
+                  onChange={(event) => setPreviewText(event.target.value)}
+                />
+              )}
+            </Field>
+            <ul className='space-y-2'>
+              {items.map((font) => (
+                <li key={font.id} className='flex items-start gap-3 rounded-md border border-line bg-deep py-2.5 pr-1 pl-3'>
+                  {(renamingId === font.id) ? (
+                    <RenameForm
+                      font={font}
+                      busy={busyKey === font.id}
+                      disabled={mutation.isPending}
+                      onCancel={() => setRenamingId(null)}
+                      onSave={async (name) => {
+                        if (await run({kind: 'rename', fontId: font.id, name}, t('fonts.renamed'))) {
+                          setRenamingId(null);
+                        }
+                      }}
+                    />
+                  ) : (
+                    <>
+                      <div className='min-w-0 flex-1'>
+                        <div className='truncate text-xs text-subtle'>
+                          <code className='text-fg'>{font.name}</code> • {formatMemory(font.size, (font.size < 1024 * 1024) ? 0 : 1)} • {t('fonts.added_on', {date: formatDate(font.created)})}
+                        </div>
+                        {(font.thumbnail && !previewText.trim()) ? (
+                          <FontThumbnail guildId={guildId} font={font} fallbackText={sample}/>
+                        ) : (
+                          <FontPreview guildId={guildId} font={font} text={sample}/>
+                        )}
                       </div>
-                      {(font.thumbnail && !previewText.trim()) ? (
-                        <FontThumbnail guildId={guildId} font={font} fallbackText={sample}/>
-                      ) : (
-                        <FontPreview guildId={guildId} font={font} text={sample}/>
-                      )}
-                    </div>
-                    {(editable) ? (
-                      <div className='flex shrink-0'>
-                        <EditButton label={t('fonts.rename_label', {name: font.name})} disabled={mutation.isPending} onClick={() => setRenamingId(font.id)}/>
-                        <RemoveButton
-                          label={t('fonts.delete_label', {name: font.name})}
-                          busy={busyKey === font.id}
-                          disabled={mutation.isPending}
-                          onClick={() => {
-                            mutation.reset();
-                            setDeleting(font);
-                          }}
-                        />
-                      </div>
-                    ) : null}
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : (
-        <p className='flex items-center gap-2 text-sm text-muted'>
-          <Type aria-hidden className='size-4'/>
-          {t('fonts.empty')}
-        </p>
-      )}
+                      {(editable) ? (
+                        <div className='flex shrink-0'>
+                          <EditButton label={t('fonts.rename_label', {name: font.name})} disabled={mutation.isPending} onClick={() => setRenamingId(font.id)}/>
+                          <RemoveButton
+                            label={t('fonts.delete_label', {name: font.name})}
+                            busy={busyKey === font.id}
+                            disabled={mutation.isPending}
+                            onClick={() => {
+                              mutation.reset();
+                              setDeleting(font);
+                            }}
+                          />
+                        </div>
+                      ) : null}
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p className='flex items-center gap-2 text-sm text-muted'>
+            <Type aria-hidden className='size-4'/>
+            {t('fonts.empty')}
+          </p>
+        )}
+      </div>
 
-      {(editable && premium && !isPending && !error) ? (
+      {(editable && premium && (listState === 'ready' || listState === 'empty')) ? (
         <AddForm
           full={full}
           limit={limit}
@@ -226,6 +231,7 @@ function AddForm({ full, limit, count, maxFileSize, busy, disabled, onAdd }: {
   return (
     <form
       className='mt-4 flex flex-col gap-3 border-t border-line pt-4'
+      data-state={(busy) ? 'pending' : 'idle'}
       onSubmit={async (event: FormEvent) => {
         event.preventDefault();
         if (!ready || disabled) {
@@ -327,7 +333,8 @@ function RenameForm({ font, busy, disabled, onSave, onCancel }: {
         value={value}
         onChange={(event) => setValue(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === 'Escape') {
+          // like Cancel, not while it's saving
+          if (event.key === 'Escape' && !busy) {
             event.preventDefault();
             onCancel();
           }
@@ -416,6 +423,10 @@ function FontThumbnail({ guildId, font, fallbackText }: {guildId: string | null,
     setUrl(null);
     setFailed(false);
     api.fetchSavedFontThumbnail(scope, guildId, font.id, controller.signal).then((blob) => {
+      // one that lands after the row went away (or the font changed) would never be revoked
+      if (controller.signal.aborted) {
+        return;
+      }
       objectUrl = URL.createObjectURL(blob);
       setUrl(objectUrl);
     }).catch(() => {

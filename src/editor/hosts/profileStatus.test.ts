@@ -156,6 +156,25 @@ describe('ProfileStatusController', () => {
     expect(controller.wanted).toBe(false);
   });
 
+  it('a declined sign-in that asked for it because it is on turns it off, so the next one asks without it', () => {
+    storage = memoryStorage({'nsb.activity.profile_status': 'on'});
+    make();
+    expect(controller.wanted).toBe(true);
+    // startup's fallback sign-in (or a share's) failing for another reason changes nothing
+    controller.noteSignInRefused(new Error('network'));
+    expect(controller.wanted).toBe(true);
+    controller.noteSignInRefused(CANCELLED);
+    expect(controller.wanted).toBe(false);
+    expect(controller.snapshot().choice).toBe('off');
+    expect(storage.values.get('nsb.activity.profile_status')).toBe('off');
+  });
+
+  it('a declined sign-in leaves a choice that was never on as it was', () => {
+    make();
+    controller.noteSignInRefused(CANCELLED);
+    expect(controller.snapshot().choice).toBe('ask');
+  });
+
   it('a share\'s sign-in with the scope sends the refused line again', () => {
     make();
     controller.noteSend(REFUSED);

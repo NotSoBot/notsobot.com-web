@@ -15,6 +15,7 @@ import { TagDirectoryVerificationStates, type MeTagsDirectoryFilter, type MeTags
 import { cn, formatDate } from '@/lib/utils';
 import { NsfwBadge, tagDirectoryItemPath } from '@/pages/tags/tagDirectory';
 
+import { listView } from '../files/listView';
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
 import { ServerFilterChip } from '../servers/ServerFilterChip';
 import { DeleteMeTagDialog } from './DeleteMeTagDialog';
@@ -136,8 +137,9 @@ export function TagsPage() {
     updateParams({page: (value <= 0) ? null : String(value + 1)});
     window.scrollTo({top: 0});
   }
-  // deleting the last tag of the last page leaves an empty page behind
-  useStepBackFromEmptyPage({page, setPage, data, isPlaceholderData, pageSize: ME_TAGS_PAGE_SIZE});
+  // deleting the last tag of the last page leaves an empty page behind: the skeleton shows while it steps back, not "no tags"
+  const steppingBack = useStepBackFromEmptyPage({page, setPage, data, isPlaceholderData, pageSize: ME_TAGS_PAGE_SIZE});
+  const view = listView({pending: isPending, steppingBack, failed: isError, count: items.length});
 
   // `/dashboard/tags/:tagId` opens the tag's details over the list and `/dashboard/tags/:tagId/edit` its editor, both keeping
   // the list's search, sort and filter in the url
@@ -271,28 +273,30 @@ export function TagsPage() {
 
       {(serverId) ? <ServerFilterChip guildId={serverId} name={guildNames.get(serverId)} onClear={() => updateParams({server: null})}/> : null}
 
-      {(isPending) ? (
-        <TagListSkeleton/>
-      ) : (isError && !items.length) ? (
-        <ErrorPanel title={t('dtags.load_error')} message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
-      ) : (!items.length) ? (
-        <EmptyState icon={<TagsIcon className='size-10'/>} title={t((filtered) ? 'dtags.empty_filtered' : 'dtags.empty')}>
-          {(debouncedQuery) ? t('dtags.empty_search') : (directoryFilter.value === 'listed') ? (
-            t('dtags.empty_listed')
-          ) : (directoryFilter.value === 'unlisted') ? (
-            t('dtags.empty_unlisted')
-          ) : (directoryFilter.filter) ? (
-            t('dtags.empty_filter', {description: directoryFilter.description})
-          ) : t('dtags.empty_none')}
-        </EmptyState>
-      ) : (
-        <>
-          <ul className={cn('grid grid-cols-1 gap-3 transition-opacity sm:grid-cols-2 xl:grid-cols-3', isPlaceholderData && 'opacity-60')}>
-            {items.map((tag) => <TagCard key={tag.id} tag={tag} user={user} guildNames={guildNames} period={recentPeriod(sortBy)} onOpen={openTag} onDelete={setDeleting}/>)}
-          </ul>
-          <Pagination page={page} count={count} pageSize={ME_TAGS_PAGE_SIZE} onChange={setPage} fetching={isFetching && isPlaceholderData}/>
-        </>
-      )}
+      <div data-state={view}>
+        {(view === 'loading') ? (
+          <TagListSkeleton/>
+        ) : (view === 'error') ? (
+          <ErrorPanel title={t('dtags.load_error')} message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
+        ) : (view === 'empty') ? (
+          <EmptyState icon={<TagsIcon className='size-10'/>} title={t((filtered) ? 'dtags.empty_filtered' : 'dtags.empty')}>
+            {(debouncedQuery) ? t('dtags.empty_search') : (directoryFilter.value === 'listed') ? (
+              t('dtags.empty_listed')
+            ) : (directoryFilter.value === 'unlisted') ? (
+              t('dtags.empty_unlisted')
+            ) : (directoryFilter.filter) ? (
+              t('dtags.empty_filter', {description: directoryFilter.description})
+            ) : t('dtags.empty_none')}
+          </EmptyState>
+        ) : (
+          <>
+            <ul className={cn('grid grid-cols-1 gap-3 transition-opacity sm:grid-cols-2 xl:grid-cols-3', isPlaceholderData && 'opacity-60')}>
+              {items.map((tag) => <TagCard key={tag.id} tag={tag} user={user} guildNames={guildNames} period={recentPeriod(sortBy)} onOpen={openTag} onDelete={setDeleting}/>)}
+            </ul>
+            <Pagination page={page} count={count} pageSize={ME_TAGS_PAGE_SIZE} onChange={setPage} fetching={isFetching && isPlaceholderData}/>
+          </>
+        )}
+      </div>
 
       {(tagId) ? (
         <TagDetailsModal

@@ -6,10 +6,12 @@ import { Spinner } from '@/components/ui/Spinner';
 import { useToast } from '@/components/ui/Toast';
 import { UserFlags, UserPremiumTypes, type AdminUser } from '@/lib/api';
 import { errorMessage, usePatchAdminUserMutation } from '@/lib/api/dashboardQueries';
+import { editUserPatch } from '@/lib/api/userFlagsPatch';
 
 import { premiumLabel } from '../premium';
 import { Toggle } from '../ui';
 import { UserCell } from './adminUi';
+import { dialogFormState } from './moderationState';
 
 
 // flags owners can hand out from the dashboard; OWNER itself is database-only (the API ignores changes to it)
@@ -31,21 +33,24 @@ export function EditUserDialog({ user, onClose }: {user: AdminUser, onClose: () 
   const [ flags, setFlags ] = useState(user.flags);
   const [ premiumType, setPremiumType ] = useState(user.premium_type ?? UserPremiumTypes.NONE);
 
-  const changed = flags !== user.flags || premiumType !== (user.premium_type ?? UserPremiumTypes.NONE);
+  const flagsChanged = flags !== user.flags;
+  const premiumChanged = premiumType !== (user.premium_type ?? UserPremiumTypes.NONE);
+  const changed = flagsChanged || premiumChanged;
 
   const submit = () => {
-    mutation.mutate({userId: user.id, patch: {flags, premium_type: premiumType}}, {
-      onSuccess: () => {
-        toast(`Updated ${user.username}`);
-        onClose();
-      },
-    });
+    const patch = editUserPatch(user, flags, premiumType);
+    // `mutateAsync` like `BlockUserDialog`, so the toast outlives the user's modal (closed with Back mid-save)
+    mutation.mutateAsync({userId: user.id, patch}).then(() => {
+      toast(`Updated ${user.username}`);
+      onClose();
+    }, () => {});
   };
 
   return (
     <Modal labelledBy={titleId} onClose={() => !mutation.isPending && onClose()} className='max-w-lg'>
       <form
         className='p-5 sm:p-6'
+        data-state={dialogFormState(mutation)}
         onSubmit={(event) => {
           event.preventDefault();
           if (!mutation.isPending && changed) {

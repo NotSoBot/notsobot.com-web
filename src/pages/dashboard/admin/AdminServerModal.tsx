@@ -38,6 +38,7 @@ import { BLOCK_REASON_MAX, BlockDurationSelect, BlockedUntilLine, blockedUntilFr
 import { adminUserPath, Chip, ContentFlagTiles, CopyableValue, DateTile, ExactDate, StatTile, UserCell } from './adminUi';
 import { AdminModalFooter, AdminTagModal } from './AdminTagModal';
 import { EditGuildFeaturesDialog, GUILD_FEATURE_INFO } from './EditGuildFeaturesDialog';
+import { dialogFormState } from './moderationState';
 
 
 const TITLE_ID = 'admin-server-modal-title';
@@ -194,6 +195,9 @@ function ServerDetails({ guild, navigation, onDirtyChange }: {guild: AdminGuild,
   useEffect(() => {
     onDirtyChange(settingsDirty);
   }, [settingsDirty, onDirtyChange]);
+  // and not dirty once this is gone (another server opened by a link, past the page's own guard): the modal kept asking
+  // to discard edits nobody could see any more
+  useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
   const dirtyTabs = new Set((Object.keys(SETTINGS_GROUP_TABS) as Array<SettingsGroup>).filter((group) => dirty[group]).map((group) => SETTINGS_GROUP_TABS[group]));
   const created = snowflakeTimestamp(guild.id);
   const name = guild.name || 'Unnamed server';
@@ -476,18 +480,19 @@ function BlockServerDialog({ guild, onClose }: {guild: AdminGuild, onClose: () =
       blocked_reason: reason.trim() || null,
       blocked_until: blockedUntilFromSeconds(duration),
     };
-    mutation.mutate(patch, {
-      onSuccess: () => {
-        toast((blocked) ? `Unblocked ${name}` : `Blocked ${name}`);
-        onClose();
-      },
-    });
+    // `mutateAsync` like `BlockUserDialog`, so the toast outlives the server's modal (closed with Back mid-save). The
+    // error shows below while it's still here
+    mutation.mutateAsync(patch).then(() => {
+      toast((blocked) ? `Unblocked ${name}` : `Blocked ${name}`);
+      onClose();
+    }, () => {});
   };
 
   return (
     <Modal labelledBy={titleId} onClose={() => !mutation.isPending && onClose()} className='max-w-lg'>
       <form
         className='p-5 sm:p-6'
+        data-state={dialogFormState(mutation)}
         onSubmit={(event) => {
           event.preventDefault();
           if (!mutation.isPending) {

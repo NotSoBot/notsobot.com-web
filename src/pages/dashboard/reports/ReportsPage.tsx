@@ -41,6 +41,7 @@ import { cn, formatDate, formatDateTime, formatNumber, toDate } from '@/lib/util
 
 import { Segmented } from '@/components/ui/Segmented';
 
+import { listView } from '../files/listView';
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
 import { REPORT_STATUSES, REPORT_TARGET_LABELS, reportJumpUrl, reportStatusInfo, reportTypeInfo, ROW_EDGE_BAR } from './reportLabels';
 import { REPORT_STAFF_NAME, ReportThread } from './ReportThread';
@@ -150,6 +151,7 @@ function BotReportsTab() {
   const linked = useMeReportQuery(openId, !listedItem);
   const openItem = listedItem ?? linked.data ?? null;
   const steppingBack = useStepBackFromEmptyPage({page, setPage, data, isPlaceholderData, pageSize: ME_REPORTS_PAGE_SIZE});
+  const listState = listView({pending: isPending, steppingBack, failed: isError, count: items.length});
   const pagination = {
     page,
     count: data?.count ?? 0,
@@ -192,28 +194,30 @@ function BotReportsTab() {
         </label>
       </div>
 
-      {(isPending || steppingBack) ? (
-        <ListSkeleton/>
-      ) : (isError && !items.length) ? (
-        <ErrorPanel title={t('reports.load_error')} message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
-      ) : (!items.length) ? (
-        <EmptyState
-          icon={<MessageSquareWarning className='size-10'/>}
-          title={(debouncedQuery) ? t('reports.empty_search') : (status === null) ? t('reports.empty') : t('reports.empty_status', {status: reportStatusInfo(status).label.toLowerCase()})}
-        >
-          {(debouncedQuery) ? t('reports.empty_search_description') : (!filtered) ? (
-            rich('reports.empty_description', {code: (chunk) => <code className='text-fg'>{chunk}</code>, b: (chunk) => <span className='text-fg'>{chunk}</span>})
-          ) : null}
-        </EmptyState>
-      ) : (
-        <>
-          {(pagination.count > ME_REPORTS_PAGE_SIZE) ? <Pagination {...pagination} className='mt-0 mb-4'/> : null}
-          <ul className={cn('card divide-y divide-line transition-opacity', isPlaceholderData && 'opacity-60')}>
-            {items.map((report) => <ReportRow key={report.id} report={report} showUpdated={sortBy === 'updated'} onOpen={open}/>)}
-          </ul>
-          {(pagination.count > ME_REPORTS_PAGE_SIZE) ? <Pagination {...pagination}/> : null}
-        </>
-      )}
+      <div data-state={listState}>
+        {(listState === 'loading') ? (
+          <ListSkeleton/>
+        ) : (listState === 'error') ? (
+          <ErrorPanel title={t('reports.load_error')} message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
+        ) : (listState === 'empty') ? (
+          <EmptyState
+            icon={<MessageSquareWarning className='size-10'/>}
+            title={(debouncedQuery) ? t('reports.empty_search') : (status === null) ? t('reports.empty') : t('reports.empty_status', {status: reportStatusInfo(status).label.toLowerCase()})}
+          >
+            {(debouncedQuery) ? t('reports.empty_search_description') : (!filtered) ? (
+              rich('reports.empty_description', {code: (chunk) => <code className='text-fg'>{chunk}</code>, b: (chunk) => <span className='text-fg'>{chunk}</span>})
+            ) : null}
+          </EmptyState>
+        ) : (
+          <>
+            {(pagination.count > ME_REPORTS_PAGE_SIZE) ? <Pagination {...pagination} className='mt-0 mb-4'/> : null}
+            <ul className={cn('card divide-y divide-line transition-opacity', isPlaceholderData && 'opacity-60')}>
+              {items.map((report) => <ReportRow key={report.id} report={report} showUpdated={sortBy === 'updated'} onOpen={open}/>)}
+            </ul>
+            {(pagination.count > ME_REPORTS_PAGE_SIZE) ? <Pagination {...pagination}/> : null}
+          </>
+        )}
+      </div>
 
       {(openItem) ? (
         <AdminTagModal labelledBy={TITLE_ID} previousId={previousId} nextId={nextId} onNavigate={guard.open} onClose={guard.close} footer={false} stickyClose>
@@ -405,10 +409,11 @@ function ReportDetails({ report, navigation, onDraftChange }: {
             type='button'
             className='btn min-w-0 flex-1 border border-warning/40 bg-warning/15 px-2 text-warning-text hover:bg-warning/25 sm:flex-none sm:px-3'
             disabled={reopen.isPending}
-            onClick={() => reopen.mutate(undefined, {
-              onSuccess: () => toast(translate('reports.reopened', {id: report.id})),
-              onError: (error) => toast(errorMessage(error), 'error'),
-            })}
+            // not per-call callbacks: stepping to the next report unmounts this one, and they'd never run
+            onClick={() => reopen.mutateAsync().then(
+              () => toast(translate('reports.reopened', {id: report.id})),
+              (error) => toast(errorMessage(error), 'error'),
+            )}
           >
             {(reopen.isPending) ? <Spinner className='size-4'/> : <RotateCcw aria-hidden className='hidden size-4 shrink-0 sm:block'/>}
             <span className='truncate'>{t('reports.reopen')}</span>

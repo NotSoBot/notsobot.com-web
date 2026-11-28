@@ -13,26 +13,24 @@ import {
   JOIN_TARGETS_SHOWN,
   joinTargetKey,
   useEditingCount,
-  useGameRoomCounts,
   useJoinTargets,
+  usePlayingCount,
   type ActivityFeed,
   type JoinTarget,
 } from './counts';
-import type { GameRoomsApi } from './rooms';
 
 
 // What the Activity opens on (after sign-in) from Discord's app launcher: the media editor or the flag game. Launches
 // with media or a template skip it for a new edit, `/editor` for the editor's rooms and `/games` for the game rooms
 // (src/editor/hosts/activityLaunch.ts). Everyone in the activity picks for themselves and can come back here any time.
 // `notice`: why they're here instead (a room invite that couldn't be opened). Each card says what's going on in it here,
-// live (./counts): how many people are editing, how many games are being played. Under the two: `onYourSettings`, their
+// live (./counts): how many people are editing, how many are in the games. Under the two: `onYourSettings`, their
 // own dashboard pages (./user), for everyone signed in (dms too); `server`, the server's settings (./server), once it's
 // known they can change something there (never in a dm). Above the two, `onJoin`: the others here who are in a room (a
 // lobby they edit, a game room), each with a Join straight into it, so a Join on someone's launch message finds them
 // (`first`: whose message it was, when the launch says, their room goes first).
 // A password room still asks for its password on the way in (its list opens, saying so)
-export function ModeChoice({ api, room, onEdit, onGame, onJoin, first, onYourSettings, server, notice }: {
-  api: GameRoomsApi,
+export function ModeChoice({ room, onEdit, onGame, onJoin, first, onYourSettings, server, notice }: {
   room: ActivityFeed,
   onEdit: () => void,
   onGame: () => void,
@@ -44,7 +42,7 @@ export function ModeChoice({ api, room, onEdit, onGame, onJoin, first, onYourSet
 }) {
   const { t, plural } = useI18n();
   const editing = useEditingCount(room);
-  const games = useGameRoomCounts(api, room, null);
+  const playing = usePlayingCount(room);
   const targets = useJoinTargets(room, first ?? null).slice(0, JOIN_TARGETS_SHOWN);
   return (
     <div className='mx-auto flex min-h-[var(--editor-height,100dvh)] w-full max-w-3xl flex-col justify-center gap-6 px-4 py-8'>
@@ -73,8 +71,8 @@ export function ModeChoice({ api, room, onEdit, onGame, onJoin, first, onYourSet
           accent='bg-surface-3 text-fg'
           title={t('games.choice.games_title')}
           description={t('games.choice.games_description')}
-          status={(games === null) ? null : (games.playing) ? plural('games.choice.playing', games.playing) : t('games.choice.playing_none')}
-          live={Boolean(games?.playing)}
+          status={(playing === null) ? null : (playing) ? plural('games.choice.playing', playing) : t('games.choice.playing_none')}
+          live={Boolean(playing)}
           onClick={onGame}
         />
       </div>
@@ -146,7 +144,8 @@ function ChoiceCard({ icon: Icon, accent, title, description, status, live, onCl
 
 
 // Who's in a room here, a row each: their face, what they're in and a Join. One join at a time, the row's button says
-// it's on its way (another tap would race it)
+// it's on its way (another tap would race it). Rows carry `data-target` (`joinTargetKey`) and `data-state` (`idle`,
+// `joining`)
 function JoinRows({ targets, onJoin }: {targets: Array<JoinTarget>, onJoin: (target: JoinTarget) => Promise<void> | void}) {
   const { t } = useI18n();
   const [ joining, setJoining ] = useState<string | null>(null);
@@ -175,7 +174,7 @@ function JoinRows({ targets, onJoin }: {targets: Array<JoinTarget>, onJoin: (tar
           const key = joinTargetKey(target);
           const what = (target.kind === 'editor') ? t('games.choice.join_editing') : t('games.choice.join_playing', {game: t(gameInfo(target.game).title)});
           return (
-            <li key={key} className='flex items-center gap-3 rounded-2xl border border-line-strong bg-surface p-3'>
+            <li key={key} data-target={key} data-state={(joining === key) ? 'joining' : 'idle'} className='flex items-center gap-3 rounded-2xl border border-line-strong bg-surface p-3'>
               <MemberAvatar member={target.member} className='size-10 shrink-0'/>
               <span className='flex min-w-0 flex-1 flex-col'>
                 <span className='truncate font-semibold text-white'>{target.member.username}</span>

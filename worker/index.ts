@@ -29,9 +29,12 @@ import { Layout as PortugueseLayout } from '../src/i18n/locales/pt/layout';
 import { Tags as SpanishTags } from '../src/i18n/locales/es/tags';
 import { Tags as PortugueseTags } from '../src/i18n/locales/pt/tags';
 import type { EditorCatalogue, EditorTemplate } from '../src/editor/types';
-import { DASHBOARD_SERVER_TABS, Routes, TAG_ADD_PARAM, TAG_ADD_VALUE } from '../src/routes';
-import { PAGE_ALIASES, PAGES, pageTitle, SITE_NAME, type PageKey, type PageMeta } from '../src/seo';
+import { Routes, TAG_ADD_PARAM, TAG_ADD_VALUE } from '../src/routes';
+import { PAGES, pageTitle, SITE_NAME, type PageKey, type PageMeta } from '../src/seo';
 import { localizedPage } from '../src/seoTranslations';
+
+import { fetchApi } from './api';
+import { findPage, looksLikeFile, PAGE_LIST, serveFile, SITEMAP_PATHS, type Page } from './pages';
 
 
 interface Env {
@@ -70,51 +73,6 @@ const SERVER_RENDERED_PAGES: ReadonlySet<string> = new Set<PageKey>([
   'GUIDES',
   'GUIDE_MEDIA_EDITOR',
 ]);
-
-interface Page {
-  key: string,
-  meta: PageMeta,
-  // where the page really lives. null for paths with a `:param`, whose canonical url is the request's own path
-  canonical: string | null,
-  matcher: RegExp,
-}
-
-// react router matches case-insensitively and ignores trailing slashes
-function matcherFor(path: string): RegExp {
-  const source = path.split('/').map((segment) => {
-    return (segment.startsWith(':')) ? '[^/]+' : segment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  }).join('/');
-  return new RegExp(`^${(source === '/') ? '' : source}/*$`, 'i');
-}
-
-// every path src/router.tsx renders a page (or redirect) for, from the same metadata the client uses.
-// anything else gets the not-found page and a 404, like the client-side `*` route
-const PAGE_LIST: Array<Page> = [
-  ...(Object.keys(PAGES) as Array<PageKey>).map((key) => ({
-    key,
-    meta: PAGES[key],
-    canonical: (Routes[key].includes(':')) ? null : Routes[key],
-    matcher: matcherFor(Routes[key]),
-  })),
-  ...Object.entries(PAGE_ALIASES).map(([ path, key ]) => ({
-    key,
-    meta: PAGES[key],
-    canonical: Routes[key],
-    matcher: matcherFor(path),
-  })),
-  // a server's pages are child routes without metadata of their own, they're their server's page
-  ...DASHBOARD_SERVER_TABS.map((tab) => ({
-    key: 'DASHBOARD_SERVER' as const,
-    meta: PAGES.DASHBOARD_SERVER,
-    canonical: null,
-    matcher: matcherFor(`${Routes.DASHBOARD_SERVER}/${tab}`),
-  })),
-];
-
-const SITEMAP_PATHS = (Object.keys(PAGES) as Array<PageKey>)
-  .filter((key) => PAGES[key].index && !Routes[key].includes(':'))
-  .map((key) => Routes[key]);
-
 
 interface Embed {
   meta: PageMeta,
@@ -336,27 +294,6 @@ const EMBED_DESCRIPTION_MAX_LENGTH = 280;
 
 function truncate(value: string, length: number): string {
   return (value.length <= length) ? value : `${value.slice(0, length - 1).trimEnd()}…`;
-}
-
-
-// a public api GET, null when it fails or doesn't answer in time so the page's generic embed is used instead.
-// cached, since discord, twitter etc. often fetch a link several times in a row
-async function fetchApi<T>(env: Env, path: string, query: Record<string, string>, cacheTtl: number): Promise<T | null> {
-  // notsobot.com/api/* skips workers, so this goes straight to the api origin
-  const url = new URL(`https://${env.SITE_DOMAIN}/api${path}`);
-  for (const [ key, value ] of Object.entries(query)) {
-    url.searchParams.set(key, value);
-  }
-  try {
-    const response = await fetch(url, {
-      headers: {accept: 'application/json'},
-      signal: AbortSignal.timeout(3000),
-      cf: {cacheTtl, cacheEverything: true},
-    });
-    return (response.ok) ? await response.json<T>() : null;
-  } catch {
-    return null;
-  }
 }
 
 
@@ -583,8 +520,9 @@ function slashCommandMention(command: Command | undefined): string | null {
 }
 
 
-// how to run one variant, labelled so it's clear they're all the same command under different names
-function commandUsage(language: Language, metadata: CommandMetadata): string {
+// how to run one variant, labelled so it's clear they're all the same command under different names. null for a type
+// this build doesn't know (it comes off the wire), which is left out of the list instead of printing `undefined`
+function commandUsage(language: Language, metadata: CommandMetadata): string | null {
   const name = escapeMarkdown(metadata.name);
   const { usage } = EMBED_TEXT[language];
   switch (metadata.type) {
@@ -594,6 +532,11 @@ function commandUsage(language: Language, metadata: CommandMetadata): string {
     case CommandTypes.APPLICATION_SLASH: return `**${usage.slash}** ${mentionFor(metadata) ?? `\`/${metadata.name}\``}`;
     case CommandTypes.APPLICATION_MENU_USER: return `**${usage.userApp}** ${usage.userMenu} ${name}`;
     case CommandTypes.APPLICATION_MENU_MESSAGE: return `**${usage.messageApp}** ${usage.messageMenu} ${name}`;
+    default: {
+      const unknown: never = metadata.type;
+      void unknown;
+      return null;
+    }
   }
 }
 
@@ -630,7 +573,10 @@ function commandEmbed(language: Language, command: Command, metadata: CommandMet
   }
   // every way to run it, whichever variant the link is for: slash, then prefix, then the context menus
   const variants = enabledCommandVariants(command).sort((x, y) => compareCommandTypes(x.type, y.type));
-  text.push({type: 10, content: variants.map((variant) => `-# ${commandUsage(language, variant)}`).join('\n')});
+  const usages = variants.map((variant) => commandUsage(language, variant)).filter((usage) => usage !== null);
+  if (usages.length) {
+    text.push({type: 10, content: usages.map((usage) => `-# ${usage}`).join('\n')});
+  }
 
   return {
     meta: {title: name, description: description || words.commandFallback(words.commandTypes[metadata.type])},
@@ -862,11 +808,18 @@ async function renderPage(request: Request, env: Env, context: ExecutionContext 
   const language = split.language ?? DEFAULT_LANGUAGE;
   const path = split.path;
 
-  // anything else that looks like a file is served as-is, unless it's a page: command ids have dots in them
-  // (/commands/media.iv.manipulation.caption)
-  const page = site.pages.find((item) => item.matcher.test(path)) ?? null;
-  if ((!page && /\.[a-z0-9]+$/i.test(url.pathname)) || (request.method !== 'GET' && request.method !== 'HEAD')) {
+  // anything else that looks like a file is served as-is when static assets has it, unless it's a page: command ids
+  // have dots in them (/commands/media.iv.manipulation.caption). One it doesn't have (`/x.php`, `/.env`) falls through
+  // to the not-found page and its 404 below, like any path that's no page (`/wp-admin`)
+  const page = findPage(site.pages, path);
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
     return env.ASSETS.fetch(request);
+  }
+  if (!page && looksLikeFile(url.pathname)) {
+    const file = await serveFile(request, env.ASSETS);
+    if (file) {
+      return file;
+    }
   }
 
   const shell = await site.shell(env, url);

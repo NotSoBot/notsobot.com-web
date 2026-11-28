@@ -20,6 +20,8 @@ import { DeleteMeTagDialog } from './DeleteMeTagDialog';
 import { TagLocationStrip, TagModalHeader } from './TagDetailsModal';
 import { TagBlobsEditor } from './TagBlobsEditor';
 import { TagDirectoryPanel } from './TagDirectoryPanel';
+import { useDraft } from '../settings/useDraft';
+import { isTagNotFound } from './tagErrors';
 import { dashboardTagEditPath, TAG_CONTENT_MAX, TAG_NAME_MAX } from './tagMeta';
 import { StorageScopeForm } from './StorageScopeForm';
 import { TagVariablesEditor } from './TagVariablesEditor';
@@ -43,7 +45,7 @@ const TITLE_ID = 'dashboard-tag-editor-title';
 export function TagEditorModal({ tagId, onBack, onClose }: {tagId: string, onBack: (id: string) => void, onClose: () => void}) {
   const { t } = useI18n();
   const { data: tag, isPending, isError, error, refetch, isRefetching } = useMeTagQuery(tagId);
-  const notFound = error instanceof ApiRequestError && (error.status === 404 || error.code === ApiErrorCodes.UNKNOWN_TAG);
+  const notFound = isTagNotFound(error);
 
   return (
     <Modal labelledBy={TITLE_ID} onClose={onClose} stickyClose={!!tag}>
@@ -288,11 +290,11 @@ function AliasStorageNote({ tag, kind }: {tag: Tag, kind: 'variables' | 'blobs'}
 }
 
 
-interface Draft {
+type Draft = {
   name: string,
   content: string,
   nsfw: boolean,
-}
+};
 
 
 function TagContentForm({ tag, readOnly, onDirtyChange }: {tag: Tag, readOnly: boolean, onDirtyChange: (dirty: boolean) => void}) {
@@ -300,11 +302,11 @@ function TagContentForm({ tag, readOnly, onDirtyChange }: {tag: Tag, readOnly: b
   const toast = useToast();
   const patch = usePatchMeTagMutation(tag.id);
 
-  // null = showing the saved tag; edits create a draft, saving/discarding drops it
-  const [ draft, setDraft ] = useState<Draft | null>(null);
+  // only the fields that were edited, over the saved tag: one that wasn't touched shows (and saves) the tag's own value,
+  // even when the editor opened on the list's copy of it and the fresh one came in after the first keystroke
   const base: Draft = useMemo(() => ({name: tag.name, content: tag.content, nsfw: tag.nsfw}), [tag]);
-  const values = draft ?? base;
-  const dirty = !!draft && (draft.name !== base.name || draft.content !== base.content || draft.nsfw !== base.nsfw);
+  const draft = useDraft(base);
+  const { values, dirty } = draft;
 
   useEffect(() => {
     onDirtyChange(dirty);
@@ -315,7 +317,9 @@ function TagContentForm({ tag, readOnly, onDirtyChange }: {tag: Tag, readOnly: b
     if (!patch.isPending) {
       patch.reset();
     }
-    setDraft((previous) => ({...(previous ?? base), ...changes}));
+    for (const key of Object.keys(changes) as Array<keyof Draft>) {
+      draft.set(key, changes[key]!);
+    }
   };
 
   const trimmedName = values.name.trim();
@@ -340,11 +344,11 @@ function TagContentForm({ tag, readOnly, onDirtyChange }: {tag: Tag, readOnly: b
     if (values.nsfw !== base.nsfw) {
       body.nsfw = values.nsfw;
     }
-    const sent = draft;
+    const sent = draft.changes;
     patch.mutate(body, {
       onSuccess: () => {
-        // edits made while it was saving stay (every edit makes a new draft)
-        setDraft((current) => (current === sent) ? null : current);
+        // edits made while it was saving stay
+        draft.commit(sent);
         toast(translate('dtags.editor.saved'));
       },
       // no toast for a failure: it shows above the save bar (or under the name, when it's taken) and in the bar itself,
@@ -377,7 +381,7 @@ function TagContentForm({ tag, readOnly, onDirtyChange }: {tag: Tag, readOnly: b
             label={t('dtags.editor.name')}
             counter={<CharCounter length={trimmedName.length} max={TAG_NAME_MAX}/>}
             hint={t('dtags.editor.name_hint')}
-            error={(draft) ? nameError : null}
+            error={('name' in draft.changes) ? nameError : null}
           >
             {(props) => (
               <input
@@ -430,7 +434,7 @@ function TagContentForm({ tag, readOnly, onDirtyChange }: {tag: Tag, readOnly: b
             status={(saveError) ? <span className='text-danger-text'>{saveError}</span> : undefined}
             onDiscard={() => {
               patch.reset();
-              setDraft(null);
+              draft.reset();
             }}
           />
         ) : null}

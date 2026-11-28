@@ -33,7 +33,7 @@ type Dialog =
 
 export function ApplicationsPage() {
   const { t, rich } = useI18n();
-  const { data, isPending, isError, error, isRefetching, refetch } = useMeApplicationsQuery();
+  const { data, isPending, error, isRefetching, refetch } = useMeApplicationsQuery();
   const create = useCreateMeApplicationMutation();
   const rename = usePatchMeApplicationMutation();
   const remove = useDeleteMeApplicationMutation();
@@ -104,7 +104,8 @@ export function ApplicationsPage() {
 
       {(isPending) ? (
         <ListSkeleton/>
-      ) : (isError) ? (
+      ) : (!data) ? (
+        // only when nothing loaded: a failed background refetch keeps what's on screen
         <ErrorPanel title={t('apps.load_error')} message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
       ) : (!items.length) ? (
         <>

@@ -1847,8 +1847,10 @@ export interface AdminUserPatch {
   blocked_reason?: string | null,
   // iso time the block lifts on its own, null for permanent. making a block end sooner is owner only
   blocked_until?: string | null,
-  // owner only; the OWNER bit can't be changed from the dashboard
-  flags?: number,
+  // owner only, `UserFlags` bit masks applied atomically to the flags as saved: `flags_add` turns bits on,
+  // `flags_remove` off (src/lib/api/userFlagsPatch.ts). The OWNER bit can't be changed from the dashboard
+  flags_add?: number,
+  flags_remove?: number,
   premium_type?: number,
   // anyone on staff can place one, only owners lift it
   legal_hold?: boolean,

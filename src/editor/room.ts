@@ -218,8 +218,10 @@ export class EditorRoom {
   private moderationWaiters = new Map<string, (result: ModerationResult) => void>();
 
   // `options`: notsogames.com's games socket (src/games/play/transport.ts) says more in its `hello` (the page's language)
-  // and answers it with its own `ready`, which `readReady` reads as this one's
-  constructor(private readonly url: string, private readonly token: string, private readonly options: EditorRoomOptions = {}) {}
+  // and answers it with its own `ready`, which `readReady` reads as this one's. `token`: a function for one that can
+  // change while it runs (the Activity signs in again when its token is dropped, ./hosts/activityToken): every `hello`
+  // sends the one held then, a reconnect with the dropped one was turned away for good (4001)
+  constructor(private readonly url: string, private readonly token: string | (() => string | null), private readonly options: EditorRoomOptions = {}) {}
 
   get isOpen(): boolean {
     return this.status === 'open' && this.socket?.readyState === WebSocket.OPEN;
@@ -555,7 +557,7 @@ export class EditorRoom {
     }, CONNECT_TIMEOUT);
     socket.addEventListener('open', () => {
       // a socket can't carry an authorization header, the token is the first message
-      socket.send(JSON.stringify({...this.options.hello, op: 'hello', token: this.token}));
+      socket.send(JSON.stringify({...this.options.hello, op: 'hello', token: (typeof this.token === 'function') ? this.token() : this.token}));
       activityLog.add('socket', 'open, → hello (token not logged), waiting for ready');
     });
     socket.addEventListener('error', () => {

@@ -174,7 +174,7 @@ export function createEditorApi(request: EditorRequest) {
       timeout: 60 * 1000,
     }),
     // "Post in chat": the bot posts a render or a template card in the activity's channel, when they could post there
-    activityPost: (instanceId: string, body: ActivityPostBody) => request<{posted: boolean, reason?: string}>(
+    activityPost: (instanceId: string, body: ActivityPostBody) => request<{posted: boolean, reason?: PostReason}>(
       `/editor/activity/${pathId(instanceId)}/post`,
       {method: 'POST', body, timeout: 60 * 1000},
     ),
@@ -258,6 +258,20 @@ export interface RoomSettings {
 // `posted`: the bot posted it in the activity's channel, `dialog`: Discord's (or the device's) own share opened
 export type ShareOutcome = 'posted' | 'dialog';
 
+// why the bot couldn't post (notsobot.api's editor/sharing.py `PostCheck.reason`, `too_big` from Discord's 413)
+export type PostReason = 'dm' | 'private' | 'permissions' | 'discord' | 'too_big';
+
+// A render's share to channel, in the order it's tried: `posted` the bot posted it; `sent` they sent it themselves
+// through Discord's share dialog in an App Channel (`SHARE_CONTENT`, the file attached); `dialog` Discord's media
+// dialog opened on desktop; `closed` a dialog was closed without sending; `opened` a phone, where Discord can't share
+// the file: its nsb.gg page opened in their browser to save or share it, `reason` is why the bot couldn't post
+export type RenderShareOutcome =
+  | {kind: 'posted'}
+  | {kind: 'sent'}
+  | {kind: 'dialog'}
+  | {kind: 'closed'}
+  | {kind: 'opened', reason: PostReason | null};
+
 
 // `POST /editor/activity/<id>/post`: what the bot posts for them, `posted: false` with why when it can't. `invite`: a
 // room invite with a Join button (`invite_code`)
@@ -282,8 +296,8 @@ export interface EditorHost {
   // so it follows the Activity switching language after sign-in
   leaveLabel?: TranslationKey,
   // `share`: the Activity's share-to-channel, absent on the web. `filename`: the document's file name, what it's called
-  // in chat. `posted`: the bot posted it in the channel ("Post in chat"), otherwise Discord's own dialog opened
-  share?: (url: string, filename: string, documentId: string) => Promise<ShareOutcome>,
+  // in chat. `mimetype`: the render's, what Discord's dialogs will take depends on it
+  share?: (url: string, filename: string, documentId: string, mimetype: string) => Promise<RenderShareOutcome>,
   // links leaving the editor (download, premium): the Activity has to ask Discord to open them
   openExternal?: (url: string) => void,
   // the Activity's shared room, every change goes through it

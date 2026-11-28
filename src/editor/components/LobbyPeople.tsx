@@ -13,6 +13,9 @@ import { canModerateRoom, CloseRoomDialog, RoomSettingsDialog } from './RoomMode
 
 // how many faces show before the rest become "+N"
 const SHOWN_FACES = 4;
+// the header's people list is w-60, and keeps this far from the screen's edge
+const LIST_WIDTH = 240;
+const LIST_EDGE_GAP = 8;
 
 
 // Discord's default avatar for an id, null for ids that aren't snowflakes (web guests). Room members carry no
@@ -89,6 +92,9 @@ export function LobbyPeople({ editors, room, documentId, ownerId, roomName, lobb
   const { t } = useI18n();
   const you = room.you;
   const [ panel, setPanel ] = useState<PeoplePanel | null>(null);
+  // which edge of the faces the list hangs from. The header wraps, so on a phone the faces start a row at the left
+  // and a list hung from their right edge ran off the screen; it's picked from where they are when it opens
+  const [ align, setAlign ] = useState<'start' | 'end'>('end');
   const moderates = canModerateRoom(room, ownerId);
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -140,13 +146,20 @@ export function LobbyPeople({ editors, room, documentId, ownerId, roomName, lobb
         aria-controls={listId}
         aria-label={label}
         title={label}
-        onClick={() => setPanel((current) => (current) ? null : {kind: 'list'})}
+        onClick={() => {
+          const rect = rootRef.current?.getBoundingClientRect();
+          if (rect) {
+            // the list's width (w-60) and a little room from the screen's edge
+            setAlign((rect.right >= LIST_WIDTH + LIST_EDGE_GAP) ? 'end' : 'start');
+          }
+          setPanel((current) => (current) ? null : {kind: 'list'});
+        }}
         className='flex min-h-10 items-center rounded-lg px-1 hover:bg-surface'
       >
         <MemberFaces members={editors}/>
       </button>
       {(panel) ? (
-        <div id={listId} className='absolute right-0 top-full z-30 mt-1 w-60 rounded-lg border border-line-strong bg-surface-2 p-2 shadow-xl'>
+        <div id={listId} data-align={align} className={cn('absolute top-full z-30 mt-1 w-60 max-w-[calc(100vw-1rem)] rounded-lg border border-line-strong bg-surface-2 p-2 shadow-xl', (align === 'end') ? 'right-0' : 'left-0')}>
           <p className='px-1 pb-1.5 text-xs font-semibold text-subtle'>{label}</p>
           <ul className='flex max-h-72 flex-col gap-0.5 overflow-y-auto'>
             {editors.map((member) => (

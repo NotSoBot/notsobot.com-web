@@ -24,18 +24,28 @@ export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played'
 const LOBBY_RULES: ReadonlyArray<LobbyRulesPref> = ['until_played', 'always', 'never'];
 
 
-function read(): ActivityPrefs {
+// what's saved, null when storage can't be read at all (a value that isn't ours reads as the defaults)
+function readStored(): ActivityPrefs | null {
+  let raw: string | null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    const stored = (raw) ? JSON.parse(raw) as Partial<Record<keyof ActivityPrefs, unknown>> : {};
-    return {
-      lobbyRules: (LOBBY_RULES.includes(stored.lobbyRules as LobbyRulesPref)) ? stored.lobbyRules as LobbyRulesPref : DEFAULT_ACTIVITY_PREFS.lobbyRules,
-      guideDots: (typeof stored.guideDots === 'boolean') ? stored.guideDots : DEFAULT_ACTIVITY_PREFS.guideDots,
-      lessMotion: (typeof stored.lessMotion === 'boolean') ? stored.lessMotion : DEFAULT_ACTIVITY_PREFS.lessMotion,
-    };
+    raw = window.localStorage.getItem(STORAGE_KEY);
   } catch {
-    return DEFAULT_ACTIVITY_PREFS;
+    return null;
   }
+  let stored: Partial<Record<keyof ActivityPrefs, unknown>> = {};
+  try {
+    const parsed: unknown = (raw) ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === 'object') {
+      stored = parsed as Partial<Record<keyof ActivityPrefs, unknown>>;
+    }
+  } catch {
+    // not json: the defaults
+  }
+  return {
+    lobbyRules: (LOBBY_RULES.includes(stored.lobbyRules as LobbyRulesPref)) ? stored.lobbyRules as LobbyRulesPref : DEFAULT_ACTIVITY_PREFS.lobbyRules,
+    guideDots: (typeof stored.guideDots === 'boolean') ? stored.guideDots : DEFAULT_ACTIVITY_PREFS.guideDots,
+    lessMotion: (typeof stored.lessMotion === 'boolean') ? stored.lessMotion : DEFAULT_ACTIVITY_PREFS.lessMotion,
+  };
 }
 
 // one object until a change, useSyncExternalStore compares snapshots by identity
@@ -44,20 +54,44 @@ const listeners = new Set<() => void>();
 
 export function activityPrefs(): ActivityPrefs {
   if (!current) {
-    current = (typeof window === 'undefined') ? DEFAULT_ACTIVITY_PREFS : read();
+    current = (typeof window === 'undefined') ? DEFAULT_ACTIVITY_PREFS : (readStored() ?? DEFAULT_ACTIVITY_PREFS);
   }
   return current;
 }
 
+// A change goes onto what's saved now, not what this page read first: the games half's page (notsogames.com-web,
+// same origin under the Activity's proxy) writes the same key, and a stale copy here would put back what it changed. Storage that can't be read, or
+// that refused this page's last write, keeps this page's own copy (it has changes storage doesn't)
+let unsaved = false;
+
 export function setActivityPrefs(changes: Partial<ActivityPrefs>): void {
-  current = {...activityPrefs(), ...changes};
+  current = {...(((unsaved) ? null : readStored()) ?? activityPrefs()), ...changes};
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+    unsaved = false;
   } catch {
     // this visit only
+    unsaved = true;
   }
   applyActivityMotion();
   listeners.forEach((listener) => listener());
+}
+
+// the other half's page changed them (the browser tells every other page on this origin): read again, re-render, and
+// its Less motion applies here too
+function onStorage(event: StorageEvent): void {
+  if (event.key !== STORAGE_KEY && event.key !== null) {
+    return;
+  }
+  // what the other page saved wins over a change of this one's storage never took
+  unsaved = false;
+  current = null;
+  applyActivityMotion();
+  listeners.forEach((listener) => listener());
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', onStorage);
 }
 
 function subscribe(listener: () => void): () => void {

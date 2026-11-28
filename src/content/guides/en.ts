@@ -90,7 +90,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               '**Global**: rooms listed in every server’s Activity. People from other servers see your Discord name and avatar, and you see theirs.',
             ]},
             {kind: 'text', text: 'Search rooms by name, pick a game, and sort them by **Filling up**, **Playing now** or **Newest**.'},
-            {kind: 'text', text: '**Quick play** joins the lobby with the most players in the tab you’re on. It skips rooms with a password, watch-only rooms, rooms you were removed from and solo games. When there’s none, it makes a new room for you.'},
+            {kind: 'text', text: '**Quick play** joins the lobby with the most players in the tab you’re on. When there’s none, it joins the game in progress with the most players, and you play from the round that’s on. It skips rooms with a password, watch-only rooms, full rooms, rooms you were removed from and solo games. When there’s nothing to join, it makes a new room for you.'},
             {kind: 'text', text: 'When you make a room with **New room**, you pick:'},
             {kind: 'list', items: [
               'A name. Leave it empty and it’s called after you.',
@@ -98,7 +98,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               '**Everyone** or **Password**. With a password, only people who know it can play or watch.',
               '**Watch-only**: anyone who joins from then on only watches. You and whoever’s already playing keep playing.',
             ]},
-            {kind: 'tip', text: 'You can have 2 rooms open in a server and 1 global room at a time, and a server has room for 20. Solo games don’t count. A room goes away about 10 minutes after everyone has left.'},
+            {kind: 'tip', text: 'You can have 2 rooms open in a server and 1 global room at a time, and a server has room for 20. Solo games don’t count. A room leaves the list as soon as everyone has left, and closes a minute later.'},
           ],
         },
         {
@@ -110,6 +110,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               'The **creator** can rename the room, change its password, turn watch-only on or off, remove people and close the room.',
               'In a server room, the server’s moderators can remove people and close it too. Global rooms are moderated by their creator and NotSoBot staff, not by server moderators.',
               'Someone who was removed can’t come back into that room. Closing a room ends its game and sends everyone back to the room list.',
+              'They can be removed during a game too, from the scores or the People button.',
             ]},
             {kind: 'tip', text: 'Ending a game early takes everyone back to the lobby. The points people scored so far still go to their totals.'},
           ],
@@ -162,7 +163,8 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'list', items: [
               'Watchers see the whole game live, but don’t answer. Press **Watch** on a room, or **Watch instead** between games.',
-              'A watcher can press **Join in** to play from the next flag, unless the room is watch-only.',
+              'A watcher can press **Join in** to play from the flag that’s up, unless the room is watch-only or full.',
+              'Joining a full room (32 players) makes you a watcher. **Join in** shows up as soon as a seat opens.',
               'Watchers aren’t waited on, so a flag still ends early once every player has answered.',
             ]},
           ],
@@ -278,11 +280,11 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'Only the host changes these, before a game starts or after one ends.'},
             {kind: 'facts', items: [
               {label: 'Grid', value: '**4×4** (the default) or **5×5**. A bigger grid has more words, and longer ones.'},
-              {label: 'Time a round', value: '60, 80 (the default) or 120 seconds.'},
+              {label: 'Time a round', value: '60 (the default), 80 or 120 seconds.'},
               {label: 'Rounds', value: '1 to 5 a game, 1 by default.'},
             ]},
             {kind: 'text', text: 'Boards are picked to have plenty of words: usually 30 or more on a 4×4 and 60 or more on a 5×5.'},
-            {kind: 'text', text: 'After a round, its words show for 10 seconds before the next one. The host can press **Next round** to go on sooner.'},
+            {kind: 'text', text: 'After a round, its words show for 15 seconds before the next one (10 when you played it alone). The host can press **Next round** to go on sooner.'},
           ],
         },
         {
@@ -311,13 +313,105 @@ export const GUIDES_ENGLISH: GuideBook = {
       ],
     },
 
+    'drop-four': {
+      title: 'Drop Four',
+      summary: 'Two players take turns dropping discs into a board. Four in a line wins.',
+      quick: [
+        'Two players take turns dropping a disc into a column. It falls to the lowest empty well.',
+        'Four of your discs in a line wins: across, up and down, or diagonally.',
+        'A full board with no line is a tie.',
+        'Each turn has a clock. Run out of time twice in a row and you lose the match.',
+        'Play solo against NotSoBot on Easy, Normal or Hard.',
+        'A win adds 12 to your [game points](guide:game-points), a tie 6, a loss 3. Games against NotSoBot add none.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Drop Four is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
+              'On the Games tab, pick **Drop Four**.',
+              'Press **Play** on a room with one player waiting, use **Quick play**, make your own with **New room**, or press **Play solo** to play NotSoBot.',
+              'Once two players are in the room, the host presses **Start game**. Anyone else who comes in watches.',
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Dropping discs',
+          blocks: [
+            {kind: 'text', text: 'On your turn, tap anywhere in a column (or click it) and your disc falls to the lowest empty well in it. With a mouse, your disc waits above the column you point at. On a keyboard, **Tab** moves between columns and **Enter** drops.'},
+            {kind: 'text', text: 'Your disc is shown on your name at the top: blurple with a ring, or amber with a dot. Whose turn it is lights up there, with their clock under it.'},
+            {kind: 'tip', text: '**Give up** under the board ends the match as a loss for you. It asks once more first.'},
+          ],
+        },
+        {
+          id: 'winning',
+          title: 'Winning',
+          blocks: [
+            {kind: 'list', items: [
+              'Four of your discs in a straight line wins: across, up and down, or diagonally. The board marks the line.',
+              'When the board fills up with no line, it’s a tie.',
+              'Running out of time twice in a row, leaving for more than 15 seconds, or giving up loses the match.',
+            ]},
+            {kind: 'text', text: 'In **Play again**, the player who lost moves first.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'The turn clock',
+          blocks: [
+            {kind: 'text', text: 'Each turn has a clock, 30 seconds by default. When it runs out, a disc drops for you in the middle-most column that has room. That’s a warning: a second time in a row and you lose the match. Dropping a disc yourself clears it.'},
+            {kind: 'text', text: 'A room can turn the clock off, but global rooms always play with one: with **None** set, they use 30 seconds.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'text', text: 'Only the host changes these, before a match starts or after one ends.'},
+            {kind: 'facts', items: [
+              {label: 'Board', value: '**7×6** (the default), **8×7** or **9×7** columns by rows.'},
+              {label: 'Line', value: '**Four** in a row, or **Five** on the 9×7 board.'},
+              {label: 'Turn clock', value: 'None, 15, 30 (the default) or 60 seconds.'},
+              {label: 'NotSoBot', value: 'In **Play solo** only, instead of the turn clock: **Easy**, **Normal** (the default) or **Hard**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Play solo** in the room list, with Drop Four picked, starts a match against NotSoBot right away. It runs in your browser: no room, no turn clock, and it keeps working on a slow connection.'},
+            {kind: 'list', items: [
+              '**Easy** looks a couple of moves ahead and sometimes plays at random. **Normal** always takes a win and blocks yours. **Hard** thinks much further ahead.',
+              'Matches against NotSoBot don’t add to your game points, your win record or your Drop Four stats. Your wins against each level are counted on the device you play on.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms, watching and points',
+          blocks: [
+            {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
+            {kind: 'list', items: [
+              'A room has two seats. Everyone else watches the match live.',
+              'When the match ends, a win adds **12** to your [game points](guide:game-points), a tie **6** and a loss **3**. A match that ends in fewer than 8 moves adds none, but still counts in your record.',
+              'If the room’s creator or a moderator removes a player mid-match, the other player wins, and nobody gets points for it. The removed player gets no record for it either. You can’t remove your own opponent: give up or close the room instead.',
+            ]},
+          ],
+        },
+      ],
+    },
     'hold-the-line': {
       title: 'Hold the Line',
-      summary: 'Draw lines to keep Pip the frog safe from bees, bombs, boulders, spikes and lava until the clock runs out.',
+      summary: 'Draw a line to keep Pip the frog safe from bees, bombs, boulders, spikes and lava until the clock runs out.',
       quick: [
-        'Draw lines on the board, then press **Go**. Pip has to last until the clock runs out.',
-        'Lines use ink from the bar above the board. **Undo** takes the last line back, ink and all.',
-        'After Go your lines fall. A line on a bolt swings from it, and one with a bolt at each end stays put.',
+        'Draw a line on the board, then press **Go**. Pip has to last until the clock runs out.',
+        'Your line uses ink from the bar above the board, and the mark in its middle is half. **Undo** takes the line back, ink and all, to draw another; after Go it’s **Restart**.',
+        'After Go your line falls. A line on a bolt swings from it, and one with a bolt at each end stays put.',
         'Pip has 3 hearts. A bee sting costs 1, and a bomb costs 2 unless something solid is in the way.',
         'Spikes, mines, lava, a rolling boulder or falling off the board end the try right away.',
         'Stars: one for lasting, one for losing no hearts, one for using half the ink or less.',
@@ -338,14 +432,14 @@ export const GUIDES_ENGLISH: GuideBook = {
         },
         {
           id: 'drawing',
-          title: 'Drawing lines',
+          title: 'Drawing your line',
           blocks: [
             {kind: 'list', items: [
               'Press on the board and drag to draw a line, with a mouse, a finger or a pen. Let go to finish it.',
-              'Draw as many lines as you like while the ink lasts. The bar above the board shows what’s left.',
-              'A line can’t go through the ground, another line or Pip. It stops where something is in the way.',
+              'You get one line a try, as long as the ink lasts. The bar above the board shows what’s left, and the mark in its middle is half the ink.',
+              'A line can’t go through the ground or Pip. It stops against whatever is in the way, and a press on something solid starts the line where you drag off it.',
               'You can draw over lava, but a line touching it burns away once you press Go.',
-              '**Undo** takes back the last line and gives its ink back. **Restart** clears the board and starts the level over.',
+              '**Undo** takes the line back and gives its ink back, so you can draw another. Once you press Go, the same button is **Restart**, which starts the level over.',
             ]},
             {kind: 'tip', text: 'On a keyboard, **Space** or **Enter** is Go, **Z** is Undo and **R** is Restart.'},
           ],
@@ -356,12 +450,12 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Nothing moves while you draw. **Go** starts the clock in the top right corner, and everything comes to life:'},
             {kind: 'list', items: [
-              'Your lines turn solid and fall, unless a bolt holds them.',
+              'Your line turns solid and falls, unless a bolt holds it.',
               'Bees pour out of their hive and fly straight at Pip.',
               'Each bomb counts down the number on it, then blows up.',
               'Boulders roll, some drop in from the top after a moment, and crates and loose mines tumble.',
             ]},
-            {kind: 'text', text: 'Pip makes it by still having a heart when the clock reaches zero. After Go your lines are set: to change them, press **Restart**, or **Try again** once the try is over.'},
+            {kind: 'text', text: 'Pip makes it by still having a heart when the clock reaches zero. After Go your line is set: to change it, press **Restart**, or **Try again** once the try is over.'},
           ],
         },
         {
@@ -373,7 +467,6 @@ export const GUIDES_ENGLISH: GuideBook = {
               'Start or end a line close to a bolt and it snaps onto it.',
               'A line on one bolt swings around it but doesn’t fall.',
               'A line with a bolt at each end is held at both, so it stays put: a bridge or a wall that doesn’t move.',
-              'A bolt can hold more than one line.',
             ]},
           ],
         },
@@ -385,7 +478,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'facts', items: [
               {label: 'Bee sting', value: '1 heart. Pip flashes for a moment after a hit and can’t be stung again until it stops.'},
               {label: 'Bomb blast', value: '2 hearts, unless something solid is between the bomb and Pip, like a line. The dashed ring around a bomb shows how far it reaches.'},
-              {label: 'A hard knock', value: '1 heart, when a crate, a bomb or one of your lines lands on Pip fast.'},
+              {label: 'A hard knock', value: '1 heart, when a crate, a bomb or your line lands on Pip fast.'},
             ]},
             {kind: 'text', text: 'A blast also pushes everything near it away, Pip too, just less from behind a line.'},
           ],
@@ -411,7 +504,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'facts', items: [
               {label: 'Lasted', value: 'Pip still has a heart when the clock runs out.'},
               {label: 'No hearts lost', value: 'Pip finishes with all 3 hearts.'},
-              {label: 'Half the ink or less', value: 'Your lines used half the level’s ink or less.'},
+              {label: 'Half the ink or less', value: 'Your line used half the level’s ink or less: it’s the mark in the middle of the ink bar.'},
             ]},
             {kind: 'text', text: 'Your best stars on each level are kept, and the level list shows your total. One star is enough to open the next level, so you can come back for the others later.'},
           ],
@@ -450,7 +543,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               '**On notsogames.com:** open **Loose Ends** on the home page, or go to `notsogames.com/loose-ends`.',
               '**In the Activity:** use `/games play` (or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**), then pick **Loose Ends** on the Games tab.',
             ]},
-            {kind: 'text', text: 'Then play the **Daily puzzle**, or pick a board size under **Boards** to play its next level.'},
+            {kind: 'text', text: 'Then play the **Daily puzzle**, or pick a board size under **Boards** and press **Play** for its next level.'},
           ],
         },
         {
@@ -491,7 +584,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'hints',
           title: 'Hints',
           blocks: [
-            {kind: 'text', text: '**Hint** lays down one thread from the puzzle’s own answer, for the first pair that isn’t joined yet. Threads in its way are cut back, and since most boards have more than one answer, it may not match the one you’re building. Use as many as you need: any hint costs the no hints star for that try.'},
+            {kind: 'text', text: '**Hint** lays down one thread from the puzzle’s own answer, for the first pair that isn’t joined yet. Threads in its way are cut back, and since most boards have more than one answer, it may not match the one you’re building. Use as many as you need: any hint costs the no hints star for that try. The first **Hint** of a try asks first: press it again to use it.'},
           ],
         },
         {
@@ -500,7 +593,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'list', items: [
               'There are five board sizes, from 5×5 to 9×9.',
-              'Each size has its own levels, and they never run out. Its button opens the level after the highest one you’ve solved.',
+              'Each size has its own levels, and they never run out. Its card starts on the level after the highest one you’ve solved; use ‹ and › to go back to any level you’ve solved and play it again for more stars. Your best stars on each level are kept, and your place doesn’t move back.',
               'Every size starts easy, with lots of short threads, and gets harder up to about level 40. Harder boards have fewer, longer threads and fewer moves you’re forced into.',
               'After level 40, every level stays hard, each in its own way.',
               'There’s no time limit and no limit on moves, restarts or hints. A hint only costs the No hints star.',
@@ -548,10 +641,10 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'earning',
           title: 'Earning points',
           blocks: [
-            {kind: 'text', text: 'Every game adds to the same total. [Flag Guesser](guide:flag-guesser)’s points count one for one. [Letter Trail](guide:letter-trail) scores run higher for the same time played, so a quarter of its score counts, rounded up: a game of 50 adds 13.'},
+            {kind: 'text', text: 'Every game adds to the same total. [Flag Guesser](guide:flag-guesser)’s points count one for one. [Letter Trail](guide:letter-trail) scores run higher for the same time played, so a quarter of its score counts, rounded up: a game of 50 adds 13. A [Drop Four](guide:drop-four) win adds 12, a tie 6 and a loss 3.'},
             {kind: 'list', items: [
               '**In chat:** each flag you name in `/games flag-guesser` counts right away.',
-              '**In the Activity:** your score counts when the game ends, after the last flag or round, or when the host ends it early. Everyone with points gets them, even someone removed partway through.',
+              '**In the Activity:** your score counts when the game ends: after the last flag or round, when the host ends it early, or a minute after everyone has left (closed the Activity, lost their connection) if nobody comes back. Everyone with points gets them, even someone removed partway through.',
               'Points from a server count toward that server’s board. Points from a global room or a DM only count toward the global board.',
             ]},
             {kind: 'tip', text: 'A game’s final scores in the Activity say how many points it added to your total.'},
@@ -625,7 +718,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'Retro plays NES, SNES, Game Boy, Game Boy Color and Game Boy Advance games.'},
             {kind: 'list', items: [
               'It reads the file itself to tell which console it’s for, so the name doesn’t matter.',
-              'A .zip works too: Retro opens it and plays the first game it finds inside.',
+              'A .zip works too. With one game inside it starts; with several, they’re all added to **Your games** to pick from. You can also choose or drop several files at once.',
               'A file that isn’t a game Retro plays is turned away, with a line saying why.',
             ]},
           ],
@@ -684,17 +777,18 @@ export const GUIDES_ENGLISH: GuideBook = {
               '**Sound:** **Mute** and **Volume**, kept on this device.',
               '**Restart game:** starts over. Anything since the game last saved is lost, your save states stay.',
             ]},
-            {kind: 'tip', text: 'The X at the top left closes the game and takes you back to Your games. The game’s own save is kept first.'},
+            {kind: 'tip', text: 'The X at the top left closes the game and takes you back to Your games. Retro keeps your place, and the game’s own save, so the next time you open it you can **Continue** where you left off or **Start over**. It only asks first if your place couldn’t be kept (for example, the device is full). On notsogames.com the browser’s back button does the same.'},
           ],
         },
         {
           id: 'saves',
           title: 'Save states and game saves',
           blocks: [
-            {kind: 'text', text: 'Retro keeps two kinds of saves, both on this device:'},
+            {kind: 'text', text: 'Retro keeps three kinds of saves, all on this device:'},
             {kind: 'facts', items: [
               {label: 'Save states', value: 'A snapshot of the game as it is right now, made from the menu. Each game has 4 slots, each with a picture of the screen and when it was saved. **Save** fills a slot (replacing what was in it), **Load** takes you back to it.'},
               {label: 'Game saves', value: 'The saves the game makes itself, for games that can save. Retro keeps them on its own whenever the game saves, and they’re there the next time you start the game.'},
+              {label: 'Where you left off', value: 'Retro also keeps the game as it was when you closed it, switched away, or every 30 seconds while you play. It isn’t one of your 4 slots. When you open the game again, **Continue** takes you back there and **Start over** opens the game from its own last save. If the game saved by itself after that point, Retro says so and suggests **Start over**.'},
             ]},
             {kind: 'text', text: 'On notsogames.com, **Export save** downloads the game’s own save as a .sav file, and **Import save** loads one: the game restarts with it, and it replaces the one kept here. The Activity has no export or import.'},
           ],
@@ -708,7 +802,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               'notsogames.com and the Activity each keep their own. A game loaded in one isn’t in the other.',
               'Saves made in the Activity stay in Discord on that device. They can’t be moved to notsogames.com yet.',
               'Another device or browser starts empty.',
-              'A private window forgets everything once it’s closed, and clearing the site’s data deletes it all. Retro says so when this browser isn’t keeping anything.',
+              'A private window keeps your games and saves only until the page is closed, and clearing the site’s data deletes it all. Retro says so when this browser isn’t keeping anything.',
             ]},
             {kind: 'tip', text: 'Want a copy of your progress? On notsogames.com, export the game’s save and keep the file.'},
           ],

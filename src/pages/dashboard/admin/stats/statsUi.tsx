@@ -14,6 +14,7 @@ import { cn, decodeHash, displayLocale, formatDate, formatDateTime, formatMemory
 
 import { ErrorPanel, InlineError, Panel, Skeleton } from '../../ui';
 import { usePageNavigationKey } from '../AdminUserPeek';
+import { queryViewState } from '../queryState';
 
 
 // validated against the dark surface (dataviz palette check), each pair a chart uses is told apart by everyone.
@@ -82,9 +83,8 @@ export function StatsSection<T>({ id, title, accent, description, query, asOf, c
   const location = useLocation();
   const navigationKey = usePageNavigationKey();
   const loaded = data !== undefined;
-  // loading: nothing yet, failed: nothing to show, stale: a refresh failed (the numbers shown are from before it),
-  // refreshing: a refresh or another window on the way, ready: up to date
-  const state = (isPending) ? 'loading' : (!loaded) ? 'failed' : (isError) ? 'stale' : (isFetching) ? 'refreshing' : 'ready';
+  // stale: a refresh failed, the numbers shown are from before it. refreshing: a refresh or another window on the way
+  const state = queryViewState({isPending, hasData: loaded, isError, isFetching});
 
   // after it loads, the skeleton is a different height; each navigation to the hash (the jump links too) scrolls again
   useEffect(() => {

@@ -11,9 +11,9 @@ export const Games = {
   'games.choice.editing_one': '{count} person editing now',
   'games.choice.editing_other': '{count} people editing now',
   'games.choice.editing_none': 'Nobody’s editing right now',
-  'games.choice.playing_one': '{count} game being played',
-  'games.choice.playing_other': '{count} games being played',
-  'games.choice.playing_none': 'No games being played right now',
+  'games.choice.playing_one': '{count} person playing now',
+  'games.choice.playing_other': '{count} people playing now',
+  'games.choice.playing_none': 'Nobody’s playing right now',
   'games.choice.join_title': 'Jump in with someone',
   'games.choice.join_editing': 'Editing media in a room',
   'games.choice.join_playing': 'Playing {game}',
@@ -31,6 +31,8 @@ export const Games = {
   'activity.user.description': 'Your own NotSoBot settings, tags, files, reminders and more.',
   'activity.user.pages': 'Your pages',
   'activity.user.data_note': 'Downloading or deleting your data is on the <link>full dashboard</link>.',
+  // either settings screen while the Activity signs in again by itself (its token was turned away), the page stays up
+  'activity.settings.renewing': 'Signing you in again…',
   // the Activity's settings sheet (src/activity-games/ActivitySettings.tsx)
   'games.settings.open': 'Settings',
   'games.settings.title': 'Settings',

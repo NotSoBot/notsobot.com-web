@@ -8,12 +8,12 @@
 // Each language is a whole book (en.ts, es.ts, pt.ts), so a guide or section missing in one is a type error.
 
 
-export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'hold-the-line', 'loose-ends', 'game-points', 'retro', 'media-editor'] as const;
+export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'hold-the-line', 'loose-ends', 'game-points', 'retro', 'media-editor'] as const;
 export type GuideSlug = typeof GUIDE_SLUGS[number];
 
 // where each guide's page is (notsogames-plan.md): the games' on notsogames.com, the media editor's on notsobot.com. Both
 // sites put a guide at `/guides/<slug>`
-export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'hold-the-line', 'loose-ends', 'game-points', 'retro'] as const satisfies ReadonlyArray<GuideSlug>;
+export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'hold-the-line', 'loose-ends', 'game-points', 'retro'] as const satisfies ReadonlyArray<GuideSlug>;
 export type GameGuideSlug = typeof GAME_GUIDE_SLUGS[number];
 export const SITE_GUIDE_SLUGS = ['media-editor'] as const satisfies ReadonlyArray<GuideSlug>;
 export type SiteGuideSlug = typeof SITE_GUIDE_SLUGS[number];
@@ -42,6 +42,7 @@ export type UpcomingGuideSlug = typeof UPCOMING_GUIDE_SLUGS[number];
 export interface GuideSectionIds {
   'flag-guesser': 'starting' | 'solo' | 'rooms' | 'host' | 'settings' | 'scoring' | 'hints' | 'watching' | 'invites' | 'chat',
   'letter-trail': 'starting' | 'playing' | 'scoring' | 'only-you' | 'bonus' | 'settings' | 'solo' | 'rooms',
+  'drop-four': 'starting' | 'playing' | 'winning' | 'clock' | 'settings' | 'solo' | 'rooms',
   'hold-the-line': 'starting' | 'drawing' | 'go' | 'bolts' | 'hearts' | 'dangers' | 'stars' | 'progress',
   'loose-ends': 'starting' | 'threads' | 'crossing' | 'stars' | 'hints' | 'boards' | 'daily' | 'progress',
   'game-points': 'earning' | 'daily-limit' | 'commands' | 'activity',

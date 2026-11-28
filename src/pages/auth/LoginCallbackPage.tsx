@@ -68,7 +68,7 @@ export function LoginCallbackPage() {
 
   if (token && !started) {
     return (
-      <FullPageMessage title={t('login.not_started_title')} description={t('login.not_started_description')}>
+      <FullPageMessage state='not_started' title={t('login.not_started_title')} description={t('login.not_started_description')}>
         <div className='flex gap-2'>
           <Link to={loginAgain} className='btn btn-discord'>{t('common.log_in')}</Link>
           <Link to={Routes.HOME} className='btn btn-secondary'>{t('common.go_home')}</Link>
@@ -79,7 +79,7 @@ export function LoginCallbackPage() {
 
   if (!token) {
     return (
-      <FullPageMessage title={t('login.failed_title')} description={t('login.failed_description')}>
+      <FullPageMessage state='failed' title={t('login.failed_title')} description={t('login.failed_description')}>
         <div className='flex gap-2'>
           <Link to={loginAgain} className='btn btn-discord'>{t('common.try_again')}</Link>
           <Link to={Routes.HOME} className='btn btn-secondary'>{t('common.go_home')}</Link>
@@ -89,7 +89,7 @@ export function LoginCallbackPage() {
   }
 
   return (
-    <FullPageMessage title={t('login.logging_in')}>
+    <FullPageMessage state='logging_in' title={t('login.logging_in')}>
       <Spinner/>
     </FullPageMessage>
   );

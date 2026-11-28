@@ -71,7 +71,7 @@ export function AIKnowledgeSection({ guild }: {guild: UserGuild}) {
           <Skeleton className='h-9 w-full bg-surface-2'/>
           <Skeleton className='h-9 w-full bg-surface-2'/>
         </div>
-      ) : (error) ? (
+      ) : (error && !data) ? (
         <InlineError onRetry={() => void refetch()} retrying={isRefetching}>{errorMessage(error, t('knowledge.load_error'))}</InlineError>
       ) : (items.length) ? (
         <ol className='space-y-2'>
@@ -118,7 +118,13 @@ export function AIKnowledgeSection({ guild }: {guild: UserGuild}) {
         <p className='text-sm text-muted'>{t('knowledge.empty')}</p>
       )}
 
-      {(editable && !isPending && !error) ? (
+      {/* a refetch failing (the window got focus) says so over the list, instead of replacing it and an edit being typed */}
+      {(error && data) ? (
+        <div className='mt-3'>
+          <InlineError onRetry={() => void refetch()} retrying={isRefetching}>{errorMessage(error, t('knowledge.load_error'))}</InlineError>
+        </div>
+      ) : null}
+      {(editable && data) ? (
         <form
           className='mt-4 flex flex-col gap-3 border-t border-line pt-4'
           onSubmit={async (event: FormEvent) => {

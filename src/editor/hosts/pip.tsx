@@ -2,7 +2,9 @@ import { Flag, LetterText, Wand2 } from 'lucide-react';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import notSoLogo from '@/assets/logos/NotSoLogo.svg';
+import { MemberAvatar } from '@/editor/components/LobbyPeople';
 import { useI18n } from '@/i18n';
+import { cn } from '@/lib/utils';
 
 
 // When someone tabs out, Discord keeps the Activity running in a small window in the corner (picture in picture), or
@@ -19,11 +21,19 @@ export interface PipRoom {
   solo: boolean,
 }
 
+// someone in the room with them, for the small window's faces: `away` when their game socket's dropped (a dimmed face)
+export interface PipPerson {
+  user_id: string,
+  username: string,
+  avatar_url: string | null,
+  away?: boolean,
+}
+
 // what the screen on show says about itself, set by the editor and the game while they're mounted
 export type PipStatus =
-  | {kind: 'editor', title: string, previewUrl: string | null, previewIsVideo: boolean, people: number, watching: boolean, room: PipRoom}
+  | {kind: 'editor', title: string, previewUrl: string | null, previewIsVideo: boolean, people: number, faces: Array<PipPerson>, watching: boolean, room: PipRoom}
   // `letters`: a Letter Trail room (its icon, rounds rather than flags)
-  | {kind: 'game', title: string, phase: 'lobby' | 'round' | 'reveal' | 'finished', round: {number: number, total: number} | null, score: number | null, rank: number | null, players: number, watching: boolean, flagUrl: string | null, letters?: boolean, room: PipRoom}
+  | {kind: 'game', title: string, phase: 'lobby' | 'round' | 'reveal' | 'finished', round: {number: number, total: number} | null, score: number | null, rank: number | null, players: number, faces: Array<PipPerson>, watching: boolean, flagUrl: string | null, letters?: boolean, room: PipRoom}
   | null;
 
 
@@ -116,11 +126,9 @@ export function PipView() {
           <PipBar
             icon={<Wand2 aria-hidden className='size-3.5 shrink-0 text-brand-text'/>}
             title={status.title}
-            detail={[
-              (status.watching) ? t('editor.pip.watching') : t('editor.pip.editing'),
-              (status.people > 1) ? plural('editor.pip.people', status.people) : null,
-            ]}
+            detail={[(status.watching) ? t('editor.pip.watching') : t('editor.pip.editing')]}
           />
+          {(!status.room.solo && status.people > 1) ? <PipFaces faces={status.faces} count={status.people}/> : null}
         </>
       ) : (status?.kind === 'game') ? (
         <>
@@ -143,6 +151,7 @@ export function PipView() {
               (status.rank !== null && !status.watching && status.phase !== 'lobby' && (status.score ?? 0) > 0) ? t('editor.pip.rank', {rank: status.rank, total: status.players}) : null,
             ]}
           />
+          {(!status.room.solo && status.players > 1) ? <PipFaces faces={status.faces} count={status.players}/> : null}
         </>
       ) : (
         <div className='flex flex-1 flex-col items-center justify-center gap-2 p-3 text-center'>
@@ -151,6 +160,27 @@ export function PipView() {
           <span className='text-xs text-muted'>{t('editor.pip.idle')}</span>
         </div>
       )}
+    </div>
+  );
+}
+
+
+// how many faces the small window's corner shows; the number beside them is everyone
+const PIP_FACES = 4;
+
+// who's in the room with them, in the top corner: the first few faces overlapping, then how many there are in all
+function PipFaces({ faces, count }: {faces: Array<PipPerson>, count: number}) {
+  const { plural } = useI18n();
+  const label = plural('editor.pip.people', count);
+  return (
+    <div title={label} className='absolute top-1.5 right-1.5 flex items-center gap-1.5 rounded-full bg-black/65 py-0.5 pr-2 pl-0.5 backdrop-blur-sm'>
+      <span className='flex -space-x-1.5'>
+        {faces.slice(0, PIP_FACES).map((person) => (
+          <MemberAvatar key={person.user_id} member={person} className={cn('size-5 border-2 border-black/80', person.away && 'opacity-40 grayscale')}/>
+        ))}
+      </span>
+      <span aria-hidden className='text-xs font-semibold text-white tabular-nums'>{count}</span>
+      <span className='sr-only'>{label}</span>
     </div>
   );
 }

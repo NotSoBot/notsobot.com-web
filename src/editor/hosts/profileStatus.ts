@@ -115,6 +115,18 @@ export class ProfileStatusController implements ProfileStatus {
     }
   };
 
+  // a sign-in this didn't start asked for the permission too because it's turned on (`wanted`: startup's fallback
+  // sign-in, a share's), and it was closed or denied: remembered like their answer to its own screen, so the next
+  // sign-in asks only for who they are. Before, a launch whose fallback sign-in was declined failed, and every Reload
+  // asked for the permission again and failed again
+  noteSignInRefused = (error: unknown): void => {
+    if (this.closed || codeOf(error) !== OAUTH2_ERROR || this.state.choice !== 'on') {
+      return;
+    }
+    this.deps.log?.('profile status: a sign-in that asked for it was declined');
+    this.setChoice('off');
+  };
+
   joined = (): void => {
     if (this.closed || this.state.choice !== 'ask' || this.state.granted) {
       return;

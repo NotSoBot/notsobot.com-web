@@ -126,8 +126,10 @@ function WarningsList({ guildId, editable }: {guildId: string, editable: boolean
     }
   };
 
+  const listState = (isPending || steppingBack) ? 'loading' : (isError && !warnings.length) ? 'error' : (!warnings.length || !data) ? 'empty' : 'ready';
+
   return (
-    <div className='space-y-3'>
+    <div data-state={listState} className='space-y-3'>
       <div className='flex flex-wrap gap-2'>
         <SearchInput
           className='min-w-0 flex-1'

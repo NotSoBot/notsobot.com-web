@@ -91,9 +91,9 @@ function timezoneCity(timezone: string): string {
   return timezone.split('/').pop()!.replace(/_/g, ' ');
 }
 
-// a query's count for its tile, null while loading and undefined when it failed
-function countOf(query: {isPending: boolean, isError: boolean}, count: number | undefined): number | null | undefined {
-  return (query.isPending) ? null : (query.isError) ? undefined : count;
+// a query's count for its tile, null while loading and undefined when it failed (a failed refetch keeps the count it had)
+function countOf(query: {isPending: boolean}, count: number | undefined): number | null | undefined {
+  return (count !== undefined) ? count : (query.isPending) ? null : undefined;
 }
 
 
@@ -245,14 +245,14 @@ export function OverviewPage() {
           <Stat
             label={t('overview.commands')}
             to={Routes.DASHBOARD_COMMANDS}
-            value={(commands.isPending) ? null : (commands.isError) ? '—' : formatNumber(commands.data.total)}
+            value={(commands.data) ? formatNumber(commands.data.total) : (commands.isPending) ? null : '—'}
             detail={(commands.data?.first_used) ? t('overview.since', {date: formatDate(commands.data.first_used)}) : undefined}
             color='#5865f2'
           />
           <Stat
             label={t('overview.servers')}
             to={Routes.DASHBOARD_SERVERS}
-            value={(guilds.isPending) ? null : (guilds.isError) ? '—' : formatNumber(guilds.data.length)}
+            value={(guilds.data) ? formatNumber(guilds.data.length) : (guilds.isPending) ? null : '—'}
             detail={
               (isScopeMismatch(guilds.error)) ? t('overview.allow_servers')
                 : (isDiscordGrantError(guilds.error)) ? t('overview.relogin')

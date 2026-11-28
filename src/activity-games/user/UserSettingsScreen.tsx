@@ -1,3 +1,4 @@
+import { AlertTriangle } from 'lucide-react';
 import { Outlet, type RouteObject } from 'react-router';
 
 import { useAuth } from '@/auth';
@@ -7,10 +8,11 @@ import { UserAvatar } from '@/components/ui/UserAvatar';
 import { Routes } from '@/config';
 import { maybeTranslate, useI18n } from '@/i18n';
 import { CONTENT_SECTIONS, DASHBOARD_SECTIONS, sortedByLabel } from '@/pages/dashboard/DashboardLayout';
-import { Skeleton } from '@/pages/dashboard/ui';
+import { PanelSkeleton, Skeleton } from '@/pages/dashboard/ui';
 import { DASHBOARD_USER_ROUTES } from '@/pages/dashboard/userRoutes';
 
-import { useActivitySettingsHost, type ActivitySettingsHost } from '../settings/context';
+import { useActivitySettingsHost, type ActivitySettingsScreenProps } from '../settings/context';
+import { userFrameView } from '../settings/frameState';
 import { createSettingsRouter, SettingsFrame, SettingsScreen, SettingsTabStrip, SettingsTitle, type SettingsTab } from '../settings/SettingsScreen';
 
 
@@ -21,7 +23,7 @@ import { createSettingsRouter, SettingsFrame, SettingsScreen, SettingsTabStrip, 
 // (./ActivityUserSettingsPage), without the data export and delete
 
 
-export function UserSettingsScreen(host: ActivitySettingsHost) {
+export function UserSettingsScreen(host: ActivitySettingsScreenProps) {
   return (
     <SettingsScreen
       {...host}
@@ -44,13 +46,16 @@ export function UserSettingsScreen(host: ActivitySettingsHost) {
 
 
 // the dashboard's `DashboardLayout` for the Activity: who's signed in, the pages as a strip of tabs, then the open page.
-// The pages have their own headings and ask before leaving unsaved edits themselves
+// The pages have their own headings and ask before leaving unsaved edits themselves. They expect a user (the site's sit
+// behind `RequireAuth`, Overview is blank without one): until there is one it's a skeleton, and a session that couldn't
+// be checked says so with its way out instead of an empty page
 function UserSettingsLayout() {
   const { t } = useI18n();
   const { siteUrl } = useActivitySettingsHost();
-  const { user, status } = useAuth();
+  const { user, status, retry } = useAuth();
+  const view = userFrameView(status, Boolean(user));
   return (
-    <SettingsFrame screen='user_settings' state={(user) ? 'ready' : (status === 'loading') ? 'loading' : 'error'} dashboardUrl={`${siteUrl}${Routes.DASHBOARD}`}>
+    <SettingsFrame screen='user_settings' view={view} dashboardUrl={`${siteUrl}${Routes.DASHBOARD}`}>
       {(user) ? (
         <SettingsTitle
           media={<UserAvatar user={user} size={64} className='size-10 shrink-0 rounded-full bg-surface-3'/>}
@@ -68,7 +73,21 @@ function UserSettingsLayout() {
       <StaffWarningsNotice/>
       <SettingsTabStrip label={t('activity.user.pages')} groups={userTabs(siteUrl)}/>
       <div className='min-w-0'>
-        <Outlet/>
+        {(user) ? <Outlet/> : (view.failure) ? (
+          <div className='card px-6 py-12 text-center'>
+            <AlertTriangle aria-hidden className='mx-auto mb-4 size-12 text-danger-text'/>
+            <h1 className='mb-3 text-xl font-semibold text-white'>{t('ui.session_error.title')}</h1>
+            <p className='mb-6 text-muted'>{t('ui.session_error.description')}</p>
+            {/* turned away: the Activity signs in again when it starts over. Otherwise asking again is enough */}
+            {(view.failure === 'signed_out') ? (
+              <button type='button' className='btn btn-secondary' onClick={() => window.location.reload()}>{t('common.reload')}</button>
+            ) : (
+              <button type='button' className='btn btn-secondary' onClick={retry}>{t('common.retry')}</button>
+            )}
+          </div>
+        ) : (
+          <div aria-busy='true'><PanelSkeleton rows={3}/></div>
+        )}
       </div>
     </SettingsFrame>
   );

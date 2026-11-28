@@ -78,9 +78,12 @@ function ApplicationsTab({ state }: {state: SearchParamState}) {
   const items = data?.items ?? [];
   // `/dashboard/admin/applications/<id>` opens the application over the list, ← / → step through this page's
   const { openId, openItem: listedItem, previousId, nextId, open, close } = useOpenListItem(items, (application) => application.id, Routes.DASHBOARD_ADMIN_APPLICATIONS);
-  // a link to one that isn't on this page is fetched on its own, with the query its modal reads its usage from
-  const linked = useAdminApplicationQuery((listedItem) ? null : openId);
-  const openItem = listedItem ?? linked.data ?? null;
+  // a link to one that isn't on this page is fetched on its own, with the query its modal reads its usage from. So is
+  // one that left it (disabled under "Enabled"): `listedItem` is then the last copy seen in the list and went stale on
+  // the next change (enabling it again kept showing Enable), the fetched one is refreshed by every change
+  const inList = items.some((application) => application.id === openId);
+  const linked = useAdminApplicationQuery((inList) ? null : openId);
+  const openItem = ((inList) ? listedItem : linked.data ?? listedItem) ?? null;
   const steppingBack = useStepBackFromEmptyPage({page, setPage, data, isPlaceholderData, pageSize: ADMIN_PAGE_SIZE});
   const pagination = {
     page,
@@ -230,11 +233,14 @@ function ApplicationDetails({ application, navigation, onFilterOwner, onDeleted 
   const ownerId = application.user?.id ?? application.owner_id;
   const usage = detail?.usage;
 
+  // so reopening one doesn't show the last try's error. Never one that's still running: Enable is in the footer, not a
+  // dialog, and resetting it mid-request (closing Rename meanwhile) let it be clicked again
   const closeDialog = () => {
-    patch.reset();
-    rename.reset();
-    reset.reset();
-    remove.reset();
+    for (const mutation of [patch, rename, reset, remove]) {
+      if (!mutation.isPending) {
+        mutation.reset();
+      }
+    }
     setDialog(null);
   };
   // `mutateAsync` for the changes that can take it off the list (deleting it, enabling or disabling it under `?status=`,

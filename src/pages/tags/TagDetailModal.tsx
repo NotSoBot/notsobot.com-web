@@ -109,33 +109,38 @@ export function TagDetailModal({ tagId, initialItem, previousId, nextId, onNavig
   // `AddTagButton` renders nothing when there's no way to log in, and an empty action would still make the footer stick
   const canAdd = isAuthenticated || config.authEnabled;
 
+  // `data-state` on the tag's body: `loading`, `error` (nothing to show), `missing` (no such listing) or `ready`
+  const state = (isPending) ? 'loading' : (isError && !item) ? 'error' : (!item) ? 'missing' : 'ready';
+
   return (
     <Modal labelledBy={TITLE_ID} onClose={() => requestLeave(null)} stickyClose>
-      {(isPending) ? (
-        <TagLoading/>
-      ) : (isError && !item) ? (
-        // only when there's nothing to show: a failed background refetch keeps the tag (and an open edit form) up
-        <TagMessage title={t('tags.detail.load_error_title')} description={t('tags.detail.load_error_description')}>
-          <button type='button' className='btn btn-secondary' onClick={() => refetch()}>{t('common.retry')}</button>
-        </TagMessage>
-      ) : (!item) ? (
-        <TagMessage title={t('tags.detail.not_found_title')} description={t('tags.detail.not_found_description')}/>
-      ) : (
-        // the same loading state while its code is on the way (a shared link, someone quicker than the preload)
-        <Suspense fallback={<TagLoading/>}>
-          {/* keyed on the tag so a dialog opened from it (adding, reporting, ownership checks) never carries its state over to the next one.
-              a save that finishes after another tag was stepped to only closes its own form, not the one open by then */}
-          <TagDetail
-            key={tagId}
-            titleId={TITLE_ID}
-            item={item}
-            editing={editing}
-            onEditingChange={(value) => setEditingId((current) => (value) ? tagId : (current === tagId) ? null : current)}
-            onDirtyChange={setDirty}
-            onSavingChange={setSaving}
-          />
-        </Suspense>
-      )}
+      <div className='contents' data-state={state} data-tag-id={tagId} data-editing={editing || undefined}>
+        {(isPending) ? (
+          <TagLoading/>
+        ) : (isError && !item) ? (
+          // only when there's nothing to show: a failed background refetch keeps the tag (and an open edit form) up
+          <TagMessage title={t('tags.detail.load_error_title')} description={t('tags.detail.load_error_description')}>
+            <button type='button' className='btn btn-secondary' onClick={() => refetch()}>{t('common.retry')}</button>
+          </TagMessage>
+        ) : (!item) ? (
+          <TagMessage title={t('tags.detail.not_found_title')} description={t('tags.detail.not_found_description')}/>
+        ) : (
+          // the same loading state while its code is on the way (a shared link, someone quicker than the preload)
+          <Suspense fallback={<TagLoading/>}>
+            {/* keyed on the tag so a dialog opened from it (adding, reporting, ownership checks) never carries its state over to the next one.
+                a save that finishes after another tag was stepped to only closes its own form, not the one open by then */}
+            <TagDetail
+              key={tagId}
+              titleId={TITLE_ID}
+              item={item}
+              editing={editing}
+              onEditingChange={(value) => setEditingId((current) => (value) ? tagId : (current === tagId) ? null : current)}
+              onDirtyChange={setDirty}
+              onSavingChange={setSaving}
+            />
+          </Suspense>
+        )}
+      </div>
 
       {/* stays at the bottom of the window, so adding the tag and the next one are always a tap away. Without a tag
           (still loading, or it failed) only the browsing is left */}

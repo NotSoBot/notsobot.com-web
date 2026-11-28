@@ -59,6 +59,7 @@ export function ApplicationNameDialog({ title, initialName = '', submitLabel, pe
     <Modal labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-md'>
       <form
         className='p-5 sm:p-6'
+        data-state={(pending) ? 'pending' : (error) ? 'error' : 'idle'}
         onSubmit={(event) => {
           event.preventDefault();
           if (!pending && valid && changed) {

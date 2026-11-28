@@ -1,5 +1,5 @@
 import { CheckCircle2, Clock, EyeOff, Globe, Lock, XCircle } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 import { Chip } from '@/components/ui/Chip';
 import { DialogError } from '@/components/ui/DialogError';
@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import type { EditorHost } from '../api';
 import type { EditorTemplate } from '../types';
 import { hubLimitOf } from './api';
+import { confirmPublish, publishUncertain } from './publishOutcome';
 import type { HubStatus } from './types';
 
 
@@ -120,8 +121,17 @@ export function PublishDialog({ host, template, onChange, onClose }: {
   const descriptionId = useId();
   const countId = useId();
   const [ description, setDescription ] = useState(template.hub?.description ?? '');
-  const [ pending, setPending ] = useState<'publish' | 'unpublish' | null>(null);
-  const [ error, setError ] = useState<string | null>(null);
+  // `confirming`: the publish got no answer, its template is read back to see whether it went through (./publishOutcome.ts)
+  const [ pending, setPending ] = useState<'publish' | 'confirming' | 'unpublish' | null>(null);
+  // `retry`: it's known not to have gone through after no answer, the button says Retry
+  const [ error, setError ] = useState<{message: string, retry: boolean} | null>(null);
+  // stops the read-back when the dialog goes
+  const alive = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    alive.current = controller;
+    return () => controller.abort();
+  }, []);
   const [ unpublished, setUnpublished ] = useState(false);
   const status = hubStatusOf(template);
   const listed = hubStatusView(status).listed;
@@ -131,14 +141,36 @@ export function PublishDialog({ host, template, onChange, onClose }: {
     setPending('publish');
     setError(null);
     setUnpublished(false);
+    const before = template;
+    const sent = description.trim();
+    const signal = alive.current?.signal;
     try {
-      onChange(await host.api.publishTemplate(template.code, description.trim()));
+      onChange(await host.api.publishTemplate(before.code, sent));
     } catch (failure) {
       const apiError = host.errorOf(failure);
-      const limit = hubLimitOf(apiError);
-      setError((limit !== null) ? t('hub.publish.limit', {limit}) : (apiError?.message || t('hub.publish.error')));
+      if (!publishUncertain(apiError)) {
+        const limit = hubLimitOf(apiError);
+        setError({message: (limit !== null) ? t('hub.publish.limit', {limit}) : (apiError?.message || t('hub.publish.error')), retry: false});
+        return;
+      }
+      // no answer: the check may still have saved a verdict, read it back before saying anything
+      setPending('confirming');
+      const confirmed = await confirmPublish(() => host.api.template(before.code), before, sent, signal);
+      if (signal?.aborted) {
+        return;
+      }
+      if (confirmed.kind === 'landed') {
+        onChange(confirmed.template);
+      } else {
+        if (confirmed.kind === 'not_landed') {
+          onChange(confirmed.template);
+        }
+        setError({message: t('hub.publish.unconfirmed'), retry: true});
+      }
     } finally {
-      setPending(null);
+      if (!signal?.aborted) {
+        setPending(null);
+      }
     }
   };
 
@@ -149,20 +181,20 @@ export function PublishDialog({ host, template, onChange, onClose }: {
       onChange(await host.api.unpublishTemplate(template.code));
       setUnpublished(true);
     } catch (failure) {
-      setError(host.errorOf(failure)?.message || t('hub.publish.unpublish_error'));
+      setError({message: host.errorOf(failure)?.message || t('hub.publish.unpublish_error'), retry: false});
     } finally {
       setPending(null);
     }
   };
 
-  const submitLabel = (status === 'rejected' || (status === 'none' && unpublished)) ? t('hub.publish.again') : (listed) ? t('hub.publish.save') : t('hub.publish.submit');
+  const submitLabel = (error?.retry) ? t('common.retry') : (status === 'rejected' || (status === 'none' && unpublished)) ? t('hub.publish.again') : (listed) ? t('hub.publish.save') : t('hub.publish.submit');
   return (
     <Modal labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-lg'>
       <form
         className='flex flex-col gap-4 p-5 sm:p-6'
         data-state={pending ?? ((error) ? 'error' : 'idle')}
         data-hub-status={status}
-        aria-busy={pending === 'publish'}
+        aria-busy={pending === 'publish' || pending === 'confirming'}
         onSubmit={(event) => {
           event.preventDefault();
           if (!pending && !template.locked && !unchanged) {
@@ -177,7 +209,7 @@ export function PublishDialog({ host, template, onChange, onClose }: {
           <p className='mt-2 text-sm text-muted'>{t('hub.publish.intro')}</p>
         </div>
 
-        {(pending !== 'publish') ? <StatusResult host={host} template={template}/> : null}
+        {(pending !== 'publish' && pending !== 'confirming') ? <StatusResult host={host} template={template}/> : null}
         {(unpublished && status === 'none') ? <p role='status' className='text-sm text-muted'>{t('hub.publish.unpublished')}</p> : null}
 
         {(template.locked) ? (
@@ -208,12 +240,12 @@ export function PublishDialog({ host, template, onChange, onClose }: {
           </div>
         )}
 
-        {(pending === 'publish') ? (
+        {(pending === 'publish' || pending === 'confirming') ? (
           <p role='status' className='flex items-center gap-2 text-sm text-muted'>
-            <Spinner className='size-4'/>{t('hub.publish.checking')}
+            <Spinner className='size-4'/>{(pending === 'confirming') ? t('hub.publish.confirming') : t('hub.publish.checking')}
           </p>
         ) : null}
-        {(error) ? <DialogError>{error}</DialogError> : null}
+        {(error) ? <DialogError>{error.message}</DialogError> : null}
 
         <div className='flex flex-col-reverse gap-2 sm:flex-row sm:items-center'>
           {(listed) ? (
@@ -225,7 +257,7 @@ export function PublishDialog({ host, template, onChange, onClose }: {
           <button type='button' className='btn btn-secondary sm:ml-auto' onClick={onClose} disabled={Boolean(pending)}>{t('common.close')}</button>
           {(!template.locked) ? (
             <button type='submit' className='btn btn-primary' disabled={Boolean(pending) || unchanged}>
-              {(pending === 'publish') ? <Spinner className='size-4 border-white/40 border-t-white'/> : <Globe aria-hidden className='size-4'/>}
+              {(pending === 'publish' || pending === 'confirming') ? <Spinner className='size-4 border-white/40 border-t-white'/> : <Globe aria-hidden className='size-4'/>}
               {submitLabel}
             </button>
           ) : null}

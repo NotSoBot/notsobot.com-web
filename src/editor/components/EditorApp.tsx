@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 
 import { EditorErrorCodes, type EditorHost } from '../api';
 import { FormulaContext, valuesBefore, VALUE_EFFECT_ID, type FormulaContextValue } from '../formulas';
-import { addsAudio, newStep, stackKind, stepTimeline } from '../stack';
+import { addsAudio, newStep, overlaysVideo, stackKind, stepTimeline } from '../stack';
 import type { EditorCatalogue, EditorEffect, EditorTemplate } from '../types';
 import { useEditorDocument } from '../useEditorDocument';
 import { usePublishPipStatus } from '../hosts/pip';
@@ -124,6 +124,8 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
     previewUrl: (pipPreview && !isAudioMimetype(pipPreview.mimetype)) ? pipPreview.url : null,
     previewIsVideo: Boolean(pipPreview?.mimetype.startsWith('video/')),
     people: (state.room) ? Math.max(1, state.editors.length) : 1,
+    // who's editing it with them, for the window's corner
+    faces: (state.room) ? state.editors.map((member) => ({user_id: member.user_id, username: member.username, avatar_url: member.avatar_url})) : [],
     watching: state.watching,
     // a solo edit has no room
     room: {name: state.document.lobby_name ?? null, locked: Boolean(state.document.locked), solo: !state.room},
@@ -156,9 +158,12 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
 
   const meta = document.source_meta;
   // recorded since 2026-11-25, before that: gifs and other animated images have no sound, videos usually do
-  const hasAudio = meta.kind === 'audio' || (meta.kind === 'video' && (meta.audio ?? meta.mimetype.startsWith('video/'))) || addsAudio(state.steps);
-  // after a Still Frame it's an image, only image effects can follow
-  const pickerKind = stackKind(meta.kind, state.steps);
+  const assets = document.assets ?? [];
+  // a video overlaid on a picture brings its sound along
+  const overlayAudio = meta.kind === 'image' && overlaysVideo(state.steps, assets.filter((asset) => asset.audio));
+  const hasAudio = meta.kind === 'audio' || (meta.kind === 'video' && (meta.audio ?? meta.mimetype.startsWith('video/'))) || addsAudio(state.steps) || overlayAudio;
+  // after a Still Frame it's an image, only image effects can follow. A video overlaid on a picture makes it a video
+  const pickerKind = stackKind(meta.kind, state.steps, assets);
   const proxy = document.proxy;
   // a gif's own probe can lack these, its proxy (a video) has them
   const sourceDuration = meta.duration || proxy?.duration || 0;

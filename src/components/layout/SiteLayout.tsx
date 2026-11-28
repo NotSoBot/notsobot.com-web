@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Outlet, ScrollRestoration, useMatches } from 'react-router';
 
+import { useAuth } from '@/auth/AuthContext';
 import { Routes } from '@/config';
 import { hasTranslation, useI18n } from '@/i18n';
 import type { RouteHandle } from '@/router';
@@ -48,6 +49,8 @@ function usePageTitle(): string {
 
 export function SiteLayout() {
   const { t } = useI18n();
+  // `data-auth` on the root is the login's `AuthStatus`: `loading` on the worker's page and while it hydrates too
+  const { status } = useAuth();
   const mainRef = useRef<HTMLElement>(null);
   const title = usePageTitle();
   useEffect(() => {
@@ -55,7 +58,7 @@ export function SiteLayout() {
   }, [title]);
 
   return (
-    <div className='flex min-h-dvh flex-col'>
+    <div className='flex min-h-dvh flex-col' data-auth={status}>
       {/* the first thing Tab reaches, kept above the screen until it's focused: keyboard and screen reader users get
           past the navbar without tabbing through it. focus is moved by hand so the url keeps its own hash (changelog
           and legal anchors), the href is what works before the app has loaded */}

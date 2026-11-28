@@ -60,7 +60,7 @@ function LimitsGrid({ limits }: {limits: Limits}) {
 // the Premium page's, the caller's own wherever no premium slot applies
 export function MyLimitsCard() {
   const { t } = useI18n();
-  const { data, isPending, isError, error, isRefetching, refetch } = useMeLimitsQuery();
+  const { data, isPending, error, isRefetching, refetch } = useMeLimitsQuery();
 
   return (
     <section className='card mt-4 p-5'>
@@ -71,7 +71,8 @@ export function MyLimitsCard() {
       <p className='mb-4 text-xs text-subtle'>{t('dlimits.description')}</p>
       {(isPending) ? (
         <Skeleton className='h-28 w-full'/>
-      ) : (isError) ? (
+      ) : (!data) ? (
+        // only when nothing loaded: a failed background refetch keeps what's on screen
         <ErrorPanel title={t('dlimits.load_error')} message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
       ) : (
         <LimitsGrid limits={data}/>
@@ -91,7 +92,7 @@ export function ServerLimitsSection({ guild }: {guild: UserGuild}) {
     <Panel title={t('dlimits.server_title')} accent='#5865f2' description={t('dlimits.server_description')}>
       {(isPending) ? (
         <Skeleton className='h-28 w-full bg-surface-2'/>
-      ) : (error) ? (
+      ) : (!data) ? (
         <InlineError onRetry={() => refetch()} retrying={isRefetching}>{errorMessage(error, t('dlimits.load_error'))}</InlineError>
       ) : (
         <LimitsGrid limits={data}/>

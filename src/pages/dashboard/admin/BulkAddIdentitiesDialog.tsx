@@ -15,6 +15,7 @@ import { cn, NO_AUTOFILL } from '@/lib/utils';
 import { Field } from '../ui';
 import { proxyLabel, serviceTitle } from './identitiesUi';
 import { LOGIN_LINE_FORMATS, LOGIN_LINE_LABELS, loginLineFormatLabel, nameFromUsername, parseLoginLine, type ParsedLoginLine } from './loginLine';
+import { sendInChunks, type BulkPhase } from './bulkSend';
 import { compareAddresses } from './ProxiesTab';
 
 
@@ -48,7 +49,11 @@ export function BulkAddIdentitiesDialog({ data, onClose }: {data: AdminIdentitie
   const [ names, setNames ] = useState<Record<string, string>>({});
   // what the last add couldn't, by row key, until the list changes
   const [ failed, setFailed ] = useState<Record<string, string>>({});
-  const [ sending, setSending ] = useState(false);
+  // while adding: the rows as they were when Add was pressed (the list refreshing between chunks renamed the added
+  // ones `-2` and moved the others' proxies on screen), and how many of them have gone
+  const [ sending, setSending ] = useState<{rows: Array<Row>, total: number, sent: number} | null>(null);
+  // the last add's request failing, until the list changes (the toast went by)
+  const [ failure, setFailure ] = useState<string | null>(null);
 
   const labels = useMemo(() => [...new Set(data.proxies.flatMap((proxy) => proxy.labels))].sort(), [data.proxies]);
   const fields = LOGIN_LINE_FORMATS.find((item) => item.value === format)?.fields ?? null;
@@ -131,35 +136,35 @@ export function BulkAddIdentitiesDialog({ data, onClose }: {data: AdminIdentitie
   const pickedBy = new Map(rows.filter((row) => row.picked && row.proxy).map((row) => [row.proxy?.id, row.key]));
 
   const submit = async () => {
-    setSending(true);
-    const errors: Record<string, string> = {};
-    let added = 0;
-    // how many of `ready` got an answer, a request failing leaves the rest of them unsent
-    let sent = 0;
-    try {
-      for (let start = 0; start < ready.length; start += CHUNK) {
-        const chunk = ready.slice(start, start + CHUNK);
+    const batch = ready;
+    const shown = rows;
+    setSending({rows: shown, total: batch.length, sent: 0});
+    setFailure(null);
+    const run = await sendInChunks({
+      items: batch,
+      size: CHUNK,
+      key: (row) => row.key,
+      send: async (chunk) => {
         const result = await create.mutateAsync({
           service,
           items: chunk.map((row) => ({name: row.name, proxy_id: row.proxy?.id ?? 0, login: toLogin(row.login)})),
         });
-        result.results.forEach((item, index) => {
-          if (item.error) {
-            errors[chunk[index].key] = item.error;
-          } else {
-            added += 1;
-          }
-        });
-        sent = start + chunk.length;
-      }
-    } catch (error) {
-      toast(errorMessage(error, 'Couldn’t add the identities.'), 'error');
-    } finally {
-      // still sending until the list has the new ones, or Add would offer the added rows (and their proxies) again
-      await create.invalidate();
-      setSending(false);
+        return chunk.map((_row, index) => (index < result.results.length) ? result.results[index].error ?? null : 'No answer for it');
+      },
+      onProgress: (progress) => setSending({rows: shown, total: batch.length, sent: progress.sent}),
+      describeError: (error) => errorMessage(error, 'Couldn’t add the identities.'),
+    });
+    // still sending until the list has the new ones, or Add would offer the added rows (and their proxies) again
+    await create.invalidate();
+    setSending(null);
+    if (run.failure) {
+      toast(run.failure, 'error');
+      setFailure(run.failure);
     }
-    const unsent = ready.slice(sent).map((row) => row.key);
+    const errors = Object.fromEntries(Object.entries(run.outcomes).filter((entry): entry is [string, string] => entry[1] !== null));
+    const added = Object.values(run.outcomes).filter((outcome) => outcome === null).length;
+    // a request failing leaves the rest of them unsent
+    const unsent = batch.slice(run.sent).map((row) => row.key);
     if (!added && !Object.keys(errors).length) {
       return;
     }
@@ -182,7 +187,12 @@ export function BulkAddIdentitiesDialog({ data, onClose }: {data: AdminIdentitie
   const edit = (change: () => void) => {
     change();
     setFailed({});
+    setFailure(null);
   };
+  const shownRows = sending?.rows ?? rows;
+  const addCount = sending?.total ?? ready.length;
+  // the dialog's `data-state`: the same names as Upload cookies' (`bulkPhase`), `partial` while refused lines wait here
+  const phase: BulkPhase = (sending) ? 'pending' : (failure) ? 'error' : (Object.keys(failed).length) ? 'partial' : 'idle';
 
   // a line's name and proxy fields, the same ones in the table and in the stacked rows below sm
   const nameInput = (row: Row) => (
@@ -192,7 +202,7 @@ export function BulkAddIdentitiesDialog({ data, onClose }: {data: AdminIdentitie
       className='input h-8 py-1 font-mono text-xs'
       value={row.name}
       onChange={(event) => edit(() => setNames((current) => ({...current, [row.key]: event.target.value})))}
-      disabled={sending}
+      disabled={!!sending}
     />
   );
   const proxySelect = (row: Row) => (
@@ -201,10 +211,15 @@ export function BulkAddIdentitiesDialog({ data, onClose }: {data: AdminIdentitie
       className={cn('input h-8 py-1 font-mono text-xs', !row.picked && 'text-muted')}
       value={row.proxy?.id ?? ''}
       onChange={(event) => edit(() => setPicks((current) => ({...current, [row.key]: Number(event.target.value)})))}
-      disabled={sending}
+      disabled={!!sending}
     >
       {(!row.proxy) ? <option value='' hidden disabled/> : null}
-      {free.filter((proxy) => (pickedBy.get(proxy.id) ?? row.key) === row.key).map((proxy) => (
+      {/* its own proxy even once it's no longer free (taken by this row's add, while the rows on screen are the ones
+          being sent), or the select shows another */}
+      {[
+        ...((row.proxy && !free.some((proxy) => proxy.id === row.proxy?.id)) ? [row.proxy] : []),
+        ...free.filter((proxy) => (pickedBy.get(proxy.id) ?? row.key) === row.key),
+      ].map((proxy) => (
         <option key={proxy.id} value={proxy.id}>
           {proxyLabel(proxy)}{(proxy.labels.length) ? ` [${proxy.labels.join(', ')}]` : ''}
         </option>
@@ -214,7 +229,7 @@ export function BulkAddIdentitiesDialog({ data, onClose }: {data: AdminIdentitie
 
   return (
     <Modal labelledBy={titleId} onClose={() => !sending && onClose()} className='max-w-4xl'>
-      <div className='p-5 sm:p-6'>
+      <div className='p-5 sm:p-6' data-state={phase}>
         <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>Add from logins</h2>
         <p className='mt-2 text-sm text-muted'>
           One login per line. Each gets the next free proxy, change any of them below before adding. They wait for their
@@ -224,21 +239,21 @@ export function BulkAddIdentitiesDialog({ data, onClose }: {data: AdminIdentitie
         <div className='mt-4 grid gap-3 sm:grid-cols-3'>
           <Field label='Service'>
             {(props) => (
-              <select {...props} className='input' value={service} onChange={(event) => edit(() => { setService(event.target.value); setPicks({}); })} disabled={sending}>
+              <select {...props} className='input' value={service} onChange={(event) => edit(() => { setService(event.target.value); setPicks({}); })} disabled={!!sending}>
                 {services.map((item) => <option key={item.service} value={item.service}>{serviceTitle(item.service)}</option>)}
               </select>
             )}
           </Field>
           <Field label='Format'>
             {(props) => (
-              <select {...props} className='input font-mono text-xs' value={format} onChange={(event) => edit(() => setFormat(event.target.value))} disabled={sending}>
+              <select {...props} className='input font-mono text-xs' value={format} onChange={(event) => edit(() => setFormat(event.target.value))} disabled={!!sending}>
                 {LOGIN_LINE_FORMATS.map((item) => <option key={item.value} value={item.value}>{loginLineFormatLabel(item.fields, true)}</option>)}
               </select>
             )}
           </Field>
           <Field label='Pick proxies from' hint={`${free.filter((proxy) => !label || proxy.labels.includes(label)).length.toLocaleString()} free`}>
             {(props) => (
-              <select {...props} className='input' value={label} onChange={(event) => edit(() => setLabel(event.target.value))} disabled={sending}>
+              <select {...props} className='input' value={label} onChange={(event) => edit(() => setLabel(event.target.value))} disabled={!!sending}>
                 <option value=''>Any label</option>
                 {labels.map((name) => <option key={name} value={name}>{name}</option>)}
               </select>
@@ -265,18 +280,18 @@ export function BulkAddIdentitiesDialog({ data, onClose }: {data: AdminIdentitie
               placeholder={'a@gmail.com:password:recovery@gmail.com\nb@gmail.com:password'}
               value={text}
               onChange={(event) => edit(() => setText(event.target.value))}
-              disabled={sending}
+              disabled={!!sending}
             />
           )}
         </Field>
 
-        {(rows.length) ? (
+        {(shownRows.length) ? (
           <div className='mt-4 max-h-80 overflow-auto rounded-md border border-line bg-deep'>
             {/* phones: each line stacked with its name and proxy under it, the table is wider than the dialog and they
                 scrolled off it */}
             <ul className='divide-y divide-line text-xs sm:hidden'>
-              {rows.map((row) => (
-                <li key={`${row.key}-${row.line}`} className={cn('px-3 py-2', row.error && 'bg-danger/5')}>
+              {shownRows.map((row) => (
+                <li key={`${row.key}-${row.line}`} className={cn('px-3 py-2', row.error && 'bg-danger/5')} data-state={rowState(row)}>
                   <div className='flex gap-2'>
                     <span className='shrink-0 text-subtle tabular-nums'>line {row.line}</span>
                     <div className='min-w-0'>
@@ -308,8 +323,8 @@ export function BulkAddIdentitiesDialog({ data, onClose }: {data: AdminIdentitie
                 </tr>
               </thead>
               <tbody className='divide-y divide-line'>
-                {rows.map((row) => (
-                  <tr key={`${row.key}-${row.line}`} className={cn('align-top', row.error && 'bg-danger/5')}>
+                {shownRows.map((row) => (
+                  <tr key={`${row.key}-${row.line}`} className={cn('align-top', row.error && 'bg-danger/5')} data-state={rowState(row)}>
                     <td className='px-3 py-2 text-subtle tabular-nums'>{row.line}</td>
                     <td className='min-w-0 px-2 py-2'>
                       {(row.login) ? (
@@ -334,21 +349,29 @@ export function BulkAddIdentitiesDialog({ data, onClose }: {data: AdminIdentitie
         ) : null}
 
         <div className='mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end'>
-          {(rows.length) ? (
+          {(sending) ? (
+            <p className='mr-auto text-sm text-muted tabular-nums'>{sending.sent.toLocaleString()} of {sending.total.toLocaleString()} sent</p>
+          ) : (rows.length) ? (
             <p className='mr-auto text-sm text-muted'>
               {ready.length.toLocaleString()} ready
               {(rows.length - ready.length) ? <span className='text-danger-text'>, {(rows.length - ready.length).toLocaleString()} with a problem (left out)</span> : null}
             </p>
           ) : null}
-          <button type='button' className='btn btn-secondary' onClick={onClose} disabled={sending}>Cancel</button>
-          <button type='button' className='btn btn-primary' disabled={sending || !ready.length} onClick={() => void submit()}>
+          <button type='button' className='btn btn-secondary' onClick={onClose} disabled={!!sending}>Cancel</button>
+          <button type='button' className='btn btn-primary' disabled={!!sending || !ready.length} onClick={() => void submit()}>
             {(sending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
-            Add {(ready.length) ? ready.length.toLocaleString() : ''} identit{(ready.length === 1) ? 'y' : 'ies'}
+            Add {(addCount) ? addCount.toLocaleString() : ''} identit{(addCount === 1) ? 'y' : 'ies'}
           </button>
         </div>
       </div>
     </Modal>
   );
+}
+
+
+// a line's `data-state`: added once Add is pressed, or what keeps it out
+function rowState(row: Row): 'ready' | 'problem' {
+  return (!row.error && row.login && row.proxy) ? 'ready' : 'problem';
 }
 
 

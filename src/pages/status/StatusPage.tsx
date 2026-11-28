@@ -12,6 +12,7 @@ import { useInfoDiscordQuery } from '@/lib/api/queries';
 import { COUNTER_GROUPS, COUNTERS, FEATURED_COUNTERS, formatCompact, sumCounts, type Counter, type ShardCounts } from '@/lib/shardCounts';
 import { cn, formatMemory, formatNumber, shardIdForGuild } from '@/lib/utils';
 
+import { pollState } from './pollState';
 import { StatTile, StatusSwitcher } from './statusUi';
 
 
@@ -153,7 +154,11 @@ export function StatusPage() {
   };
 
   return (
-    <div className='container-page py-8'>
+    <div
+      className='container-page py-8'
+      data-state={pollState({hasData: !!data, isPending, isError})}
+      data-verdict={(healthy === null) ? undefined : (healthy) ? 'normal' : 'degraded'}
+    >
       <h1 className='sr-only'>{t('page.STATUS')}</h1>
       <StatusSwitcher/>
 
@@ -388,13 +393,15 @@ const ClusterBlock = memo(function ClusterBlock({ cluster, dead, highlightShardI
       </div>
       <ul className='flex gap-0.5'>
         {cluster.shards.map((shard) => {
-          const status = STATUS_STYLES[displayStatus(shard, dead)];
+          const shown = displayStatus(shard, dead);
+          const status = STATUS_STYLES[shown];
           const highlighted = shard.shard_id === highlightShardId;
           const hovered = shard.shard_id === hoveredShardId;
           return (
             <li
               key={shard.shard_id}
               data-shard-id={shard.shard_id}
+              data-status={shown}
               aria-label={t('status.shard_label', {id: shard.shard_id, status: t(status.label)})}
               className={cn(
                 'flex size-7 cursor-default items-center justify-center rounded text-[9px] font-medium text-white tabular-nums transition-transform [text-shadow:0_1px_1px_rgb(0_0_0/0.5)]',

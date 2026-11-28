@@ -54,6 +54,9 @@ export function AdminUsersPage() {
   const items = data?.items ?? [];
   // `/dashboard/admin/users/<id>` opens the user over the list, ← / → step through this page's users
   const { openId, openItem: listedItem, previousId, nextId, open, close } = useOpenListItem(items, (entry) => entry.user.id, Routes.DASHBOARD_ADMIN_USERS);
+  // one that left the page (blocked under "Not blocked") is fetched by id like a link, `listedItem` is then only the
+  // last copy seen, shown until that arrives
+  const inList = items.some((entry) => entry.user.id === openId);
   const steppingBack = useStepBackFromEmptyPage({page, setPage, data, isPlaceholderData, pageSize: ADMIN_PAGE_SIZE});
   const pagination = {
     page,
@@ -126,7 +129,15 @@ export function AdminUsersPage() {
       )}
 
       {/* a linked user that isn't on this page is fetched by id */}
-      {(openId) ? <AdminUserModal userId={openId} entry={listedItem} navigation={{previousId, nextId, onNavigate: open}} onClose={close}/> : null}
+      {(openId) ? (
+        <AdminUserModal
+          userId={openId}
+          entry={(inList) ? listedItem : null}
+          fallback={listedItem}
+          navigation={{previousId, nextId, onNavigate: open}}
+          onClose={close}
+        />
+      ) : null}
     </>
   );
 }

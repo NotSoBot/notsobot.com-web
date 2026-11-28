@@ -1,10 +1,9 @@
 import { DiscordSDK, Platform, RPCErrorCodes, patchUrlMappings } from '@discord/embedded-app-sdk';
-import { Component, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
+import { Component, Suspense, useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import { ArrowLeft } from 'lucide-react';
 
 import { ModeChoice } from '@/activity-games/ModeChoice';
-import { createGameRoomsApi } from '@/activity-games/rooms';
 import { ACTIVITY_SHELL_VERSION, GAMES_HALF_PATH } from '@/activity/shell';
 import { tokenStorage } from '@/auth/tokenStorage';
 import { GuideLinksProvider, HowToPlayButton } from '@/components/guides/GuideSheet';
@@ -14,6 +13,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { anySignal, timeoutSignal } from '@/lib/abort';
 import { translate, useI18n } from '@/i18n';
 import type { UserGuild } from '@/lib/api/types';
+import { cn } from '@/lib/utils';
 
 import { createEditorApi, EditorErrorCodes, pathId, type EditorApiError, type EditorHost, type EditorRequest, type RoomSettings } from '../api';
 import { EditorApp } from '../components/EditorApp';
@@ -28,8 +28,11 @@ import { localizedSiteUrl } from '../siteLinks';
 import { remapAssets, usedAssets } from '../stack';
 import { PipView, useCompactLayout, usePipStatus, type LayoutSubscriber } from './pip';
 import { PresenceSender, presenceOf, presenceSession, type PresenceActivity } from './presence';
+import { ActivityToken } from './activityToken';
 import { PROFILE_STATUS_SCOPE, ProfileStatusController } from './profileStatus';
 import { traceIncoming, traceOutgoing, traceStart } from './sdkTrace';
+import { renderAttachment, shareContent } from './shareContent';
+import { nsbPageUrl } from '../nsbLinks';
 import { StartupLog } from '../components/StartupLog';
 import type { EditorDocument, EditorLobby, EditorTemplate } from '../types';
 import { useCatalogue } from '../useCatalogue';
@@ -60,6 +63,9 @@ const PREMIUM_URL = `${SITE_URL}/premium`;
 // on (./profileStatus): the api's code exchange only checks `identify` is among what was granted
 const SCOPES: Array<'identify'> = ['identify'];
 const STATUS_SCOPES: Array<'identify' | typeof PROFILE_STATUS_SCOPE> = [...SCOPES, PROFILE_STATUS_SCOPE];
+
+// how long the games half's frame stays loaded, hidden, after they leave it (`GamesFrame`)
+const GAMES_FRAME_KEEP = 5 * 60 * 1000;
 
 
 // The server's dashboard pages (the mode choice's Server settings) and your own (Your settings), only downloaded when
@@ -280,19 +286,22 @@ interface ActivitySetup {
 function ActivityEditor({ host, documentId, fill = false }: {host: EditorHost, documentId: string, fill?: boolean}) {
   const { t } = useI18n();
   const { catalogue, error, retry } = useCatalogue(host);
+  // the effect catalogue, before the editor's own root (../components/EditorApp) can say anything: the same states
   if (error) {
     return (
-      <FullPageMessage title={t('editor.catalogue_error')}>
-        <div className='flex flex-wrap items-center justify-center gap-2'>
-          <button type='button' className='btn btn-secondary' onClick={retry}>{t('common.retry')}</button>
-          {/* out of the edit (a room's spot is let go) rather than only trying again */}
-          {(host.onLeave) ? <button type='button' className='btn btn-secondary' onClick={host.onLeave}>{t('editor.back')}</button> : null}
-        </div>
-      </FullPageMessage>
+      <div data-state='failed' data-failure='catalogue' className='contents'>
+        <FullPageMessage title={t('editor.catalogue_error')}>
+          <div className='flex flex-wrap items-center justify-center gap-2'>
+            <button type='button' className='btn btn-secondary' onClick={retry}>{t('common.retry')}</button>
+            {/* out of the edit (a room's spot is let go) rather than only trying again */}
+            {(host.onLeave) ? <button type='button' className='btn btn-secondary' onClick={host.onLeave}>{t('editor.back')}</button> : null}
+          </div>
+        </FullPageMessage>
+      </div>
     );
   }
   if (!catalogue) {
-    return <FullPageMessage><Spinner/></FullPageMessage>;
+    return <div data-state='loading' className='contents'><FullPageMessage><Spinner/></FullPageMessage></div>;
   }
   return <EditorApp key={documentId} host={host} documentId={documentId} catalogue={catalogue} askInputs={fill}/>;
 }
@@ -387,21 +396,60 @@ function ActivityScreens() {
   phaseRef.current = phase;
   const [ setup, setSetup ] = useState<ActivitySetup | null>(null);
   // refs and state, not memos: the startup effect below runs again if one of these is ever made anew
-  const tokenRef = useRef<string | null>(null);
-  const [ api ] = useState(() => createEditorApi(createActivityRequest(() => tokenRef.current)));
+  // the api token (./activityToken): set at sign-in, in `tokenStorage` too, signed in again when the site's api client
+  // drops it
+  const [ token ] = useState(() => new ActivityToken({
+    store: tokenStorage,
+    signIn: async () => (await createActivityRequest(() => null)<ActivityLogin>('/auth/activity', {method: 'POST', body: {locale: navigator.language || undefined}})).token,
+    log: (text) => activityLog.add('startup', text),
+  }));
+  const [ api ] = useState(() => createEditorApi(createActivityRequest(token.get)));
+  // a renewal on its way: the settings screens keep what they show meanwhile
+  const renewing = useSyncExternalStore(token.subscribeRenewing, token.isRenewing);
   // discord's layout mode once the sdk can be asked, and whether that (or the window's size) makes it the compact view
   const [ layoutSubscriber, setLayoutSubscriber ] = useState<LayoutSubscriber | null>(null);
   const compact = useCompactLayout(layoutSubscriber);
   // their Discord profile's line (./presence), once the sdk's ready
   const [ presence, setPresence ] = useState<PresenceSender | null>(null);
-  // the flag game's rooms in this instance's server (or dm)
-  const gameInstanceId = setup?.instanceId ?? null;
-  const gamesApi = useMemo(() => createGameRoomsApi(createActivityRequest(() => tokenRef.current), gameInstanceId ?? 'none'), [gameInstanceId, tokenRef]);
   // where they are, said over the socket for everyone's start screen counts
   const roomScreen = PHASE_SCREENS[phase.kind];
   useEffect(() => {
     setup?.room.setScreen(roomScreen);
   }, [setup, roomScreen]);
+  // The games half's frame (`GamesFrame`): in the page while it's on screen and kept there, hidden, for GAMES_FRAME_KEEP
+  // after they leave it. Coming back meanwhile shows the same frame at once, its page told to render its screens again
+  // (src/activity/shell.ts `onShown`). `frame`: whether it's on screen, kept or gone, as of the last change
+  const onGames = phase.kind === 'games_frame';
+  const [ frameKept, setFrameKept ] = useState(false);
+  const frame = useRef<'gone' | 'shown' | 'kept'>('gone');
+  // the games half's page listening for `onShown`, let go with the frame
+  const [ shownListeners ] = useState(() => new Set<() => void>());
+  useEffect(() => {
+    if (onGames) {
+      if (frame.current === 'kept') {
+        for (const listener of [...shownListeners]) {
+          try {
+            listener();
+          } catch (error) {
+            console.warn('[editor activity] games half failed to show again', error);
+          }
+        }
+      }
+      frame.current = 'shown';
+      setFrameKept(true);
+      return;
+    }
+    if (frame.current !== 'shown') {
+      return;
+    }
+    frame.current = 'kept';
+    const timer = window.setTimeout(() => {
+      frame.current = 'gone';
+      shownListeners.clear();
+      setFrameKept(false);
+    }, GAMES_FRAME_KEEP);
+    return () => window.clearTimeout(timer);
+  }, [onGames, shownListeners]);
   // the server as they see it on the dashboard, once it says they can change something there: the mode choice's Server
   // settings. Asked once after startup, the mode choice doesn't wait for it
   const setupGuildId = setup?.guildId ?? null;
@@ -411,7 +459,7 @@ function ActivityScreens() {
       return;
     }
     let alive = true;
-    createActivityRequest(() => tokenRef.current)<UserGuild>(`/users/@me/guilds/${pathId(setupGuildId)}`).then((guild) => {
+    createActivityRequest(token.get)<UserGuild>(`/users/@me/guilds/${pathId(setupGuildId)}`).then((guild) => {
       if (alive && Object.values(guild.editable).some(Boolean)) {
         setSettingsGuild(guild);
       }
@@ -419,7 +467,7 @@ function ActivityScreens() {
     return () => {
       alive = false;
     };
-  }, [setupGuildId, tokenRef]);
+  }, [setupGuildId, token]);
 
   useEffect(() => {
     // looked up when used, not as of startup: the language can switch once the context says (../activityLanguage)
@@ -511,17 +559,26 @@ function ActivityScreens() {
           })(),
         });
         profileStatus = status;
-        const ensureSdkAuth = (withProfileStatus: boolean = false): Promise<Required<ActivityLogin> & {scopes: ReadonlyArray<string>}> => {
+        // `startup`: the fallback sign-in at launch. Only a refusal there turns the profile line's choice off (a Share's
+        // sign-in cancelled is about sharing, not the profile line)
+        const ensureSdkAuth = (withProfileStatus: boolean = false, startup: boolean = false): Promise<Required<ActivityLogin> & {scopes: ReadonlyArray<string>}> => {
           if (!sdkAuth) {
             const pending = (async () => {
               enter('authorize');
+              const withStatusScope = withProfileStatus || status.wanted;
               const { code } = await sdk.commands.authorize({
                 client_id: clientId,
                 response_type: 'code',
                 state: '',
                 // no screen when everything asked for was granted before (Discord's modal accepts by itself then)
                 prompt: 'none',
-                scope: (withProfileStatus || status.wanted) ? STATUS_SCOPES : SCOPES,
+                scope: (withStatusScope) ? STATUS_SCOPES : SCOPES,
+              }).catch((error: unknown) => {
+                // closed or denied with the profile line's permission on it: the next one asks without it
+                if (withStatusScope && startup) {
+                  status.noteSignInRefused(error);
+                }
+                throw error;
               });
               enter('login');
               const auth = await login<ActivityLogin>('/auth/activity', {method: 'POST', body: {code}});
@@ -563,21 +620,20 @@ function ActivityScreens() {
         // language for the api's own text. Turned away (unsigned, expired, Proxy Authentication off) → the old
         // `authorize` sign-in. No answer at all, or a block, is the startup's failure
         enter('signin');
-        let token: string;
+        let signedIn: string;
         try {
-          ({ token } = await login<ActivityLogin>('/auth/activity', {method: 'POST', body: {locale: navigator.language || undefined}}));
+          ({ token: signedIn } = await login<ActivityLogin>('/auth/activity', {method: 'POST', body: {locale: navigator.language || undefined}}));
         } catch (error) {
           if (!(error instanceof ActivityRequestError) || error.body?.error === 'blocked') {
             throw error;
           }
           console.warn('[editor activity] header sign-in refused, authorizing instead', error.status, error.code);
-          ({ token } = await ensureSdkAuth());
+          ({ token: signedIn } = await ensureSdkAuth(false, true));
         }
         live();
-        tokenRef.current = token;
-        // the site's api client and `useAuth` read it from there, for the settings' dashboard pages. Every launch
-        // signs in again, so whatever an earlier one left in storage is replaced here
-        tokenStorage.set(token);
+        // also in `tokenStorage`: the site's api client and `useAuth` read it from there, for the settings' dashboard
+        // pages. Every launch signs in again, so whatever an earlier one left in storage is replaced here
+        token.set(signedIn);
         // shown small when they tab out (the corner window or a call's grid): the compact view (./pip)
         const layoutSdk = sdk;
         setLayoutSubscriber(() => (listener: (layoutMode: number) => void) => {
@@ -619,7 +675,7 @@ function ActivityScreens() {
         activityLog.add('startup', `context ok, instance ${instanceId}, launch ${String(context.launch?.surface ?? 'none')}`);
 
         // the Activity's one socket (activity-plan.md "One Activity socket"): the editor's rooms and the flag game
-        room = new EditorRoom(`${(window.location.protocol === 'https:') ? 'wss:' : 'ws:'}//${window.location.host}${API_BASE}/activity/${pathId(instanceId)}/socket`, token);
+        room = new EditorRoom(`${(window.location.protocol === 'https:') ? 'wss:' : 'ws:'}//${window.location.host}${API_BASE}/activity/${pathId(instanceId)}/socket`, token.get);
         room.onStatus((status) => {
           if (status === 'denied') {
             fail('editor.activity.denied');
@@ -658,24 +714,53 @@ function ActivityScreens() {
             return 'dialog';
           },
           fullscreen: true,
-          // the bot posts the file itself (who made it, its effects, an Edit button) where they could post it themselves.
-          // Otherwise their own post through Discord's dialog: the render goes onto Discord's cdn first (the api uploads
-          // it with their Discord token, so this is where a header sign-in asks for one), the dialog only takes Discord cdn
-          // urls. That dialog is desktop/web only (Discord's docs), phones share the activity link with the render's link
-          // in the message instead
-          share: async (url, filename, documentId) => {
+          // Share to channel, each way tried in turn:
+          // 1. the bot posts it (the file, who made it, its effects, an Edit button) where they could post it themselves
+          // 2. an App Channel: Discord's share dialog (`SHARE_CONTENT`), they send it with the file attached
+          // 3. desktop: Discord's media dialog. It only takes Discord cdn urls, so the api first puts the render on
+          //    Discord's temporary attachment storage with their Discord token (a header sign-in asks for one here).
+          //    That url only ever goes to the dialog, never into a message
+          // 4. a phone: Discord has nothing that shares a file, its nsb.gg page opens in their browser (`?share=true`,
+          //    ready to share the file itself), with why the bot couldn't post
+          share: async (url, filename, documentId, mimetype) => {
             const result = await api.activityPost(instanceId, {kind: 'render', url, filename, document_id: documentId, locale: activityLanguage().language}).catch(() => null);
             if (result?.posted) {
-              return 'posted';
+              return {kind: 'posted'};
             }
-            const { access_token } = await ensureSdkAuth();
-            const uploaded = await api.shareAttachment(url, access_token, filename);
-            if (sdk.platform === Platform.MOBILE) {
-              await withSdkAuth(() => sdk.commands.shareLink({message: t('editor.render.share_message', {url: uploaded.url})}));
-            } else {
+            const reason = result?.reason ?? null;
+            activityLog.add('sdk', `bot post refused (${reason ?? 'request failed'})`);
+
+            if (isAppChannelFrame()) {
+              const attachment = await renderAttachment(url, filename, mimetype).catch(() => null);
+              if (attachment !== null) {
+                try {
+                  const shared = await shareContent(sdk, {
+                    content: t('editor.render.share_message'),
+                    attachments: [attachment],
+                    preview_title: filename,
+                  });
+                  activityLog.add('sdk', `SHARE_CONTENT sent=${shared.didSendMessage}`);
+                  return (shared.didSendMessage) ? {kind: 'sent'} : {kind: 'closed'};
+                } catch (error) {
+                  // refused (over their upload limit, not a frame after all): the next way
+                  activityLog.add('sdk', `SHARE_CONTENT refused: ${(error instanceof Error) ? error.message : String(error)}`);
+                }
+              }
+            }
+
+            if (sdk.platform !== Platform.MOBILE) {
+              const { access_token } = await ensureSdkAuth();
+              const uploaded = await api.shareAttachment(url, access_token, filename);
               await withSdkAuth(() => sdk.commands.openShareMomentDialog({mediaUrl: uploaded.url}));
+              return {kind: 'dialog'};
             }
-            return 'dialog';
+
+            const page = nsbPageUrl(url, {share: 'true'});
+            if (page === null) {
+              throw new Error(t('editor.render.share_failed'));
+            }
+            await withSdkAuth(() => sdk.commands.openExternalLink({url: page}));
+            return {kind: 'opened', reason};
           },
           // every link out of the Activity (guides, settings, premium) lands here: the site's pages open in the
           // Activity's language, looked up when opened (../siteLinks)
@@ -877,14 +962,18 @@ function ActivityScreens() {
           guildId: context.guild_id ?? null,
           owner: context.owner,
           locales: context.locales,
-          token: () => tokenRef.current,
+          token: token.get,
           room: shellRoom,
           withSdkAuth,
           openExternal: (url) => {
             withSdkAuth(() => shellSdk.commands.openExternalLink({url})).catch((error) => console.warn('[editor activity] openExternalLink failed', error));
           },
-          // this page's own profile line stops while the games half is on (PresenceSync isn't mounted then)
+          // this page's own profile line stops while the games half is on (PresenceSync isn't mounted then). Its frame kept
+          // hidden after they left it says nothing: anything late from it would replace this page's line
           setPresence: ({ activity, session }) => {
+            if (phaseRef.current.kind !== 'games_frame') {
+              return;
+            }
             // no session: the sender's own default (the first line), `null` would keep one timer forever
             presence?.update(activity as Omit<PresenceActivity, 'timestamps'> | null, session ?? undefined);
           },
@@ -897,8 +986,16 @@ function ActivityScreens() {
             taken.add(current);
             return current.launch;
           },
-          // the games half has already unmounted its screens (left its room, let go of the socket's listeners)
+          // the games half has already unmounted its screens (left its room, let go of the socket's listeners). Its frame
+          // stays loaded, hidden, for GAMES_FRAME_KEEP
           back: (notice) => setPhase({kind: 'choice', notice}),
+          // the kept frame shown again (above)
+          onShown: (listener) => {
+            shownListeners.add(listener);
+            return () => {
+              shownListeners.delete(listener);
+            };
+          },
           log: () => activityLog.getSnapshot(),
           // the games half's room joins and both halves' settings switch
           profileStatus: status,
@@ -939,13 +1036,14 @@ function ActivityScreens() {
 
     return () => {
       alive = false;
+      token.stop();
       stopTrace();
       delete window.__nsbActivityShell;
       room?.close();
       presence?.close();
       profileStatus?.close();
     };
-  }, [api, tokenRef, phaseRef, setPhase]);
+  }, [api, token, phaseRef, setPhase, shownListeners]);
 
   // The screens' root is `display: contents` (no box of its own, the layout is what it was) and says the phase:
   // `data-state`, with `data-step` while it's starting and `data-failure` when it couldn't
@@ -987,7 +1085,6 @@ function ActivityScreens() {
       case 'choice':
         return (
           <ModeChoice
-            api={gamesApi}
             room={setup.room}
             notice={phase.notice}
             // the running lobbies when there are any right now, otherwise a new edit
@@ -1020,6 +1117,7 @@ function ActivityScreens() {
                 siteUrl={SITE_URL}
                 openExternal={openExternal}
                 onBack={() => setPhase({kind: 'choice'})}
+                renewing={renewing}
               />
             )}
           </SettingsLoader>
@@ -1032,22 +1130,14 @@ function ActivityScreens() {
                 siteUrl={SITE_URL}
                 openExternal={openExternal}
                 onBack={() => setPhase({kind: 'choice'})}
+                renewing={renewing}
               />
             )}
           </SettingsLoader>
         );
       case 'games_frame':
-        // the games half: notsogames.com's, through the URL mapping /games → notsogames.com/activity, with Discord's
-        // query (the instance, the platform). It finds this page's SDK and socket on window.parent (src/activity/shell.ts)
-        return (
-          <iframe
-            title='NotSoGames'
-            src={`${GAMES_HALF_PATH}${window.location.search}`}
-            // what this frame has, handed down (an iframe can only pass on what it's allowed itself)
-            allow='autoplay; gamepad'
-            className='block h-[var(--editor-height,100dvh)] w-full border-0 bg-bg'
-          />
-        );
+        // the games half's frame, below: it stays in the page a while after they leave it
+        return null;
       case 'lobbies':
         return (
           <>
@@ -1114,11 +1204,14 @@ function ActivityScreens() {
     }
   })();
   return (
-    <div className='contents' data-state={phase.kind}>
+    // `data-layout`: `compact` while Discord shows it small (the corner window, a call's tile): ./pip's PipView is up,
+    // or on the games half its own
+    <div className='contents' data-state={phase.kind} data-layout={(compact) ? 'compact' : 'full'}>
       {/* every guide in the How to play sheets' switcher, Retro's too: it's out for everyone (notsogames.com-web's
           src/activity-games/retro/access.ts), like the games half's sheets list it */}
       <GuideLinksProvider openExternal={setup.group.openExternal} slugs={GUIDE_SLUGS}>
         {screen}
+        {(onGames || frameKept) ? <GamesFrame key='games-frame' shown={onGames}/> : null}
         {/* the socket's gone and coming back: said on every screen but the games half's, which says it itself. Always
             mounted, so it knows the socket was open before whichever screen they're on now. The games half also says
             its own Discord profile line and small view, so this page's stay off while it's on */}
@@ -1126,6 +1219,66 @@ function ActivityScreens() {
         {(presence && phase.kind !== 'games_frame') ? <PresenceSync sender={presence} phase={phase}/> : null}
         {(compact && phase.kind !== 'games_frame') ? <PipView/> : null}
       </GuideLinksProvider>
+    </div>
+  );
+}
+
+
+// how often a loading games frame is checked for its first screen, and how long after its page loaded it's shown
+// anyway (a script that never ran leaves it empty: better blank than a spinner for good)
+const FRAME_CHECK_INTERVAL = 100;
+const FRAME_SHOW_ANYWAY = 10 * 1000;
+
+// The games half: notsogames.com's, through the URL mapping /games → notsogames.com/activity, with Discord's query (the
+// instance, the platform). It finds this page's SDK and socket on window.parent (src/activity/shell.ts). Until its page
+// has drawn something (its `#root` has children: its first screen, or its own failure) the frame is invisible over a
+// spinner, instead of its blank page. `shown`: on screen, otherwise kept loaded and hidden (`hidden`), saying nothing
+// (the games half unmounted its screens on Back). `data-frame`: `loading`, `ready`
+function GamesFrame({ shown }: {shown: boolean}) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [ ready, setReady ] = useState(false);
+  const [ loaded, setLoaded ] = useState(false);
+  useEffect(() => {
+    if (ready) {
+      return;
+    }
+    const check = window.setInterval(() => {
+      // same origin inside Discord (every mapping is the app's discordsays.com); null for another origin, the load
+      // fallback covers that
+      if (frame.current?.contentDocument?.getElementById('root')?.childElementCount) {
+        setReady(true);
+      }
+    }, FRAME_CHECK_INTERVAL);
+    const anyway = (loaded) ? window.setTimeout(() => setReady(true), FRAME_SHOW_ANYWAY) : null;
+    return () => {
+      window.clearInterval(check);
+      if (anyway !== null) {
+        window.clearTimeout(anyway);
+      }
+    };
+  }, [ready, loaded]);
+  return (
+    <div hidden={!shown} data-frame={(ready) ? 'ready' : 'loading'} className='relative h-[var(--editor-height,100dvh)] w-full'>
+      {(ready) ? null : (
+        <div className='absolute inset-0 flex items-center justify-center'>
+          <Spinner/>
+        </div>
+      )}
+      <iframe
+        ref={frame}
+        title='NotSoGames'
+        src={`${GAMES_HALF_PATH}${window.location.search}`}
+        // what this frame has, handed down (an iframe can only pass on what it's allowed itself)
+        allow='autoplay; gamepad'
+        onLoad={() => {
+          setLoaded(true);
+          // another origin (a dev setup): nothing to check, its load is all there is
+          if (!frame.current?.contentDocument) {
+            setReady(true);
+          }
+        }}
+        className={cn('relative block size-full border-0 bg-bg', (ready) ? null : 'invisible')}
+      />
     </div>
   );
 }

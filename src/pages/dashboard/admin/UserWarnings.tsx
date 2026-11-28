@@ -16,6 +16,7 @@ import {
 import { formatDateTime } from '@/lib/utils';
 
 import { adminUserPath, Chip, CopyableValue, DateTile, ExactDate, StatTile, UserCell } from './adminUi';
+import { dialogFormState } from './moderationState';
 
 
 export const WARNING_REASON_MAX = 1000;
@@ -154,18 +155,19 @@ export function WarnUserDialog({ user, defaultReason = '', onClose }: {user: Adm
   const text = reason.trim();
 
   const submit = () => {
-    mutation.mutate(text, {
-      onSuccess: ({ warning }) => {
-        toast((warning.dm_sent) ? `Warned ${user.username}` : `Warned ${user.username}, their DMs are closed so they’ll see it on their next command`);
-        onClose();
-      },
-    });
+    // `mutateAsync` like `BlockUserDialog`: closing what opened this mid-save (Back over a user or a flag) dropped
+    // `mutate`'s callbacks, so nothing said the DM went out and a second Warn sent it again. The error shows below
+    mutation.mutateAsync(text).then(({ warning }) => {
+      toast((warning.dm_sent) ? `Warned ${user.username}` : `Warned ${user.username}, their DMs are closed so they’ll see it on their next command`);
+      onClose();
+    }, () => {});
   };
 
   return (
     <Modal labelledBy={titleId} onClose={() => !mutation.isPending && onClose()} className='max-w-lg'>
       <form
         className='p-5 sm:p-6'
+        data-state={dialogFormState(mutation)}
         onSubmit={(event) => {
           event.preventDefault();
           if (text && !mutation.isPending) {

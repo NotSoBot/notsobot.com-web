@@ -8,6 +8,7 @@ import { ChoiceSelect } from '../settings/ChoiceSelect';
 import type { Choice } from '../settings/botChoices';
 import { formatSeconds } from './guildMeta';
 import { RemoveButton } from './ServerSections';
+import { useReplacedFromOutside } from './settingsValue';
 
 
 // the api's `MAX_GUILD_WARNING_ACTIONS` and the highest threshold (a member's warning cap)
@@ -71,15 +72,17 @@ export function WarningActionsEditor({ value, onChange, disabled }: {
   const id = useId();
   // the rows (by index) whose number was left: one that's still being typed isn't marked as wrong until then
   const [ touched, setTouched ] = useState<ReadonlySet<number>>(new Set());
-  const update = (index: number, step: GuildWarningAction) => onChange(value.map((x, i) => (i === index) ? step : x));
+  // a save (the api sorts the steps) or Discard puts another step at an index, what was left was another row's
+  const emit = useReplacedFromOutside(value, onChange, () => setTouched(new Set()));
+  const update = (index: number, step: GuildWarningAction) => emit(value.map((x, i) => (i === index) ? step : x));
   const add = () => {
     // a few warnings past the highest step, a mute to start with
     const highest = Math.max(0, ...value.map((step) => step.threshold));
-    onChange([...value, {action: 'mute', clean: 0, duration: HOUR, threshold: Math.min(highest + ((highest) ? 2 : 3), MAX_WARNING_THRESHOLD)}]);
+    emit([...value, {action: 'mute', clean: 0, duration: HOUR, threshold: Math.min(highest + ((highest) ? 2 : 3), MAX_WARNING_THRESHOLD)}]);
     setTouched((previous) => new Set([...previous].filter((i) => i < value.length)));
   };
   const remove = (index: number) => {
-    onChange(value.filter((_, i) => i !== index));
+    emit(value.filter((_, i) => i !== index));
     setTouched((previous) => new Set([...previous].filter((i) => i !== index).map((i) => (index < i) ? i - 1 : i)));
   };
   const outOfRange = (index: number) => touched.has(index) && badThreshold(value[index].threshold);

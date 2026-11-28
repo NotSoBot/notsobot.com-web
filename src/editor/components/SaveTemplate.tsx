@@ -58,18 +58,27 @@ export function PasswordInput({ id, value, onChange, autoComplete, placeholder, 
 }
 
 
+// sharing it, one thing at a time (like a render's, RenderPanel's `ShareState`): `posted` when the bot posted it, a
+// dialog (Discord's or the device's) that says nothing back is `idle` again. Three flags before: a share that failed
+// after one that posted showed "Posted" and the error together
+type TemplateShareState =
+  | {status: 'idle'}
+  | {status: 'sharing'}
+  | {status: 'posted'}
+  | {status: 'failed', message: string};
+
+
 // Copy link and, where the host has it, Share in chat. The template's saved, these only pass its link on
 export function TemplateShareActions({ host, template, exampleUrl }: {host: EditorHost, template: EditorTemplate, exampleUrl?: string | null}) {
   const { t } = useI18n();
   const { copied, copy } = useCopied();
   const [ copyFailed, setCopyFailed ] = useState(false);
-  const [ sharing, setSharing ] = useState(false);
-  const [ shareError, setShareError ] = useState<string | null>(null);
-  const [ posted, setPosted ] = useState(false);
+  const [ shared, setShared ] = useState<TemplateShareState>({status: 'idle'});
+  const sharing = shared.status === 'sharing';
   const url = host.templateUrl(template.code);
   const share = host.shareTemplate;
   return (
-    <div className='flex flex-col gap-2'>
+    <div data-share-state={shared.status} className='flex flex-col gap-2'>
       <div className='flex gap-2'>
         <input readOnly value={url} onFocus={(event) => event.target.select()} aria-label={t('editor.template.link')} className='input min-w-0 flex-1 font-mono text-xs'/>
         <button
@@ -90,14 +99,15 @@ export function TemplateShareActions({ host, template, exampleUrl }: {host: Edit
           disabled={sharing}
           className='btn btn-secondary w-full'
           onClick={async () => {
-            setSharing(true);
-            setShareError(null);
+            if (sharing) {
+              return;
+            }
+            setShared({status: 'sharing'});
             try {
-              setPosted(await share(template, exampleUrl) === 'posted');
+              setShared((await share(template, exampleUrl) === 'posted') ? {status: 'posted'} : {status: 'idle'});
             } catch (error) {
-              setShareError((error instanceof Error && error.message) ? error.message : t('editor.template.share_failed'));
-            } finally {
-              setSharing(false);
+              // the api's reason, or the sdk's (or the device's) own message
+              setShared({status: 'failed', message: host.errorOf(error)?.message || ((error instanceof Error && error.message) ? error.message : t('editor.template.share_failed'))});
             }
           }}
         >
@@ -105,8 +115,8 @@ export function TemplateShareActions({ host, template, exampleUrl }: {host: Edit
           {(host.shareTemplateInChat) ? t('editor.template.share') : t('editor.template.share_device')}
         </button>
       ) : null}
-      {(shareError) ? <p role='alert' className='text-xs text-danger-text'>{shareError}</p> : null}
-      {(posted) ? <p role='status' className='flex gap-1.5 text-xs text-success-text'><Check aria-hidden className='mt-px size-3.5 shrink-0'/>{t('editor.template.posted')}</p> : null}
+      {(shared.status === 'failed') ? <p role='alert' className='text-xs text-danger-text'>{shared.message}</p> : null}
+      {(shared.status === 'posted') ? <p role='status' className='flex gap-1.5 text-xs text-success-text'><Check aria-hidden className='mt-px size-3.5 shrink-0'/>{t('editor.template.posted')}</p> : null}
       {(template.locked) ? (
         <p className='flex gap-1.5 text-xs text-subtle'><Lock aria-hidden className='mt-px size-3.5 shrink-0'/>{t('editor.template.locked_note')}</p>
       ) : null}

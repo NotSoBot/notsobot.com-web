@@ -24,6 +24,7 @@ import {
   TAG_DIRECTORY_ASSETS_MAX,
   TagDirectoryCategories,
   TagDirectoryVerificationStates,
+  UserFlags,
   VoiceCloneTypes,
   type AdminCopyrightStrike,
   type AdminDirectoryTag,
@@ -67,6 +68,7 @@ import {
   type Voice,
   type VoiceClip,
 } from '@/lib/api/types';
+import { applyFlagChanges } from '@/lib/api/userFlagsPatch';
 import { toDate } from '@/lib/utils';
 
 import { registerHandoffMocks } from '../handoff';
@@ -2079,9 +2081,10 @@ route('PATCH', '/admin/users/(\\d+)', ([ , userId ], { body }) => {
   }
   // only kept while blocked, blocking without one is permanent
   user.blocked_until = (user.blocked) ? ((body.blocked_until as string | null | undefined) ?? ((body.blocked) ? null : user.blocked_until)) : null;
-  // the OWNER bit can't be changed from the dashboard
-  if (typeof body.flags === 'number') {
-    user.flags = (body.flags & ~1) | (user.flags & 1);
+  // like the api: the bits to turn on and off, applied to the flags as they are now. The OWNER bit can't be changed
+  // from the dashboard
+  if (typeof body.flags_add === 'number' || typeof body.flags_remove === 'number') {
+    user.flags = applyFlagChanges(user.flags, Number(body.flags_add ?? 0), Number(body.flags_remove ?? 0), UserFlags.OWNER);
   }
   if (typeof body.premium_type === 'number') {
     user.premium_type = body.premium_type;

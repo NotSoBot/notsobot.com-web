@@ -116,18 +116,23 @@ export function WebEditorPage() {
     );
   }
 
+  // the effect catalogue, before the editor's own root (../components/EditorApp) can say anything: the same states
   if (error) {
     return (
-      <FullPageMessage title={t('editor.catalogue_error')}>
-        <button type='button' className='btn btn-secondary' onClick={retry}>{t('common.retry')}</button>
-      </FullPageMessage>
+      <div data-state='failed' data-failure='catalogue' className='contents'>
+        <FullPageMessage title={t('editor.catalogue_error')}>
+          <button type='button' className='btn btn-secondary' onClick={retry}>{t('common.retry')}</button>
+        </FullPageMessage>
+      </div>
     );
   }
   if (!catalogue) {
     return (
-      <FullPageMessage>
-        <Spinner/>
-      </FullPageMessage>
+      <div data-state='loading' className='contents'>
+        <FullPageMessage>
+          <Spinner/>
+        </FullPageMessage>
+      </div>
     );
   }
   return (

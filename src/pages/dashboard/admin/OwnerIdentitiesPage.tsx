@@ -15,7 +15,7 @@ import { SearchInput } from '@/components/ui/SearchInput';
 import { Spinner } from '@/components/ui/Spinner';
 import { useToast } from '@/components/ui/Toast';
 import { useSearchParamState } from '@/hooks/useSearchParamState';
-import type { AdminIdentities, Identity, IdentityLogin, IdentityService, IdentityStatus } from '@/lib/api';
+import type { AdminIdentities, AdminIdentityPatch, Identity, IdentityLogin, IdentityService, IdentityStatus } from '@/lib/api';
 import {
   errorMessage,
   useAdminIdentitiesQuery,
@@ -32,12 +32,14 @@ import {
 } from '@/lib/api/dashboardQueries';
 import { cn, NO_AUTOFILL } from '@/lib/utils';
 
-import { DashboardHeader, EmptyState, ErrorPanel, Field, Skeleton } from '../ui';
+import { DashboardHeader, EmptyState, ErrorPanel, Field, InlineError, Skeleton } from '../ui';
 import { Chip, DetailList, ExactDate, FiltersButton, Hint, InfoTip, StatTile } from './adminUi';
 import { BulkAddIdentitiesDialog } from './BulkAddIdentitiesDialog';
+import { bulkPhase, keysToSend, mergeRuns, sendInChunks, type BulkRun } from './bulkSend';
 import { AuditHistory, LabelChips, ProxyCredentials, ProxyPicker, REVEAL_MS, SecretValue, SortSelect, TwoFactorValue, ago, descending, formatSpan, proxyLabel, serviceTitle, useNow } from './identitiesUi';
 import { LOGIN_LINE_FORMATS, LOGIN_LINE_LABELS, loginLineFormatLabel, nameFromUsername, parseLoginLine } from './loginLine';
 import { ProxiesTab, compareAddresses } from './ProxiesTab';
+import { queryViewState } from './queryState';
 
 
 const TABS = [
@@ -252,7 +254,8 @@ export function OwnerIdentitiesPage() {
   const toast = useToast();
   const now = useNow();
   const tabsId = useId();
-  const { data, isPending, isError, error, refetch, isRefetching } = useAdminIdentitiesQuery();
+  const { data, isPending, isError, error, refetch, isRefetching, isFetching } = useAdminIdentitiesQuery();
+  const state = queryViewState({isPending, hasData: !!data, isError, isFetching});
   const sync = useSyncIdentitiesMutation();
   const tabParam = searchParams.get('tab');
   const tab: TabId = (TABS.some((item) => item.id === tabParam)) ? tabParam as TabId : 'identities';
@@ -314,7 +317,13 @@ export function OwnerIdentitiesPage() {
         })}
       </div>
 
-      <div id={`${tabsId}-${tab}-panel`} role='tabpanel' aria-labelledby={`${tabsId}-${tab}`}>
+      <div id={`${tabsId}-${tab}-panel`} role='tabpanel' aria-labelledby={`${tabsId}-${tab}`} data-state={state} data-tab={tab}>
+        {/* the poll failing left the list as it was with its countdowns still running, looking live */}
+        {(state === 'stale') ? (
+          <div className='mb-4'>
+            <InlineError onRetry={() => refetch()} retrying={isRefetching}>Couldn’t refresh, these are from before: {errorMessage(error)}</InlineError>
+          </div>
+        ) : null}
         {(isPending) ? (
           <PageSkeleton/>
         ) : (isError && !data) ? (
@@ -719,7 +728,12 @@ function IdentityRow({ identity, now, selected, onToggle, onOpen }: {
   const state = identityState(identity, now);
   const error = (identity.last_error) ? `${ago(identity.last_error_at, now)}: ${identity.last_error}` : '';
   return (
-    <li className={cn('flex items-center last:rounded-b-[inherit] hover:bg-surface-2', selected && 'bg-brand/5')}>
+    <li
+      className={cn('flex items-center last:rounded-b-[inherit] hover:bg-surface-2', selected && 'bg-brand/5')}
+      data-identity-id={identity.id}
+      data-status={identity.status}
+      data-state={state.key}
+    >
       <label className='flex shrink-0 cursor-pointer items-center self-stretch pr-1 pl-4 sm:pl-5'>
         <input type='checkbox' aria-label={`Select ${identity.id}`} checked={selected} onChange={onToggle}/>
       </label>
@@ -751,7 +765,16 @@ function IdentityModal({ identity, data, now, onClose }: {identity: Identity, da
   // dead with its cookies still there (a wrong call, or fixed since), or active but flagged (benched comes with a flag)
   const resettable = (identity.status === 'dead' && (identity.has_secret || !needsCookies(policy))) ||
     (identity.status === 'active' && (!!identity.streak || !!identity.strikes));
+  // the status buttons and the cookies and move forms all go through `patch`: one in flight disables the others (and
+  // closing, which unmounted a form mid-save, losing its toast), and its error shows next to what asked for it
   const busy = patch.isPending || remove.isPending;
+  const patchKind = patchKindOf(patch.variables?.body);
+  const closePanel = () => {
+    if (!patch.isPending) {
+      patch.reset();
+    }
+    setPanel(null);
+  };
 
   const setStatus = (status: IdentityStatus, message: string) => patch.mutate({identityId: identity.id, body: {status}}, {
     onSuccess: () => toast(message),
@@ -847,12 +870,12 @@ function IdentityModal({ identity, data, now, onClose }: {identity: Identity, da
         {(identity.kind !== 'none') ? <LoginSection key={identity.id} identity={identity} now={now}/> : null}
 
         {(panel === 'cookies') ? (
-          <ReplaceCookiesForm identity={identity} onDone={() => setPanel(null)}/>
+          <ReplaceCookiesForm identity={identity} patch={patch} onDone={closePanel}/>
         ) : (panel === 'move') ? (
-          <MoveIdentityForm identity={identity} data={data} onDone={() => setPanel(null)}/>
+          <MoveIdentityForm identity={identity} data={data} patch={patch} onDone={closePanel}/>
         ) : null}
 
-        {(patch.isError && !panel) ? (
+        {(patch.isError && patchKind === 'status') ? (
           <DialogError className='mt-4'>
             {errorMessage(patch.error, 'Couldn’t update the identity.')}
           </DialogError>
@@ -1253,10 +1276,18 @@ function CookiesField({ value, onChange, disabled, hint, optional }: {
 }
 
 
-function ReplaceCookiesForm({ identity, onDone }: {identity: Identity, onDone: () => void}) {
+// which of the identity modal's changes a patch is
+function patchKindOf(body: AdminIdentityPatch | undefined): 'cookies' | 'move' | 'status' {
+  return (body?.cookies !== undefined) ? 'cookies' : (body?.proxy_id !== undefined) ? 'move' : 'status';
+}
+
+type IdentityPatchMutation = ReturnType<typeof usePatchIdentityMutation>;
+
+
+function ReplaceCookiesForm({ identity, patch, onDone }: {identity: Identity, patch: IdentityPatchMutation, onDone: () => void}) {
   const toast = useToast();
-  const patch = usePatchIdentityMutation();
   const [ cookies, setCookies ] = useState('');
+  const mine = patchKindOf(patch.variables?.body) === 'cookies';
   return (
     <form
       className='mt-5 rounded-md border border-line bg-deep p-4'
@@ -1274,11 +1305,11 @@ function ReplaceCookiesForm({ identity, onDone }: {identity: Identity, onDone: (
     >
       <h3 className='text-sm font-semibold text-white'>{(identity.status === 'dead') ? 'Revive with new cookies' : 'Replace cookies'}</h3>
       <CookiesField value={cookies} onChange={setCookies} disabled={patch.isPending}/>
-      {(patch.isError) ? <p role='alert' className='mt-3 text-sm text-danger-text'>{errorMessage(patch.error, 'Couldn’t replace the cookies.')}</p> : null}
+      {(patch.isError && mine) ? <p role='alert' className='mt-3 text-sm text-danger-text'>{errorMessage(patch.error, 'Couldn’t replace the cookies.')}</p> : null}
       <div className='mt-4 flex justify-end gap-2'>
         <button type='button' className='btn btn-secondary btn-sm' onClick={onDone} disabled={patch.isPending}>Cancel</button>
         <button type='submit' className='btn btn-primary btn-sm' disabled={patch.isPending || !cookies.trim()}>
-          {(patch.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+          {(patch.isPending && mine) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
           Save cookies
         </button>
       </div>
@@ -1287,10 +1318,10 @@ function ReplaceCookiesForm({ identity, onDone }: {identity: Identity, onDone: (
 }
 
 
-function MoveIdentityForm({ identity, data, onDone }: {identity: Identity, data: AdminIdentities, onDone: () => void}) {
+function MoveIdentityForm({ identity, data, patch, onDone }: {identity: Identity, data: AdminIdentities, patch: IdentityPatchMutation, onDone: () => void}) {
   const toast = useToast();
-  const patch = usePatchIdentityMutation();
   const [ proxyId, setProxyId ] = useState<number | null>(null);
+  const mine = patchKindOf(patch.variables?.body) === 'move';
   const target = data.proxies.find((proxy) => proxy.id === proxyId);
   const valid = !!target && target.id !== identity.proxy.id;
 
@@ -1322,11 +1353,11 @@ function MoveIdentityForm({ identity, data, onDone }: {identity: Identity, data:
         onChange={setProxyId}
         disabled={patch.isPending}
       />
-      {(patch.isError) ? <p role='alert' className='mt-3 text-sm text-danger-text'>{errorMessage(patch.error, 'Couldn’t move the identity.')}</p> : null}
+      {(patch.isError && mine) ? <p role='alert' className='mt-3 text-sm text-danger-text'>{errorMessage(patch.error, 'Couldn’t move the identity.')}</p> : null}
       <div className='mt-4 flex justify-end gap-2'>
         <button type='button' className='btn btn-secondary btn-sm' onClick={onDone} disabled={patch.isPending}>Cancel</button>
         <button type='submit' className='btn btn-primary btn-sm' disabled={patch.isPending || !valid}>
-          {(patch.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+          {(patch.isPending && mine) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
           Move
         </button>
       </div>
@@ -1467,8 +1498,13 @@ function AddIdentityDialog({ data, onShowProxies, onClose, onAdded }: {
 }
 
 
+// files per request, like the api hook's own chunks: each answered chunk shows its results while the rest are sent
+const COOKIES_CHUNK = 20;
+
 // cookie files for many identities at once: they go to the ones waiting for cookies (or any of a service) in order,
-// files sorted by name, so naming them 001.txt, 002.txt... decides which goes where. previewed before anything is sent
+// files sorted by name, so naming them 001.txt, 002.txt... decides which goes where. previewed before anything is sent.
+// Sent a chunk at a time: a request failing keeps what the ones before it saved, and Retry sends only the files that
+// were refused or never went (it used to send them all again, or nothing after a partial failure)
 function UploadCookiesDialog({ data, onClose }: {data: AdminIdentities, onClose: () => void}) {
   const titleId = useId();
   const toast = useToast();
@@ -1478,6 +1514,12 @@ function UploadCookiesDialog({ data, onClose }: {data: AdminIdentities, onClose:
   const [ service, setService ] = useState(services.find((item) => needsCookies(item))?.service ?? services[0]?.service ?? '');
   const [ onlyPending, setOnlyPending ] = useState(true);
   const [ files, setFiles ] = useState<Array<{name: string, text: string}>>([]);
+  // what was sent for these files and targets so far, every attempt's answers merged; null until the first Save, and
+  // again once the files or targets change
+  const [ run, setRun ] = useState<BulkRun | null>(null);
+  // how many files the Save going now sends, null when none is
+  const [ sending, setSending ] = useState<number | null>(null);
+  const phase = bulkPhase(run, sending !== null);
 
   const listTargets = (forService: string, pendingOnly: boolean) => data.identities
     .filter((identity) => identity.service === forService && (!pendingOnly || identity.status === 'pending'))
@@ -1487,11 +1529,49 @@ function UploadCookiesDialog({ data, onClose }: {data: AdminIdentities, onClose:
   const [ chosenTargets, setChosenTargets ] = useState<Array<Identity> | null>(null);
   const targets = (files.length && chosenTargets) ? chosenTargets : listTargets(service, onlyPending);
   const pairs = files.slice(0, targets.length).map((file, index) => ({file, identity: targets[index]}));
-  const results = new Map((upload.data ?? []).map((result) => [result.identity_id, result]));
+  const toSend = new Set(keysToSend(pairs.map(({ identity }) => identity.id), run));
+  const pending = pairs.filter(({ identity }) => toSend.has(identity.id));
+
+  const send = async () => {
+    const before = run;
+    setSending(pending.length);
+    // the retry's own count from 0, and the last failure off the screen while it goes
+    setRun((before) ? mergeRuns(before, {total: pending.length, sent: 0, outcomes: {}, failure: null}) : null);
+    const result = mergeRuns(before, await sendInChunks({
+      items: pending,
+      size: COOKIES_CHUNK,
+      key: ({ identity }) => identity.id,
+      send: async (chunk) => {
+        const saved = await upload.mutateAsync(chunk.map(({ file, identity }) => ({identity_id: identity.id, cookies: file.text})));
+        const answers = new Map(saved.map((item) => [item.identity_id, item]));
+        return chunk.map(({ identity }) => {
+          const answer = answers.get(identity.id);
+          return (!answer) ? 'No answer for it' : answer.error ?? null;
+        });
+      },
+      // each chunk's results show as it's answered
+      onProgress: (progress) => setRun(mergeRuns(before, progress)),
+      describeError: (error) => errorMessage(error, 'Couldn’t upload the cookies.'),
+    }));
+    // the list once for the whole send (saved ones leave pending), not after every chunk
+    void upload.invalidate();
+    setRun(result);
+    setSending(null);
+    const outcomes = pairs.map(({ identity }) => result.outcomes[identity.id]);
+    const saved = outcomes.filter((outcome) => outcome === null).length;
+    const failed = outcomes.filter((outcome) => typeof outcome === 'string').length;
+    const unsent = outcomes.length - saved - failed;
+    if (!result.failure || saved) {
+      toast(`Saved cookies for ${saved.toLocaleString()}` + ((failed) ? `, ${failed} failed` : '') + ((unsent) ? `, ${unsent} not sent` : ''));
+    }
+    if (!failed && !unsent) {
+      onClose();
+    }
+  };
 
   return (
-    <Modal labelledBy={titleId} onClose={() => !upload.isPending && onClose()} className='max-w-2xl'>
-      <div className='p-5 sm:p-6'>
+    <Modal labelledBy={titleId} onClose={() => sending === null && onClose()} className='max-w-2xl'>
+      <div className='p-5 sm:p-6' data-state={phase}>
         <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>Upload cookies</h2>
         <p className='mt-2 text-sm text-muted'>
           Pick the cookie files (cookies.txt or json exports). Sorted by file name, the first goes to the first identity
@@ -1504,8 +1584,8 @@ function UploadCookiesDialog({ data, onClose }: {data: AdminIdentities, onClose:
               <select {...props} className='input w-36' value={service} onChange={(event) => {
                 setService(event.target.value);
                 setChosenTargets(listTargets(event.target.value, onlyPending));
-                upload.reset();
-              }} disabled={upload.isPending}>
+                setRun(null);
+              }} disabled={sending !== null}>
                 {services.map((item) => <option key={item.service} value={item.service}>{item.service}</option>)}
               </select>
             )}
@@ -1514,11 +1594,11 @@ function UploadCookiesDialog({ data, onClose }: {data: AdminIdentities, onClose:
             <input type='checkbox' checked={onlyPending} onChange={(event) => {
               setOnlyPending(event.target.checked);
               setChosenTargets(listTargets(service, event.target.checked));
-              upload.reset();
-            }} disabled={upload.isPending}/>
+              setRun(null);
+            }} disabled={sending !== null}/>
             Only the ones waiting for cookies ({data.identities.filter((identity) => identity.service === service && identity.status === 'pending').length})
           </label>
-          <button type='button' className='btn btn-secondary ml-auto' onClick={() => input.current?.click()} disabled={upload.isPending}>
+          <button type='button' className='btn btn-secondary ml-auto' onClick={() => input.current?.click()} disabled={sending !== null}>
             <Upload className='size-4'/>
             Choose files
           </button>
@@ -1534,7 +1614,7 @@ function UploadCookiesDialog({ data, onClose }: {data: AdminIdentities, onClose:
               const targetsNow = listTargets(service, onlyPending);
               setFiles(await Promise.all(picked.map(async (file) => ({name: file.name, text: await file.text()}))));
               setChosenTargets(targetsNow);
-              upload.reset();
+              setRun(null);
             }}
           />
         </div>
@@ -1548,14 +1628,18 @@ function UploadCookiesDialog({ data, onClose }: {data: AdminIdentities, onClose:
             </p>
             <ul className='mt-2 max-h-64 divide-y divide-line overflow-y-auto rounded-md border border-line bg-deep text-xs'>
               {pairs.map(({ file, identity }) => {
-                const result = results.get(identity.id);
+                const outcome = run?.outcomes[identity.id];
+                const rowState = (outcome === null) ? 'saved' : (typeof outcome === 'string') ? 'failed' : (run) ? 'unsent' : 'waiting';
                 return (
-                  <li key={identity.id} className='flex flex-wrap items-center gap-x-3 gap-y-0.5 px-3 py-1.5'>
+                  <li key={identity.id} className='flex flex-wrap items-center gap-x-3 gap-y-0.5 px-3 py-1.5' data-identity-id={identity.id} data-state={rowState}>
                     <span className='min-w-0 flex-1 truncate font-mono text-fg'>{file.name}</span>
                     <span className='text-subtle'>→</span>
                     <span className='min-w-0 flex-1 truncate font-mono text-fg'>{identity.id}</span>
                     <span className='text-subtle'>{proxyLabel(identity.proxy)}</span>
-                    {(result?.error) ? <Chip tone='danger'>{result.error}</Chip> : (result) ? <Chip tone='success'>Saved</Chip> : null}
+                    {(rowState === 'failed') ? <Chip tone='danger'>{outcome}</Chip>
+                      : (rowState === 'saved') ? <Chip tone='success'>Saved</Chip>
+                      : (rowState === 'unsent') ? <Chip>Not sent</Chip>
+                      : null}
                   </li>
                 );
               })}
@@ -1565,26 +1649,21 @@ function UploadCookiesDialog({ data, onClose }: {data: AdminIdentities, onClose:
           <p className='mt-4 text-sm text-subtle'>No {service} identities {(onlyPending) ? 'are waiting for cookies' : 'yet'}. Assign proxies to {service} on the Proxies tab first.</p>
         ) : null}
 
-        {(upload.isError) ? <p role='alert' className='mt-4 text-sm text-danger-text'>{errorMessage(upload.error, 'Couldn’t upload the cookies.')}</p> : null}
+        {(run?.failure) ? <p role='alert' className='mt-4 text-sm text-danger-text'>{run.failure}</p> : null}
 
-        <div className='mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
-          <button type='button' className='btn btn-secondary' onClick={onClose} disabled={upload.isPending}>{(upload.data) ? 'Close' : 'Cancel'}</button>
+        <div className='mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end'>
+          {(sending !== null) ? (
+            <p className='mr-auto text-sm text-muted tabular-nums'>{(run?.sent ?? 0).toLocaleString()} of {sending.toLocaleString()} sent</p>
+          ) : null}
+          <button type='button' className='btn btn-secondary' onClick={onClose} disabled={sending !== null}>{(run) ? 'Close' : 'Cancel'}</button>
           <button
             type='button'
             className='btn btn-primary'
-            disabled={upload.isPending || !pairs.length || !!upload.data}
-            onClick={() => upload.mutate(pairs.map(({ file, identity }) => ({identity_id: identity.id, cookies: file.text})), {
-              onSuccess: (saved) => {
-                const failed = saved.filter((result) => result.error).length;
-                toast(`Saved cookies for ${(saved.length - failed).toLocaleString()}` + ((failed) ? `, ${failed} failed` : ''));
-                if (!failed) {
-                  onClose();
-                }
-              },
-            })}
+            disabled={sending !== null || !pending.length}
+            onClick={() => void send()}
           >
-            {(upload.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
-            Save {pairs.length.toLocaleString()}
+            {(sending !== null) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+            {(sending !== null) ? `Save ${sending.toLocaleString()}` : (run) ? `Retry ${pending.length.toLocaleString()}` : `Save ${pending.length.toLocaleString()}`}
           </button>
         </div>
       </div>

@@ -90,8 +90,13 @@ export interface ActivityShell {
   setPresence: (presence: ShellPresence) => void,
   // what to open on, once (later calls answer null): the launch the shell sent it here for
   takeLaunch: () => GamesLaunch | null,
-  // back to the shell's mode choice (the games half is hidden, it may be kept loaded)
+  // back to the shell's mode choice, once the games half has unmounted its screens (left its room, let go of the socket's
+  // listeners). Its frame stays loaded, hidden, for a few minutes: see `onShown`
   back: (notice?: string) => void,
+  // the frame kept after `back` is on screen again: the games half renders its screens again (a new `takeLaunch`), its
+  // page is still loaded. A frame not shown again in time is taken out of the page (`pagehide`). Optional: added within
+  // version 1
+  onShown?: (listener: () => void) => () => void,
   // the shell's own owners' log (its startup, the Discord SDK's traffic, every profile line it sent and Discord's
   // answer), shown beside the games half's in its Connection logs. Optional: added within version 1
   log?: () => ReadonlyArray<{at: number, source: string, text: string}>,

@@ -47,12 +47,31 @@ export function OwnerVoiceNodesPage() {
   // each node's last test, shown on its row until the page is left
   const test = useTestVoiceNodeMutation();
   const [ tests, setTests ] = useState<Record<string, NodeTestState>>({});
+  // each node's latest test run, bumped by a new run and by a save: only the latest run's answer lands
+  const testRuns = useRef<Record<string, number>>({});
+  const forgetTest = (nodeId: string) => {
+    testRuns.current[nodeId] = (testRuns.current[nodeId] ?? 0) + 1;
+    setTests((current) => {
+      const next = {...current};
+      delete next[nodeId];
+      return next;
+    });
+  };
   const runTest = (node: VoiceNode) => {
+    const run = (testRuns.current[node.id] ?? 0) + 1;
+    testRuns.current[node.id] = run;
     setTests((current) => ({...current, [node.id]: 'testing'}));
     // its own promise per node (`mutate`'s callbacks only fire for the latest call), several can be tested at once
+    // an answer only lands on the run it's for: one the node was saved under meanwhile, or that a newer run replaced,
+    // is thrown away
+    const settle = (state: NodeTestState) => {
+      if (testRuns.current[node.id] === run) {
+        setTests((current) => ({...current, [node.id]: state}));
+      }
+    };
     test.mutateAsync(node.id).then(
-      (result) => setTests((current) => ({...current, [node.id]: result})),
-      (error) => setTests((current) => ({...current, [node.id]: {failed: errorMessage(error, 'Couldn’t test the node.')}})),
+      (result) => settle(result),
+      (error) => settle({failed: errorMessage(error, 'Couldn’t test the node.')}),
     );
   };
 
@@ -125,7 +144,14 @@ export function OwnerVoiceNodesPage() {
           }}
         />
       ) : null}
-      {(editing) ? <NodeDialog node={editing} onClose={() => setEditing(null)}/> : null}
+      {(editing) ? (
+        <NodeDialog
+          node={editing}
+          onClose={() => setEditing(null)}
+          // its last test was of the url and password it had before, its chip would vouch for the new ones
+          onSaved={() => forgetTest(editing.id)}
+        />
+      ) : null}
       {(password) ? <PasswordDialog node={password.node} created={password.created} onClose={() => setPassword(null)}/> : null}
       {(deleting) ? (
         <ConfirmDialog
@@ -353,10 +379,11 @@ function TestChip({ result }: {result?: NodeTestState}) {
 
 
 // adding a node, or editing one (`node`): a new password there is optional, it keeps the old one without
-function NodeDialog({ node, onClose, onCreated }: {
+function NodeDialog({ node, onClose, onCreated, onSaved }: {
   node?: VoiceNode,
   onClose: () => void,
   onCreated?: (node: VoiceNodeWithPassword) => void,
+  onSaved?: () => void,
 }) {
   const titleId = useId();
   const toast = useToast();
@@ -390,6 +417,7 @@ function NodeDialog({ node, onClose, onCreated }: {
             edit.mutate({nodeId: node.id, body}, {
               onSuccess: () => {
                 toast(`Saved ${name}`);
+                onSaved?.();
                 onClose();
               },
             });

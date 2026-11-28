@@ -10,6 +10,7 @@ import { translate } from '@/i18n';
 import { formatDate, formatNumber } from '@/lib/utils';
 
 import { ApiRequestError } from './client';
+import { withPatchedUser } from './contentFlagUser';
 import type { AdminStatsArea, GuildScope } from './endpoints';
 import { api } from './index';
 import { SAVED_GUILDS_KEY, queryKeys, useReportsUnreadQuery } from './queries';
@@ -1163,6 +1164,10 @@ export function usePatchMeReminderMutation() {
         return (page) ? {...page, items: page.items.map((other) => (other.id === reminder.id) ? reminder : other)} : page;
       });
     },
+    // a reminder that went off meanwhile is gone (a 404): the list asks again so it isn't left there to fail forever
+    onError: () => {
+      void queryClient.invalidateQueries({queryKey: key});
+    },
   });
 }
 
@@ -1177,6 +1182,10 @@ export function useDeleteMeReminderMutation() {
       queryClient.setQueryData<RemindersPage>(key, (page) => {
         return (page) ? {count: Math.max(0, page.count - 1), items: page.items.filter((other) => other.id !== reminderId)} : page;
       });
+    },
+    // same as an edit's: one that went off meanwhile mustn't stay listed
+    onError: () => {
+      void queryClient.invalidateQueries({queryKey: key});
     },
   });
 }
@@ -1266,6 +1275,11 @@ export function useDeleteVoiceMutation(guildId: string | null) {
       }
       // a staff member deleting one they can see in the admin panel's list
       void queryClient.invalidateQueries({queryKey: [...queryKeys.admin(token), 'voices']});
+    },
+    // one already deleted elsewhere (the bot, another tab) answers 404: the list asks again instead of keeping it
+    onError: () => {
+      const key = (guildId) ? queryKeys.guildVoices(token, scope, guildId) : queryKeys.meVoices(token);
+      void queryClient.invalidateQueries({queryKey: key});
     },
   });
 }
@@ -1400,6 +1414,9 @@ export function useDeleteMeFilesMutation() {
           total: {count: Math.max(0, page.total.count - count), size: Math.max(0, page.total.size - size)},
         };
       });
+    },
+    // a failed one too: a file already deleted elsewhere (a 404), or part of a batch, mustn't stay listed
+    onSettled: () => {
       void queryClient.invalidateQueries({queryKey: queryKeys.meFiles(token)});
     },
   });
@@ -1524,7 +1541,9 @@ export function useGuildLLMKnowledgeMutation(guildId: string) {
         }
       }
     },
-    onSuccess: (item, action) => {
+    onSuccess: async (item, action) => {
+      // a refetch already on its way (the window got focus) would answer with the list from before this change
+      await queryClient.cancelQueries({queryKey: key});
       queryClient.setQueryData<GuildLLMKnowledgePage>(key, (page) => {
         if (!page) {
           return page;
@@ -1829,8 +1848,11 @@ export function useGuildMusicMutation(guildId: string) {
         }
       }
     },
-    onSuccess: (music) => {
+    onSuccess: async (music) => {
       if (music) {
+        // the poll may be mid-fetch with what was there before this change: its answer would land after this one and
+        // put the old queue / setting back until the next poll (a slider jumping back, a moved song moving back)
+        await queryClient.cancelQueries({queryKey: key});
         queryClient.setQueryData<GuildMusic>(key, music);
       } else {
         setTimeout(() => void queryClient.invalidateQueries({queryKey: key}), 1500);
@@ -2359,6 +2381,7 @@ export function usePatchAdminUserMutation() {
   const queryClient = useQueryClient();
   const listKey = [...queryKeys.admin(token), 'users'];
   const flagsKey = [...queryKeys.admin(token), 'content-flags'];
+  const flagKey = [...queryKeys.admin(token), 'content-flag'];
   return useMutation({
     mutationFn: ({ userId, patch }: {userId: string, patch: AdminUserPatch}) => api.patchAdminUser(userId, patch),
     onSuccess: (user: AdminUser) => {
@@ -2369,17 +2392,16 @@ export function usePatchAdminUserMutation() {
         return {...page, items: page.items.map((entry) => (entry.user.id === user.id) ? {...entry, user} : entry)};
       });
       queryClient.setQueriesData<ContentFlagsPage>({queryKey: flagsKey}, (page) => {
-        if (!page) {
-          return page;
-        }
-        const blocked = {blocked: user.blocked, blocked_reason: user.blocked_reason, blocked_until: user.blocked_until, flags: user.flags};
-        return {...page, items: page.items.map((flag) => (flag.user?.id === user.id) ? {...flag, user: {...flag.user, ...blocked}} : flag)};
+        return (page) ? {...page, items: page.items.map((flag) => withPatchedUser(flag, user))} : page;
       });
+      // a flag open from a link, or one that left the list, is its own query
+      queryClient.setQueriesData<ContentFlag>({queryKey: flagKey}, (flag) => (flag) ? withPatchedUser(flag, user) : flag);
     },
     // the flags list hides blocked users by default, and a block adds a warning
     onSettled: (_data, _error, { userId }) => Promise.all([
       queryClient.invalidateQueries({queryKey: listKey}),
       queryClient.invalidateQueries({queryKey: flagsKey}),
+      queryClient.invalidateQueries({queryKey: flagKey}),
       queryClient.invalidateQueries({queryKey: userWarningsKey(token, userId)}),
       // reports show whether the reporter and the reported user are blocked
       queryClient.invalidateQueries({queryKey: [...queryKeys.admin(token), 'report']}),
@@ -3217,6 +3239,9 @@ export function useSetIdentityLoginMutation() {
     gcTime: 0,
     mutationFn: ({ identityId, login }: {identityId: string, login: IdentityLogin}) => api.putAdminIdentityLogin(identityId, login),
     onSuccess: cache.put,
+    // a poll already on its way when it was saved would put the old `has_login` back until the next one. Not awaited,
+    // the form closes as soon as it's saved
+    onSettled: () => void cache.invalidate(),
   });
 }
 
@@ -3225,6 +3250,7 @@ export function useClearIdentityLoginMutation() {
   return useMutation({
     mutationFn: (identityId: string) => api.deleteAdminIdentityLogin(identityId),
     onSuccess: cache.put,
+    onSettled: () => void cache.invalidate(),
   });
 }
 
@@ -3260,7 +3286,7 @@ const IDENTITY_COOKIES_CHUNK = 20;
 
 export function useBulkIdentityCookiesMutation() {
   const cache = useAdminIdentitiesCache();
-  return useMutation({
+  const mutation = useMutation({
     // its input carries a password, cookies or a login: don't keep it in the mutation cache for 5 minutes
     gcTime: 0,
     mutationFn: async (items: Array<{identity_id: string, cookies: string}>) => {
@@ -3270,8 +3296,9 @@ export function useBulkIdentityCookiesMutation() {
       }
       return results;
     },
-    onSettled: cache.invalidate,
+    // the caller sends one chunk per call and refreshes the list once at the end (`invalidate` below), not per chunk
   });
+  return {...mutation, invalidate: cache.invalidate};
 }
 
 export function useBulkAddProxiesMutation() {

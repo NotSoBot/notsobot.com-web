@@ -43,6 +43,7 @@ import { DashboardHeader, EmptyState, ErrorPanel, Skeleton, Toggle } from '../ui
 import { AdminModalFooter, AdminTagModal, LinkedItemModal, REVIEW_KEYS, ReviewShortcutsToggle, useHoldModalNavigation, useOpenListItem, useReviewShortcuts } from './AdminTagModal';
 import { adminServerPath, adminUserPath, Chip, CopyableValue, DETAIL_LIST_STACKED, DetailList, ExactDate, FiltersButton, Pagination, selectAllScope, UserCell } from './adminUi';
 import { BLOCK_REASON_MAX, BlockDurationSelect, blockedUntilFromSeconds, canBlockUser } from './BlockUserDialog';
+import { dialogFormState } from './moderationState';
 import { NcmecReportDialog, NcmecReportLine } from './NcmecReportDialog';
 import { UserModerationButtons } from './UserModerationButtons';
 
@@ -330,9 +331,11 @@ function useUndoStatusAction(): (flagId: string, previous: number) => ToastActio
 
 export function AdminContentFlagsPage() {
   const { searchParams, page, update, setPage } = useSearchParamState();
-  // kept here so the dialog survives the flag leaving the list (e.g. filtered by a status that excludes "reported").
-  // `notes` is the modal's unsaved note, saved with the status (left out when there's none)
-  const [ reportingFlag, setReportingFlag ] = useState<{flag: ContentFlag, notes?: string | null} | null>(null);
+  // The flag modal's two reporting dialogs, kept here so they survive the flag leaving the list (e.g. filtered by a
+  // status that excludes "reported") and the modal closing under them (Back): the NCMEC one would otherwise lose its
+  // draft view and whether the CyberTipline report went out. `notes` is the modal's unsaved note, saved with the
+  // status (left out when there's none). One at a time, each with the flag as it was when it opened
+  const [ reporting, setReporting ] = useState<{kind: 'reported', flag: ContentFlag, notes?: string | null} | {kind: 'ncmec', flag: ContentFlag} | null>(null);
   const userId = (searchParams.get('user_id') || '').trim();
   const guildId = (searchParams.get('guild_id') || '').trim();
   const channelId = (searchParams.get('channel_id') || '').trim();
@@ -524,14 +527,19 @@ export function AdminContentFlagsPage() {
           <ContentFlagDetails
             key={openItem.id}
             flag={openItem}
-            onReport={(notes) => setReportingFlag({flag: openItem, notes})}
+            onReport={(notes) => setReporting({kind: 'reported', flag: openItem, notes})}
+            onReportNcmec={() => setReporting({kind: 'ncmec', flag: openItem})}
             navigation={{previousId, nextId, onNavigate: open}}
           />
         </AdminTagModal>
       ) : (openId) ? (
         <LinkedItemModal noun='content flag' notFoundMessage='There’s no content flag with this id.' query={linked} onClose={close}/>
       ) : null}
-      {(reportingFlag) ? <ReportFlagDialog flag={reportingFlag.flag} notes={reportingFlag.notes} onClose={() => setReportingFlag(null)}/> : null}
+      {(reporting?.kind === 'reported') ? (
+        <ReportFlagDialog flag={reporting.flag} notes={reporting.notes} onClose={() => setReporting(null)}/>
+      ) : (reporting?.kind === 'ncmec') ? (
+        <NcmecReportDialog flag={reporting.flag} onClose={() => setReporting(null)}/>
+      ) : null}
     </>
   );
 }
@@ -704,17 +712,17 @@ function ContentFlagRow({ flag, onOpen }: {flag: ContentFlag, onOpen: (id: strin
 
 
 // `navigation` is the modal's Previous / Next, the status actions go between them. `onReport` opens the page's report
-// dialog, with the unsaved note to save along (undefined when there's none)
-function ContentFlagDetails({ flag, onReport, navigation }: {
+// dialog, with the unsaved note to save along (undefined when there's none), `onReportNcmec` its NCMEC one
+function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
   flag: ContentFlag,
   onReport: (notes?: string | null) => void,
+  onReportNcmec: () => void,
   navigation: {previousId: string | null, nextId: string | null, onNavigate: (id: string) => void},
 }) {
   const toast = useToast();
   const { user } = flag;
   const { user: me } = useAuth();
   const viewerIsOwner = isOwner(me);
-  const [ reportingNcmec, setReportingNcmec ] = useState(false);
   // a real report is filed once; test ones (and failed ones) can be sent again
   const ncmecFiled = flag.ncmec_report?.status === 'finished' && flag.ncmec_report.environment === 'production';
   const mutation = usePatchAdminContentFlagMutation();
@@ -924,14 +932,13 @@ function ContentFlagDetails({ flag, onReport, navigation }: {
           <div className='mt-2 flex flex-wrap items-center gap-2'>
             {(flag.ncmec_report) ? <NcmecReportLine report={flag.ncmec_report}/> : null}
             {(viewerIsOwner && !ncmecFiled) ? (
-              <button type='button' className='btn btn-danger btn-sm ml-auto' onClick={() => setReportingNcmec(true)} title='Legal hold, block, and a CyberTipline report with everything on this flag'>
+              <button type='button' className='btn btn-danger btn-sm ml-auto' onClick={onReportNcmec} title='Legal hold, block, and a CyberTipline report with everything on this flag'>
                 <ShieldAlert aria-hidden className='size-4'/>
                 Report to NCMEC
               </button>
             ) : null}
           </div>
         ) : null}
-        {(reportingNcmec) ? <NcmecReportDialog flag={flag} onClose={() => setReportingNcmec(false)}/> : null}
       </DetailModalStrip>
 
       <div className='px-4 pt-4 pb-5 sm:px-6'>
@@ -1494,7 +1501,7 @@ function MediaDialog({ flag, onClose }: {flag: ContentFlag, onClose: () => void}
 
   return (
     <Modal labelledBy={titleId} onClose={onClose} className={(frames.length) ? 'max-w-5xl' : 'max-w-3xl'}>
-      <div className='p-5 sm:p-6'>
+      <div className='p-5 sm:p-6' data-state={state.status} data-job-status={(state.status === 'loading') ? state.job ?? undefined : undefined} data-revealed={revealed}>
         <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>Media of flag #{flag.id}</h2>
         <p className='mt-1 text-sm text-muted'>Fetched from the source URL by the API. Nothing is kept or uploaded.</p>
 
@@ -1622,7 +1629,7 @@ function KeptFramesDialog({ flag, onClose }: {flag: ContentFlag, onClose: () => 
   const frames = (state.status === 'ready') ? state.frames : [];
   return (
     <Modal labelledBy={titleId} onClose={onClose} className={(frames.length > 1) ? 'max-w-5xl' : 'max-w-3xl'}>
-      <div className='p-5 sm:p-6'>
+      <div className='p-5 sm:p-6' data-state={state.status} data-revealed={revealed}>
         <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>Flagged frames of flag #{flag.id}</h2>
         <p className='mt-1 text-sm text-muted'>
           Kept by the API when it was flagged, never uploaded.
@@ -1694,18 +1701,19 @@ function FlagPromptDialog({ flag, onClose }: {flag: ContentFlag, onClose: () => 
   const mutation = useFlagAdminContentFlagPromptMutation();
 
   const submit = () => {
-    mutation.mutate({flagId: flag.id}, {
-      onSuccess: () => {
-        toast(`Flag ${flag.id}: now flags the prompt`);
-        onClose();
-      },
-    });
+    // `mutateAsync` like `BlockUserDialog`: it can't be undone, so its toast mustn't go with the modal (closed with Back
+    // while it's saving). The error shows below while it's still here
+    mutation.mutateAsync({flagId: flag.id}).then(() => {
+      toast(`Flag ${flag.id}: now flags the prompt`);
+      onClose();
+    }, () => {});
   };
 
   return (
     <Modal labelledBy={titleId} onClose={() => !mutation.isPending && onClose()} className='max-w-lg'>
       <form
         className='p-5 sm:p-6'
+        data-state={dialogFormState(mutation)}
         onSubmit={(event) => {
           event.preventDefault();
           if (!mutation.isPending) {
@@ -1806,6 +1814,8 @@ function ReportFlagDialog({ flag, notes, onClose }: {flag: ContentFlag, notes?: 
     <Modal labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-lg'>
       <form
         className='p-5 sm:p-6'
+        data-state={dialogFormState({isPending: pending, isError: !!error})}
+        data-reported={reported}
         onSubmit={(event) => {
           event.preventDefault();
           if (!pending) {

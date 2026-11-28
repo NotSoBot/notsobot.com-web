@@ -28,10 +28,14 @@ export function ServerCreditsSection({ guild }: {guild: UserGuild}) {
           <Skeleton className='h-28 w-full bg-surface-2'/>
           <Skeleton className='h-28 w-full bg-surface-2'/>
         </div>
-      ) : (error) ? (
+      ) : (error && !data) ? (
         <InlineError onRetry={() => void refetch()} retrying={isRefetching}>{errorMessage(error, t('scredits.load_error'))}</InlineError>
       ) : (
-        <CreditsDetails credits={data}/>
+        <>
+          {/* a refetch that failed says so over the last copy */}
+          {(error) ? <div className='mb-3'><InlineError onRetry={() => void refetch()} retrying={isRefetching}>{errorMessage(error, t('scredits.load_error'))}</InlineError></div> : null}
+          <CreditsDetails credits={data}/>
+        </>
       )}
     </Panel>
   );

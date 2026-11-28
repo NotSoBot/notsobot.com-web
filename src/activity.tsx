@@ -77,6 +77,7 @@ async function start(): Promise<void> {
           openExternal={(url) => window.open(url, '_blank', 'noopener')}
           // there's no mode choice here, Back starts it over
           onBack={() => window.location.reload()}
+          renewing={false}
         />
       </StrictMode>,
     );
@@ -95,6 +96,7 @@ async function start(): Promise<void> {
           siteUrl='https://notsobot.com'
           openExternal={(url) => window.open(url, '_blank', 'noopener')}
           onBack={() => window.location.reload()}
+          renewing={false}
         />
       </StrictMode>,
     );

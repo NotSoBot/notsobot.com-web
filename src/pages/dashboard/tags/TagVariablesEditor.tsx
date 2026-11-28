@@ -232,12 +232,12 @@ function VariableRow({ tagId, scope, storageType, storageId, name, value, readOn
             remove.reset();
             setConfirming(false);
           }}
-          onConfirm={() => remove.mutate({storageType, storageId, name}, {
-            onSuccess: () => {
-              setConfirming(false);
-              toast(translate('dtags.vars.deleted', {name}));
-            },
-          })}
+          // not a per-call callback: the delete takes the row out of the cache, and the row (with this dialog) can unmount
+          // before one would run. A failure shows in the dialog
+          onConfirm={() => remove.mutateAsync({storageType, storageId, name}).then(() => {
+            setConfirming(false);
+            toast(translate('dtags.vars.deleted', {name}));
+          }, () => undefined)}
         />
       ) : null}
     </li>
@@ -281,6 +281,7 @@ function VariableEditor({ tagId, scope, storageType, storageId, initialName, ini
   return (
     <form
       className='rounded-md border border-brand/60 bg-surface-2 p-3'
+      data-state={(put.isPending) ? 'pending' : (put.isError) ? 'error' : 'idle'}
       onSubmit={(event) => {
         event.preventDefault();
         if (!canSave) {

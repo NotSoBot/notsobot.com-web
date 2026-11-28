@@ -921,6 +921,9 @@ function MaxDurationSetting({ music, editable, busy, disabled, run }: {
 }
 
 
+// what the bot is doing with the song, the now-playing card's `data-state` (and its `music.<state>` label)
+type NowPlayingState = 'not_in_voice' | 'paused_alone' | 'paused' | 'playing';
+
 function NowPlaying({ music, item, fetchedAt, editable, busyKey, disabled, onControl }: {
   music: GuildMusic,
   item: GuildMusicQueueItem,
@@ -951,9 +954,10 @@ function NowPlaying({ music, item, fetchedAt, editable, busyKey, disabled, onCon
   const position = Math.min((session?.position ?? 0) + elapsed, duration || Infinity);
   const ratio = (duration) ? Math.min(position / duration, 1) : 0;
   const tempo = session?.tempo ?? 100;
+  const state: NowPlayingState = (!session) ? 'not_in_voice' : (pausedAlone) ? 'paused_alone' : (paused) ? 'paused' : 'playing';
 
   return (
-    <div className='rounded-lg border border-line bg-deep p-3'>
+    <div data-state={state} className='rounded-lg border border-line bg-deep p-3'>
       <div className='flex items-start gap-3'>
         <TrackCover item={item} className='size-14'/>
         <div className='min-w-0 flex-1'>
@@ -964,7 +968,7 @@ function NowPlaying({ music, item, fetchedAt, editable, busyKey, disabled, onCon
           </p>
           <p className='flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs text-subtle'>
             {(item.track?.album) ? <><span className='truncate'>{item.track.album}</span><span aria-hidden>•</span></> : null}
-            <span>{t((!session) ? 'music.not_in_voice' : (pausedAlone) ? 'music.paused_alone' : (paused) ? 'music.paused' : 'music.playing')}</span>
+            <span>{t(`music.${state}`)}</span>
             {(tempo !== 100) ? <><span aria-hidden>•</span><span className='tabular-nums'>{t('music.speed', {speed: `${tempo / 100}×`})}</span></> : null}
             <span aria-hidden>•</span>
             <span className='inline-flex items-center gap-1'>{rich('music.requested_by', {user: () => <EntryMention type='user' id={item.user_id}/>})}</span>
@@ -1036,6 +1040,9 @@ function useDragReorder(keys: Array<string>, enabled: boolean, onDrop: (from: nu
   const roomRef = useRef(0);
   const dropRef = useRef(onDrop);
   dropRef.current = onDrop;
+  // the window listeners of the drag in progress, taken off if the list goes away mid-drag
+  const stopRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopRef.current?.(), []);
 
   const start = (index: number, event: ReactPointerEvent<HTMLLIElement>) => {
     const list = listRef.current;
@@ -1077,6 +1084,11 @@ function useDragReorder(keys: Array<string>, enabled: boolean, onDrop: (from: nu
       if (moved.pointerId !== event.pointerId) {
         return;
       }
+      // the button was let go where no pointerup reaches (outside the Activity's frame): the drag ends without a drop
+      if (moved.pointerType === 'mouse' && !moved.buttons) {
+        stop();
+        return;
+      }
       if (!active && Math.abs(moved.clientY - startY) < DRAG_THRESHOLD) {
         return;
       }
@@ -1089,21 +1101,27 @@ function useDragReorder(keys: Array<string>, enabled: boolean, onDrop: (from: nu
       }
       update(moved.clientY);
     };
+    const stop = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+      stopRef.current = null;
+      setState(null);
+    };
     const end = (ended: PointerEvent) => {
       if (ended.pointerId !== event.pointerId) {
         return;
       }
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', end);
-      window.removeEventListener('pointercancel', end);
-      setState(null);
+      stop();
       if (active && ended.type === 'pointerup' && current.over !== current.from && keysRef.current.join('\n') === startKeys) {
         dropRef.current(current.from, current.over);
       }
     };
+    stopRef.current?.();
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
+    stopRef.current = stop;
     roomRef.current = room;
   };
 

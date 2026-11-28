@@ -37,7 +37,10 @@ export function EditReminderDialog({ reminder, where, mutation, onClose }: {
 
   // the mutation belongs to the page, so drop an error left over from the last reminder edited
   useEffect(() => {
-    mutation.reset();
+    // never while it's pending (docs/ui-state.md): that detaches the save, Save would turn back on mid-request
+    if (!mutation.isPending) {
+      mutation.reset();
+    }
     // only when the dialog opens
   }, []);
 
@@ -78,6 +81,7 @@ export function EditReminderDialog({ reminder, where, mutation, onClose }: {
     >
       <form
         className='p-5 sm:p-6'
+        data-state={(mutation.isPending) ? 'pending' : (mutation.isError) ? 'error' : 'idle'}
         onSubmit={(event) => {
           event.preventDefault();
           if (!mutation.isPending && !tooLong && changed) {

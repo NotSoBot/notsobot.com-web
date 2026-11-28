@@ -142,6 +142,9 @@ function TagAssetRow({ tagId, asset, ownerId, onArchived }: {
   onArchived?: (asset: TagAsset, sourceUrl: string | null) => void,
 }) {
   const remove = useDeleteAdminTagAssetMutation();
+  // the text editor's save, kept here: Edit closing the editor mid-save unmounted it, losing the swap of the new url
+  // into the content (and any error), so Edit waits for it
+  const saveText = useUploadAdminTagAssetMutation();
   const { copied, copy } = useCopied();
   const [ confirming, setConfirming ] = useState(false);
   const [ editing, setEditing ] = useState(false);
@@ -180,7 +183,12 @@ function TagAssetRow({ tagId, asset, ownerId, onArchived }: {
             className={cn('btn btn-sm', (editing) ? 'btn-secondary' : 'btn-ghost')}
             title='Edit the text (saving archives it as a new file)'
             aria-expanded={editing}
-            onClick={() => setEditing(!editing)}
+            disabled={saveText.isPending}
+            onClick={() => {
+              // a failed save was about that edit
+              saveText.reset();
+              setEditing(!editing);
+            }}
           >
             <Pencil className='size-4'/>
             <span className='sr-only sm:not-sr-only'>Edit</span>
@@ -224,6 +232,7 @@ function TagAssetRow({ tagId, asset, ownerId, onArchived }: {
         <TagAssetTextEditor
           tagId={tagId}
           asset={asset}
+          upload={saveText}
           onClose={() => setEditing(false)}
           onSaved={(saved) => {
             setEditing(false);
@@ -240,13 +249,13 @@ function TagAssetRow({ tagId, asset, ownerId, onArchived }: {
  * Loads the asset's text from the cdn (it allows any origin) and archives the edited copy as a new asset with the same
  * filename and mimetype, the old one stays until staff delete it, so it's also the undo.
  */
-function TagAssetTextEditor({ tagId, asset, onClose, onSaved }: {
+function TagAssetTextEditor({ tagId, asset, upload, onClose, onSaved }: {
   tagId: string,
   asset: TagAsset,
+  upload: ReturnType<typeof useUploadAdminTagAssetMutation>,
   onClose: () => void,
   onSaved: (asset: TagAsset) => void,
 }) {
-  const upload = useUploadAdminTagAssetMutation();
   const [ original, setOriginal ] = useState<string | null>(null);
   const [ draft, setDraft ] = useState('');
   const [ loadError, setLoadError ] = useState<string | null>(null);
@@ -316,7 +325,15 @@ function TagAssetTextEditor({ tagId, asset, onClose, onSaved }: {
           {(upload.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : <Check className='size-4'/>}
           Save as new file
         </button>
-        <button type='button' className='btn btn-sm btn-ghost' disabled={upload.isPending} onClick={onClose}>
+        <button
+          type='button'
+          className='btn btn-sm btn-ghost'
+          disabled={upload.isPending}
+          onClick={() => {
+            upload.reset();
+            onClose();
+          }}
+        >
           Cancel
         </button>
         <span className='text-xs text-subtle'>

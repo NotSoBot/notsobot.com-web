@@ -227,8 +227,10 @@ function ReportsList({ guildId, hasLogger, editable }: {guildId: string, hasLogg
     close: (openItem) ? close : closeLinked,
   });
 
+  const listState = (isPending || steppingBack) ? 'loading' : (isError && !reports.length) ? 'error' : (!reports.length) ? 'empty' : 'ready';
+
   return (
-    <div>
+    <div data-state={listState}>
       <div className='mb-3 flex gap-2'>
         <SearchInput
           className='min-w-0 flex-1'
@@ -274,14 +276,14 @@ function ReportsList({ guildId, hasLogger, editable }: {guildId: string, hasLogg
         </label>
       </div>
 
-      {(isPending || steppingBack) ? (
+      {(listState === 'loading') ? (
         <ListSkeleton/>
-      ) : (isError && !reports.length) ? (
+      ) : (listState === 'error') ? (
         <div role='alert' className='flex items-center gap-3 text-sm text-danger-text'>
           {errorMessage(error, t('greports.load_error'))}
           <button type='button' className='btn btn-secondary btn-sm' disabled={isRefetching} onClick={() => void refetch()}>{t('common.try_again')}</button>
         </div>
-      ) : (!reports.length) ? (
+      ) : (listState === 'empty') ? (
         <EmptyState icon={<Inbox className='size-10'/>} title={t((filtered) ? 'greports.empty_filtered' : 'greports.empty')}>
           {rich((filtered) ? 'greports.empty_filtered_description' : (hasLogger) ? 'greports.empty_description' : 'greports.empty_no_logger', {code: (chunk) => <code className='text-code'>{chunk}</code>})}
         </EmptyState>
@@ -487,8 +489,11 @@ function ReportDetails({ guildId, report: listed, users, editable, navigation, o
     });
   };
 
+  // a verdict waiting out its Undo, then being sent (a reopen is sent right away)
+  const verdictState = (mutation.isPending) ? 'sending' : (waitingStatus !== null) ? 'waiting' : 'idle';
+
   return (
-    <div>
+    <div data-state={verdictState} data-report-status={report.status}>
       <DetailModalHeader
         titleId={TITLE_ID}
         leading={<Chip tone={type.tone} className='w-18 shrink-0 justify-center'>{type.label}</Chip>}

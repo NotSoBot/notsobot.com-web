@@ -33,7 +33,7 @@ function useGuildNames(): Map<string, string> {
 export function PremiumPage() {
   const { user } = useAuth();
   const { t, rich } = useI18n();
-  const { data, isPending, isError, error, isRefetching, refetch } = useMeEntitlementsQuery();
+  const { data, isPending, error, isRefetching, refetch } = useMeEntitlementsQuery();
   const guildNames = useGuildNames();
   const items = data?.items ?? [];
 
@@ -63,7 +63,8 @@ export function PremiumPage() {
       <h2 className='section-label mt-8 mb-3'>{t('dpremium.subscriptions')}</h2>
       {(isPending) ? (
         <ListSkeleton/>
-      ) : (isError) ? (
+      ) : (!data) ? (
+        // only when nothing loaded: a failed background refetch keeps what's on screen
         <ErrorPanel title={t('dpremium.load_error')} message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
       ) : (!items.length) ? (
         <EmptyState icon={<Crown className='size-10'/>} title={t('dpremium.empty')}>
@@ -146,7 +147,7 @@ function CurrentTier({ premiumType, items }: {premiumType: number, items: Array<
 // what's left of this week's NotSoCredits and of the bought ones, what things cost, and where bought ones went
 function CreditsCard() {
   const { t } = useI18n();
-  const { data, isPending, isError, error, isRefetching, refetch } = useMeCreditsQuery();
+  const { data, isPending, error, isRefetching, refetch } = useMeCreditsQuery();
   const guildNames = useGuildNames();
 
   return (
@@ -160,7 +161,8 @@ function CreditsCard() {
       </div>
       {(isPending) ? (
         <Skeleton className='h-20 w-full'/>
-      ) : (isError) ? (
+      ) : (!data) ? (
+        // only when nothing loaded: a failed background refetch keeps what's on screen
         <ErrorPanel title={t('dcredits.load_error')} message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
       ) : (
         <>

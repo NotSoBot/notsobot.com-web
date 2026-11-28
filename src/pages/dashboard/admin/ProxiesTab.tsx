@@ -209,7 +209,7 @@ export function ProxiesTab({ data }: {data: AdminIdentities}) {
                   </label>
                 </li>
                 {proxies.map((proxy) => (
-                  <li key={proxy.id} className={cn('flex items-start gap-3 px-4 py-3', selected.has(proxy.id) && 'bg-brand/5')}>
+                  <li key={proxy.id} className={cn('flex items-start gap-3 px-4 py-3', selected.has(proxy.id) && 'bg-brand/5')} {...proxyRowData(proxy)}>
                     <input type='checkbox' className='mt-1 shrink-0' aria-label={`Select ${proxyLabel(proxy)}`} checked={selected.has(proxy.id)} onChange={() => toggle(proxy.id)}/>
                     <div className='min-w-0 flex-1 space-y-1.5'>
                       <div>
@@ -250,7 +250,7 @@ export function ProxiesTab({ data }: {data: AdminIdentities}) {
                   </thead>
                   <tbody className='divide-y divide-line'>
                     {proxies.map((proxy) => (
-                      <tr key={proxy.id} className={cn('align-middle hover:bg-surface-2', selected.has(proxy.id) && 'bg-brand/5')}>
+                      <tr key={proxy.id} className={cn('align-middle hover:bg-surface-2', selected.has(proxy.id) && 'bg-brand/5')} {...proxyRowData(proxy)}>
                         <td className='px-4 py-2.5'>
                           <input type='checkbox' aria-label={`Select ${proxyLabel(proxy)}`} checked={selected.has(proxy.id)} onChange={() => toggle(proxy.id)}/>
                         </td>
@@ -283,6 +283,12 @@ export function ProxiesTab({ data }: {data: AdminIdentities}) {
       {(open) ? <ProxyModal key={open.id} proxy={open} onClose={() => setOpenId(null)}/> : null}
     </div>
   );
+}
+
+
+// a row's state for tests and agents: its id, `active` / `disabled`, and whether it's down
+function proxyRowData(proxy: IdentityProxyItem) {
+  return {'data-proxy-id': proxy.id, 'data-status': proxy.status, 'data-down': (proxy.down) ? 'true' : undefined};
 }
 
 
@@ -766,6 +772,9 @@ function LabelsDialog({ data, onClose }: {data: AdminIdentities, onClose: () => 
                   <button
                     type='button'
                     className='btn btn-ghost btn-sm ml-auto'
+                    // one rename at a time: switching to another label mid-save reset the mutation while it was pending,
+                    // which let a second one start alongside it
+                    disabled={rename.isPending}
                     onClick={() => {
                       // an earlier rename's error is about that one
                       rename.reset();
@@ -846,6 +855,14 @@ function ProxyModal({ proxy, onClose }: {proxy: IdentityProxyItem, onClose: () =
     patch.reset();
     setEditing(true);
   };
+  // a typed password doesn't stay behind once the form is closed: not in the form, nor in the mutation's variables
+  const stopEditing = () => {
+    setForm((current) => ({...current, password: ''}));
+    if (!patch.isPending) {
+      patch.reset();
+    }
+    setEditing(false);
+  };
   const set = (field: keyof typeof form) => (event: {target: {value: string}}) => setForm({...form, [field]: event.target.value});
   const port = Number(form.port);
   const valid = !!form.host.trim() && Number.isInteger(port) && 0 < port && port < 65536;
@@ -899,7 +916,7 @@ function ProxyModal({ proxy, onClose }: {proxy: IdentityProxyItem, onClose: () =
                 }}, {
                   onSuccess: () => {
                     toast(`Saved ${proxyAddress({host: form.host.trim(), port})}`);
-                    setEditing(false);
+                    stopEditing();
                   },
                 });
               }
@@ -949,7 +966,7 @@ function ProxyModal({ proxy, onClose }: {proxy: IdentityProxyItem, onClose: () =
             ) : null}
             {(patch.isError) ? <p role='alert' className='mt-3 text-sm text-danger-text'>{errorMessage(patch.error, 'Couldn’t save the proxy.')}</p> : null}
             <div className='mt-4 flex justify-end gap-2'>
-              <button type='button' className='btn btn-secondary btn-sm' onClick={() => setEditing(false)} disabled={patch.isPending}>Cancel</button>
+              <button type='button' className='btn btn-secondary btn-sm' onClick={stopEditing} disabled={patch.isPending}>Cancel</button>
               <button type='submit' className='btn btn-primary btn-sm' disabled={patch.isPending || !valid}>
                 {(patch.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
                 Save

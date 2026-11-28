@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { act } from 'react';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import type { RoomMember } from '@/editor/room';
+import type { RoomEvent, RoomMember } from '@/editor/room';
+import { renderHook, unmountAll } from '@/test/renderHook';
 
-import { joinTargetKey, joinTargets } from './counts';
+import { countEditing, countPlaying, joinTargetKey, joinTargets, usePlayingCount, type ActivityFeed } from './counts';
 
 
 function member(user_id: string, fields: Partial<RoomMember> = {}): RoomMember {
@@ -69,5 +71,81 @@ describe('joinTargets', () => {
   it('takes the lobby when a member is in both (two tabs)', () => {
     const [ target ] = joinTargets([member('1', {editing: 'lobby1', playing: {game_id: 'room1', game: 'letter_trail'}})], null);
     expect(joinTargetKey(target)).toBe('editor:lobby1');
+  });
+});
+
+
+
+describe('countEditing and countPlaying', () => {
+  const members = [
+    member('1', {screen: 'editor'}),
+    member('2', {editing: 'lobby1'}),
+    member('3', {screen: 'games'}),
+    member('4', {playing: {game_id: 'room1', game: 'letter_trail'}}),
+    // on the start screen or the settings: neither
+    member('5', {screen: null}),
+    member('6'),
+  ];
+
+  it('counts whoever is starting or in an edit', () => {
+    expect(countEditing(members)).toBe(2);
+  });
+
+  it('counts whoever is anywhere in the games, solo games and the Games tab too', () => {
+    expect(countPlaying(members)).toBe(2);
+  });
+});
+
+
+// ---- usePlayingCount, on real React ----
+
+class FakeFeed implements ActivityFeed {
+  members: Array<RoomMember> = [];
+  you: string | null = null;
+  readonly listeners = new Set<(event: RoomEvent) => void>();
+  subscribe(listener: (event: RoomEvent) => void) {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+  emit(event: RoomEvent) {
+    act(() => {
+      for (const listener of this.listeners) {
+        listener(event);
+      }
+    });
+  }
+}
+
+describe('usePlayingCount', () => {
+  afterEach(() => {
+    unmountAll();
+  });
+
+  it('is unknown until the socket says who is in, then follows it', () => {
+    const feed = new FakeFeed();
+    const { result } = renderHook(() => usePlayingCount(feed));
+    expect(result.current).toBeNull();
+    feed.emit({t: 'ready', you: '9', socket_id: 's', lobbies: [], members: [member('1', {screen: 'games'}), member('2')]});
+    expect(result.current).toBe(1);
+    feed.emit({t: 'members', members: [member('1', {screen: 'games'}), member('2', {screen: 'games'})]});
+    expect(result.current).toBe(2);
+    feed.emit({t: 'members', members: [member('1', {screen: 'editor'})]});
+    expect(result.current).toBe(0);
+  });
+
+  it('starts from the members the socket already has', () => {
+    const feed = new FakeFeed();
+    feed.members = [member('1', {playing: {game_id: 'room1', game: 'flag_guesser'}})];
+    const { result } = renderHook(() => usePlayingCount(feed), {strict: true});
+    expect(result.current).toBe(1);
+  });
+
+  it('stops listening once unmounted', () => {
+    const feed = new FakeFeed();
+    const { unmount } = renderHook(() => usePlayingCount(feed));
+    unmount();
+    expect(feed.listeners.size).toBe(0);
   });
 });

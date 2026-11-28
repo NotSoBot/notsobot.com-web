@@ -1,4 +1,4 @@
-import { Check, CircleAlert, Download, Link, Share2, X } from 'lucide-react';
+import { Check, CircleAlert, Download, ExternalLink, Link, Share2, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { Spinner } from '@/components/ui/Spinner';
@@ -6,7 +6,8 @@ import { useCopied } from '@/hooks/useCopied';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 
-import type { EditorHost } from '../api';
+import type { EditorHost, PostReason } from '../api';
+import { nsbPageUrl } from '../nsbLinks';
 import type { EditorJob } from '../types';
 import { cdnThumbnailUrl, isAudioMimetype, isVideoMimetype } from './media';
 
@@ -237,13 +238,29 @@ function RenderThumbnail({ url, thumbnail, mimetype, extension }: {url: string, 
 }
 
 
-// sharing a finished render: one thing at a time. `posted`: the bot posted it in the channel (Discord's own dialog says
-// nothing back, that's `idle` again)
+// sharing a finished render: one thing at a time. `posted`: the bot posted it in the channel, `sent`: they sent it
+// through Discord's share dialog (an App Channel), `opened`: a phone, its nsb.gg page opened in their browser, with why
+// the bot couldn't post. Discord's media dialog (desktop) says nothing back, that's `idle` again
 type ShareState =
   | {status: 'idle'}
   | {status: 'sharing'}
   | {status: 'posted'}
+  | {status: 'sent'}
+  | {status: 'opened', reason: PostReason | null}
   | {status: 'failed', message: string};
+
+// why the bot couldn't post (notsobot.api's editor/sharing.py `PostCheck.reason`) as a sentence
+const NOT_POSTED_KEYS = {
+  dm: 'editor.render.not_posted_dm',
+  private: 'editor.render.not_posted_private',
+  permissions: 'editor.render.not_posted_permissions',
+  discord: 'editor.render.not_posted_discord',
+  too_big: 'editor.render.not_posted_too_big',
+} as const;
+
+function notPostedKey(reason: PostReason | null) {
+  return (reason && reason in NOT_POSTED_KEYS) ? NOT_POSTED_KEYS[reason] : 'editor.render.not_posted';
+}
 
 const ACTION = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60';
 
@@ -269,9 +286,12 @@ function RenderResult({ host, documentId, url, thumbnail, filename, shareName, m
   const [ share, setShare ] = useState<ShareState>({status: 'idle'});
   const sharing = share.status === 'sharing';
   const extension = (mimetype) ? formatName(mimetype) : (url.split('.').pop() || '').toUpperCase();
+  // people get the render's nsb.gg page (the viewer, Discord's component embed) and its download, never the cdn's link
+  const pageUrl = nsbPageUrl(url) ?? url;
+  const downloadUrl = nsbPageUrl(url, {download: 'true'}) ?? url;
 
   const onCopy = async () => {
-    const worked = await copy(url);
+    const worked = await copy(pageUrl);
     // a second failure starts its two seconds over (the first one's timer used to cut it short)
     window.clearTimeout(copyFailedTimer.current);
     setCopyFailed(!worked);
@@ -287,8 +307,20 @@ function RenderResult({ host, documentId, url, thumbnail, filename, shareName, m
     // (an earlier try's "posted" goes with it: a share that failed after one that worked used to show both)
     setShare({status: 'sharing'});
     try {
-      const outcome = await host.share(url, shareName, documentId);
-      setShare((outcome === 'posted') ? {status: 'posted'} : {status: 'idle'});
+      const outcome = await host.share(url, shareName, documentId, mimetype);
+      switch (outcome.kind) {
+        case 'posted':
+        case 'sent':
+          setShare({status: outcome.kind});
+          break;
+        case 'opened':
+          setShare({status: 'opened', reason: outcome.reason});
+          break;
+        case 'dialog':
+        case 'closed':
+          setShare({status: 'idle'});
+          break;
+      }
     } catch (error) {
       // the api's reason (too big, discord refused it), or the sdk's own message
       setShare({status: 'failed', message: host.errorOf(error)?.message ?? ((error instanceof Error) ? error.message : '')});
@@ -320,6 +352,17 @@ function RenderResult({ host, documentId, url, thumbnail, filename, shareName, m
           <Check aria-hidden className='mt-px size-3.5 shrink-0'/>{t('editor.render.posted')}
         </p>
       ) : null}
+      {(share.status === 'sent') ? (
+        <p role='status' className='-mt-1 flex gap-1.5 text-xs text-success-text'>
+          <Check aria-hidden className='mt-px size-3.5 shrink-0'/>{t('editor.render.sent')}
+        </p>
+      ) : null}
+      {(share.status === 'opened') ? (
+        <p role='status' className='-mt-1 flex gap-1.5 text-xs text-muted'>
+          <ExternalLink aria-hidden className='mt-px size-3.5 shrink-0'/>
+          <span>{t(notPostedKey(share.reason))} {t('editor.render.opened')}</span>
+        </p>
+      ) : null}
       {(share.status === 'failed') ? (
         <p role='alert' className='-mt-1 flex gap-1.5 text-xs text-danger-text'>
           <CircleAlert aria-hidden className='mt-px size-3.5 shrink-0'/>
@@ -329,11 +372,11 @@ function RenderResult({ host, documentId, url, thumbnail, filename, shareName, m
 
       <div className='grid grid-cols-2 gap-2'>
         <a
-          href={url}
+          href={downloadUrl}
           download={filename || true}
           target='_blank'
           rel='noreferrer'
-          onClick={onExternal(url)}
+          onClick={onExternal(downloadUrl)}
           className={cn(ACTION, (host.share) ? 'bg-surface-3 text-fg hover:bg-[#4f545c]' : 'bg-brand text-white hover:bg-brand-hover')}
         >
           <Download aria-hidden className='size-4'/>{t('editor.render.download')}

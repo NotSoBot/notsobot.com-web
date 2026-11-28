@@ -24,7 +24,7 @@ import { EditMemoryDialog } from './EditMemoryDialog';
 
 export function AIMemoryPage() {
   const { t, rich } = useI18n();
-  const { data, isPending, isError, error, isRefetching, refetch } = useMeLLMMemoriesQuery();
+  const { data, isPending, error, isRefetching, refetch } = useMeLLMMemoriesQuery();
   const settings = useMeSettingsQuery();
   const patchSettings = usePatchMeSettingsMutation();
 
@@ -97,7 +97,8 @@ export function AIMemoryPage() {
 
       {(isPending) ? (
         <ListSkeleton/>
-      ) : (isError) ? (
+      ) : (!data) ? (
+        // only when nothing loaded: a failed background refetch keeps what's on screen
         <ErrorPanel title={t('memory.load_error')} message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
       ) : (
         <>

@@ -111,9 +111,12 @@ export function RoomInviteDialog({ inviter, onClose }: {inviter: RoomInviter, on
   };
 
   const busy = pending !== null || (creating && !error);
+  // for tests and agents: `creating` the invite, `pending` sending it, `error`, `sent` once it went one of the ways,
+  // `idle` ready to send. `data-outcome` is the last try's (`not_posted` too: the bot couldn't post it, nothing went)
+  const dialogState = (pending) ? 'pending' : (error) ? 'error' : (creating) ? 'creating' : (outcome && outcome.kind !== 'not_posted') ? 'sent' : 'idle';
   return (
     <Modal labelledBy={titleId} onClose={onClose} className='max-w-md'>
-      <div className='flex flex-col gap-4 p-5 sm:p-6'>
+      <div data-state={dialogState} data-outcome={outcome?.kind} className='flex flex-col gap-4 p-5 sm:p-6'>
         <div>
           <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>
             {(bound.kind === 'game') ? t('editor.invite.title_game') : t('editor.invite.title_editor')}

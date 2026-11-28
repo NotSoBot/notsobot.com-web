@@ -16,6 +16,7 @@ import { errorMessage } from '@/lib/api/dashboardQueries';
 import { userDisplayTag } from '@/lib/discord';
 import { cn, formatDateTime } from '@/lib/utils';
 
+import { listView } from '../files/listView';
 import { CharCounter, InlineError, Skeleton } from '../ui';
 import { REPORT_STAFF_NAME } from './reportLabels';
 
@@ -120,6 +121,8 @@ export function ReportThread({ viewer, reporter, messages, loading, error, onRet
     }
   };
   const canSend = !!content && content.length <= maxLength && !sending;
+  // a refetch that fails keeps the messages it had
+  const threadState = listView({pending: loading, failed: !!error && !messages, count: messages?.length ?? 0});
   const staffName = staff?.name ?? REPORT_STAFF_NAME;
 
   const send = () => {
@@ -139,15 +142,15 @@ export function ReportThread({ viewer, reporter, messages, loading, error, onRet
   const placeholder = placeholderText ?? t((viewer === 'staff') ? 'thread.reply_staff' : 'thread.reply', {staff: staffName});
 
   return (
-    <section aria-label={t('thread.label')}>
-      {(loading) ? (
+    <section aria-label={t('thread.label')} data-state={threadState}>
+      {(threadState === 'loading') ? (
         <ThreadSkeleton/>
-      ) : (error && !messages) ? (
+      ) : (threadState === 'error') ? (
         <InlineError>
           {t('thread.load_error', {error: errorMessage(error)})}{' '}
           <button type='button' className='underline hover:text-fg' onClick={onRetry}>{t('common.try_again')}</button>
         </InlineError>
-      ) : (!messages?.length) ? (
+      ) : (threadState === 'empty' || !messages) ? (
         <p className='flex items-center gap-2 rounded-md border border-dashed border-line px-3 py-3 text-sm text-subtle'>
           <MessagesSquare aria-hidden className='size-4 shrink-0'/>
           {emptyText ?? t((viewer === 'staff') ? 'thread.empty_staff' : 'thread.empty')}
@@ -181,6 +184,7 @@ export function ReportThread({ viewer, reporter, messages, loading, error, onRet
       {(onSend) ? (
         <form
           className='mt-3'
+          data-state={(sending) ? 'pending' : 'idle'}
           onSubmit={(event) => {
             event.preventDefault();
             send();

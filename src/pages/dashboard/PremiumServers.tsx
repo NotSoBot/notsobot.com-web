@@ -49,7 +49,7 @@ function serverName(server: PremiumServer): string {
 
 
 export function PremiumServers() {
-  const { data, isPending, isError, error, isRefetching, refetch } = useMePremiumServersQuery();
+  const { data, isPending, error, isRefetching, refetch } = useMePremiumServersQuery();
   const { user } = useAuth();
   const { t, rich, plural } = useI18n();
   const toast = useToast();
@@ -125,7 +125,8 @@ export function PremiumServers() {
 
       {(isPending) ? (
         <ListSkeleton/>
-      ) : (isError) ? (
+      ) : (!data) ? (
+        // only when nothing loaded: a failed background refetch keeps what's on screen
         <ErrorPanel title={t('pservers.load_error')} message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
       ) : (
         <>

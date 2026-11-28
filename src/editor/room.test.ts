@@ -150,6 +150,22 @@ describe('connecting', () => {
     expect(statuses).toEqual([ 'connecting' ]);
   });
 
+  it('says hello with the token held when each socket opens, when it is given a function for it', () => {
+    let token = 'first';
+    const room = new EditorRoom('ws://room.test/socket', () => token);
+    rooms.push(room);
+    room.connect();
+    last().accept();
+    last().say(ready);
+    expect(last().sent[0]).toEqual({op: 'hello', token: 'first'});
+    // signed in again meanwhile (./hosts/activityToken): the reconnect's hello has the new one
+    token = 'second';
+    last().drop();
+    vi.advanceTimersByTime(500);
+    last().accept();
+    expect(last().sent[0]).toEqual({op: 'hello', token: 'second'});
+  });
+
   it('is open once `ready` comes, with who it is, the members and whether it moderates', () => {
     const room = newRoom();
     const statuses = statusesOf(room);

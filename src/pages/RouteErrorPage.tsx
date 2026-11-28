@@ -1,3 +1,4 @@
+import { useQueryErrorResetBoundary } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
 
@@ -12,6 +13,13 @@ export function RouteErrorPage() {
   const error = useRouteError();
   // production builds swallow this otherwise, so there'd be nothing to go on
   useEffect(() => console.error('Route error:', error), [error]);
+  // a query that threw here (`throwOnError`: the docs, the guides) isn't fetched again on the next mount unless the
+  // error boundary was reset, and these have `gcTime: Infinity`: without this, going back to the page would show this
+  // one again without trying, until a full reload
+  const { reset: resetQueryErrors } = useQueryErrorResetBoundary();
+  useEffect(() => {
+    resetQueryErrors();
+  }, [error, resetQueryErrors]);
   // a stale chunk after a deploy: reload straight away instead of flashing the error (unless that already failed).
   // Derived per error, since this page stays mounted when the next navigation fails too: a chunk error after some other
   // error still reloads, and only the error whose reload was refused shows the page

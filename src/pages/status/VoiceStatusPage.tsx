@@ -7,6 +7,7 @@ import type { InfoVoiceNode } from '@/lib/api';
 import { useInfoVoiceQuery } from '@/lib/api/queries';
 import { cn, formatMemory, formatNumber, formatUptime } from '@/lib/utils';
 
+import { pollState } from './pollState';
 import { StatTile, StatusSwitcher } from './statusUi';
 
 
@@ -42,7 +43,7 @@ export function VoiceStatusPage() {
   }), {effects_paused: 0, effects_playing: 0, online: 0, paused: 0, players: 0, playing: 0}) : null;
 
   return (
-    <div className='container-page py-8'>
+    <div className='container-page py-8' data-state={pollState({hasData: !!data, isPending, isError})}>
       <h1 className='sr-only'>{t('voice_status.title')}</h1>
       <StatusSwitcher/>
 
@@ -102,7 +103,7 @@ function NodeCard({ node }: {node: InfoVoiceNode}) {
   const load = (stats) ? Math.round(stats.cpu * 100) : 0;
 
   return (
-    <li className={cn('flex flex-col rounded-lg bg-deep p-4', (status === 'offline') && 'ring-1 ring-danger')}>
+    <li className={cn('flex flex-col rounded-lg bg-deep p-4', (status === 'offline') && 'ring-1 ring-danger')} data-node-id={node.id} data-status={status}>
       <div className='flex items-center justify-between gap-3'>
         <span className='flex min-w-0 items-center gap-2'>
           <span className={cn('size-2.5 shrink-0 rounded-full', style.dot)}/>

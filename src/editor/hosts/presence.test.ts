@@ -13,6 +13,7 @@ const editor = (changes: Partial<Extract<PipStatus, {kind: 'editor'}>> = {}): Pi
   previewUrl: null,
   previewIsVideo: false,
   people: 1,
+  faces: [],
   watching: false,
   room: {name: null, locked: false, solo: false},
   ...changes,

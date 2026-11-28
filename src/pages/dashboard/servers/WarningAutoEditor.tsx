@@ -11,6 +11,7 @@ import { isSnowflake } from '../tags/tagMeta';
 import { HelpDisclosure } from '../ui';
 import { EntryMention } from './guildMeta';
 import { RemoveButton } from './ServerSections';
+import { useReplacedFromOutside } from './settingsValue';
 
 
 // the api's `MAX_GUILD_WARNINGS_AUTO`, `MAX_GUILD_WARNINGS_AUTO_MENTIONS` and `MAX_GUILD_WARNING_WEIGHT`
@@ -147,21 +148,26 @@ export function WarningAutoEditor({ value, onChange, exempt, onExemptChange, gui
   const [ open, setOpen ] = useState<ReadonlySet<number>>(new Set());
   // the fields that were left (`<index>:<field>`): a new row's empty ID isn't marked as wrong until then
   const [ touched, setTouched ] = useState<ReadonlySet<string>>(new Set());
+  // a save (the api sorts the rules) or Discard puts another rule at an index: what was open or left was another row's
+  const emit = useReplacedFromOutside(value, onChange, () => {
+    setOpen(new Set());
+    setTouched(new Set());
+  });
   const touch = (index: number, field: RuleField) => setTouched((previous) => new Set(previous).add(`${index}:${field}`));
   const fieldError = (index: number, field: RuleField) => (touched.has(`${index}:${field}`)) ? ruleFieldError(value[index], field) : null;
   // two rules for the same thing are marked right away, it takes picking the same again
   const keys = value.map(ruleKey);
   const duplicate = (index: number) => keys.indexOf(keys[index]) !== keys.lastIndexOf(keys[index]);
-  const update = (index: number, rule: GuildWarningAuto) => onChange(value.map((x, i) => (i === index) ? rule : x));
+  const update = (index: number, rule: GuildWarningAuto) => emit(value.map((x, i) => (i === index) ? rule : x));
   const add = () => {
     // a server-wide rule for whichever trigger doesn't have one yet, then a channel one to fill in
     const free = TRIGGER_CHOICES.find((choice) => !value.some((rule) => rule.trigger === choice.value && rule.channel_id === null && !rule.automod_rule_id));
     const trigger = free?.value ?? 'mentions';
-    onChange([...value, withTrigger({automod_rule_id: null, channel_id: (free) ? null : '', exempt: null, limit: null, trigger, warnings: 1}, trigger)]);
+    emit([...value, withTrigger({automod_rule_id: null, channel_id: (free) ? null : '', exempt: null, limit: null, trigger, warnings: 1}, trigger)]);
     setTouched((previous) => new Set([...previous].filter((key) => Number(key.split(':')[0]) < value.length)));
   };
   const remove = (index: number) => {
-    onChange(value.filter((_, i) => i !== index));
+    emit(value.filter((_, i) => i !== index));
     setOpen((previous) => new Set([...previous].filter((i) => i !== index).map((i) => (index < i) ? i - 1 : i)));
     setTouched((previous) => new Set([...previous].flatMap((key) => {
       const [ row, field ] = key.split(':');

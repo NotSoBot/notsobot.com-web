@@ -102,8 +102,10 @@ function RemindersList({ guildId }: {guildId: string}) {
   const mutation = useGuildReminderMoveMutation(guildId);
   const [ moving, setMoving ] = useState<GuildReminder | null>(null);
 
+  const listState = (isPending || steppingBack) ? 'loading' : (isError && !items.length) ? 'error' : (!items.length) ? 'empty' : 'ready';
+
   return (
-    <div>
+    <div data-state={listState}>
       <div className='mb-3 flex gap-2'>
         <SearchInput
           className='min-w-0 flex-1'

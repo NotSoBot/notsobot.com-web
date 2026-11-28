@@ -14,7 +14,8 @@ import { SERVER_TAB_ROUTES } from '@/pages/dashboard/servers/tabs/routes';
 import { useDirtyGroups, type SettingsGroup } from '@/pages/dashboard/servers/useDirtyGroups';
 import { PanelSkeleton, Skeleton, UnsavedChangesGuard } from '@/pages/dashboard/ui';
 
-import { useActivitySettingsHost, type ActivitySettingsHost } from '../settings/context';
+import { useActivitySettingsHost, type ActivitySettingsScreenProps } from '../settings/context';
+import { serverFrameView, type SettingsFrameView } from '../settings/frameState';
 import { createSettingsRouter, settingsQueryClient, SettingsFrame, SettingsScreen, SettingsTabStrip, SettingsTitle } from '../settings/SettingsScreen';
 
 
@@ -27,7 +28,7 @@ export function ServerSettingsScreen({ guildId, guild, ...host }: {
   guildId: string,
   // the mode choice's lookup, so the first page doesn't wait on the same request again
   guild?: UserGuild | null,
-} & ActivitySettingsHost) {
+} & ActivitySettingsScreenProps) {
   return (
     <SettingsScreen
       {...host}
@@ -63,9 +64,10 @@ function SettingsLayout() {
   const { data: guild, isPending, error, refetch, isRefetching } = useMeGuildQuery(guildId);
   const { setter, any } = useDirtyGroups<SettingsGroup>();
   const home = !!useMatch({path: Routes.DASHBOARD_SERVER, end: true});
+  const view = serverFrameView({loaded: Boolean(guild), pending: isPending, notFound: isNotFound(error)});
 
   return (
-    <SettingsFrame screen='server_settings' state={(guild) ? 'ready' : (isPending) ? 'loading' : 'error'} dashboardUrl={`${siteUrl}${dashboardServerPath(guildId)}`}>
+    <SettingsFrame screen='server_settings' view={view} dashboardUrl={`${siteUrl}${dashboardServerPath(guildId)}`}>
       {(home && (guild || isPending)) ? <HomeQueries guildId={guildId}/> : null}
       {(guild) ? (
         // keyed by the server like the dashboard's, nothing of one server's carries over onto another
@@ -81,7 +83,7 @@ function SettingsLayout() {
           <PanelSkeleton rows={3}/>
         </div>
       ) : (
-        <SettingsLoadError error={error} onRetry={() => refetch()} retrying={isRefetching}/>
+        <SettingsLoadError view={view} error={error} onRetry={() => refetch()} retrying={isRefetching}/>
       )}
       <UnsavedChangesGuard when={any}/>
     </SettingsFrame>
@@ -135,11 +137,16 @@ function TabStrip({ guildId }: {guildId: string}) {
 }
 
 
+function isNotFound(error: Error | null): boolean {
+  return error instanceof ApiRequestError && (error.status === 404 || error.code === ApiErrorCodes.UNKNOWN_SERVER);
+}
+
+
 // the server didn't load. The dashboard's own error can offer to log in again, which would take the iframe to Discord's
 // login page: the Activity signs in by itself, so it's Retry (or the full dashboard's link above)
-function SettingsLoadError({ error, onRetry, retrying }: {error: Error | null, onRetry: () => void, retrying: boolean}) {
+function SettingsLoadError({ view, error, onRetry, retrying }: {view: SettingsFrameView, error: Error | null, onRetry: () => void, retrying: boolean}) {
   const { t } = useI18n();
-  const notFound = error instanceof ApiRequestError && (error.status === 404 || error.code === ApiErrorCodes.UNKNOWN_SERVER);
+  const notFound = view.failure === 'not_found';
   return (
     <div className='card px-6 py-12 text-center'>
       <AlertTriangle aria-hidden className='mx-auto mb-4 size-12 text-danger-text'/>

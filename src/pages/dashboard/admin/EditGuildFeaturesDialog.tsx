@@ -9,6 +9,7 @@ import { errorMessage, usePatchAdminGuildMutation } from '@/lib/api/dashboardQue
 
 import { GuildIcon } from '../servers/GuildIcon';
 import { Toggle } from '../ui';
+import { dialogFormState } from './moderationState';
 
 
 // what each server feature turns on, as the bot reads them
@@ -47,18 +48,18 @@ export function EditGuildFeaturesDialog({ guild, onClose }: {guild: AdminGuild, 
   const changed = features.length !== guild.features.length || features.some((feature) => !guild.features.includes(feature));
 
   const submit = () => {
-    mutation.mutate({features: features as Array<GuildFeature>}, {
-      onSuccess: () => {
-        toast(`Updated ${name}’s features`);
-        onClose();
-      },
-    });
+    // `mutateAsync` like `BlockUserDialog`, so the toast outlives the server's modal (closed with Back mid-save)
+    mutation.mutateAsync({features: features as Array<GuildFeature>}).then(() => {
+      toast(`Updated ${name}’s features`);
+      onClose();
+    }, () => {});
   };
 
   return (
     <Modal labelledBy={titleId} onClose={() => !mutation.isPending && onClose()} className='max-w-lg'>
       <form
         className='p-5 sm:p-6'
+        data-state={dialogFormState(mutation)}
         onSubmit={(event) => {
           event.preventDefault();
           if (!mutation.isPending && changed) {

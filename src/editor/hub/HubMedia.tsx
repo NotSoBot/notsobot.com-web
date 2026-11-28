@@ -11,8 +11,9 @@ import type { HubPreview } from './types';
 
 
 // A video that only downloads once it's near the screen and only plays while it's on it (muted, looped, inline), so a
-// page of cards doesn't pull every video at once. With reduced motion it waits for a tap on its own controls instead
-function LazyVideo({ url, className }: {url: string, className?: string}) {
+// page of cards doesn't pull every video at once. With reduced motion it waits for a tap on its own controls instead.
+// `onError`: its file didn't load (an expired or removed example), said like a missing one instead of an empty box
+function LazyVideo({ url, className, onError }: {url: string, className?: string, onError: () => void}) {
   const ref = useRef<HTMLVideoElement>(null);
   // set once it's been near the screen, the video keeps its source after that so scrolling back doesn't reload it
   const [ near, setNear ] = useState(false);
@@ -72,6 +73,7 @@ function LazyVideo({ url, className }: {url: string, className?: string}) {
       preload={(near) ? 'auto' : 'none'}
       controls={still}
       aria-hidden={!still}
+      onError={onError}
       className={className}
     />
   );
@@ -104,7 +106,7 @@ export function HubMedia({ preview, detail = false, className }: {preview: HubPr
     );
   }
   if (preview.mimetype.startsWith('video/')) {
-    return <LazyVideo url={preview.url} className={cn('size-full object-contain', className)}/>;
+    return <LazyVideo url={preview.url} onError={() => setBroken(true)} className={cn('size-full object-contain', className)}/>;
   }
   return (
     <img

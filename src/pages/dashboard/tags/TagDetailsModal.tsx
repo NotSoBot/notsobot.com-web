@@ -19,6 +19,7 @@ import { formatDateTime } from '@/lib/utils';
 import { tagDirectoryItemPath, VerificationBadge } from '@/pages/tags/tagDirectory';
 import { MediaSection } from '@/pages/tags/TagMedia';
 
+import { isTagNotFound } from './tagErrors';
 import { tagDiscordUrl, tagLocation, TagLocationChip, tagServerPath } from './tagMeta';
 
 
@@ -37,7 +38,9 @@ export function TagDetailsModal({ tagId, guildNames, previousId, nextId, onNavig
 }) {
   // shows the list's copy right away (`placeholderData`), then the fresh one
   const { t } = useI18n();
-  const { data: tag, isPending, isError, error, refetch } = useMeTagQuery(tagId);
+  const { data: tag, isPending, isError, error, refetch, isRefetching } = useMeTagQuery(tagId);
+  // deleted (in another tab, or with the bot) or someone else's: nothing to retry
+  const notFound = isTagNotFound(error);
 
   useArrowKeyNavigation({previousId, nextId, onNavigate});
 
@@ -55,9 +58,9 @@ export function TagDetailsModal({ tagId, guildNames, previousId, nextId, onNavig
       ) : (
         <div className='px-6 py-16 text-center'>
           <AlertTriangle className='mx-auto mb-4 size-14 text-danger-text'/>
-          <h2 id={TITLE_ID} className='mb-3 text-2xl font-semibold text-white'>{t((isError) ? 'dtags.modal.load_error' : 'dtags.modal.not_found')}</h2>
-          <p className='mb-6 text-muted'>{errorMessage(error, t('dtags.modal.maybe_deleted'))}</p>
-          {(isError) ? <button type='button' className='btn btn-secondary' onClick={() => refetch()}>{t('common.retry')}</button> : null}
+          <h2 id={TITLE_ID} className='mb-3 text-2xl font-semibold text-white'>{t((isError && !notFound) ? 'dtags.modal.load_error' : 'dtags.modal.not_found')}</h2>
+          <p className='mb-6 text-muted'>{(notFound) ? t('dtags.modal.maybe_deleted') : errorMessage(error, t('dtags.modal.maybe_deleted'))}</p>
+          {(isError && !notFound) ? <button type='button' className='btn btn-secondary' disabled={isRefetching} onClick={() => refetch()}>{t('common.retry')}</button> : null}
         </div>
       )}
 

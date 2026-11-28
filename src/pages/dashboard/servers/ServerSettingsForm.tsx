@@ -114,6 +114,9 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
   const saved = useMemo(() => savedValues(guild), [guild]);
   const draft = useDraft(saved);
   const { values } = draft;
+  // `useDraft` compares what an edit holds, so turning an auto-embed site off and on again, or adding and removing a rule,
+  // doesn't leave the form unsaved
+  const set = draft.set;
   const personality = values.ml_llm_personality ?? '';
   const warningActions = values.warnings_actions ?? [];
   const actionsError = (group === 'warnings') ? warningActionsError(warningActions) : null;
@@ -138,6 +141,14 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
   useEffect(() => {
     onDirtyChange(draft.dirty);
   }, [draft.dirty, onDirtyChange]);
+  // Manage Server was lost while editing (the server is fetched again now and then): the edits can't be saved, and the
+  // view-only panel would show them as if they were the server's settings
+  useEffect(() => {
+    if (!editable && !mutation.isPending) {
+      draft.reset();
+    }
+    // when it stops being editable, or once a save that was running then has finished
+  }, [editable, mutation.isPending]);
   // leaving the page (e.g. "Discard & leave") drops this form's edits, so it stops counting as dirty; callers pass a
   // new callback every render, so the latest one is read through a ref instead of re-running on each change
   const latestOnDirtyChange = useRef(onDirtyChange);
@@ -195,32 +206,32 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
           {(group === 'general') ? (
             <>
               <Field label={t('settings.region.language')}>
-                {(props) => <ChoiceSelect {...props} noneLabel={t('settings.region.auto_language')} choices={LOCALE_CHOICES} value={values.locale} onChange={(value) => draft.set('locale', value)}/>}
+                {(props) => <ChoiceSelect {...props} noneLabel={t('settings.region.auto_language')} choices={LOCALE_CHOICES} value={values.locale} onChange={(value) => set('locale', value)}/>}
               </Field>
               <Field label={t('settings.region.timezone')}>
-                {(props) => <ChoiceSelect {...props} noneLabel={t('settings.region.no_timezone')} choices={TIMEZONE_CHOICES} value={values.timezone} onChange={(value) => draft.set('timezone', value)}/>}
+                {(props) => <ChoiceSelect {...props} noneLabel={t('settings.region.no_timezone')} choices={TIMEZONE_CHOICES} value={values.timezone} onChange={(value) => set('timezone', value)}/>}
               </Field>
               {/* nothing to pick between while there's one image model, but a server that has one saved (maybe a
                   retired one) still sees it and can clear it */}
               {(1 < DIFFUSION_MODEL_CHOICES.length || saved.ml_diffusion_model !== null) ? (
                 <Field label={t('settings.ai.image_model')}>
-                  {(props) => <ChoiceSelect {...props} noneLabel={t('settings.default')} choices={DIFFUSION_MODEL_CHOICES} value={values.ml_diffusion_model} onChange={(value) => draft.set('ml_diffusion_model', value)}/>}
+                  {(props) => <ChoiceSelect {...props} noneLabel={t('settings.default')} choices={DIFFUSION_MODEL_CHOICES} value={values.ml_diffusion_model} onChange={(value) => set('ml_diffusion_model', value)}/>}
                 </Field>
               ) : null}
               <Field label={t('settings.media.font')}>
-                {(props) => <ChoiceSelect {...props} noneLabel={t('settings.default')} choices={fontChoices} value={values.media_font} onChange={(value) => draft.set('media_font', value)}/>}
+                {(props) => <ChoiceSelect {...props} noneLabel={t('settings.default')} choices={fontChoices} value={values.media_font} onChange={(value) => set('media_font', value)}/>}
               </Field>
               <Field label={t('settings.display.response')}>
-                {(props) => <ChoiceSelect {...props} noneLabel={t('choice.display.default')} choices={RESPONSE_DISPLAY_SET_CHOICES} value={values.response_display || null} onChange={(value) => draft.set('response_display', value)}/>}
+                {(props) => <ChoiceSelect {...props} noneLabel={t('choice.display.default')} choices={RESPONSE_DISPLAY_SET_CHOICES} value={values.response_display || null} onChange={(value) => set('response_display', value)}/>}
               </Field>
               <Field label={t('settings.display.post_gallery')}>
-                {(props) => <ChoiceSelect {...props} noneLabel={t('ssettings.post_gallery_default')} choices={POST_GALLERY_CHOICES} value={values.post_gallery} onChange={(value) => draft.set('post_gallery', value)}/>}
+                {(props) => <ChoiceSelect {...props} noneLabel={t('ssettings.post_gallery_default')} choices={POST_GALLERY_CHOICES} value={values.post_gallery} onChange={(value) => set('post_gallery', value)}/>}
               </Field>
               <Field label={t('settings.search.web')}>
-                {(props) => <ChoiceSelect {...props} noneLabel={t('ssettings.default_ddg')} choices={SEARCH_PROVIDER_CHOICES} value={values.search_provider_web} onChange={(value) => draft.set('search_provider_web', value)}/>}
+                {(props) => <ChoiceSelect {...props} noneLabel={t('ssettings.default_ddg')} choices={SEARCH_PROVIDER_CHOICES} value={values.search_provider_web} onChange={(value) => set('search_provider_web', value)}/>}
               </Field>
               <Field label={t('settings.search.images')}>
-                {(props) => <ChoiceSelect {...props} noneLabel={t('ssettings.default_google')} choices={SEARCH_PROVIDER_CHOICES} value={values.search_provider_images} onChange={(value) => draft.set('search_provider_images', value)}/>}
+                {(props) => <ChoiceSelect {...props} noneLabel={t('ssettings.default_google')} choices={SEARCH_PROVIDER_CHOICES} value={values.search_provider_images} onChange={(value) => set('search_provider_images', value)}/>}
               </Field>
             </>
           ) : null}
@@ -239,14 +250,14 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
                     maxLength={PERSONALITY_MAX}
                     className='input resize-y leading-relaxed'
                     value={personality}
-                    onChange={(event) => draft.set('ml_llm_personality', event.target.value || null)}
+                    onChange={(event) => set('ml_llm_personality', event.target.value || null)}
                   />
                 )}
               </Field>
               {/* the api answers everyone else with the default model for now (`generate_tag_content`), the setting does nothing for them */}
               {(isOwner(user)) ? (
                 <Field label={t('settings.ai.model')}>
-                  {(props) => <ChoiceSelect {...props} noneLabel={t('settings.default')} choices={LLM_MODEL_CHOICES} value={values.ml_llm_model} onChange={(value) => draft.set('ml_llm_model', value)}/>}
+                  {(props) => <ChoiceSelect {...props} noneLabel={t('settings.default')} choices={LLM_MODEL_CHOICES} value={values.ml_llm_model} onChange={(value) => set('ml_llm_model', value)}/>}
                 </Field>
               ) : null}
             </>
@@ -254,7 +265,7 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
           {(group === 'moderation') ? (
             <>
               <Field label={t('ssettings.ban_clean')} hint={t('ssettings.ban_clean_hint')}>
-                {(props) => <ChoiceSelect {...props} choices={banCleanChoices(banClean)} value={banClean} onChange={(value) => draft.set('ban_clean', value ?? 0)}/>}
+                {(props) => <ChoiceSelect {...props} choices={banCleanChoices(banClean)} value={banClean} onChange={(value) => set('ban_clean', value ?? 0)}/>}
               </Field>
               <div className='space-y-3 md:col-span-2'>
                 <div>
@@ -269,7 +280,7 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
                     description={(key === 'decoy') ? rich('ssettings.dm.decoy_hint', {code}) : undefined}
                     checked={(dmDisabled & flag) !== flag}
                     disabled={!editable}
-                    onChange={(value) => draft.set('moderation_dm_disabled', (value) ? (dmDisabled & ~flag) : (dmDisabled | flag))}
+                    onChange={(value) => set('moderation_dm_disabled', (value) ? (dmDisabled & ~flag) : (dmDisabled | flag))}
                   />
                 ))}
               </div>
@@ -278,10 +289,10 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
           {(group === 'warnings') ? (
             <>
               <Field label={t('ssettings.window')} hint={t('ssettings.window_hint')}>
-                {(props) => <ChoiceSelect {...props} choices={warningsWindowChoices(values.warnings_window)} value={values.warnings_window} onChange={(value) => draft.set('warnings_window', value)}/>}
+                {(props) => <ChoiceSelect {...props} choices={warningsWindowChoices(values.warnings_window)} value={values.warnings_window} onChange={(value) => set('warnings_window', value)}/>}
               </Field>
               <Field label={t('ssettings.expire')} hint={t('ssettings.expire_hint')}>
-                {(props) => <ChoiceSelect {...props} noneLabel={t('ssettings.never_default')} choices={warningsExpireChoices(values.warnings_expire)} value={values.warnings_expire} onChange={(value) => draft.set('warnings_expire', value)}/>}
+                {(props) => <ChoiceSelect {...props} noneLabel={t('ssettings.never_default')} choices={warningsExpireChoices(values.warnings_expire)} value={values.warnings_expire} onChange={(value) => set('warnings_expire', value)}/>}
               </Field>
               {(isModerationHidden(guild)) ? (
                 <p className='text-sm text-subtle md:col-span-2'>{hiddenModerationMessage()}</p>
@@ -289,14 +300,14 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
                 <>
                   <WarningActionsEditor
                     value={warningActions}
-                    onChange={(value) => draft.set('warnings_actions', value)}
+                    onChange={(value) => set('warnings_actions', value)}
                     disabled={!editable}
                   />
                   <WarningAutoEditor
                     value={warningAuto}
-                    onChange={(value) => draft.set('warnings_auto', value)}
+                    onChange={(value) => set('warnings_auto', value)}
                     exempt={values.warnings_auto_exempt}
-                    onExemptChange={(value) => draft.set('warnings_auto_exempt', value)}
+                    onExemptChange={(value) => set('warnings_auto_exempt', value)}
                     guildId={guild.id}
                     disabled={!editable}
                   />
@@ -332,7 +343,7 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
                       type='button'
                       className='cursor-pointer text-code hover:underline disabled:cursor-default disabled:text-subtle disabled:no-underline'
                       disabled={GUILD_AUTO_EMBED_SITES.every((site) => autoEmbed.includes(site))}
-                      onClick={() => draft.set('auto_embed', [...new Set([...autoEmbed, ...GUILD_AUTO_EMBED_SITES])].sort())}
+                      onClick={() => set('auto_embed', [...new Set([...autoEmbed, ...GUILD_AUTO_EMBED_SITES])].sort())}
                     >
                       {t('common.all')}
                     </button>
@@ -340,7 +351,7 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
                       type='button'
                       className='cursor-pointer text-code hover:underline disabled:cursor-default disabled:text-subtle disabled:no-underline'
                       disabled={!GUILD_AUTO_EMBED_SITES.some((site) => autoEmbed.includes(site))}
-                      onClick={() => draft.set('auto_embed', autoEmbed.filter((site) => !GUILD_AUTO_EMBED_SITES.includes(site)))}
+                      onClick={() => set('auto_embed', autoEmbed.filter((site) => !GUILD_AUTO_EMBED_SITES.includes(site)))}
                     >
                       {t('common.none')}
                     </button>
@@ -355,7 +366,7 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
                     checked={autoEmbed.includes(site)}
                     disabled={!editable}
                     // sorted like the api stores them, so turning one off and on again isn't an unsaved change
-                    onChange={(value) => draft.set('auto_embed', [...autoEmbed.filter((x) => x !== site), ...(value) ? [site] : []].sort())}
+                    onChange={(value) => set('auto_embed', [...autoEmbed.filter((x) => x !== site), ...(value) ? [site] : []].sort())}
                   />
                 ))}
               </div>
@@ -365,7 +376,7 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
                   description={t('ssettings.autoembed.text_hint')}
                   checked={!!values.auto_embed_text}
                   disabled={!editable}
-                  onChange={(value) => draft.set('auto_embed_text', value)}
+                  onChange={(value) => set('auto_embed_text', value)}
                 />
                 <Toggle
                   label={t('ssettings.autoembed.screenshot')}
@@ -373,11 +384,11 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
                   // it replaces the text reply, so it's shown off (and can't be changed) while the text is off
                   checked={values.auto_embed_screenshot === true && !!values.auto_embed_text}
                   disabled={!editable || !values.auto_embed_text}
-                  onChange={(value) => draft.set('auto_embed_screenshot', value)}
+                  onChange={(value) => set('auto_embed_screenshot', value)}
                 />
               </div>
               <Field label={t('ssettings.autoembed.gallery')} hint={t('ssettings.autoembed.gallery_hint')}>
-                {(props) => <ChoiceSelect {...props} noneLabel={t('ssettings.autoembed.gallery_poster')} choices={POST_GALLERY_CHOICES} value={values.auto_embed_gallery} onChange={(value) => draft.set('auto_embed_gallery', value)}/>}
+                {(props) => <ChoiceSelect {...props} noneLabel={t('ssettings.autoembed.gallery_poster')} choices={POST_GALLERY_CHOICES} value={values.auto_embed_gallery} onChange={(value) => set('auto_embed_gallery', value)}/>}
               </Field>
               <div className='border-t border-line pt-3'>
                 <Toggle
@@ -385,7 +396,7 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
                   description={t('ssettings.autoembed.members_hint')}
                   checked={values.auto_embed_members !== false}
                   disabled={!editable}
-                  onChange={(value) => draft.set('auto_embed_members', value)}
+                  onChange={(value) => set('auto_embed_members', value)}
                 />
               </div>
             </fieldset>

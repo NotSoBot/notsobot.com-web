@@ -46,15 +46,18 @@ type Navigation = {previousId: string | null, nextId: string | null, onNavigate:
 
 // A user's modal, over the admin user list (`/dashboard/admin/users/<id>`, with `navigation` to step through the page's
 // users) or over any other admin page that links to them (`AdminUserPeek`, on its own). `entry` is the user when the
-// page already has them, otherwise they're fetched by id.
-export function AdminUserModal({ userId, entry = null, navigation, onClose }: {
+// page already has them, otherwise they're fetched by id. `fallback` is the last copy the page had of one that left
+// it (blocked under `?blocked=not`), shown while they're fetched: it goes stale on the next change, the fetched one
+// doesn't (a hold placed after a block kept showing "Hold")
+export function AdminUserModal({ userId, entry = null, fallback = null, navigation, onClose }: {
   userId: string,
   entry?: AdminUserEntry | null,
+  fallback?: AdminUserEntry | null,
   navigation?: Navigation,
   onClose: () => void,
 }) {
   const linked = useAdminUserEntryQuery(userId, !entry);
-  const openItem = entry ?? linked.data ?? null;
+  const openItem = entry ?? linked.data ?? fallback;
   if (!openItem) {
     return <LinkedItemModal noun='user' notFoundMessage='NotSoBot doesn’t know anyone with this id.' query={linked} onClose={onClose}/>;
   }
@@ -123,10 +126,9 @@ function UserDetails({ entry, navigation }: {entry: AdminUserEntry, navigation?:
   // deleting everything they made can't be undone, so owners only (moderators delete tags one at a time)
   const canDeleteTags = canBlock && viewerIsOwner;
   const cantDeleteTagsReason = (canDeleteTags) ? null : cantBlockReason ?? 'Only bot owners can delete all of a user’s tags.';
-  const [ blocking, setBlocking ] = useState(false);
-  const [ holding, setHolding ] = useState(false);
-  const [ deletingTags, setDeletingTags ] = useState(false);
-  const [ editing, setEditing ] = useState(false);
+  // the footer's dialogs, one at a time
+  const [ dialog, setDialog ] = useState<'edit' | 'block' | 'hold' | 'delete-tags' | null>(null);
+  const closeDialog = () => setDialog(null);
   const name = userDisplayTag(user);
   const created = snowflakeTimestamp(user.id);
 
@@ -206,7 +208,7 @@ function UserDetails({ entry, navigation }: {entry: AdminUserEntry, navigation?:
           "Unblock" and the ones this viewer can't use are disabled rather than left out, so the buttons never move around */}
       <UserModalFooter navigation={navigation}>
         {(viewerIsOwner) ? (
-          <button type='button' className={cn(ACTION, 'btn-secondary')} onClick={() => setEditing(true)}>
+          <button type='button' className={cn(ACTION, 'btn-secondary')} onClick={() => setDialog('edit')}>
             <Pencil aria-hidden className='hidden size-4 shrink-0 sm:block'/>
             <span className='truncate sm:hidden'>Edit</span>
             <span className='hidden sm:inline'>Edit flags & premium</span>
@@ -223,7 +225,7 @@ function UserDetails({ entry, navigation }: {entry: AdminUserEntry, navigation?:
           className={cn(ACTION, (user.blocked) ? 'btn-secondary' : 'btn-danger')}
           disabled={!canToggleBlock}
           title={cantToggleBlockReason ?? undefined}
-          onClick={() => setBlocking(true)}
+          onClick={() => setDialog('block')}
         >
           {(user.blocked) ? <ShieldCheck aria-hidden className='hidden size-4 shrink-0 sm:block'/> : <Ban aria-hidden className='hidden size-4 shrink-0 sm:block'/>}
           <span className='truncate'>{(user.blocked) ? 'Unblock' : 'Block'}</span>
@@ -233,24 +235,27 @@ function UserDetails({ entry, navigation }: {entry: AdminUserEntry, navigation?:
           className={cn(ACTION, 'btn-secondary', user.legal_hold && 'text-warning-text')}
           disabled={!canToggleLegalHold(user, viewerIsOwner)}
           title={legalHoldTitle(user, viewerIsOwner)}
-          onClick={() => setHolding(true)}
+          onClick={() => setDialog('hold')}
         >
           {(user.legal_hold) ? <LockOpen aria-hidden className='hidden size-4 shrink-0 sm:block'/> : <Lock aria-hidden className='hidden size-4 shrink-0 sm:block'/>}
           <span className='truncate'>{(user.legal_hold) ? 'Lift hold' : 'Hold'}</span>
         </button>
-        <button type='button' className={cn(ACTION, DANGER_TINT)} disabled={!canDeleteTags} title={cantDeleteTagsReason ?? undefined} onClick={() => setDeletingTags(true)}>
+        <button type='button' className={cn(ACTION, DANGER_TINT)} disabled={!canDeleteTags} title={cantDeleteTagsReason ?? undefined} onClick={() => setDialog('delete-tags')}>
           <Trash2 aria-hidden className='hidden size-4 shrink-0 sm:block'/>
           <span className='truncate sm:hidden'>Delete</span>
           <span className='hidden sm:inline'>Delete tags</span>
         </button>
       </UserModalFooter>
 
-      {(blocking) ? (
-        <BlockUserDialog user={user} blocked={user.blocked} blockedReason={user.blocked_reason} blockedUntil={user.blocked_until} onClose={() => setBlocking(false)}/>
+      {(dialog === 'block') ? (
+        <BlockUserDialog user={user} blocked={user.blocked} blockedReason={user.blocked_reason} blockedUntil={user.blocked_until} onClose={closeDialog}/>
+      ) : (dialog === 'hold') ? (
+        <LegalHoldDialog user={user} hold={user} onClose={closeDialog}/>
+      ) : (dialog === 'edit') ? (
+        <EditUserDialog user={user} onClose={closeDialog}/>
+      ) : (dialog === 'delete-tags') ? (
+        <DeleteUserTagsDialog user={user} onClose={closeDialog}/>
       ) : null}
-      {(holding) ? <LegalHoldDialog user={user} hold={user} onClose={() => setHolding(false)}/> : null}
-      {(editing) ? <EditUserDialog user={user} onClose={() => setEditing(false)}/> : null}
-      {(deletingTags) ? <DeleteUserTagsDialog user={user} onClose={() => setDeletingTags(false)}/> : null}
     </div>
   );
 }

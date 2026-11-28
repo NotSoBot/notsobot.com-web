@@ -25,6 +25,7 @@ import { ME_FILES_PAGE_SIZE, errorMessage, useDeleteMeFilesMutation, useMeFilesQ
 import { cn, formatClock, formatDate, formatExactDateTime, formatNumber, formatSize, toDate } from '@/lib/utils';
 
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
+import { listView } from './listView';
 
 
 type FilesView = 'list' | 'grid' | 'table';
@@ -96,6 +97,7 @@ export function FilesPage() {
   });
   const items = data?.items ?? [];
   const steppingBack = useStepBackFromEmptyPage({page, setPage, data, isPlaceholderData, pageSize: ME_FILES_PAGE_SIZE});
+  const listState = listView({pending: isPending, steppingBack, failed: isError, count: items.length});
   const pagination = {
     page,
     count: data?.count ?? 0,
@@ -165,35 +167,37 @@ export function FilesPage() {
 
       {(data) ? <StorageSummary count={data.count} size={data.size} total={data.total} searching={filtered}/> : null}
 
-      {(isPending || steppingBack) ? (
-        <ListSkeleton/>
-      ) : (isError && !items.length) ? (
-        <ErrorPanel title={t('files.load_error')} message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
-      ) : (!items.length) ? (
-        <EmptyState icon={<Files className='size-10'/>} title={t((filtered) ? 'files.empty_filtered' : 'files.empty')}>
-          {t((filtered) ? 'files.empty_filtered_description' : 'files.empty_description')}
-        </EmptyState>
-      ) : (
-        <>
-          {(pagination.count > ME_FILES_PAGE_SIZE) ? <Pagination {...pagination} className='mt-0 mb-4'/> : null}
-          <div className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}>
-            {(view === 'grid') ? (
-              <FilesGrid files={items} onDelete={askDelete}/>
-            ) : (view === 'table') ? (
-              <FilesTable
-                files={items}
-                selected={selected}
-                onSelectedChange={setSelected}
-                onDelete={askDelete}
-                onDeleteSelected={() => setDeleting(selectedFiles)}
-              />
-            ) : (
-              <FilesList files={items} onDelete={askDelete}/>
-            )}
-          </div>
-          {(pagination.count > ME_FILES_PAGE_SIZE) ? <Pagination {...pagination}/> : null}
-        </>
-      )}
+      <div data-state={listState} data-view={view}>
+        {(listState === 'loading') ? (
+          <ListSkeleton/>
+        ) : (listState === 'error') ? (
+          <ErrorPanel title={t('files.load_error')} message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
+        ) : (listState === 'empty') ? (
+          <EmptyState icon={<Files className='size-10'/>} title={t((filtered) ? 'files.empty_filtered' : 'files.empty')}>
+            {t((filtered) ? 'files.empty_filtered_description' : 'files.empty_description')}
+          </EmptyState>
+        ) : (
+          <>
+            {(pagination.count > ME_FILES_PAGE_SIZE) ? <Pagination {...pagination} className='mt-0 mb-4'/> : null}
+            <div className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}>
+              {(view === 'grid') ? (
+                <FilesGrid files={items} onDelete={askDelete}/>
+              ) : (view === 'table') ? (
+                <FilesTable
+                  files={items}
+                  selected={selected}
+                  onSelectedChange={setSelected}
+                  onDelete={askDelete}
+                  onDeleteSelected={() => setDeleting(selectedFiles)}
+                />
+              ) : (
+                <FilesList files={items} onDelete={askDelete}/>
+              )}
+            </div>
+            {(pagination.count > ME_FILES_PAGE_SIZE) ? <Pagination {...pagination}/> : null}
+          </>
+        )}
+      </div>
 
       {(deleting) ? (
         <ConfirmDialog

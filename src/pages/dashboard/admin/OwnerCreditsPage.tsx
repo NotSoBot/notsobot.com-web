@@ -3,7 +3,7 @@
 // `ENTITLEMENT_DELETE`, and credits can be granted to (or with a negative amount taken from) a user. A grant's own Take
 // back goes by its id, so the api only ever takes it back once (a second tab gets a 409).
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Coins } from 'lucide-react';
 
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -18,8 +18,10 @@ import {
 } from '@/lib/api/dashboardQueries';
 import { cn, formatDateTime } from '@/lib/utils';
 
-import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
+import { DashboardHeader, EmptyState, ErrorPanel, InlineError, Skeleton } from '../ui';
 import { adminUserPath, Chip, CopyableValue, ExactDate, FilterButton, Pagination, UserCell } from './adminUi';
+import { grantAttempt, type GrantAttempt } from './creditGrant';
+import { queryViewState } from './queryState';
 
 
 const TYPES: ReadonlyArray<{value: CreditTransactionTypes, label: string, tone: 'success' | 'brand' | 'danger'}> = [
@@ -65,7 +67,10 @@ export function OwnerCreditsPage() {
   const [ grantAmount, setGrantAmount ] = useState('');
   // the grant form above the list, emptied once it's done. `requestId` is made when the dialog opens and sent with every
   // Confirm, so a second click or a retry after a timeout that went through never grants twice
-  const [ granting, setGranting ] = useState<{userId: string, amount: number, requestId: string} | null>(null);
+  const [ granting, setGranting ] = useState<GrantAttempt | null>(null);
+  // the last grant confirmed without an answer that it went through, until one does: opening the same grant again
+  // (closing the dialog after a timeout, then Grant) sends its request id again instead of a new one
+  const lastGrant = useRef<GrantAttempt | null>(null);
   // a grant row's Take back, sent by the grant's id (the form above is left alone)
   const reverse = useReverseAdminCreditGrantMutation();
   const [ reversing, setReversing ] = useState<AdminCreditTransaction | null>(null);
@@ -87,6 +92,7 @@ export function OwnerCreditsPage() {
   const badId = (debouncedUserId && !validUserId) || (debouncedServerId && !validServerId);
   const filterUser = (id: string) => update({user_id: id});
   const filterServer = (id: string) => update({server_id: id});
+  const listState = queryViewState({isPending, hasData: !!data, isError, isFetching});
 
   const closeDialog = () => {
     setRevoking(null);
@@ -113,7 +119,7 @@ export function OwnerCreditsPage() {
         onSubmit={(event) => {
           event.preventDefault();
           if (canGrant) {
-            setGranting({userId: grantUserId.trim(), amount: parsedGrantAmount, requestId: crypto.randomUUID()});
+            setGranting(grantAttempt(lastGrant.current, grantUserId.trim(), parsedGrantAmount, () => crypto.randomUUID()));
           }
         }}
       >
@@ -180,7 +186,11 @@ export function OwnerCreditsPage() {
           {(filtered) ? 'Try different filters.' : 'Refills show up here once someone buys one, grants once you give some.'}
         </EmptyState>
       ) : (
-        <>
+        <div data-state={listState}>
+          {/* a failed refresh (after a grant or take back, say) left the old rows looking current */}
+          {(listState === 'stale') ? (
+            <div className='mb-4'><InlineError onRetry={() => refetch()} retrying={isRefetching}>Couldn’t refresh, these are from before: {errorMessage(error)}</InlineError></div>
+          ) : null}
           <Pagination {...pagination} className='mt-0 mb-4'/>
           {/* phones: one stacked row per transaction like the Users and Servers lists, the table is wider than the screen
               and left the server, the time and Take back off it */}
@@ -255,7 +265,7 @@ export function OwnerCreditsPage() {
             </table>
           </div>
           <Pagination {...pagination}/>
-        </>
+        </div>
       )}
 
       {(revoking && revoking.entitlement_id) ? (
@@ -320,15 +330,19 @@ export function OwnerCreditsPage() {
           tone={(granting.amount < 0) ? 'danger' : 'primary'}
           pending={grant.isPending}
           error={(grant.isError) ? errorMessage(grant.error, 'Couldn’t change their credits.') : null}
-          onConfirm={() => grant.mutate({userId: granting.userId, amount: granting.amount, requestId: granting.requestId}, {
-            onSuccess: (result) => {
-              const verb = (result.amount < 0) ? 'Took away' : 'Granted';
-              toast(`${verb} ${Math.abs(result.amount).toLocaleString()} credits, they have ${result.refill_left.toLocaleString()} now`);
-              setGrantUserId('');
-              setGrantAmount('');
-              closeGrantDialog();
-            },
-          })}
+          onConfirm={() => {
+            lastGrant.current = granting;
+            grant.mutate({userId: granting.userId, amount: granting.amount, requestId: granting.requestId}, {
+              onSuccess: (result) => {
+                lastGrant.current = null;
+                const verb = (result.amount < 0) ? 'Took away' : 'Granted';
+                toast(`${verb} ${Math.abs(result.amount).toLocaleString()} credits, they have ${result.refill_left.toLocaleString()} now`);
+                setGrantUserId('');
+                setGrantAmount('');
+                closeGrantDialog();
+              },
+            });
+          }}
           onClose={closeGrantDialog}
         />
       ) : null}

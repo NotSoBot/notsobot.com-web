@@ -32,7 +32,7 @@ export function LoginPage() {
   }
 
   return (
-    <FullPageMessage title={t(status === 'loading' ? 'login.checking' : 'login.redirecting')}>
+    <FullPageMessage state={(status === 'loading') ? 'checking' : 'redirecting'} title={t(status === 'loading' ? 'login.checking' : 'login.redirecting')}>
       <Spinner/>
     </FullPageMessage>
   );
@@ -43,7 +43,7 @@ export function LoginPage() {
 export function LoginDisabledMessage() {
   const { t } = useI18n();
   return (
-    <FullPageMessage title={t('login.disabled_title')} description={t('login.disabled_description')}>
+    <FullPageMessage state='disabled' title={t('login.disabled_title')} description={t('login.disabled_description')}>
       <Link to={Routes.HOME} className='btn btn-secondary'>{t('common.go_home')}</Link>
     </FullPageMessage>
   );

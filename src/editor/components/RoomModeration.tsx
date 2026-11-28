@@ -42,7 +42,7 @@ export function CloseRoomDialog({ room, documentId, name, onClose }: {
   };
   return (
     <Modal labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-md'>
-      <div className='p-5 sm:p-6'>
+      <div data-state={(pending) ? 'pending' : (error) ? 'error' : 'idle'} data-pending={pending ?? undefined} className='p-5 sm:p-6'>
         <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>{t('editor.room.end_title', {name})}</h2>
         <div className='mt-2 flex flex-col gap-2 text-sm text-muted'>
           <p>{t('editor.room.close_description')}</p>
@@ -90,6 +90,7 @@ export function RoomSettingsDialog({ room, documentId, name: currentName, locked
   return (
     <Modal anchor='top' labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-md'>
       <form
+        data-state={(pending) ? 'pending' : (error) ? 'error' : 'idle'}
         className='flex flex-col gap-4 p-5 sm:p-6'
         onSubmit={async (event) => {
           event.preventDefault();

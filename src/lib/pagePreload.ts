@@ -1,13 +1,17 @@
 import type { QueryClient } from '@tanstack/react-query';
 
 import { loadGuides } from '@/content/guides/load';
+import { SITE_GUIDE_SLUGS } from '@/content/guides/types';
 import { loadTagDocs } from '@/content/tagDocs/load';
 import { Languages, type Language } from '@/i18n/languages';
+import { GUIDE_PAGE_KEYS } from '@/pages/guides/guideRoutes';
 import { PAGES } from '@/seo';
 
 
-// the guide pages (src/pages/guides), the index and each guide
-const GUIDE_HANDLES: ReadonlyArray<unknown> = [PAGES.GUIDES, PAGES.GUIDE_MEDIA_EDITOR];
+// the guide pages (src/pages/guides), the index and each guide: from the same list the router makes their routes
+// from, so a guide added there is loaded before its page renders too (one left out would hydrate a spinner over the
+// worker's text)
+const GUIDE_HANDLES: ReadonlyArray<unknown> = [PAGES.GUIDES, ...SITE_GUIDE_SLUGS.map((slug) => PAGES[GUIDE_PAGE_KEYS[slug]])];
 
 
 // What a page's first render needs that it would otherwise load after mounting (for now the tag docs' view, a chunk
