@@ -81,6 +81,7 @@ export function createSettings(): UserSettings {
     file_upload_type: 0,
     file_upload_vanity: null,
     game_points_hidden: false,
+    game_points_hidden_guilds: false,
     locale: 'en',
     media_font: null,
     ml_diffusion_model: null,

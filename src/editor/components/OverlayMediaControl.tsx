@@ -5,7 +5,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 
-import { ADD_AUDIO_EFFECT_ID, assetFits, fileAccepts, fileForAudio, fileInputAccept } from '../stack';
+import { ADD_AUDIO_EFFECT_ID, assetFits, fileAccepts, fileForAudio, fileInputAccept, playsThrough } from '../stack';
 import type { EditorAsset, EditorBox, EditorFileAccept, EditorStep } from '../types';
 import type { EditorDocumentState } from '../useEditorDocument';
 import { FileSteps } from './FileSteps';
@@ -289,7 +289,7 @@ export function OverlayMediaControl({ state, step, value }: {state: EditorDocume
         </button>
       ) : null}
       {(current && (isAddAudio || hasBox)) ? <p className='text-xs text-subtle'>{(isAddAudio) ? t('editor.audio.note') : t('editor.overlay.place')}</p> : null}
-      {(current && !forAudio && !hasBox && !videoOnly) ? <p className='text-xs text-subtle'>{t('editor.file.still_note')}</p> : null}
+      {(current && !forAudio && !hasBox && !videoOnly) ? <p className='text-xs text-subtle'>{(playsThrough(step.effect)) ? t('editor.file.plays_note') : t('editor.file.still_note')}</p> : null}
     </div>
   );
 }

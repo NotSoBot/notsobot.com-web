@@ -9,7 +9,8 @@ const PLAYED_STORAGE_KEY = 'nsb.activity.game_played.';
 const CARD_STORAGE_KEY = 'nsb.activity.lobby_rules.';
 
 
-// Settings' "Show tips again": every game's card starts open again, as if never played
+// Settings' "Show tips again": every game's card starts open again, as if never played. Every room game the games half
+// has (./catalog, from ./roomGames)
 export function forgetPlayedGames(): void {
   try {
     for (const info of GAMES) {

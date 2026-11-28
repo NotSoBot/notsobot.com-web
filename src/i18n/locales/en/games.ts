@@ -6,7 +6,7 @@ export const Games = {
   'games.choice.edit_title': 'Edit media',
   'games.choice.edit_description': 'Stack effects on a picture, GIF, video or sound, on your own or in a room with others.',
   'games.choice.games_title': 'Games',
-  'games.choice.games_description': 'Play together in rooms, or watch: Flag Guesser and Letter Trail.',
+  'games.choice.games_description': 'Play together in rooms, or watch a game in progress.',
   'games.choice.back': 'Modes',
   'games.choice.editing_one': '{count} person editing now',
   'games.choice.editing_other': '{count} people editing now',
@@ -179,6 +179,11 @@ export const Games = {
   'games.flag.change_settings': 'Change settings',
   'games.flag.play_again': 'Play again',
   'games.flag.waiting_host_again': 'Waiting for {name} to start another game',
+
+  // the other room games' names, for the start screen's Join rows ("Playing Drop Four"): src/activity-games/roomGames.ts
+  'games.drop.title': 'Drop Four',
+  'games.mancala.title': 'Mancala',
+  'games.spill.title': 'Spill',
 
   // Letter Trail (src/activity-games/LetterTrail.tsx)
   'games.letters.title': 'Letter Trail',

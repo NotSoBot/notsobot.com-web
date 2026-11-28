@@ -1,0 +1,23 @@
+import type { TranslationKey } from '@/i18n';
+
+
+// THE ROOM GAMES BOTH HALVES OF THE ACTIVITY KNOW. notsobot.com-web/src/activity-games/roomGames.ts and
+// notsogames.com-web/src/activity-games/roomGames.ts are the same file: change both.
+//
+// The shell (notsobot.com-web) has no games catalog, so it reads this one: the start screen's Join rows name the game
+// someone's in ("Playing Drop Four") and skip a game that isn't here, and Settings' "Show tips again" clears every
+// game's How to play card (./howTo). The games half's catalog (notsogames.com-web's ./catalog: icons, guides, seats) has
+// an entry for each of these, in this order, with the same title, and no other (its ./roomGames.test.ts holds it to
+// that). A new room game is one entry here, in both repos, and its title's string in notsobot.com-web too.
+// The solo games (Hold the Line, Loose Ends, Lily Pads, Retro) have no rooms: nobody is ever `playing` one, so they
+// aren't here
+export const ROOM_GAMES = [
+  {id: 'flag_guesser', title: 'games.flag.title'},
+  {id: 'letter_trail', title: 'games.letters.title'},
+  {id: 'drop_four', title: 'games.drop.title'},
+  {id: 'mancala', title: 'games.mancala.title'},
+  {id: 'spill', title: 'games.spill.title'},
+] as const satisfies ReadonlyArray<{id: string, title: TranslationKey}>;
+
+// a room game's id (the api's `game`)
+export type RoomGameId = typeof ROOM_GAMES[number]['id'];

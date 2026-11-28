@@ -398,10 +398,10 @@ function AutoEmbedSection({ settings, onDirtyChange }: SectionProps) {
 }
 
 
-// game points (the bot's /games and the Activity's games): whether they're on the global leaderboards
+// game points (the bot's /games and the Activity's games): whether they're on the global and the servers' leaderboards
 function GamesSection({ settings, onDirtyChange }: SectionProps) {
   const { t } = useI18n();
-  const section = useSettingsSection('settings.games.title', settings, ['game_points_hidden'], onDirtyChange);
+  const section = useSettingsSection('settings.games.title', settings, ['game_points_hidden', 'game_points_hidden_guilds'], onDirtyChange);
   return (
     <SectionForm id='games' title={t('settings.games.title')} accent='#3ba55c' description={t('settings.games.description')} section={section}>
       <div className='md:col-span-2'>
@@ -410,6 +410,14 @@ function GamesSection({ settings, onDirtyChange }: SectionProps) {
           description={t('settings.games.hidden_hint')}
           checked={section.values.game_points_hidden === true}
           onChange={(value) => section.set('game_points_hidden', value)}
+        />
+      </div>
+      <div className='md:col-span-2'>
+        <Toggle
+          label={t('settings.games.hidden_guilds')}
+          description={t('settings.games.hidden_guilds_hint')}
+          checked={section.values.game_points_hidden_guilds === true}
+          onChange={(value) => section.set('game_points_hidden_guilds', value)}
         />
       </div>
     </SectionForm>

@@ -382,8 +382,257 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'text', text: 'Las salas funcionan igual que las de Flag Guesser: de este servidor o globales, con contraseña o solo para mirar, el anfitrión y el creador, expulsar gente e invitaciones. Mira [las salas de Flag Guesser](guide:flag-guesser#rooms) para los detalles.'},
             {kind: 'list', items: [
               'Una sala tiene dos asientos. Los demás miran la partida en directo.',
-              'Al terminar, ganar suma **12** a tus [puntos de juego](guide:game-points), empatar **6** y perder **3**. Una partida que termina en menos de 8 jugadas no suma, pero cuenta en tu historial.',
+              'Al terminar, ganar suma **12** a tus [puntos de juego](guide:game-points), empatar **6** y perder **3**. Una partida que termina en menos de 8 jugadas no suma, pero cuenta en tu historial. Lo mismo pasa con una partida contra un invitado (alguien que juega sin iniciar sesión): ninguno de los dos gana puntos, y la partida sigue contando en el historial de quien inició sesión.',
               'Si quien creó la sala o un moderador expulsa a un jugador a mitad de partida, gana el otro, y nadie recibe puntos por ella. Al expulsado tampoco le queda en su historial. No puedes expulsar a tu propio rival: ríndete o cierra la sala.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'mancala': {
+      title: 'Mancala',
+      summary: 'Dos jugadores siembran semillas por un tablero de hoyos. Gana quien tenga más semillas en su almacén. Tres reglas: Kalah, Oware y Relevo.',
+      quick: [
+        'En tu turno, elige uno de tus seis hoyos. Sus semillas se siembran una por hoyo, en sentido antihorario por el tablero.',
+        'Kalah y Relevo: tu almacén cuenta al sembrar. Si la última semilla cae en tu almacén, vuelves a jugar; si cae en un hoyo vacío tuyo, captura las semillas de enfrente.',
+        'Oware: los almacenes solo guardan capturas. Si tu última semilla deja 2 o 3 en la fila rival, te las llevas, junto con los 2 y 3 justo anteriores.',
+        'Mantén pulsado un hoyo para ver a dónde van sus semillas y qué hace la última, y suelta para sembrar. Gana quien tenga más semillas en su almacén al final.',
+        'Cada turno tiene un reloj. Si se te acaba el tiempo dos veces seguidas, pierdes la partida.',
+        'Juega solo contra NotSoBot en Fácil, Normal o Difícil.',
+        'Una victoria suma 12 a tus [puntos de juego](guide:game-points), un empate 6 y una derrota 3. Las partidas contra NotSoBot no suman.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una partida',
+          blocks: [
+            {kind: 'text', text: 'Mancala se juega en salas en la Actividad de Discord de NotSoBot y en notsogames.com, como [Drop Four](guide:drop-four).'},
+            {kind: 'steps', items: [
+              'Usa `/games play` en un canal, o pulsa **Mess Around** en NotSoBot en el lanzador de apps de Discord y elige **Juegos**.',
+              'En la pestaña Juegos, elige **Mancala**.',
+              'Pulsa **Jugar** en una sala con un jugador esperando, usa **Partida rápida**, crea la tuya con **Nueva sala** o pulsa **Jugar solo** para jugar contra NotSoBot.',
+              'Cuando haya dos jugadores en la sala, el anfitrión elige las reglas y pulsa **Empezar juego**. Quien entre después mira.',
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Sembrar',
+          blocks: [
+            {kind: 'text', text: 'El tablero tiene una fila de seis hoyos por jugador y un almacén en cada extremo. Tu fila es la más cercana a ti y tu almacén está al final: a la derecha, o arriba cuando el tablero se pone en vertical en un móvil.'},
+            {kind: 'text', text: 'En tu turno, elige uno de tus hoyos con semillas. Se recogen todas y se dejan una por hoyo en sentido antihorario: por tu fila, en tu almacén y luego por la otra fila. Cada hoyo y almacén muestra cuántas semillas tiene.'},
+            {kind: 'text', text: 'Mantén pulsado un hoyo para ver el **rastro de siembra**: el camino de las semillas, el hoyo donde cae la última y una etiqueta cuando vuelves a jugar o capturas. Suelta en el mismo hoyo para sembrarlo, o desliza fuera si cambias de idea. Con ratón, basta con apuntar a un hoyo. Con teclado, te mueves por tus hoyos con las flechas y **Enter** siembra.'},
+            {kind: 'tip', text: '**Rendirse**, bajo el tablero, termina la partida como derrota tuya. Antes te lo pregunta otra vez.'},
+          ],
+        },
+        {
+          id: 'kalah',
+          title: 'Kalah',
+          blocks: [
+            {kind: 'list', items: [
+              'Siembras en tu propio almacén, pero te saltas el del otro jugador.',
+              'Última semilla en tu almacén: vuelves a jugar.',
+              'Última semilla en un hoyo vacío tuyo, con semillas en el hoyo de enfrente: esa semilla y las de enfrente van a tu almacén.',
+              'Cuando una de las filas queda vacía, cada semilla que queda va al almacén de su lado y la partida termina.',
+            ]},
+          ],
+        },
+        {
+          id: 'oware',
+          title: 'Oware',
+          blocks: [
+            {kind: 'list', items: [
+              'La siembra se salta los dos almacenes: solo guardan lo que capturas. Un hoyo con 12 semillas o más se salta a sí mismo al dar la vuelta.',
+              'Si tu última semilla cae en la otra fila y deja 2 o 3, te las llevas. Los hoyos justo antes en su fila también, mientras cada uno tenga 2 o 3.',
+              'Una captura que se llevaría todas las semillas de su fila no se lleva nada (las semillas se quedan donde se sembraron).',
+              'Si su fila está vacía, tienes que sembrar un hoyo que llegue a ella. Si ninguno llega, la partida termina y te quedas con las semillas de tu fila.',
+              'Más de la mitad de todas las semillas gana al instante. Sin capturas en 60 jugadas, cada lado se queda con su fila y la partida termina.',
+              'En Oware no hay turnos extra.',
+            ]},
+          ],
+        },
+        {
+          id: 'relay',
+          title: 'Relevo',
+          blocks: [
+            {kind: 'text', text: 'En Relevo se siembra como en Kalah, con un giro: si tu última semilla cae en un hoyo que ya tenía semillas (en cualquier fila), las recoges todas y sigues sembrando desde el hoyo siguiente. El rastro cuenta estas vueltas.'},
+            {kind: 'list', items: [
+              'Terminas en tu almacén: vuelves a jugar.',
+              'Terminas en un hoyo vacío tuyo: la captura de Kalah del hoyo de enfrente.',
+              'Terminas en un hoyo vacío del rival: se acaba tu turno.',
+            ]},
+          ],
+        },
+        {
+          id: 'winning',
+          title: 'Ganar',
+          blocks: [
+            {kind: 'list', items: [
+              'Al terminar la partida, gana quien tenga más semillas en su almacén, y el tablero dice por cuántas. Almacenes iguales son un empate.',
+              'Quedarte sin tiempo dos veces seguidas, irte más de 15 segundos o rendirte pierde la partida.',
+            ]},
+            {kind: 'text', text: 'En **Jugar otra vez**, quien perdió empieza.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'El reloj del turno',
+          blocks: [
+            {kind: 'text', text: 'Cada turno tiene un reloj, de 30 segundos por defecto. Si se acaba, se siembra un hoyo por ti: uno con el que vuelvas a jugar si lo hay, si no el que más suma a tu almacén. Es un aviso: una segunda vez seguida y pierdes la partida. Sembrar tú lo borra.'},
+            {kind: 'text', text: 'Una sala puede quitar el reloj, pero las salas globales siempre juegan con uno: con **Sin reloj**, usan 30 segundos.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes',
+          blocks: [
+            {kind: 'text', text: 'Solo el anfitrión los cambia, antes de que empiece una partida o después de que termine.'},
+            {kind: 'facts', items: [
+              {label: 'Reglas', value: '**Kalah** (por defecto), **Oware** o **Relevo**.'},
+              {label: 'Semillas por hoyo', value: '3, 4 (por defecto), 5 o 6 al empezar.'},
+              {label: 'Rastro de siembra', value: '**Mostrar** (por defecto) u **Ocultar**. Oculto, mantener pulsado un hoyo no muestra nada: cuentas tú.'},
+              {label: 'Reloj del turno', value: 'Sin reloj, 15, 30 (por defecto) o 60 segundos.'},
+              {label: 'NotSoBot', value: 'Solo en **Jugar solo**, en lugar del reloj: **Fácil**, **Normal** (por defecto) o **Difícil**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jugar contra NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Jugar solo** en la lista de salas, con Mancala elegido, empieza al momento una partida contra NotSoBot, con cualquiera de las tres reglas. Se juega en tu navegador: sin sala, sin reloj del turno, y funciona aunque tu conexión sea lenta.'},
+            {kind: 'list', items: [
+              '**Fácil** mira una o dos jugadas por delante y a veces juega al azar. **Normal** planea unas jugadas por delante. **Difícil** planea mucho más, turnos extra incluidos.',
+              'Las partidas contra NotSoBot no suman a tus puntos de juego, tu historial ni tus estadísticas de Mancala. Tus victorias contra cada nivel, con cada regla, se guardan en tu cuenta si has iniciado sesión.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas, mirar y puntos',
+          blocks: [
+            {kind: 'text', text: 'Las salas funcionan igual que en Flag Guesser: de este servidor o globales, con contraseña o solo para mirar, el anfitrión y el creador, expulsar gente e invitaciones. Mira [las salas de Flag Guesser](guide:flag-guesser#rooms) para los detalles.'},
+            {kind: 'list', items: [
+              'Una sala tiene dos asientos. Los demás miran la partida en directo.',
+              'Al terminar la partida, una victoria suma **12** a tus [puntos de juego](guide:game-points), un empate **6** y una derrota **3**. Una partida que termina en menos de 8 jugadas no suma, pero cuenta en tu historial.',
+              'Si el creador de la sala o un moderador expulsa a un jugador a mitad de partida, gana el otro jugador y nadie suma puntos por ella. No puedes expulsar a tu rival: ríndete o cierra la sala.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'spill': {
+      title: 'Spill',
+      summary: 'De dos a cuatro jugadores eligen colores para inundar el tablero desde sus esquinas. Gana quien tenga más casillas.',
+      quick: [
+        'Cada uno empieza en una esquina. En tu turno, elige un color: toda tu zona lo toma y se queda con cada casilla de ese color que la toque.',
+        'Nadie puede elegir un color que tenga un jugador en ese momento, el tuyo incluido. Quedarte con el color que otro necesita lo bloquea.',
+        'Cada color tiene su marca (círculo, triángulo, cuadrado, rombo, estrella, cruz), así que el tablero también se lee por formas.',
+        'La partida termina cuando nadie puede alcanzar al que va primero. Gana quien tenga más casillas.',
+        'De dos a cuatro asientos. El anfitrión puede llenar los libres con NotSoBots, o puedes jugar solo contra uno a tres.',
+        'Con dos jugadores, una victoria suma 12 a tus [puntos de juego](guide:game-points), un empate 6 y una derrota 3. Con tres o cuatro, de 12 para el primero a 3 para el último.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una partida',
+          blocks: [
+            {kind: 'text', text: 'Spill se juega en salas en la Actividad de Discord de NotSoBot y en notsogames.com, como [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Usa `/games play` en un canal, o pulsa **Mess Around** en NotSoBot en el lanzador de apps de Discord y elige **Juegos**.',
+              'En la pestaña Juegos, elige **Spill**.',
+              'Pulsa **Jugar** en una sala con jugadores esperando, usa **Partida rápida**, crea la tuya con **Nueva sala**, o pulsa **Jugar solo** para jugar contra NotSoBot.',
+              'Cuando haya de dos a cuatro asientos ocupados, el anfitrión pulsa **Empezar juego**: personas, o personas y [NotSoBots](guide:spill#bots). Todos los que estén en la sala reciben asiento; quien llegue después mira.',
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Elegir colores',
+          blocks: [
+            {kind: 'text', text: 'Cada asiento empieza en una casilla de una esquina del tablero (en el tablero en rombo, en sus cuatro puntas). En tu turno, toca uno de los seis colores bajo el tablero. Toda tu zona cambia a ese color, y cada casilla de ese color que toque tu zona se une a ella.'},
+            {kind: 'text', text: 'Cada botón de color dice cuántas casillas tomaría. Pasa el puntero por uno (o mantenlo pulsado) y esas casillas se levantan en el tablero antes de que elijas.'},
+            {kind: 'tip', text: 'Tu zona va bordeada con el color de tu asiento, con el número de tu asiento en tu esquina de salida. El número también está junto a tu nombre arriba, porque el color de tu zona cambia cada turno.'},
+          ],
+        },
+        {
+          id: 'colours',
+          title: 'Colores ocupados',
+          blocks: [
+            {kind: 'list', items: [
+              'No puedes elegir tu propio color ni ninguno que tenga otro jugador en ese momento. Los colores ocupados muestran quién los tiene.',
+              'Ahí está el bloqueo: si el jugador de al lado necesita un color, quedarte con él se lo impide.',
+              'Cada color tiene una marca, así que puedes jugar por formas: un círculo, un triángulo, un cuadrado, un rombo, una estrella y una cruz.',
+            ]},
+          ],
+        },
+        {
+          id: 'winning',
+          title: 'Ganar',
+          blocks: [
+            {kind: 'list', items: [
+              'La partida termina cuando el que va primero tiene más casillas de las que cualquier otro podría alcanzar, o cuando no queda nada por tomar. Gana quien tenga más casillas; los demás se ordenan por sus casillas.',
+              'Quedarte sin tiempo dos veces seguidas, irte más de 15 segundos o rendirte te deja fuera. Con dos jugadores eso pierde la partida. Con tres o cuatro, un NotSoBot en **Fácil** toma tu asiento y sigue jugando tu zona para los demás ([asientos de NotSoBot](guide:spill#bots)). Sigues contando como fuera: el primero en quedar fuera queda último.',
+              'Gana el último jugador que sigue en la partida.',
+            ]},
+            {kind: 'text', text: 'En **Jugar otra vez**, empieza quien quedó último.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'El reloj del turno',
+          blocks: [
+            {kind: 'text', text: 'Cada turno tiene un reloj, 30 segundos por defecto. Si se acaba, se elige por ti el color que más casillas toma. Es un aviso: una segunda vez seguida y quedas fuera. Elegir un color tú mismo lo borra.'},
+            {kind: 'text', text: 'Una sala puede quitar el reloj, pero las salas globales siempre juegan con uno: con **Sin reloj**, usan 30 segundos. Si la zona de un jugador queda encerrada, sin nada que pueda tomar ya, se salta su turno.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes',
+          blocks: [
+            {kind: 'text', text: 'Solo el anfitrión los cambia, antes de que empiece una partida o después de que termine.'},
+            {kind: 'facts', items: [
+              {label: 'Tablero', value: '**6×6**, **8×8** (por defecto) o **10×10**.'},
+              {label: 'Forma', value: '**Cuadrado** (por defecto), **Rombo** (sin esquinas) o **Huecos** (huecos en el tablero, iguales desde cada esquina).'},
+              {label: 'Reloj del turno', value: 'Sin reloj, 15, 30 (por defecto) o 60 segundos.'},
+              {label: 'NotSoBots', value: 'En **Jugar solo**, en lugar del reloj: de uno a tres, en **Fácil**, **Normal** (por defecto) o **Difícil**. En una sala, el anfitrión los añade en la sala de espera ([asientos de NotSoBot](guide:spill#bots)).'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jugar contra NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Jugar solo** en la lista de salas, con Spill elegido, empieza al momento una partida contra uno a tres NotSoBots. Se juega en tu navegador: sin sala y sin reloj.'},
+            {kind: 'list', items: [
+              '**Fácil** va a lo que parece grande y a menudo no elige el mejor color. **Normal** siempre toma el color que más se lleva. **Difícil** mira unas jugadas por delante y se queda con los colores que quieres.',
+              'Las partidas contra NotSoBot no suman a tus puntos de juego, a tu historial ni a tus estadísticas de Spill. Tus victorias con cada número de jugadores y nivel se guardan en tu cuenta si has iniciado sesión.',
+            ]},
+          ],
+        },
+        {
+          id: 'bots',
+          title: 'Asientos de NotSoBot en salas',
+          blocks: [
+            {kind: 'text', text: 'Los asientos libres de una sala se pueden llenar con NotSoBots, para que tres amigos jueguen una partida de cuatro asientos, o para que un jugador empiece sin esperar. En la sala de espera, el anfitrión elige **Fácil** o **Normal** y pulsa **Añadir NotSoBot**. El botón en la fila de un NotSoBot lo quita de nuevo.'},
+            {kind: 'list', items: [
+              'Los NotSoBots de sala juegan en el servidor, en la sala, a la vista de todos. Cada uno juega su turno en menos de un segundo, no tiene reloj y nunca queda fuera.',
+              'Quien entra en una sala de espera con todos los asientos ocupados toma el lugar del NotSoBot más reciente. Nadie entra durante una partida.',
+              'Los NotSoBots nunca puntúan: sin puntos, sin historial y sin estadísticas. Los jugadores se clasifican solo entre ellos, así que dos personas con dos NotSoBots juegan por los puntos de una partida de dos (**12**, **6** o **3**). Si juegas solo con NotSoBots, la partida no suma puntos y cuenta como partida en solitario en tu historial.',
+              'Los NotSoBots de sala juegan en **Fácil** o **Normal**. **Difícil** solo está en **Jugar solo**, en tu navegador.',
+              'Si alguien queda fuera a mitad de partida (se va, se queda sin tiempo dos veces, se rinde o lo expulsan) y la partida sigue, un NotSoBot en **Fácil** toma su asiento y sigue jugando su zona, así su color no queda ocupado el resto de la partida. Su asiento muestra a NotSoBot jugando por esa persona. Esa persona sigue contando como fuera, con el mismo puesto y los mismos puntos que antes, y el NotSoBot nunca puntúa.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas, mirar y puntos',
+          blocks: [
+            {kind: 'text', text: 'Las salas funcionan igual que en Flag Guesser: de este servidor o globales, con contraseña o solo para mirar, el anfitrión y el creador, expulsar gente e invitaciones. Mira [las salas de Flag Guesser](guide:flag-guesser#rooms) para los detalles.'},
+            {kind: 'list', items: [
+              'Una sala tiene hasta cuatro asientos. Los demás miran la partida en directo.',
+              'Con dos jugadores, una victoria suma **12** a tus [puntos de juego](guide:game-points), un empate **6** y una derrota **3**. Con tres, **12**, **8** y **3** según el puesto; con cuatro, **12**, **9**, **6** y **3**. Los empatados en un puesto comparten el mejor, y una partida en la que todos empatan da **6** a cada uno. Una partida que termina en menos de 8 jugadas no suma, pero cuenta en tu historial.',
+              'Si el creador de la sala o un moderador expulsa a un jugador a mitad de partida, ese jugador queda fuera y nadie gana puntos por esa partida. No puedes expulsar a alguien contra quien juegas: ríndete o cierra la sala.',
             ]},
           ],
         },
@@ -647,7 +896,7 @@ export const GUIDES_SPANISH: GuideBook = {
           title: 'Ver los puntos en el chat',
           blocks: [
             {kind: 'facts', items: [
-              {label: '`/games points`', value: 'El total de alguien, sus puntos por juego, los de esta semana, su puesto en el servidor y en el mundo, y su historial en cada juego de salas (victorias, derrotas, empates, partidas abandonadas, racha y mejores estadísticas). Sin elegir usuario, ves los tuyos.'},
+              {label: '`/games points`', value: 'El total de alguien, sus puntos por juego, los de esta semana, su puesto en el servidor y en el mundo, y su historial en cada juego de salas (victorias, derrotas, empates, partidas abandonadas, racha y mejores estadísticas; el de Spill por puesto: 1.º, 2.º, 3.º y 4.º). Sin elegir usuario, ves los tuyos.'},
               {label: '`/games leaderboard`', value: 'Los 10 mejores. Elige **dónde**: Servidor (por defecto) o Global, y el **periodo**: Todo el tiempo (por defecto) o Esta semana. Tu puesto sale debajo si no estás entre los 10.'},
             ]},
             {kind: 'text', text: 'En un MD, la clasificación del servidor muestra la global. Las semanas empiezan el lunes a medianoche UTC.'},

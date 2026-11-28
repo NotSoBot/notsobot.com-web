@@ -158,12 +158,18 @@ export function hasStill(steps: Array<EditorStep>): boolean {
 }
 
 
-// the effects that put a file on the media: on a still picture a moving file plays through, the picture lasts as
-// long as it (the api's `medias_overlay`, and `PLAYS_THROUGH_EFFECTS` in its editor catalogue, keep the two in step)
-const PLAYS_THROUGH_EFFECTS = new Set(['overlay', 'greenscreenoverlay', 'blend', 'greenscreen', 'watermark']);
+// the effects that put a file on the media (Side by Side next to it, Face Overlay on its faces): on a still picture a
+// moving file plays through, the picture lasts as long as it (the api's `medias_overlay`, and `PLAYS_THROUGH_EFFECTS` in
+// its editor catalogue, keep the two in step)
+const PLAYS_THROUGH_EFFECTS = new Set(['overlay', 'greenscreenoverlay', 'blend', 'greenscreen', 'watermark', 'join', 'overlayface']);
+
+// whether this effect's moving file plays through on a still picture (the others use its first frame)
+export function playsThrough(effectId: string): boolean {
+  return PLAYS_THROUGH_EFFECTS.has(effectId);
+}
 
 // a visible plays-through step with a video picked, before any Still Frame: a picture under it becomes a video. After a
-// Still Frame the file is cut to its first frame (the api's compiler), so it stays a picture
+// Still Frame the file is its first frame as a png (the api's compiler), so it stays a picture
 export function overlaysVideo(steps: Array<EditorStep>, assets: Array<EditorAsset> = []): boolean {
   for (const step of steps) {
     if (step.hidden) {

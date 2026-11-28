@@ -398,8 +398,257 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
             {kind: 'list', items: [
               'A room has two seats. Everyone else watches the match live.',
-              'When the match ends, a win adds **12** to your [game points](guide:game-points), a tie **6** and a loss **3**. A match that ends in fewer than 8 moves adds none, but still counts in your record.',
+              'When the match ends, a win adds **12** to your [game points](guide:game-points), a tie **6** and a loss **3**. A match that ends in fewer than 8 moves adds none, but still counts in your record. So does a match against a guest (someone playing without signing in): no points for either player, and the signed-in player’s record still counts it.',
               'If the room’s creator or a moderator removes a player mid-match, the other player wins, and nobody gets points for it. The removed player gets no record for it either. You can’t remove your own opponent: give up or close the room instead.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'mancala': {
+      title: 'Mancala',
+      summary: 'Two players sow seeds around a board of pits. The most seeds in your store wins. Three rule sets: Kalah, Oware and Relay.',
+      quick: [
+        'On your turn, pick one of your six pits. Its seeds are sown one per pit, counter-clockwise round the board.',
+        'Kalah and Relay: your store counts as you sow. A last seed in your store means you go again; in an empty pit of yours, it captures the seeds across from it.',
+        'Oware: stores only hold captures. A last seed that makes 2 or 3 on their row takes them, and the 2s and 3s just before it.',
+        'Hold a pit to see where its seeds go and what the last one does, then let go to sow. The most seeds in your store at the end wins.',
+        'Each turn has a clock. Run out of time twice in a row and you lose the match.',
+        'Play solo against NotSoBot on Easy, Normal or Hard.',
+        'A win adds 12 to your [game points](guide:game-points), a tie 6, a loss 3. Games against NotSoBot add none.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Mancala is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Drop Four](guide:drop-four).'},
+            {kind: 'steps', items: [
+              'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
+              'On the Games tab, pick **Mancala**.',
+              'Press **Play** on a room with one player waiting, use **Quick play**, make your own with **New room**, or press **Play solo** to play NotSoBot.',
+              'Once two players are in the room, the host picks the rules and presses **Start game**. Anyone else who comes in watches.',
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Sowing',
+          blocks: [
+            {kind: 'text', text: 'The board has a row of six pits for each player and a store at each end. Your row is the one nearest you, and your store is at its end: on the right, or at the top when the board stands up on a phone.'},
+            {kind: 'text', text: 'On your turn, pick one of your pits that has seeds. All of them are picked up and dropped one per pit, counter-clockwise: along your row, into your store, then along the other row. Every pit and store shows how many seeds it holds.'},
+            {kind: 'text', text: 'Press and hold a pit to see the **sowing trail**: the path the seeds take, the pit where the last one lands, and a badge when it goes again or captures. Let go on the same pit to sow it, or slide off to change your mind. With a mouse, pointing at a pit shows it too. On a keyboard, the arrow keys move between your pits and **Enter** sows.'},
+            {kind: 'tip', text: '**Give up** under the board ends the match as a loss for you. It asks once more first.'},
+          ],
+        },
+        {
+          id: 'kalah',
+          title: 'Kalah',
+          blocks: [
+            {kind: 'list', items: [
+              'You sow into your own store, but skip the other player’s.',
+              'Last seed in your store: you go again.',
+              'Last seed in an empty pit of yours, with seeds in the pit across from it: both go into your store.',
+              'When either row is empty, every seed left goes to the store on its own side, and the match is over.',
+            ]},
+          ],
+        },
+        {
+          id: 'oware',
+          title: 'Oware',
+          blocks: [
+            {kind: 'list', items: [
+              'Sowing skips both stores: they only hold what you capture. A pit with 12 or more seeds skips itself as it laps the board.',
+              'If your last seed lands on the other row and makes 2 or 3, you take them. The pits just before it on their row go too, as long as each holds 2 or 3.',
+              'A capture that would take every seed on their row takes nothing instead (the seeds stay where they were sown).',
+              'If their row is empty, you have to sow a pit that reaches it. If none can, the match ends and you keep the seeds on your row.',
+              'More than half of all the seeds wins at once. With no capture for 60 moves, each side keeps its own row and the match ends.',
+              'There are no extra turns in Oware.',
+            ]},
+          ],
+        },
+        {
+          id: 'relay',
+          title: 'Relay',
+          blocks: [
+            {kind: 'text', text: 'Relay sows like Kalah, with one twist: when your last seed lands in a pit that already had seeds (on either row), you pick them all up and keep sowing from the next pit. The trail counts these laps.'},
+            {kind: 'list', items: [
+              'Ending in your store: you go again.',
+              'Ending in an empty pit of yours: Kalah’s capture of the pit across.',
+              'Ending in an empty pit of theirs: your turn is over.',
+            ]},
+          ],
+        },
+        {
+          id: 'winning',
+          title: 'Winning',
+          blocks: [
+            {kind: 'list', items: [
+              'When the match ends, the player with more seeds in their store wins, and the board says by how many. Equal stores are a tie.',
+              'Running out of time twice in a row, leaving for more than 15 seconds, or giving up loses the match.',
+            ]},
+            {kind: 'text', text: 'In **Play again**, the player who lost moves first.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'The turn clock',
+          blocks: [
+            {kind: 'text', text: 'Each turn has a clock, 30 seconds by default. When it runs out, a pit is sown for you: one that goes again if there is one, else the one that adds the most to your store. That’s a warning: a second time in a row and you lose the match. Sowing yourself clears it.'},
+            {kind: 'text', text: 'A room can turn the clock off, but global rooms always play with one: with **None** set, they use 30 seconds.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'text', text: 'Only the host changes these, before a match starts or after one ends.'},
+            {kind: 'facts', items: [
+              {label: 'Rules', value: '**Kalah** (the default), **Oware** or **Relay**.'},
+              {label: 'Seeds per pit', value: '3, 4 (the default), 5 or 6 at the start.'},
+              {label: 'Sowing trail', value: '**Show** (the default) or **Hide**. Hidden, holding a pit shows nothing: you count for yourself.'},
+              {label: 'Turn clock', value: 'None, 15, 30 (the default) or 60 seconds.'},
+              {label: 'NotSoBot', value: 'In **Play solo** only, instead of the turn clock: **Easy**, **Normal** (the default) or **Hard**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Play solo** in the room list, with Mancala picked, starts a match against NotSoBot right away, with any of the three rule sets. It runs in your browser: no room, no turn clock, and it keeps working on a slow connection.'},
+            {kind: 'list', items: [
+              '**Easy** looks a move or two ahead and sometimes plays at random. **Normal** plans a few moves ahead. **Hard** plans much further, extra turns included.',
+              'Matches against NotSoBot don’t add to your game points, your win record or your Mancala stats. Your wins against each level, for each rule set, are saved to your account when you’re signed in.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms, watching and points',
+          blocks: [
+            {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
+            {kind: 'list', items: [
+              'A room has two seats. Everyone else watches the match live.',
+              'When the match ends, a win adds **12** to your [game points](guide:game-points), a tie **6** and a loss **3**. A match that ends in fewer than 8 moves adds none, but still counts in your record.',
+              'If the room’s creator or a moderator removes a player mid-match, the other player wins, and nobody gets points for it. You can’t remove your own opponent: give up or close the room instead.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'spill': {
+      title: 'Spill',
+      summary: 'Two to four players pick colours to flood the board from their corners. Most tiles wins.',
+      quick: [
+        'Everyone starts in a corner. On your turn, pick a colour: your whole area takes it and grabs every tile of that colour touching it.',
+        'Nobody can pick a colour a player holds right now, yours included. Holding the colour someone needs blocks them.',
+        'Every colour has its own mark (circle, triangle, square, diamond, star, plus), so the board reads by shape too.',
+        'The match ends once nobody can catch the leader. Most tiles wins.',
+        'Two to four seats. The host can fill free ones with NotSoBots, or play solo against one to three.',
+        'With two players a win adds 12 to your [game points](guide:game-points), a tie 6, a loss 3. With three or four, 12 for first down to 3 for last.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Spill is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
+              'On the Games tab, pick **Spill**.',
+              'Press **Play** on a room with players waiting, use **Quick play**, make your own with **New room**, or press **Play solo** to play NotSoBot.',
+              'With two to four seats filled, the host presses **Start game**: people, or people and [NotSoBots](guide:spill#bots). Everyone in the room then gets a seat; anyone who comes in after watches.',
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Picking colours',
+          blocks: [
+            {kind: 'text', text: 'Each seat starts on one tile in a corner of the board (on the diamond board, on its four tips). On your turn, tap one of the six colours under the board. Your whole area changes to it, and every tile of that colour touching your area joins it.'},
+            {kind: 'text', text: 'Each colour button says how many tiles it would take. Point at one (or press and hold it) and those tiles lift on the board before you choose.'},
+            {kind: 'tip', text: 'Your area is outlined in your seat’s colour, with your seat’s number on your starting corner. The number is on your name at the top too, since your area’s colour changes every turn.'},
+          ],
+        },
+        {
+          id: 'colours',
+          title: 'Taken colours',
+          blocks: [
+            {kind: 'list', items: [
+              'You can’t pick your own colour or any colour another player holds right now. Taken colours show who holds them.',
+              'That’s the blocking part: if the player next to you needs a colour, holding it keeps it from them.',
+              'Every colour has a mark, so you can play by shape: a circle, a triangle, a square, a diamond, a star and a plus.',
+            ]},
+          ],
+        },
+        {
+          id: 'winning',
+          title: 'Winning',
+          blocks: [
+            {kind: 'list', items: [
+              'The match ends when the leader holds more tiles than anyone else could still reach, or when nothing is left to take. Most tiles wins; the others are placed by their tiles.',
+              'Running out of time twice in a row, leaving for more than 15 seconds, or giving up puts you out. With two players that loses the match. With three or four, an **Easy** NotSoBot takes over your seat and plays your area on for the others ([NotSoBot seats](guide:spill#bots)). You still count as out: the first player out places last.',
+              'The last player still in wins.',
+            ]},
+            {kind: 'text', text: 'In **Play again**, the player who placed last moves first.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'The turn clock',
+          blocks: [
+            {kind: 'text', text: 'Each turn has a clock, 30 seconds by default. When it runs out, the colour that takes the most tiles is picked for you. That’s a warning: a second time in a row and you’re out. Picking a colour yourself clears it.'},
+            {kind: 'text', text: 'A room can turn the clock off, but global rooms always play with one: with **None** set, they use 30 seconds. A player whose area is walled in, with nothing left it could ever take, is skipped.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'text', text: 'Only the host changes these, before a match starts or after one ends.'},
+            {kind: 'facts', items: [
+              {label: 'Board', value: '**6×6**, **8×8** (the default) or **10×10**.'},
+              {label: 'Shape', value: '**Square** (the default), **Diamond** (the corners cut off) or **Holes** (gaps in the board, the same from every corner).'},
+              {label: 'Turn clock', value: 'None, 15, 30 (the default) or 60 seconds.'},
+              {label: 'NotSoBots', value: 'In **Play solo**, instead of the turn clock: one to three, on **Easy**, **Normal** (the default) or **Hard**. In a room, the host adds them in the lobby ([NotSoBot seats](guide:spill#bots)).'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Play solo** in the room list, with Spill picked, starts a match against one to three NotSoBots right away. It runs in your browser: no room and no turn clock.'},
+            {kind: 'list', items: [
+              '**Easy** grabs what looks big and often misses the best colour. **Normal** always takes the colour that grabs the most. **Hard** looks a few moves ahead and holds the colours you want.',
+              'Matches against NotSoBot don’t add to your game points, your win record or your Spill stats. Your wins at each table size and level are saved to your account when you’re signed in.',
+            ]},
+          ],
+        },
+        {
+          id: 'bots',
+          title: 'NotSoBot seats in rooms',
+          blocks: [
+            {kind: 'text', text: 'A room’s free seats can be filled with NotSoBots, so three friends can play a four-seat match, or one player can start without waiting. In the lobby, the host picks **Easy** or **Normal** and presses **Add NotSoBot**. The button on a NotSoBot’s row takes it out again.'},
+            {kind: 'list', items: [
+              'Room NotSoBots play on the server, in the room, where everyone sees them. Each takes its turn in under a second, has no turn clock and never goes out.',
+              'Someone joining a lobby with every seat taken takes the newest NotSoBot’s place. Nobody joins during a match.',
+              'NotSoBots never score: no points, no record and no stats. Players are placed against each other only, so two people with two NotSoBots play for a two-player match’s points (**12**, **6** or **3**). On your own with NotSoBots, the match adds no points and counts as a solo game in your record.',
+              'Room NotSoBots play **Easy** or **Normal**. **Hard** is only in **Play solo**, in your browser.',
+              'When someone goes out mid-match (leaves, runs out of time twice, gives up or is removed) and the match goes on, an **Easy** NotSoBot takes over their seat and keeps playing their area, so their colour doesn’t stay taken for the rest of the match. Their seat shows NotSoBot, playing for them. They still count as out, placed and scored exactly as before, and the NotSoBot never scores.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms, watching and points',
+          blocks: [
+            {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
+            {kind: 'list', items: [
+              'A room has up to four seats. Everyone else watches the match live.',
+              'With two players, a win adds **12** to your [game points](guide:game-points), a tie **6** and a loss **3**. With three, **12**, **8** and **3** by place; with four, **12**, **9**, **6** and **3**. Players tied for a place share the better one, and a match where everyone ties gives **6** each. A match that ends in fewer than 8 moves adds none, but still counts in your record.',
+              'If the room’s creator or a moderator removes a player mid-match, that player is out, and nobody gets points for the match. You can’t remove a player you’re playing against: give up or close the room instead.',
             ]},
           ],
         },
@@ -663,7 +912,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Checking points in chat',
           blocks: [
             {kind: 'facts', items: [
-              {label: '`/games points`', value: 'Someone’s total, their points per game, this week’s points, their rank in the server and worldwide, and their record in each room game (wins, losses, ties, games left, win streak and best stats). Leave out the user to see your own.'},
+              {label: '`/games points`', value: 'Someone’s total, their points per game, this week’s points, their rank in the server and worldwide, and their record in each room game (wins, losses, ties, games left, win streak and best stats; Spill’s by place: 1st, 2nd, 3rd and 4th). Leave out the user to see your own.'},
               {label: '`/games leaderboard`', value: 'The top 10. Pick **where**: Server (the default) or Global, and the **period**: All time (the default) or This week. Your own place shows under it when you’re not in the top 10.'},
             ]},
             {kind: 'text', text: 'In a DM, the server board shows the global one instead. Weeks start on Monday at midnight UTC.'},

@@ -7,7 +7,7 @@ export const Games: Record<keyof typeof English, string> = {
   'games.choice.edit_title': 'Editar multimedia',
   'games.choice.edit_description': 'Apila efectos sobre una imagen, GIF, vídeo o sonido, solo o en una sala con otras personas.',
   'games.choice.games_title': 'Juegos',
-  'games.choice.games_description': 'Juega en salas con otros, o mira: Flag Guesser y Letter Trail.',
+  'games.choice.games_description': 'Juega en salas con otros, o mira una partida en curso.',
   'games.choice.back': 'Modos',
   'games.choice.editing_one': '{count} persona editando ahora',
   'games.choice.editing_other': '{count} personas editando ahora',
@@ -172,6 +172,11 @@ export const Games: Record<keyof typeof English, string> = {
   'games.flag.change_settings': 'Cambiar ajustes',
   'games.flag.play_again': 'Jugar otra vez',
   'games.flag.waiting_host_again': 'Esperando a que {name} empiece otra partida',
+
+  // the other room games' names, for the start screen's Join rows ("Playing Drop Four"): src/activity-games/roomGames.ts
+  'games.drop.title': 'Drop Four',
+  'games.mancala.title': 'Mancala',
+  'games.spill.title': 'Spill',
 
   // Letter Trail (src/activity-games/LetterTrail.tsx)
   'games.letters.title': 'Letter Trail',

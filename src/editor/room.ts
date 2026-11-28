@@ -124,8 +124,10 @@ const RECONNECT_DELAYS = [500, 1000, 2000, 5000, 10000];
 const FATAL_CLOSE_CODES = new Set([4001, 4003, 4004]);
 
 // what the connection log (./activityLog) leaves out: every few seconds or every edit, nothing a hang turns on
-const UNLOGGED_SENDS = new Set(['ping', 'cursor', 'lock', 'unlock', 'add', 'remove', 'move', 'set_param', 'toggle', 'replace', 'screen']);
-const UNLOGGED_EVENTS = new Set(['pong', 'cursor', 'lock', 'unlock', 'document', 'members', 'lobby_edited', 'render']);
+// shared Linux's relays and cursors (notsogames.com-web src/activity-games/linux/share.ts) are its terminal output, typing
+// and screen frames, many a second: never in the owners' log
+const UNLOGGED_SENDS = new Set(['ping', 'cursor', 'lock', 'unlock', 'add', 'remove', 'move', 'set_param', 'toggle', 'replace', 'screen', 'linux_send', 'linux_cursor']);
+const UNLOGGED_EVENTS = new Set(['pong', 'cursor', 'lock', 'unlock', 'document', 'members', 'lobby_edited', 'render', 'linux.data', 'linux.cursor']);
 
 // the socket's last close, until it's open again
 export interface RoomClose {

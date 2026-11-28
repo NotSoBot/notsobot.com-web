@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { RoomEvent, RoomMember } from '@/editor/room';
 import { renderHook, unmountAll } from '@/test/renderHook';
 
+import { gameInfo } from './catalog';
 import { countEditing, countPlaying, joinTargetKey, joinTargets, usePlayingCount, type ActivityFeed } from './counts';
+import { ROOM_GAMES } from './roomGames';
 
 
 function member(user_id: string, fields: Partial<RoomMember> = {}): RoomMember {
@@ -33,6 +35,17 @@ describe('joinTargets', () => {
     ], null);
     expect(targets.map(joinTargetKey)).toEqual(['game:room1', 'editor:lobby1']);
     expect(targets[0].member.user_id).toBe('2');
+  });
+
+  it('lists someone in any room game the games half has, Drop Four, Mancala and Spill too', () => {
+    const members = ROOM_GAMES.map((game, index) => member(String(index + 1), {playing: {game_id: `room${index}`, game: game.id}}));
+    const games = joinTargets(members, null).map((target) => (target.kind === 'game') ? target.game : null);
+    expect(games).toEqual(ROOM_GAMES.map((game) => game.id));
+    expect(games).toEqual(expect.arrayContaining(['drop_four', 'mancala', 'spill']));
+    // each row names its own game ("Playing Drop Four"), never the fallback's
+    for (const game of ROOM_GAMES) {
+      expect(gameInfo(game.id).title).toBe(game.title);
+    }
   });
 
   it('skips a game this client has never heard of', () => {

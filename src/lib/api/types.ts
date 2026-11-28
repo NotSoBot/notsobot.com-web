@@ -657,8 +657,10 @@ export interface UserSettings {
   file_upload_threshold: number,
   file_upload_type: number,
   file_upload_vanity: string | null,
-  // left off the global game points boards (and given no global rank), servers' boards still show them
+  // left off the global game points boards (and given no global rank)
   game_points_hidden: boolean,
+  // left off every server's game points boards (and given no server rank), on its own from `game_points_hidden`
+  game_points_hidden_guilds: boolean,
   locale: string | null,
   // `MediaMemeFonts` key caption/meme/recaption use when no font is picked (before the server's), null: theirs
   media_font: string | null,

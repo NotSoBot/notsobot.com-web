@@ -14,18 +14,24 @@ function asset(id: string, kind: EditorAsset['kind']): EditorAsset {
 
 const VIDEO = asset('clip', 'video');
 const PICTURE = asset('pic', 'image');
+// the api editor catalogue's PLAYS_THROUGH_EFFECTS
+const PLAYS_THROUGH = ['overlay', 'greenscreenoverlay', 'blend', 'greenscreen', 'watermark', 'join', 'overlayface'];
 
 
 describe('overlaysVideo', () => {
-  // the effects the api's editor catalogue lists in PLAYS_THROUGH_EFFECTS
-  it.each(['overlay', 'greenscreenoverlay', 'blend', 'greenscreen', 'watermark'])('%s with a video plays through', (effect) => {
+  it.each(PLAYS_THROUGH)('%s with a video plays through', (effect) => {
     expect(overlaysVideo([step(effect, 'clip')], [VIDEO])).toBe(true);
+  });
+
+  it.each(PLAYS_THROUGH)('%s after a Still Frame stays a picture', (effect) => {
+    expect(overlaysVideo([step('still'), step(effect, 'clip')], [VIDEO])).toBe(false);
   });
 
   it('a still file, a hidden step or another effect does not', () => {
     expect(overlaysVideo([step('overlay', 'pic')], [PICTURE])).toBe(false);
     expect(overlaysVideo([step('overlay', 'clip', true)], [VIDEO])).toBe(false);
-    expect(overlaysVideo([step('join', 'clip')], [VIDEO])).toBe(false);
+    // a still png whatever it gets
+    expect(overlaysVideo([step('faceswap', 'clip')], [VIDEO])).toBe(false);
   });
 
   it('a video put on after a Still Frame stays a picture', () => {
@@ -46,5 +52,10 @@ describe('stackKind', () => {
 
   it('a picture with a still blend stays a picture', () => {
     expect(stackKind('image', [step('blend', 'pic')], [PICTURE])).toBe('image');
+  });
+
+  it.each(['join', 'overlayface'])('a picture with a %s video becomes a video, a Still Frame before it keeps a picture', (effect) => {
+    expect(stackKind('image', [step(effect, 'clip')], [VIDEO])).toBe('video');
+    expect(stackKind('video', [step('still'), step(effect, 'clip')], [VIDEO])).toBe('image');
   });
 });
