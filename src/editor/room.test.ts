@@ -14,7 +14,27 @@ interface FakeSocketEvent {
   wasClean?: boolean,
 }
 
-// the browser's WebSocket as far as the room uses it, plus the server's side (`accept`, `say`, `drop`)
+// the api's side of the frames (./frames.ts): a frame the room sent as its internal message (`{op: 'game_join', ...}`),
+// an internal event (`{t: 'game.state', ...}`) as the frame the api sends
+function commandOf(frame: Record<string, unknown>): Record<string, unknown> {
+  const data = (frame.d && typeof frame.d === 'object') ? frame.d as Record<string, unknown> : {};
+  if (frame.op === 2) {
+    return {op: 'hello', ...data};
+  }
+  if (frame.op === 1) {
+    return {op: 'ping'};
+  }
+  expect(frame.op).toBe(3);
+  return {op: String(frame.t).toLowerCase(), ...data};
+}
+
+function frameOf(event: Record<string, unknown>): Record<string, unknown> {
+  const { t, ...data } = event;
+  return (t === 'pong') ? {op: 11, d: data} : {op: 0, t: String(t).replace('.', '_').toUpperCase(), d: data};
+}
+
+// the browser's WebSocket as far as the room uses it, plus the server's side (`accept`, `say`, `drop`). `sent` is what
+// the room sent, read back as its internal messages, `frames` as it went
 class FakeSocket {
   static CONNECTING = 0;
   static OPEN = 1;
@@ -25,6 +45,7 @@ class FakeSocket {
 
   readyState = FakeSocket.CONNECTING;
   sent: Array<Record<string, unknown>> = [];
+  frames: Array<Record<string, unknown>> = [];
   // the code `close()` was called with, 'no code' for none, null while it wasn't
   closed: number | 'no code' | null = null;
   private handlers = new Map<string, Array<(event: FakeSocketEvent) => void>>();
@@ -38,7 +59,9 @@ class FakeSocket {
   }
 
   send(text: string): void {
-    this.sent.push(JSON.parse(text));
+    const frame = JSON.parse(text);
+    this.frames.push(frame);
+    this.sent.push(commandOf(frame));
   }
 
   // (a real browser fires `close` later, the tests do that with `drop` when they want it)
@@ -52,8 +75,9 @@ class FakeSocket {
     this.fire('open', {});
   }
 
+  // an internal event, sent as its frame
   say(message: object): void {
-    this.sayText(JSON.stringify(message));
+    this.sayText(JSON.stringify(frameOf(message as Record<string, unknown>)));
   }
 
   sayText(data: string): void {
@@ -77,7 +101,7 @@ class FakeSocket {
   }
 }
 
-const ready: RoomEvent = {t: 'ready', you: 'me', socket_id: '0123456789abcdef', lobbies: [], members: []};
+const ready: RoomEvent = {t: 'ready', user_id: 'me', socket_id: '0123456789abcdef', lobbies: [], members: []};
 
 function last(): FakeSocket {
   const socket = FakeSocket.all[FakeSocket.all.length - 1];
@@ -145,6 +169,7 @@ describe('connecting', () => {
     expect(socket.sent).toEqual([]);
     socket.accept();
     expect(socket.sent).toEqual([ {op: 'hello', token: 'token'} ]);
+    expect(socket.frames).toEqual([ {op: 2, d: {token: 'token'}} ]);
     // open but not `ready`: not open for the room's ops yet
     expect(room.isOpen).toBe(false);
     expect(statuses).toEqual([ 'connecting' ]);
@@ -172,7 +197,7 @@ describe('connecting', () => {
     room.connect();
     last().accept();
     const members = [ {user_id: 'me', username: 'me', avatar_url: null} ];
-    last().say({t: 'ready', you: 'me', socket_id: '0123456789abcdef', lobbies: [], members, moderator: true});
+    last().say({t: 'ready', user_id: 'me', socket_id: '0123456789abcdef', lobbies: [], members, moderator: true});
     expect(room.isOpen).toBe(true);
     expect(room.status).toBe('open');
     expect(room.you).toBe('me');

@@ -8,6 +8,7 @@ import './index.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { fitToKeyboard } from '@/activity/keyboard';
 import { setApiBase } from '@/config';
 import { ActivityApp, API_BASE } from '@/editor/hosts/activity';
 import { DEFAULT_LANGUAGE, languageFromLocale } from '@/i18n';
@@ -57,6 +58,8 @@ async function start(): Promise<void> {
   setApiBase(API_BASE);
   // the Activity settings' Less motion, before anything animates
   applyActivityMotion();
+  // a phone's keyboard: the page fits what's left above it
+  fitToKeyboard();
   // Discord's own language (its client sets the iframe's), there's no url prefix or saved choice in here
   const language = languageFromLocale(navigator.language) ?? DEFAULT_LANGUAGE;
   setActiveLanguage(language, await loadDictionary(language));

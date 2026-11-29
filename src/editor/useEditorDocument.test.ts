@@ -197,7 +197,7 @@ class FakeRoom implements Pick<EditorRoom, 'isOpen' | 'you' | 'members' | 'locks
   // a reconnect: the socket's open again and the room says `ready`
   reconnect(): void {
     this.status('open');
-    this.emit({t: 'ready', you: 'me', socket_id: '0123456789abcdef', lobbies: [], members: this.members});
+    this.emit({t: 'ready', user_id: 'me', socket_id: '0123456789abcdef', lobbies: [], members: this.members});
   }
 }
 
@@ -251,7 +251,7 @@ type RoomWorld = ReturnType<typeof roomWorld>;
 function roomApplies(world: RoomWorld, steps: Array<EditorStep>, {by = 'bo', opId = null, send = true}: {by?: string, opId?: string | null, send?: boolean} = {}): void {
   world.server.doc = {...world.server.doc, steps: clone(steps), version: world.server.doc.version + 1};
   if (send) {
-    world.room.emit({t: 'document', document: clone(world.server.doc), by, op: 'add', op_id: opId});
+    world.room.emit({t: 'document', document: clone(world.server.doc), by, change: 'add', op_id: opId});
   }
 }
 
@@ -520,11 +520,11 @@ describe('room ops and settling', () => {
     const opId = room.ops[0].id;
     // the api applied it; a reconnect's refetch brings that version before the op's own answer
     roomApplies(world, [ step('a') ], {send: false});
-    room.emit({t: 'ready', you: 'me', socket_id: '0123456789abcdef', lobbies: [], members: room.members});
+    room.emit({t: 'ready', user_id: 'me', socket_id: '0123456789abcdef', lobbies: [], members: room.members});
     await advance(10);
     // the op is unanswered
     expect(state().saveState).toBe('saving');
-    room.emit({t: 'document', document: clone(server.doc), by: 'me', op: 'add', op_id: opId});
+    room.emit({t: 'document', document: clone(server.doc), by: 'me', change: 'add', op_id: opId});
     expect(state().saveState).toBe('saved');
     expect(state().steps).toHaveLength(1);
     const saved = track(state().whenSaved());
@@ -683,7 +683,7 @@ describe('locks', () => {
     expect(state().editLock).toBeNull();
     // someone renders again, then the room is made watch-only by its creator (bo)
     room.emit({t: 'render', user_id: 'bo', status: 'started', document_id: 'd1'});
-    room.emit({t: 'document', document: {...clone(server.doc), version: 5, watch_only: true, user_id: 'bo'}, by: 'bo', op: 'patch', op_id: null});
+    room.emit({t: 'document', document: {...clone(server.doc), version: 5, watch_only: true, user_id: 'bo'}, by: 'bo', change: 'patch', op_id: null});
     expect(state().renderLocked).toBe(true);
     expect(state().watching).toBe(true);
     expect(state().editLock).toBe('watching');
@@ -778,7 +778,7 @@ describe('cleanup', () => {
     expect(room.statusListeners.size).toBe(0);
     // the scrub's wait and the room's preview delay went with it
     expect(vi.getTimerCount()).toBe(0);
-    room.emit({t: 'document', document: {...clone(server.doc), version: 99}, by: 'bo', op: 'add', op_id: null});
+    room.emit({t: 'document', document: {...clone(server.doc), version: 99}, by: 'bo', change: 'add', op_id: null});
     await advance(5000);
     expect(server.previews).toBe(before);
   });

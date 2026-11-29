@@ -8,12 +8,12 @@
 // Each language is a whole book (en.ts, es.ts, pt.ts), so a guide or section missing in one is a type error.
 
 
-export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'hold-the-line', 'loose-ends', 'game-points', 'retro', 'linux', 'media-editor'] as const;
+export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'wild-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'hold-the-line', 'loose-ends', 'game-points', 'retro', 'linux', 'media-editor'] as const;
 export type GuideSlug = typeof GUIDE_SLUGS[number];
 
 // where each guide's page is (notsogames-plan.md): the games' on notsogames.com, the media editor's on notsobot.com. Both
 // sites put a guide at `/guides/<slug>`
-export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'hold-the-line', 'loose-ends', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
+export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'wild-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'hold-the-line', 'loose-ends', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
 export type GameGuideSlug = typeof GAME_GUIDE_SLUGS[number];
 export const SITE_GUIDE_SLUGS = ['media-editor'] as const satisfies ReadonlyArray<GuideSlug>;
 export type SiteGuideSlug = typeof SITE_GUIDE_SLUGS[number];
@@ -46,11 +46,16 @@ export interface GuideSectionIds {
   'mancala': 'starting' | 'playing' | 'kalah' | 'oware' | 'relay' | 'winning' | 'clock' | 'settings' | 'solo' | 'rooms',
   'spill': 'starting' | 'playing' | 'colours' | 'winning' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
   'durak': 'starting' | 'playing' | 'beating' | 'throwing' | 'transfer' | 'ending' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
-  'hold-the-line': 'starting' | 'drawing' | 'go' | 'bolts' | 'hearts' | 'dangers' | 'stars' | 'progress',
+  'wild-eights': 'starting' | 'playing' | 'eights' | 'drawing' | 'actions' | 'last-card' | 'ending' | 'race' | 'teams' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
+  'dominoes': 'starting' | 'playing' | 'ends' | 'drawing' | 'fives' | 'ending' | 'race' | 'teams' | 'pips' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
+  'okey': 'starting' | 'tiles' | 'okey' | 'playing' | 'finishing' | 'indicator' | 'ending' | 'countdown' | 'helper' | 'thrown' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
+  'clear-ground': 'starting' | 'digging' | 'pegs' | 'keys' | 'no-guess' | 'solo' | 'race' | 'settings' | 'rooms',
+  'checkers': 'starting' | 'playing' | 'capturing' | 'kings' | 'rules' | 'ending' | 'draws' | 'clock' | 'daily' | 'solo' | 'settings' | 'rooms',
+  'hold-the-line': 'starting' | 'slates' | 'drawing' | 'go' | 'bolts' | 'hearts' | 'dangers' | 'hazards' | 'stars' | 'progress',
   'loose-ends': 'starting' | 'threads' | 'crossing' | 'stars' | 'hints' | 'boards' | 'daily' | 'progress',
   'game-points': 'earning' | 'daily-limit' | 'commands' | 'activity',
   'retro': 'starting' | 'loading' | 'your-games' | 'controls' | 'touch' | 'menu' | 'saves' | 'storage' | 'sound' | 'source',
-  'linux': 'starting' | 'desktop' | 'apps' | 'terminals' | 'screen' | 'saving' | 'network' | 'sharing' | 'settings' | 'requirements' | 'source',
+  'linux': 'starting' | 'desktop' | 'apps' | 'terminals' | 'files' | 'screen' | 'saving' | 'network' | 'sharing' | 'settings' | 'requirements' | 'source',
   'media-editor': 'opening' | 'start-screen' | 'who' | 'together' | 'watch-only' | 'managing' | 'invites' | 'templates' | 'posting' | 'premium',
 }
 
@@ -82,6 +87,18 @@ export interface Guide<Slug extends GuideSlug = GuideSlug> {
   sections: ReadonlyArray<GuideSection<GuideSectionIds[Slug]>>,
 }
 
+// a game whose room picks a rule set (its settings' `rules`, the api's ids, the same in every language): the lobby's How
+// to play card shows the room's set's own steps, each set's written for someone who's never played
+export interface GuideRuleSetIds {
+  'mancala': 'relay' | 'kalah' | 'oware',
+  'checkers': 'american' | 'flying' | 'international',
+}
+
+// what a game with rule sets adds to its guide: each set's lobby steps, instead of the `quick` rules the catalog picks
+export type GuideRuleSets<Slug extends GuideSlug> = Slug extends keyof GuideRuleSetIds
+  ? {ruleSets: {readonly [Id in GuideRuleSetIds[Slug]]: ReadonlyArray<string>}}
+  : unknown;
+
 export interface UpcomingGuide {
   title: string,
   summary: string,
@@ -90,7 +107,7 @@ export interface UpcomingGuide {
 export interface GuideBook {
   // how to open the Activity at all, on the index page
   opening: GuideSection<'opening'>,
-  guides: {readonly [Slug in GuideSlug]: Guide<Slug>},
+  guides: {readonly [Slug in GuideSlug]: Guide<Slug> & GuideRuleSets<Slug>},
   upcoming: {readonly [Slug in UpcomingGuideSlug]: UpcomingGuide},
 }
 

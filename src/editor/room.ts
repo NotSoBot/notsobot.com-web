@@ -1,4 +1,5 @@
 import { activityLog, summarize } from './activityLog';
+import { decodeFrame, encodeFrame, refusedCommand } from './frames';
 import type { EditorDocument, EditorLobby, EditorStep } from './types';
 
 
@@ -64,8 +65,9 @@ export type RoomOp =
   | {op: 'replace', steps: Array<EditorStep>};
 
 export type RoomEvent =
-  | {t: 'ready', you: string, socket_id: string, lobbies: Array<EditorLobby>, members: Array<RoomMember>, moderator?: boolean}
-  | {t: 'document', document: EditorDocument, by: string | null, op: string | null, op_id: string | null}
+  | {t: 'ready', user_id: string, socket_id: string, lobbies: Array<EditorLobby>, members: Array<RoomMember>, moderator?: boolean}
+  // `change`: what kind of change it was, a stack op's name (`add`) or an http edit's (`patch`)
+  | {t: 'document', document: EditorDocument, by: string | null, change: string | null, op_id: string | null}
   | {t: 'error', op_id: string | null, code: number, message: string, index?: number}
   | {t: 'lock', step_id: string, user_id: string}
   | {t: 'unlock', step_id: string, user_id: string}
@@ -87,12 +89,12 @@ export type RoomEvent =
   // a room was deleted (its creator or a server moderator, `by` null when its creator was banned), everyone in it is out
   | {t: 'lobby_deleted', document_id: string, by: string | null}
   // the answer to your own `kick` / `close_lobby` / `delete_lobby`
-  | {t: 'moderated', op: 'kick' | 'close_lobby' | 'delete_lobby' | 'room_settings', document_id: string, user_id?: string, error?: number, message?: string}
+  | {t: 'moderated', command: 'KICK' | 'CLOSE_LOBBY' | 'DELETE_LOBBY' | 'ROOM_SETTINGS', document_id: string, user_id?: string, error?: number, message?: string}
   // a room's creator renamed it or changed its password (who's in it stays in)
   | {t: 'lobby_updated', document_id: string, name: string | null, locked: boolean, watch_only?: boolean}
   // a game room changed (made, closed, renamed, its phase or who's in it), the list refetches. `scope`: this activity's
   // rooms or the global ones (every Activity hears those)
-  | {t: 'game_rooms_changed', scope: 'server' | 'global'}
+  | {t: 'rooms_changed', scope: 'server' | 'global'}
   // `now`: the api's clock in ms
   | {t: 'pong', now: number};
 
@@ -484,7 +486,7 @@ export class EditorRoom {
     // apply the same change twice
     const op = (typeof message.op === 'string') ? message.op : '?';
     if (this.isOpen) {
-      this.socket!.send(JSON.stringify(message));
+      this.socket!.send(JSON.stringify(encodeFrame(message)));
       if (!UNLOGGED_SENDS.has(op)) {
         activityLog.add('socket', `→ ${summarize(message)}`);
       }
@@ -559,7 +561,7 @@ export class EditorRoom {
     }, CONNECT_TIMEOUT);
     socket.addEventListener('open', () => {
       // a socket can't carry an authorization header, the token is the first message
-      socket.send(JSON.stringify({...this.options.hello, op: 'hello', token: (typeof this.token === 'function') ? this.token() : this.token}));
+      socket.send(JSON.stringify(encodeFrame({...this.options.hello, op: 'hello', token: (typeof this.token === 'function') ? this.token() : this.token})));
       activityLog.add('socket', 'open, → hello (token not logged), waiting for ready');
     });
     socket.addEventListener('error', () => {
@@ -575,7 +577,11 @@ export class EditorRoom {
       this.heardAt = performance.now();
       let event: RoomEvent | RoomGameMessage;
       try {
-        event = JSON.parse(String(message.data));
+        const decoded = decodeFrame(JSON.parse(String(message.data)));
+        if (!decoded) {
+          return;
+        }
+        event = decoded as RoomEvent | RoomGameMessage;
       } catch {
         return;
       }
@@ -661,14 +667,14 @@ export class EditorRoom {
   private handle(event: RoomEvent): void {
     switch (event.t) {
       case 'ready': {
-        activityLog.add('socket', `← ready you=${event.you} moderator=${Boolean(event.moderator)} members=${event.members.length}`);
+        activityLog.add('socket', `← ready user_id=${event.user_id} moderator=${Boolean(event.moderator)} members=${event.members.length}`);
         if (this.connectTimer !== null) {
           window.clearTimeout(this.connectTimer);
           this.connectTimer = null;
         }
         this.attempt = 0;
         this.lastClose = null;
-        this.you = event.you;
+        this.you = event.user_id;
         this.socketId = event.socket_id;
         this.moderator = Boolean(event.moderator);
         this.members = event.members;
@@ -718,7 +724,8 @@ export class EditorRoom {
         break;
       }
       case 'moderated': {
-        const key = `${event.op}:${event.document_id}:${event.user_id ?? ''}`;
+        // (the waiter's key names the command as it was sent, `kick`)
+        const key = `${refusedCommand(event)}:${event.document_id}:${event.user_id ?? ''}`;
         const waiter = this.moderationWaiters.get(key);
         this.moderationWaiters.delete(key);
         waiter?.((event.error !== undefined) ? {ok: false, message: event.message || 'That didn’t work'} : {ok: true});
@@ -783,7 +790,7 @@ export class EditorRoom {
       case 'lobby_updated':
       case 'render':
       case 'cursor':
-      case 'game_rooms_changed':
+      case 'rooms_changed':
         // nothing the room itself keeps, its listeners read them
         break;
       default:

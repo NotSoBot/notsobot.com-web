@@ -343,7 +343,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Dropping discs',
           blocks: [
             {kind: 'text', text: 'On your turn, tap anywhere in a column (or click it) and your disc falls to the lowest empty well in it. With a mouse, your disc waits above the column you point at. On a keyboard, **Tab** moves between columns and **Enter** drops.'},
-            {kind: 'text', text: 'Your disc is shown on your name at the top: blurple with a ring, or amber with a dot. Whose turn it is lights up there, with their clock under it.'},
+            {kind: 'text', text: 'Your disc is shown on your name at the top: cream with a ring, or purple with a dot. Whose turn it is lights up there, with their clock under it.'},
             {kind: 'tip', text: '**Give up** under the board ends the match as a loss for you. It asks once more first.'},
           ],
         },
@@ -407,16 +407,40 @@ export const GUIDES_ENGLISH: GuideBook = {
     },
     'mancala': {
       title: 'Mancala',
-      summary: 'Two players sow seeds around a board of pits. The most seeds in your store wins. Three rule sets: Kalah, Oware and Relay.',
+      summary: 'Two players sow seeds around a board of pits. The most seeds in your store wins. Three rule sets: Relay (the default), Kalah and Oware.',
       quick: [
         'On your turn, pick one of your six pits. Its seeds are sown one per pit, counter-clockwise round the board.',
-        'Kalah and Relay: your store counts as you sow. A last seed in your store means you go again; in an empty pit of yours, it captures the seeds across from it.',
+        'Relay, the default: if your last seed lands on other seeds, that’s a pickup. You take them all and keep sowing.',
+        'Relay and Kalah: your store counts as you sow. A last seed in your store means you go again; in an empty pit of yours, it captures the seeds across from it.',
         'Oware: stores only hold captures. A last seed that makes 2 or 3 on their row takes them, and the 2s and 3s just before it.',
         'Hold a pit to see where its seeds go and what the last one does, then let go to sow. The most seeds in your store at the end wins.',
         'Each turn has a clock. Run out of time twice in a row and you lose the match.',
         'Play solo against NotSoBot on Easy, Normal or Hard.',
         'A win adds 12 to your [game points](guide:game-points), a tie 6, a loss 3. Games against NotSoBot add none.',
       ],
+      ruleSets: {
+        relay: [
+          'You each have a row of six small pits, and a store: the long pit at the end of your row. Whoever ends with the most seeds in their store wins.',
+          'On your turn, pick one of your pits and sow its seeds: drop them one at a time into the next pits, counter-clockwise, into your store too but never theirs.',
+          'If your last seed lands in a pit that already has seeds, on either row, that’s a pickup: you take every seed there and keep sowing from the next pit. Pickups can chain.',
+          'Last seed in your store: you get an extra turn. In an empty pit of yours, across from seeds: you capture them all into your store. In an empty pit of theirs: your turn ends.',
+          'When either row runs out of seeds, the seeds left on the other go to its own store, and the match ends.',
+        ],
+        kalah: [
+          'You each have a row of six small pits, and a store: the long pit at the end of your row. Whoever ends with the most seeds in their store wins.',
+          'On your turn, pick one of your pits and sow its seeds: drop them one at a time into the next pits, counter-clockwise, into your store too but never theirs.',
+          'If your last seed lands in your store, you get an extra turn.',
+          'If it lands in an empty pit of yours and the pit across has seeds, you capture: both go into your store.',
+          'When either row runs out of seeds, the seeds left on the other go to its own store, and the match ends.',
+        ],
+        oware: [
+          'You each have a row of six small pits, and a store at the end of it that only holds the seeds you capture. Whoever captures the most wins.',
+          'On your turn, pick one of your pits and sow its seeds: drop them one at a time into the next pits, counter-clockwise, skipping both stores.',
+          'If your last seed lands on their row and makes 2 or 3 there, you capture them, along with any 2s and 3s in the pits just before it on their row.',
+          'Never leave them with nothing: a capture of their whole row takes nothing, and if their row is empty you have to sow into it.',
+          'More than half of all the seeds wins at once. The match also ends when their empty row can’t be reached, or after 60 moves with no capture: each side then keeps the seeds on its own row.',
+        ],
+      },
       sections: [
         {
           id: 'starting',
@@ -437,8 +461,21 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'The board has a row of six pits for each player and a store at each end. Your row is the one nearest you, and your store is at its end: on the right, or at the top when the board stands up on a phone.'},
             {kind: 'text', text: 'On your turn, pick one of your pits that has seeds. All of them are picked up and dropped one per pit, counter-clockwise: along your row, into your store, then along the other row. Every pit and store shows how many seeds it holds.'},
-            {kind: 'text', text: 'Press and hold a pit to see the **sowing trail**: the path the seeds take, the pit where the last one lands, and a badge when it goes again or captures. Let go on the same pit to sow it, or slide off to change your mind. With a mouse, pointing at a pit shows it too. On a keyboard, the arrow keys move between your pits and **Enter** sows.'},
+            {kind: 'text', text: 'Press and hold a pit to see the **sowing trail**: the path the seeds take, the pit where the last one lands, and a badge that counts Relay’s pickups and says when you go again or capture. Let go on the same pit to sow it, or slide off to change your mind. With a mouse, pointing at a pit shows it too. On a keyboard, the arrow keys move between your pits and **Enter** sows.'},
             {kind: 'tip', text: '**Give up** under the board ends the match as a loss for you. It asks once more first.'},
+          ],
+        },
+        {
+          id: 'relay',
+          title: 'Relay',
+          blocks: [
+            {kind: 'text', text: 'Relay is the default. You sow into your own store, but skip the other player’s. When your last seed lands in a pit that already had seeds (on either row), that’s a **pickup**: you take them all and keep sowing from the next pit. One move can have several pickups, and the trail counts them.'},
+            {kind: 'list', items: [
+              'Ending in your store: you go again.',
+              'Ending in an empty pit of yours, with seeds in the pit across from it: both go into your store.',
+              'Ending in an empty pit of theirs: your turn is over.',
+              'When either row is empty, every seed left goes to the store on its own side, and the match is over.',
+            ]},
           ],
         },
         {
@@ -468,18 +505,6 @@ export const GUIDES_ENGLISH: GuideBook = {
           ],
         },
         {
-          id: 'relay',
-          title: 'Relay',
-          blocks: [
-            {kind: 'text', text: 'Relay sows like Kalah, with one twist: when your last seed lands in a pit that already had seeds (on either row), you pick them all up and keep sowing from the next pit. The trail counts these laps.'},
-            {kind: 'list', items: [
-              'Ending in your store: you go again.',
-              'Ending in an empty pit of yours: Kalah’s capture of the pit across.',
-              'Ending in an empty pit of theirs: your turn is over.',
-            ]},
-          ],
-        },
-        {
           id: 'winning',
           title: 'Winning',
           blocks: [
@@ -504,8 +529,9 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Only the host changes these, before a match starts or after one ends.'},
             {kind: 'facts', items: [
-              {label: 'Rules', value: '**Kalah** (the default), **Oware** or **Relay**.'},
+              {label: 'Rules', value: '**Relay** (the default), **Kalah** or **Oware**.'},
               {label: 'Seeds per pit', value: '3, 4 (the default), 5 or 6 at the start.'},
+              {label: 'Starting seeds', value: '**Even** (the default): every pit starts with the same number. **Random**: the same seeds spread unevenly, at least one a pit, and both rows get the same spread, so neither side starts ahead.'},
               {label: 'Sowing trail', value: '**Show** (the default) or **Hide**. Hidden, holding a pit shows nothing: you count for yourself.'},
               {label: 'Turn clock', value: 'None, 15, 30 (the default) or 60 seconds.'},
               {label: 'NotSoBot', value: 'In **Play solo** only, instead of the turn clock: **Easy**, **Normal** (the default) or **Hard**.'},
@@ -811,17 +837,880 @@ export const GUIDES_ENGLISH: GuideBook = {
         },
       ],
     },
+    'wild-eights': {
+      title: 'Wild Eights',
+      summary: 'Two to six players, or two teams, race to get rid of their cards. Match the suit or the rank; an 8 changes the suit.',
+      quick: [
+        'Match the top card of the discard by its suit or its rank. The cards that fit stand up in your hand.',
+        'An 8 fits on anything: play it and name the suit the next player has to match.',
+        'Nothing fits? Draw. By default you draw until a card fits, then play it or pass.',
+        'A 2 makes the next player draw two (or pass it on with a 2 of their own), a Queen skips the next player and an Ace turns play around.',
+        'Playing down to one card, turn on **Last card**. Forget it and anyone can press **Catch!** within three seconds: you draw two.',
+        'The first one out wins. Two to six seats, and teams with four or six. The host can fill free seats with NotSoBots, or play solo against one to five.',
+        'Places score [game points](guide:game-points): 12 for first place, down to 3 for the last.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Wild Eights is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Durak](guide:durak).'},
+            {kind: 'steps', items: [
+              'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
+              'On the Games tab, pick **Wild Eights**.',
+              'Press **Play** on a room with players waiting, use **Quick play**, make your own with **New room**, or press **Play solo** to play NotSoBots.',
+              'With two to six seats filled, the host presses **Start game**: people, or people and [NotSoBots](guide:wild-eights#bots). Everyone in the room then gets a seat; anyone who comes in after watches.',
+            ]},
+            {kind: 'text', text: 'It’s played with a normal deck of 52 cards. Everyone gets seven (five each with five or six players), the next card is turned face up to start the discard, and the rest is the stock.'},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Your turn',
+          blocks: [
+            {kind: 'text', text: 'On your turn, play one card that matches the top of the discard: the same suit, or the same rank. A seven of hearts fits on any heart or any seven.'},
+            {kind: 'list', items: [
+              'Your opponents sit along the top with how many cards they hold. The one the table is waiting on is lit, with their clock under them.',
+              'In the middle of the table is the stock on the left and the discard’s last few cards fanned out, the top one whole. Beside it, a round well shows the suit to match, with its name.',
+              'A ring around the discard shows which way play goes. When it’s turned around, its arrows point the other way.',
+              'Your hand is the row of cards at the bottom. Only the cards that fit stand up; the rest dim and sit lower.',
+            ]},
+            {kind: 'steps', items: [
+              'Tap a card to lift it.',
+              'Tap it again to play it. You can also drag it onto the discard.',
+            ]},
+            {kind: 'tip', text: 'With a keyboard: Tab to your hand, the arrow keys move along it, Enter lifts a card and Enter again plays it. **D** draws, **P** passes, **L** is Last card and **C** catches. A gamepad works too: the d-pad or stick moves, **A** presses, **B** goes back, and up and down move between your hand and the buttons.'},
+          ],
+        },
+        {
+          id: 'eights',
+          title: 'Eights',
+          blocks: [
+            {kind: 'text', text: 'An 8 fits on anything (except a Draw two). When you play one, four big suits open over the table: pick the suit the next player has to match. Press **1** to **4**, or use the arrow keys and Enter; **Back** (or Escape) puts the 8 back in your hand.'},
+            {kind: 'text', text: 'The well beside the discard then shows the suit you named, ringed so nobody misses it. An 8 turned up at the start keeps its own suit.'},
+          ],
+        },
+        {
+          id: 'drawing',
+          title: 'Drawing',
+          blocks: [
+            {kind: 'text', text: 'If nothing fits, or you’d rather keep your cards, press **Draw** or tap the stock.'},
+            {kind: 'list', items: [
+              'With **Drawing** set to **Until one fits** (the default), you keep drawing until you get a card that fits. With **Draw one**, you draw a single card.',
+              'Only the last card you drew can be played after a draw: it stands up, marked as just drawn. Play it, or press **Pass** to keep it and end your turn.',
+              'When the stock runs out, the discard (all but its top card) is shuffled into a new stock. If there’s nothing left to draw at all, **Pass** is your move.',
+            ]},
+          ],
+        },
+        {
+          id: 'actions',
+          title: 'Action cards',
+          blocks: [
+            {kind: 'text', text: 'With **Action cards** on (the default), three ranks do more than match:'},
+            {kind: 'facts', items: [
+              {label: '2: Draw two', value: 'The next player draws two and misses their turn. With **Stack twos** on, they can play a 2 of their own instead and pass on four, and so on. A number on the discard shows how many are owed.'},
+              {label: 'Queen: Skip', value: 'The next player misses their turn. With two players, you play again.'},
+              {label: 'Ace: Turn around', value: 'Play goes the other way round the table. With two players, you play again.'},
+            ]},
+            {kind: 'text', text: 'Under a Draw two, the only moves are a 2 (when twos stack) or **Draw**, which takes all the cards owed and ends your turn.'},
+          ],
+        },
+        {
+          id: 'last-card',
+          title: 'Last card and Catch!',
+          blocks: [
+            {kind: 'text', text: 'With **Last card** on (the default), you have to say it whenever a play leaves you with one card.'},
+            {kind: 'list', items: [
+              'When you hold two cards on your turn, a **Last card** switch sits over your hand. Turn it on before you play.',
+              'Forget, and a **Catch!** button pops up on your seat for everyone else for three seconds. The first one to press it makes you draw two.',
+              'Quick enough? Press **Last card!** yourself while the button is up, and you’re safe.',
+              'With team play, your partners can’t catch you.',
+            ]},
+          ],
+        },
+        {
+          id: 'ending',
+          title: 'Going out and places',
+          blocks: [
+            {kind: 'list', items: [
+              'The first player to play their last card wins the hand. The last card can be anything, an 8 or an action card too; its effect doesn’t matter any more.',
+              'Everyone else places by the points left in their hand: an 8 is 50, a King, Queen or Jack 10, an Ace 1, and the rest their number. Fewer is better, and the same points share a place.',
+              'If nobody can play and there’s nothing left to draw, the hand is blocked and the fewest points wins.',
+              'At the end, everyone’s cards left turn face up with their points.',
+            ]},
+          ],
+        },
+        {
+          id: 'race',
+          title: 'Race to 100',
+          blocks: [
+            {kind: 'text', text: 'With **Match** set to **Race**, hands repeat. After each one, everyone but the winner adds the points left in their hand to their total, and the table shows the hand for a few seconds before the next deal. Each player’s total is on their seat.'},
+            {kind: 'text', text: 'Once someone’s total reaches **100** (or **200**), the match ends: the lowest total wins, and the others place by theirs.'},
+          ],
+        },
+        {
+          id: 'teams',
+          title: 'Team play',
+          blocks: [
+            {kind: 'text', text: 'With **Teams** on and four or six players, it’s two against two or three against three. Partners sit every other seat, so a 2 or a Queen always lands on the other team first.'},
+            {kind: 'list', items: [
+              'Each team has a colour and a mark: the **Circle team** and the **Triangle team**. The mark sits on every seat, so you can tell them apart without the colour.',
+              'Your team wins the hand the moment any of you goes out. Hands stay hidden from partners too.',
+              'In a race, a team’s points are added together.',
+              'The winning team shares first place and the other team second, so points score as in a two-player match.',
+            ]},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'The turn clock',
+          blocks: [
+            {kind: 'text', text: 'Each turn has a clock, 30 seconds by default. When it runs out, you draw (under a Draw two, the cards owed); after a draw, you pass. It never plays a card for you. A second time in a row puts you out, and NotSoBot plays your hand on.'},
+            {kind: 'text', text: 'A room can turn the clock off, but global rooms always play with one: with **None** set, they use 30 seconds.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'text', text: 'Only the host changes these, before a match starts or after one ends.'},
+            {kind: 'facts', items: [
+              {label: 'Drawing', value: '**Until one fits** (the default) or **Draw one** ([drawing](guide:wild-eights#drawing)).'},
+              {label: 'Action cards', value: '**On** (the default) or **Off**: every card is plain and only 8s are wild.'},
+              {label: 'Stack twos', value: '**On** (the default) or **Off**: a Draw two is always drawn.'},
+              {label: 'Last card', value: '**On** (the default) or **Off**: nobody has to say anything.'},
+              {label: 'Teams', value: '**Off** (the default) or **On**, with four or six players ([team play](guide:wild-eights#teams)).'},
+              {label: 'Match', value: '**One hand** (the default) or **Race**, to **100** or **200** points ([race](guide:wild-eights#race)).'},
+              {label: 'Turn clock', value: 'None, 15, 30 (the default) or 60 seconds.'},
+              {label: 'NotSoBots', value: 'In **Play solo**, instead of the turn clock: one to five, on **Easy**, **Normal** (the default) or **Hard**. In a room, the host adds them in the lobby ([NotSoBot seats](guide:wild-eights#bots)).'},
+            ]},
+            {kind: 'tip', text: 'Prefer every suit in its own colour? Turn on **Four-colour suits** in the Activity’s settings: diamonds turn blue and clubs green. Every suit keeps its shape either way.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Play solo** in the room list, with Wild Eights picked, starts a match against one to five NotSoBots right away, with any of the house rules. It runs in your browser: no room and no turn clock.'},
+            {kind: 'list', items: [
+              '**Easy** plays any card that fits, sometimes draws when it didn’t need to and forgets Last card now and then. **Normal** keeps its longest suit going, saves its 8s and aims 2s and Queens at whoever is closest to going out. **Hard** also counts the cards gone, names a suit the next player drew on and keeps a 2 back for a Draw two.',
+              'With three or five NotSoBots, turn on **Teams** to play with the NotSoBots two and four seats along as your partners.',
+              'NotSoBots catch a forgotten Last card: Easy only sometimes and slowly, Normal and Hard every time and fast. They always say it themselves on Normal and Hard; on Easy you can catch them.',
+              'A match you leave unfinished is kept on this device. Open **Play solo** with the same settings and press **Continue your match** to pick it up, or **New match** to deal again. **Give up** ends the match.',
+              'Matches against NotSoBot don’t add to your game points, your record or your Wild Eights stats. Every match you or your team finish first in counts as a win, saved per table size and level to your account when you’re signed in.',
+            ]},
+          ],
+        },
+        {
+          id: 'bots',
+          title: 'NotSoBot seats in rooms',
+          blocks: [
+            {kind: 'text', text: 'A room’s free seats can be filled with NotSoBots. In the lobby, the host picks **Easy** or **Normal** and presses **Add NotSoBot**; the button on a NotSoBot’s row takes it out again.'},
+            {kind: 'list', items: [
+              'Room NotSoBots play on the server. They play in under a second, have no clock, never go out, and catch a forgotten Last card like anyone.',
+              'Someone joining a lobby with every seat taken takes the newest NotSoBot’s place. Nobody joins during a match.',
+              'NotSoBots never score. On your own with NotSoBots, or with only NotSoBots on the other team, the match adds no points and counts as a solo game in your record.',
+              'When someone goes out mid-match and the match goes on, an **Easy** NotSoBot plays their hand on, shown with their name: **NotSoBot (mochi’s hand)**. They still count as out.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms, watching and points',
+          blocks: [
+            {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
+            {kind: 'list', items: [
+              'A room has up to six seats. Everyone else watches the match live, without seeing anyone’s hand.',
+              'With two players or teams, first place adds **12** to your [game points](guide:game-points) and second **3**. With three or more, places run from **12** for first down to **3** for the last. A match that ends in fewer than 8 moves adds none, but still counts in your record.',
+              'Your Wild Eights record counts your places, the hands you won, the 8s you played, the cards your 2s and catches made others draw, your Last card catches, your team wins and the times a partner went out for you.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'dominoes': {
+      title: 'Dominoes',
+      summary: 'Two to four players, or two against two, lay a line of tiles. Match an open end, draw or pass when nothing fits, and be the first out.',
+      quick: [
+        'Match an open end of the line: a tile fits when one of its halves shows the same pips as that end. The tiles that fit stand up in your hand.',
+        'Tap a tile to lift it, then tap it again to play it. If it fits both ends, tap the lit end you want.',
+        'Nothing fits? **Draw** from the boneyard until something does. In **Block** there’s no drawing: you **Pass**.',
+        'In **All Fives**, a play that makes the open ends add up to 5, 10, 15 or more scores it.',
+        'The first one out wins the hand and scores the pips left in the other hands. If nobody can play, the fewest pips wins.',
+        'Two to four seats, and two against two with four. The host can fill free seats with NotSoBots, or play solo against one to three.',
+        'Places score [game points](guide:game-points): 12 for first place, down to 3 for the last.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Dominoes is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Wild Eights](guide:wild-eights).'},
+            {kind: 'steps', items: [
+              'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
+              'On the Games tab, pick **Dominoes**.',
+              'Press **Play** on a room with players waiting, use **Quick play**, make your own with **New room**, or press **Play solo** to play NotSoBots.',
+              'With two to four seats filled, the host presses **Start game**: people, or people and [NotSoBots](guide:dominoes#bots). Everyone in the room then gets a seat; anyone who comes in after watches.',
+            ]},
+            {kind: 'text', text: 'It’s played with a double-six set: 28 tiles, each with two halves showing blank to six pips. With two players everyone gets seven tiles, with three or four five each (seven each in **Block**). The rest stay face down in the boneyard.'},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Your turn',
+          blocks: [
+            {kind: 'text', text: 'The first hand starts with the highest double: whoever holds it has to lead it (with no doubles anywhere, the heaviest tile leads). After that, the line has two open ends, and on your turn you add one tile to either of them.'},
+            {kind: 'list', items: [
+              'Your opponents sit along the top with how many tiles they hold. The one the table is waiting on is lit, with their clock under them.',
+              'The line runs across the middle of the table, bending at its edges, and shrinks to fit as it grows so you always see all of it. Doubles lie across it.',
+              'Each open end has a well cut into the table showing the pips it needs, as dots and as a number. The last tile played is ringed in its player’s colour.',
+              'Your hand is the row of tiles at the bottom. Only the tiles that fit stand up; the rest dim and sit lower.',
+            ]},
+            {kind: 'steps', items: [
+              'Tap a tile to lift it.',
+              'Tap it again to play it, or tap the lit end of the line it goes on.',
+            ]},
+            {kind: 'tip', text: 'With a keyboard: Tab to your hand, the arrow keys move along it, Enter or Space lifts a tile and Enter again plays it. Escape puts a lifted tile back, **D** draws and **P** passes. A gamepad works too: the d-pad or stick moves, **A** presses, **B** goes back, and up and down move between your hand and the buttons.'},
+          ],
+        },
+        {
+          id: 'ends',
+          title: 'Both ends',
+          blocks: [
+            {kind: 'text', text: 'Some tiles fit both ends. When you lift one, both wells light up with an arrow on them, and **Left** and **Right** buttons appear above your hand with the pips each end needs. Tap the end you want, or press its button (the arrow keys and Enter work on them too).'},
+            {kind: 'text', text: 'If both ends show the same pips, it doesn’t matter which one you pick: tapping the tile again plays it on the left.'},
+          ],
+        },
+        {
+          id: 'drawing',
+          title: 'Drawing and passing',
+          blocks: [
+            {kind: 'list', items: [
+              'In **Draw** (the default) and **All Fives**, if nothing fits press **Draw** or tap the boneyard. You draw one tile at a time until something fits; your turn and your clock stay with you. Tiles you just drew are marked in your hand.',
+              'In **Block** there’s no boneyard to draw from. If nothing fits, you press **Pass**.',
+              'Once the boneyard is empty, **Pass** is the move in every game.',
+              'A player who passed shows **Passed** on their seat until they play again, so everyone knows which pips they’re missing.',
+            ]},
+          ],
+        },
+        {
+          id: 'fives',
+          title: 'All Fives',
+          blocks: [
+            {kind: 'text', text: 'In **All Fives**, every play is a chance to score: add up the pips on the two open ends, and if the total is 5, 10, 15 or any other multiple of 5, it’s yours. A double on an end counts both its halves, and the first tile counts whole on its own.'},
+            {kind: 'list', items: [
+              'The table shows the open ends’ total beside the boneyard, so you can see what the next play needs.',
+              'A scoring play shows its points rising off the end it went on, and on the player’s seat.',
+              'At the end of each hand the winner also scores the pips left in the other hands, rounded to the nearest 5.',
+              'All Fives is always a race, to **100** or **150**. A scoring play that reaches the target ends the match at once.',
+            ]},
+          ],
+        },
+        {
+          id: 'ending',
+          title: 'Going out and places',
+          blocks: [
+            {kind: 'list', items: [
+              'The first player to play their last tile wins the hand.',
+              'If nobody can play and there’s nothing left to draw, the hand is blocked: the player holding the fewest pips wins it. If the fewest pips are shared, the hand is drawn and nobody scores.',
+              'The winner scores the pips left in every other hand (a partner’s don’t count).',
+              'In **One hand**, everyone else places by the pips left in their hand: fewer is better, and the same pips share a place.',
+              'At the end, every hand turns face up with its pips.',
+            ]},
+          ],
+        },
+        {
+          id: 'race',
+          title: 'Races',
+          blocks: [
+            {kind: 'text', text: 'With **Match** set to **To 100** or **To 150**, hands repeat. After each one the table shows every hand face up, the pips left, what the winner scored and everyone’s total for a few seconds, then deals again. Each player’s score is on their seat.'},
+            {kind: 'text', text: 'The winner of a hand leads the next one with any tile. After a drawn hand, the next player along leads. The first to reach the target wins the match, and the others place by their totals.'},
+          ],
+        },
+        {
+          id: 'teams',
+          title: 'Team play',
+          blocks: [
+            {kind: 'text', text: 'With **Teams** on and four players, it’s two against two. Partners sit across from each other, so turns go back and forth between the teams.'},
+            {kind: 'list', items: [
+              'Each team has a colour and a mark: the **Circle team** and the **Triangle team**. The mark sits on every seat and every total, so you can tell them apart without the colour. Tiles never take a team’s colour.',
+              'Your team wins the hand when either of you goes out. In a blocked hand, the team with the fewest pips together wins.',
+              'Scores are kept per team, and only the other team’s pips count.',
+              'The winning team shares first place and the other team second, so points score as in a two-player match.',
+            ]},
+          ],
+        },
+        {
+          id: 'pips',
+          title: 'The pip counter',
+          blocks: [
+            {kind: 'text', text: 'With **Pip counter** on (the default), a strip of seven small faces, blank to six, sits beside the boneyard. Under each is how many halves showing that pip you haven’t seen yet: not on the line and not in your hand.'},
+            {kind: 'text', text: 'A face that drops to 0 dims: nobody can hold that pip any more, so an end showing it can’t be matched by anyone. Use it to block an end, or to keep one open for yourself.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'The turn clock',
+          blocks: [
+            {kind: 'text', text: 'Each turn has a clock, 30 seconds by default. When it runs out with nothing that fits, it draws for you until something does or the boneyard is empty, then plays or passes. With something that fits, it plays your heaviest tile. A second time in a row puts you out, and NotSoBot plays your hand on.'},
+            {kind: 'text', text: 'A room can turn the clock off, but global rooms always play with one: with **None** set, they use 30 seconds.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'text', text: 'Only the host changes these, before a match starts or after one ends.'},
+            {kind: 'facts', items: [
+              {label: 'Game', value: '**Draw** (the default), **Block** or **All Fives** ([drawing](guide:dominoes#drawing), [All Fives](guide:dominoes#fives)).'},
+              {label: 'Match', value: '**One hand** (the default) or a race **To 100** or **To 150** ([races](guide:dominoes#race)). All Fives always races.'},
+              {label: 'Teams', value: '**Off** (the default) or **On**, with four players ([team play](guide:dominoes#teams)).'},
+              {label: 'Pip counter', value: '**On** (the default) or **Off** ([the pip counter](guide:dominoes#pips)).'},
+              {label: 'Turn clock', value: 'None, 15, 30 (the default) or 60 seconds.'},
+              {label: 'NotSoBots', value: 'In **Play solo**, instead of the turn clock: one to three, on **Easy**, **Normal** (the default) or **Hard**. In a room, the host adds them in the lobby ([NotSoBot seats](guide:dominoes#bots)).'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Play solo** in the room list, with Dominoes picked, starts a match against one to three NotSoBots right away, in any game and match length. It runs in your browser: no room and no turn clock.'},
+            {kind: 'list', items: [
+              '**Easy** plays any tile that fits. **Normal** goes for an All Fives score first, then keeps the ends it holds most of and plays its heaviest tiles first. **Hard** also counts the tiles gone, remembers who passed or drew on which pips, leaves ends the next player can’t follow and keeps ends open for its partner.',
+              'With three NotSoBots, turn on **Teams** to play with the NotSoBot across from you as your partner.',
+              'A race plays hand after hand as in a room, with every hand face up for a few seconds between them.',
+              'A match you leave unfinished is kept on this device. Open **Play solo** with the same settings and press **Continue your match** to pick it up, or **New match** to deal again. **Give up** ends the match.',
+              'Matches against NotSoBot don’t add to your game points, your record or your Dominoes stats. Every match you or your team finish first in counts as a win, saved per table size and level to your account when you’re signed in.',
+            ]},
+          ],
+        },
+        {
+          id: 'bots',
+          title: 'NotSoBot seats in rooms',
+          blocks: [
+            {kind: 'text', text: 'A room’s free seats can be filled with NotSoBots. In the lobby, the host picks **Easy** or **Normal** and presses **Add NotSoBot**; the button on a NotSoBot’s row takes it out again.'},
+            {kind: 'list', items: [
+              '**Easy** plays any tile that fits. **Normal** goes for an All Fives score first, then keeps the ends it holds most of.',
+              'Room NotSoBots play on the server. They play in under a second, have no clock and never go out.',
+              'Someone joining a lobby with every seat taken takes the newest NotSoBot’s place. Nobody joins during a match.',
+              'NotSoBots never score. On your own with NotSoBots, or with only NotSoBots on the other team, the match adds no points and counts as a solo game in your record.',
+              'When someone goes out mid-match with three or four seats, an **Easy** NotSoBot plays their hand on, shown with their name: **NotSoBot (mochi’s hand)**. They still count as out.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms, watching and points',
+          blocks: [
+            {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
+            {kind: 'list', items: [
+              'A room has up to four seats. Everyone else watches the match live, without seeing anyone’s hand.',
+              'With two players or teams, first place adds **12** to your [game points](guide:game-points) and second **3**. With three or four, places run from **12** for first down to **3** for the last. A match with fewer than 6 tiles played adds none, but still counts in your record.',
+              'Your Dominoes record counts your places, the hands you won, the times you went out, the blocked hands you won, your All Fives points and best scoring play, and your team wins.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'okey': {
+      title: 'Okey',
+      summary: 'Two to four players draw and throw tiles, arranging their rack into runs and sets. Group all fourteen and finish by throwing the last tile onto the centre.',
+      quick: [
+        'Each turn, draw one tile (the top of the centre stock, or the tile the player before you just threw), then throw one onto your own pile.',
+        'Arrange your rack into **runs** (three or more of one colour in a row) and **sets** (three or four of one number, every colour different).',
+        'The **okey** is wild: it’s the tile one above the face-up **indicator**, in the same colour. The **false joker** counts as the okey’s own tile.',
+        'When the fourteen tiles left after you draw all group, throw the fifteenth onto the centre to **finish**. **Seven pairs** finish too.',
+        'Drag a tile, or tap it and then a slot, to move it on your rack. **Tidy** lays the rack out by groups for you.',
+        'Two to four seats. The host can fill free seats with NotSoBots, or play solo against one to three.',
+        'Places score [game points](guide:game-points): 12 for first place, down to 3 for the last.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Okey is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Wild Eights](guide:wild-eights). It’s the classic Turkish tile game.'},
+            {kind: 'steps', items: [
+              'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
+              'On the Games tab, pick **Okey**.',
+              'Press **Play** on a room with players waiting, use **Quick play**, make your own with **New room**, or press **Play solo** to play NotSoBots.',
+              'With two to four seats filled, the host presses **Start game**: people, or people and [NotSoBots](guide:okey#bots). Okey plays best with four, so a lobby of two or three offers to fill the rest with NotSoBots. Anyone who comes in after the start watches.',
+            ]},
+          ],
+        },
+        {
+          id: 'tiles',
+          title: 'The tiles',
+          blocks: [
+            {kind: 'text', text: 'There are 106 tiles: the numbers 1 to 13 in four colours, two of each, and two false jokers. Every colour also has its own shape under the number, so you can tell them apart without the colour:'},
+            {kind: 'list', items: [
+              '**Red** with a circle, **yellow** with a triangle, **blue** with a diamond and **black** with a square.',
+              'The **okey** keeps its own number and colour, and wears an amber rim with a small amber tab in its top corner showing an asterisk. That tab is how you spot the wild tiles on your rack.',
+              'A **false joker** (sahte okey) is the stone with an asterisk in a ring instead of a number. Under it sits a small chip in the colour and number of the okey: that’s the tile it counts as.',
+            ]},
+            {kind: 'text', text: 'At the start of each hand, one tile is turned face up in the centre as the **indicator** (gösterge). It’s out of play for the whole hand. The player who starts gets fifteen tiles, everyone else fourteen, and the rest stay face down as the centre stock.'},
+          ],
+        },
+        {
+          id: 'okey',
+          title: 'The okey',
+          blocks: [
+            {kind: 'text', text: 'The okey is the tile one number above the indicator, in the indicator’s colour: with a red 7 face up, the red 8s are the okey. After a 13 comes the 1. Both copies of the okey are wild, and the table shows which tile it is beside the indicator.'},
+            {kind: 'list', items: [
+              'A wild okey can stand in for any tile in a run, a set or a pair.',
+              'The false jokers aren’t wild: each one counts as the okey’s own tile (a red 8 in the example), so it fits wherever that tile would.',
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Your turn',
+          blocks: [
+            {kind: 'text', text: 'The player who starts throws a tile first, since they have fifteen. After that, every turn has two steps on one clock: draw, then throw. Turns go round from you to the player on your right.'},
+            {kind: 'list', items: [
+              'Your opponents sit along the top with how many tiles they hold. The player you take from is on the left, the one who takes your tiles on the right, and the one the table is waiting on is lit with their clock under them.',
+              'The centre shows the stock face down with its count, and the indicator face up beside it with the okey named under them.',
+              'The pile on the left of the table is the one you can take from. Your own pile, on the right, is where you throw. The other players’ piles show their top tile on their seat.',
+            ]},
+            {kind: 'steps', items: [
+              'Draw: press **Draw** or tap the stock to take the top of the centre, or press **Take** or tap the left pile to take the tile just thrown to you. The tile you drew waits in the **New tile** slot above your rack.',
+              'Arrange: move tiles around your rack as much as you like, the new one included. You can do this on anyone’s turn.',
+              'Throw: lift a tile and press **Throw**, drag it onto your pile, or tap your pile while it’s lifted. Tapping a tile on the rack never throws it, so you can rearrange freely.',
+            ]},
+            {kind: 'tip', text: 'With a keyboard: Tab to your rack, the arrow keys move along its shelves, and Enter or Space lifts a tile and drops it in the slot you move to. Escape puts a lifted tile back. **D** draws from the centre, **L** takes the left tile, **T** throws the lifted tile, **F** finishes with it and **S** shows the indicator. A gamepad works too: the d-pad or stick moves, **A** presses and **B** puts a tile back.'},
+          ],
+        },
+        {
+          id: 'finishing',
+          title: 'Runs, sets and finishing',
+          blocks: [
+            {kind: 'list', items: [
+              'A **run** is three or more tiles of one colour in a row, like blue 3, 4, 5. A run can end 12, 13, 1, but nothing follows that 1.',
+              'A **set** is three or four tiles of the same number, every one a different colour.',
+              'With **Seven pairs** on (the default), seven pairs of identical tiles also finish. An okey pairs with anything.',
+            ]},
+            {kind: 'text', text: 'Once you’ve drawn and the other fourteen all fit into runs and sets (or seven pairs), throw the fifteenth onto the centre: drag it onto the stock, or lift it and press **Finish**. The table checks your rack; if the fourteen don’t all group yet it simply says so, and you carry on with nothing lost. Finishing by throwing an okey is an **okey finish**.'},
+            {kind: 'text', text: 'If the stock runs out and nobody has finished, the hand ends in a draw.'},
+          ],
+        },
+        {
+          id: 'indicator',
+          title: 'Showing the indicator',
+          blocks: [
+            {kind: 'text', text: 'If you hold the indicator’s twin (the other copy of the face-up tile), you can show it on your first turn of the hand, before you throw. Press **Show indicator**. Your seat says you showed it for the rest of the hand. In **Countdown** it costs every other player a point.'},
+          ],
+        },
+        {
+          id: 'ending',
+          title: 'Winning and places',
+          blocks: [
+            {kind: 'list', items: [
+              'In **One hand** (the default), whoever finishes wins. Everyone else places by how many of their tiles were in groups: more is better, and the same count shares a place.',
+              'If the stock runs out, everyone shares first place.',
+              'At the end, every rack turns face up, laid out by its best groups.',
+            ]},
+          ],
+        },
+        {
+          id: 'countdown',
+          title: 'Countdown',
+          blocks: [
+            {kind: 'text', text: 'With **Match** set to **Countdown**, everyone starts with 20 points (or 10) and hands repeat. Each player’s points are on their seat.'},
+            {kind: 'list', items: [
+              'A finish costs every other player 2 points. Finishing with the okey or with seven pairs costs them 4, and both together 8.',
+              'Showing the indicator costs every other player 1 point at once.',
+              'After each hand the table shows every rack face up, what each player lost and their points for a few seconds, then deals again with the next player starting.',
+              'When someone reaches 0, the match ends: the most points wins, and the others place by their points.',
+            ]},
+          ],
+        },
+        {
+          id: 'helper',
+          title: 'The group helper and Tidy',
+          blocks: [
+            {kind: 'text', text: 'With **Group helper** on (the default), every whole run, set or pair lying side by side on your rack gets a green line under it the moment it forms. **Tidy** lays your whole rack out by its best grouping, with the loose tiles at the end; press **Undo tidy** to put it back the way you had it.'},
+            {kind: 'text', text: 'It only shows; it never plays for you. A room can turn it off, and then there are no lines and no Tidy, and **Finish** can be tried with any tile.'},
+            {kind: 'text', text: 'Your rack’s order is kept on this device for the hand, so it stays where you left it if you reload.'},
+          ],
+        },
+        {
+          id: 'thrown',
+          title: 'Thrown tiles',
+          blocks: [
+            {kind: 'text', text: 'Normally only the top tile of each pile shows, so remembering what’s been thrown is part of the game. With **Thrown tiles** on, every pile opens: tap a pile on a seat, or the count beside a pile on the table, to see everything thrown on it, oldest first. Only the top tile can ever be taken.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'The turn clock',
+          blocks: [
+            {kind: 'text', text: 'Drawing and throwing share one clock, 30 seconds by default. When it runs out, it draws from the centre for you and throws the tile you need least (never an okey). A second time in a row puts you out: with three or four players NotSoBot plays your rack on, with two the match ends.'},
+            {kind: 'text', text: 'A room can turn the clock off, but global rooms always play with one: with **None** or 15 seconds set, they use 30.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'text', text: 'Only the host changes these, before a match starts or after one ends.'},
+            {kind: 'facts', items: [
+              {label: 'Match', value: '**One hand** (the default) or **Countdown** from **20** or **10** points ([Countdown](guide:okey#countdown)).'},
+              {label: 'Seven pairs', value: '**On** (the default) or **Off** ([finishing](guide:okey#finishing)).'},
+              {label: 'Group helper', value: '**On** (the default) or **Off** ([the group helper](guide:okey#helper)).'},
+              {label: 'Thrown tiles', value: '**Off** (the default) or **On** ([thrown tiles](guide:okey#thrown)).'},
+              {label: 'Turn clock', value: 'None, 15, 30 (the default) or 60 seconds.'},
+              {label: 'NotSoBots', value: 'In **Play solo**, instead of the turn clock: one to three, on **Easy**, **Normal** (the default) or **Hard**. In a room, the host adds them in the lobby ([NotSoBot seats](guide:okey#bots)).'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Play solo** in the room list, with Okey picked, starts a match against one to three NotSoBots right away, with any of the room settings. It runs in your browser: no room and no turn clock.'},
+            {kind: 'list', items: [
+              '**Easy** draws from the centre unless the thrown tile completes a group, and throws a loose tile at random. **Normal** takes the thrown tile when it helps, throws its least useful tile, avoids handing the next player what they’re collecting and finishes the moment it can. **Hard** also counts the tiles gone to judge which gaps can still fill, goes for seven pairs when they’re there and throws safer tiles. Every level shows the indicator when it can.',
+              'NotSoBots take a moment over each step, so you can follow every draw and throw. In **Countdown**, the next hand is dealt a few seconds after one ends.',
+              'A match you leave unfinished is kept on this device, with your rack as you arranged it. Open **Play solo** with the same settings and press **Continue your match** to pick it up, or **New match** to deal again. **Give up** ends the match.',
+              'Matches against NotSoBot don’t add to your game points, your record or your Okey stats. Every match you finish first in (a shared first too) counts as a win, saved per table size and level to your account when you’re signed in.',
+            ]},
+          ],
+        },
+        {
+          id: 'bots',
+          title: 'NotSoBot seats in rooms',
+          blocks: [
+            {kind: 'text', text: 'A room’s free seats can be filled with NotSoBots. In the lobby, the host picks **Easy** or **Normal** and presses **Add NotSoBot**, or with two or three seated, fills every free seat at once; the button on a NotSoBot’s row takes it out again.'},
+            {kind: 'list', items: [
+              '**Easy** draws from the centre unless the thrown tile completes a group, and throws a loose tile at random. **Normal** takes the thrown tile when it helps, throws its least useful tile, avoids handing the next player what they’re collecting, shows the indicator and finishes the moment it can.',
+              'Room NotSoBots play on the server. They play in under a second, have no clock and never go out.',
+              'Someone joining a lobby with every seat taken takes the newest NotSoBot’s place. Nobody joins during a match.',
+              'NotSoBots never score. On your own with NotSoBots, the match adds no points and counts as a solo game in your record.',
+              'When someone goes out mid-match with three or four seats, an **Easy** NotSoBot plays their rack on, shown with their name: **NotSoBot (mochi’s hand)**. They still count as out.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms, watching and points',
+          blocks: [
+            {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
+            {kind: 'list', items: [
+              'A room has up to four seats. Everyone else watches the match live, without seeing anyone’s rack.',
+              'With two players, first place adds **12** to your [game points](guide:game-points) and second **3**. With three or four, places run from **12** for first down to **3** for the last. A match with fewer than 8 draws and throws adds none, but still counts in your record.',
+              'Your Okey record counts your places, the hands you finished, your okey finishes and seven pairs finishes, the times you showed the indicator and your fastest finish in turns.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'clear-ground': {
+      title: 'Clear Ground',
+      summary: 'Dig a field without hitting a stone. Every board is solvable by logic alone. Race friends on the same board, or play the Daily.',
+      quick: [
+        'A number says how many stones touch that cell, counting all eight cells around it. Dig every cell without a stone to clear the field.',
+        'Tap to dig. Hold, right-click or switch to **Peg** to put a peg on a cell you’ve worked out is a stone.',
+        'Tap a number whose pegs are all in place to dig every other cell around it at once.',
+        'In a race everyone digs the same board. A stone costs 10 seconds and you keep going. The fastest clear wins.',
+        'Every board can be cleared by logic from its first dig to its last cell: there’s never a 50/50 guess.',
+        'In race rooms, clearing a board adds points to your [game points](guide:game-points), more for a bigger field and for every player you beat.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting',
+          blocks: [
+            {kind: 'text', text: 'Clear Ground is played in NotSoBot’s Discord Activity and on notsogames.com, on your own or in race rooms.'},
+            {kind: 'steps', items: [
+              'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
+              'On the Games tab, pick **Clear Ground**.',
+              'Press **Play solo** for a board of your own or today’s Daily, or **Quick play**, **New room** or a room’s **Play** to race other people.',
+            ]},
+          ],
+        },
+        {
+          id: 'digging',
+          title: 'Digging and the numbers',
+          blocks: [
+            {kind: 'text', text: 'The field starts covered in turf. Digging a cell lifts the turf and shows the ground under it: either a number, or nothing when no stone touches it. A cell with nothing around it digs its neighbours too, so one dig can open a whole patch.'},
+            {kind: 'text', text: 'A number counts the stones in the eight cells around it, corners included. Use what the numbers say together: a 1 next to a single hidden cell means that cell is a stone, and a number whose stones are all pegged means its other cells are safe.'},
+            {kind: 'tip', text: 'In solo, your first dig always opens up ground: the board is laid out around it.'},
+          ],
+        },
+        {
+          id: 'pegs',
+          title: 'Pegs',
+          blocks: [
+            {kind: 'list', items: [
+              'Hold a cell, right-click it, or switch the bottom switch from **Dig** to **Peg** and tap it, to put a peg in it. Do it again to pull the peg out.',
+              'The count at the top is the stones left minus your pegs.',
+              'Tap a number with as many pegs around it as its number and every other hidden cell around it is dug. If a peg was wrong, that dig hits a stone.',
+              'Pegs are optional. Clearing a board without any is counted.',
+            ]},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'The arrows move the cursor, **Enter** or **Space** digs (or taps a number), **M** or **F** pegs.'},
+              {label: 'Gamepad', value: 'The d-pad or left stick moves, **A** digs, **X** pegs, **Y** switches between Dig and Peg.'},
+            ]},
+          ],
+        },
+        {
+          id: 'no-guess',
+          title: 'Never a guess',
+          blocks: [
+            {kind: 'text', text: 'Every board in Clear Ground is checked before you see it: from its start, there is always at least one cell the numbers (and the count of stones left) prove safe, all the way to the last cell. You never have to pick between two cells on luck.'},
+            {kind: 'text', text: 'So a stone is always a misread, never bad luck. Sometimes the proof needs the count of stones left, near the end of a board.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing solo and the Daily',
+          blocks: [
+            {kind: 'text', text: '**Play solo** in the room list, with Clear Ground picked, asks which board: the **Daily** or a field size. It runs in your browser.'},
+            {kind: 'facts', items: [
+              {label: 'Small', value: '9×9, 10 stones.'},
+              {label: 'Medium', value: '16×16, 40 stones.'},
+              {label: 'Tall', value: '12×20, 40 stones, made for phones.'},
+              {label: 'Large', value: '30×16, 99 stones. On a tall screen it’s turned on its side.'},
+              {label: 'Daily', value: 'One Medium board a day, the same for everyone, its first patch already dug. It changes at midnight UTC.'},
+            ]},
+            {kind: 'list', items: [
+              'Hitting a stone ends the board. **Try again** plays the same board from the start.',
+              'A board you leave unfinished is kept on this device: open the same size again and press **Continue**.',
+              'Your boards cleared, your best time per size and each Daily’s time are saved to your account when you’re signed in. Solo boards add no game points.',
+            ]},
+          ],
+        },
+        {
+          id: 'race',
+          title: 'Race rooms',
+          blocks: [
+            {kind: 'text', text: 'In a race room, everyone gets the same board at the same moment, with the same first patch dug. Each player digs their own copy; you see how far along the others are, never their board.'},
+            {kind: 'list', items: [
+              'Hitting a stone adds **10 seconds** to your time and shows the stone. You keep digging.',
+              'A board ends when everyone has cleared it or its time runs out: 2 minutes for Small, 5 for Medium and Tall, 10 for Large.',
+              'Places go by time with the penalties in. Players who didn’t finish are placed by how much they dug.',
+              'After each board, the reveal shows where every stone was.',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'text', text: 'Only the host changes these, before a game starts or after one ends.'},
+            {kind: 'facts', items: [
+              {label: 'Field', value: '**Small** (the default), **Medium**, **Tall** or **Large**.'},
+              {label: 'Boards', value: '**1**, **3** (the default) or **5** boards a game.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms, NotSoBot and points',
+          blocks: [
+            {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
+            {kind: 'list', items: [
+              'The host can add up to three NotSoBots (**Easy** or **Normal**) to race. They dig at a steady pace, and Easy hits a stone now and then. NotSoBots never score.',
+              'Clearing a board scores **2** on Small, **4** on Medium or Tall and **8** on Large, plus **2** for every player who placed below you. That score goes to your [game points](guide:game-points) when at least two people played.',
+              'Your Clear Ground record counts the boards you cleared, your best time per size and the boards you cleared without a peg.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'checkers': {
+      title: 'Checkers',
+      summary: 'Two players move pieces diagonally and jump the other side’s. Take them all, or leave them no move. American 8×8, Flying kings or International 10×10, plus a Daily puzzle.',
+      quick: [
+        'Two players take turns moving one piece one square diagonally forward, from well to well only.',
+        'Jump an opposing piece next to yours, onto the empty square past it, to take it. When you can take, you must, and a jump keeps going while it can.',
+        'A piece that reaches the far row becomes a king (it gets a crown): kings move and jump backward too.',
+        'Take every piece the other side has, or leave it with no move, to win.',
+        'Draws: offered and accepted, the same position three times, or a long stretch with no capture and no piece but kings moving.',
+        'Play solo against NotSoBot on Easy, Normal or Hard, or solve the Daily puzzle.',
+        'A win adds 12 to your [game points](guide:game-points), a draw 6, a loss 3. Games against NotSoBot add none.',
+      ],
+      ruleSets: {
+        american: [
+          'The board is 8×8, and pieces only ever stand in its wells (every other square). You each start with 12 pieces; whoever moves first plays cream.',
+          'On your turn, move one piece one square diagonally forward. Tap it, then tap where it goes.',
+          'If an opposing piece is next to yours with an empty square past it, jump it to take it. Taking is a must: the pieces that can take get a white ring.',
+          'After a jump, if the same piece can jump again, it keeps going. Any line of jumps is fine, it doesn’t have to be the longest.',
+          'Reach the far row and your piece is crowned a king: it moves and jumps one square in any diagonal direction. Take all their pieces or leave them stuck to win.',
+        ],
+        flying: [
+          'American checkers on the 8×8 board, with one twist: kings fly.',
+          'Pieces move one square diagonally forward, take by jumping, and must take when they can. A jump keeps going while it can.',
+          'A piece reaching the far row is crowned and its move ends there.',
+          'A king slides any distance along a diagonal, and takes a piece at any distance: it lands on any empty square past it.',
+          'Pieces taken in a jump stay on the board until the move ends: you can’t jump one twice, and they block the way. Take all their pieces or leave them stuck to win.',
+        ],
+        international: [
+          'The board is 10×10, and you each start with 20 pieces. Whoever moves first plays cream.',
+          'Pieces move one square diagonally forward, but they take forward and backward.',
+          'You must take when you can, and you must play the jump that takes the most pieces. Pieces taken stay on the board until the move ends.',
+          'A piece is crowned only when its move ends on the far row. Kings fly: they slide any distance and take at a distance.',
+          'Take all their pieces or leave them stuck to win.',
+        ],
+      },
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Checkers is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
+              'On the Games tab, pick **Checkers**.',
+              'Press **Play** on a room with one player waiting, use **Quick play**, make your own with **New room**, or press **Play solo** to play NotSoBot or the Daily puzzle.',
+              'Once two players are in the room (or the host adds a NotSoBot), the host presses **Start game**. Anyone else who comes in watches.',
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Moving',
+          blocks: [
+            {kind: 'text', text: 'Your side is always at the bottom of the board. On your turn, tap one of your pieces: it lifts, and the squares it can go to show a dot (a step) or a ring (a jump). Tap one to move there. You can also drag a piece to its square.'},
+            {kind: 'text', text: 'On a keyboard or a gamepad, the arrow keys (or the d-pad) move between the wells, **Enter** or **Space** (or **A**) picks a piece and puts it down, and **Escape** (or **B**) puts it back.'},
+            {kind: 'text', text: 'Your pieces are shown on your name at the top, with how many you have left: cream with a ring, or purple with a dot. Whoever moves first plays cream.'},
+            {kind: 'tip', text: '**Give up** under the board ends the match as a loss for you. It asks once more first.'},
+          ],
+        },
+        {
+          id: 'capturing',
+          title: 'Taking pieces',
+          blocks: [
+            {kind: 'text', text: 'When an opposing piece is diagonally next to one of yours and the square past it is empty, you can jump it and take it off the board.'},
+            {kind: 'list', items: [
+              'Taking is a must. When you can take, only the pieces that can are ringed in white, and the line under the board says so.',
+              'A jump keeps going while the same piece can jump again: tap each landing in turn, or drop the piece straight where its jumps end. A cross marks every piece it will take.',
+              'In American and Flying kings, any line of jumps is fine. In International, you must play the one that takes the most.',
+            ]},
+          ],
+        },
+        {
+          id: 'kings',
+          title: 'Kings',
+          blocks: [
+            {kind: 'text', text: 'A piece that reaches the row at the far side is crowned: it shows a crown and sits on a second piece. Kings move and jump in every diagonal direction.'},
+            {kind: 'list', items: [
+              '**American:** a king moves one square at a time and jumps a piece right next to it.',
+              '**Flying kings** and **International:** a king slides any distance along an open diagonal, and takes a piece at any distance, landing on any empty square past it.',
+              'On 8×8, a piece that’s crowned in the middle of a jump stops there. On 10×10, it’s crowned only if its move ends on the far row.',
+            ]},
+          ],
+        },
+        {
+          id: 'rules',
+          title: 'The three rule sets',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'American', value: 'The default. 8×8, 12 pieces each, pieces take forward only, kings move one square, any line of jumps.'},
+              {label: 'Flying kings', value: 'Our twist on American: everything the same, but kings fly and take at a distance.'},
+              {label: 'International', value: '10×10, 20 pieces each, pieces take backward too, flying kings, and the jump that takes the most is a must.'},
+            ]},
+          ],
+        },
+        {
+          id: 'ending',
+          title: 'Winning',
+          blocks: [
+            {kind: 'list', items: [
+              'Take every piece the other side has, or leave it with no legal move on its turn, and you win.',
+              'Running out of time twice in a row, leaving for more than 15 seconds, or giving up loses the match.',
+            ]},
+            {kind: 'text', text: 'In **Play again**, the same two play again and the other one moves first.'},
+          ],
+        },
+        {
+          id: 'draws',
+          title: 'Draws',
+          blocks: [
+            {kind: 'list', items: [
+              '**Offer a draw** under the board. The other player sees **Accept** and **Decline**; making a move declines it too. You can offer once every 10 of your own moves.',
+              'The same position, with the same player to move, for the third time is a draw.',
+              'On 8×8, 40 moves each with no piece taken and no uncrowned piece moved is a draw. On 10×10, 25 moves each of kings only.',
+            ]},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'The turn clock',
+          blocks: [
+            {kind: 'text', text: 'Each turn has a clock, 60 seconds by default (a long jump needs a look). When it runs out, a move is played for you, one that loses the least. That’s a warning: a second time in a row and you lose the match. Moving yourself clears it.'},
+            {kind: 'text', text: 'A room can turn the clock off, but global rooms always play with one: with **None** set, they use 30 seconds.'},
+          ],
+        },
+        {
+          id: 'daily',
+          title: 'The Daily puzzle',
+          blocks: [
+            {kind: 'text', text: 'Every day there’s a new position, the same for everyone (it changes at midnight UTC): find the win. Open it from **Play solo** with Checkers picked, under **Daily puzzle**.'},
+            {kind: 'list', items: [
+              'You’re at the bottom and it’s your move. Win within the moves it says: take every piece or leave the other side stuck.',
+              'Only one first move wins. A move that doesn’t win in time says “Not that one” and goes back; it counts as a wrong try. After three, you can ask for the first move’s piece.',
+              'The other side always plays its best defence. After the first move, any move that still wins in time counts.',
+              'Your solved days and tries are kept with your NotSoBot wins, on your account when you’re signed in.',
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Play solo** in the room list, with Checkers picked, starts a match against NotSoBot right away, with any of the three rule sets. It runs in your browser: no room, no turn clock.'},
+            {kind: 'list', items: [
+              '**Easy** looks a couple of moves ahead and sometimes plays at random. **Normal** looks further. **Hard** thinks as far ahead as it can in a moment.',
+              'A match you leave unfinished is kept on that device: open Play solo with the same settings and **Continue** it.',
+              'Matches against NotSoBot don’t add to your game points or your record. Your wins against each level and rule set are kept, on your account when you’re signed in.',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'text', text: 'Only the host changes these, before a match starts or after one ends.'},
+            {kind: 'facts', items: [
+              {label: 'Rules', value: '**American** (the default), **Flying kings** or **International**.'},
+              {label: 'Turn clock', value: 'None, 15, 30 or 60 (the default) seconds.'},
+              {label: 'NotSoBot', value: 'In **Play solo** only, instead of the turn clock: **Easy**, **Normal** (the default) or **Hard**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms, watching and points',
+          blocks: [
+            {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
+            {kind: 'list', items: [
+              'A room has two seats. Everyone else watches the match live.',
+              'The host can fill the empty seat with a NotSoBot (Easy or Normal). A match against one adds no points.',
+              'A win adds 12 to your [game points](guide:game-points), a draw 6 and a loss 3. A match that ends in under 10 moves adds none, but still counts in your record.',
+            ]},
+          ],
+        },
+      ],
+    },
     'hold-the-line': {
       title: 'Hold the Line',
-      summary: 'Draw a line to keep Pip the frog safe from bees, bombs, boulders, spikes and lava until the clock runs out.',
+      summary: 'Draw a line to keep Pip the frog safe from bees, bombs, boulders, icicles, sunbeams and lava until the clock runs out.',
       quick: [
         'Draw a line on the board, then press **Go**. Pip has to last until the clock runs out.',
         'Your line uses the ink chalked along the top of the slate, and the star halfway along is half. **Undo** takes the line back, ink and all, to draw another; after Go it’s **Restart**.',
         'After Go your line falls. A line on a bolt swings from it, and one with a bolt at each end stays put.',
-        'Pip has 3 hearts. A bee sting costs 1, and a bomb costs 2 unless something solid is in the way.',
-        'Spikes, mines, lava, a rolling boulder or falling off the board end the try right away.',
+        'Pip has 3 hearts. A bee sting or a moment in a sunbeam costs 1, and a bomb costs 2 unless something solid is in the way.',
+        'Spikes, mines, icicles, lava, a rolling boulder or falling off the board end the try right away.',
         'Stars: one for lasting, one for losing no hearts, one for using half the ink or less.',
-        'Get a star on a level to open the next one. There are 12.',
+        'Get a star on a level to open the next one. There are 64, in five slates.',
       ],
       sections: [
         {
@@ -833,7 +1722,21 @@ export const GUIDES_ENGLISH: GuideBook = {
               '**On notsogames.com:** open **Hold the Line** on the home page, or go to `notsogames.com/hold-the-line`.',
               '**In the Activity:** use `/games play` (or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**), then pick **Hold the Line** on the Games tab.',
             ]},
-            {kind: 'text', text: 'Pick a level. There are 12, each made by hand. A level opens once you have a star on the one before it. When a level brings in something new, a tip above the board says what it does.'},
+            {kind: 'text', text: 'Pick a level. There are 64, each made by hand. A level opens once you have a star on the one before it. When a level brings in something new, a tip above the board says what it does.'},
+          ],
+        },
+        {
+          id: 'slates',
+          title: 'Slates',
+          blocks: [
+            {kind: 'text', text: 'The levels come in five slates, and each slate brings in something new. A slate opens when you reach its first level, by getting a star on the last level of the slate before.'},
+            {kind: 'facts', items: [
+              {label: 'First chalk', value: 'Levels 1 to 12: bees, bombs, boulders, bolts, lava, mines and crates.'},
+              {label: 'Gusts', value: 'Levels 13 to 25: fans.'},
+              {label: 'Cold snap', value: 'Levels 26 to 38: icicles and ice.'},
+              {label: 'Sunbeam', value: 'Levels 39 to 51: magnifiers and their hot beams.'},
+              {label: 'Giving way', value: 'Levels 52 to 64: cracked ground, then everything at once.'},
+            ]},
           ],
         },
         {
@@ -860,6 +1763,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               'Bees pour out of their hive and fly straight at Pip.',
               'Each bomb counts down the number on it, then blows up.',
               'Boulders roll, some drop in from the top after a moment, and crates and loose mines tumble.',
+              'Fans blow, icicles drop, sunbeams shine and cracked ground gives way, some of them only after a moment.',
             ]},
             {kind: 'text', text: 'Pip makes it by still having a heart when the clock reaches zero. After Go your line is set: to change it, press **Restart**, or **Try again** once the try is over.'},
           ],
@@ -884,7 +1788,8 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'facts', items: [
               {label: 'Bee sting', value: '1 heart. Pip flashes for a moment after a hit and can’t be stung again until it stops.'},
               {label: 'Bomb blast', value: '2 hearts, unless something solid is between the bomb and Pip, like a line. The dashed ring around a bomb shows how far it reaches.'},
-              {label: 'A hard knock', value: '1 heart, when a crate, a bomb or your line lands on Pip fast.'},
+              {label: 'Sunbeam', value: '1 heart for every moment Pip is in a magnifier’s beam. Like a sting, Pip flashes after each one.'},
+              {label: 'A hard knock', value: '1 heart, when a crate, a bomb, a chunk of ground or your line lands on Pip fast.'},
             ]},
             {kind: 'text', text: 'A blast also pushes everything near it away, Pip too, just less from behind a line.'},
           ],
@@ -897,10 +1802,25 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'list', items: [
               'Touching spikes, or a spiked mine (they’re sharp on every side).',
               'Falling into lava.',
+              'An icicle, falling or still hanging.',
               'A rolling boulder. One that has stopped next to Pip is just a rock.',
               'Falling off the bottom of the board.',
             ]},
-            {kind: 'tip', text: 'Lava can help too: bees that fly into it are gone, boulders, crates and mines sink, and a bomb that falls in goes off on the spot.'},
+            {kind: 'tip', text: 'Lava can help too: bees that fly into it are gone, boulders, crates and mines sink, icicles melt, and a bomb that falls in goes off on the spot.'},
+          ],
+        },
+        {
+          id: 'hazards',
+          title: 'Wind, ice, sunbeams and cracked ground',
+          blocks: [
+            {kind: 'text', text: 'The later slates bring these in, one at a time:'},
+            {kind: 'list', items: [
+              '**Fans** blow everything in their stream: Pip, bees, boulders and your line too. Wind stops at a line, so whatever’s behind it is out of the wind. Some fans only blow for a while.',
+              '**Icicles** hang still until a moment after Go, then drop. One that touches Pip ends the try, but a line under it stops it and it shatters. While they hang they’re solid, so lines stop against them.',
+              '**Ice** is ground with no grip. Your line and Pip slide on it.',
+              '**Magnifiers** shine a hot beam, chalked in while you draw. Every moment Pip is in it costs a heart, bees in it burn up, bombs go off and icicles melt. A line in the beam casts shade, but it heats up and after a second or two in all it burns away. Some beams swing back and forth.',
+              '**Cracked ground** holds while you draw, then gives way a moment after Go and falls. It shakes just before. A line between two bolts stays up when the ground under it goes.',
+            ]},
           ],
         },
         {
@@ -1293,6 +2213,20 @@ export const GUIDES_ENGLISH: GuideBook = {
           ],
         },
         {
+          id: 'files',
+          title: 'Files',
+          blocks: [
+            {kind: 'text', text: '**Files** on the dock shows Linux’s folders, starting at your home. Click a folder to open it, and a file to pick it.'},
+            {kind: 'list', items: [
+              '**Upload** (or drop files on the window) copies files from your device into the folder you’re in, up to 64 MB each.',
+              '**Download** saves a file to your device. A folder downloads as one `.tar.gz`.',
+              'Open a text file to change it in the **Editor** (Ctrl+S saves), or a picture to look at it. **New file** makes an empty one and opens it.',
+              '**Terminal here** opens a terminal already in that folder.',
+              'With the keyboard: arrows to move, Enter to open, Backspace to go up, F2 to rename, Delete to delete.',
+            ]},
+          ],
+        },
+        {
           id: 'screen',
           title: 'The screen',
           blocks: [
@@ -1334,6 +2268,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               '**Only I can type** lets the others watch and point without typing.',
               '**Remove** sends someone out, and **Stop sharing** ends it for everyone.',
               'Joining someone else’s puts your own Linux away until you leave.',
+              '**Invite** (while sharing) sends a link or posts in the channel. People you invite can join even with **Let new people join** off.',
             ]},
           ],
         },

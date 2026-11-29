@@ -140,7 +140,7 @@ describe('usePlayingCount', () => {
     const feed = new FakeFeed();
     const { result } = renderHook(() => usePlayingCount(feed));
     expect(result.current).toBeNull();
-    feed.emit({t: 'ready', you: '9', socket_id: 's', lobbies: [], members: [member('1', {screen: 'games'}), member('2')]});
+    feed.emit({t: 'ready', user_id: '9', socket_id: 's', lobbies: [], members: [member('1', {screen: 'games'}), member('2')]});
     expect(result.current).toBe(1);
     feed.emit({t: 'members', members: [member('1', {screen: 'games'}), member('2', {screen: 'games'})]});
     expect(result.current).toBe(2);

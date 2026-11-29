@@ -66,6 +66,50 @@ export function CloseRoomDialog({ room, documentId, name, onClose }: {
 }
 
 
+// Back out of a room they made: close and delete it (everyone goes back to the room list, the `lobby_deleted` that
+// follows takes them there too, saying "You deleted the room"), or leave it open and go without it (`onLeave`)
+export function LeaveRoomDialog({ room, documentId, name, onLeave, onClose }: {
+  room: EditorRoom,
+  documentId: string,
+  name: string,
+  onLeave: () => void,
+  onClose: () => void,
+}) {
+  const { t } = useI18n();
+  const titleId = useId();
+  const [ pending, setPending ] = useState(false);
+  const [ error, setError ] = useState<string | null>(null);
+  const remove = async () => {
+    setPending(true);
+    setError(null);
+    const result = await room.deleteLobby(documentId);
+    setPending(false);
+    if (result.ok) {
+      onClose();
+    } else {
+      setError(result.message);
+    }
+  };
+  return (
+    <Modal labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-md'>
+      <div data-state={(pending) ? 'pending' : (error) ? 'error' : 'idle'} className='p-5 sm:p-6'>
+        <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>{t('editor.room.leave_title', {name})}</h2>
+        <p className='mt-2 text-sm text-muted'>{t('editor.room.leave_description')}</p>
+        {(error) ? <DialogError className='mt-4'>{error}</DialogError> : null}
+        <div className='mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
+          <button type='button' className='btn btn-secondary' onClick={onClose} disabled={pending}>{t('common.cancel')}</button>
+          <button type='button' className='btn btn-secondary' onClick={onLeave} disabled={pending} data-autofocus>{t('editor.room.leave_keep')}</button>
+          <button type='button' className='btn btn-danger' onClick={() => void remove()} disabled={pending}>
+            {(pending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+            {t('editor.room.leave_delete')}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+
 // The room's creator changes its name and whether it needs a password, mid-room. Who's in it stays in
 export function RoomSettingsDialog({ room, documentId, name: currentName, locked, watchOnly: currentWatchOnly, onClose }: {
   room: EditorRoom,

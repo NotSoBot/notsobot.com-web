@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { CircleDot, Ellipsis, Flag, Gamepad2, LetterText, PaintBucket, PenLine, Spade, Spool, Terminal, Trophy, Wand2, type LucideIcon } from 'lucide-react';
+import { CircleDot, Club, Crown, Ellipsis, Flag, Gamepad2, Grid2x2Check, GripVertical, LetterText, PaintBucket, PenLine, Rows3, Spade, Spool, Terminal, Trophy, Wand2, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
@@ -19,6 +19,11 @@ export const GUIDE_ICONS: Readonly<Record<GuideSlug | UpcomingGuideSlug, LucideI
   'mancala': Ellipsis,
   'spill': PaintBucket,
   'durak': Spade,
+  'wild-eights': Club,
+  'dominoes': GripVertical,
+  'okey': Rows3,
+  'clear-ground': Grid2x2Check,
+  'checkers': Crown,
   'hold-the-line': PenLine,
   'loose-ends': Spool,
   'retro': Gamepad2,

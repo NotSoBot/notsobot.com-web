@@ -1,4 +1,4 @@
-import { ChevronRight, Gamepad2, UserCog, Wand2, type LucideIcon } from 'lucide-react';
+import { ChevronRight, DoorOpen, Gamepad2, UserCog, Wand2, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { GuildIcon } from '@/components/ui/GuildIcon';
@@ -28,12 +28,15 @@ import {
 // own dashboard pages (./user), for everyone signed in (dms too); `server`, the server's settings (./server), once it's
 // known they can change something there (never in a dm). Above the two, `onJoin`: the others here who are in a room (a
 // lobby they edit, a game room), each with a Join straight into it, so a Join on someone's launch message finds them
-// (`first`: whose message it was, when the launch says, their room goes first).
+// (`first`: whose message it was, when the launch says, their room goes first). Under the two, `onRooms`: straight
+// to the editor's room list or the game rooms, whatever's running (Edit only shows the editor's when one is, Games
+// opens on the games' tiles).
 // A password room still asks for its password on the way in (its list opens, saying so)
-export function ModeChoice({ room, onEdit, onGame, onJoin, first, onYourSettings, server, notice }: {
+export function ModeChoice({ room, onEdit, onGame, onRooms, onJoin, first, onYourSettings, server, notice }: {
   room: ActivityFeed,
   onEdit: () => void,
   onGame: () => void,
+  onRooms?: {editor: () => void, games: () => void} | null,
   onJoin?: ((target: JoinTarget) => Promise<void> | void) | null,
   first?: string | null,
   onYourSettings?: (() => void) | null,
@@ -76,15 +79,30 @@ export function ModeChoice({ room, onEdit, onGame, onJoin, first, onYourSettings
           onClick={onGame}
         />
       </div>
+      {(onRooms) ? (
+        <section aria-labelledby='mode-choice-rooms' className='flex flex-col gap-2'>
+          <h2 id='mode-choice-rooms' className='text-sm font-semibold text-muted'>{t('games.choice.rooms_title')}</h2>
+          <div className='grid gap-2 sm:grid-cols-2'>
+            <SettingsRow
+              media={<RowIcon icon={DoorOpen}/>}
+              title={t('games.choice.rooms_games')}
+              description={t('games.choice.rooms_games_description')}
+              onClick={onRooms.games}
+            />
+            <SettingsRow
+              media={<RowIcon icon={Wand2}/>}
+              title={t('games.choice.rooms_editor')}
+              description={t('games.choice.rooms_editor_description')}
+              onClick={onRooms.editor}
+            />
+          </div>
+        </section>
+      ) : null}
       {/* nothing to space out when there's neither */}
       <div className='flex flex-col gap-2 empty:hidden'>
         {(onYourSettings) ? (
           <SettingsRow
-            media={(
-              <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-3 text-fg'>
-                <UserCog aria-hidden className='size-5'/>
-              </span>
-            )}
+            media={<RowIcon icon={UserCog}/>}
             title={t('activity.user.title')}
             description={t('activity.user.description')}
             onClick={onYourSettings}
@@ -198,7 +216,16 @@ function JoinRows({ targets, onJoin }: {targets: Array<JoinTarget>, onJoin: (tar
 }
 
 
-// a smaller choice under the two: a settings screen
+function RowIcon({ icon: Icon }: {icon: LucideIcon}) {
+  return (
+    <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-3 text-fg'>
+      <Icon aria-hidden className='size-5'/>
+    </span>
+  );
+}
+
+
+// a smaller choice under the two: a room list, a settings screen
 function SettingsRow({ media, title, description, onClick }: {media: ReactNode, title: string, description: string, onClick: () => void}) {
   return (
     <button

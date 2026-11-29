@@ -1123,7 +1123,7 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
         case 'lobby_closed':
         case 'lobby_deleted':
         case 'moderated':
-        case 'game_rooms_changed':
+        case 'rooms_changed':
         case 'pong':
           // not the document's: the others' pointers (./components/RoomCursors), being taken out of the room (the
           // host), the answers to moderation, the games

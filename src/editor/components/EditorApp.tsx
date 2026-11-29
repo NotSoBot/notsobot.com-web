@@ -16,6 +16,7 @@ import { usePublishPipStatus } from '../hosts/pip';
 import { EffectPicker } from './EffectPicker';
 import { ForkButton } from './ForkRoom';
 import { LobbyPeople } from './LobbyPeople';
+import { LeaveRoomDialog } from './RoomModeration';
 import { isAudioMimetype } from './media';
 import { MediaScriptButton } from './MediaScriptCopy';
 import { PreviewStage } from './PreviewStage';
@@ -71,6 +72,8 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
 
   // the template's questions: after starting from one, or loading one from Templates
   const [ filling, setFilling ] = useState(false);
+  // Back out of a group room they made asks first: close and delete it, or leave it open
+  const [ leaving, setLeaving ] = useState(false);
   // narrow screens: the effects are a sheet from the Add effect bar at the bottom, the preview stays the page's top
   // (they used to be under the steps and Render, every pick changed a preview scrolled out of sight)
   const [ pickerOpen, setPickerOpen ] = useState(false);
@@ -191,6 +194,8 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
   const addEffect = (effect: EditorEffect) => state.addStep(newStep(effect));
   // why nothing can be changed right now, if anything: a watch-only room they didn't make, or someone else's render
   const editLock = state.editLock;
+  // a group room (the Activity's) whose creator this is. A server moderator's Back just leaves, it isn't theirs
+  const ownsRoom = Boolean(state.room?.you && document.user_id === state.room.you);
   const saveLabel = (state.saveState === 'saving') ? t('editor.save.saving') : (state.saveState === 'error') ? t('editor.save.error') : t('editor.save.saved');
 
   return (
@@ -200,7 +205,7 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
     <div data-state='ready' data-edit-lock={editLock ?? 'none'} data-save-state={state.saveState} className={cn('flex flex-col bg-bg text-fg', (host.fullscreen) ? 'min-h-[var(--editor-height,100dvh)] lg:h-[var(--editor-height,100dvh)]' : 'min-h-[calc(100dvh-4rem)] lg:h-[calc(100dvh-4rem-1px)]')}>
       <div className='flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line-strong bg-deep px-4 py-2.5 sm:px-5'>
         {(host.onLeave) ? (
-          <button type='button' onClick={host.onLeave} className='inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-muted hover:bg-surface hover:text-fg'>
+          <button type='button' onClick={(ownsRoom) ? () => setLeaving(true) : host.onLeave} className='inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-muted hover:bg-surface hover:text-fg'>
             <ArrowLeft aria-hidden className='size-4'/>{t(host.leaveLabel ?? 'editor.new')}
           </button>
         ) : null}
@@ -360,6 +365,15 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
       {/* its answers are edits: not for someone only watching, and Use waits out someone else's render (it stays open
           with what was typed, closing it then lost the answers) */}
       {(filling && editLock !== 'watching') ? <FillInputsDialog state={state} locked={editLock !== null} onClose={() => setFilling(false)}/> : null}
+      {(leaving && ownsRoom && state.room && host.onLeave) ? (
+        <LeaveRoomDialog
+          room={state.room}
+          documentId={document.id}
+          name={document.lobby_name || document.source.filename}
+          onLeave={host.onLeave}
+          onClose={() => setLeaving(false)}
+        />
+      ) : null}
     </div>
     </CursorProvider>
   );

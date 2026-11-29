@@ -18,6 +18,11 @@ export const ROOM_GAMES = [
   {id: 'mancala', title: 'games.mancala.title'},
   {id: 'spill', title: 'games.spill.title'},
   {id: 'durak', title: 'games.durak.title'},
+  {id: 'wild_eights', title: 'games.eights.title'},
+  {id: 'clear_ground', title: 'games.ground.title'},
+  {id: 'checkers', title: 'games.checkers.title'},
+  {id: 'dominoes', title: 'games.dominoes.title'},
+  {id: 'okey', title: 'games.okey.title'},
 ] as const satisfies ReadonlyArray<{id: string, title: TranslationKey}>;
 
 // a room game's id (the api's `game`)

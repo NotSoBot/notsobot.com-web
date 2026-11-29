@@ -22,6 +22,17 @@
         padding: var(--sait) var(--sair) var(--saib) var(--sail);
         box-sizing: border-box;
       }
+      /* a phone's keyboard is up (src/activity/keyboard.ts): laid out in the visible part above it instead, no bottom
+         inset (the keyboard covers the home bar), and the page holds still */
+      :root[data-keyboard] {
+        --sait: max(var(--discord-safe-area-inset-top, env(safe-area-inset-top, 0px)), var(--visible-top, 0px));
+        --saib: 0px;
+        --editor-height: calc(var(--visible-bottom, 100dvh) - var(--sait));
+        overflow: hidden;
+      }
+      :root[data-keyboard] body {
+        overflow: hidden;
+      }
     </style>
   </head>
   <body>

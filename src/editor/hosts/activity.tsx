@@ -934,6 +934,11 @@ function ActivityScreens() {
               // them a watcher
               return {kind: 'games_frame', launch: {screen: 'room', roomId: target.room_id}};
             }
+            if (target.kind === 'linux') {
+              // into the games half's Linux, which joins the host's session: the invite lets them in past joins the
+              // host turned away
+              return {kind: 'games_frame', launch: {screen: 'linux', sessionId: target.room_id}};
+            }
             if (target.kind === 'editor') {
               const { result, message } = await enterLobby(target.room_id, undefined, false, code);
               return (result === 'ok') ? {kind: 'editor', documentId: target.room_id, solo: false}
@@ -1094,6 +1099,11 @@ function ActivityScreens() {
             // the running lobbies when there are any right now, otherwise a new edit
             onEdit={() => setPhase((setup.hasLobbies()) ? {kind: 'lobbies'} : {kind: 'start', mode: 'public'})}
             onGame={() => setPhase({kind: 'games_frame', launch: {screen: 'tab'}})}
+            // the room lists themselves, even with nothing running (each has its own New)
+            onRooms={{
+              editor: () => setPhase({kind: 'lobbies'}),
+              games: () => setPhase({kind: 'games_frame', launch: {screen: 'rooms'}}),
+            }}
             first={setup.joinedUserId}
             // someone's room here: a game room opens like it does from its list (a password one closes back to that
             // game's rooms saying so), a lobby is joined like from the lobby list and lands on it when that's refused

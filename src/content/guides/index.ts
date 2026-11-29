@@ -16,6 +16,8 @@ export {
   type Guide,
   type GuideBlock,
   type GuideBook,
+  type GuideRuleSetIds,
+  type GuideRuleSets,
   type GuideSection,
   type GuideSectionIds,
   type GuideSlug,

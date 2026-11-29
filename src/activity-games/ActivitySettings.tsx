@@ -143,6 +143,19 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
           />
         </section>
 
+        <section aria-labelledby={`${titleId}-sound`} className='flex flex-col gap-4'>
+          <h3 id={`${titleId}-sound`} className='section-label'>{t('games.settings.sound')}</h3>
+          <Toggle
+            checked={prefs.sound}
+            onChange={(sound) => {
+              setReset(false);
+              setActivityPrefs({sound});
+            }}
+            label={t('games.settings.game_sounds')}
+            description={t('games.settings.game_sounds_hint')}
+          />
+        </section>
+
         <section aria-labelledby={`${titleId}-cards`} className='flex flex-col gap-4'>
           <h3 id={`${titleId}-cards`} className='section-label'>{t('games.settings.cards')}</h3>
           <Toggle

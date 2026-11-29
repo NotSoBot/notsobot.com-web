@@ -28,6 +28,37 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-11-29',
+    title: 'Wild Eights, Okey, Dominoes, Checkers, Clear Ground, 64 Hold the Line levels, game sounds',
+    items: [
+      {kind: 'new', text: 'Wild Eights, for 2 to 6 players or two teams, in the Activity and on notsogames.com: match the top card by suit or rank, play an 8 to pick the suit, and be the first out. A 2 makes the next player draw two, a Queen skips and an Ace turns play around. Forget to call Last card and anyone can press Catch!. Fill seats with NotSoBot, or play solo against 1 to 5 on Easy, Normal or Hard.'},
+      {kind: 'new', text: 'Okey, for 2 to 4 players, in the Activity and on notsogames.com: draw and throw tiles, arrange your rack into runs and sets with the okey as a wild tile, and finish by throwing your fifteenth tile onto the centre. Ivory stones with a shape under each colour, so colour-blind players can tell them apart, on a wooden rack. Seven pairs, Countdown, the group helper and Tidy, NotSoBot seats, and Play solo on Easy, Normal or Hard.'},
+      {kind: 'new', text: 'Dominoes, for 2 to 4 players or two against two, in the Activity and on notsogames.com: match an open end of the line and be the first out, with bone tiles standing in a wooden rack. Draw, Block or All Fives, one hand or a race to 100 or 150, a pip counter, NotSoBot seats, and Play solo on Easy, Normal or Hard.'},
+      {kind: 'new', text: 'Checkers in the Activity and on notsogames.com: American 8×8, Flying kings or International 10×10, draw offers, NotSoBot on Easy or Normal in rooms and Hard in Play solo, and a Daily puzzle with one winning first move.'},
+      {kind: 'new', text: 'Clear Ground in the Activity and on notsogames.com: dig a field without hitting a stone, where every board can be solved by logic with no 50/50 guesses. Four sizes, a Daily board, and race rooms where everyone digs the same board, a stone costs 10 seconds, and NotSoBots can race too.'},
+      {kind: 'new', text: '52 new Hold the Line levels, 64 in all, across five slates. Each new slate brings a new hazard: fans, lenses, icicles, ice and crumbling ground.'},
+      {kind: 'new', text: 'Sound in Durak, Mancala, Dominoes, Checkers, Clear Ground, Drop Four, Spill, Flag Guesser, Letter Trail, Lily Pads, Loose Ends and Hold the Line: calm card, stone, chalk and note sounds, a tick for your last 5 seconds on timed turns, and a speaker button in each game. Turn it off under Sound in the Activity\'s settings.'},
+      {kind: 'new', text: 'Linux has a Files app to browse, upload and download your files (a folder downloads as one .tar.gz), and a text editor window that opens text files from Files and saves with Ctrl+S.'},
+      {kind: 'new', text: 'While you share your Linux in the Activity, People has an Invite button to share a link or post in the channel, and the people you share with now hear its sound too.'},
+      {kind: 'new', text: 'Mancala\'s Random start setting deals the starting seeds unevenly, the same for both sides.'},
+      {kind: 'new', text: 'The host can add NotSoBot on Easy or Normal to a Drop Four or Mancala room, so you can start with just one person. Matches against NotSoBot give no points.'},
+      {kind: 'new', text: 'Leaving a media editor room you made asks whether to close and delete it for everyone, or leave it open.'},
+      {kind: 'new', text: 'Hold the Line\'s bombs have a fuse that sparks and hisses as it burns down, then a big boom, and boulders and icicles make a sound when they hit your line.'},
+      {kind: 'improved', text: '`/games points` shows your Wild Eights, Okey, Dominoes, Checkers and Clear Ground records and stats.'},
+      {kind: 'improved', text: 'The game rooms browser picks a game from one Game menu with every game\'s icon and room count, instead of a row of chips. Room rows show the game\'s icon and name, the status only when it matters, and New room and Play solo start on the last game you played.'},
+      {kind: 'improved', text: 'Mancala marks the other player\'s last move and captures, waits for the seeds to land before the turn changes, sows slower so you can follow it, and teaches the room\'s rule set in How to play, with Relay first. Names fit on phones, and the finished screen shows both stores.'},
+      {kind: 'improved', text: 'Hold the Line\'s level picker is five chalk slates with the trail running from one to the next, two columns on a computer, and a first slate that fits small phones.'},
+      {kind: 'improved', text: 'Rooms are easier to find: notsogames.com\'s home lists live rooms and its menu\'s Play is now Rooms, the Activity\'s Games tab lists the rooms here above the games, and the Activity\'s first screen has Game rooms and Editor rooms.'},
+      {kind: 'improved', text: 'Drop Four and Checkers pieces are bone and plum, each with its own mark so they can be told apart without colour, and Mancala\'s seeds are slate grey so they don\'t look like either player\'s.'},
+      {kind: 'improved', text: 'Linux sits under Play together, its dock shows icons with their names on press and hold on a phone, Storage in its settings shows how much this browser keeps for Linux, Retro and the rest of the site, and it starts faster by fetching what it needs to boot all at once.'},
+      {kind: 'improved', text: 'Wild Eights and Okey animate every card and tile from where it came from, and with Less motion on nothing moves across the screen.'},
+      {kind: 'fixed', text: 'Flag Guesser\'s I don\'t know button overlapping Guess, so tapping the bottom of Guess could pass on the flag.'},
+      {kind: 'fixed', text: 'The phone keyboard squeezing the Activity on iPhone, like Linux\'s terminal getting tiny while you type.'},
+      {kind: 'fixed', text: 'With Less motion on, fades and transitions no longer start for a moment before stopping.'},
+      {kind: 'fixed', text: 'A table game waiting on a player whose connection died without leaving. They now forfeit after the usual grace time.'},
+    ],
+  },
+  {
     date: '2026-11-28',
     title: 'Durak, Linux, Drop Four, Mancala, Spill, Lily Pads, Hold the Line, Loose Ends, Windows blue screens',
     items: [

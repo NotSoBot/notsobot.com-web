@@ -5,7 +5,9 @@
 import { pathId, type EditorApiError, type EditorRequest } from './api';
 
 
-export type RoomInviteKind = 'editor' | 'game';
+// `linux`: someone's shared Linux (notsogames.com-web src/activity-games/linux), made by its host only, its `room_id`
+// the session's id
+export type RoomInviteKind = 'editor' | 'game' | 'linux';
 
 // a new invite: `expires_at` 24 hours on
 export interface RoomInvite {
@@ -17,7 +19,7 @@ export interface RoomInvite {
 // socket's `editing` op takes the code instead of the password
 export interface RedeemedInvite {
   kind: RoomInviteKind,
-  // the lobby's document id or the game id
+  // the lobby's document id, the game id or the Linux session's id
   room_id: string,
   name: string | null,
   inviter: {user_id: string, username: string, avatar_url: string | null},

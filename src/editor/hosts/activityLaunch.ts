@@ -93,7 +93,8 @@ export function inviteScreen(kind: RoomInviteKind | null, errorCode: number | nu
   if (kind === 'editor' || errorCode === EditorErrorCodes.UNKNOWN_EDITOR_DOCUMENT) {
     return 'editor';
   }
-  if (kind === 'game' || errorCode === EditorErrorCodes.UNKNOWN_ACTIVITY_GAME_ROOM) {
+  // a Linux session that ended answers the game rooms' code too: the games half's rooms, saying why
+  if (kind === 'game' || kind === 'linux' || errorCode === EditorErrorCodes.UNKNOWN_ACTIVITY_GAME_ROOM) {
     return 'games';
   }
   return 'choice';
