@@ -217,7 +217,7 @@ export const GUIDES_SPANISH: GuideBook = {
           blocks: [
             {kind: 'list', items: [
               '**Arrastrar:** pon el dedo (o el ratón) en la primera letra y deslízalo por las demás. Al soltar se envía la palabra. Vuelve a la letra anterior para deshacer un paso.',
-              '**Tocar:** toca las letras una a una, cada una junto a la anterior. Toca otra vez la última, o pulsa **Enviar**, para enviarla. Toca fuera de la cuadrícula para empezar de nuevo.',
+              '**Tocar:** toca las letras una a una, cada una junto a la anterior. Toca otra vez la última, o pulsa **Enviar**, para enviarla. Tocar una letra que no toca la anterior (o una que ya está en la palabra) empieza una palabra nueva desde ella, y la línea sobre la cuadrícula lo dice. Toca fuera de la cuadrícula para empezar de nuevo.',
               '**Teclado:** escribe una palabra y la cuadrícula ilumina una forma de formarla, si la hay. **Enter** la envía, **Retroceso** quita una letra y **Esc** la borra.',
             ]},
             {kind: 'text', text: 'Las letras se tocan de lado y en diagonal. Cada casilla solo se usa una vez por palabra. La casilla **Qu** son dos letras, Q y U juntas.'},
@@ -245,7 +245,8 @@ export const GUIDES_SPANISH: GuideBook = {
           title: 'Solo tú',
           blocks: [
             {kind: 'text', text: 'Al terminar una ronda, cada palabra que solo tú encontraste en la sala gana **2 puntos más**. Una palabra que alguien más también encontró vale lo normal. Así que conviene buscar la palabra que nadie más ve, aunque sea corta.'},
-            {kind: 'text', text: 'El final de la ronda muestra las palabras de todos una al lado de otra, con las de **solo tú** marcadas, y las palabras más largas de la cuadrícula que nadie encontró. Toca una palabra para ver dónde estaba.'},
+            {kind: 'text', text: 'El final de la ronda muestra primero tus palabras y luego las tres mejores de cada uno (pulsa **+ más** bajo un jugador para ver el resto), con las de **solo tú** marcadas, y las palabras más largas de la cuadrícula (de 4 letras o más) que nadie encontró. Toca una palabra para ver dónde estaba en la cuadrícula, que sigue a la vista mientras te desplazas.'},
+            {kind: 'text', text: 'Cuando termina la partida, el resultado final muestra la mejor palabra de cada jugador bajo su puesto, la palabra más larga de la partida y quién la encontró, cuáles de tus palabras no encontró nadie más y la más larga que nadie encontró en toda la partida. En solitario, arriba va tu mejor palabra en casillas, con todas las palabras que encontraste bajo tu puntuación, y después tu palabra más larga si es otra y la más larga que se te escapó.'},
             {kind: 'tip', text: 'En una partida en solitario no hay nadie con quien competir por una palabra, así que no hay puntos de solo tú.'},
           ],
         },

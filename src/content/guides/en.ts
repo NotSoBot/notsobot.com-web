@@ -233,7 +233,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'list', items: [
               '**Drag:** put your finger (or mouse) on the first letter and slide through the rest. Letting go sends the word. Slide back onto the letter before to undo a step.',
-              '**Tap:** tap letters one by one, each touching the last. Tap the last letter again, or press **Send**, to send it. Tap anywhere off the grid to start over.',
+              '**Tap:** tap letters one by one, each touching the last. Tap the last letter again, or press **Send**, to send it. Tapping a letter that doesn’t touch the last one (or one already in the word) starts a new word from it, and the line over the grid says so. Tap anywhere off the grid to start over.',
               '**Keyboard:** type a word and the grid lights a way to spell it, if there is one. **Enter** sends it, **Backspace** takes a letter off and **Esc** clears it.',
             ]},
             {kind: 'text', text: 'Letters touch side by side and corner to corner. Each tile can only be used once in a word. The **Qu** tile is two letters, Q and U together.'},
@@ -261,7 +261,8 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Only you',
           blocks: [
             {kind: 'text', text: 'When a round ends, every word that only you found in the room gets **2 more points**. A word someone else found too counts normally. So the word nobody else spotted is worth hunting for, even a short one.'},
-            {kind: 'text', text: 'The end of the round shows everyone’s words side by side, with the **only you** ones marked, plus the longest words on the board that nobody found. Tap a word to see where it was on the grid.'},
+            {kind: 'text', text: 'The end of the round shows your words first, then everyone else’s best three (press **+ more** under a player for the rest), with the **only you** ones marked, plus the longest words on the board (4 letters or more) that nobody found. Tap a word to see where it was on the grid, which stays in view while you scroll.'},
+            {kind: 'text', text: 'When the game ends, the final scores show each player’s best word under their place, the game’s longest word and who found it, which of your words nobody else found, and the longest word nobody found all game. Solo, your best word leads, set in tiles, with every word you found under your score, then your longest when it’s a different one and the longest one you missed.'},
             {kind: 'tip', text: 'In a solo game there’s nobody to beat to a word, so there are no only you points.'},
           ],
         },

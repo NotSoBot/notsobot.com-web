@@ -23,7 +23,10 @@ export interface PresenceActivity {
   details: string,
   state?: string,
   timestamps?: {start: number},
-  party?: {size: [number, number]},
+  // `id`: a joinable room's (the games half's, with `secrets`)
+  party?: {id?: string, size: [number, number]},
+  // `join`: an invite to the room (../invites.ts `joinSecretOf`), what Discord's Join on the profile hands back
+  secrets?: {join: string},
 }
 
 // the api's seats (`ROOM_MAX_EDITORS` in ../room.ts): a party shows as "(3 of 10)" next to the state

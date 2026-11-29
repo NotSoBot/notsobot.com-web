@@ -4,7 +4,7 @@ import { Component, Suspense, useCallback, useEffect, useReducer, useRef, useSta
 import { ArrowLeft } from 'lucide-react';
 
 import { ModeChoice } from '@/activity-games/ModeChoice';
-import { ACTIVITY_SHELL_VERSION, GAMES_HALF_PATH } from '@/activity/shell';
+import { ACTIVITY_SHELL_VERSION, GAMES_HALF_PATH, type GamesLaunch } from '@/activity/shell';
 import { tokenStorage } from '@/auth/tokenStorage';
 import { GuideLinksProvider, HowToPlayButton } from '@/components/guides/GuideSheet';
 import { GUIDE_SLUGS } from '@/content/guides';
@@ -18,8 +18,9 @@ import { cn } from '@/lib/utils';
 import { createEditorApi, EditorErrorCodes, pathId, type EditorApiError, type EditorHost, type EditorRequest, type RoomSettings } from '../api';
 import { EditorApp } from '../components/EditorApp';
 import { activityLanguage, applyActivityLocales } from '../activityLanguage';
-import { activityLog, rememberOwnerDevice } from '../activityLog';
-import { INVITE_CUSTOM_ID, type RoomInviteKind, type RoomInviter } from '../invites';
+import { activityLog, isOwnerDevice, rememberOwnerDevice } from '../activityLog';
+import { ActivityLogCorner } from '../components/ActivityLogButton';
+import { INVITE_CUSTOM_ID, joinSecretCode, type RoomInviteKind, type RoomInviter } from '../invites';
 import { ConnectionNotice } from '../components/ConnectionNotice';
 import { LobbyList } from '../components/LobbyList';
 import { StartScreen } from '../components/StartScreen';
@@ -380,6 +381,7 @@ function ActivityCrashed() {
       <FullPageMessage title={t('route_error.title')}>
         <button type='button' className='btn btn-secondary' onClick={() => window.location.reload()}>{t('common.reload')}</button>
       </FullPageMessage>
+      {(isOwnerDevice()) ? <ActivityLogCorner/> : null}
     </div>
   );
 }
@@ -482,6 +484,12 @@ function ActivityScreens() {
     let profileStatus: ProfileStatusController | null = null;
     // the SDK trace (./sdkTrace), stopped once startup is through
     let stopTrace = () => {};
+    // a profile Join's invite (below): kept until the first screen when it comes before, opened at once after
+    let pendingJoin: string | null = null;
+    let onJoin: ((code: string) => void) | null = null;
+    let stopJoin = () => {};
+    // the games half's listeners for a new launch while it's on screen (src/activity/shell.ts `onLaunch`)
+    const launchListeners = new Set<(launch: GamesLaunch) => void>();
     const fail = (message: Extract<Phase, {kind: 'failed'}>['message'], detail?: string) => {
       if (alive) {
         setPhase({kind: 'failed', message, detail});
@@ -533,6 +541,30 @@ function ActivityScreens() {
           throw error;
         }
         live();
+        // A room's Join pressed on someone's profile (their line's `secrets.join`, ../invites.ts `joinSecretOf`): Discord
+        // launches this for whoever pressed it (in the host's App Channel or voice channel, else their own App Channel or a
+        // standalone launch), waits for this subscription and hands it the secret (discord-webarchive 2026-11-29,
+        // `handleActivityJoin`; the embedded scope every Activity has on connect is enough). Subscribed before sign-in to
+        // be there in time: one before the first screen is what opens, a later one goes there at once (`onJoin`)
+        const joinSdk = sdk;
+        const joinHandler = (event: {secret?: unknown}) => {
+          const code = joinSecretCode(event?.secret);
+          activityLog.add('sdk', `← ACTIVITY_JOIN ${(code) ? 'room invite' : 'unknown secret'}`);
+          if (!code) {
+            return;
+          }
+          if (onJoin) {
+            onJoin(code);
+          } else {
+            pendingJoin = code;
+          }
+        };
+        joinSdk.subscribe('ACTIVITY_JOIN', joinHandler).catch((error: unknown) => {
+          activityLog.add('sdk', `ACTIVITY_JOIN subscribe failed: ${String((error as Error)?.message ?? error)}`);
+        });
+        stopJoin = () => {
+          joinSdk.unsubscribe('ACTIVITY_JOIN', joinHandler).catch(() => undefined);
+        };
         // media urls from the api (previews, tiles, renders) are cdn.nsb.gg's, the iframe can only load them through
         // the `/cdn` mapping. this rewrites them as they're set on img/video elements too
         patchUrlMappings(URL_MAPPINGS, {patchSrcAttributes: true});
@@ -651,7 +683,8 @@ function ActivityScreens() {
         // that makes Discord show it everywhere is the opt-in in ./profileStatus)
         // every send and Discord's answer in the owners' log: a profile line that never shows says nothing otherwise
         presence = new PresenceSender(async (activity) => {
-          activityLog.add('sdk', `→ SET_ACTIVITY details=${activity.details} state=${activity.state ?? '(none)'}${(activity.party) ? ` party=${activity.party.size.join('/')}` : ''}`);
+          // never the join secret itself (an invite anyone holding it can redeem), only that there is one
+          activityLog.add('sdk', `→ SET_ACTIVITY details=${activity.details} state=${activity.state ?? '(none)'}${(activity.party) ? ` party=${activity.party.size.join('/')}` : ''}${(activity.secrets?.join) ? ' joinable' : ''}`);
           try {
             const answer = await layoutSdk.commands.setActivity({activity});
             activityLog.add('sdk', `← SET_ACTIVITY ok ${JSON.stringify(answer ?? null).slice(0, 160)}`);
@@ -1008,9 +1041,36 @@ function ActivityScreens() {
           log: () => activityLog.getSnapshot(),
           // the games half's room joins and both halves' settings switch
           profileStatus: status,
+          // a profile Join while the games half is on screen (`onJoin` below)
+          onLaunch: (listener) => {
+            launchListeners.add(listener);
+            return () => {
+              launchListeners.delete(listener);
+            };
+          },
         };
 
-        const inviteCode = launchInviteCode(sdk.customId, context.launch);
+        // a profile Join after the first screen: its invite opened like a launch's. Into a game room with the games half
+        // on screen, the half is told (it reads its launch only when it opens); anything else is a screen change
+        onJoin = (code) => {
+          void openInvite(code).then((next) => {
+            if (!alive) {
+              return;
+            }
+            if (next.kind === 'games_frame' && phaseRef.current.kind === 'games_frame' && 0 < launchListeners.size) {
+              taken.add(next);
+              setPhase(next);
+              for (const listener of [...launchListeners]) {
+                listener(next.launch);
+              }
+              return;
+            }
+            setPhase(next);
+          });
+        };
+        // one that came while signing in is what opens, over the launch's own
+        const inviteCode = pendingJoin ?? launchInviteCode(sdk.customId, context.launch);
+        pendingJoin = null;
         const first = (inviteCode) ? await openInvite(inviteCode)
           : firstPhase({surface, launchedOn: Boolean(mediaUrl || template), carry: carriedFlagGameOf(context.launch), game: launchSharedGame(context.launch)});
         if (alive) {
@@ -1047,6 +1107,9 @@ function ActivityScreens() {
       alive = false;
       token.stop();
       stopTrace();
+      stopJoin();
+      onJoin = null;
+      launchListeners.clear();
       delete window.__nsbActivityShell;
       room?.close();
       presence?.close();
@@ -1060,6 +1123,8 @@ function ActivityScreens() {
     return (
       <div className='contents' data-state={phase.kind} data-step={phase.step}>
         <FullPageMessage title={t('editor.activity.loading')}><Spinner/></FullPageMessage>
+        {/* before sign-in it can't ask the api who's there: the device's last sign-in (../activityLog) */}
+        {(isOwnerDevice()) ? <ActivityLogCorner/> : null}
       </div>
     );
   }
@@ -1076,6 +1141,7 @@ function ActivityScreens() {
           {/* owners' devices only: what startup and the SDK did */}
           <StartupLog/>
         </FullPageMessage>
+        {(isOwnerDevice()) ? <ActivityLogCorner/> : null}
       </div>
     );
   }
@@ -1083,6 +1149,7 @@ function ActivityScreens() {
     return (
       <div className='contents' data-state={phase.kind}>
         <FullPageMessage><Spinner/></FullPageMessage>
+        {(isOwnerDevice()) ? <ActivityLogCorner/> : null}
       </div>
     );
   }
@@ -1233,6 +1300,8 @@ function ActivityScreens() {
         <ConnectionNotice room={setup.room} muted={phase.kind === 'games_frame'}/>
         {(presence && phase.kind !== 'games_frame') ? <PresenceSync sender={presence} phase={phase}/> : null}
         {(compact && phase.kind !== 'games_frame') ? <PipView/> : null}
+        {/* the owners' connection logs on every screen; the games half has its own corner button, with these beside it */}
+        {(setup.owner && phase.kind !== 'games_frame') ? <ActivityLogCorner/> : null}
       </GuideLinksProvider>
     </div>
   );

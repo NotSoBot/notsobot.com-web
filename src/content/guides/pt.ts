@@ -217,7 +217,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'list', items: [
               '**Arrastar:** ponha o dedo (ou o mouse) na primeira letra e deslize pelas outras. Ao soltar, a palavra é enviada. Volte para a letra anterior para desfazer um passo.',
-              '**Tocar:** toque nas letras uma por uma, cada uma encostada na anterior. Toque de novo na última, ou em **Enviar**, para enviar. Toque fora da grade para recomeçar.',
+              '**Tocar:** toque nas letras uma por uma, cada uma encostada na anterior. Toque de novo na última, ou em **Enviar**, para enviar. Tocar numa letra que não encosta na anterior (ou numa que já está na palavra) começa uma palavra nova a partir dela, e a linha acima da grade avisa. Toque fora da grade para recomeçar.',
               '**Teclado:** digite uma palavra e a grade acende um jeito de formá-la, se houver. **Enter** envia, **Backspace** tira uma letra e **Esc** limpa.',
             ]},
             {kind: 'text', text: 'As letras se tocam de lado e na diagonal. Cada casa só pode ser usada uma vez por palavra. A casa **Qu** são duas letras, Q e U juntas.'},
@@ -245,7 +245,8 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           title: 'Só você',
           blocks: [
             {kind: 'text', text: 'Quando uma rodada acaba, cada palavra que só você achou na sala ganha **2 pontos a mais**. Uma palavra que outra pessoa também achou vale o normal. Então vale a pena caçar a palavra que ninguém mais vê, mesmo uma curta.'},
-            {kind: 'text', text: 'O fim da rodada mostra as palavras de todo mundo lado a lado, com as de **só você** marcadas, e as palavras mais longas da grade que ninguém achou. Toque numa palavra para ver onde ela estava.'},
+            {kind: 'text', text: 'O fim da rodada mostra primeiro as suas palavras e depois as três melhores de cada um (toque em **+ mais** embaixo de um jogador para ver o resto), com as de **só você** marcadas, e as palavras mais longas da grade (de 4 letras ou mais) que ninguém achou. Toque numa palavra para ver onde ela estava na grade, que fica à vista enquanto você rola.'},
+            {kind: 'text', text: 'Quando a partida acaba, o placar final mostra a melhor palavra de cada jogador embaixo da posição dele, a palavra mais longa da partida e quem a achou, quais das suas palavras ninguém mais achou e a mais longa que ninguém achou na partida toda. Sozinho, no topo vem a sua melhor palavra em casas, com todas as palavras que você achou embaixo da sua pontuação, e depois a sua mais longa quando é outra e a mais longa que escapou.'},
             {kind: 'tip', text: 'Num jogo sozinho não há com quem disputar uma palavra, então não há pontos de só você.'},
           ],
         },

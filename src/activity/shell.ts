@@ -103,6 +103,9 @@ export interface ActivityShell {
   // page is still loaded. A frame not shown again in time is taken out of the page (`pagehide`). Optional: added within
   // version 1
   onShown?: (listener: () => void) => () => void,
+  // a new launch while the games half is on screen (a Join pressed on someone's Discord profile, ../editor/invites.ts
+  // `joinSecretOf`): it goes there now, leaving whatever room it's in. Optional: added within version 1
+  onLaunch?: (listener: (launch: GamesLaunch) => void) => () => void,
   // the shell's own owners' log (its startup, the Discord SDK's traffic, every profile line it sent and Discord's
   // answer), shown beside the games half's in its Connection logs. Optional: added within version 1
   log?: () => ReadonlyArray<{at: number, source: string, text: string}>,

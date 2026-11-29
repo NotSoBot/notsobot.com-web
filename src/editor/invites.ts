@@ -36,6 +36,18 @@ export function inviteCodeOf(value: unknown): string | null {
   return (typeof value === 'string' && /^[\w-]{6,32}$/.test(value)) ? value : null;
 }
 
+// A room's Join on someone's Discord profile: their line's `secrets.join` is an invite to the room, written like a
+// link's `custom_id`. Discord hands it to whoever pressed Join (its `ACTIVITY_JOIN` event, after launching the Activity
+// for them, discord-webarchive `handleActivityJoin`), who redeems it like a link's
+export function joinSecretOf(code: string): string {
+  return `${INVITE_CUSTOM_ID}${code}`;
+}
+
+// the invite code in a Join's secret, null for anything else
+export function joinSecretCode(secret: unknown): string | null {
+  return (typeof secret === 'string' && secret.startsWith(INVITE_CUSTOM_ID)) ? inviteCodeOf(secret.slice(INVITE_CUSTOM_ID.length)) : null;
+}
+
 
 export function createInvitesApi(request: EditorRequest) {
   return {
