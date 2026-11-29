@@ -160,7 +160,9 @@ export interface EditorSourceMeta {
   audio?: boolean,
   // Replace media: who picked this file and how (the file itself is the document owner's), absent on a document's
   // first source. The link it came from stays on the api
-  added_by?: {at: string, user_id: string | null, via: 'upload' | 'url'},
+  added_by?: {at: string, user_id: string | null, via: 'upload' | 'url' | 'generator'},
+  // a generator made it (Make one, or Replace with one): which and with what, the editor's Change text starts from these
+  generator?: {id: string, params: Record<string, unknown>},
 }
 
 export interface EditorSourceFile {

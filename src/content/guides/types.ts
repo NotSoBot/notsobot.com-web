@@ -8,12 +8,12 @@
 // Each language is a whole book (en.ts, es.ts, pt.ts), so a guide or section missing in one is a type error.
 
 
-export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'hold-the-line', 'loose-ends', 'game-points', 'retro', 'media-editor'] as const;
+export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'hold-the-line', 'loose-ends', 'game-points', 'retro', 'linux', 'media-editor'] as const;
 export type GuideSlug = typeof GUIDE_SLUGS[number];
 
 // where each guide's page is (notsogames-plan.md): the games' on notsogames.com, the media editor's on notsobot.com. Both
 // sites put a guide at `/guides/<slug>`
-export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'hold-the-line', 'loose-ends', 'game-points', 'retro'] as const satisfies ReadonlyArray<GuideSlug>;
+export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'hold-the-line', 'loose-ends', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
 export type GameGuideSlug = typeof GAME_GUIDE_SLUGS[number];
 export const SITE_GUIDE_SLUGS = ['media-editor'] as const satisfies ReadonlyArray<GuideSlug>;
 export type SiteGuideSlug = typeof SITE_GUIDE_SLUGS[number];
@@ -45,10 +45,12 @@ export interface GuideSectionIds {
   'drop-four': 'starting' | 'playing' | 'winning' | 'clock' | 'settings' | 'solo' | 'rooms',
   'mancala': 'starting' | 'playing' | 'kalah' | 'oware' | 'relay' | 'winning' | 'clock' | 'settings' | 'solo' | 'rooms',
   'spill': 'starting' | 'playing' | 'colours' | 'winning' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
+  'durak': 'starting' | 'playing' | 'beating' | 'throwing' | 'transfer' | 'ending' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
   'hold-the-line': 'starting' | 'drawing' | 'go' | 'bolts' | 'hearts' | 'dangers' | 'stars' | 'progress',
   'loose-ends': 'starting' | 'threads' | 'crossing' | 'stars' | 'hints' | 'boards' | 'daily' | 'progress',
   'game-points': 'earning' | 'daily-limit' | 'commands' | 'activity',
   'retro': 'starting' | 'loading' | 'your-games' | 'controls' | 'touch' | 'menu' | 'saves' | 'storage' | 'sound' | 'source',
+  'linux': 'starting' | 'desktop' | 'apps' | 'terminals' | 'screen' | 'saving' | 'network' | 'sharing' | 'settings' | 'requirements' | 'source',
   'media-editor': 'opening' | 'start-screen' | 'who' | 'together' | 'watch-only' | 'managing' | 'invites' | 'templates' | 'posting' | 'premium',
 }
 

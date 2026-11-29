@@ -5,6 +5,7 @@
 // proxy as its file. A version mismatch answers 409 like the api.
 
 import type { EditorCatalogue, EditorDocument, EditorJob, EditorStep, EditorTemplate } from '@/editor/types';
+import { defaultParams } from '@/editor/stack';
 
 import { MOCK_COMMAND_PREVIEWS } from './commandPreviews';
 import catalogueJson from './editorCatalogue.json';
@@ -224,12 +225,13 @@ export function registerEditorMocks(route: Route, error: MakeError): void {
   });
 
   // a generator's media: its preview image stands in for what it makes, a blank canvas is drawn for real
-  route('POST', '/editor/documents/generate', (_, { body }) => {
-    const generator = catalogue().generators?.find((item) => item.id === body.generator);
+  // a generator's media: its commands page preview stands in (the canvas is drawn, its size and colour show)
+  const generatedMedia = (generatorId: unknown, raw: unknown) => {
+    const generator = catalogue().generators?.find((item) => item.id === generatorId);
     if (!generator) {
-      throw error(400, 50001, `Unknown generator '${String(body.generator)}'`);
+      throw error(400, 50001, `Unknown generator '${String(generatorId)}'`);
     }
-    const params = (body.params ?? {}) as Record<string, unknown>;
+    const params = (raw ?? {}) as Record<string, unknown>;
     let url = generator.thumbnail?.url ?? SAMPLE;
     let width = generator.thumbnail?.width ?? 512;
     let height = generator.thumbnail?.height ?? 512;
@@ -244,9 +246,15 @@ export function registerEditorMocks(route: Route, error: MakeError): void {
       context.fillRect(0, 0, width, height);
       url = canvas.toDataURL('image/png');
     }
+    return {generator, url, width, height};
+  };
+
+  route('POST', '/editor/documents/generate', (_, { body }) => {
+    const { generator, url, width, height } = generatedMedia(body.generator, body.params);
     nextId += 1;
     const id = String(nextId);
     const document = makeDocument(id, url, generator.id, 'image/png', width, height);
+    document.source_meta.generator = {id: generator.id, params: {...defaultParams(generator), ...(body.params as Record<string, unknown>)}};
     documents.set(id, document);
     return document;
   });
@@ -305,11 +313,22 @@ export function registerEditorMocks(route: Route, error: MakeError): void {
   });
 
   // Replace media: a new source under the same steps, an audio effect on a picture is refused like the api does
-  route('PUT', '/editor/documents/(\\d+)/source', (match, { body }) => {
+  const replaceSource = (match: RegExpMatchArray, version: unknown, fresh: () => EditorDocument) => {
     const document = find(match[1]);
-    if (Number(body.version) !== document.version) {
+    if (Number(version) !== document.version) {
       throw error(409, 50053, 'This document was changed since you loaded it', {version: document.version});
     }
+    return swapSource(document, fresh());
+  };
+
+  route('PUT', '/editor/documents/(\\d+)/source/generate', (match, { body }) => replaceSource(match, body.version, () => {
+    const { generator, url, width, height } = generatedMedia(body.generator, body.params);
+    const fresh = makeDocument(match[1], url, generator.id, 'image/png', width, height);
+    fresh.source_meta.generator = {id: generator.id, params: {...defaultParams(generator), ...(body.params as Record<string, unknown>)}};
+    return fresh;
+  }));
+
+  route('PUT', '/editor/documents/(\\d+)/source', (match, { body }) => replaceSource(match, body.version, () => {
     const file = body.file as File | undefined;
     const link = body.url as string | undefined;
     if (!file && !link) {
@@ -318,7 +337,10 @@ export function registerEditorMocks(route: Route, error: MakeError): void {
     const url = (file) ? URL.createObjectURL(file) : link!;
     const mimetype = file?.type || 'image/png';
     const filename = (file?.name ?? link!.split('/').pop() ?? 'media').replace(/\.[^.]+$/, '');
-    const fresh = makeDocument(document.id, url, filename, mimetype, 512, 512);
+    return makeDocument(match[1], url, filename, mimetype, 512, 512);
+  }));
+
+  function swapSource(document: EditorDocument, fresh: EditorDocument): EditorDocument {
     const kind = fresh.source_meta.kind;
     const effects = new Map(catalogue().effects.map((effect) => [effect.id, effect]));
     const bad = document.steps.findIndex((step) => !step.hidden && !effects.get(step.effect)?.kinds.includes(kind));
@@ -336,7 +358,7 @@ export function registerEditorMocks(route: Route, error: MakeError): void {
       updated: new Date().toISOString(),
     });
     return document;
-  });
+  }
 
   route('DELETE', '/editor/documents/(\\d+)', (match) => {
     find(match[1]);

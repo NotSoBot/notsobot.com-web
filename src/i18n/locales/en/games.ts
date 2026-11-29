@@ -58,6 +58,11 @@ export const Games = {
   'games.settings.motion': 'Motion',
   'games.settings.less_motion': 'Less motion',
   'games.settings.less_motion_hint': 'Turns off animations like the countdown, word pops and slides. Your device’s reduce motion setting always applies.',
+  'games.settings.cards': 'Cards',
+  'games.settings.four_colour': 'Four-colour suits',
+  'games.settings.four_colour_hint': 'Diamonds turn blue and clubs green, so every suit has its own colour. Suits keep their shapes either way.',
+  'games.settings.auto_done': 'Skip throw-ins I can’t make',
+  'games.settings.auto_done_hint': 'In Durak, when a throw-in window opens and nothing in your hand fits, Done is pressed for you after a moment.',
   // the Discord profile switch (ProfileStatusSection): the permission for the profile line, the shell's (src/activity/shell.ts `profileStatus`)
   'games.settings.profile': 'Discord profile',
   'games.settings.profile_status': 'Show what I’m doing on my Discord profile',
@@ -184,6 +189,7 @@ export const Games = {
   'games.drop.title': 'Drop Four',
   'games.mancala.title': 'Mancala',
   'games.spill.title': 'Spill',
+  'games.durak.title': 'Durak',
 
   // Letter Trail (src/activity-games/LetterTrail.tsx)
   'games.letters.title': 'Letter Trail',

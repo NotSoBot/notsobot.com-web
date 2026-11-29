@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { launchScreen, launchTemplateCode } from './activityLaunch';
+import { launchScreen, launchSharedGame, launchTemplateCode } from './activityLaunch';
 
 
 describe('launchTemplateCode', () => {
@@ -49,5 +49,24 @@ describe('launchScreen', () => {
 
   it('starts a new edit whatever the surface when something was launched on', () => {
     expect(launchScreen('entry_point_join', true)).toBe('start');
+  });
+});
+
+
+describe('launchSharedGame', () => {
+  it('opens a game result\'s Play in its game, on the games side', () => {
+    expect(launchScreen('game_post', false)).toBe('games');
+    expect(launchSharedGame({surface: 'game_post', game: 'hold_line'})).toBe('hold_line');
+  });
+
+  it('opens on the Games tab without the game, or one this build does not know', () => {
+    // the api leaves it out of someone else's launch and of their own once it's not fresh
+    expect(launchSharedGame({surface: 'game_post'})).toBeNull();
+    expect(launchSharedGame({surface: 'game_post', game: 'chess'})).toBeNull();
+  });
+
+  it('is only ever the game of a game result\'s launch', () => {
+    expect(launchSharedGame({surface: 'games', game: 'hold_line'})).toBeNull();
+    expect(launchSharedGame(null)).toBeNull();
   });
 });

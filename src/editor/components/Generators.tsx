@@ -1,4 +1,4 @@
-import { FileUp, ImagePlus, X } from 'lucide-react';
+import { FileUp, ImagePlus, QrCode, Square, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { ColorPicker } from '@/components/ui/ColorPicker';
@@ -7,6 +7,7 @@ import { CharCounter } from '@/components/ui/form';
 import { Modal } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/Spinner';
 import { useI18n } from '@/i18n';
+import { cn } from '@/lib/utils';
 
 import { defaultParams, paramLabel } from '../stack';
 import type { EditorGenerator, EditorParam } from '../types';
@@ -17,16 +18,20 @@ const INPUT = 'w-full rounded-lg border border-line-strong bg-deep px-2.5 text-s
 
 // The start screen's "Make one": generators whose media is the new document's start, its commands page preview as the
 // tile (the same sample under each, like the effect tiles)
-export function GeneratorGrid({ generators, disabled, onPick }: {
+export function GeneratorGrid({ generators, disabled, onPick, compact = false, phoneLimit }: {
   generators: Array<EditorGenerator>,
   disabled: boolean,
   onPick: (generator: EditorGenerator) => void,
+  // in a dialog (Replace media): smaller tiles, more to a row
+  compact?: boolean,
+  // on a phone only these many show (three rows), the rest after Show all. Wider screens fit them all in three rows
+  phoneLimit?: number,
 }) {
   const { t } = useI18n();
   return (
-    <ul className='grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-6'>
-      {generators.map((generator) => (
-        <li key={generator.id}>
+    <ul className={cn('grid gap-2.5', (compact) ? 'grid-cols-3 gap-2 min-[420px]:grid-cols-4 sm:grid-cols-5' : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-6')}>
+      {generators.map((generator, index) => (
+        <li key={generator.id} className={(phoneLimit !== undefined && index >= phoneLimit) ? 'max-sm:hidden' : undefined}>
           <button
             type='button'
             disabled={disabled}
@@ -37,11 +42,15 @@ export function GeneratorGrid({ generators, disabled, onPick }: {
             <span className='flex aspect-square w-full items-center justify-center overflow-hidden rounded-md bg-deep'>
               {(generator.thumbnail && generator.thumbnail.mimetype.startsWith('image/')) ? (
                 <img src={generator.thumbnail.url} alt='' loading='lazy' className='size-full object-cover'/>
+              ) : (generator.id === 'canvas') ? (
+                <Square aria-hidden className='size-7 fill-white/90 text-white/90'/>
+              ) : (generator.id === 'qrcode') ? (
+                <QrCode aria-hidden className='size-7 text-fg'/>
               ) : (
                 <ImagePlus aria-hidden className='size-6 text-muted'/>
               )}
             </span>
-            <span className='truncate px-0.5 text-xs font-semibold text-fg'>{generator.name}</span>
+            <span className='line-clamp-2 px-0.5 text-xs leading-snug font-semibold text-fg'>{generator.name}</span>
           </button>
         </li>
       ))}
@@ -81,6 +90,7 @@ function GeneratorField({ param, multiline, value, onChange }: {
       return (
         <div className='flex items-center justify-between gap-2'>
           <label htmlFor={id} className='text-[13px] text-muted'>{paramLabel(param)}</label>
+          <span className='flex items-center gap-1.5'>
           <input
             id={id}
             type='number'
@@ -90,6 +100,8 @@ function GeneratorField({ param, multiline, value, onChange }: {
             onChange={(event) => onChange(Number(event.target.value))}
             className={`${INPUT} h-9 w-28 text-right font-mono tabular-nums`}
           />
+          <span aria-hidden className='w-5 text-xs text-subtle'>{(param.name === 'width' || param.name === 'height' || param.name === 'size') ? 'px' : ''}</span>
+          </span>
         </div>
       );
     case 'color':
@@ -206,67 +218,128 @@ function PortraitField({ value, onChange }: {value: GeneratorPortrait | null, on
 }
 
 
-export function GeneratorDialog({ generator, onClose, onMake }: {
+// One generator's fields and its Make button: in its own dialog on the start screen, inside Replace media's dialog there
+// (`replacing`: no portrait, the card keeps its own, and the button says what happens)
+// Blank Canvas's shapes, one press for both numbers (within the api's 16-2048)
+const CANVAS_SIZES = [
+  {key: 'square', width: 1024, height: 1024},
+  {key: 'wide', width: 1920, height: 1080},
+  {key: 'tall', width: 1080, height: 1920},
+  {key: 'banner', width: 1500, height: 500},
+] as const;
+
+
+export function GeneratorForm({ generator, onCancel, onMake, titleId, replacing = false, cancelLabel, initialParams, submitLabel }: {
   generator: EditorGenerator,
-  onClose: () => void,
+  onCancel: () => void,
   // `portrait`: the card's picture (generators with a `portrait_effect`), it becomes the source with that effect on it
   onMake: (params: Record<string, unknown>, portrait: GeneratorPortrait | null) => Promise<string | null>,
+  titleId?: string,
+  replacing?: boolean,
+  cancelLabel?: string,
+  // Change text: what made the media now (the api's checked params), over the generator's defaults
+  initialParams?: Record<string, unknown>,
+  submitLabel?: string,
 }) {
   const { t } = useI18n();
-  const titleId = useId();
   const [ portrait, setPortrait ] = useState<GeneratorPortrait | null>(null);
-  const [ params, setParams ] = useState<Record<string, unknown>>(() => defaultParams(generator));
+  const [ params, setParams ] = useState<Record<string, unknown>>(() => ({...defaultParams(generator), ...initialParams}));
   const [ pending, setPending ] = useState(false);
   const [ error, setError ] = useState<string | null>(null);
+  const portraitShown = Boolean(generator.portrait_effect && !replacing);
 
   const text = generator.params.find((param) => param.kind === 'text');
   const missingText = Boolean(text && !String(params[text.name] ?? '').trim());
 
   return (
-    <Modal labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-md'>
-      <form
-        className='flex flex-col gap-4 p-5 sm:p-6'
-        data-state={(pending) ? 'pending' : (error) ? 'error' : 'idle'}
-        onSubmit={async (event) => {
-          event.preventDefault();
-          if (pending || missingText) {
-            return;
-          }
-          setPending(true);
-          setError(null);
-          const failure = await onMake(params, (generator.portrait_effect) ? portrait : null);
-          if (failure !== null) {
-            setError(failure);
-            setPending(false);
-          }
-        }}
-      >
-        <div className='flex items-center gap-3 pr-10'>
-          {(generator.thumbnail && generator.thumbnail.mimetype.startsWith('image/')) ? (
-            <img src={generator.thumbnail.url} alt='' className='size-12 shrink-0 rounded-md object-cover'/>
-          ) : null}
-          <h2 id={titleId} className='text-lg font-semibold text-white'>{generator.name}</h2>
+    <form
+      className='flex flex-col gap-4'
+      data-state={(pending) ? 'pending' : (error) ? 'error' : 'idle'}
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (pending || missingText) {
+          return;
+        }
+        setPending(true);
+        setError(null);
+        const failure = await onMake(params, (portraitShown) ? portrait : null);
+        if (failure !== null) {
+          setError(failure);
+          setPending(false);
+        }
+      }}
+    >
+      <div className='flex items-center gap-3 pr-10'>
+        {(generator.thumbnail && generator.thumbnail.mimetype.startsWith('image/')) ? (
+          <img src={generator.thumbnail.url} alt='' className='size-12 shrink-0 rounded-md object-cover'/>
+        ) : null}
+        <h2 id={titleId} className='text-lg font-semibold text-white'>{generator.name}</h2>
+      </div>
+      {(generator.multiline) ? <p className='-mt-2 text-xs text-subtle'>{t('editor.generate.lines_hint')}</p> : null}
+      {(generator.id === 'canvas') ? (
+        <div role='group' aria-label={t('editor.generate.sizes')} className='flex flex-wrap gap-1.5'>
+          {CANVAS_SIZES.map((size) => {
+            const on = Number(params.width) === size.width && Number(params.height) === size.height;
+            return (
+              <button
+                key={size.key}
+                type='button'
+                aria-pressed={on}
+                onClick={() => setParams((current) => ({...current, width: size.width, height: size.height}))}
+                className={cn('flex min-h-9 flex-col items-start rounded-lg border px-2.5 py-1 text-left text-xs transition-colors', (on) ? 'border-brand bg-brand/15 text-white' : 'border-line-strong text-muted hover:text-fg')}
+              >
+                <span className='font-semibold'>{t(`editor.generate.size_${size.key}`)}</span>
+                <span className='font-mono tabular-nums text-subtle'>{size.width}×{size.height}</span>
+              </button>
+            );
+          })}
         </div>
-        {(generator.multiline) ? <p className='-mt-2 text-xs text-subtle'>{t('editor.generate.lines_hint')}</p> : null}
-        {generator.params.map((param) => (
-          <GeneratorField
-            key={param.name}
-            param={param}
-            multiline={generator.multiline}
-            value={params[param.name]}
-            onChange={(value) => setParams((current) => ({...current, [param.name]: value}))}
-          />
-        ))}
-        {(generator.portrait_effect) ? <PortraitField value={portrait} onChange={setPortrait}/> : null}
-        {(error) ? <DialogError>{error}</DialogError> : null}
-        <div className='flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
-          <button type='button' className='btn btn-secondary' onClick={onClose} disabled={pending}>{t('common.cancel')}</button>
-          <button type='submit' className='btn btn-primary' disabled={pending || missingText}>
-            {(pending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
-            {(pending) ? t('editor.generate.making') : t('editor.generate.make')}
-          </button>
-        </div>
-      </form>
+      ) : null}
+      {generator.params.map((param) => (
+        <GeneratorField
+          key={param.name}
+          param={param}
+          multiline={generator.multiline}
+          value={params[param.name]}
+          onChange={(value) => setParams((current) => ({...current, [param.name]: value}))}
+        />
+      ))}
+      {(portraitShown) ? <PortraitField value={portrait} onChange={setPortrait}/> : null}
+      {(error) ? <DialogError>{error}</DialogError> : null}
+      <div className='flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
+        <button type='button' className='btn btn-secondary' onClick={onCancel} disabled={pending}>{cancelLabel ?? t('common.cancel')}</button>
+        <button type='submit' className='btn btn-primary' disabled={pending || missingText}>
+          {(pending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+          {(pending) ? t('editor.generate.making', {name: generator.name}) : submitLabel ?? ((replacing) ? t('editor.replace.make') : t('editor.generate.make'))}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+
+export function GeneratorDialog({ generator, onClose, onMake }: {
+  generator: EditorGenerator,
+  onClose: () => void,
+  onMake: (params: Record<string, unknown>, portrait: GeneratorPortrait | null) => Promise<string | null>,
+}) {
+  const titleId = useId();
+  const [ busy, setBusy ] = useState(false);
+  return (
+    <Modal labelledBy={titleId} onClose={() => !busy && onClose()} className='max-w-md'>
+      <div className='p-5 sm:p-6'>
+        <GeneratorForm
+          generator={generator}
+          titleId={titleId}
+          onCancel={onClose}
+          onMake={async (params, portrait) => {
+            setBusy(true);
+            const failure = await onMake(params, portrait);
+            setBusy(false);
+            return failure;
+          }}
+        />
+      </div>
     </Modal>
   );
 }

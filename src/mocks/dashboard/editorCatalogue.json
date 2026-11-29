@@ -863,7 +863,7 @@
         "video"
       ],
       "ml": false,
-      "name": "Circles",
+      "name": "Radial Blur",
       "params": [
         {
           "name": "scale",
@@ -1005,7 +1005,18 @@
       ],
       "ml": false,
       "name": "Exo",
-      "params": [],
+      "params": [
+        {
+          "name": "swirl",
+          "kind": "boolean",
+          "default": false
+        },
+        {
+          "name": "rain",
+          "kind": "boolean",
+          "default": false
+        }
+      ],
       "temporal": false,
       "thumbnail": {
         "url": "https://cdn.nsb.gg/assets/commands/b53afd65648bad592102f6c54ba9408c1c4e98ea4164be4369c125f6ab0ac729.webp",
@@ -1259,7 +1270,7 @@
         "video"
       ],
       "ml": false,
-      "name": "Rain",
+      "name": "Rainbow Tint",
       "params": [],
       "temporal": false,
       "thumbnail": {
@@ -1280,7 +1291,7 @@
         "video"
       ],
       "ml": false,
-      "name": "Gold Rain",
+      "name": "Rainbow Gold",
       "params": [],
       "temporal": false,
       "thumbnail": {
@@ -1372,6 +1383,61 @@
         "height": 360,
         "duration": 6500
       },
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.derain",
+      "group": "style",
+      "id": "derain",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Derain",
+      "params": [],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.phosimp",
+      "group": "style",
+      "id": "phosimp",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "PhoSimp",
+      "params": [
+        {
+          "name": "filter",
+          "kind": "integer",
+          "default": 2,
+          "minimum": 0,
+          "maximum": 1000,
+          "formula": true
+        },
+        {
+          "name": "filter_2",
+          "kind": "integer",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 1000,
+          "formula": true
+        },
+        {
+          "name": "filter_3",
+          "kind": "integer",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 1000,
+          "formula": true
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
       "template_blocked": false
     },
     {
@@ -1964,6 +2030,123 @@
         "height": 512,
         "duration": 0
       },
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.distort",
+      "group": "distort",
+      "id": "distort",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Distort",
+      "params": [
+        {
+          "name": "method",
+          "kind": "choice",
+          "default": "ARC",
+          "choices": [
+            "ARC",
+            "BARREL",
+            "BARREL_INVERSE",
+            "CYLINDER_2_PLANE",
+            "PLANE_2_CYLINDER",
+            "POLAR",
+            "DEPOLAR",
+            "SCALE_ROTATE_TRANSLATE"
+          ]
+        },
+        {
+          "name": "arguments",
+          "kind": "text",
+          "default": "120",
+          "max_length": 100
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.wave.vegas",
+      "group": "distort",
+      "id": "vegaswave",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "VEGAS Wave",
+      "params": [
+        {
+          "name": "x_intensity",
+          "kind": "number",
+          "default": 0.05,
+          "minimum": -0.5,
+          "maximum": 0.5,
+          "formula": true
+        },
+        {
+          "name": "x_frequency",
+          "kind": "number",
+          "default": 4.0,
+          "minimum": 0.0,
+          "maximum": 40.0,
+          "formula": true
+        },
+        {
+          "name": "x_speed",
+          "kind": "number",
+          "default": 0.0,
+          "minimum": -20.0,
+          "maximum": 20.0,
+          "formula": true
+        },
+        {
+          "name": "x_phase",
+          "kind": "number",
+          "default": 0.0,
+          "minimum": -6.3,
+          "maximum": 6.3,
+          "formula": true
+        },
+        {
+          "name": "y_intensity",
+          "kind": "number",
+          "default": 0.05,
+          "minimum": -0.5,
+          "maximum": 0.5,
+          "formula": true
+        },
+        {
+          "name": "y_frequency",
+          "kind": "number",
+          "default": 4.0,
+          "minimum": 0.0,
+          "maximum": 40.0,
+          "formula": true
+        },
+        {
+          "name": "y_speed",
+          "kind": "number",
+          "default": 0.0,
+          "minimum": -20.0,
+          "maximum": 20.0,
+          "formula": true
+        },
+        {
+          "name": "y_phase",
+          "kind": "number",
+          "default": 0.0,
+          "minimum": -6.3,
+          "maximum": 6.3,
+          "formula": true
+        }
+      ],
+      "temporal": true,
+      "thumbnail": null,
       "template_blocked": false
     },
     {
@@ -2779,7 +2962,7 @@
         "video"
       ],
       "ml": false,
-      "name": "Side to Side",
+      "name": "Flip Side to Side",
       "params": [],
       "temporal": true,
       "thumbnail": {
@@ -2800,7 +2983,7 @@
         "video"
       ],
       "ml": false,
-      "name": "Up and Down",
+      "name": "Flip Up and Down",
       "params": [],
       "temporal": true,
       "thumbnail": {
@@ -2920,6 +3103,70 @@
       "template_blocked": false
     },
     {
+      "command_id": "media.iv.manipulation.wave.animated",
+      "group": "animate",
+      "id": "waves",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Waves",
+      "params": [
+        {
+          "name": "amplitude",
+          "kind": "integer",
+          "default": 10,
+          "minimum": -200,
+          "maximum": 200,
+          "formula": true
+        },
+        {
+          "name": "wave_length",
+          "kind": "integer",
+          "default": 64,
+          "minimum": 1.0,
+          "maximum": 1000,
+          "formula": true
+        },
+        {
+          "name": "speed",
+          "kind": "integer",
+          "default": 1,
+          "minimum": 1.0,
+          "maximum": 10.0,
+          "formula": true
+        }
+      ],
+      "temporal": true,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.overlay.flies",
+      "group": "animate",
+      "id": "flies",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Flies",
+      "params": [
+        {
+          "name": "amount",
+          "kind": "integer",
+          "default": 5,
+          "minimum": 1.0,
+          "maximum": 30,
+          "formula": true
+        }
+      ],
+      "temporal": true,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
       "command_id": "media.iv.manipulation.caption",
       "group": "text",
       "id": "caption",
@@ -3025,40 +3272,6 @@
       "template_blocked": false
     },
     {
-      "command_id": "media.i.create.lucia",
-      "group": "text",
-      "id": "lucia",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Lucia Card",
-      "params": [
-        {
-          "name": "text",
-          "kind": "text",
-          "default": "go to bed before 3am",
-          "max_length": 200
-        },
-        {
-          "name": "title",
-          "kind": "text",
-          "default": "",
-          "max_length": 50
-        },
-        {
-          "name": "name",
-          "kind": "text",
-          "default": "",
-          "max_length": 32
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
       "command_id": "media.iv.manipulation.meme",
       "group": "text",
       "id": "meme",
@@ -3112,6 +3325,40 @@
         "height": 682,
         "duration": 0
       },
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.i.create.lucia",
+      "group": "text",
+      "id": "lucia",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Lucia Card",
+      "params": [
+        {
+          "name": "text",
+          "kind": "text",
+          "default": "go to bed before 3am",
+          "max_length": 200
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "default": "",
+          "max_length": 50
+        },
+        {
+          "name": "name",
+          "kind": "text",
+          "default": "",
+          "max_length": 32
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
       "template_blocked": false
     },
     {
@@ -3532,6 +3779,92 @@
       "template_blocked": false
     },
     {
+      "command_id": "media.av.tools.autosubtitle",
+      "group": "text",
+      "id": "autosubtitle",
+      "kinds": [
+        "video"
+      ],
+      "ml": true,
+      "name": "Auto Subtitles",
+      "params": [
+        {
+          "name": "highlight",
+          "kind": "boolean",
+          "default": false
+        },
+        {
+          "name": "yellow",
+          "kind": "boolean",
+          "default": false
+        },
+        {
+          "name": "translate",
+          "kind": "text",
+          "default": "",
+          "max_length": 10
+        }
+      ],
+      "temporal": true,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.timecode.vegas",
+      "group": "text",
+      "id": "vegastimecode",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Timecode",
+      "params": [
+        {
+          "name": "x",
+          "kind": "choice",
+          "default": "RIGHT",
+          "choices": [
+            "LEFT",
+            "CENTER",
+            "RIGHT"
+          ]
+        },
+        {
+          "name": "y",
+          "kind": "choice",
+          "default": "BOTTOM",
+          "choices": [
+            "TOP",
+            "CENTER",
+            "BOTTOM"
+          ]
+        },
+        {
+          "name": "type",
+          "kind": "choice",
+          "default": "DROP",
+          "choices": [
+            "TIME",
+            "SECONDS",
+            "TIMEFRAMES",
+            "FRAMES",
+            "FEET16",
+            "FEET35",
+            "IVTC",
+            "FILM",
+            "EBU",
+            "NONDROP",
+            "DROP",
+            "SMPTE30"
+          ]
+        }
+      ],
+      "temporal": true,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
       "command_id": "media.i.manipulation.face.alien",
       "group": "faces",
       "id": "facealien",
@@ -3854,7 +4187,7 @@
         "video"
       ],
       "ml": true,
-      "name": "Lenin",
+      "name": "Old Photo",
       "params": [],
       "temporal": false,
       "thumbnail": {
@@ -3957,6 +4290,256 @@
       "template_blocked": false
     },
     {
+      "command_id": "media.iv.manipulation.face.cutout",
+      "group": "faces",
+      "id": "facecutout",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": true,
+      "name": "Face Cutout",
+      "params": [
+        {
+          "name": "size",
+          "kind": "number",
+          "default": 1.8,
+          "minimum": 1.0,
+          "maximum": 3.0,
+          "formula": true
+        },
+        {
+          "name": "cover",
+          "kind": "boolean",
+          "default": false
+        },
+        {
+          "name": "color",
+          "kind": "color",
+          "default": "#ffcc00"
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.draw.objects",
+      "group": "faces",
+      "id": "drawobjects",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": true,
+      "name": "Show Objects",
+      "params": [],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.face.swap",
+      "group": "faces",
+      "id": "faceswap",
+      "kinds": [
+        "image"
+      ],
+      "ml": true,
+      "name": "Face Swap",
+      "params": [
+        {
+          "name": "media",
+          "kind": "media",
+          "default": null,
+          "optional": true,
+          "accepts": [
+            "image",
+            "video"
+          ]
+        },
+        {
+          "name": "max_faces",
+          "kind": "integer",
+          "default": 1,
+          "minimum": 1.0,
+          "maximum": 8.0
+        },
+        {
+          "name": "clip_start",
+          "kind": "time",
+          "default": 0.0,
+          "minimum": 0,
+          "maximum": 600
+        },
+        {
+          "name": "clip_end",
+          "kind": "time",
+          "default": null,
+          "minimum": 0,
+          "maximum": 600,
+          "optional": true
+        },
+        {
+          "name": "file_steps",
+          "kind": "steps",
+          "default": []
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.face.swap.kirk",
+      "group": "faces",
+      "id": "faceswappreset",
+      "kinds": [
+        "image"
+      ],
+      "ml": true,
+      "name": "Face Swap Preset",
+      "params": [
+        {
+          "name": "face",
+          "kind": "choice",
+          "default": "KIRK",
+          "choices": [
+            "BUSCEMI",
+            "CHAD",
+            "KIRK"
+          ]
+        },
+        {
+          "name": "max_faces",
+          "kind": "integer",
+          "default": 8,
+          "minimum": 1.0,
+          "maximum": 8.0
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.overlay.face",
+      "group": "faces",
+      "id": "overlayface",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": true,
+      "name": "Face Overlay",
+      "params": [
+        {
+          "name": "media",
+          "kind": "media",
+          "default": null,
+          "optional": true,
+          "accepts": [
+            "image",
+            "video"
+          ]
+        },
+        {
+          "name": "part",
+          "kind": "choice",
+          "default": "FACE",
+          "choices": [
+            "FACE",
+            "EYES",
+            "MOUTH"
+          ]
+        },
+        {
+          "name": "size",
+          "kind": "number",
+          "default": 1.0,
+          "minimum": 0.2,
+          "maximum": 3.0,
+          "unit": "percent"
+        },
+        {
+          "name": "clip_start",
+          "kind": "time",
+          "default": 0.0,
+          "minimum": 0,
+          "maximum": 600
+        },
+        {
+          "name": "clip_end",
+          "kind": "time",
+          "default": null,
+          "minimum": 0,
+          "maximum": 600,
+          "optional": true
+        },
+        {
+          "name": "file_steps",
+          "kind": "steps",
+          "default": []
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.face.above",
+      "group": "faces",
+      "id": "abovehead",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": true,
+      "name": "Above Head",
+      "params": [
+        {
+          "name": "media",
+          "kind": "media",
+          "default": null,
+          "optional": true,
+          "accepts": [
+            "image",
+            "video"
+          ]
+        },
+        {
+          "name": "size",
+          "kind": "number",
+          "default": 1.0,
+          "minimum": 0.25,
+          "maximum": 3.0
+        },
+        {
+          "name": "clip_start",
+          "kind": "time",
+          "default": 0.0,
+          "minimum": 0,
+          "maximum": 600
+        },
+        {
+          "name": "clip_end",
+          "kind": "time",
+          "default": null,
+          "minimum": 0,
+          "maximum": 600,
+          "optional": true
+        },
+        {
+          "name": "file_steps",
+          "kind": "steps",
+          "default": []
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
       "command_id": "media.iv.manipulation.instant.camera",
       "group": "scenes",
       "id": "instantcamera",
@@ -4023,7 +4606,7 @@
         "video"
       ],
       "ml": false,
-      "name": "Billboard",
+      "name": "$100 Bill",
       "params": [],
       "temporal": false,
       "thumbnail": {
@@ -4825,6 +5408,353 @@
       "template_blocked": false
     },
     {
+      "command_id": "media.iv.manipulation.hue.shift.hsv.ffmpeg",
+      "group": "adjust",
+      "id": "hueshifthsvffmpeg",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Hue & Saturation",
+      "params": [
+        {
+          "name": "hue",
+          "kind": "integer",
+          "default": 90,
+          "minimum": -180,
+          "maximum": 180,
+          "formula": true
+        },
+        {
+          "name": "saturation",
+          "kind": "number",
+          "default": 1.0,
+          "minimum": -2,
+          "maximum": 4,
+          "formula": true
+        },
+        {
+          "name": "brightness",
+          "kind": "number",
+          "default": 0.0,
+          "minimum": -1,
+          "maximum": 1,
+          "formula": true
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.hue.shift.ccs",
+      "group": "adjust",
+      "id": "hueshiftccs",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Color Corrector",
+      "params": [
+        {
+          "name": "hue",
+          "kind": "number",
+          "default": 30.0,
+          "minimum": -180,
+          "maximum": 180,
+          "formula": true
+        },
+        {
+          "name": "saturation",
+          "kind": "number",
+          "default": 1.0,
+          "minimum": 0.0,
+          "maximum": 4,
+          "formula": true
+        },
+        {
+          "name": "gamma",
+          "kind": "number",
+          "default": 1.0,
+          "minimum": 0.1,
+          "maximum": 4,
+          "formula": true
+        },
+        {
+          "name": "gain",
+          "kind": "number",
+          "default": 1.0,
+          "minimum": 0.0,
+          "maximum": 4,
+          "formula": true
+        },
+        {
+          "name": "offset",
+          "kind": "number",
+          "default": 0.0,
+          "minimum": -128,
+          "maximum": 128,
+          "formula": true
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.hue.curve.rgba",
+      "group": "adjust",
+      "id": "huecurvergba",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Curves",
+      "params": [
+        {
+          "name": "channel",
+          "kind": "choice",
+          "default": "ALL",
+          "choices": [
+            "ALL",
+            "RED",
+            "GREEN",
+            "BLUE",
+            "ALPHA"
+          ]
+        },
+        {
+          "name": "black",
+          "kind": "number",
+          "default": 0.0,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "formula": true
+        },
+        {
+          "name": "shadows",
+          "kind": "number",
+          "default": 0.2,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "formula": true
+        },
+        {
+          "name": "midtones",
+          "kind": "number",
+          "default": 0.5,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "formula": true
+        },
+        {
+          "name": "highlights",
+          "kind": "number",
+          "default": 0.8,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "formula": true
+        },
+        {
+          "name": "white",
+          "kind": "number",
+          "default": 1.0,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "formula": true
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.gradient.map",
+      "group": "adjust",
+      "id": "gradientmap",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Gradient Map",
+      "params": [
+        {
+          "name": "shadows",
+          "kind": "color",
+          "default": "#000080"
+        },
+        {
+          "name": "midtones",
+          "kind": "color",
+          "default": "#ff8000"
+        },
+        {
+          "name": "highlights",
+          "kind": "color",
+          "default": "#ffffff"
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.color.remove",
+      "group": "adjust",
+      "id": "colorremove",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Remove Color",
+      "params": [
+        {
+          "name": "pick_color",
+          "kind": "boolean",
+          "default": false
+        },
+        {
+          "name": "color",
+          "kind": "color",
+          "default": "#00ff00"
+        },
+        {
+          "name": "similarity",
+          "kind": "number",
+          "default": 0.1,
+          "minimum": 0.01,
+          "maximum": 0.5,
+          "formula": true
+        },
+        {
+          "name": "blend",
+          "kind": "number",
+          "default": 0.0,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "formula": true
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.invert.lab",
+      "group": "adjust",
+      "id": "inverselab",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Invert (Lab)",
+      "params": [
+        {
+          "name": "lightness",
+          "kind": "boolean",
+          "default": true
+        },
+        {
+          "name": "a",
+          "kind": "boolean",
+          "default": false
+        },
+        {
+          "name": "b",
+          "kind": "boolean",
+          "default": false
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.swap.rgba",
+      "group": "adjust",
+      "id": "swaprgba",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Swap RGB",
+      "params": [
+        {
+          "name": "channels",
+          "kind": "choice",
+          "default": "BGR",
+          "choices": [
+            "BGR",
+            "BRG",
+            "GBR",
+            "GRB",
+            "RBG",
+            "RRR",
+            "GGG",
+            "BBB",
+            "R00",
+            "0G0",
+            "00B"
+          ]
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": null,
+      "group": "edit",
+      "id": "value",
+      "kinds": [
+        "audio",
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Value",
+      "params": [
+        {
+          "name": "name",
+          "kind": "text",
+          "default": "amount",
+          "max_length": 16
+        },
+        {
+          "name": "number",
+          "kind": "number",
+          "default": 50,
+          "minimum": -1000000,
+          "maximum": 1000000,
+          "formula": true
+        },
+        {
+          "name": "minimum",
+          "kind": "number",
+          "default": 0,
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        {
+          "name": "maximum",
+          "kind": "number",
+          "default": 100,
+          "minimum": -1000000,
+          "maximum": 1000000
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
       "command_id": "media.iv.tools.crop",
       "group": "edit",
       "id": "crop",
@@ -5533,6 +6463,573 @@
       "template_blocked": false
     },
     {
+      "command_id": "media.iv.manipulation.resize",
+      "group": "edit",
+      "id": "scale",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Scale",
+      "params": [
+        {
+          "name": "scale",
+          "kind": "number",
+          "default": 2.0,
+          "minimum": 0.1,
+          "maximum": 4,
+          "formula": true
+        },
+        {
+          "name": "kernel",
+          "kind": "choice",
+          "default": "AUTO",
+          "choices": [
+            "AUTO",
+            "NEAREST",
+            "BILINEAR",
+            "BICUBIC",
+            "LANCZOS_3"
+          ]
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.resize",
+      "group": "edit",
+      "id": "contain",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Fit and Pad",
+      "params": [
+        {
+          "name": "width",
+          "kind": "number",
+          "default": 1.0,
+          "minimum": 0.1,
+          "maximum": 4.0,
+          "unit": "percent",
+          "formula": true
+        },
+        {
+          "name": "height",
+          "kind": "number",
+          "default": 1.5,
+          "minimum": 0.1,
+          "maximum": 4.0,
+          "unit": "percent",
+          "formula": true
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.resize",
+      "group": "edit",
+      "id": "cover",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Fill and Crop",
+      "params": [
+        {
+          "name": "width",
+          "kind": "number",
+          "default": 1.0,
+          "minimum": 0.1,
+          "maximum": 4.0,
+          "unit": "percent",
+          "formula": true
+        },
+        {
+          "name": "height",
+          "kind": "number",
+          "default": 0.75,
+          "minimum": 0.1,
+          "maximum": 4.0,
+          "unit": "percent",
+          "formula": true
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.resize",
+      "group": "edit",
+      "id": "fit",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Fit Inside",
+      "params": [
+        {
+          "name": "width",
+          "kind": "number",
+          "default": 1.0,
+          "minimum": 0.1,
+          "maximum": 4.0,
+          "unit": "percent",
+          "formula": true
+        },
+        {
+          "name": "height",
+          "kind": "number",
+          "default": 0.5,
+          "minimum": 0.1,
+          "maximum": 4.0,
+          "unit": "percent",
+          "formula": true
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.resize",
+      "group": "edit",
+      "id": "pad",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Pad",
+      "params": [
+        {
+          "name": "width",
+          "kind": "number",
+          "default": 1.2,
+          "minimum": 0.1,
+          "maximum": 4.0,
+          "unit": "percent",
+          "formula": true
+        },
+        {
+          "name": "height",
+          "kind": "number",
+          "default": 1.2,
+          "minimum": 0.1,
+          "maximum": 4.0,
+          "unit": "percent",
+          "formula": true
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.offset",
+      "group": "edit",
+      "id": "offset",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Offset",
+      "params": [
+        {
+          "name": "x",
+          "kind": "number",
+          "default": 0.25,
+          "minimum": -1.0,
+          "maximum": 1.0,
+          "unit": "percent",
+          "formula": true
+        },
+        {
+          "name": "y",
+          "kind": "number",
+          "default": 0.0,
+          "minimum": -1.0,
+          "maximum": 1.0,
+          "unit": "percent",
+          "formula": true
+        },
+        {
+          "name": "fill",
+          "kind": "boolean",
+          "default": false
+        },
+        {
+          "name": "color",
+          "kind": "color",
+          "default": "#000000"
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": null,
+      "group": "edit",
+      "id": "repeatduration",
+      "kinds": [
+        "audio",
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Loop to Length",
+      "params": [
+        {
+          "name": "duration",
+          "kind": "number",
+          "default": 10.0,
+          "minimum": 0.5,
+          "maximum": 60.0,
+          "formula": true
+        }
+      ],
+      "temporal": true,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.aiv.manipulation.shuffle",
+      "group": "edit",
+      "id": "shuffle",
+      "kinds": [
+        "audio",
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Shuffle",
+      "params": [
+        {
+          "name": "segment",
+          "kind": "number",
+          "default": 0.5,
+          "minimum": 0.1,
+          "maximum": 10,
+          "formula": true
+        }
+      ],
+      "temporal": true,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.set.fps",
+      "group": "edit",
+      "id": "setfps",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Frame Rate",
+      "params": [
+        {
+          "name": "fps",
+          "kind": "integer",
+          "default": 10,
+          "minimum": 1.0,
+          "maximum": 60,
+          "formula": true
+        }
+      ],
+      "temporal": true,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.set.frame.count",
+      "group": "edit",
+      "id": "setframecount",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Frame Count",
+      "params": [
+        {
+          "name": "count",
+          "kind": "integer",
+          "default": 20,
+          "minimum": 1.0,
+          "maximum": 300,
+          "formula": true
+        }
+      ],
+      "temporal": true,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.set.framedelay",
+      "group": "edit",
+      "id": "setframedelay",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Frame Delay",
+      "params": [
+        {
+          "name": "delay",
+          "kind": "integer",
+          "default": 100,
+          "minimum": 10.0,
+          "maximum": 2000,
+          "formula": true
+        }
+      ],
+      "temporal": true,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.set.loop",
+      "group": "edit",
+      "id": "setloop",
+      "kinds": [
+        "image"
+      ],
+      "ml": false,
+      "name": "Loop Count",
+      "params": [
+        {
+          "name": "amount",
+          "kind": "integer",
+          "default": 0,
+          "minimum": 0.0,
+          "maximum": 20,
+          "formula": true
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.av.manipulation.set.bitrate",
+      "group": "edit",
+      "id": "bitrate",
+      "kinds": [
+        "audio",
+        "video"
+      ],
+      "ml": false,
+      "name": "Bitrate",
+      "params": [
+        {
+          "name": "video",
+          "kind": "integer",
+          "default": 20000,
+          "minimum": 0.0,
+          "maximum": 1000000,
+          "formula": true
+        },
+        {
+          "name": "audio",
+          "kind": "integer",
+          "default": 8000,
+          "minimum": 0.0,
+          "maximum": 320000,
+          "formula": true
+        }
+      ],
+      "temporal": true,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.aiv.manipulation.concat",
+      "group": "edit",
+      "id": "concat",
+      "kinds": [
+        "video"
+      ],
+      "ml": false,
+      "name": "Append Clip",
+      "params": [
+        {
+          "name": "media",
+          "kind": "media",
+          "default": null,
+          "optional": true,
+          "accepts": [
+            "video"
+          ]
+        },
+        {
+          "name": "file_first",
+          "kind": "boolean",
+          "default": false
+        },
+        {
+          "name": "clip_start",
+          "kind": "time",
+          "default": 0.0,
+          "minimum": 0,
+          "maximum": 600
+        },
+        {
+          "name": "clip_end",
+          "kind": "time",
+          "default": null,
+          "minimum": 0,
+          "maximum": 600,
+          "optional": true
+        },
+        {
+          "name": "file_steps",
+          "kind": "steps",
+          "default": []
+        }
+      ],
+      "temporal": true,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.aiv.tools.interpolate",
+      "group": "edit",
+      "id": "interpolate",
+      "kinds": [
+        "video"
+      ],
+      "ml": false,
+      "name": "Interpolate",
+      "params": [
+        {
+          "name": "media",
+          "kind": "media",
+          "default": null,
+          "optional": true,
+          "accepts": [
+            "image",
+            "video"
+          ]
+        },
+        {
+          "name": "segment",
+          "kind": "number",
+          "default": 0.125,
+          "minimum": 0.1,
+          "maximum": 2
+        },
+        {
+          "name": "loop",
+          "kind": "boolean",
+          "default": true
+        },
+        {
+          "name": "clip_start",
+          "kind": "time",
+          "default": 0.0,
+          "minimum": 0,
+          "maximum": 600
+        },
+        {
+          "name": "clip_end",
+          "kind": "time",
+          "default": null,
+          "minimum": 0,
+          "maximum": 600,
+          "optional": true
+        },
+        {
+          "name": "file_steps",
+          "kind": "steps",
+          "default": []
+        }
+      ],
+      "temporal": true,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.crop.transparency",
+      "group": "edit",
+      "id": "croptransparency",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Cut to Shape",
+      "params": [
+        {
+          "name": "media",
+          "kind": "media",
+          "default": null,
+          "optional": true,
+          "accepts": [
+            "image"
+          ]
+        },
+        {
+          "name": "clip_start",
+          "kind": "time",
+          "default": 0.0,
+          "minimum": 0,
+          "maximum": 600
+        },
+        {
+          "name": "clip_end",
+          "kind": "time",
+          "default": null,
+          "minimum": 0,
+          "maximum": 600,
+          "optional": true
+        },
+        {
+          "name": "file_steps",
+          "kind": "steps",
+          "default": []
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.aiv.tools.ffmpeg",
+      "group": "edit",
+      "id": "ffmpeg",
+      "kinds": [
+        "audio",
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "FFmpeg",
+      "params": [
+        {
+          "name": "options",
+          "kind": "text",
+          "default": "",
+          "max_length": 2000
+        }
+      ],
+      "temporal": true,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
       "command_id": null,
       "group": "draw",
       "id": "draw",
@@ -5676,6 +7173,772 @@
           "minimum": 2.0,
           "maximum": 100.0,
           "formula": true
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": null,
+      "group": "draw",
+      "id": "blend",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Blend",
+      "params": [
+        {
+          "name": "media",
+          "kind": "media",
+          "default": null,
+          "optional": true,
+          "accepts": [
+            "image",
+            "video"
+          ]
+        },
+        {
+          "name": "mode",
+          "kind": "choice",
+          "default": "SCREEN",
+          "choices": [
+            "NORMAL",
+            "ADD",
+            "BURN",
+            "DARKEN",
+            "DIFFERENCE",
+            "DODGE",
+            "EXCLUSION",
+            "HARDLIGHT",
+            "LIGHTEN",
+            "MULTIPLY",
+            "OVERLAY",
+            "SCREEN",
+            "SOFTLIGHT"
+          ]
+        },
+        {
+          "name": "opacity",
+          "kind": "number",
+          "default": 1.0,
+          "minimum": 0.05,
+          "maximum": 1.0,
+          "unit": "percent"
+        },
+        {
+          "name": "clip_start",
+          "kind": "time",
+          "default": 0.0,
+          "minimum": 0,
+          "maximum": 600
+        },
+        {
+          "name": "clip_end",
+          "kind": "time",
+          "default": null,
+          "minimum": 0,
+          "maximum": 600,
+          "optional": true
+        },
+        {
+          "name": "file_steps",
+          "kind": "steps",
+          "default": []
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": null,
+      "group": "draw",
+      "id": "greenscreen",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Green Screen",
+      "params": [
+        {
+          "name": "media",
+          "kind": "media",
+          "default": null,
+          "optional": true,
+          "accepts": [
+            "image",
+            "video"
+          ]
+        },
+        {
+          "name": "color",
+          "kind": "color",
+          "default": "#00ff00"
+        },
+        {
+          "name": "similarity",
+          "kind": "number",
+          "default": 0.3,
+          "minimum": 0.01,
+          "maximum": 1.0
+        },
+        {
+          "name": "blend",
+          "kind": "number",
+          "default": 0.1,
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        {
+          "name": "clip_start",
+          "kind": "time",
+          "default": 0.0,
+          "minimum": 0,
+          "maximum": 600
+        },
+        {
+          "name": "clip_end",
+          "kind": "time",
+          "default": null,
+          "minimum": 0,
+          "maximum": 600,
+          "optional": true
+        },
+        {
+          "name": "file_steps",
+          "kind": "steps",
+          "default": []
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": null,
+      "group": "draw",
+      "id": "greenscreenoverlay",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Green Screen Overlay",
+      "params": [
+        {
+          "name": "media",
+          "kind": "media",
+          "default": null,
+          "optional": true,
+          "accepts": [
+            "image",
+            "video"
+          ]
+        },
+        {
+          "name": "region",
+          "kind": "box",
+          "default": {
+            "x": 0.0,
+            "y": 0.0,
+            "width": 1.0,
+            "height": 1.0
+          }
+        },
+        {
+          "name": "color",
+          "kind": "color",
+          "default": "#00ff00"
+        },
+        {
+          "name": "similarity",
+          "kind": "number",
+          "default": 0.3,
+          "minimum": 0.01,
+          "maximum": 1.0
+        },
+        {
+          "name": "blend",
+          "kind": "number",
+          "default": 0.1,
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        {
+          "name": "opacity",
+          "kind": "number",
+          "default": 1.0,
+          "minimum": 0.05,
+          "maximum": 1.0,
+          "unit": "percent"
+        },
+        {
+          "name": "clip_start",
+          "kind": "time",
+          "default": 0.0,
+          "minimum": 0,
+          "maximum": 600
+        },
+        {
+          "name": "clip_end",
+          "kind": "time",
+          "default": null,
+          "minimum": 0,
+          "maximum": 600,
+          "optional": true
+        },
+        {
+          "name": "file_steps",
+          "kind": "steps",
+          "default": []
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.overlay.watermark",
+      "group": "draw",
+      "id": "watermark",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Watermark",
+      "params": [
+        {
+          "name": "media",
+          "kind": "media",
+          "default": null,
+          "optional": true,
+          "accepts": [
+            "image",
+            "video"
+          ]
+        },
+        {
+          "name": "size",
+          "kind": "number",
+          "default": 20.0,
+          "minimum": 1.0,
+          "maximum": 100.0
+        },
+        {
+          "name": "opacity",
+          "kind": "integer",
+          "default": 50,
+          "minimum": 0.0,
+          "maximum": 100.0
+        },
+        {
+          "name": "margin",
+          "kind": "number",
+          "default": 2.0,
+          "minimum": 0.0,
+          "maximum": 50.0
+        },
+        {
+          "name": "clip_start",
+          "kind": "time",
+          "default": 0.0,
+          "minimum": 0,
+          "maximum": 600
+        },
+        {
+          "name": "clip_end",
+          "kind": "time",
+          "default": null,
+          "minimum": 0,
+          "maximum": 600,
+          "optional": true
+        },
+        {
+          "name": "file_steps",
+          "kind": "steps",
+          "default": []
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.aiv.manipulation.join",
+      "group": "draw",
+      "id": "join",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Side by Side",
+      "params": [
+        {
+          "name": "media",
+          "kind": "media",
+          "default": null,
+          "optional": true,
+          "accepts": [
+            "image",
+            "video"
+          ]
+        },
+        {
+          "name": "vertical",
+          "kind": "boolean",
+          "default": false
+        },
+        {
+          "name": "file_first",
+          "kind": "boolean",
+          "default": false
+        },
+        {
+          "name": "clip_start",
+          "kind": "time",
+          "default": 0.0,
+          "minimum": 0,
+          "maximum": 600
+        },
+        {
+          "name": "clip_end",
+          "kind": "time",
+          "default": null,
+          "minimum": 0,
+          "maximum": 600,
+          "optional": true
+        },
+        {
+          "name": "file_steps",
+          "kind": "steps",
+          "default": []
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.overlay.rtx",
+      "group": "draw",
+      "id": "rtx",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "RTX On/Off",
+      "params": [
+        {
+          "name": "media",
+          "kind": "media",
+          "default": null,
+          "optional": true,
+          "accepts": [
+            "image",
+            "video"
+          ]
+        },
+        {
+          "name": "clip_start",
+          "kind": "time",
+          "default": 0.0,
+          "minimum": 0,
+          "maximum": 600
+        },
+        {
+          "name": "clip_end",
+          "kind": "time",
+          "default": null,
+          "minimum": 0,
+          "maximum": 600,
+          "optional": true
+        },
+        {
+          "name": "file_steps",
+          "kind": "steps",
+          "default": []
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.wrap",
+      "group": "draw",
+      "id": "wrap",
+      "kinds": [
+        "image"
+      ],
+      "ml": true,
+      "name": "Wrap",
+      "params": [
+        {
+          "name": "media",
+          "kind": "media",
+          "default": null,
+          "optional": true,
+          "accepts": [
+            "image",
+            "video"
+          ]
+        },
+        {
+          "name": "position",
+          "kind": "point",
+          "default": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "name": "size",
+          "kind": "number",
+          "default": 0.4,
+          "minimum": 0.05,
+          "maximum": 2.0
+        },
+        {
+          "name": "rotate",
+          "kind": "integer",
+          "default": 0,
+          "minimum": -180,
+          "maximum": 180
+        },
+        {
+          "name": "relief",
+          "kind": "number",
+          "default": 0.6,
+          "minimum": 0.0,
+          "maximum": 3.0
+        },
+        {
+          "name": "light",
+          "kind": "number",
+          "default": 1.0,
+          "minimum": 0.0,
+          "maximum": 2.0
+        },
+        {
+          "name": "opacity",
+          "kind": "number",
+          "default": 1.0,
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        {
+          "name": "clip",
+          "kind": "boolean",
+          "default": true
+        },
+        {
+          "name": "clip_start",
+          "kind": "time",
+          "default": 0.0,
+          "minimum": 0,
+          "maximum": 600
+        },
+        {
+          "name": "clip_end",
+          "kind": "time",
+          "default": null,
+          "minimum": 0,
+          "maximum": 600,
+          "optional": true
+        },
+        {
+          "name": "file_steps",
+          "kind": "steps",
+          "default": []
+        }
+      ],
+      "temporal": false,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.iv.manipulation.overlay.wasted",
+      "group": "draw",
+      "id": "overlaypreset",
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "ml": false,
+      "name": "Preset Overlay",
+      "params": [
+        {
+          "name": "preset",
+          "kind": "choice",
+          "default": "WASTED",
+          "choices": [
+            "9GAG",
+            "ADIDAS",
+            "BANDICAM",
+            "BINOCULARS",
+            "BLACK-PANTHER",
+            "BRAZZERS",
+            "COOL-GUY",
+            "DORK",
+            "FLAG-AFGHANISTAN",
+            "FLAG-ALBANIA",
+            "FLAG-ALGERIA",
+            "FLAG-ANDORRA",
+            "FLAG-ANGOLA",
+            "FLAG-ANTIGUA",
+            "FLAG-ARGENTINA",
+            "FLAG-ARMENIA",
+            "FLAG-ASEXUAL",
+            "FLAG-AUSTRALIA",
+            "FLAG-AUSTRIA",
+            "FLAG-AZERBAIJAN",
+            "FLAG-BAHAMAS",
+            "FLAG-BAHRAIN",
+            "FLAG-BANGLADESH",
+            "FLAG-BARBADOS",
+            "FLAG-BELARUS",
+            "FLAG-BELGIUM",
+            "FLAG-BELIZE",
+            "FLAG-BENIN",
+            "FLAG-BHUTAN",
+            "FLAG-BISEXUAL",
+            "FLAG-BOLIVIA",
+            "FLAG-BOSNIA",
+            "FLAG-BOTSWANA",
+            "FLAG-BRAZIL",
+            "FLAG-BRUNEI",
+            "FLAG-BULGARIA",
+            "FLAG-BURKINA-FASO",
+            "FLAG-BURUNDI",
+            "FLAG-CAMBODIA",
+            "FLAG-CAMEROON",
+            "FLAG-CANADA",
+            "FLAG-CAPE-VERDE",
+            "FLAG-CENTRAL-AFRICAN-REPUBLIC",
+            "FLAG-CHAD",
+            "FLAG-CHILE",
+            "FLAG-CHINA",
+            "FLAG-COLOMBIA",
+            "FLAG-COMOROS",
+            "FLAG-CONGO",
+            "FLAG-COSTA-RICA",
+            "FLAG-CROATIA",
+            "FLAG-CUBA",
+            "FLAG-CYPRUS",
+            "FLAG-CZECHIA",
+            "FLAG-DENMARK",
+            "FLAG-DJIBOUTI",
+            "FLAG-DOMINICA",
+            "FLAG-DOMINICAN-REPUBLIC",
+            "FLAG-DR-CONGO",
+            "FLAG-EAST-TIMOR",
+            "FLAG-ECUADOR",
+            "FLAG-EGYPT",
+            "FLAG-EL-SALVADOR",
+            "FLAG-ENGLAND",
+            "FLAG-EQUATORIAL-GUINEA",
+            "FLAG-ERITREA",
+            "FLAG-ESTONIA",
+            "FLAG-ESWATINI",
+            "FLAG-ETHIOPIA",
+            "FLAG-EU",
+            "FLAG-FIJI",
+            "FLAG-FINLAND",
+            "FLAG-FRANCE",
+            "FLAG-GABON",
+            "FLAG-GAMBIA",
+            "FLAG-GEORGIA",
+            "FLAG-GERMANY",
+            "FLAG-GHANA",
+            "FLAG-GREECE",
+            "FLAG-GRENADA",
+            "FLAG-GUATEMALA",
+            "FLAG-GUINEA",
+            "FLAG-GUINEA-BISSAU",
+            "FLAG-GUYANA",
+            "FLAG-HAITI",
+            "FLAG-HONDURAS",
+            "FLAG-HONG-KONG",
+            "FLAG-HUNGARY",
+            "FLAG-ICELAND",
+            "FLAG-INDIA",
+            "FLAG-INDONESIA",
+            "FLAG-IRAN",
+            "FLAG-IRAQ",
+            "FLAG-IRELAND",
+            "FLAG-ISIS",
+            "FLAG-ISRAEL",
+            "FLAG-ITALY",
+            "FLAG-IVORY-COAST",
+            "FLAG-JAMAICA",
+            "FLAG-JAPAN",
+            "FLAG-JORDAN",
+            "FLAG-KAZAKHSTAN",
+            "FLAG-KENYA",
+            "FLAG-KIRIBATI",
+            "FLAG-KOSOVO",
+            "FLAG-KUWAIT",
+            "FLAG-KYRGYZSTAN",
+            "FLAG-LAOS",
+            "FLAG-LATVIA",
+            "FLAG-LEBANON",
+            "FLAG-LESBIAN",
+            "FLAG-LESOTHO",
+            "FLAG-LGBT",
+            "FLAG-LIBERIA",
+            "FLAG-LIBYA",
+            "FLAG-LIECHTENSTEIN",
+            "FLAG-LITHUANIA",
+            "FLAG-LUXEMBOURG",
+            "FLAG-MACAU",
+            "FLAG-MADAGASCAR",
+            "FLAG-MALAWI",
+            "FLAG-MALAYSIA",
+            "FLAG-MALDIVES",
+            "FLAG-MALI",
+            "FLAG-MALTA",
+            "FLAG-MARSHALL-ISLANDS",
+            "FLAG-MAURITANIA",
+            "FLAG-MAURITIUS",
+            "FLAG-MEXICO",
+            "FLAG-MICRONESIA",
+            "FLAG-MLM",
+            "FLAG-MOLDOVA",
+            "FLAG-MONACO",
+            "FLAG-MONGOLIA",
+            "FLAG-MONTENEGRO",
+            "FLAG-MOROCCO",
+            "FLAG-MOZAMBIQUE",
+            "FLAG-MYANMAR",
+            "FLAG-NAMIBIA",
+            "FLAG-NAURU",
+            "FLAG-NEPAL",
+            "FLAG-NETHERLANDS",
+            "FLAG-NEW-ZEALAND",
+            "FLAG-NICARAGUA",
+            "FLAG-NIGER",
+            "FLAG-NIGERIA",
+            "FLAG-NONBINARY",
+            "FLAG-NORTH-KOREA",
+            "FLAG-NORTH-MACEDONIA",
+            "FLAG-NORWAY",
+            "FLAG-OMAN",
+            "FLAG-PAKISTAN",
+            "FLAG-PALAU",
+            "FLAG-PALESTINE",
+            "FLAG-PANAMA",
+            "FLAG-PANSEXUAL",
+            "FLAG-PAPUA-NEW-GUINEA",
+            "FLAG-PARAGUAY",
+            "FLAG-PERU",
+            "FLAG-PHILIPPINES",
+            "FLAG-POLAND",
+            "FLAG-PORTUGAL",
+            "FLAG-QATAR",
+            "FLAG-ROMANIA",
+            "FLAG-RUSSIA",
+            "FLAG-RWANDA",
+            "FLAG-SAINT-KITTS",
+            "FLAG-SAINT-LUCIA",
+            "FLAG-SAINT-VINCENT",
+            "FLAG-SAMOA",
+            "FLAG-SAN-MARINO",
+            "FLAG-SAO-TOME",
+            "FLAG-SAUDI-ARABIA",
+            "FLAG-SCOTLAND",
+            "FLAG-SENEGAL",
+            "FLAG-SERBIA",
+            "FLAG-SEYCHELLES",
+            "FLAG-SIERRA-LEONE",
+            "FLAG-SINGAPORE",
+            "FLAG-SLOVAKIA",
+            "FLAG-SLOVENIA",
+            "FLAG-SOLOMON-ISLANDS",
+            "FLAG-SOMALIA",
+            "FLAG-SOUTH-AFRICA",
+            "FLAG-SOUTH-KOREA",
+            "FLAG-SOUTH-SUDAN",
+            "FLAG-SPAIN",
+            "FLAG-SRI-LANKA",
+            "FLAG-SUDAN",
+            "FLAG-SURINAME",
+            "FLAG-SWEDEN",
+            "FLAG-SWITZERLAND",
+            "FLAG-SYRIA",
+            "FLAG-TAIWAN",
+            "FLAG-TAJIKISTAN",
+            "FLAG-TALIBAN",
+            "FLAG-TANZANIA",
+            "FLAG-THAILAND",
+            "FLAG-TOGO",
+            "FLAG-TONGA",
+            "FLAG-TRANS",
+            "FLAG-TRINIDAD",
+            "FLAG-TUNISIA",
+            "FLAG-TURKEY",
+            "FLAG-TURKMENISTAN",
+            "FLAG-TUVALU",
+            "FLAG-UAE",
+            "FLAG-UGANDA",
+            "FLAG-UK",
+            "FLAG-UKRAINE",
+            "FLAG-URUGUAY",
+            "FLAG-USA",
+            "FLAG-USSR",
+            "FLAG-UZBEKISTAN",
+            "FLAG-VANUATU",
+            "FLAG-VATICAN",
+            "FLAG-VENEZUELA",
+            "FLAG-VIETNAM",
+            "FLAG-WALES",
+            "FLAG-YEMEN",
+            "FLAG-ZAMBIA",
+            "FLAG-ZIMBABWE",
+            "GOD",
+            "GOLD-STAR",
+            "HALF-LIFE-PISTOL",
+            "HALF-LIFE-SHOTGUN",
+            "HALF-LIFE-SMG",
+            "HYPERCAM",
+            "KEEP-ITEM",
+            "MISTAKE",
+            "NOT-RESPONDING",
+            "OLD-GUY",
+            "OWO",
+            "PAT",
+            "AJIT-PAI-1",
+            "AUSTIN-EVANS-1",
+            "BERNIE-1",
+            "BOB-ROSS",
+            "GABEN-1",
+            "IDUBBBZ-1",
+            "JACKSFILMS-1",
+            "JESUS-1",
+            "KEEMSTAR-1",
+            "KEEMSTAR-2",
+            "LTT-LINUS-1",
+            "MIRANDA-COSGROVE-1",
+            "STEPHEN-HAWKING-1",
+            "TRUMP-1",
+            "ZUCKERBERG-1",
+            "RESPECTS",
+            "SHUTTERSTOCK",
+            "STARMAN",
+            "SUPREME",
+            "THINKING",
+            "VHS",
+            "WASTED",
+            "WHEEZE",
+            "WHO-DID-THIS",
+            "YUSUKE"
+          ]
         }
       ],
       "temporal": false,
@@ -6504,7 +8767,7 @@
         "video"
       ],
       "ml": false,
-      "name": "Compress",
+      "name": "Low Quality",
       "params": [],
       "temporal": false,
       "thumbnail": {
@@ -6586,906 +8849,6 @@
         "height": 0,
         "duration": 4761
       },
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.derain",
-      "group": "style",
-      "id": "derain",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Derain",
-      "params": [],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.phosimp",
-      "group": "style",
-      "id": "phosimp",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "PhoSimp",
-      "params": [
-        {
-          "name": "filter",
-          "kind": "integer",
-          "default": 2,
-          "minimum": 0,
-          "maximum": 1000,
-          "formula": true
-        },
-        {
-          "name": "filter_2",
-          "kind": "integer",
-          "default": 0,
-          "minimum": 0,
-          "maximum": 1000,
-          "formula": true
-        },
-        {
-          "name": "filter_3",
-          "kind": "integer",
-          "default": 0,
-          "minimum": 0,
-          "maximum": 1000,
-          "formula": true
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.distort",
-      "group": "distort",
-      "id": "distort",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Distort",
-      "params": [
-        {
-          "name": "method",
-          "kind": "choice",
-          "default": "ARC",
-          "choices": [
-            "ARC",
-            "BARREL",
-            "BARREL_INVERSE",
-            "CYLINDER_2_PLANE",
-            "PLANE_2_CYLINDER",
-            "POLAR",
-            "DEPOLAR",
-            "SCALE_ROTATE_TRANSLATE"
-          ]
-        },
-        {
-          "name": "arguments",
-          "kind": "text",
-          "default": "120",
-          "max_length": 100
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.wave.animated",
-      "group": "animate",
-      "id": "waves",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Waves",
-      "params": [
-        {
-          "name": "amplitude",
-          "kind": "integer",
-          "default": 10,
-          "minimum": -200,
-          "maximum": 200,
-          "formula": true
-        },
-        {
-          "name": "wave_length",
-          "kind": "integer",
-          "default": 64,
-          "minimum": 1.0,
-          "maximum": 1000,
-          "formula": true
-        },
-        {
-          "name": "speed",
-          "kind": "integer",
-          "default": 1,
-          "minimum": 1.0,
-          "maximum": 10.0,
-          "formula": true
-        }
-      ],
-      "temporal": true,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.overlay.flies",
-      "group": "animate",
-      "id": "flies",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Flies",
-      "params": [
-        {
-          "name": "amount",
-          "kind": "integer",
-          "default": 5,
-          "minimum": 1.0,
-          "maximum": 30,
-          "formula": true
-        }
-      ],
-      "temporal": true,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.face.cutout",
-      "group": "faces",
-      "id": "facecutout",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": true,
-      "name": "Face Cutout",
-      "params": [
-        {
-          "name": "size",
-          "kind": "number",
-          "default": 1.8,
-          "minimum": 1.0,
-          "maximum": 3.0,
-          "formula": true
-        },
-        {
-          "name": "cover",
-          "kind": "boolean",
-          "default": false
-        },
-        {
-          "name": "color",
-          "kind": "color",
-          "default": "#ffcc00"
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.draw.objects",
-      "group": "faces",
-      "id": "drawobjects",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": true,
-      "name": "Show Objects",
-      "params": [],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.hue.shift.hsv.ffmpeg",
-      "group": "adjust",
-      "id": "hueshifthsvffmpeg",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Hue & Saturation",
-      "params": [
-        {
-          "name": "hue",
-          "kind": "integer",
-          "default": 90,
-          "minimum": -180,
-          "maximum": 180,
-          "formula": true
-        },
-        {
-          "name": "saturation",
-          "kind": "number",
-          "default": 1.0,
-          "minimum": -2,
-          "maximum": 4,
-          "formula": true
-        },
-        {
-          "name": "brightness",
-          "kind": "number",
-          "default": 0.0,
-          "minimum": -1,
-          "maximum": 1,
-          "formula": true
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.hue.shift.ccs",
-      "group": "adjust",
-      "id": "hueshiftccs",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Color Corrector",
-      "params": [
-        {
-          "name": "hue",
-          "kind": "number",
-          "default": 30.0,
-          "minimum": -180,
-          "maximum": 180,
-          "formula": true
-        },
-        {
-          "name": "saturation",
-          "kind": "number",
-          "default": 1.0,
-          "minimum": 0.0,
-          "maximum": 4,
-          "formula": true
-        },
-        {
-          "name": "gamma",
-          "kind": "number",
-          "default": 1.0,
-          "minimum": 0.1,
-          "maximum": 4,
-          "formula": true
-        },
-        {
-          "name": "gain",
-          "kind": "number",
-          "default": 1.0,
-          "minimum": 0.0,
-          "maximum": 4,
-          "formula": true
-        },
-        {
-          "name": "offset",
-          "kind": "number",
-          "default": 0.0,
-          "minimum": -128,
-          "maximum": 128,
-          "formula": true
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.hue.curve.rgba",
-      "group": "adjust",
-      "id": "huecurvergba",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Curves",
-      "params": [
-        {
-          "name": "channel",
-          "kind": "choice",
-          "default": "ALL",
-          "choices": [
-            "ALL",
-            "RED",
-            "GREEN",
-            "BLUE",
-            "ALPHA"
-          ]
-        },
-        {
-          "name": "black",
-          "kind": "number",
-          "default": 0.0,
-          "minimum": 0.0,
-          "maximum": 1.0,
-          "formula": true
-        },
-        {
-          "name": "shadows",
-          "kind": "number",
-          "default": 0.2,
-          "minimum": 0.0,
-          "maximum": 1.0,
-          "formula": true
-        },
-        {
-          "name": "midtones",
-          "kind": "number",
-          "default": 0.5,
-          "minimum": 0.0,
-          "maximum": 1.0,
-          "formula": true
-        },
-        {
-          "name": "highlights",
-          "kind": "number",
-          "default": 0.8,
-          "minimum": 0.0,
-          "maximum": 1.0,
-          "formula": true
-        },
-        {
-          "name": "white",
-          "kind": "number",
-          "default": 1.0,
-          "minimum": 0.0,
-          "maximum": 1.0,
-          "formula": true
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.gradient.map",
-      "group": "adjust",
-      "id": "gradientmap",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Gradient Map",
-      "params": [
-        {
-          "name": "shadows",
-          "kind": "color",
-          "default": "#000080"
-        },
-        {
-          "name": "midtones",
-          "kind": "color",
-          "default": "#ff8000"
-        },
-        {
-          "name": "highlights",
-          "kind": "color",
-          "default": "#ffffff"
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.color.remove",
-      "group": "adjust",
-      "id": "colorremove",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Remove Color",
-      "params": [
-        {
-          "name": "pick_color",
-          "kind": "boolean",
-          "default": false
-        },
-        {
-          "name": "color",
-          "kind": "color",
-          "default": "#00ff00"
-        },
-        {
-          "name": "similarity",
-          "kind": "number",
-          "default": 0.1,
-          "minimum": 0.01,
-          "maximum": 0.5,
-          "formula": true
-        },
-        {
-          "name": "blend",
-          "kind": "number",
-          "default": 0.0,
-          "minimum": 0.0,
-          "maximum": 1.0,
-          "formula": true
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.invert.lab",
-      "group": "adjust",
-      "id": "inverselab",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Invert (Lab)",
-      "params": [
-        {
-          "name": "lightness",
-          "kind": "boolean",
-          "default": true
-        },
-        {
-          "name": "a",
-          "kind": "boolean",
-          "default": false
-        },
-        {
-          "name": "b",
-          "kind": "boolean",
-          "default": false
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.swap.rgba",
-      "group": "adjust",
-      "id": "swaprgba",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Swap RGB",
-      "params": [
-        {
-          "name": "channels",
-          "kind": "choice",
-          "default": "BGR",
-          "choices": [
-            "BGR",
-            "BRG",
-            "GBR",
-            "GRB",
-            "RBG",
-            "RRR",
-            "GGG",
-            "BBB",
-            "R00",
-            "0G0",
-            "00B"
-          ]
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.resize",
-      "group": "edit",
-      "id": "scale",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Scale",
-      "params": [
-        {
-          "name": "scale",
-          "kind": "number",
-          "default": 2.0,
-          "minimum": 0.1,
-          "maximum": 4,
-          "formula": true
-        },
-        {
-          "name": "kernel",
-          "kind": "choice",
-          "default": "AUTO",
-          "choices": [
-            "AUTO",
-            "NEAREST",
-            "BILINEAR",
-            "BICUBIC",
-            "LANCZOS_3"
-          ]
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.resize",
-      "group": "edit",
-      "id": "contain",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Fit and Pad",
-      "params": [
-        {
-          "name": "width",
-          "kind": "number",
-          "default": 1.0,
-          "minimum": 0.1,
-          "maximum": 4.0,
-          "unit": "percent",
-          "formula": true
-        },
-        {
-          "name": "height",
-          "kind": "number",
-          "default": 1.5,
-          "minimum": 0.1,
-          "maximum": 4.0,
-          "unit": "percent",
-          "formula": true
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.resize",
-      "group": "edit",
-      "id": "cover",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Fill and Crop",
-      "params": [
-        {
-          "name": "width",
-          "kind": "number",
-          "default": 1.0,
-          "minimum": 0.1,
-          "maximum": 4.0,
-          "unit": "percent",
-          "formula": true
-        },
-        {
-          "name": "height",
-          "kind": "number",
-          "default": 0.75,
-          "minimum": 0.1,
-          "maximum": 4.0,
-          "unit": "percent",
-          "formula": true
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.resize",
-      "group": "edit",
-      "id": "fit",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Fit Inside",
-      "params": [
-        {
-          "name": "width",
-          "kind": "number",
-          "default": 1.0,
-          "minimum": 0.1,
-          "maximum": 4.0,
-          "unit": "percent",
-          "formula": true
-        },
-        {
-          "name": "height",
-          "kind": "number",
-          "default": 0.5,
-          "minimum": 0.1,
-          "maximum": 4.0,
-          "unit": "percent",
-          "formula": true
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.resize",
-      "group": "edit",
-      "id": "pad",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Pad",
-      "params": [
-        {
-          "name": "width",
-          "kind": "number",
-          "default": 1.2,
-          "minimum": 0.1,
-          "maximum": 4.0,
-          "unit": "percent",
-          "formula": true
-        },
-        {
-          "name": "height",
-          "kind": "number",
-          "default": 1.2,
-          "minimum": 0.1,
-          "maximum": 4.0,
-          "unit": "percent",
-          "formula": true
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.offset",
-      "group": "edit",
-      "id": "offset",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Offset",
-      "params": [
-        {
-          "name": "x",
-          "kind": "number",
-          "default": 0.25,
-          "minimum": -1.0,
-          "maximum": 1.0,
-          "unit": "percent",
-          "formula": true
-        },
-        {
-          "name": "y",
-          "kind": "number",
-          "default": 0.0,
-          "minimum": -1.0,
-          "maximum": 1.0,
-          "unit": "percent",
-          "formula": true
-        },
-        {
-          "name": "fill",
-          "kind": "boolean",
-          "default": false
-        },
-        {
-          "name": "color",
-          "kind": "color",
-          "default": "#000000"
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": null,
-      "group": "edit",
-      "id": "repeatduration",
-      "kinds": [
-        "audio",
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Loop to Length",
-      "params": [
-        {
-          "name": "duration",
-          "kind": "number",
-          "default": 10.0,
-          "minimum": 0.5,
-          "maximum": 60.0,
-          "formula": true
-        }
-      ],
-      "temporal": true,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.aiv.manipulation.shuffle",
-      "group": "edit",
-      "id": "shuffle",
-      "kinds": [
-        "audio",
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Shuffle",
-      "params": [
-        {
-          "name": "segment",
-          "kind": "number",
-          "default": 0.5,
-          "minimum": 0.1,
-          "maximum": 10,
-          "formula": true
-        }
-      ],
-      "temporal": true,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.set.fps",
-      "group": "edit",
-      "id": "setfps",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Frame Rate",
-      "params": [
-        {
-          "name": "fps",
-          "kind": "integer",
-          "default": 10,
-          "minimum": 1.0,
-          "maximum": 60,
-          "formula": true
-        }
-      ],
-      "temporal": true,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.set.frame.count",
-      "group": "edit",
-      "id": "setframecount",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Frame Count",
-      "params": [
-        {
-          "name": "count",
-          "kind": "integer",
-          "default": 20,
-          "minimum": 1.0,
-          "maximum": 300,
-          "formula": true
-        }
-      ],
-      "temporal": true,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.set.framedelay",
-      "group": "edit",
-      "id": "setframedelay",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Frame Delay",
-      "params": [
-        {
-          "name": "delay",
-          "kind": "integer",
-          "default": 100,
-          "minimum": 10.0,
-          "maximum": 2000,
-          "formula": true
-        }
-      ],
-      "temporal": true,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.set.loop",
-      "group": "edit",
-      "id": "setloop",
-      "kinds": [
-        "image"
-      ],
-      "ml": false,
-      "name": "Loop Count",
-      "params": [
-        {
-          "name": "amount",
-          "kind": "integer",
-          "default": 0,
-          "minimum": 0.0,
-          "maximum": 20,
-          "formula": true
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.av.manipulation.set.bitrate",
-      "group": "edit",
-      "id": "bitrate",
-      "kinds": [
-        "audio",
-        "video"
-      ],
-      "ml": false,
-      "name": "Bitrate",
-      "params": [
-        {
-          "name": "video",
-          "kind": "integer",
-          "default": 20000,
-          "minimum": 0.0,
-          "maximum": 1000000,
-          "formula": true
-        },
-        {
-          "name": "audio",
-          "kind": "integer",
-          "default": 8000,
-          "minimum": 0.0,
-          "maximum": 320000,
-          "formula": true
-        }
-      ],
-      "temporal": true,
-      "thumbnail": null,
       "template_blocked": false
     },
     {
@@ -7666,898 +9029,6 @@
       "template_blocked": false
     },
     {
-      "command_id": null,
-      "group": "edit",
-      "id": "value",
-      "kinds": [
-        "audio",
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Value",
-      "params": [
-        {
-          "name": "name",
-          "kind": "text",
-          "default": "amount",
-          "max_length": 16
-        },
-        {
-          "name": "number",
-          "kind": "number",
-          "default": 50,
-          "minimum": -1000000,
-          "maximum": 1000000,
-          "formula": true
-        },
-        {
-          "name": "minimum",
-          "kind": "number",
-          "default": 0,
-          "minimum": -1000000,
-          "maximum": 1000000
-        },
-        {
-          "name": "maximum",
-          "kind": "number",
-          "default": 100,
-          "minimum": -1000000,
-          "maximum": 1000000
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.face.swap",
-      "group": "faces",
-      "id": "faceswap",
-      "kinds": [
-        "image"
-      ],
-      "ml": true,
-      "name": "Face Swap",
-      "params": [
-        {
-          "name": "media",
-          "kind": "media",
-          "default": null,
-          "optional": true,
-          "accepts": [
-            "image",
-            "video"
-          ]
-        },
-        {
-          "name": "max_faces",
-          "kind": "integer",
-          "default": 1,
-          "minimum": 1.0,
-          "maximum": 8.0
-        },
-        {
-          "name": "clip_start",
-          "kind": "time",
-          "default": 0.0,
-          "minimum": 0,
-          "maximum": 600
-        },
-        {
-          "name": "clip_end",
-          "kind": "time",
-          "default": null,
-          "minimum": 0,
-          "maximum": 600,
-          "optional": true
-        },
-        {
-          "name": "file_steps",
-          "kind": "steps",
-          "default": []
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.face.swap.kirk",
-      "group": "faces",
-      "id": "faceswappreset",
-      "kinds": [
-        "image"
-      ],
-      "ml": true,
-      "name": "Face Swap Preset",
-      "params": [
-        {
-          "name": "face",
-          "kind": "choice",
-          "default": "KIRK",
-          "choices": [
-            "BUSCEMI",
-            "CHAD",
-            "KIRK"
-          ]
-        },
-        {
-          "name": "max_faces",
-          "kind": "integer",
-          "default": 8,
-          "minimum": 1.0,
-          "maximum": 8.0
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.overlay.face",
-      "group": "faces",
-      "id": "overlayface",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": true,
-      "name": "Face Overlay",
-      "params": [
-        {
-          "name": "media",
-          "kind": "media",
-          "default": null,
-          "optional": true,
-          "accepts": [
-            "image",
-            "video"
-          ]
-        },
-        {
-          "name": "part",
-          "kind": "choice",
-          "default": "FACE",
-          "choices": [
-            "FACE",
-            "EYES",
-            "MOUTH"
-          ]
-        },
-        {
-          "name": "size",
-          "kind": "number",
-          "default": 1.0,
-          "minimum": 0.2,
-          "maximum": 3.0,
-          "unit": "percent"
-        },
-        {
-          "name": "clip_start",
-          "kind": "time",
-          "default": 0.0,
-          "minimum": 0,
-          "maximum": 600
-        },
-        {
-          "name": "clip_end",
-          "kind": "time",
-          "default": null,
-          "minimum": 0,
-          "maximum": 600,
-          "optional": true
-        },
-        {
-          "name": "file_steps",
-          "kind": "steps",
-          "default": []
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.aiv.manipulation.concat",
-      "group": "edit",
-      "id": "concat",
-      "kinds": [
-        "video"
-      ],
-      "ml": false,
-      "name": "Append Clip",
-      "params": [
-        {
-          "name": "media",
-          "kind": "media",
-          "default": null,
-          "optional": true,
-          "accepts": [
-            "video"
-          ]
-        },
-        {
-          "name": "file_first",
-          "kind": "boolean",
-          "default": false
-        },
-        {
-          "name": "clip_start",
-          "kind": "time",
-          "default": 0.0,
-          "minimum": 0,
-          "maximum": 600
-        },
-        {
-          "name": "clip_end",
-          "kind": "time",
-          "default": null,
-          "minimum": 0,
-          "maximum": 600,
-          "optional": true
-        },
-        {
-          "name": "file_steps",
-          "kind": "steps",
-          "default": []
-        }
-      ],
-      "temporal": true,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.aiv.tools.ffmpeg",
-      "group": "edit",
-      "id": "ffmpeg",
-      "kinds": [
-        "audio",
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "FFmpeg",
-      "params": [
-        {
-          "name": "options",
-          "kind": "text",
-          "default": "",
-          "max_length": 2000
-        }
-      ],
-      "temporal": true,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": null,
-      "group": "draw",
-      "id": "blend",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Blend",
-      "params": [
-        {
-          "name": "media",
-          "kind": "media",
-          "default": null,
-          "optional": true,
-          "accepts": [
-            "image",
-            "video"
-          ]
-        },
-        {
-          "name": "mode",
-          "kind": "choice",
-          "default": "SCREEN",
-          "choices": [
-            "NORMAL",
-            "ADD",
-            "BURN",
-            "DARKEN",
-            "DIFFERENCE",
-            "DODGE",
-            "EXCLUSION",
-            "HARDLIGHT",
-            "LIGHTEN",
-            "MULTIPLY",
-            "OVERLAY",
-            "SCREEN",
-            "SOFTLIGHT"
-          ]
-        },
-        {
-          "name": "opacity",
-          "kind": "number",
-          "default": 1.0,
-          "minimum": 0.05,
-          "maximum": 1.0,
-          "unit": "percent"
-        },
-        {
-          "name": "clip_start",
-          "kind": "time",
-          "default": 0.0,
-          "minimum": 0,
-          "maximum": 600
-        },
-        {
-          "name": "clip_end",
-          "kind": "time",
-          "default": null,
-          "minimum": 0,
-          "maximum": 600,
-          "optional": true
-        },
-        {
-          "name": "file_steps",
-          "kind": "steps",
-          "default": []
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": null,
-      "group": "draw",
-      "id": "greenscreen",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Green Screen",
-      "params": [
-        {
-          "name": "media",
-          "kind": "media",
-          "default": null,
-          "optional": true,
-          "accepts": [
-            "image",
-            "video"
-          ]
-        },
-        {
-          "name": "color",
-          "kind": "color",
-          "default": "#00ff00"
-        },
-        {
-          "name": "similarity",
-          "kind": "number",
-          "default": 0.3,
-          "minimum": 0.01,
-          "maximum": 1.0
-        },
-        {
-          "name": "blend",
-          "kind": "number",
-          "default": 0.1,
-          "minimum": 0.0,
-          "maximum": 1.0
-        },
-        {
-          "name": "clip_start",
-          "kind": "time",
-          "default": 0.0,
-          "minimum": 0,
-          "maximum": 600
-        },
-        {
-          "name": "clip_end",
-          "kind": "time",
-          "default": null,
-          "minimum": 0,
-          "maximum": 600,
-          "optional": true
-        },
-        {
-          "name": "file_steps",
-          "kind": "steps",
-          "default": []
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": null,
-      "group": "draw",
-      "id": "greenscreenoverlay",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Green Screen Overlay",
-      "params": [
-        {
-          "name": "media",
-          "kind": "media",
-          "default": null,
-          "optional": true,
-          "accepts": [
-            "image",
-            "video"
-          ]
-        },
-        {
-          "name": "region",
-          "kind": "box",
-          "default": {
-            "x": 0.0,
-            "y": 0.0,
-            "width": 1.0,
-            "height": 1.0
-          }
-        },
-        {
-          "name": "color",
-          "kind": "color",
-          "default": "#00ff00"
-        },
-        {
-          "name": "similarity",
-          "kind": "number",
-          "default": 0.3,
-          "minimum": 0.01,
-          "maximum": 1.0
-        },
-        {
-          "name": "blend",
-          "kind": "number",
-          "default": 0.1,
-          "minimum": 0.0,
-          "maximum": 1.0
-        },
-        {
-          "name": "opacity",
-          "kind": "number",
-          "default": 1.0,
-          "minimum": 0.05,
-          "maximum": 1.0,
-          "unit": "percent"
-        },
-        {
-          "name": "clip_start",
-          "kind": "time",
-          "default": 0.0,
-          "minimum": 0,
-          "maximum": 600
-        },
-        {
-          "name": "clip_end",
-          "kind": "time",
-          "default": null,
-          "minimum": 0,
-          "maximum": 600,
-          "optional": true
-        },
-        {
-          "name": "file_steps",
-          "kind": "steps",
-          "default": []
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.overlay.watermark",
-      "group": "draw",
-      "id": "watermark",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Watermark",
-      "params": [
-        {
-          "name": "media",
-          "kind": "media",
-          "default": null,
-          "optional": true,
-          "accepts": [
-            "image",
-            "video"
-          ]
-        },
-        {
-          "name": "size",
-          "kind": "number",
-          "default": 20.0,
-          "minimum": 1.0,
-          "maximum": 100.0
-        },
-        {
-          "name": "opacity",
-          "kind": "integer",
-          "default": 50,
-          "minimum": 0.0,
-          "maximum": 100.0
-        },
-        {
-          "name": "margin",
-          "kind": "number",
-          "default": 2.0,
-          "minimum": 0.0,
-          "maximum": 50.0
-        },
-        {
-          "name": "clip_start",
-          "kind": "time",
-          "default": 0.0,
-          "minimum": 0,
-          "maximum": 600
-        },
-        {
-          "name": "clip_end",
-          "kind": "time",
-          "default": null,
-          "minimum": 0,
-          "maximum": 600,
-          "optional": true
-        },
-        {
-          "name": "file_steps",
-          "kind": "steps",
-          "default": []
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.aiv.manipulation.join",
-      "group": "draw",
-      "id": "join",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Side by Side",
-      "params": [
-        {
-          "name": "media",
-          "kind": "media",
-          "default": null,
-          "optional": true,
-          "accepts": [
-            "image",
-            "video"
-          ]
-        },
-        {
-          "name": "vertical",
-          "kind": "boolean",
-          "default": false
-        },
-        {
-          "name": "file_first",
-          "kind": "boolean",
-          "default": false
-        },
-        {
-          "name": "clip_start",
-          "kind": "time",
-          "default": 0.0,
-          "minimum": 0,
-          "maximum": 600
-        },
-        {
-          "name": "clip_end",
-          "kind": "time",
-          "default": null,
-          "minimum": 0,
-          "maximum": 600,
-          "optional": true
-        },
-        {
-          "name": "file_steps",
-          "kind": "steps",
-          "default": []
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
-      "command_id": "media.iv.manipulation.overlay.wasted",
-      "group": "draw",
-      "id": "overlaypreset",
-      "kinds": [
-        "image",
-        "video"
-      ],
-      "ml": false,
-      "name": "Preset Overlay",
-      "params": [
-        {
-          "name": "preset",
-          "kind": "choice",
-          "default": "WASTED",
-          "choices": [
-            "9GAG",
-            "ADIDAS",
-            "BANDICAM",
-            "BINOCULARS",
-            "BLACK-PANTHER",
-            "BRAZZERS",
-            "COOL-GUY",
-            "DORK",
-            "FLAG-AFGHANISTAN",
-            "FLAG-ALBANIA",
-            "FLAG-ALGERIA",
-            "FLAG-ANDORRA",
-            "FLAG-ANGOLA",
-            "FLAG-ANTIGUA",
-            "FLAG-ARGENTINA",
-            "FLAG-ARMENIA",
-            "FLAG-ASEXUAL",
-            "FLAG-AUSTRALIA",
-            "FLAG-AUSTRIA",
-            "FLAG-AZERBAIJAN",
-            "FLAG-BAHAMAS",
-            "FLAG-BAHRAIN",
-            "FLAG-BANGLADESH",
-            "FLAG-BARBADOS",
-            "FLAG-BELARUS",
-            "FLAG-BELGIUM",
-            "FLAG-BELIZE",
-            "FLAG-BENIN",
-            "FLAG-BHUTAN",
-            "FLAG-BISEXUAL",
-            "FLAG-BOLIVIA",
-            "FLAG-BOSNIA",
-            "FLAG-BOTSWANA",
-            "FLAG-BRAZIL",
-            "FLAG-BRUNEI",
-            "FLAG-BULGARIA",
-            "FLAG-BURKINA-FASO",
-            "FLAG-BURUNDI",
-            "FLAG-CAMBODIA",
-            "FLAG-CAMEROON",
-            "FLAG-CANADA",
-            "FLAG-CAPE-VERDE",
-            "FLAG-CENTRAL-AFRICAN-REPUBLIC",
-            "FLAG-CHAD",
-            "FLAG-CHILE",
-            "FLAG-CHINA",
-            "FLAG-COLOMBIA",
-            "FLAG-COMOROS",
-            "FLAG-CONGO",
-            "FLAG-COSTA-RICA",
-            "FLAG-CROATIA",
-            "FLAG-CUBA",
-            "FLAG-CYPRUS",
-            "FLAG-CZECHIA",
-            "FLAG-DENMARK",
-            "FLAG-DJIBOUTI",
-            "FLAG-DOMINICA",
-            "FLAG-DOMINICAN-REPUBLIC",
-            "FLAG-DR-CONGO",
-            "FLAG-EAST-TIMOR",
-            "FLAG-ECUADOR",
-            "FLAG-EGYPT",
-            "FLAG-EL-SALVADOR",
-            "FLAG-ENGLAND",
-            "FLAG-EQUATORIAL-GUINEA",
-            "FLAG-ERITREA",
-            "FLAG-ESTONIA",
-            "FLAG-ESWATINI",
-            "FLAG-ETHIOPIA",
-            "FLAG-EU",
-            "FLAG-FIJI",
-            "FLAG-FINLAND",
-            "FLAG-FRANCE",
-            "FLAG-GABON",
-            "FLAG-GAMBIA",
-            "FLAG-GEORGIA",
-            "FLAG-GERMANY",
-            "FLAG-GHANA",
-            "FLAG-GREECE",
-            "FLAG-GRENADA",
-            "FLAG-GUATEMALA",
-            "FLAG-GUINEA",
-            "FLAG-GUINEA-BISSAU",
-            "FLAG-GUYANA",
-            "FLAG-HAITI",
-            "FLAG-HONDURAS",
-            "FLAG-HONG-KONG",
-            "FLAG-HUNGARY",
-            "FLAG-ICELAND",
-            "FLAG-INDIA",
-            "FLAG-INDONESIA",
-            "FLAG-IRAN",
-            "FLAG-IRAQ",
-            "FLAG-IRELAND",
-            "FLAG-ISIS",
-            "FLAG-ISRAEL",
-            "FLAG-ITALY",
-            "FLAG-IVORY-COAST",
-            "FLAG-JAMAICA",
-            "FLAG-JAPAN",
-            "FLAG-JORDAN",
-            "FLAG-KAZAKHSTAN",
-            "FLAG-KENYA",
-            "FLAG-KIRIBATI",
-            "FLAG-KOSOVO",
-            "FLAG-KUWAIT",
-            "FLAG-KYRGYZSTAN",
-            "FLAG-LAOS",
-            "FLAG-LATVIA",
-            "FLAG-LEBANON",
-            "FLAG-LESBIAN",
-            "FLAG-LESOTHO",
-            "FLAG-LGBT",
-            "FLAG-LIBERIA",
-            "FLAG-LIBYA",
-            "FLAG-LIECHTENSTEIN",
-            "FLAG-LITHUANIA",
-            "FLAG-LUXEMBOURG",
-            "FLAG-MACAU",
-            "FLAG-MADAGASCAR",
-            "FLAG-MALAWI",
-            "FLAG-MALAYSIA",
-            "FLAG-MALDIVES",
-            "FLAG-MALI",
-            "FLAG-MALTA",
-            "FLAG-MARSHALL-ISLANDS",
-            "FLAG-MAURITANIA",
-            "FLAG-MAURITIUS",
-            "FLAG-MEXICO",
-            "FLAG-MICRONESIA",
-            "FLAG-MLM",
-            "FLAG-MOLDOVA",
-            "FLAG-MONACO",
-            "FLAG-MONGOLIA",
-            "FLAG-MONTENEGRO",
-            "FLAG-MOROCCO",
-            "FLAG-MOZAMBIQUE",
-            "FLAG-MYANMAR",
-            "FLAG-NAMIBIA",
-            "FLAG-NAURU",
-            "FLAG-NEPAL",
-            "FLAG-NETHERLANDS",
-            "FLAG-NEW-ZEALAND",
-            "FLAG-NICARAGUA",
-            "FLAG-NIGER",
-            "FLAG-NIGERIA",
-            "FLAG-NONBINARY",
-            "FLAG-NORTH-KOREA",
-            "FLAG-NORTH-MACEDONIA",
-            "FLAG-NORWAY",
-            "FLAG-OMAN",
-            "FLAG-PAKISTAN",
-            "FLAG-PALAU",
-            "FLAG-PALESTINE",
-            "FLAG-PANAMA",
-            "FLAG-PANSEXUAL",
-            "FLAG-PAPUA-NEW-GUINEA",
-            "FLAG-PARAGUAY",
-            "FLAG-PERU",
-            "FLAG-PHILIPPINES",
-            "FLAG-POLAND",
-            "FLAG-PORTUGAL",
-            "FLAG-QATAR",
-            "FLAG-ROMANIA",
-            "FLAG-RUSSIA",
-            "FLAG-RWANDA",
-            "FLAG-SAINT-KITTS",
-            "FLAG-SAINT-LUCIA",
-            "FLAG-SAINT-VINCENT",
-            "FLAG-SAMOA",
-            "FLAG-SAN-MARINO",
-            "FLAG-SAO-TOME",
-            "FLAG-SAUDI-ARABIA",
-            "FLAG-SCOTLAND",
-            "FLAG-SENEGAL",
-            "FLAG-SERBIA",
-            "FLAG-SEYCHELLES",
-            "FLAG-SIERRA-LEONE",
-            "FLAG-SINGAPORE",
-            "FLAG-SLOVAKIA",
-            "FLAG-SLOVENIA",
-            "FLAG-SOLOMON-ISLANDS",
-            "FLAG-SOMALIA",
-            "FLAG-SOUTH-AFRICA",
-            "FLAG-SOUTH-KOREA",
-            "FLAG-SOUTH-SUDAN",
-            "FLAG-SPAIN",
-            "FLAG-SRI-LANKA",
-            "FLAG-SUDAN",
-            "FLAG-SURINAME",
-            "FLAG-SWEDEN",
-            "FLAG-SWITZERLAND",
-            "FLAG-SYRIA",
-            "FLAG-TAIWAN",
-            "FLAG-TAJIKISTAN",
-            "FLAG-TALIBAN",
-            "FLAG-TANZANIA",
-            "FLAG-THAILAND",
-            "FLAG-TOGO",
-            "FLAG-TONGA",
-            "FLAG-TRANS",
-            "FLAG-TRINIDAD",
-            "FLAG-TUNISIA",
-            "FLAG-TURKEY",
-            "FLAG-TURKMENISTAN",
-            "FLAG-TUVALU",
-            "FLAG-UAE",
-            "FLAG-UGANDA",
-            "FLAG-UK",
-            "FLAG-UKRAINE",
-            "FLAG-URUGUAY",
-            "FLAG-USA",
-            "FLAG-USSR",
-            "FLAG-UZBEKISTAN",
-            "FLAG-VANUATU",
-            "FLAG-VATICAN",
-            "FLAG-VENEZUELA",
-            "FLAG-VIETNAM",
-            "FLAG-WALES",
-            "FLAG-YEMEN",
-            "FLAG-ZAMBIA",
-            "FLAG-ZIMBABWE",
-            "GOD",
-            "GOLD-STAR",
-            "HALF-LIFE-PISTOL",
-            "HALF-LIFE-SHOTGUN",
-            "HALF-LIFE-SMG",
-            "HYPERCAM",
-            "KEEP-ITEM",
-            "MISTAKE",
-            "NOT-RESPONDING",
-            "OLD-GUY",
-            "OWO",
-            "PAT",
-            "AJIT-PAI-1",
-            "AUSTIN-EVANS-1",
-            "BERNIE-1",
-            "BOB-ROSS",
-            "GABEN-1",
-            "IDUBBBZ-1",
-            "JACKSFILMS-1",
-            "JESUS-1",
-            "KEEMSTAR-1",
-            "KEEMSTAR-2",
-            "LTT-LINUS-1",
-            "MIRANDA-COSGROVE-1",
-            "STEPHEN-HAWKING-1",
-            "TRUMP-1",
-            "ZUCKERBERG-1",
-            "RESPECTS",
-            "SHUTTERSTOCK",
-            "STARMAN",
-            "SUPREME",
-            "THINKING",
-            "VHS",
-            "WASTED",
-            "WHEEZE",
-            "WHO-DID-THIS",
-            "YUSUKE"
-          ]
-        }
-      ],
-      "temporal": false,
-      "thumbnail": null,
-      "template_blocked": false
-    },
-    {
       "command_id": "media.aiv.manipulation.audio.put.concat",
       "group": "audio",
       "id": "appendaudio",
@@ -8689,6 +9160,72 @@
           "default": 0.0,
           "minimum": 0.0,
           "maximum": 600.0
+        }
+      ],
+      "temporal": true,
+      "thumbnail": null,
+      "template_blocked": false
+    },
+    {
+      "command_id": "media.aiv.tools.stammer",
+      "group": "audio",
+      "id": "stammer",
+      "kinds": [
+        "audio",
+        "video"
+      ],
+      "ml": false,
+      "name": "Stammer",
+      "params": [
+        {
+          "name": "media",
+          "kind": "media",
+          "default": null,
+          "optional": true,
+          "accepts": [
+            "sound"
+          ]
+        },
+        {
+          "name": "matcher_mode",
+          "kind": "choice",
+          "default": "BASIC",
+          "choices": [
+            "BASIC",
+            "COMBINATION",
+            "UNIQUE",
+            "WEIGHTED"
+          ]
+        },
+        {
+          "name": "color_mode",
+          "kind": "choice",
+          "default": "FULL",
+          "choices": [
+            "FAST_8",
+            "FULL",
+            "FULL_8"
+          ]
+        },
+        {
+          "name": "clip_start",
+          "kind": "time",
+          "default": 0.0,
+          "minimum": 0,
+          "maximum": 600
+        },
+        {
+          "name": "clip_end",
+          "kind": "time",
+          "default": null,
+          "minimum": 0,
+          "maximum": 600,
+          "optional": true
+        },
+        {
+          "name": "file_steps",
+          "kind": "steps",
+          "default": []
         }
       ],
       "temporal": true,
@@ -9126,5 +9663,5 @@
       }
     }
   ],
-  "version": 2
+  "version": 3
 }

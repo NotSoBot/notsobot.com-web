@@ -530,7 +530,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
             {kind: 'list', items: [
               'A room has two seats. Everyone else watches the match live.',
-              'When the match ends, a win adds **12** to your [game points](guide:game-points), a tie **6** and a loss **3**. A match that ends in fewer than 8 moves adds none, but still counts in your record.',
+              'When the match ends, a win adds **12** to your [game points](guide:game-points), a tie **6** and a loss **3**. A match that ends in fewer than 8 moves adds none, but still counts in your record. So does a match against a guest (someone playing without signing in): no points for either player, and the signed-in player’s record still counts it.',
               'If the room’s creator or a moderator removes a player mid-match, the other player wins, and nobody gets points for it. You can’t remove your own opponent: give up or close the room instead.',
             ]},
           ],
@@ -647,8 +647,165 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
             {kind: 'list', items: [
               'A room has up to four seats. Everyone else watches the match live.',
-              'With two players, a win adds **12** to your [game points](guide:game-points), a tie **6** and a loss **3**. With three, **12**, **8** and **3** by place; with four, **12**, **9**, **6** and **3**. Players tied for a place share the better one, and a match where everyone ties gives **6** each. A match that ends in fewer than 8 moves adds none, but still counts in your record.',
+              'With two players, a win adds **12** to your [game points](guide:game-points), a tie **6** and a loss **3**. With three, **12**, **8** and **3** by place; with four, **12**, **9**, **6** and **3**. Players tied for a place share the better one, and a match where everyone ties gives **6** each. A match that ends in fewer than 8 moves adds none, but still counts in your record. So does a match with a guest in any seat (someone playing without signing in): nobody gets points, and the signed-in players’ records still count it.',
               'If the room’s creator or a moderator removes a player mid-match, that player is out, and nobody gets points for the match. You can’t remove a player you’re playing against: give up or close the room instead.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'durak': {
+      title: 'Durak',
+      summary: 'Two to six players attack and defend with cards. Get rid of yours; the last one holding cards is the fool.',
+      quick: [
+        'One suit is trump: its card lies across the stock. Everyone holds six cards and draws back up to six after each bout.',
+        'The attacker plays a card at the next player. The defender beats it with a higher card of the same suit, or with any trump.',
+        'Others can throw in more cards of a rank already on the table. The defender beats every one, or takes them all into their hand.',
+        'Lift a card to see what it can do: the cards it beats light up. Tap one of them, or tap the lifted card again when there’s only one.',
+        'Once the stock is empty, players with no cards left are out safe. The last one still holding cards is the fool and wears the cap.',
+        'Two to six seats. The host can fill free ones with NotSoBots, or play solo against one to five.',
+        'Not being the fool scores: 12 [game points](guide:game-points) for going out first, down to 3 for the fool.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Durak is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Spill](guide:spill).'},
+            {kind: 'steps', items: [
+              'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
+              'On the Games tab, pick **Durak**.',
+              'Press **Play** on a room with players waiting, use **Quick play**, make your own with **New room**, or press **Play solo** to play NotSoBots.',
+              'With two to six seats filled, the host presses **Start game**: people, or people and [NotSoBots](guide:durak#bots). Everyone in the room then gets a seat; anyone who comes in after watches.',
+            ]},
+            {kind: 'text', text: 'The deck has 36 cards, sixes up to aces. Everyone gets six, and the next card is turned face up across the stock: its suit is **trump** for the whole match. It’s the last card drawn. The player with the lowest trump attacks first.'},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Attacking and defending',
+          blocks: [
+            {kind: 'text', text: 'Each bout has an attacker and a defender, the next player round the table. The attacker plays any card face up. The defender has to beat it, or take it.'},
+            {kind: 'list', items: [
+              'Your opponents sit along the top, each with how many cards they hold and their part in the bout in words: **Attacking**, **Defending**, **Throwing in**, **Taking** or **Out safe**. The one the table is waiting on is lit, with their clock under them.',
+              'The bout sits in the middle of the table, each attack card with the card that beat it laid over it, up to six pairs.',
+              'Your hand is the row of cards at the bottom. Only the cards you can play right now stand up; the rest dim and sit lower.',
+            ]},
+          ],
+        },
+        {
+          id: 'beating',
+          title: 'Beating a card',
+          blocks: [
+            {kind: 'list', items: [
+              'Ranks run from 6, the lowest, through 7, 8, 9, 10, Jack, Queen and King up to Ace, the highest. Trumps beat everything else.',
+              'A card beats a lower card of the same suit: a nine of hearts beats a seven of hearts.',
+              'A trump beats any card that isn’t a trump. A trump only beats a lower trump.',
+              'Trump cards in your hand carry a small amber tab on their corner suit.',
+            ]},
+            {kind: 'steps', items: [
+              'Tap a card in your hand to lift it. Every attack card it beats is outlined in your colour.',
+              'Tap the attack card you want to beat. If your card beats only one, tapping your lifted card again plays it there.',
+              'You can also drag a card onto the attack card.',
+            ]},
+            {kind: 'tip', text: 'With a keyboard: Tab to your hand, the arrow keys move along it, Enter lifts a card and Enter again plays it. When it beats more than one, the second Enter moves to the ringed cards. **T** takes and **D** is Done.'},
+            {kind: 'text', text: 'If you can’t or don’t want to beat everything, press **Take**. Every card on the table goes into your hand once the others have had their chance to pile on more, and you miss your turn to attack.'},
+          ],
+        },
+        {
+          id: 'throwing',
+          title: 'Throwing in',
+          blocks: [
+            {kind: 'text', text: 'While a bout is open, other players can throw in more cards, as long as each one’s rank is already on the table (an attack card or a card that beat one). The defender has to beat those too.'},
+            {kind: 'list', items: [
+              'A bout holds at most six attack cards, and never more than the defender held when it began. The very first bout of a match holds at most five.',
+              'When every card is beaten, a window of about 10 seconds opens and a thin line drains under the buttons. Throw in, or press **Done** if you have nothing to add; your seat then reads **Passed**. When nothing in your hand fits, Done is pressed for you after a moment: turn off **Skip throw-ins I can’t make** in the Activity’s settings to press it yourself. Each card played starts the window again. When everyone is done or the line runs out, the bout is beaten off: its cards are out of play, and the defender attacks next.',
+              'When the defender takes, the same window lets everyone pile on more cards of those ranks before they go into the defender’s hand. The player after the defender attacks next.',
+              'With **Who throws in** set to **Neighbours only**, only the attacker and the player after the defender can throw in.',
+            ]},
+            {kind: 'text', text: 'After each bout everyone draws back up to six from the stock: the attacker first, then the others who threw in, the defender last.'},
+          ],
+        },
+        {
+          id: 'transfer',
+          title: 'Sending it on',
+          blocks: [
+            {kind: 'text', text: 'With **Send it on** turned on, a defender who hasn’t beaten anything yet can add a card of the same rank as the attack cards instead. The attack moves on to the next player, who now defends against all of them. They can send it on again the same way.'},
+            {kind: 'list', items: [
+              'Lift a card of that rank and press **Send it on**, or tap the dashed space after the last pair.',
+              'You can only send it on if the next player holds at least as many cards as the attack will have.',
+            ]},
+          ],
+        },
+        {
+          id: 'ending',
+          title: 'Going out and the fool',
+          blocks: [
+            {kind: 'list', items: [
+              'Once the stock is empty, a player with no cards left is **out safe**. Players go out in order: the first one out is marked **Out first**, then second, third and so on, and the final places list everyone by place.',
+              'The match ends when at most one player still holds cards. That player is the **fool**: their last cards turn face up and the paper cap drops onto their seat.',
+              'If the last players run out of cards on the same play, nobody is the fool: it’s a draw.',
+              'The fool keeps wearing the cap into the next match. In **Play again** the fool defends first: the player before them attacks.',
+            ]},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'The turn clock',
+          blocks: [
+            {kind: 'text', text: 'The attacker’s lead and the defender’s answer each have a clock, 30 seconds by default. When the attacker’s runs out, their lowest card that isn’t a trump is played for them; when the defender’s runs out, they take. A second time in a row puts you out. Throw-in windows have their own short line and never put anyone out.'},
+            {kind: 'text', text: 'A room can turn the clock off, but global rooms always play with one: with **None** set, they use 30 seconds.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'text', text: 'Only the host changes these, before a match starts or after one ends.'},
+            {kind: 'facts', items: [
+              {label: 'Send it on', value: '**Off** (the default) or **On** ([sending it on](guide:durak#transfer)).'},
+              {label: 'Who throws in', value: '**Everyone** (the default) or **Neighbours only**: the attacker and the player after the defender.'},
+              {label: 'Turn clock', value: 'None, 15, 30 (the default) or 60 seconds.'},
+              {label: 'NotSoBots', value: 'In **Play solo**, instead of the turn clock: one to five, on **Easy**, **Normal** (the default) or **Hard**. In a room, the host adds them in the lobby ([NotSoBot seats](guide:durak#bots)).'},
+            ]},
+            {kind: 'tip', text: 'Prefer every suit in its own colour? Turn on **Four-colour suits** in the Activity’s settings: diamonds turn blue and clubs green. Every suit keeps its shape either way.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Play solo** in the room list, with Durak picked, starts a match against one to five NotSoBots right away. It runs in your browser: no room and no turn clock.'},
+            {kind: 'list', items: [
+              '**Easy** plays low cards and sometimes takes when it didn’t need to. **Normal** beats with the cheapest card, saves its trumps and throws in low cards. **Hard** also counts the cards that are gone and looks ahead once the stock runs out.',
+              'Once you’re out safe, the NotSoBots play on until one of them is the fool. If you give up, a NotSoBot plays your hand to the end, shown as **NotSoBot (your hand)**. **Skip to the end** plays the rest at once.',
+              'A match you leave unfinished is kept on this device. Open **Play solo** with the same settings and press **Continue your match** to pick it up, or **New match** to deal again.',
+              'Matches against NotSoBot don’t add to your game points, your record or your Durak stats. Every match you’re not the fool and didn’t give up counts as a win, saved per table size and level to your account when you’re signed in.',
+            ]},
+          ],
+        },
+        {
+          id: 'bots',
+          title: 'NotSoBot seats in rooms',
+          blocks: [
+            {kind: 'text', text: 'A room’s free seats can be filled with NotSoBots. In the lobby, the host picks **Easy** or **Normal** and presses **Add NotSoBot**; the button on a NotSoBot’s row takes it out again.'},
+            {kind: 'list', items: [
+              'Room NotSoBots play on the server. They act in under a second, throw in during windows like anyone, have no clock and never go out.',
+              'Someone joining a lobby with every seat taken takes the newest NotSoBot’s place. Nobody joins during a match.',
+              'NotSoBots never score. Players are placed against each other only; on your own with NotSoBots, the match adds no points and counts as a solo game in your record.',
+              'When someone goes out mid-match and the match goes on, an **Easy** NotSoBot plays their hand on, shown with their name: **NotSoBot (mochi’s hand)**. They still count as out.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms, watching and points',
+          blocks: [
+            {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
+            {kind: 'list', items: [
+              'A room has up to six seats. Everyone else watches the match live, without seeing anyone’s hand.',
+              'With two players, not being the fool adds **12** to your [game points](guide:game-points) and the fool gets **3**; a draw gives **6** each. With three or more, places run from **12** for going out first down to **3** for the fool. A match that ends in fewer than 8 moves adds none, but still counts in your record.',
+              'Your Durak record counts your places, the times you were the fool, went out first, beat off a bout as the defender and sent it on, and your longest run of matches without the cap.',
             ]},
           ],
         },
@@ -659,7 +816,7 @@ export const GUIDES_ENGLISH: GuideBook = {
       summary: 'Draw a line to keep Pip the frog safe from bees, bombs, boulders, spikes and lava until the clock runs out.',
       quick: [
         'Draw a line on the board, then press **Go**. Pip has to last until the clock runs out.',
-        'Your line uses ink from the bar above the board, and the mark in its middle is half. **Undo** takes the line back, ink and all, to draw another; after Go it’s **Restart**.',
+        'Your line uses the ink chalked along the top of the slate, and the star halfway along is half. **Undo** takes the line back, ink and all, to draw another; after Go it’s **Restart**.',
         'After Go your line falls. A line on a bolt swings from it, and one with a bolt at each end stays put.',
         'Pip has 3 hearts. A bee sting costs 1, and a bomb costs 2 unless something solid is in the way.',
         'Spikes, mines, lava, a rolling boulder or falling off the board end the try right away.',
@@ -685,7 +842,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'list', items: [
               'Press on the board and drag to draw a line, with a mouse, a finger or a pen. Let go to finish it.',
-              'You get one line a try, as long as the ink lasts. The bar above the board shows what’s left, and the mark in its middle is half the ink.',
+              'You get one line a try, as long as the ink lasts. The chalk mark along the top of the slate shows what’s left, and the star halfway along is half the ink.',
               'A line can’t go through the ground or Pip. It stops against whatever is in the way, and a press on something solid starts the line where you drag off it.',
               'You can draw over lava, but a line touching it burns away once you press Go.',
               '**Undo** takes the line back and gives its ink back, so you can draw another. Once you press Go, the same button is **Restart**, which starts the level over.',
@@ -753,7 +910,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'facts', items: [
               {label: 'Lasted', value: 'Pip still has a heart when the clock runs out.'},
               {label: 'No hearts lost', value: 'Pip finishes with all 3 hearts.'},
-              {label: 'Half the ink or less', value: 'Your line used half the level’s ink or less: it’s the mark in the middle of the ink bar.'},
+              {label: 'Half the ink or less', value: 'Your line used half the level’s ink or less: it’s the star halfway along your ink.'},
             ]},
             {kind: 'text', text: 'Your best stars on each level are kept, and the level list shows your total. One star is enough to open the next level, so you can come back for the others later.'},
           ],
@@ -1070,6 +1227,142 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Retro runs open-source emulators in your browser. **Emulators and source**, at the bottom of Retro, lists them with their licences.'},
             {kind: 'text', text: 'The player’s source, with every change we made to the emulators, is on [GitHub](https://github.com/NotSoBot/notsogames.retro).'},
+          ],
+        },
+      ],
+    },
+
+    'linux': {
+      title: 'Linux',
+      summary: 'A real Linux computer that runs on your device, with a desktop, terminals, apps and a screen.',
+      quick: [
+        'Linux is Alpine Linux on a real Linux kernel, running in your browser on your own device.',
+        'The first start downloads a few MB. Bars show how far it’s got.',
+        '**All apps**, the first button on the dock, opens Python, Node.js, editors, games and more.',
+        'Terminals run anything installed: type its name.',
+        'Turn on **Keep my changes** and your files stay on this device for next time.',
+        'There’s no internet inside Linux unless you give it your own Wisp server.',
+        'In the Activity you can share your Linux with the server.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Opening Linux',
+          blocks: [
+            {kind: 'text', text: 'Linux is a real computer running in your browser: Alpine Linux on unkernel, the Linux kernel compiled to WebAssembly. It runs on your device, not on our servers, so what you do in it stays with you.'},
+            {kind: 'list', items: [
+              '**On notsogames.com:** open **Linux** on the home page, or go to `notsogames.com/linux`.',
+              '**In the Activity:** use `/games play` (or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**), then pick **Linux** on the Games tab.',
+            ]},
+            {kind: 'text', text: 'The first start downloads the kernel and the system’s first few MB. Three bars show it: the kernel, the system files, then starting up. After that, it starts in a moment.'},
+          ],
+        },
+        {
+          id: 'desktop',
+          title: 'The desktop',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Top bar', value: 'The app in front on the left. On the right, the network and storage icons (press one to open its settings), the clock, and the power menu with **Restart** and **Power off**.'},
+              {label: 'Dock', value: 'At the bottom: **All apps** first, then Terminal, Screen, System, Settings and, in the Activity, People. A dot shows which have a window open.'},
+              {label: 'Windows', value: 'Drag one by its title bar, resize it from the bottom right corner, and minimize, maximize or close it with the buttons on its title bar. Double-click a title bar to maximize it.'},
+            ]},
+            {kind: 'text', text: 'On a phone, one window fills the screen at a time. The dock switches between them.'},
+            {kind: 'text', text: '**System** shows how long Linux has been up, its memory and disk, and the startup log.'},
+          ],
+        },
+        {
+          id: 'apps',
+          title: 'Apps',
+          blocks: [
+            {kind: 'text', text: 'Press **All apps** on the dock, then an app, or type to search and press Enter. Each app opens in a terminal of its own, and the terminal stays when the app ends.'},
+            {kind: 'facts', items: [
+              {label: 'Code', value: 'Python, Node.js, Lua, SQLite, and a C compiler (`gcc` and `make`)'},
+              {label: 'Tools', value: 'Vim, Nano, Micro, Processes (`htop`), Disk usage (`ncdu`), tmux, Calculator (`bc`)'},
+              {label: 'Media', value: 'ffmpeg and ImageMagick'},
+              {label: 'Play', value: 'Glimmer, NetHack, Digital rain, Steam train, Fortune, Big letters'},
+            ]},
+            {kind: 'text', text: 'Programs are only downloaded when they run, so the first start of a big one can take a moment. Anything installed also runs from a terminal: type its name, like `python3` or `git`.'},
+          ],
+        },
+        {
+          id: 'terminals',
+          title: 'Terminals',
+          blocks: [
+            {kind: 'text', text: 'Each terminal is a shell of its own. Press **Terminal** on the dock to bring one forward, or the **+** on a terminal’s title bar to open another, up to 6.'},
+            {kind: 'text', text: 'Closing a terminal’s window ends its shell, and typing `exit` closes the window.'},
+          ],
+        },
+        {
+          id: 'screen',
+          title: 'The screen',
+          blocks: [
+            {kind: 'text', text: 'Some programs draw pictures instead of text, like **Glimmer**. The **Screen** window opens by itself when one starts drawing.'},
+            {kind: 'list', items: [
+              'While the Screen is in front, your keyboard and mouse go to the program on it.',
+              'Some browsers only play sound after you touch the page: click the screen once if it starts quiet. **Mute** is on the Screen’s bar.',
+            ]},
+          ],
+        },
+        {
+          id: 'saving',
+          title: 'Keeping your files',
+          blocks: [
+            {kind: 'text', text: 'With **Keep my changes** on (Settings, **Storage**), your files and anything you change stay in this browser on this device, for next time. With it off, Linux starts fresh every time.'},
+            {kind: 'list', items: [
+              'Nothing is uploaded: your files never leave your device, and nobody sees them, us included.',
+              'notsogames.com and the Activity each keep their own. Another device or browser starts fresh.',
+              'Clearing the site’s data, or a private window closing, deletes them.',
+              '**Start over** in Settings erases everything you saved and starts from a fresh system.',
+            ]},
+          ],
+        },
+        {
+          id: 'network',
+          title: 'The internet',
+          blocks: [
+            {kind: 'text', text: 'Linux has no internet. Everything in **All apps** works without it.'},
+            {kind: 'text', text: 'To get online, paste the address of a Wisp server you run or trust in Settings, **Network** (a `wss://` address). Linux tests it before using it, and it’s used from the next restart. The address stays in your browser: we never see it or your traffic.'},
+            {kind: 'tip', text: 'Discord doesn’t let Activities connect to other servers, so a Wisp server only works on notsogames.com.'},
+          ],
+        },
+        {
+          id: 'sharing',
+          title: 'Sharing with the server',
+          blocks: [
+            {kind: 'text', text: 'In the Activity, open **People** on the dock and press **Start sharing**. Anyone in the server’s Activities can then join from their own People, see your terminals and screen, and type in them. Everything happens on your Linux.'},
+            {kind: 'list', items: [
+              '**Only I can type** lets the others watch and point without typing.',
+              '**Remove** sends someone out, and **Stop sharing** ends it for everyone.',
+              'Joining someone else’s puts your own Linux away until you leave.',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Machine', value: 'Memory, **Speed boost** (turn it off if a program acts strangely) and extra kernel options. Used from the next restart.'},
+              {label: 'Storage', value: '**Keep my changes** and **Start over**.'},
+              {label: 'Network', value: 'Your own Wisp server.'},
+              {label: 'Desktop', value: 'The wallpaper and the terminals’ text size. These change straight away.'},
+              {label: 'About', value: 'What Linux runs, and its licences and source.'},
+            ]},
+            {kind: 'text', text: 'When a change needs a restart, the bottom of Settings says so, with a **Restart** button.'},
+          ],
+        },
+        {
+          id: 'requirements',
+          title: 'What it needs',
+          blocks: [
+            {kind: 'text', text: 'Linux needs a recent browser: Chrome or Edge 137 or newer, Firefox 153 or newer, or Safari 27 or newer. It works in Discord on desktop and iPhone. On a device that can’t run it, Linux says what’s missing.'},
+          ],
+        },
+        {
+          id: 'source',
+          title: 'Licences and source',
+          blocks: [
+            {kind: 'text', text: 'Linux and the apps in it are free software. Settings, **About**, has **Licences and source**: what Linux runs, each part’s licence, and where its complete source is, and how to get a copy.'},
           ],
         },
       ],

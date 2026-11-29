@@ -36,7 +36,7 @@ import { nsbPageUrl } from '../nsbLinks';
 import { StartupLog } from '../components/StartupLog';
 import type { EditorDocument, EditorLobby, EditorTemplate } from '../types';
 import { useCatalogue } from '../useCatalogue';
-import { carriedFlagGameOf, inviteScreen, launchInviteCode, launchScreen, launchTemplateCode, TEMPLATE_CUSTOM_ID, type ActivityLaunchScreen, type CarriedFlagGame } from './activityLaunch';
+import { carriedFlagGameOf, inviteScreen, launchInviteCode, launchScreen, launchSharedGame, launchTemplateCode, TEMPLATE_CUSTOM_ID, type ActivityLaunchScreen, type CarriedFlagGame, type SharedGame } from './activityLaunch';
 import { isSamePhase, nextPhase, PHASE_SCREENS, type Phase, type Step } from './activityPhase';
 
 
@@ -294,7 +294,7 @@ function ActivityEditor({ host, documentId, fill = false }: {host: EditorHost, d
           <div className='flex flex-wrap items-center justify-center gap-2'>
             <button type='button' className='btn btn-secondary' onClick={retry}>{t('common.retry')}</button>
             {/* out of the edit (a room's spot is let go) rather than only trying again */}
-            {(host.onLeave) ? <button type='button' className='btn btn-secondary' onClick={host.onLeave}>{t('editor.back')}</button> : null}
+            {(host.onLeave) ? <button type='button' className='btn btn-secondary' onClick={host.onLeave}>{t(host.leaveLabel ?? 'editor.back')}</button> : null}
           </div>
         </FullPageMessage>
       </div>
@@ -340,9 +340,13 @@ function screenPhase(screen: ActivityLaunchScreen, notice?: string): Phase {
 // The first screen after sign-in, from how they launched it (./activityLaunch): something launched on (media or a
 // template) is a new edit, `/games` the game rooms, `/editor` (and its Join) the editor's rooms even with none running
 // yet (its New button is right there), the app launcher the mode choice, Open in Activity on the in-chat Flag Guesser a
-// room continuing it (`carry`, the room list without one). A room invite is opened before this (see below)
-function firstPhase(launch: {surface: string | null, launchedOn: boolean, carry: CarriedFlagGame | null}): Phase {
+// room continuing it (`carry`, the room list without one), Play on a game's result straight into that game (`game`). A
+// room invite is opened before this (see below)
+function firstPhase(launch: {surface: string | null, launchedOn: boolean, carry: CarriedFlagGame | null, game: SharedGame | null}): Phase {
   const screen = launchScreen(launch.surface, launch.launchedOn);
+  if (screen === 'games' && launch.game) {
+    return {kind: 'games_frame', launch: {screen: 'solo', game: launch.game}};
+  }
   // Open in Activity on the in-chat game the bot knew about: a room continuing it, offered before the room list
   if (screen === 'flag_guesser' && launch.carry) {
     return {kind: 'games_frame', launch: {screen: 'carry', carry: launch.carry}};
@@ -1003,7 +1007,7 @@ function ActivityScreens() {
 
         const inviteCode = launchInviteCode(sdk.customId, context.launch);
         const first = (inviteCode) ? await openInvite(inviteCode)
-          : firstPhase({surface, launchedOn: Boolean(mediaUrl || template), carry: carriedFlagGameOf(context.launch)});
+          : firstPhase({surface, launchedOn: Boolean(mediaUrl || template), carry: carriedFlagGameOf(context.launch), game: launchSharedGame(context.launch)});
         if (alive) {
           setPhase(first);
         }
@@ -1156,6 +1160,7 @@ function ActivityScreens() {
               notice={phase.notice}
               onJoin={setup.enterLobby}
               onNew={() => setPhase({kind: 'start', mode: 'public'})}
+              onSolo={() => setPhase({kind: 'start', mode: 'solo'})}
             />
           </>
         );

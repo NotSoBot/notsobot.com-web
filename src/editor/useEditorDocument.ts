@@ -43,6 +43,8 @@ const RENDER_LOCK_LIMIT = 5 * 60 * 1000;
 
 export type SaveState = 'saved' | 'saving' | 'error';
 export type PreviewState = 'idle' | 'updating' | 'preparing' | 'busy' | 'failed';
+// Replace media's new source: a file or a link, or a generator's media made for it
+export type ReplaceSourceInput = {file?: File, url?: string} | {generator: string, params: Record<string, unknown>};
 
 export interface StepError {
   index: number | null,
@@ -1187,9 +1189,9 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
     return false;
   }, []);
 
-  // Replace media: once every edit has saved, a new file under the same steps (the api refuses it when one of them
-  // can't run on it, with that step's index)
-  const replaceSource = useCallback(async (input: {file?: File, url?: string}): Promise<void> => {
+  // Replace media: once every edit has saved, a new file (or a generator's media) under the same steps (the api refuses
+  // it when one of them can't run on it, with that step's index)
+  const replaceSource = useCallback(async (input: ReplaceSourceInput): Promise<void> => {
     const current = documentRef.current;
     if (!current || watchingRef.current) {
       return;
@@ -1197,7 +1199,9 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
     if (!await whenSaved()) {
       throw new Error('unsaved');
     }
-    const next = await api.replaceSource(current.id, input, documentRef.current!.version);
+    const next = ('generator' in input)
+      ? await api.replaceSourceGenerated(current.id, input, documentRef.current!.version)
+      : await api.replaceSource(current.id, input, documentRef.current!.version);
     resetForSource();
     documentRef.current = next;
     stepsRef.current = next.steps;

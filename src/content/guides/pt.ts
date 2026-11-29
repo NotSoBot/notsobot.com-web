@@ -514,7 +514,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
             {kind: 'text', text: 'As salas funcionam como as do Flag Guesser: deste servidor ou globais, com senha ou só para assistir, o anfitrião e o criador, remover pessoas e convites. Veja [as salas do Flag Guesser](guide:flag-guesser#rooms) para os detalhes.'},
             {kind: 'list', items: [
               'Uma sala tem dois lugares. Os outros assistem à partida ao vivo.',
-              'Quando a partida acaba, uma vitória soma **12** aos seus [pontos de jogo](guide:game-points), um empate **6** e uma derrota **3**. Uma partida que acaba em menos de 8 jogadas não soma, mas conta no seu histórico.',
+              'Quando a partida acaba, uma vitória soma **12** aos seus [pontos de jogo](guide:game-points), um empate **6** e uma derrota **3**. Uma partida que acaba em menos de 8 jogadas não soma, mas conta no seu histórico. O mesmo vale para uma partida contra um convidado (alguém jogando sem entrar na conta): nenhum dos dois ganha pontos, e a partida continua contando no histórico de quem entrou.',
               'Se o criador da sala ou um moderador remover um jogador no meio da partida, o outro jogador ganha e ninguém ganha pontos por ela. Você não pode remover o seu adversário: desista ou feche a sala.',
             ]},
           ],
@@ -631,8 +631,165 @@ export const GUIDES_PORTUGUESE: GuideBook = {
             {kind: 'text', text: 'As salas funcionam como as do Flag Guesser: deste servidor ou globais, com senha ou só para assistir, o anfitrião e o criador, remover pessoas e convites. Veja [as salas do Flag Guesser](guide:flag-guesser#rooms) para os detalhes.'},
             {kind: 'list', items: [
               'Uma sala tem até quatro lugares. Os demais assistem à partida ao vivo.',
-              'Com dois jogadores, uma vitória soma **12** aos seus [pontos de jogo](guide:game-points), um empate **6** e uma derrota **3**. Com três, **12**, **8** e **3** pela colocação; com quatro, **12**, **9**, **6** e **3**. Empatados numa colocação ficam com a melhor, e uma partida em que todos empatam dá **6** para cada um. Uma partida que acaba com menos de 8 jogadas não soma, mas conta no seu histórico.',
+              'Com dois jogadores, uma vitória soma **12** aos seus [pontos de jogo](guide:game-points), um empate **6** e uma derrota **3**. Com três, **12**, **8** e **3** pela colocação; com quatro, **12**, **9**, **6** e **3**. Empatados numa colocação ficam com a melhor, e uma partida em que todos empatam dá **6** para cada um. Uma partida que acaba com menos de 8 jogadas não soma, mas conta no seu histórico. O mesmo vale para uma partida com um convidado em qualquer lugar (alguém jogando sem entrar na conta): ninguém ganha pontos, e a partida continua contando no histórico de quem entrou.',
               'Se o criador da sala ou um moderador remove um jogador no meio da partida, esse jogador fica fora e ninguém ganha pontos por essa partida. Você não pode remover alguém contra quem está jogando: desista ou feche a sala.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'durak': {
+      title: 'Durak',
+      summary: 'De dois a seis jogadores atacam e defendem com cartas. Livre-se das suas; o último com cartas na mão é o bobo.',
+      quick: [
+        'Um naipe é o trunfo: a carta dele fica atravessada embaixo do monte. Todos têm seis cartas e compram até seis depois de cada rodada.',
+        'Quem ataca joga uma carta contra o próximo jogador. Quem defende bate com uma carta maior do mesmo naipe, ou com qualquer trunfo.',
+        'Os outros podem jogar mais cartas de um valor que já está na mesa. Quem defende bate todas ou pega todas para a mão.',
+        'Levante uma carta para ver o que ela faz: as cartas que ela bate se acendem. Toque em uma delas, ou toque de novo na carta levantada quando só houver uma.',
+        'Quando o monte acaba, quem fica sem cartas sai a salvo. O último que ainda tem cartas é o bobo e usa o chapéu.',
+        'De dois a seis lugares. O anfitrião pode completar os livres com NotSoBots, ou você joga sozinho contra um a cinco.',
+        'Não ser o bobo pontua: 12 [pontos de jogo](guide:game-points) para quem sai primeiro, até 3 para o bobo.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começar uma partida',
+          blocks: [
+            {kind: 'text', text: 'Durak é jogado em salas na Atividade do Discord do NotSoBot e no notsogames.com, como o [Spill](guide:spill).'},
+            {kind: 'steps', items: [
+              'Use `/games play` em um canal, ou toque em **Mess Around** no NotSoBot no lançador de apps do Discord e escolha **Jogos**.',
+              'Na aba Jogos, escolha **Durak**.',
+              'Toque em **Jogar** em uma sala com jogadores esperando, use **Jogo rápido**, crie a sua com **Nova sala**, ou toque em **Jogar sozinho** para jogar contra NotSoBots.',
+              'Quando houver de dois a seis lugares ocupados, o anfitrião toca em **Começar jogo**: pessoas, ou pessoas e [NotSoBots](guide:durak#bots). Todos que estão na sala ganham um lugar; quem chegar depois assiste.',
+            ]},
+            {kind: 'text', text: 'O baralho tem 36 cartas, do seis ao ás. Cada um recebe seis, e a próxima fica virada para cima, atravessada embaixo do monte: o naipe dela é o **trunfo** a partida toda. É a última carta comprada. Quem tem o trunfo mais baixo ataca primeiro.'},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Atacar e defender',
+          blocks: [
+            {kind: 'text', text: 'Cada rodada tem alguém que ataca e alguém que defende, o próximo na mesa. Quem ataca joga qualquer carta virada para cima. Quem defende tem que bater ou pegar.'},
+            {kind: 'list', items: [
+              'Seus adversários ficam em cima, cada um com quantas cartas tem e o seu papel na rodada em palavras: **Ataca**, **Defende**, **Joga mais**, **Pegando** ou **A salvo**. Quem a mesa está esperando fica aceso, com o relógio embaixo.',
+              'A rodada fica no meio da mesa: cada carta de ataque com a carta que a bateu por cima, até seis pares.',
+              'Sua mão é a fileira de cartas embaixo. Só as cartas que você pode jogar agora ficam em pé; as outras escurecem e ficam mais baixas.',
+            ]},
+          ],
+        },
+        {
+          id: 'beating',
+          title: 'Bater uma carta',
+          blocks: [
+            {kind: 'list', items: [
+              'Os valores vão do 6, o mais baixo, passando por 7, 8, 9, 10, valete, dama e rei, até o ás, o mais alto. Os trunfos batem todo o resto.',
+              'Uma carta bate uma menor do mesmo naipe: um nove de copas bate um sete de copas.',
+              'Um trunfo bate qualquer carta que não seja trunfo. Um trunfo só bate um trunfo menor.',
+              'Os trunfos da sua mão têm uma etiqueta âmbar no naipe do canto.',
+            ]},
+            {kind: 'steps', items: [
+              'Toque em uma carta da sua mão para levantá-la. Cada carta de ataque que ela bate fica contornada na sua cor.',
+              'Toque na carta de ataque que você quer bater. Se a sua carta só bate uma, tocar de novo na carta levantada joga ali.',
+              'Você também pode arrastar uma carta até a carta de ataque.',
+            ]},
+            {kind: 'tip', text: 'Com teclado: Tab até a sua mão, as setas andam por ela, Enter levanta uma carta e outro Enter a joga. Se ela bate mais de uma, o segundo Enter vai para as cartas marcadas. **T** é **Pegar** e **D** é **Pronto**.'},
+            {kind: 'text', text: 'Se você não pode ou não quer bater tudo, toque em **Pegar**. Todas as cartas da mesa vão para a sua mão depois que os outros tiverem a chance de jogar mais, e você perde a sua vez de atacar.'},
+          ],
+        },
+        {
+          id: 'throwing',
+          title: 'Jogar mais cartas',
+          blocks: [
+            {kind: 'text', text: 'Enquanto a rodada está aberta, os outros podem jogar mais cartas, desde que o valor de cada uma já esteja na mesa (uma carta de ataque ou uma que bateu outra). Quem defende tem que bater essas também.'},
+            {kind: 'list', items: [
+              'Uma rodada tem no máximo seis cartas de ataque, e nunca mais do que quem defende tinha quando ela começou. A primeira rodada da partida tem no máximo cinco.',
+              'Quando todas estão batidas, abre uma janela de uns 10 segundos e uma linha fina vai esvaziando embaixo dos botões. Jogue mais ou toque em **Pronto** se não tiver nada para juntar; o seu lugar passa a dizer **Passou**. Se nenhuma carta da sua mão serve, Pronto é tocado por você logo depois: desligue **Passar quando não posso jogar mais cartas** nos ajustes da Atividade para tocar você mesmo. Cada carta jogada recomeça a janela. Quando todos estão prontos ou a linha acaba, a rodada foi rebatida: as cartas saem do jogo e quem defendeu ataca em seguida.',
+              'Quando quem defende pega, a mesma janela deixa todos jogarem mais cartas desses valores antes de irem para a mão dele. O jogador depois de quem defendeu ataca em seguida.',
+              'Com **Quem joga mais** em **Só vizinhos**, só quem ataca e o jogador depois de quem defende podem jogar mais.',
+            ]},
+            {kind: 'text', text: 'Depois de cada rodada todos compram do monte até ter seis: primeiro quem atacou, depois os outros que jogaram mais, e quem defendeu por último.'},
+          ],
+        },
+        {
+          id: 'transfer',
+          title: 'Desviar o ataque',
+          blocks: [
+            {kind: 'text', text: 'Com **Desviar o ataque** ligado, quem defende e ainda não bateu nada pode juntar uma carta do mesmo valor das cartas de ataque. O ataque é desviado para o próximo jogador, que agora defende contra todas. Ele também pode desviar de novo do mesmo jeito.'},
+            {kind: 'list', items: [
+              'Levante uma carta desse valor e toque em **Desviar o ataque**, ou toque no espaço tracejado depois do último par.',
+              'Só dá para desviar se o próximo jogador tiver pelo menos tantas cartas quanto o ataque vai ter.',
+            ]},
+          ],
+        },
+        {
+          id: 'ending',
+          title: 'Sair e o bobo',
+          blocks: [
+            {kind: 'list', items: [
+              'Quando o monte acaba, quem fica sem cartas sai **a salvo**. Sai-se em ordem: o primeiro a sair fica com **Saiu primeiro**, depois o segundo, o terceiro e assim por diante, e as colocações finais mostram todos em ordem.',
+              'A partida acaba quando no máximo um jogador ainda tem cartas. Esse jogador é o **bobo**: as últimas cartas dele ficam viradas para cima e o chapéu de papel cai no lugar dele.',
+              'Se os últimos jogadores ficarem sem cartas na mesma jogada, ninguém é o bobo: é empate.',
+              'O bobo continua com o chapéu na próxima partida. Em **Jogar de novo** o bobo defende primeiro: o jogador antes dele ataca.',
+            ]},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'O relógio da vez',
+          blocks: [
+            {kind: 'text', text: 'A saída de quem ataca e a resposta de quem defende têm cada uma um relógio, 30 segundos por padrão. Se o de quem ataca acabar, a carta mais baixa dele que não seja trunfo é jogada; se o de quem defende acabar, ele pega. Uma segunda vez seguida tira você da partida. As janelas para jogar mais têm a sua própria linha curta e nunca tiram ninguém.'},
+            {kind: 'text', text: 'Uma sala pode desligar o relógio, mas as salas globais sempre jogam com um: com **Sem relógio**, usam 30 segundos.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Configurações',
+          blocks: [
+            {kind: 'text', text: 'Só o anfitrião muda isso, antes de uma partida começar ou depois que ela termina.'},
+            {kind: 'facts', items: [
+              {label: 'Desviar o ataque', value: '**Não** (o padrão) ou **Sim** ([desviar o ataque](guide:durak#transfer)).'},
+              {label: 'Quem joga mais', value: '**Todos** (o padrão) ou **Só vizinhos**: quem ataca e o jogador depois de quem defende.'},
+              {label: 'Relógio da vez', value: '**Sem relógio**, 15, 30 (o padrão) ou 60 segundos.'},
+              {label: 'NotSoBots', value: 'Em **Jogar sozinho**, no lugar do relógio da vez: de um a cinco, no **Fácil**, **Normal** (o padrão) ou **Difícil**. Numa sala, o anfitrião adiciona no lobby ([lugares de NotSoBot](guide:durak#bots)).'},
+            ]},
+            {kind: 'tip', text: 'Prefere cada naipe com a sua própria cor? Ligue **Naipes de quatro cores** nas configurações da Atividade: os ouros ficam azuis e os paus verdes. Cada naipe mantém a forma de qualquer jeito.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jogar contra o NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Jogar sozinho** na lista de salas, com Durak escolhido, começa na hora uma partida contra um a cinco NotSoBots. Roda no seu navegador: sem sala e sem relógio da vez.'},
+            {kind: 'list', items: [
+              '**Fácil** joga cartas baixas e às vezes pega sem precisar. **Normal** bate com a carta mais barata, guarda os trunfos e joga cartas baixas. **Difícil** também conta as cartas que já saíram e pensa à frente quando o monte acaba.',
+              'Quando você sai a salvo, os NotSoBots continuam até um deles ser o bobo. Se você desistir, um NotSoBot joga a sua mão até o final, com o nome **NotSoBot (sua mão)**. **Pular para o final** joga o resto de uma vez.',
+              'Uma partida que você deixa no meio fica guardada neste dispositivo. Abra **Jogar sozinho** com as mesmas configurações e toque em **Continuar sua partida** para retomar, ou **Nova partida** para distribuir de novo.',
+              'Partidas contra o NotSoBot não somam aos seus pontos de jogo, ao seu histórico nem às suas estatísticas de Durak. Toda partida em que você não é o bobo nem desistiu conta como vitória, salva por tamanho de mesa e nível na sua conta quando você está conectado.',
+            ]},
+          ],
+        },
+        {
+          id: 'bots',
+          title: 'Lugares de NotSoBot nas salas',
+          blocks: [
+            {kind: 'text', text: 'Os lugares livres de uma sala podem ser completados com NotSoBots. No lobby, o anfitrião escolhe **Fácil** ou **Normal** e toca em **Adicionar NotSoBot**; o botão na fileira de um NotSoBot o tira de novo.'},
+            {kind: 'list', items: [
+              'Os NotSoBots da sala jogam no servidor. Agem em menos de um segundo, jogam mais nas janelas como qualquer um, não têm relógio e nunca saem.',
+              'Quem entra num lobby com todos os lugares ocupados fica com o lugar do NotSoBot mais novo. Ninguém entra durante uma partida.',
+              'NotSoBots nunca pontuam. Os jogadores só são classificados entre si; sozinho com NotSoBots, a partida não soma pontos e conta como jogo solo no seu histórico.',
+              'Quando alguém sai no meio da partida e ela continua, um NotSoBot **Fácil** continua com a mão dele, com o nome dele: **NotSoBot (mão de mochi)**. Essa pessoa continua contando como fora.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas, assistir e pontos',
+          blocks: [
+            {kind: 'text', text: 'As salas funcionam igual às do Flag Guesser: deste servidor ou globais, com senha ou só para assistir, o anfitrião e o criador, remover pessoas e convites. Veja [as salas do Flag Guesser](guide:flag-guesser#rooms) para os detalhes.'},
+            {kind: 'list', items: [
+              'Uma sala tem até seis lugares. Os outros assistem à partida ao vivo, sem ver a mão de ninguém.',
+              'Com dois jogadores, não ser o bobo soma **12** aos seus [pontos de jogo](guide:game-points) e o bobo ganha **3**; um empate dá **6** para cada um. Com três ou mais, as colocações vão de **12** para quem sai primeiro até **3** para o bobo. Uma partida que termina em menos de 8 jogadas não soma, mas conta no seu histórico.',
+              'Seu histórico de Durak conta as suas colocações, as vezes em que foi o bobo, saiu primeiro, rebateu uma rodada defendendo e desviou o ataque, e a sua maior sequência de partidas sem o chapéu.',
             ]},
           ],
         },
@@ -643,7 +800,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
       summary: 'Desenhe uma linha para proteger o Pip, o sapinho, de abelhas, bombas, pedras, espinhos e lava até o tempo acabar.',
       quick: [
         'Desenhe uma linha no tabuleiro e aperte **Começar**. O Pip precisa aguentar até o tempo acabar.',
-        'Sua linha gasta a tinta da barra acima do tabuleiro, e a marca do meio é a metade. **Desfazer** tira a linha e devolve a tinta para você desenhar outra; depois de Começar ele vira **Recomeçar**.',
+        'Sua linha gasta a tinta marcada a giz no alto da lousa, e a estrela no meio do caminho é a metade. **Desfazer** tira a linha e devolve a tinta para você desenhar outra; depois de Começar ele vira **Recomeçar**.',
         'Depois de Começar, sua linha cai. Uma linha num parafuso balança nele, e uma com um parafuso em cada ponta fica parada.',
         'O Pip tem 3 corações. Uma ferroada de abelha tira 1 e uma bomba tira 2, a não ser que tenha algo sólido no caminho.',
         'Espinhos, minas, lava, uma pedra rolando ou cair do tabuleiro encerram a tentativa na hora.',
@@ -669,7 +826,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'list', items: [
               'Toque no tabuleiro e arraste para desenhar uma linha, com o mouse, o dedo ou uma caneta. Solte para terminar.',
-              'Você tem uma linha por tentativa, enquanto houver tinta. A barra acima do tabuleiro mostra quanto sobra, e a marca do meio é a metade.',
+              'Você tem uma linha por tentativa, enquanto houver tinta. A marca de giz no alto da lousa mostra quanto sobra, e a estrela no meio do caminho é a metade.',
               'Uma linha não atravessa o chão nem o Pip. Ela para encostada no que estiver no caminho, e se você apertar em algo sólido, ela começa onde você arrasta para fora.',
               'Dá para desenhar por cima da lava, mas uma linha que encosta nela queima assim que você aperta Começar.',
               '**Desfazer** tira a linha e devolve a tinta para você desenhar outra. Depois de apertar Começar, o mesmo botão vira **Recomeçar**, que começa a fase de novo.',
@@ -737,7 +894,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
             {kind: 'facts', items: [
               {label: 'Aguentou', value: 'O Pip ainda tem um coração quando o tempo acaba.'},
               {label: 'Sem perder corações', value: 'O Pip termina com os 3 corações.'},
-              {label: 'Metade da tinta ou menos', value: 'Sua linha usou metade da tinta da fase ou menos: é a marca do meio da barra de tinta.'},
+              {label: 'Metade da tinta ou menos', value: 'Sua linha usou metade da tinta da fase ou menos: é a estrela no meio da sua tinta.'},
             ]},
             {kind: 'text', text: 'Suas melhores estrelas em cada fase ficam guardadas, e a lista de fases mostra o seu total. Uma estrela basta para abrir a próxima fase, então dá para voltar depois atrás das outras.'},
           ],
@@ -1054,6 +1211,142 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'text', text: 'O Retro usa emuladores de código aberto no seu navegador. **Emuladores e código**, no fim da tela do Retro, mostra quais são, com as licenças.'},
             {kind: 'text', text: 'O código do player, com cada mudança que fizemos nos emuladores, está no [GitHub](https://github.com/NotSoBot/notsogames.retro).'},
+          ],
+        },
+      ],
+    },
+
+    'linux': {
+      title: 'Linux',
+      summary: 'Um computador Linux de verdade que roda no seu dispositivo, com área de trabalho, terminais, apps e tela.',
+      quick: [
+        'O Linux é o Alpine Linux num kernel Linux de verdade, rodando no navegador, no seu próprio dispositivo.',
+        'A primeira inicialização baixa alguns MB. Barras mostram quanto falta.',
+        '**Todos os apps**, o primeiro botão do dock, abre Python, Node.js, editores, jogos e mais.',
+        'Os terminais rodam tudo o que está instalado: digite o nome.',
+        'Ligue **Manter minhas alterações** e seus arquivos ficam neste dispositivo para a próxima vez.',
+        'Não tem internet dentro do Linux, a não ser que você dê a ele seu próprio servidor Wisp.',
+        'Na Atividade você pode compartilhar seu Linux com o servidor.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Abrir o Linux',
+          blocks: [
+            {kind: 'text', text: 'O Linux é um computador de verdade rodando no navegador: o Alpine Linux no unkernel, o kernel Linux compilado para WebAssembly. Ele roda no seu dispositivo, não nos nossos servidores, então o que você faz nele fica com você.'},
+            {kind: 'list', items: [
+              '**No notsogames.com:** abra o **Linux** na página inicial, ou vá para `notsogames.com/linux`.',
+              '**Na Atividade:** use `/games play` (ou toque em **Zoar** no NotSoBot no lançador de apps do Discord e escolha **Jogos**) e escolha **Linux** na aba Jogos.',
+            ]},
+            {kind: 'text', text: 'A primeira inicialização baixa o kernel e os primeiros MB do sistema. Três barras mostram isso: o kernel, os arquivos do sistema e a inicialização. Depois disso, ele inicia num instante.'},
+          ],
+        },
+        {
+          id: 'desktop',
+          title: 'A área de trabalho',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Barra de cima', value: 'À esquerda, o app que está na frente. À direita, os ícones de rede e armazenamento (toque num deles para abrir as configurações dele), o relógio e o menu de energia com **Reiniciar** e **Desligar**.'},
+              {label: 'Dock', value: 'Embaixo: primeiro **Todos os apps**, depois Terminal, Tela, Sistema, Configurações e, na Atividade, Pessoas. Um ponto mostra quais têm uma janela aberta.'},
+              {label: 'Janelas', value: 'Arraste uma pela barra de título, mude o tamanho pelo canto inferior direito, e minimize, maximize ou feche com os botões da barra de título. Dê dois cliques numa barra de título para maximizar.'},
+            ]},
+            {kind: 'text', text: 'No celular, uma janela ocupa a tela de cada vez. O dock troca entre elas.'},
+            {kind: 'text', text: '**Sistema** mostra há quanto tempo o Linux está ligado, a memória e o disco, e o registro de inicialização.'},
+          ],
+        },
+        {
+          id: 'apps',
+          title: 'Apps',
+          blocks: [
+            {kind: 'text', text: 'Toque em **Todos os apps** no dock e depois num app, ou digite para buscar e aperte Enter. Cada app abre num terminal próprio, e o terminal fica quando o app termina.'},
+            {kind: 'facts', items: [
+              {label: 'Código', value: 'Python, Node.js, Lua, SQLite e um compilador de C (`gcc` e `make`)'},
+              {label: 'Ferramentas', value: 'Vim, Nano, Micro, Processos (`htop`), Uso do disco (`ncdu`), tmux, Calculadora (`bc`)'},
+              {label: 'Mídia', value: 'ffmpeg e ImageMagick'},
+              {label: 'Jogar', value: 'Glimmer, NetHack, Chuva digital, Trem a vapor, Sorte, Letras grandes'},
+            ]},
+            {kind: 'text', text: 'Os programas só são baixados quando rodam, então a primeira vez que você abre um grande pode demorar um pouco. Tudo o que está instalado também roda num terminal: digite o nome, como `python3` ou `git`.'},
+          ],
+        },
+        {
+          id: 'terminals',
+          title: 'Terminais',
+          blocks: [
+            {kind: 'text', text: 'Cada terminal é um shell próprio. Toque em **Terminal** no dock para trazer um para a frente, ou no **+** da barra de título de um terminal para abrir outro, até 6.'},
+            {kind: 'text', text: 'Fechar a janela de um terminal encerra o shell dele, e digitar `exit` fecha a janela.'},
+          ],
+        },
+        {
+          id: 'screen',
+          title: 'A tela',
+          blocks: [
+            {kind: 'text', text: 'Alguns programas desenham imagens em vez de texto, como o **Glimmer**. A janela **Tela** abre sozinha quando um deles começa a desenhar.'},
+            {kind: 'list', items: [
+              'Enquanto a Tela está na frente, seu teclado e seu mouse vão para o programa nela.',
+              'Alguns navegadores só tocam som depois que você toca na página: clique na tela uma vez se ela começar sem som. **Silenciar** fica na barra da Tela.',
+            ]},
+          ],
+        },
+        {
+          id: 'saving',
+          title: 'Manter seus arquivos',
+          blocks: [
+            {kind: 'text', text: 'Com **Manter minhas alterações** ligado (Configurações, **Armazenamento**), seus arquivos e o que você mudar ficam neste navegador, neste dispositivo, para a próxima vez. Desligado, o Linux começa do zero toda vez.'},
+            {kind: 'list', items: [
+              'Nada é enviado: seus arquivos nunca saem do seu dispositivo e ninguém vê, nem a gente.',
+              'O notsogames.com e a Atividade guardam cada um os seus. Outro dispositivo ou navegador começa do zero.',
+              'Apagar os dados do site, ou fechar uma janela anônima, apaga tudo.',
+              '**Começar do zero** nas Configurações apaga tudo o que você guardou e começa com um sistema novo.',
+            ]},
+          ],
+        },
+        {
+          id: 'network',
+          title: 'A internet',
+          blocks: [
+            {kind: 'text', text: 'O Linux não tem internet. Tudo em **Todos os apps** funciona sem ela.'},
+            {kind: 'text', text: 'Para ficar online, cole em Configurações, **Rede**, o endereço de um servidor Wisp que você roda ou em que confia (um endereço `wss://`). O Linux testa antes de usar, e ele vale a partir do próximo reinício. O endereço fica no seu navegador: a gente nunca vê ele nem o seu tráfego.'},
+            {kind: 'tip', text: 'O Discord não deixa as Atividades se conectarem a outros servidores, então um servidor Wisp só funciona no notsogames.com.'},
+          ],
+        },
+        {
+          id: 'sharing',
+          title: 'Compartilhar com o servidor',
+          blocks: [
+            {kind: 'text', text: 'Na Atividade, abra **Pessoas** no dock e toque em **Começar a compartilhar**. Qualquer um nas Atividades do servidor pode entrar pelas próprias Pessoas, ver seus terminais e sua tela, e digitar neles. Tudo acontece no seu Linux.'},
+            {kind: 'list', items: [
+              '**Só eu posso digitar** deixa os outros olharem e apontarem sem digitar.',
+              '**Remover** tira alguém, e **Parar de compartilhar** encerra para todo mundo.',
+              'Entrar no de outra pessoa guarda o seu próprio Linux até você sair.',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Configurações',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Máquina', value: 'A memória, o **Modo rápido** (desligue se um programa agir de um jeito estranho) e opções extras do kernel. Valem a partir do próximo reinício.'},
+              {label: 'Armazenamento', value: '**Manter minhas alterações** e **Começar do zero**.'},
+              {label: 'Rede', value: 'Seu próprio servidor Wisp.'},
+              {label: 'Área de trabalho', value: 'O papel de parede e o tamanho do texto dos terminais. Esses mudam na hora.'},
+              {label: 'Sobre', value: 'O que o Linux roda, e as licenças e o código-fonte.'},
+            ]},
+            {kind: 'text', text: 'Quando uma mudança precisa de reinício, a parte de baixo das Configurações avisa, com um botão **Reiniciar**.'},
+          ],
+        },
+        {
+          id: 'requirements',
+          title: 'O que ele precisa',
+          blocks: [
+            {kind: 'text', text: 'O Linux precisa de um navegador recente: Chrome ou Edge 137 ou mais novo, Firefox 153 ou mais novo, ou Safari 27 ou mais novo. Ele funciona no Discord no computador e no iPhone. Num dispositivo que não consegue rodá-lo, o Linux diz o que falta.'},
+          ],
+        },
+        {
+          id: 'source',
+          title: 'Licenças e código-fonte',
+          blocks: [
+            {kind: 'text', text: 'O Linux e os apps dele são software livre. Em Configurações, **Sobre**, tem **Licenças e código-fonte**: o que o Linux roda, a licença de cada parte e onde está o código-fonte completo, e como conseguir uma cópia.'},
           ],
         },
       ],

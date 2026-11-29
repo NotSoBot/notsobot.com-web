@@ -142,6 +142,28 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
             description={t('games.settings.less_motion_hint')}
           />
         </section>
+
+        <section aria-labelledby={`${titleId}-cards`} className='flex flex-col gap-4'>
+          <h3 id={`${titleId}-cards`} className='section-label'>{t('games.settings.cards')}</h3>
+          <Toggle
+            checked={prefs.fourColourSuits}
+            onChange={(fourColourSuits) => {
+              setReset(false);
+              setActivityPrefs({fourColourSuits});
+            }}
+            label={t('games.settings.four_colour')}
+            description={t('games.settings.four_colour_hint')}
+          />
+          <Toggle
+            checked={prefs.autoDone}
+            onChange={(autoDone) => {
+              setReset(false);
+              setActivityPrefs({autoDone});
+            }}
+            label={t('games.settings.auto_done')}
+            description={t('games.settings.auto_done_hint')}
+          />
+        </section>
       </div>
     </Modal>
   );

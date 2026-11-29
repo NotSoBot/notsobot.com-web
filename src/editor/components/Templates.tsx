@@ -72,11 +72,13 @@ function UnlockForm({ host, template, onUnlocked }: {
 
 // A shared template on the start screen: whose it is and its steps (effect names from the catalogue once it's in, the
 // ids until then). Whatever file is picked next starts with these steps. A locked one asks for its password first
-export function TemplateBanner({ host, template, effectNames, onUnlocked }: {
+export function TemplateBanner({ host, template, effectNames, onUnlocked, onRemove }: {
   host: EditorHost,
   template: EditorTemplate,
   effectNames?: Map<string, string>,
   onUnlocked: (template: EditorTemplate, password: string) => void,
+  // one picked on the start screen (yours, or the hub's), dropped again
+  onRemove?: () => void,
 }) {
   const { t } = useI18n();
   if (templateNeedsPassword(template)) {
@@ -98,6 +100,11 @@ export function TemplateBanner({ host, template, effectNames, onUnlocked }: {
         <span className='font-semibold'>{t('editor.template.using', {name: template.name})}</span>
         <span className='text-sm text-muted'>{t('editor.template.by', {user: template.user.username})}</span>
         {(template.locked) ? <Lock aria-label={t('editor.template.locked')} className='size-3.5 self-center text-muted'/> : null}
+        {(onRemove) ? (
+          <button type='button' onClick={onRemove} className='ml-auto inline-flex min-h-9 items-center gap-1 self-center rounded-md px-2 text-sm font-semibold text-muted hover:bg-surface hover:text-fg'>
+            <X aria-hidden className='size-4'/>{t('editor.template.remove')}
+          </button>
+        ) : null}
       </p>
       <ol className='flex flex-wrap gap-1.5'>
         {template.steps.map((step, index) => (
@@ -213,7 +220,14 @@ type TemplateListDialog =
   | {kind: 'delete', template: EditorTemplate, pending: boolean, error: string | null};
 
 
-export function TemplateList({ host }: {host: EditorHost}) {
+export function TemplateList({ host, onUse, usingCode = null, disabled = false }: {
+  host: EditorHost,
+  // the start screen: the next file (or generator) starts with this one's steps, like a template link
+  onUse?: (template: EditorTemplate) => void,
+  // the one in use now, its button says so
+  usingCode?: string | null,
+  disabled?: boolean,
+}) {
   const { t, plural } = useI18n();
   const [ list, setList ] = useState<TemplateListState>({status: 'loading'});
   const [ attempt, setAttempt ] = useState(0);
@@ -272,7 +286,20 @@ export function TemplateList({ host }: {host: EditorHost}) {
                   {plural('editor.start.steps', template.steps.length)} · {plural('editor.template.uses', template.uses)}
                 </span>
               </span>
-              <PublishButton host={host} template={template} className='max-sm:ml-4' onChange={replace}/>
+              {(onUse) ? (
+                <button
+                  type='button'
+                  aria-pressed={usingCode === template.code}
+                  aria-label={t('editor.template.use_label', {name: template.name})}
+                  disabled={disabled || usingCode === template.code}
+                  onClick={() => onUse(template)}
+                  className='btn btn-secondary min-h-9 px-3 text-sm max-sm:ml-4'
+                >
+                  {(usingCode === template.code) ? <Check aria-hidden className='size-4'/> : null}
+                  {(usingCode === template.code) ? t('editor.template.in_use') : t('editor.template.use')}
+                </button>
+              ) : null}
+              <PublishButton host={host} template={template} className={(onUse) ? undefined : 'max-sm:ml-4'} onChange={replace}/>
               <CopyTemplateLink url={host.templateUrl(template.code)}/>
               {(share) ? (
                 <button

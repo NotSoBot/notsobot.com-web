@@ -1,4 +1,4 @@
-import { DoorClosed, Globe, ImageIcon, Lock, LogIn, Plus } from 'lucide-react';
+import { DoorClosed, Globe, ImageIcon, Lock, LogIn, Plus, User } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { FiltersButton } from '@/components/ui/FiltersButton';
@@ -48,7 +48,7 @@ type CardState =
 
 // The Activity's group edits ("lobbies"), each up to `limit` editors: what's being edited (picture, file, steps, a
 // locked one only its name) and who's in it, live from the room. Join one, or start a new one
-export function LobbyList({ host, room, instanceId, initial, notice, onJoin, onNew }: {
+export function LobbyList({ host, room, instanceId, initial, notice, onJoin, onNew, onSolo }: {
   host: EditorHost,
   room: EditorRoom,
   instanceId: string,
@@ -57,6 +57,8 @@ export function LobbyList({ host, room, instanceId, initial, notice, onJoin, onN
   notice?: string | null,
   onJoin: (documentId: string, password?: string) => Promise<EditingResult>,
   onNew: () => void,
+  // an edit of their own, no room (Start a room always makes one)
+  onSolo?: () => void,
 }) {
   const { t } = useI18n();
   const { catalogue } = useCatalogue(host);
@@ -263,9 +265,16 @@ export function LobbyList({ host, room, instanceId, initial, notice, onJoin, onN
         <p className='text-muted'>{t('editor.session.lobbies_description', {limit: ROOM_MAX_EDITORS})}</p>
       </header>
       {(notice) ? <p role='status' className='rounded-lg border border-warning/40 bg-warning/10 px-4 py-2.5 text-sm text-warning-text'>{notice}</p> : null}
-      <button type='button' onClick={onNew} disabled={joining !== null} className='btn btn-primary w-full sm:w-fit'>
-        <Plus aria-hidden className='size-4'/>{t('editor.session.new_lobby')}
-      </button>
+      <div className='flex flex-col gap-2 sm:flex-row'>
+        <button type='button' onClick={onNew} disabled={joining !== null} className='btn btn-primary w-full sm:w-fit'>
+          <Plus aria-hidden className='size-4'/>{t('editor.session.new_lobby')}
+        </button>
+        {(onSolo) ? (
+          <button type='button' onClick={onSolo} disabled={joining !== null} className='btn btn-secondary w-full sm:w-fit'>
+            <User aria-hidden className='size-4'/>{t('editor.session.edit_solo')}
+          </button>
+        ) : null}
+      </div>
       {(lobbies.length) ? (
         <>
           <div>

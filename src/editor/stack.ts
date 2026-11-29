@@ -161,7 +161,7 @@ export function hasStill(steps: Array<EditorStep>): boolean {
 // the effects that put a file on the media (Side by Side next to it, Face Overlay on its faces): on a still picture a
 // moving file plays through, the picture lasts as long as it (the api's `medias_overlay`, and `PLAYS_THROUGH_EFFECTS` in
 // its editor catalogue, keep the two in step)
-const PLAYS_THROUGH_EFFECTS = new Set(['overlay', 'greenscreenoverlay', 'blend', 'greenscreen', 'watermark', 'join', 'overlayface']);
+const PLAYS_THROUGH_EFFECTS = new Set(['overlay', 'greenscreenoverlay', 'blend', 'greenscreen', 'watermark', 'join', 'overlayface', 'rtx']);
 
 // whether this effect's moving file plays through on a still picture (the others use its first frame)
 export function playsThrough(effectId: string): boolean {

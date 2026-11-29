@@ -1,5 +1,5 @@
-import { Eye, Lock, User, Users } from 'lucide-react';
-import { useId } from 'react';
+import { ChevronDown, Eye, Lock, User, Users } from 'lucide-react';
+import { useId, useState } from 'react';
 
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -27,7 +27,7 @@ export function roomSettingsReady(mode: LobbyMode, password: string, keepsPasswo
 
 
 // Just me / Everyone / Password, the room's name and its password: the start screen's and Fork's
-export function RoomSettingsFields({ mode, onModeChange, name, onNameChange, password, onPasswordChange, watchOnly, onWatchOnlyChange, modes = LOBBY_MODES, keepsPassword = false, disabled = false, modeHint, watchOnlyHint, namePlaceholder }: {
+export function RoomSettingsFields({ mode, onModeChange, name, onNameChange, password, onPasswordChange, watchOnly, onWatchOnlyChange, modes = LOBBY_MODES, keepsPassword = false, disabled = false, modeHint, watchOnlyHint, namePlaceholder, folded = false }: {
   // the choices shown, a room's own settings leave out Just me
   modes?: ReadonlyArray<LobbyMode>,
   // a password room's settings: an empty password keeps the one it has
@@ -47,15 +47,23 @@ export function RoomSettingsFields({ mode, onModeChange, name, onNameChange, pas
   modeHint?: (mode: LobbyMode) => string,
   watchOnlyHint?: string,
   namePlaceholder?: string,
+  // the start screen, under the media: who it's for stays out, the name and watch only fold into Room options (a
+  // password room's options are always open, it can't start without one)
+  folded?: boolean,
 }) {
   const { t } = useI18n();
   const nameId = useId();
   const watchId = useId();
   const passwordId = useId();
+  const optionsId = useId();
+  const modeLabelId = useId();
+  const [ optionsOpen, setOptionsOpen ] = useState(false);
+  const optionsShown = !folded || optionsOpen || mode === 'password';
   return (
     <div className={cn('flex flex-col gap-2', disabled && 'opacity-60')}>
       <fieldset disabled={disabled} className='contents'>
-      <div role='radiogroup' aria-label={t('editor.session.mode')} className={cn('grid gap-1 rounded-lg bg-deep p-1', (modes.length === 3) ? 'grid-cols-3' : 'grid-cols-2')}>
+      {(folded) ? <p id={modeLabelId} className='text-sm font-medium text-fg'>{t('editor.session.mode')}</p> : null}
+      <div role='radiogroup' aria-label={(folded) ? undefined : t('editor.session.mode')} aria-labelledby={(folded) ? modeLabelId : undefined} className={cn('grid gap-1 rounded-lg bg-deep p-1', (modes.length === 3) ? 'grid-cols-3' : 'grid-cols-2')}>
         {modes.map((value) => (
           <button
             key={value}
@@ -74,6 +82,22 @@ export function RoomSettingsFields({ mode, onModeChange, name, onNameChange, pas
         ))}
       </div>
       <p className='text-xs text-subtle'>{(modeHint) ? modeHint(mode) : t(`editor.session.mode_${mode}_hint`, {limit: ROOM_MAX_EDITORS})}</p>
+      {(folded && mode !== 'solo' && mode !== 'password') ? (
+        <button
+          type='button'
+          aria-expanded={optionsOpen}
+          aria-controls={optionsId}
+          onClick={() => setOptionsOpen((value) => !value)}
+          className='flex min-h-10 w-full items-center justify-between gap-2 rounded-lg border border-line-strong px-3 text-left text-sm font-semibold text-fg hover:bg-surface-3'
+        >
+          <span className='flex min-w-0 flex-col'>
+            {t('editor.session.room_options')}
+            {(!optionsOpen) ? <span className='truncate text-xs font-normal text-subtle'>{[name.trim(), (watchOnly) ? t('editor.room.watch_only') : ''].filter(Boolean).join(' · ') || t('editor.session.room_options_hint')}</span> : null}
+          </span>
+          <ChevronDown aria-hidden className={cn('size-4 shrink-0 text-muted transition-transform', optionsOpen && 'rotate-180')}/>
+        </button>
+      ) : null}
+      <div id={optionsId} className={cn('flex flex-col gap-2', !optionsShown && 'hidden')}>
       {(mode !== 'solo') ? (
         <div>
           <label htmlFor={nameId} className='mb-1.5 block text-sm text-muted'>{t('editor.session.room_name')}</label>
@@ -106,6 +130,7 @@ export function RoomSettingsFields({ mode, onModeChange, name, onNameChange, pas
           </span>
         </label>
       ) : null}
+      </div>
       </fieldset>
     </div>
   );

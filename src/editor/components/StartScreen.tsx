@@ -76,6 +76,18 @@ function fileNameOfUrl(url: string): string {
 }
 
 
+// how many recent edits show before Show all, and generators on a phone (three rows of three)
+const RECENT_SHOWN = 3;
+const GENERATORS_SHOWN = 9;
+
+
+// the first picture, gif, video or sound on the clipboard (a screenshot, an image copied from a page or Discord)
+export function pastedMedia(event: ClipboardEvent): File | null {
+  const files = Array.from(event.clipboardData?.files ?? []);
+  return files.find((file) => /^(image|video|audio)\//.test(file.type)) ?? null;
+}
+
+
 // Opening something (a file, a link, the launch's media): one at a time. While it uploads every other way in, the way
 // back and the room's settings are off: what was sent is what the new edit is made with
 type StartState =
@@ -178,9 +190,11 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
   mode?: {value: LobbyMode, onChange: (value: LobbyMode) => void},
 }) {
   const { t, plural, language } = useI18n();
-  // one tried from the hub's panel (the Activity) wins over the launch's, until it's dropped
-  const [ hubTemplate, setHubTemplate ] = useState<EditorTemplate | null>(null);
-  const template = hubTemplate ?? templateProp ?? null;
+  // one picked here wins over the launch's until it's dropped: tried from the hub's panel (the Activity), or one of
+  // their own templates' Use
+  const [ picked, setPicked ] = useState<{template: EditorTemplate, from: 'hub' | 'yours'} | null>(null);
+  const hubTemplate = (picked?.from === 'hub') ? picked.template : null;
+  const template = picked?.template ?? templateProp ?? null;
   // just me: made like on the web, without the instance (its room never sees it)
   const activityInstanceId = (mode?.value === 'solo') ? undefined : instanceId;
   const [ lobbyPassword, setLobbyPassword ] = useState('');
@@ -202,7 +216,15 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
   // the one gate for every way in: the drop zone, the link, the launch's dialog and the generators (which only looked
   // at the template's, a password room with no password yet could be made from one, without it)
   const blockedBy: StartBlock | null = (waitingForPassword) ? 'template_password' : (lobbyPasswordShort) ? 'lobby_password' : null;
+  // what greys the ways in out: a locked template (its banner's at the top). A password room's password is under the
+  // ways in, so trying one says what's missing there instead of every button going grey above it
+  const sourcesOff = blockedBy === 'template_password';
+  // (that "too short" goes once the password or who it's for changes)
+  useEffect(() => {
+    setStart((current) => (current.status === 'failed') ? {status: 'idle'} : current);
+  }, [lobbyPassword, mode?.value]);
   const inputId = useId();
+  const recentId = useId();
   const fileRef = useRef<HTMLInputElement>(null);
   const [ url, setUrl ] = useState(suggestedUrl ?? '');
   const [ start, setStart ] = useState<StartState>({status: 'idle'});
@@ -219,6 +241,9 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
   }, []);
   const [ dragOver, setDragOver ] = useState(false);
   const [ recent, setRecent ] = useState<Array<EditorDocumentSummary> | null>(null);
+  // the latest few, the rest behind Show all (they used to be under every generator, screens down on a phone)
+  const [ allRecent, setAllRecent ] = useState(false);
+  const [ allGenerators, setAllGenerators ] = useState(false);
   // the edit asked about, as it was when its bin was pressed
   const [ deleting, setDeleting ] = useState<{item: EditorDocumentSummary, pending: boolean, error: string | null} | null>(null);
   // the catalogue's generators, fetched once per page load (the editor reuses it)
@@ -264,7 +289,11 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
   const open = async (input: {file?: File, url?: string}) => {
     // one at a time (a file dropped on the zone mid-upload used to make a second document, in the Activity a second
     // room), and never past the gate
-    if (openingRef.current || blockedBy) {
+    if (openingRef.current || blockedBy === 'template_password') {
+      return;
+    }
+    if (blockedBy === 'lobby_password') {
+      setStart({status: 'failed', message: t('editor.session.password_first', {count: MIN_PASSWORD_LENGTH})});
       return;
     }
     openingRef.current = true;
@@ -298,10 +327,34 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
     }
   };
 
+  // a picture, gif, video or sound pasted anywhere on the page opens like a dropped one (not while typing in a field,
+  // or with a dialog over the page: Make's fields, the launch's)
+  const pasteRef = useRef<(file: File) => void>(() => undefined);
+  pasteRef.current = (file) => void open({file});
+  const pasteOff = uploading || sourcesOff || generating !== null || (launchDialog && Boolean(suggestedUrl));
+  useEffect(() => {
+    if (pasteOff) {
+      return;
+    }
+    const onPaste = (event: ClipboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, [contenteditable="true"], [role="dialog"]')) {
+        return;
+      }
+      const file = pastedMedia(event);
+      if (file) {
+        event.preventDefault();
+        pasteRef.current(file);
+      }
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [pasteOff]);
+
   // why Make can't go ahead, in the dialog's own error line (the grid is off then, this is for a dialog opened by
   // `?generator=` over a locked template)
   const blockedMessage = (): string | null => (blockedBy === 'template_password') ? t('editor.template.unlock_first')
-    : (blockedBy === 'lobby_password') ? t('editor.template.password_short', {count: MIN_PASSWORD_LENGTH})
+    : (blockedBy === 'lobby_password') ? t('editor.session.password_first', {count: MIN_PASSWORD_LENGTH})
     : null;
 
   const onSubmit = (event: FormEvent) => {
@@ -323,6 +376,7 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
       watchOnly={lobbyWatchOnly}
       onWatchOnlyChange={setLobbyWatchOnly}
       disabled={uploading}
+      folded={!launchDialog}
     />
   ) : null;
 
@@ -346,8 +400,6 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
         <h1 className='font-display text-3xl font-semibold text-white sm:text-4xl'>{t('editor.title')}</h1>
         <p className='text-muted'>{t('editor.start.description')}</p>
       </header>
-
-      {(mode && !launchDialog) ? roomSettings : null}
 
       {(launchDialog && suggestedUrl) ? (
         <LaunchMediaDialog
@@ -374,12 +426,18 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
       ) : null}
 
       {(shownTemplate) ? (
-        <TemplateBanner host={host} template={shownTemplate} effectNames={effectNames ?? catalogueNames} onUnlocked={(next, password) => setUnlocked({template: next, password})}/>
+        <TemplateBanner
+          host={host}
+          template={shownTemplate}
+          effectNames={effectNames ?? catalogueNames}
+          onUnlocked={(next, password) => setUnlocked({template: next, password})}
+          onRemove={(picked && !uploading) ? () => setPicked(null) : undefined}
+        />
       ) : null}
 
       {/* a locked template waits for its password, a file picked before then would start without its steps */}
       {(waitingForPassword) ? <p className='-mt-4 text-sm text-warning-text'>{t('editor.template.unlock_first')}</p> : null}
-      <fieldset disabled={blockedBy !== null} className={cn('flex flex-col gap-8', blockedBy && 'pointer-events-none opacity-50')}>
+      <fieldset disabled={sourcesOff} className={cn('flex flex-col gap-8', sourcesOff && 'pointer-events-none opacity-50')}>
       <div
         onDragOver={(event) => {
           event.preventDefault();
@@ -417,7 +475,9 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
               }}
             />
             <button type='button' className='btn btn-primary' onClick={() => fileRef.current?.click()}>{t('editor.start.choose')}</button>
-            <p className='text-xs text-subtle'>{t('editor.start.formats')}</p>
+            <p className='text-xs text-subtle'>
+              {t('editor.start.formats')}<span className='pointer-coarse:hidden'> {t('editor.start.paste')}</span>
+            </p>
           </>
         )}
       </div>
@@ -442,8 +502,57 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
       {/* (the launch's dialog shows its own, this one would be a second copy under it) */}
       {(error && !(launchDialog && suggestedUrl)) ? <p role='alert' className='-mt-5 text-sm text-danger-text'>{error}</p> : null}
 
+      {/* the Activity: who the new edit is for, under what it's made from (the name and watch only folded away) */}
+      {(mode && !launchDialog) ? (
+        <section className='-mt-2 rounded-xl border border-line-strong bg-surface p-3 sm:p-4'>{roomSettings}</section>
+      ) : null}
+
+      {/* their recent edits right under the ways in (only once there are some: nothing moves the drop zone when they load) */}
+      {(!instanceId && recent?.length) ? (
+        <section aria-labelledby={recentId} className='flex flex-col gap-3'>
+          <div className='flex items-baseline justify-between gap-3'>
+            <h2 id={recentId} className='font-display text-lg font-semibold text-white'>{t('editor.start.recent')}</h2>
+            {(recent.length > RECENT_SHOWN) ? (
+              <button type='button' onClick={() => setAllRecent((value) => !value)} aria-expanded={allRecent} className='text-sm font-semibold text-brand-text hover:text-white'>
+                {(allRecent) ? t('editor.start.show_less') : t('editor.start.show_all', {count: recent.length})}
+              </button>
+            ) : null}
+          </div>
+          <ul className='flex flex-col gap-2'>
+            {((allRecent) ? recent : recent.slice(0, RECENT_SHOWN)).map((item) => (
+              <li key={item.id} className='flex items-center gap-2 rounded-lg border border-line-strong bg-surface p-2'>
+                <button type='button' onClick={() => onOpen(item)} disabled={uploading} className='flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-md p-1 text-left hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-60'>
+                  {(item.proxy && item.proxy.mimetype.startsWith('image/')) ? (
+                    <img src={item.proxy.url} alt='' className='size-12 shrink-0 rounded object-cover'/>
+                  ) : (
+                    <span aria-hidden className='flex size-12 shrink-0 items-center justify-center rounded bg-deep font-mono text-[10px] text-muted uppercase'>
+                      {item.source_meta.mimetype.split('/')[1]}
+                    </span>
+                  )}
+                  <span className='flex min-w-0 flex-col'>
+                    <span className='truncate text-sm font-semibold text-white'>{item.source.filename}</span>
+                    <span className='text-xs text-muted'>
+                      {plural('editor.start.steps', item.steps.length)} · {t('editor.start.expires', {date: dateFormat.format(new Date(item.expires_at))})}
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type='button'
+                  aria-label={t('editor.start.delete', {name: item.source.filename})}
+                  onClick={() => setDeleting({item, pending: false, error: null})}
+                  disabled={uploading}
+                  className='flex size-10 shrink-0 items-center justify-center rounded-md text-muted hover:bg-surface-3 hover:text-danger-text disabled:cursor-not-allowed disabled:opacity-40'
+                >
+                  <Trash2 aria-hidden className='size-4'/>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {/* the template hub: its page on the site, a panel in the Activity whose Try puts the template here */}
-      <HubEntry host={host} picked={hubTemplate} onPick={setHubTemplate} onUnpick={() => setHubTemplate(null)} disabled={uploading}/>
+      <HubEntry host={host} picked={hubTemplate} onPick={(next) => setPicked({template: next, from: 'hub'})} onUnpick={() => setPicked(null)} disabled={uploading}/>
 
       {(generators.length) ? (
         <section className='flex flex-col gap-3'>
@@ -451,7 +560,12 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
             <h2 className='font-display text-lg font-semibold text-white'>{t('editor.generate.title')}</h2>
             <p className='text-sm text-muted'>{t('editor.generate.description')}</p>
           </div>
-          <GeneratorGrid generators={generators} disabled={uploading || blockedBy !== null} onPick={setGenerating}/>
+          <GeneratorGrid generators={generators} phoneLimit={(allGenerators) ? undefined : GENERATORS_SHOWN} disabled={uploading || sourcesOff} onPick={setGenerating}/>
+          {(generators.length > GENERATORS_SHOWN) ? (
+            <button type='button' onClick={() => setAllGenerators((value) => !value)} aria-expanded={allGenerators} className='btn btn-secondary self-center sm:hidden'>
+              {(allGenerators) ? t('editor.start.show_less') : t('editor.generate.show_all', {count: generators.length})}
+            </button>
+          ) : null}
         </section>
       ) : null}
       {(generating) ? (
@@ -494,48 +608,17 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
       ) : null}
 
       {(!instanceId) ? (
-      <section className='flex flex-col gap-3'>
-        <h2 className='font-display text-lg font-semibold text-white'>{t('editor.start.recent')}</h2>
-        {(recent === null) ? (
-          <Spinner/>
-        ) : (!recent.length) ? (
-          <p className='text-sm text-muted'>{t('editor.start.recent_empty')}</p>
-        ) : (
-          <ul className='flex flex-col gap-2'>
-            {recent.map((item) => (
-              <li key={item.id} className='flex items-center gap-2 rounded-lg border border-line-strong bg-surface p-2'>
-                <button type='button' onClick={() => onOpen(item)} disabled={uploading} className='flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-md p-1 text-left hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-60'>
-                  {(item.proxy && item.proxy.mimetype.startsWith('image/')) ? (
-                    <img src={item.proxy.url} alt='' className='size-12 shrink-0 rounded object-cover'/>
-                  ) : (
-                    <span aria-hidden className='flex size-12 shrink-0 items-center justify-center rounded bg-deep font-mono text-[10px] text-muted uppercase'>
-                      {item.source_meta.mimetype.split('/')[1]}
-                    </span>
-                  )}
-                  <span className='flex min-w-0 flex-col'>
-                    <span className='truncate text-sm font-semibold text-white'>{item.source.filename}</span>
-                    <span className='text-xs text-muted'>
-                      {plural('editor.start.steps', item.steps.length)} · {t('editor.start.expires', {date: dateFormat.format(new Date(item.expires_at))})}
-                    </span>
-                  </span>
-                </button>
-                <button
-                  type='button'
-                  aria-label={t('editor.start.delete', {name: item.source.filename})}
-                  onClick={() => setDeleting({item, pending: false, error: null})}
-                  disabled={uploading}
-                  className='flex size-10 shrink-0 items-center justify-center rounded-md text-muted hover:bg-surface-3 hover:text-danger-text disabled:cursor-not-allowed disabled:opacity-40'
-                >
-                  <Trash2 aria-hidden className='size-4'/>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        <TemplateList
+          host={host}
+          usingCode={(picked?.from === 'yours') ? picked.template.code : null}
+          disabled={uploading}
+          onUse={(next) => {
+            setPicked({template: next, from: 'yours'});
+            // its banner is at the top, with what goes on next
+            window.scrollTo({top: 0, behavior: 'smooth'});
+          }}
+        />
       ) : null}
-
-      {(!instanceId) ? <TemplateList host={host}/> : null}
 
       {(deleting) ? (
         <ConfirmDialog

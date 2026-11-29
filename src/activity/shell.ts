@@ -28,7 +28,10 @@ export type GamesLaunch =
   // a room, from an invite the shell already redeemed (it's the shell's: an editor invite stays there)
   | {screen: 'room', roomId: string}
   // Open in Activity on the in-chat Flag Guesser: offers a room continuing it (`carry` is FlagCarry's)
-  | {screen: 'carry', carry: {difficulty: 'easy' | 'medium' | 'hard', has_flag: boolean}};
+  | {screen: 'carry', carry: {difficulty: 'easy' | 'medium' | 'hard', has_flag: boolean}}
+  // a game played alone, straight in: Play on a game's result the bot posted (`game`: activityLaunch's `SharedGame`).
+  // A games half that doesn't know it opens on the Games tab
+  | {screen: 'solo', game: string};
 
 // the Discord profile line (`setActivity`'s activity) and what its timer counts from
 export interface ShellPresence {

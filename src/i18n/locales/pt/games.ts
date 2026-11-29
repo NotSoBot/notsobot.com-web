@@ -54,6 +54,11 @@ export const Games: Record<keyof typeof English, string> = {
   'games.settings.motion': 'Movimento',
   'games.settings.less_motion': 'Menos movimento',
   'games.settings.less_motion_hint': 'Desliga animações como a contagem regressiva, as palavras que pulam e os deslizes. A configuração de reduzir movimento do seu dispositivo sempre vale.',
+  'games.settings.cards': 'Cartas',
+  'games.settings.four_colour': 'Naipes de quatro cores',
+  'games.settings.four_colour_hint': 'Os ouros ficam azuis e os paus verdes, assim cada naipe tem a sua própria cor. Os naipes mantêm a forma de qualquer jeito.',
+  'games.settings.auto_done': 'Passar quando não posso jogar mais cartas',
+  'games.settings.auto_done_hint': 'No Durak, quando dá para jogar mais cartas e nenhuma da sua mão serve, Pronto é tocado por você logo depois.',
   'games.settings.profile': 'Perfil do Discord',
   'games.settings.profile_status': 'Mostrar o que estou fazendo no meu perfil do Discord',
   'games.settings.profile_status_hint': 'Pede permissão ao Discord para mostrar seu status também em mensagens diretas e canais de texto. Sem essa permissão, o Discord só mostra o status em alguns canais de voz.',
@@ -177,6 +182,7 @@ export const Games: Record<keyof typeof English, string> = {
   'games.drop.title': 'Drop Four',
   'games.mancala.title': 'Mancala',
   'games.spill.title': 'Spill',
+  'games.durak.title': 'Durak',
 
   // Letter Trail (src/activity-games/LetterTrail.tsx)
   'games.letters.title': 'Letter Trail',

@@ -15,11 +15,16 @@ export interface ActivityPrefs {
   guideDots: boolean,
   // animations and transitions off, as with the system's reduce motion (which always applies too)
   lessMotion: boolean,
+  // the card games' four-colour suits (diamonds blue, clubs green), off by default
+  fourColourSuits: boolean,
+  // Durak's "Skip throw-ins I can't make": a throw-in window you hold nothing for is Done by itself after a moment, on
+  // by default
+  autoDone: boolean,
 }
 
 const STORAGE_KEY = 'nsb.activity.prefs';
 
-export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false};
+export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true};
 
 const LOBBY_RULES: ReadonlyArray<LobbyRulesPref> = ['until_played', 'always', 'never'];
 
@@ -45,6 +50,8 @@ function readStored(): ActivityPrefs | null {
     lobbyRules: (LOBBY_RULES.includes(stored.lobbyRules as LobbyRulesPref)) ? stored.lobbyRules as LobbyRulesPref : DEFAULT_ACTIVITY_PREFS.lobbyRules,
     guideDots: (typeof stored.guideDots === 'boolean') ? stored.guideDots : DEFAULT_ACTIVITY_PREFS.guideDots,
     lessMotion: (typeof stored.lessMotion === 'boolean') ? stored.lessMotion : DEFAULT_ACTIVITY_PREFS.lessMotion,
+    fourColourSuits: (typeof stored.fourColourSuits === 'boolean') ? stored.fourColourSuits : DEFAULT_ACTIVITY_PREFS.fourColourSuits,
+    autoDone: (typeof stored.autoDone === 'boolean') ? stored.autoDone : DEFAULT_ACTIVITY_PREFS.autoDone,
   };
 }
 

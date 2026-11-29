@@ -155,7 +155,6 @@ function TemplatePickerDialog({ host, state, onLoad, onClose }: {
         ) : (
           <p className='rounded-lg border border-dashed border-line-strong p-4 text-sm text-muted'>{t('editor.templates.none')}</p>
         )}
-        {(state.steps.length && templates?.length) ? <p className='text-xs text-subtle'>{t('editor.templates.replaces')}</p> : null}
         <div className='flex justify-end'>
           <button type='button' className='btn btn-secondary' onClick={onClose} disabled={Boolean(loading)}>{t('common.cancel')}</button>
         </div>

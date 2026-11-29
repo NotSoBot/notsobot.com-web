@@ -202,6 +202,11 @@ export function createEditorApi(request: EditorRequest) {
       form.append('version', String(version));
       return request<EditorDocument>(`/editor/documents/${pathId(documentId)}/source`, {method: 'PUT', body: form, timeout: 120 * 1000});
     },
+    // Replace media with a generator's media (Alphabet Soup, a QR code...), the same checks as a file's after it's made
+    replaceSourceGenerated: (documentId: string, input: {generator: string, params: Record<string, unknown>}, version: number) => request<EditorDocument>(
+      `/editor/documents/${pathId(documentId)}/source/generate`,
+      {method: 'PUT', body: {generator: input.generator, params: input.params, version}, timeout: 120 * 1000},
+    ),
     // a template's overlay files onto the document, before its steps are loaded onto it
     importTemplateAssets: (documentId: string, templateCode: string) => request<{assets: Array<EditorAsset>}>(
       `/editor/documents/${pathId(documentId)}/assets/template`,

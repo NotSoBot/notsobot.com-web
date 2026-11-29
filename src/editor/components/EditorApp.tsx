@@ -1,8 +1,8 @@
-import { ArrowLeft, Eye, MessageCircleQuestion, Redo2, Undo2, X } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Eye, MessageCircleQuestion, Plus, Redo2, Undo2, X } from 'lucide-react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import { FullPageMessage } from '@/components/ui/FullPageMessage';
-import { openModalCount } from '@/components/ui/Modal';
+import { Modal, openModalCount } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/Spinner';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -19,7 +19,7 @@ import { LobbyPeople } from './LobbyPeople';
 import { isAudioMimetype } from './media';
 import { MediaScriptButton } from './MediaScriptCopy';
 import { PreviewStage } from './PreviewStage';
-import { ReplaceMediaButton } from './ReplaceMedia';
+import { ChangeGeneratedButton, ReplaceMediaButton } from './ReplaceMedia';
 import { RoomInviteButton } from './RoomInvite';
 import { RenderPanel } from './RenderPanel';
 import { CursorProvider } from './RoomCursors';
@@ -71,6 +71,11 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
 
   // the template's questions: after starting from one, or loading one from Templates
   const [ filling, setFilling ] = useState(false);
+  // narrow screens: the effects are a sheet from the Add effect bar at the bottom, the preview stays the page's top
+  // (they used to be under the steps and Render, every pick changed a preview scrolled out of sight)
+  const [ pickerOpen, setPickerOpen ] = useState(false);
+  const pickerTitleId = useId();
+  const previewRef = useRef<HTMLDivElement>(null);
   const launchedRef = useRef(false);
   const { addStep } = state;
   useEffect(() => {
@@ -139,7 +144,7 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
       <div data-state={(missing) ? 'missing' : 'failed'} className='contents'>
         <FullPageMessage title={(missing) ? t('editor.load_error') : t('editor.session.failed')}>
           <div className='flex flex-wrap items-center justify-center gap-2'>
-            {(host.onLeave) ? <button type='button' className='btn btn-secondary' onClick={host.onLeave}>{t('editor.back')}</button> : null}
+            {(host.onLeave) ? <button type='button' className='btn btn-secondary' onClick={host.onLeave}>{t(host.leaveLabel ?? 'editor.back')}</button> : null}
             {(missing) ? null : <button type='button' className='btn btn-primary' onClick={() => state.reload()}>{t('common.retry')}</button>}
           </div>
         </FullPageMessage>
@@ -151,6 +156,7 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
       <div data-state='loading' className='contents'>
         <FullPageMessage>
           <Spinner/>
+          <p role='status' className='text-sm text-muted'>{t('editor.opening')}</p>
         </FullPageMessage>
       </div>
     );
@@ -201,7 +207,8 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
         <div className='flex min-w-0 flex-[1_1_240px] items-center gap-2'>
           <h1 className='truncate text-sm font-semibold text-white'>{document.lobby_name || document.source.filename}</h1>
           <span className='rounded-full border border-line-strong bg-surface px-2 py-0.5 font-mono text-xs whitespace-nowrap text-muted'>{mediaChip(meta, (count) => plural('editor.chip.frames', count))}</span>
-          {(!state.watching) ? <ReplaceMediaButton state={state}/> : null}
+          {(!state.watching) ? <ChangeGeneratedButton state={state} generators={catalogue.generators ?? []}/> : null}
+          {(!state.watching) ? <ReplaceMediaButton state={state} generators={catalogue.generators ?? []}/> : null}
         </div>
         {(state.room) ? <LobbyPeople editors={state.editors} room={state.room} documentId={document.id} ownerId={document.user_id} roomName={document.lobby_name || document.source.filename} lobbyName={document.lobby_name ?? null} locked={Boolean(document.locked)} watchOnly={Boolean(document.watch_only)}/> : null}
         <span role='status' className={cn('text-xs', (state.saveState === 'error') ? 'text-danger-text' : 'text-subtle')}>{saveLabel}</span>
@@ -257,13 +264,13 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
           Share and Copy link change nothing in the stack and stay on (one fieldset around all three columns turned
           those off too) */}
       <div className='flex flex-1 flex-col lg:min-h-0 lg:flex-row'>
-        <div className='order-3 w-full shrink-0 border-line bg-surface p-4 lg:order-1 lg:w-[300px] lg:overflow-y-auto lg:border-r xl:w-[340px]'>
+        <div className='order-3 w-full shrink-0 border-line bg-surface p-4 max-lg:hidden lg:order-1 lg:w-[300px] lg:overflow-y-auto lg:border-r xl:w-[340px]'>
           {(state.watching) ? <p className='mb-3 text-xs text-subtle'>{t('editor.room.watching_picker')}</p> : null}
           <fieldset disabled={editLock !== null} className={cn('contents', state.watching && '[&_button]:opacity-60')}>
           <EffectPicker effects={catalogue.effects} kind={pickerKind} hasAudio={hasAudio && pickerKind !== 'image'} onAdd={addEffect}/>
           </fieldset>
         </div>
-        <div className='order-1 min-w-0 flex-1 bg-deep lg:order-2 lg:overflow-y-auto'>
+        <div ref={previewRef} className='order-1 min-w-0 flex-1 scroll-mt-16 bg-deep lg:order-2 lg:overflow-y-auto'>
           <PreviewStage state={state} pen={pen} maxStrokes={catalogue.limits.max_strokes} maxPoints={catalogue.limits.max_stroke_points} maxTextLength={catalogue.limits.max_text_length}/>
         </div>
         <aside aria-label={t('editor.edits')} className='order-2 flex w-full shrink-0 flex-col gap-3 border-line bg-surface p-4 lg:order-3 lg:min-h-0 lg:w-[320px] lg:border-l xl:w-[360px]'>
@@ -327,6 +334,29 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
           />
         </aside>
       </div>
+      {/* narrow screens: Add effect in the thumb's reach, over the page's bottom while it scrolls */}
+      {(!state.watching) ? (
+        <div className='sticky bottom-0 z-30 border-t border-line-strong bg-deep/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden'>
+          <button type='button' onClick={() => setPickerOpen(true)} disabled={editLock !== null} className='btn btn-primary w-full'>
+            <Plus aria-hidden className='size-4'/>{t('editor.add_effect')}
+          </button>
+        </div>
+      ) : null}
+      {(pickerOpen) ? (
+        <Modal anchor='top' labelledBy={pickerTitleId} onClose={() => setPickerOpen(false)} className='max-w-lg'>
+          <div className='flex max-h-[85dvh] flex-col gap-3 overflow-y-auto p-4'>
+            <h2 id={pickerTitleId} className='pr-10 font-display text-lg font-semibold text-white'>{t('editor.add_effect')}</h2>
+            <fieldset disabled={editLock !== null} className='contents'>
+            <EffectPicker effects={catalogue.effects} kind={pickerKind} hasAudio={hasAudio && pickerKind !== 'image'} onAdd={(effect) => {
+              addEffect(effect);
+              setPickerOpen(false);
+              // the new step's look, where they can see it
+              window.requestAnimationFrame(() => previewRef.current?.scrollIntoView({block: 'start', behavior: (window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth'}));
+            }}/>
+            </fieldset>
+          </div>
+        </Modal>
+      ) : null}
       {/* its answers are edits: not for someone only watching, and Use waits out someone else's render (it stays open
           with what was typed, closing it then lost the answers) */}
       {(filling && editLock !== 'watching') ? <FillInputsDialog state={state} locked={editLock !== null} onClose={() => setFilling(false)}/> : null}

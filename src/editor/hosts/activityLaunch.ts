@@ -5,9 +5,9 @@ import { INVITE_CUSTOM_ID, inviteCodeOf, type RoomInviteKind } from '../invites'
 // How the bot launched the Activity, the api's `launch.surface` (each person's own launch): Discord's app launcher or
 // Mess Around button (`entry_point`) and the Join on its launch message (`entry_point_join`), Edit Media / Edit Avatar, `/editor` (`command`) and the Join on its launch message
 // (`join`), a shared template's post (`template_post`), `/games` (`games`) and the Join on its message (`games_join`),
-// the Join on a room invite's post (`invite`, with `invite_code`), and Open in Activity on the in-chat Flag Guesser
-// (`flag_guesser`)
-export type ActivityLaunchSurface = 'entry_point' | 'entry_point_join' | 'edit_media' | 'edit_avatar' | 'command' | 'join' | 'template_post' | 'games' | 'games_join' | 'invite' | 'flag_guesser';
+// the Join on a room invite's post (`invite`, with `invite_code`), Open in Activity on the in-chat Flag Guesser
+// (`flag_guesser`), and Play on a game's result the bot posted (`game_post`, with `game`: Share in Hold the Line)
+export type ActivityLaunchSurface = 'entry_point' | 'entry_point_join' | 'edit_media' | 'edit_avatar' | 'command' | 'join' | 'template_post' | 'games' | 'games_join' | 'invite' | 'flag_guesser' | 'game_post';
 
 // the first screen after sign-in: a new edit, the Games tab (`games`), Flag Guesser's rooms, the editor's rooms or the
 // mode choice
@@ -24,6 +24,8 @@ export function launchScreen(surface: string | null, launchedOn: boolean): Activ
   switch (surface as ActivityLaunchSurface | null) {
     case 'games':
     case 'games_join':
+    // a game result's Play, straight into its game when the launch says which (launchSharedGame), else the Games tab
+    case 'game_post':
       return 'games';
     case 'flag_guesser':
       return 'flag_guesser';
@@ -41,6 +43,21 @@ export function launchScreen(surface: string | null, launchedOn: boolean): Activ
     default:
       return 'choice';
   }
+}
+
+
+// the games a result can be posted of and opened into (notsobot.api `SharedGame`), the games half's `GamesLaunch`
+// `solo` screen
+export type SharedGame = 'hold_line';
+const SHARED_GAMES: ReadonlyArray<SharedGame> = ['hold_line'];
+
+// the game a result's Play opens in (`game_post` with `game`, only while it's their own fresh launch: the api leaves
+// it out otherwise), none for any other launch or a game this build doesn't know
+export function launchSharedGame(launch: Record<string, unknown> | null | undefined): SharedGame | null {
+  if (launch?.surface !== 'game_post') {
+    return null;
+  }
+  return SHARED_GAMES.find((game) => game === launch.game) ?? null;
 }
 
 
