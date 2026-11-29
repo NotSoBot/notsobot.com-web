@@ -82,18 +82,19 @@ export function ModeChoice({ room, onEdit, onGame, onRooms, onJoin, first, onYou
       {(onRooms) ? (
         <section aria-labelledby='mode-choice-rooms' className='flex flex-col gap-2'>
           <h2 id='mode-choice-rooms' className='text-sm font-semibold text-muted'>{t('games.choice.rooms_title')}</h2>
+          {/* same order as the cards above: editor left, games right */}
           <div className='grid gap-2 sm:grid-cols-2'>
-            <SettingsRow
-              media={<RowIcon icon={DoorOpen}/>}
-              title={t('games.choice.rooms_games')}
-              description={t('games.choice.rooms_games_description')}
-              onClick={onRooms.games}
-            />
             <SettingsRow
               media={<RowIcon icon={Wand2}/>}
               title={t('games.choice.rooms_editor')}
               description={t('games.choice.rooms_editor_description')}
               onClick={onRooms.editor}
+            />
+            <SettingsRow
+              media={<RowIcon icon={DoorOpen}/>}
+              title={t('games.choice.rooms_games')}
+              description={t('games.choice.rooms_games_description')}
+              onClick={onRooms.games}
             />
           </div>
         </section>
