@@ -1,6 +1,7 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { counterpartOrigin, siteForHost, SiteIds } from './sites';
+import { counterpartOrigin, setServerOrigin, shareOrigin, siteForHost, SiteIds } from './sites';
 
 
 describe('siteForHost', () => {
@@ -72,5 +73,34 @@ describe('counterpartOrigin', () => {
     ]) {
       expect(counterpartOrigin(origin, SiteIds.GAMES)).toBeNull();
     }
+  });
+});
+
+
+describe('shareOrigin', () => {
+  const at = (origin: string | null, target: typeof SiteIds[keyof typeof SiteIds]) => {
+    setServerOrigin(origin);
+    try {
+      return shareOrigin(target);
+    } finally {
+      setServerOrigin(null);
+    }
+  };
+
+  it("gives production's short domain on production (www. too)", () => {
+    expect(at('https://notsogames.com', SiteIds.GAMES)).toBe('https://notso.games');
+    expect(at('https://www.notsogames.com', SiteIds.GAMES)).toBe('https://notso.games');
+    expect(at('https://notsobot.com', SiteIds.GAMES)).toBe('https://notso.games');
+    expect(at('https://notsobot.com', SiteIds.NOTSOBOT)).toBe('https://notso.bot');
+  });
+
+  it('keeps beta and dev servers on their own origin', () => {
+    expect(at('https://beta.notsogames.com', SiteIds.GAMES)).toBe('https://beta.notsogames.com');
+    expect(at('http://games.localhost:5175', SiteIds.GAMES)).toBe('http://games.localhost:5175');
+  });
+
+  it("gives production's short domain for any other origin", () => {
+    expect(at(null, SiteIds.GAMES)).toBe('https://notso.games');
+    expect(at('https://evil.example', SiteIds.GAMES)).toBe('https://notso.games');
   });
 });

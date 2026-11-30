@@ -1422,13 +1422,13 @@ export const GUIDES_ENGLISH: GuideBook = {
       ],
     },
     'clear-ground': {
-      title: 'Clear Ground',
-      summary: 'Dig a field without hitting a stone. Every board is solvable by logic alone. Race friends on the same board, or play the Daily.',
+      title: 'Minesweeper',
+      summary: 'Dig a field without hitting a mine. Every board is solvable by logic alone. Race friends, or play the Daily.',
       quick: [
-        'A number says how many stones touch that cell, counting all eight cells around it. Dig every cell without a stone to clear the field.',
-        'Tap to dig. Hold, right-click or switch to **Peg** to put a peg on a cell you’ve worked out is a stone.',
-        'Tap a number whose pegs are all in place to dig every other cell around it at once.',
-        'In a race everyone digs the same board. A stone costs 10 seconds and you keep going. The fastest clear wins.',
+        'A number says how many mines touch that cell, counting all eight cells around it. Dig every cell without a mine to clear the field.',
+        'Tap to dig. Hold, right-click or switch to **Flag** to put a flag on a cell you’ve worked out is a mine.',
+        'Tap a number whose flags are all in place to dig every other cell around it at once.',
+        'In a race everyone digs a board of the same size, laid around their own first dig. A mine costs 10 seconds and you keep going. The fastest clear wins.',
         'Every board can be cleared by logic from its first dig to its last cell: there’s never a 50/50 guess.',
         'In race rooms, clearing a board adds points to your [game points](guide:game-points), more for a bigger field and for every player you beat.',
       ],
@@ -1437,10 +1437,10 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'starting',
           title: 'Starting',
           blocks: [
-            {kind: 'text', text: 'Clear Ground is played in NotSoBot’s Discord Activity and on notsogames.com, on your own or in race rooms.'},
+            {kind: 'text', text: 'Minesweeper is played in NotSoBot’s Discord Activity and on notsogames.com, on your own or in race rooms.'},
             {kind: 'steps', items: [
               'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
-              'On the Games tab, pick **Clear Ground**.',
+              'On the Games tab, pick **Minesweeper**.',
               'Press **Play solo** for a board of your own or today’s Daily, or **Quick play**, **New room** or a room’s **Play** to race other people.',
             ]},
           ],
@@ -1449,20 +1449,20 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'digging',
           title: 'Digging and the numbers',
           blocks: [
-            {kind: 'text', text: 'The field starts covered in turf. Digging a cell lifts the turf and shows the ground under it: either a number, or nothing when no stone touches it. A cell with nothing around it digs its neighbours too, so one dig can open a whole patch.'},
-            {kind: 'text', text: 'A number counts the stones in the eight cells around it, corners included. Use what the numbers say together: a 1 next to a single hidden cell means that cell is a stone, and a number whose stones are all pegged means its other cells are safe.'},
-            {kind: 'tip', text: 'In solo, your first dig always opens up ground: the board is laid out around it.'},
+            {kind: 'text', text: 'The field starts covered in turf. Digging a cell lifts the turf and shows the ground under it: either a number, or nothing when no mine touches it. A cell with nothing around it digs its neighbours too, so one dig can open a whole patch.'},
+            {kind: 'text', text: 'A number counts the mines in the eight cells around it, corners included. Use what the numbers say together: a 1 next to a single hidden cell means that cell is a mine, and a number whose mines are all flagged means its other cells are safe.'},
+            {kind: 'tip', text: 'Your first dig always opens up ground, in solo and in race rooms: your board is laid out around it.'},
           ],
         },
         {
           id: 'pegs',
-          title: 'Pegs',
+          title: 'Flags',
           blocks: [
             {kind: 'list', items: [
-              'Hold a cell, right-click it, or switch the bottom switch from **Dig** to **Peg** and tap it, to put a peg in it. Do it again to pull the peg out.',
-              'The count at the top is the stones left minus your pegs.',
-              'Tap a number with as many pegs around it as its number and every other hidden cell around it is dug. If a peg was wrong, that dig hits a stone.',
-              'Pegs are optional. Clearing a board without any is counted.',
+              'Hold a cell, right-click it, or switch the bottom switch from **Dig** to **Flag** and tap it, to put a flag on it. Do it again to take the flag off.',
+              'The count at the top is the mines left minus your flags.',
+              'Tap a number with as many flags around it as its number and every other hidden cell around it is dug. If a flag was wrong, that dig hits a mine.',
+              'Flags are optional. Clearing a board without any is counted.',
             ]},
           ],
         },
@@ -1471,8 +1471,8 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Keyboard and gamepad',
           blocks: [
             {kind: 'facts', items: [
-              {label: 'Keyboard', value: 'The arrows move the cursor, **Enter** or **Space** digs (or taps a number), **M** or **F** pegs.'},
-              {label: 'Gamepad', value: 'The d-pad or left stick moves, **A** digs, **X** pegs, **Y** switches between Dig and Peg.'},
+              {label: 'Keyboard', value: 'The arrows move the cursor, **Enter** or **Space** digs (or taps a number), **M** or **F** flags.'},
+              {label: 'Gamepad', value: 'The d-pad or left stick moves, **A** digs, **X** flags, **Y** switches between Dig and Flag.'},
             ]},
           ],
         },
@@ -1480,24 +1480,24 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'no-guess',
           title: 'Never a guess',
           blocks: [
-            {kind: 'text', text: 'Every board in Clear Ground is checked before you see it: from its start, there is always at least one cell the numbers (and the count of stones left) prove safe, all the way to the last cell. You never have to pick between two cells on luck.'},
-            {kind: 'text', text: 'So a stone is always a misread, never bad luck. Sometimes the proof needs the count of stones left, near the end of a board.'},
+            {kind: 'text', text: 'Every board in Minesweeper is checked before you see it: from its start, there is always at least one cell the numbers (and the count of mines left) prove safe, all the way to the last cell. You never have to pick between two cells on luck.'},
+            {kind: 'text', text: 'So a mine is always a misread, never bad luck. Sometimes the proof needs the count of mines left, near the end of a board.'},
           ],
         },
         {
           id: 'solo',
           title: 'Playing solo and the Daily',
           blocks: [
-            {kind: 'text', text: '**Play solo** in the room list, with Clear Ground picked, asks which board: the **Daily** or a field size. It runs in your browser.'},
+            {kind: 'text', text: '**Play solo** in the room list, with Minesweeper picked, asks which board: a field size (**Medium** first) or the **Daily**. It runs in your browser.'},
             {kind: 'facts', items: [
-              {label: 'Small', value: '9×9, 10 stones.'},
-              {label: 'Medium', value: '16×16, 40 stones.'},
-              {label: 'Tall', value: '12×20, 40 stones, made for phones.'},
-              {label: 'Large', value: '30×16, 99 stones. On a tall screen it’s turned on its side.'},
+              {label: 'Small', value: '9×9, 10 mines.'},
+              {label: 'Medium', value: '16×16, 40 mines.'},
+              {label: 'Tall', value: '12×20, 40 mines, made for phones.'},
+              {label: 'Large', value: '30×16, 99 mines. On a tall screen it’s turned on its side.'},
               {label: 'Daily', value: 'One Medium board a day, the same for everyone, its first patch already dug. It changes at midnight UTC.'},
             ]},
             {kind: 'list', items: [
-              'Hitting a stone ends the board. **Try again** plays the same board from the start.',
+              'Hitting a mine ends the board. **Try again** plays the same board from the start.',
               'A board you leave unfinished is kept on this device: open the same size again and press **Continue**.',
               'Your boards cleared, your best time per size and each Daily’s time are saved to your account when you’re signed in. Solo boards add no game points.',
             ]},
@@ -1507,12 +1507,12 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'race',
           title: 'Race rooms',
           blocks: [
-            {kind: 'text', text: 'In a race room, everyone gets the same board at the same moment, with the same first patch dug. Each player digs their own copy; you see how far along the others are, never their board.'},
+            {kind: 'text', text: 'In a race room, everyone starts at the same moment on a board of the same size and mine count. Nothing is dug for you: your board is laid out around your first dig, so it always opens up ground and clears by logic from there. Each player digs their own board; you see how far along the others are, never their board.'},
             {kind: 'list', items: [
-              'Hitting a stone adds **10 seconds** to your time and shows the stone. You keep digging.',
+              'Hitting a mine adds **10 seconds** to your time and shows the mine. You keep digging.',
               'A board ends when everyone has cleared it or its time runs out: 2 minutes for Small, 5 for Medium and Tall, 10 for Large.',
               'Places go by time with the penalties in. Players who didn’t finish are placed by how much they dug.',
-              'After each board, the reveal shows where every stone was.',
+              'After each board, the reveal shows where every mine on your board was.',
             ]},
           ],
         },
@@ -1522,8 +1522,8 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Only the host changes these, before a game starts or after one ends.'},
             {kind: 'facts', items: [
-              {label: 'Field', value: '**Small** (the default), **Medium**, **Tall** or **Large**.'},
-              {label: 'Boards', value: '**1**, **3** (the default) or **5** boards a game.'},
+              {label: 'Field', value: '**Small**, **Medium** (the default), **Tall** or **Large**.'},
+              {label: 'Boards', value: '**1** (the default), **3** or **5** boards a game.'},
             ]},
           ],
         },
@@ -1533,9 +1533,9 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
             {kind: 'list', items: [
-              'The host can add up to three NotSoBots (**Easy** or **Normal**) to race. They dig at a steady pace, and Easy hits a stone now and then. NotSoBots never score.',
+              'The host can add up to three NotSoBots (**Easy** or **Normal**) to race. Each digs its own board at a steady pace, and Easy hits a mine now and then. NotSoBots never score.',
               'Clearing a board scores **2** on Small, **4** on Medium or Tall and **8** on Large, plus **2** for every player who placed below you. That score goes to your [game points](guide:game-points) when at least two people played.',
-              'Your Clear Ground record counts the boards you cleared, your best time per size and the boards you cleared without a peg.',
+              'Your Minesweeper record counts the boards you cleared, your best time per size and the boards you cleared without a flag.',
             ]},
           ],
         },

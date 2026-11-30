@@ -215,7 +215,7 @@ export const Games = {
   'games.spill.title': 'Spill',
   'games.durak.title': 'Durak',
   'games.eights.title': 'Crazy Eights',
-  'games.ground.title': 'Clear Ground',
+  'games.ground.title': 'Minesweeper',
   'games.checkers.title': 'Checkers',
   'games.dominoes.title': 'Dominoes',
   'games.okey.title': 'Okey',

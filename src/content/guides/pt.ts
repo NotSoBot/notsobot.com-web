@@ -1406,13 +1406,13 @@ export const GUIDES_PORTUGUESE: GuideBook = {
       ],
     },
     'clear-ground': {
-      title: 'Clear Ground',
-      summary: 'Cave um terreno sem acertar nenhuma pedra. Todo tabuleiro se resolve só com lógica. Dispute com amigos no mesmo tabuleiro ou jogue o do dia.',
+      title: 'Minesweeper',
+      summary: 'Cave um terreno sem pisar em nenhuma mina. Todo tabuleiro se resolve só com lógica. Dispute com amigos ou jogue o do dia.',
       quick: [
-        'Um número diz quantas pedras tocam aquela casa, contando as oito em volta. Cave todas as casas sem pedra para limpar o terreno.',
-        'Toque para cavar. Segure, clique com o botão direito ou mude para **Estaca** para fincar uma estaca numa casa que você descobriu ser pedra.',
-        'Toque um número com todas as estacas no lugar para cavar de uma vez as outras casas em volta.',
-        'Numa corrida todos cavam o mesmo tabuleiro. Uma pedra custa 10 segundos e você segue jogando. Vence quem limpa primeiro.',
+        'Um número diz quantas minas tocam aquela casa, contando as oito em volta. Cave todas as casas sem mina para limpar o terreno.',
+        'Toque para cavar. Segure, clique com o botão direito ou mude para **Bandeira** para pôr uma bandeira numa casa que você descobriu ser mina.',
+        'Toque um número com todas as bandeiras no lugar para cavar de uma vez as outras casas em volta.',
+        'Numa corrida todos cavam um tabuleiro do mesmo tamanho, feito em volta da sua primeira cavada. Uma mina custa 10 segundos e você segue jogando. Vence quem limpa primeiro.',
         'Todo tabuleiro se limpa com lógica da primeira cavada até a última casa: nunca existe um 50/50 no chute.',
         'Nas salas de corrida, limpar um tabuleiro soma aos seus [pontos de jogo](guide:game-points), mais quanto maior o terreno e por cada jogador que você vence.',
       ],
@@ -1421,10 +1421,10 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'starting',
           title: 'Começando',
           blocks: [
-            {kind: 'text', text: 'Clear Ground é jogado na Atividade do Discord do NotSoBot e em notsogames.com, sozinho ou em salas de corrida.'},
+            {kind: 'text', text: 'Minesweeper é jogado na Atividade do Discord do NotSoBot e em notsogames.com, sozinho ou em salas de corrida.'},
             {kind: 'steps', items: [
               'Use `/games play` num canal, ou toque em **Mess Around** no NotSoBot no inicializador de apps do Discord e escolha **Games**.',
-              'Na aba de jogos, escolha **Clear Ground**.',
+              'Na aba de jogos, escolha **Minesweeper**.',
               'Toque em **Jogar sozinho** para um tabuleiro seu ou o do dia, ou em **Jogo rápido**, **Nova sala** ou **Jogar** numa sala para disputar com outras pessoas.',
             ]},
           ],
@@ -1433,20 +1433,20 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'digging',
           title: 'Cavar e os números',
           blocks: [
-            {kind: 'text', text: 'O terreno começa coberto de grama. Cavar uma casa levanta a grama e mostra o chão: um número, ou nada quando nenhuma pedra a toca. Uma casa sem nada em volta cava as vizinhas também, então uma única cavada pode abrir uma área inteira.'},
-            {kind: 'text', text: 'Um número conta as pedras nas oito casas em volta, cantos incluídos. Junte o que os números dizem: um 1 ao lado de uma única casa escondida quer dizer que ela é pedra, e um número com todas as pedras marcadas quer dizer que as outras casas são seguras.'},
-            {kind: 'tip', text: 'Sozinho, a sua primeira cavada sempre abre terreno: o tabuleiro é montado em volta dela.'},
+            {kind: 'text', text: 'O terreno começa coberto de grama. Cavar uma casa levanta a grama e mostra o chão: um número, ou nada quando nenhuma mina a toca. Uma casa sem nada em volta cava as vizinhas também, então uma única cavada pode abrir uma área inteira.'},
+            {kind: 'text', text: 'Um número conta as minas nas oito casas em volta, cantos incluídos. Junte o que os números dizem: um 1 ao lado de uma única casa escondida quer dizer que ela é mina, e um número com todas as minas marcadas quer dizer que as outras casas são seguras.'},
+            {kind: 'tip', text: 'A sua primeira cavada sempre abre terreno, sozinho e nas salas de corrida: o seu tabuleiro é montado em volta dela.'},
           ],
         },
         {
           id: 'pegs',
-          title: 'Estacas',
+          title: 'Bandeiras',
           blocks: [
             {kind: 'list', items: [
-              'Segure uma casa, clique nela com o botão direito, ou mude a chave de baixo de **Cavar** para **Estaca** e toque nela, para fincar uma estaca. Faça de novo para tirar.',
-              'O contador no topo é o número de pedras que faltam menos as suas estacas.',
-              'Toque um número com tantas estacas em volta quanto o seu valor e todas as outras casas escondidas em volta são cavadas. Se uma estaca estava errada, essa cavada acerta uma pedra.',
-              'As estacas são opcionais. Limpar um tabuleiro sem nenhuma conta.',
+              'Segure uma casa, clique nela com o botão direito, ou mude a chave de baixo de **Cavar** para **Bandeira** e toque nela, para pôr uma bandeira. Faça de novo para tirar.',
+              'O contador no topo é o número de minas que faltam menos as suas bandeiras.',
+              'Toque um número com tantas bandeiras em volta quanto o seu valor e todas as outras casas escondidas em volta são cavadas. Se uma bandeira estava errada, essa cavada pisa numa mina.',
+              'As bandeiras são opcionais. Limpar um tabuleiro sem nenhuma conta.',
             ]},
           ],
         },
@@ -1455,8 +1455,8 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           title: 'Teclado e controle',
           blocks: [
             {kind: 'facts', items: [
-              {label: 'Teclado', value: 'As setas movem o cursor, **Enter** ou **Espaço** cava (ou toca um número), **M** ou **F** finca uma estaca.'},
-              {label: 'Controle', value: 'O direcional ou o analógico esquerdo movem, **A** cava, **X** finca uma estaca, **Y** alterna entre Cavar e Estaca.'},
+              {label: 'Teclado', value: 'As setas movem o cursor, **Enter** ou **Espaço** cava (ou toca um número), **M** ou **F** põe uma bandeira.'},
+              {label: 'Controle', value: 'O direcional ou o analógico esquerdo movem, **A** cava, **X** põe uma bandeira, **Y** alterna entre Cavar e Bandeira.'},
             ]},
           ],
         },
@@ -1464,24 +1464,24 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'no-guess',
           title: 'Nunca no chute',
           blocks: [
-            {kind: 'text', text: 'Cada tabuleiro do Clear Ground é verificado antes de você ver: desde o início, sempre existe pelo menos uma casa que os números (e a contagem de pedras que faltam) provam ser segura, até a última casa. Você nunca precisa escolher entre duas casas na sorte.'},
-            {kind: 'text', text: 'Então uma pedra é sempre um erro de leitura, nunca azar. Às vezes, perto do fim, a prova precisa da contagem de pedras que faltam.'},
+            {kind: 'text', text: 'Cada tabuleiro do Minesweeper é verificado antes de você ver: desde o início, sempre existe pelo menos uma casa que os números (e a contagem de minas que faltam) provam ser segura, até a última casa. Você nunca precisa escolher entre duas casas na sorte.'},
+            {kind: 'text', text: 'Então uma mina é sempre um erro de leitura, nunca azar. Às vezes, perto do fim, a prova precisa da contagem de minas que faltam.'},
           ],
         },
         {
           id: 'solo',
           title: 'Jogar sozinho e o do dia',
           blocks: [
-            {kind: 'text', text: '**Jogar sozinho** na lista de salas, com Clear Ground escolhido, pergunta qual tabuleiro: o **do dia** ou um tamanho de terreno. Roda no seu navegador.'},
+            {kind: 'text', text: '**Jogar sozinho** na lista de salas, com Minesweeper escolhido, pergunta qual tabuleiro: um tamanho de terreno (**Médio** primeiro) ou o **do dia**. Roda no seu navegador.'},
             {kind: 'facts', items: [
-              {label: 'Pequeno', value: '9×9, 10 pedras.'},
-              {label: 'Médio', value: '16×16, 40 pedras.'},
-              {label: 'Alto', value: '12×20, 40 pedras, feito para celulares.'},
-              {label: 'Grande', value: '30×16, 99 pedras. Numa tela alta ele fica de lado.'},
+              {label: 'Pequeno', value: '9×9, 10 minas.'},
+              {label: 'Médio', value: '16×16, 40 minas.'},
+              {label: 'Alto', value: '12×20, 40 minas, feito para celulares.'},
+              {label: 'Grande', value: '30×16, 99 minas. Numa tela alta ele fica de lado.'},
               {label: 'Do dia', value: 'Um tabuleiro médio por dia, o mesmo para todos, com a primeira área já cavada. Muda à meia-noite UTC.'},
             ]},
             {kind: 'list', items: [
-              'Acertar uma pedra encerra o tabuleiro. **Tentar de novo** joga o mesmo tabuleiro desde o início.',
+              'Pisar numa mina encerra o tabuleiro. **Tentar de novo** joga o mesmo tabuleiro desde o início.',
               'Um tabuleiro deixado pela metade fica guardado neste aparelho: abra o mesmo tamanho de novo e toque em **Continuar**.',
               'Seus tabuleiros limpos, seu melhor tempo por tamanho e o tempo de cada tabuleiro do dia são salvos na sua conta quando você entrou. Tabuleiros sozinho não dão pontos de jogo.',
             ]},
@@ -1491,12 +1491,12 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'race',
           title: 'Salas de corrida',
           blocks: [
-            {kind: 'text', text: 'Numa sala de corrida, todos recebem o mesmo tabuleiro no mesmo momento, com a mesma primeira área cavada. Cada um cava a sua própria cópia; você vê quanto os outros já avançaram, nunca o tabuleiro deles.'},
+            {kind: 'text', text: 'Numa sala de corrida, todos começam no mesmo momento com um tabuleiro do mesmo tamanho e com as mesmas minas. Nada é cavado por você: o seu tabuleiro é montado em volta da sua primeira cavada, então sempre abre terreno e se limpa com lógica a partir dali. Cada um cava o seu próprio tabuleiro; você vê quanto os outros já avançaram, nunca o tabuleiro deles.'},
             {kind: 'list', items: [
-              'Acertar uma pedra soma **10 segundos** ao seu tempo e mostra a pedra. Você continua cavando.',
+              'Pisar numa mina soma **10 segundos** ao seu tempo e mostra a mina. Você continua cavando.',
               'Um tabuleiro termina quando todos o limparam ou o tempo acaba: 2 minutos no pequeno, 5 no médio e no alto, 10 no grande.',
               'As colocações vão pelo tempo com as penalidades. Quem não terminou é colocado por quanto cavou.',
-              'Depois de cada tabuleiro, aparece onde estava cada pedra.',
+              'Depois de cada tabuleiro, aparece onde estava cada mina do seu tabuleiro.',
             ]},
           ],
         },
@@ -1506,8 +1506,8 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Só o anfitrião muda estas opções, antes de um jogo começar ou depois de terminar.'},
             {kind: 'facts', items: [
-              {label: 'Terreno', value: '**Pequeno** (o padrão), **Médio**, **Alto** ou **Grande**.'},
-              {label: 'Tabuleiros', value: '**1**, **3** (o padrão) ou **5** tabuleiros por jogo.'},
+              {label: 'Terreno', value: '**Pequeno**, **Médio** (o padrão), **Alto** ou **Grande**.'},
+              {label: 'Tabuleiros', value: '**1** (o padrão), **3** ou **5** tabuleiros por jogo.'},
             ]},
           ],
         },
@@ -1517,9 +1517,9 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'text', text: 'As salas funcionam como as do Flag Guesser: deste servidor ou globais, com senha ou só para assistir, o anfitrião e o criador, remover pessoas e convites. Veja [as salas do Flag Guesser](guide:flag-guesser#rooms) para os detalhes.'},
             {kind: 'list', items: [
-              'O anfitrião pode adicionar até três NotSoBots (**Fácil** ou **Normal**) à corrida. Eles cavam num ritmo constante, e o Fácil acerta uma pedra de vez em quando. NotSoBots nunca pontuam.',
+              'O anfitrião pode adicionar até três NotSoBots (**Fácil** ou **Normal**) à corrida. Cada um cava o seu próprio tabuleiro num ritmo constante, e o Fácil pisa numa mina de vez em quando. NotSoBots nunca pontuam.',
               'Limpar um tabuleiro vale **2** no pequeno, **4** no médio ou no alto e **8** no grande, mais **2** por cada jogador que ficou atrás de você. Essa pontuação vai para os seus [pontos de jogo](guide:game-points) quando pelo menos duas pessoas jogaram.',
-              'Seu histórico de Clear Ground conta os tabuleiros limpos, seu melhor tempo por tamanho e os tabuleiros limpos sem estacas.',
+              'Seu histórico de Minesweeper conta os tabuleiros limpos, seu melhor tempo por tamanho e os tabuleiros limpos sem bandeiras.',
             ]},
           ],
         },

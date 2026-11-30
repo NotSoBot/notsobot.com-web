@@ -208,7 +208,7 @@ export const Games: Record<keyof typeof English, string> = {
   'games.spill.title': 'Spill',
   'games.durak.title': 'Durak',
   'games.eights.title': 'Ocho loco',
-  'games.ground.title': 'Clear Ground',
+  'games.ground.title': 'Minesweeper',
   'games.checkers.title': 'Checkers',
   'games.dominoes.title': 'Dominó',
   'games.okey.title': 'Okey',

@@ -40,6 +40,12 @@ export const REDIRECT_HOSTS: Readonly<Record<string, SiteId>> = Object.freeze({
   'www.notso.games': SiteIds.GAMES,
 });
 
+// each site's short domain (one of `REDIRECT_HOSTS`), what a link meant to be shared uses: notso.games/join/<code>
+export const SHORT_SITE_URLS: Readonly<Record<SiteId, string>> = Object.freeze({
+  [SiteIds.NOTSOBOT]: 'https://notso.bot',
+  [SiteIds.GAMES]: 'https://notso.games',
+});
+
 
 export interface HostSite {
   site: SiteId,
@@ -112,4 +118,11 @@ export function currentOrigin(): string | null {
 export function siteOrigin(target: SiteId): string {
   const origin = currentOrigin();
   return ((origin) ? counterpartOrigin(origin, target) : null) ?? ((target === SiteIds.GAMES) ? GAMES_SITE_URL : NOTSOBOT_SITE_URL);
+}
+
+// `siteOrigin`, but production's short domain for a link people share (an invite): it redirects to the site with the
+// path kept. Beta and dev servers have no short domain, their links stay on their own origin
+export function shareOrigin(target: SiteId): string {
+  const origin = siteOrigin(target);
+  return (origin === ((target === SiteIds.GAMES) ? GAMES_SITE_URL : NOTSOBOT_SITE_URL)) ? SHORT_SITE_URLS[target] : origin;
 }

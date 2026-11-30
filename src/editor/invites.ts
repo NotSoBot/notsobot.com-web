@@ -75,7 +75,7 @@ export interface RoomInviter {
   // a new invite to this room
   create: () => Promise<RoomInvite>,
   // Discord's share sheet: a link that launches the Activity on the invite. notsogames.com's: the system share sheet or
-  // the link copied (`notsogames.com/join/<code>`)
+  // the link copied (`notso.games/join/<code>`, ../sites.ts shareOrigin)
   shareLink: (code: string) => Promise<InviteShareResult>,
   // the bot posts it in the activity's channel with a Join button, `posted: false` with why when it can't. None on
   // notsogames.com, there's no channel

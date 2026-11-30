@@ -1406,13 +1406,13 @@ export const GUIDES_SPANISH: GuideBook = {
       ],
     },
     'clear-ground': {
-      title: 'Clear Ground',
-      summary: 'Excava un terreno sin dar con ninguna piedra. Todos los tableros se resuelven solo con lógica. Compite con tus amigos en el mismo tablero o juega el del día.',
+      title: 'Minesweeper',
+      summary: 'Excava un terreno sin pisar ninguna mina. Todos los tableros se resuelven solo con lógica. Compite con tus amigos o juega el del día.',
       quick: [
-        'Un número dice cuántas piedras tocan esa casilla, contando las ocho de alrededor. Cava todas las casillas sin piedra para despejar el terreno.',
-        'Toca para cavar. Mantén pulsado, haz clic derecho o cambia a **Estaca** para clavar una estaca en una casilla que sabes que es una piedra.',
-        'Toca un número con todas sus estacas puestas para cavar de golpe las demás casillas de alrededor.',
-        'En una carrera todos cavan el mismo tablero. Una piedra cuesta 10 segundos y sigues jugando. Gana quien despeja antes.',
+        'Un número dice cuántas minas tocan esa casilla, contando las ocho de alrededor. Cava todas las casillas sin mina para despejar el terreno.',
+        'Toca para cavar. Mantén pulsado, haz clic derecho o cambia a **Bandera** para poner una bandera en una casilla que sabes que es una mina.',
+        'Toca un número con todas sus banderas puestas para cavar de golpe las demás casillas de alrededor.',
+        'En una carrera todos cavan un tablero del mismo tamaño, hecho alrededor de su primera excavación. Una mina cuesta 10 segundos y sigues jugando. Gana quien despeja antes.',
         'Todos los tableros se despejan con lógica desde la primera excavación hasta la última casilla: nunca hay un 50/50 a ciegas.',
         'En las salas de carrera, despejar un tablero suma a tus [puntos de juego](guide:game-points), más cuanto mayor es el terreno y por cada jugador al que ganas.',
       ],
@@ -1421,10 +1421,10 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'starting',
           title: 'Empezar',
           blocks: [
-            {kind: 'text', text: 'Clear Ground se juega en la Actividad de Discord de NotSoBot y en notsogames.com, a solas o en salas de carrera.'},
+            {kind: 'text', text: 'Minesweeper se juega en la Actividad de Discord de NotSoBot y en notsogames.com, a solas o en salas de carrera.'},
             {kind: 'steps', items: [
               'Usa `/games play` en un canal, o pulsa **Mess Around** en NotSoBot en el lanzador de apps de Discord y elige **Games**.',
-              'En la pestaña de juegos, elige **Clear Ground**.',
+              'En la pestaña de juegos, elige **Minesweeper**.',
               'Pulsa **Jugar solo** para un tablero tuyo o el del día, o **Partida rápida**, **Nueva sala** o **Jugar** en una sala para competir con otras personas.',
             ]},
           ],
@@ -1433,20 +1433,20 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'digging',
           title: 'Cavar y los números',
           blocks: [
-            {kind: 'text', text: 'El terreno empieza cubierto de césped. Al cavar una casilla se levanta el césped y se ve el suelo: un número, o nada si ninguna piedra la toca. Una casilla sin nada alrededor cava también a sus vecinas, así que una sola excavación puede abrir toda una zona.'},
-            {kind: 'text', text: 'Un número cuenta las piedras de las ocho casillas de alrededor, esquinas incluidas. Combina lo que dicen los números: un 1 junto a una sola casilla oculta significa que esa casilla es una piedra, y un número con todas sus piedras marcadas significa que sus otras casillas son seguras.'},
-            {kind: 'tip', text: 'A solas, tu primera excavación siempre abre terreno: el tablero se prepara a su alrededor.'},
+            {kind: 'text', text: 'El terreno empieza cubierto de césped. Al cavar una casilla se levanta el césped y se ve el suelo: un número, o nada si ninguna mina la toca. Una casilla sin nada alrededor cava también a sus vecinas, así que una sola excavación puede abrir toda una zona.'},
+            {kind: 'text', text: 'Un número cuenta las minas de las ocho casillas de alrededor, esquinas incluidas. Combina lo que dicen los números: un 1 junto a una sola casilla oculta significa que esa casilla es una mina, y un número con todas sus minas marcadas significa que sus otras casillas son seguras.'},
+            {kind: 'tip', text: 'Tu primera excavación siempre abre terreno, a solas y en las salas de carrera: tu tablero se prepara a su alrededor.'},
           ],
         },
         {
           id: 'pegs',
-          title: 'Estacas',
+          title: 'Banderas',
           blocks: [
             {kind: 'list', items: [
-              'Mantén pulsada una casilla, haz clic derecho en ella, o cambia el interruptor de abajo de **Cavar** a **Estaca** y tócala, para clavarle una estaca. Hazlo otra vez para quitarla.',
-              'El contador de arriba son las piedras que quedan menos tus estacas.',
-              'Toca un número con tantas estacas alrededor como su número y se cavan todas las demás casillas ocultas de alrededor. Si una estaca estaba mal, esa excavación da con una piedra.',
-              'Las estacas son opcionales. Despejar un tablero sin ninguna cuenta.',
+              'Mantén pulsada una casilla, haz clic derecho en ella, o cambia el interruptor de abajo de **Cavar** a **Bandera** y tócala, para ponerle una bandera. Hazlo otra vez para quitarla.',
+              'El contador de arriba son las minas que quedan menos tus banderas.',
+              'Toca un número con tantas banderas alrededor como su número y se cavan todas las demás casillas ocultas de alrededor. Si una bandera estaba mal, esa excavación pisa una mina.',
+              'Las banderas son opcionales. Despejar un tablero sin ninguna cuenta.',
             ]},
           ],
         },
@@ -1455,8 +1455,8 @@ export const GUIDES_SPANISH: GuideBook = {
           title: 'Teclado y mando',
           blocks: [
             {kind: 'facts', items: [
-              {label: 'Teclado', value: 'Las flechas mueven el cursor, **Enter** o **Espacio** cava (o toca un número), **M** o **F** clava una estaca.'},
-              {label: 'Mando', value: 'La cruceta o el stick izquierdo mueven, **A** cava, **X** clava una estaca, **Y** cambia entre Cavar y Estaca.'},
+              {label: 'Teclado', value: 'Las flechas mueven el cursor, **Enter** o **Espacio** cava (o toca un número), **M** o **F** pone una bandera.'},
+              {label: 'Mando', value: 'La cruceta o el stick izquierdo mueven, **A** cava, **X** pone una bandera, **Y** cambia entre Cavar y Bandera.'},
             ]},
           ],
         },
@@ -1464,24 +1464,24 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'no-guess',
           title: 'Nunca a ciegas',
           blocks: [
-            {kind: 'text', text: 'Cada tablero de Clear Ground se comprueba antes de que lo veas: desde el inicio, siempre hay al menos una casilla que los números (y la cuenta de piedras que quedan) demuestran segura, hasta la última casilla. Nunca tienes que elegir entre dos casillas a suerte.'},
-            {kind: 'text', text: 'Así que una piedra siempre es un error de lectura, nunca mala suerte. A veces, cerca del final, la prueba necesita la cuenta de piedras que quedan.'},
+            {kind: 'text', text: 'Cada tablero de Minesweeper se comprueba antes de que lo veas: desde el inicio, siempre hay al menos una casilla que los números (y la cuenta de minas que quedan) demuestran segura, hasta la última casilla. Nunca tienes que elegir entre dos casillas a suerte.'},
+            {kind: 'text', text: 'Así que una mina siempre es un error de lectura, nunca mala suerte. A veces, cerca del final, la prueba necesita la cuenta de minas que quedan.'},
           ],
         },
         {
           id: 'solo',
           title: 'Jugar solo y el del día',
           blocks: [
-            {kind: 'text', text: '**Jugar solo** en la lista de salas, con Clear Ground elegido, pregunta qué tablero: el **del día** o un tamaño de terreno. Se juega en tu navegador.'},
+            {kind: 'text', text: '**Jugar solo** en la lista de salas, con Minesweeper elegido, pregunta qué tablero: un tamaño de terreno (**Mediano** primero) o el **del día**. Se juega en tu navegador.'},
             {kind: 'facts', items: [
-              {label: 'Pequeño', value: '9×9, 10 piedras.'},
-              {label: 'Mediano', value: '16×16, 40 piedras.'},
-              {label: 'Alto', value: '12×20, 40 piedras, pensado para móviles.'},
-              {label: 'Grande', value: '30×16, 99 piedras. En una pantalla alta se gira de lado.'},
+              {label: 'Pequeño', value: '9×9, 10 minas.'},
+              {label: 'Mediano', value: '16×16, 40 minas.'},
+              {label: 'Alto', value: '12×20, 40 minas, pensado para móviles.'},
+              {label: 'Grande', value: '30×16, 99 minas. En una pantalla alta se gira de lado.'},
               {label: 'Del día', value: 'Un tablero mediano al día, el mismo para todos, con su primera zona ya cavada. Cambia a medianoche UTC.'},
             ]},
             {kind: 'list', items: [
-              'Dar con una piedra termina el tablero. **Intentar otra vez** juega el mismo tablero desde el principio.',
+              'Pisar una mina termina el tablero. **Intentar otra vez** juega el mismo tablero desde el principio.',
               'Un tablero que dejas a medias se guarda en este dispositivo: abre el mismo tamaño otra vez y pulsa **Continuar**.',
               'Tus tableros despejados, tu mejor tiempo por tamaño y el tiempo de cada tablero del día se guardan en tu cuenta si has iniciado sesión. Los tableros a solas no suman puntos de juego.',
             ]},
@@ -1491,12 +1491,12 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'race',
           title: 'Salas de carrera',
           blocks: [
-            {kind: 'text', text: 'En una sala de carrera, todos reciben el mismo tablero en el mismo momento, con la misma primera zona cavada. Cada uno cava su propia copia; ves cuánto llevan los demás, nunca su tablero.'},
+            {kind: 'text', text: 'En una sala de carrera, todos empiezan en el mismo momento con un tablero del mismo tamaño y las mismas minas. No se cava nada por ti: tu tablero se prepara alrededor de tu primera excavación, así que siempre abre terreno y se despeja con lógica desde ahí. Cada uno cava su propio tablero; ves cuánto llevan los demás, nunca su tablero.'},
             {kind: 'list', items: [
-              'Dar con una piedra suma **10 segundos** a tu tiempo y muestra la piedra. Sigues cavando.',
+              'Pisar una mina suma **10 segundos** a tu tiempo y muestra la mina. Sigues cavando.',
               'Un tablero termina cuando todos lo han despejado o se acaba su tiempo: 2 minutos el pequeño, 5 el mediano y el alto, 10 el grande.',
               'Los puestos van por tiempo con las penalizaciones incluidas. Quien no termina se ordena por cuánto cavó.',
-              'Después de cada tablero, se muestra dónde estaba cada piedra.',
+              'Después de cada tablero, se muestra dónde estaba cada mina de tu tablero.',
             ]},
           ],
         },
@@ -1506,8 +1506,8 @@ export const GUIDES_SPANISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Solo el anfitrión los cambia, antes de empezar una partida o al terminar una.'},
             {kind: 'facts', items: [
-              {label: 'Terreno', value: '**Pequeño** (por defecto), **Mediano**, **Alto** o **Grande**.'},
-              {label: 'Tableros', value: '**1**, **3** (por defecto) o **5** tableros por partida.'},
+              {label: 'Terreno', value: '**Pequeño**, **Mediano** (por defecto), **Alto** o **Grande**.'},
+              {label: 'Tableros', value: '**1** (por defecto), **3** o **5** tableros por partida.'},
             ]},
           ],
         },
@@ -1517,9 +1517,9 @@ export const GUIDES_SPANISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Las salas funcionan igual que las de Flag Guesser: de este servidor o globales, con contraseña o solo para mirar, el anfitrión y el creador, quitar personas e invitaciones. Mira [las salas de Flag Guesser](guide:flag-guesser#rooms) para los detalles.'},
             {kind: 'list', items: [
-              'El anfitrión puede añadir hasta tres NotSoBots (**Fácil** o **Normal**) a la carrera. Cavan a ritmo constante, y el Fácil da con una piedra de vez en cuando. Los NotSoBots nunca puntúan.',
+              'El anfitrión puede añadir hasta tres NotSoBots (**Fácil** o **Normal**) a la carrera. Cada uno cava su propio tablero a ritmo constante, y el Fácil pisa una mina de vez en cuando. Los NotSoBots nunca puntúan.',
               'Despejar un tablero da **2** en el pequeño, **4** en el mediano o el alto y **8** en el grande, más **2** por cada jugador que quedó por detrás de ti. Esa puntuación va a tus [puntos de juego](guide:game-points) cuando han jugado al menos dos personas.',
-              'Tu historial de Clear Ground cuenta los tableros despejados, tu mejor tiempo por tamaño y los tableros despejados sin estacas.',
+              'Tu historial de Minesweeper cuenta los tableros despejados, tu mejor tiempo por tamaño y los tableros despejados sin banderas.',
             ]},
           ],
         },
