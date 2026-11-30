@@ -10,6 +10,7 @@ import { useSearchParamState, useStepBackFromEmptyPage } from '@/hooks/useSearch
 import type { AdminUserEntry, AdminUsersSortBy } from '@/lib/api';
 import { ADMIN_PAGE_SIZE, errorMessage, useAdminUsersQuery } from '@/lib/api/dashboardQueries';
 import { userDisplayTag } from '@/lib/discord';
+import { queryFlag } from '@/lib/queryBoolean';
 import { cn, formatCompact, formatDateTime } from '@/lib/utils';
 
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
@@ -34,7 +35,7 @@ const SORTS: Array<{value: AdminUsersSortBy, label: string}> = [
 export function AdminUsersPage() {
   const { searchParams, page, update, setPage } = useSearchParamState();
   const sortBy = SORTS.find((sort) => sort.value === searchParams.get('sort'))?.value ?? 'flags';
-  const onlyFlagged = searchParams.get('flagged') === '1';
+  const onlyFlagged = queryFlag(searchParams.get('flagged'));
   const flaggedWithin = FLAGGED_WITHIN.find((item) => item.value === searchParams.get('within')) ?? FLAGGED_WITHIN[0];
   const blocked = BLOCKED_FILTERS.find((item) => item.value === searchParams.get('blocked')) ?? BLOCKED_FILTERS[0];
   const query = searchParams.get('q') || '';
@@ -91,9 +92,9 @@ export function AdminUsersPage() {
         </label>
         <label className='text-sm'>
           <span className='mb-1 block text-subtle'>Content flags</span>
-          <select className='input' value={(onlyFlagged) ? '1' : ''} onChange={(event) => update({flagged: event.target.value || null})}>
+          <select className='input' value={(onlyFlagged) ? 'true' : ''} onChange={(event) => update({flagged: event.target.value || null})}>
             <option value=''>Anyone</option>
-            <option value='1'>Only flagged users</option>
+            <option value='true'>Only flagged users</option>
           </select>
         </label>
         <label className='text-sm'>

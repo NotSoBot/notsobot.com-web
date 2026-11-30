@@ -9,7 +9,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { Toggle } from '@/components/ui/form';
 import { useActivityLanguage } from '@/editor/activityLanguage';
 import { LANGUAGE_NAMES, useI18n } from '@/i18n';
-import { setActivityPrefs, useActivityPrefs, type LobbyRulesPref } from '@/lib/activityPrefs';
+import { setActivityPrefs, useActivityPrefs, type CupTossThrowPref, type LobbyRulesPref } from '@/lib/activityPrefs';
 import { cn } from '@/lib/utils';
 
 import { forgetPlayedGames } from './howTo';
@@ -67,6 +67,10 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
     {value: 'until_played', label: t('games.settings.rules_until_played')},
     {value: 'always', label: t('games.settings.rules_always')},
     {value: 'never', label: t('games.settings.rules_never')},
+  ];
+  const throwOptions: Array<{value: CupTossThrowPref, label: string}> = [
+    {value: 'pull', label: t('games.settings.cup_toss_pull')},
+    {value: 'flick', label: t('games.settings.cup_toss_flick')},
   ];
 
   return (
@@ -154,6 +158,29 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
             label={t('games.settings.game_sounds')}
             description={t('games.settings.game_sounds_hint')}
           />
+          {/* every game's level, Retro's emulator too (src/lib/activityPrefs.ts `volume`); a change plays a card at it */}
+          <div className='flex flex-col gap-2'>
+            <div className='flex items-baseline justify-between gap-4'>
+              <label htmlFor={`${titleId}-volume`} className={cn('text-sm font-medium text-fg', !prefs.sound && 'opacity-60')}>{t('games.settings.volume')}</label>
+              <span aria-hidden className={cn('text-sm tabular-nums text-subtle', !prefs.sound && 'opacity-60')}>{prefs.volume}%</span>
+            </div>
+            <input
+              id={`${titleId}-volume`}
+              type='range'
+              min={0}
+              max={100}
+              step={5}
+              value={prefs.volume}
+              disabled={!prefs.sound}
+              aria-valuetext={`${prefs.volume}%`}
+              onChange={(event) => {
+                setReset(false);
+                setActivityPrefs({volume: Number(event.target.value)});
+              }}
+              className='min-h-11 w-full cursor-pointer accent-[var(--color-brand,#5865f2)] disabled:cursor-not-allowed disabled:opacity-60'
+            />
+            <p className='text-xs text-subtle'>{t('games.settings.volume_hint')}</p>
+          </div>
         </section>
 
         <section aria-labelledby={`${titleId}-cards`} className='flex flex-col gap-4'>
@@ -176,6 +203,22 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
             label={t('games.settings.auto_done')}
             description={t('games.settings.auto_done_hint')}
           />
+        </section>
+
+        {/* Cup Toss' throw (the match screen has the same switch beside Rerack) */}
+        <section aria-labelledby={`${titleId}-cups`} className='flex flex-col gap-2'>
+          <h3 id={`${titleId}-cups`} className='section-label'>{t('games.settings.cup_toss')}</h3>
+          <span aria-hidden className='text-sm font-medium text-fg'>{t('games.settings.cup_toss_throw')}</span>
+          <Segmented
+            label={t('games.settings.cup_toss_throw')}
+            value={prefs.cupTossThrow}
+            options={throwOptions}
+            onChange={(value) => {
+              setReset(false);
+              setActivityPrefs({cupTossThrow: value as CupTossThrowPref});
+            }}
+          />
+          <p className='text-xs text-subtle'>{t(`games.settings.cup_toss_${prefs.cupTossThrow}_hint`)}</p>
         </section>
       </div>
     </Modal>

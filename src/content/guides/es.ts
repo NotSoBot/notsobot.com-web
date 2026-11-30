@@ -74,7 +74,7 @@ export const GUIDES_SPANISH: GuideBook = {
               '**Global**: salas que salen en la Actividad de todos los servidores. La gente de otros servidores ve tu nombre y avatar de Discord, y tú los suyos.',
             ]},
             {kind: 'text', text: 'Busca salas por nombre, elige un juego y ordénalas por **Llenándose**, **Jugando ahora** o **Más nuevas**.'},
-            {kind: 'text', text: '**Partida rápida** te mete en la sala de espera con más jugadores de la pestaña en la que estás. Si no hay ninguna, te mete en la partida en curso con más jugadores y juegas desde la ronda actual. Se salta las salas con contraseña, las de solo mirar, las llenas, las salas de las que te expulsaron y las partidas en solitario. Si no hay nada a lo que unirte, crea una nueva para ti.'},
+            {kind: 'text', text: '**Partida rápida** te mete en la sala de espera con más jugadores de la pestaña en la que estás. Si no hay ninguna, te mete en la partida en curso con más jugadores y juegas desde la ronda actual. Se salta las salas con contraseña, las de solo mirar, las llenas, las salas de las que te expulsaron y las partidas en solitario. Si no hay nada a lo que unirte, crea una nueva para ti. Con todos los juegos a la vista, primero te pregunta a qué juego.'},
             {kind: 'text', text: 'Al crear una sala con **Nueva sala** eliges:'},
             {kind: 'list', items: [
               'Un nombre. Si lo dejas vacío, lleva el tuyo.',
@@ -329,7 +329,7 @@ export const GUIDES_SPANISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'En tu turno, toca cualquier parte de una columna (o haz clic) y tu ficha cae al hueco libre más bajo. Con ratón, tu ficha espera sobre la columna que señalas. Con teclado, **Tab** pasa de columna en columna y **Enter** suelta.'},
             {kind: 'text', text: 'Tu ficha aparece junto a tu nombre arriba: crema con un aro o morado con un punto. Ahí se ilumina de quién es el turno, con su reloj debajo.'},
-            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla, termina la partida como derrota tuya. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
+            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla (en un teléfono, en el menú ⋮), termina la partida como derrota tuya. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
           ],
         },
         {
@@ -447,7 +447,7 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'text', text: 'El tablero tiene una fila de seis hoyos por jugador y un almacén en cada extremo. Tu fila es la más cercana a ti y tu almacén está al final: a la derecha, o arriba cuando el tablero se pone en vertical en un móvil.'},
             {kind: 'text', text: 'En tu turno, elige uno de tus hoyos con semillas. Se recogen todas y se dejan una por hoyo en sentido antihorario: por tu fila, en tu almacén y luego por la otra fila. Cada hoyo y almacén muestra cuántas semillas tiene.'},
             {kind: 'text', text: 'Mantén pulsado un hoyo para ver el **rastro de siembra**: el camino de las semillas, el hoyo donde cae la última y una etiqueta que cuenta las recogidas de Relevo y avisa cuando vuelves a jugar o capturas. Suelta en el mismo hoyo para sembrarlo, o desliza fuera si cambias de idea. Con ratón, basta con apuntar a un hoyo. Con teclado, te mueves por tus hoyos con las flechas y **Enter** siembra.'},
-            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla, termina la partida como derrota tuya. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
+            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla (en un teléfono, en el menú ⋮), termina la partida como derrota tuya. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
           ],
         },
         {
@@ -1581,7 +1581,7 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'text', text: 'Tu lado siempre está abajo del tablero. En tu turno, toca una de tus fichas: se levanta, y las casillas adonde puede ir muestran un punto (un paso) o un anillo (un salto). Toca una para moverla allí. También puedes arrastrar la ficha a su casilla.'},
             {kind: 'text', text: 'Con teclado o mando, las flechas (o la cruceta) van por los huecos, **Intro** o **Espacio** (o **A**) cogen una ficha y la dejan, y **Escape** (o **B**) la devuelve.'},
             {kind: 'text', text: 'Tus fichas se ven junto a tu nombre arriba, con cuántas te quedan: crema con un anillo, o morado con un punto. Quien mueve primero juega con las fichas crema.'},
-            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla, termina la partida como derrota para ti. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
+            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla (en un teléfono, en el menú ⋮), termina la partida como derrota para ti. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
           ],
         },
         {
@@ -1695,6 +1695,422 @@ export const GUIDES_SPANISH: GuideBook = {
               'Una sala tiene dos asientos. Los demás miran la partida en directo.',
               'El anfitrión puede llenar el asiento libre con un NotSoBot (Fácil o Normal). Una partida contra uno no suma puntos.',
               'Ganar suma 12 a tus [puntos de juego](guide:game-points), unas tablas 6 y perder 3. Una partida que termina en menos de 10 jugadas no suma, pero cuenta en tu historial.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'cup-toss': {
+      title: 'Cup Toss',
+      summary: 'Dos jugadores se turnan para lanzar una pelota por la mesa a los vasos rojos del otro lado. Encesta en todos los suyos antes de que encesten en los tuyos.',
+      quick: [
+        'Dos jugadores se turnan para lanzar una pelota por la mesa a los vasos rojos del otro lado, dos lanzamientos por turno.',
+        'Tira de la pelota hacia atrás y suelta, o deslízala hacia los vasos: elige lo que prefieras en Ajustes o junto a la mesa. Una pelota que cae en un vaso se lo lleva.',
+        'Encesta los dos lanzamientos de un turno y tienes las **pelotas de vuelta**: dos lanzamientos más, mientras sigas encestando los dos.',
+        'Una vez por partida, al empezar tu turno o de un par de pelotas de vuelta, con 6, 4, 3 o 2 vasos a los que apuntar, **Reordenar** los junta en una forma compacta.',
+        'Encesta en su último vaso y tienen su **redención**: lanzan hasta que fallen. Si también vacían los tuyos, hay **prórroga** con tres vasos cada uno; si no, ganas.',
+        'Juega solo contra NotSoBot en Fácil, Normal o Difícil, en tu navegador.',
+        'Ganar suma 12 a tus [puntos de juego](guide:game-points), un empate 6 y perder 3. Las partidas contra NotSoBot no suman.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una partida',
+          blocks: [
+            {kind: 'text', text: 'Cup Toss se juega en salas en la Actividad de Discord de NotSoBot y en notsogames.com, como [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Usa `/games play` en un canal, o pulsa **Mess Around** en NotSoBot en el lanzador de apps de Discord y elige **Juegos**.',
+              'En la pestaña Juegos, elige **Cup Toss**.',
+              'Pulsa **Jugar** en una sala con un jugador esperando, usa **Partida rápida**, crea la tuya con **Nueva sala**, o pulsa **Jugar solo** para jugar contra NotSoBot.',
+              'Cuando hay dos jugadores en la sala (o el anfitrión añade un NotSoBot), el anfitrión pulsa **Empezar partida**. Quien llegue después mira.',
+            ]},
+            {kind: 'text', text: 'La mesa se dibuja en 3D, así que necesita un navegador o dispositivo con WebGL activado.'},
+          ],
+        },
+        {
+          id: 'throwing',
+          title: 'Lanzar',
+          blocks: [
+            {kind: 'text', text: 'En tu lanzamiento miras la mesa desde tu lado, con la pelota quieta cerca de abajo. Hay dos formas de lanzar; elige una en **Lanzamiento**, en los **Ajustes** de la Actividad, o con el interruptor bajo la mesa.'},
+            {kind: 'facts', items: [
+              {label: 'Tirar hacia atrás', value: 'Por defecto. Pulsa sobre la pelota o cerca, tira hacia atrás, lejos de los vasos, y suelta. El ángulo apunta (tira abajo a la izquierda para lanzar a la derecha) y la distancia es la fuerza.'},
+              {label: 'Deslizar', value: 'Desliza hacia los vasos. El ángulo del gesto apunta, y un gesto más rápido lanza más fuerte.'},
+            ]},
+            {kind: 'text', text: 'Con teclado, **Izquierda** y **Derecha** apuntan, mantén **Espacio** o **Intro** para cargar (la fuerza sube y luego vuelve a bajar) y suelta para lanzar. Con mando, el stick izquierdo apunta, mantén **A** para cargar y suelta para lanzar.'},
+            {kind: 'text', text: 'Un medidor corto junto a la pelota muestra la fuerza y una marca en la mesa muestra la puntería, pero ninguna línea dice dónde caerá: cada lanzamiento tiene un pequeño temblor, más cuanto más fuerte.'},
+            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla (en un teléfono, en el menú ⋮), termina la partida como derrota tuya. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
+          ],
+        },
+        {
+          id: 'cups',
+          title: 'Vasos y fallos',
+          blocks: [
+            {kind: 'text', text: 'Cada lado tiene un grupo de vasos rojos al fondo de la mesa, 10 en filas de 4, 3, 2 y 1 (o 6 en filas de 3, 2 y 1), con la punta hacia el centro. Lanzas a los vasos del otro lado; cuando lanzan ellos, la vista gira hasta su lado y ves venir su pelota hacia los tuyos.'},
+            {kind: 'list', items: [
+              'Una pelota que cae dentro de un vaso lo hunde: el vaso se quita para el resto de la partida. Los huecos se quedan donde están.',
+              'Una pelota que rebota en un borde, se sale de la mesa, se queda parada en ella o cae en tus propios vasos es un fallo.',
+              'Tu nombre arriba muestra cuántos vasos te quedan, con un pequeño dibujo de los tuyos.',
+            ]},
+          ],
+        },
+        {
+          id: 'balls-back',
+          title: 'Pelotas de vuelta',
+          blocks: [
+            {kind: 'text', text: 'Un turno son dos lanzamientos. Encesta los dos y tienes las pelotas de vuelta: dos lanzamientos más, en seguida. Sigue así mientras encestes los dos de cada par. Las dos pelotas entre los nombres muestran en cuál de los dos estás.'},
+          ],
+        },
+        {
+          id: 'rerack',
+          title: 'Reordenar',
+          blocks: [
+            {kind: 'text', text: 'Una vez por partida cada uno, al empezar tu turno o de un par de pelotas de vuelta (no en la redención), puedes pedir reordenar: los vasos que quedan en el grupo al que lanzas se juntan en una forma compacta al fondo, sin huecos por los que se cuele la pelota.'},
+            {kind: 'list', items: [
+              'Con 10 vasos se puede reordenar con 6, 4, 3 o 2 vasos; con 6 vasos, con 4, 3 o 2.',
+              'Los vasos quedan en triángulo (6 y 3), en rombo (4) o en una línea que te apunta (2).',
+              'Pulsa **Reordenar** bajo la mesa, **R** en el teclado o **Y** en el mando. Cuando no se puede, el botón dice por qué.',
+            ]},
+          ],
+        },
+        {
+          id: 'redemption',
+          title: 'Redención',
+          blocks: [
+            {kind: 'text', text: 'Encestar en el último vaso del otro lado no gana en seguida. Tienen su redención: lanzan una y otra vez hasta que fallen.'},
+            {kind: 'list', items: [
+              'Si fallan antes de vaciar tus vasos, ganas.',
+              'Si encestan en todos los vasos que te quedan, la partida va a la prórroga.',
+            ]},
+          ],
+        },
+        {
+          id: 'overtime',
+          title: 'Prórroga y cómo ganar',
+          blocks: [
+            {kind: 'text', text: 'En la prórroga los dos grupos vuelven a empezar con tres vasos cada uno, en triángulo. Lanza primero el lado que tuvo la redención, y se juega igual: dos lanzamientos por turno, pelotas de vuelta y redención al final. Puede haber otra prórroga.'},
+            {kind: 'list', items: [
+              'Vacía el otro grupo (y aguanta su redención) para ganar.',
+              'Quedarte sin tiempo dos veces seguidas, salir más de 15 segundos o rendirte pierde la partida.',
+            ]},
+            {kind: 'text', text: 'En **Jugar otra vez**, los mismos dos vuelven a jugar y quien perdió lanza primero.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'El reloj por lanzamiento',
+          blocks: [
+            {kind: 'text', text: 'Cada lanzamiento tiene un reloj, 15 segundos por defecto. Si se acaba, se lanza por ti una pelota floja que falla. Es un aviso: una segunda vez seguida y pierdes la partida. Lanzar tú mismo borra el aviso.'},
+            {kind: 'text', text: 'Una sala puede quitar el reloj, pero las salas globales siempre juegan con uno: con **Sin reloj**, usan 30 segundos. Mientras un jugador se reconecta, su reloj espera.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jugar contra NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Jugar solo** en la lista de salas, con Cup Toss elegido, empieza al momento una partida contra NotSoBot, con 10 o 6 vasos. Va en tu navegador: sin sala ni reloj por lanzamiento. En tu primera partida lanzas tú primero; después, quien perdió.'},
+            {kind: 'list', items: [
+              '**Fácil** lanza a cualquier vaso, falla a menudo y nunca reordena. **Normal** apunta al vaso de delante y reordena cuando quedan 4 o menos. **Difícil** apunta donde los vasos están más juntos, así que un casi puede acabar dentro, y encesta más de la mitad de sus lanzamientos.',
+              'Sus lanzamientos tienen el mismo temblor que los tuyos: la misma mesa, la misma pelota.',
+              'Una partida que dejas a medias se guarda en ese dispositivo: abre Jugar solo con los mismos ajustes y pulsa **Continuar**.',
+              'Las partidas contra NotSoBot no suman puntos de juego ni cuentan en tu historial. Tus victorias contra cada nivel y número de vasos se guardan, en tu cuenta si has iniciado sesión.',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes',
+          blocks: [
+            {kind: 'text', text: 'Solo el anfitrión los cambia, antes de que empiece una partida o después de que termine.'},
+            {kind: 'facts', items: [
+              {label: 'Vasos', value: '**10** (por defecto) o **6** por lado.'},
+              {label: 'Reloj por lanzamiento', value: 'Sin reloj, 15 (por defecto), 30 o 60 segundos por lanzamiento.'},
+              {label: 'NotSoBot', value: 'Solo en **Jugar solo**, en lugar del reloj: **Fácil**, **Normal** (por defecto) o **Difícil**.'},
+            ]},
+            {kind: 'text', text: 'Tirar hacia atrás o Deslizar es un ajuste tuyo, no de la sala: cada jugador lanza a su manera.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas, mirar y puntos',
+          blocks: [
+            {kind: 'text', text: 'Las salas funcionan igual que las de Flag Guesser: de este servidor o globales, con contraseña o solo para mirar, el anfitrión y el creador, quitar gente e invitaciones. Mira [las salas de Flag Guesser](guide:flag-guesser#rooms) para los detalles.'},
+            {kind: 'list', items: [
+              'Una sala tiene dos asientos. Los demás miran la partida en directo, desde detrás de quien lanza.',
+              'El anfitrión puede llenar el asiento libre con un NotSoBot (Fácil o Normal). Una partida contra uno no suma puntos.',
+              'Ganar suma 12 a tus [puntos de juego](guide:game-points), un empate 6 y perder 3. Una partida que termina en menos de 12 lanzamientos no suma, pero cuenta en tu historial.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'dots-and-boxes': {
+      title: 'Dots & Boxes',
+      summary: 'De dos a cuatro jugadores trazan líneas por turnos entre clavijas. Cierra una caja para quedártela y vuelve a trazar. Gana quien tenga más cajas.',
+      quick: [
+        'En tu turno, traza una línea entre dos clavijas vecinas, en horizontal o en vertical: toca entre ellas.',
+        'Traza el cuarto lado de una caja y es tuya, marcada con el número de tu asiento, y vuelves a trazar. Una línea puede cerrar dos cajas a la vez.',
+        'No se puede pasar. Al final de la partida cada línea regala cajas a alguien, así que entrega la cadena más corta que puedas.',
+        'Cuando todas las líneas están trazadas, gana quien tenga más cajas.',
+        'De dos a cuatro asientos. El anfitrión puede llenar los libres con NotSoBots, o puedes jugar solo contra uno a tres.',
+        'Con dos jugadores, una victoria suma 12 a tus [puntos de juego](guide:game-points), un empate 6 y una derrota 3. Con tres o cuatro, de 12 para el primero a 3 para el último.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una partida',
+          blocks: [
+            {kind: 'text', text: 'Dots & Boxes se juega en salas en la Actividad de Discord de NotSoBot y en notsogames.com, como [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Usa `/games play` en un canal, o pulsa **Mess Around** en NotSoBot en el lanzador de apps de Discord y elige **Juegos**.',
+              'En la pestaña Juegos, elige **Dots & Boxes**.',
+              'Pulsa **Jugar** en una sala con jugadores esperando, usa **Partida rápida**, crea la tuya con **Nueva sala**, o pulsa **Jugar solo** para jugar contra NotSoBot.',
+              'Cuando haya de dos a cuatro asientos ocupados, el anfitrión pulsa **Empezar juego**: personas, o personas y [NotSoBots](guide:dots-and-boxes#bots). Todos los que estén en la sala reciben asiento; quien llegue después mira.',
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Trazar líneas',
+          blocks: [
+            {kind: 'text', text: 'El tablero es un cuadrado de clavijas. En tu turno, toca en cualquier punto entre dos clavijas vecinas, en horizontal o en vertical, y se incrusta una línea del color de tu asiento. Pasa el puntero por un hueco (o mantenlo pulsado) y la línea se ve tenue primero; si cerraría una caja, la caja también se tiñe.'},
+            {kind: 'text', text: 'Con teclado, las flechas se mueven entre los huecos, **Intro** o **Espacio** traza e **Inicio** salta a una caja que puedes cerrar. Un mando funciona igual: la cruceta o el stick mueven y **A** traza.'},
+            {kind: 'tip', text: 'Cada asiento tiene un color y un número. El número está junto a tu nombre arriba y marcado en cada caja que cierras, así que el tablero se lee sin los colores.'},
+          ],
+        },
+        {
+          id: 'boxes',
+          title: 'Cerrar cajas',
+          blocks: [
+            {kind: 'list', items: [
+              'La línea que traza el cuarto lado de una caja la cierra: la caja es tuya, haya trazado quien haya trazado los otros tres.',
+              'Cerrar una caja significa que vuelves a trazar enseguida. Cierra otra y sigues, mientras sigas cerrando.',
+              'Una línea entre dos cajas que ya tienen tres lados cada una cierra las dos a la vez.',
+              'Una línea que no cierra nada termina tu turno.',
+            ]},
+          ],
+        },
+        {
+          id: 'chains',
+          title: 'Cadenas',
+          blocks: [
+            {kind: 'text', text: 'Al principio, traza líneas que no den a una caja su tercer lado. Tarde o temprano no queda ninguna, y cada línea le regala algo al siguiente: una cadena de cajas que puede cerrar una tras otra.'},
+            {kind: 'list', items: [
+              'Cuando tengas que regalar cajas, entrega la cadena más corta.',
+              'Cuando te lleves una cadena larga, puedes dejar sus dos últimas cajas al otro jugador con una línea por el medio. Se lleva dos y luego tiene que abrirte la siguiente cadena.',
+              'No se puede pasar, así que quien controla las últimas cadenas largas suele ganar.',
+            ]},
+          ],
+        },
+        {
+          id: 'winning',
+          title: 'Ganar',
+          blocks: [
+            {kind: 'list', items: [
+              'La partida termina cuando todas las líneas están trazadas. Gana quien tenga más cajas; los demás se ordenan por sus cajas, y un empate comparte el puesto.',
+              'Quedarte sin tiempo dos veces seguidas, irte más de 15 segundos o rendirte te deja fuera. Con dos jugadores eso pierde la partida. Con tres o cuatro, tus cajas se quedan en el tablero, los demás siguen y tú quedas último.',
+              'Gana el último jugador que sigue en la partida.',
+            ]},
+            {kind: 'text', text: 'En **Jugar otra vez**, traza primero quien quedó último.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'El reloj del turno',
+          blocks: [
+            {kind: 'text', text: 'Cada línea tiene un reloj, 15 segundos por defecto. Si se acaba, se traza por ti una línea segura, una que no regala ninguna caja si la hay. Es un aviso: una segunda vez seguida y quedas fuera. Trazar una línea tú mismo lo borra.'},
+            {kind: 'text', text: 'Una sala puede quitar el reloj, pero las salas globales siempre juegan con uno: con **Sin reloj**, usan 30 segundos.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes',
+          blocks: [
+            {kind: 'text', text: 'Solo el anfitrión los cambia, antes de que empiece una partida o después de que termine.'},
+            {kind: 'facts', items: [
+              {label: 'Tablero', value: '**3×3**, **4×4** (por defecto), **5×5** o **6×6** cajas. Con tres o cuatro jugadores, 5×5 o 6×6 da a todos más líneas.'},
+              {label: 'Reloj del turno', value: 'Sin reloj, 15 (por defecto), 30 o 60 segundos por línea.'},
+              {label: 'NotSoBots', value: 'En **Jugar solo**, en lugar del reloj: de uno a tres, en **Fácil**, **Normal** (por defecto) o **Difícil**. En una sala, el anfitrión los añade en la sala de espera ([asientos de NotSoBot](guide:dots-and-boxes#bots)).'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jugar contra NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Jugar solo** en la lista de salas, con Dots & Boxes elegido, empieza al momento una partida contra uno a tres NotSoBots. Se juega en tu navegador: sin sala y sin reloj.'},
+            {kind: 'list', items: [
+              '**Fácil** se lleva casi todas las cajas que ve y si no traza en cualquier sitio seguro. **Normal** se lleva todas las cajas, regala la cadena más corta y cuenta las cadenas. **Difícil** además mantiene el control al final dejándote las dos últimas cajas de una cadena, y calcula el final exacto.',
+              'Las partidas contra NotSoBot no suman a tus puntos de juego, a tu récord ni a tus estadísticas de Dots & Boxes. Tus victorias en cada nivel se guardan en tu cuenta si has iniciado sesión.',
+            ]},
+          ],
+        },
+        {
+          id: 'bots',
+          title: 'Asientos de NotSoBot en las salas',
+          blocks: [
+            {kind: 'text', text: 'Los asientos libres de una sala se pueden llenar con NotSoBots, para que dos amigos jueguen una partida de tres asientos o alguien empiece sin esperar. En la sala de espera, el anfitrión elige **Fácil** o **Normal** y pulsa **Añadir NotSoBot**. El botón en la fila de un NotSoBot lo quita.'},
+            {kind: 'list', items: [
+              'Los NotSoBots de sala juegan en el servidor, en la sala, donde todos los ven. Cada línea tarda alrededor de un segundo, algo menos la siguiente caja de una cadena, para que puedas seguirla. No tienen reloj y nunca quedan fuera.',
+              'Quien entre en una sala de espera con todos los asientos ocupados toma el sitio del NotSoBot más nuevo. Nadie entra durante una partida.',
+              'Los NotSoBots nunca puntúan: ni puntos, ni récord, ni estadísticas. Los jugadores solo se ordenan entre sí. Solo con NotSoBots, la partida no suma puntos y cuenta como partida en solitario en tu récord.',
+              'Los NotSoBots de sala juegan en **Fácil** o **Normal**. **Difícil** solo está en **Jugar solo**, en tu navegador.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas, mirar y puntos',
+          blocks: [
+            {kind: 'text', text: 'Las salas funcionan igual que las de Flag Guesser: de este servidor o globales, con contraseña o solo para mirar, el anfitrión y el creador, quitar personas e invitaciones. Mira [las salas de Flag Guesser](guide:flag-guesser#rooms) para los detalles.'},
+            {kind: 'list', items: [
+              'Una sala tiene hasta cuatro asientos. Todos los demás miran la partida en directo.',
+              'Con dos jugadores, una victoria suma **12** a tus [puntos de juego](guide:game-points), un empate **6** y una derrota **3**. Con tres, **12**, **8** y **3** por puesto; con cuatro, **12**, **9**, **6** y **3**. Los empatados en un puesto comparten el mejor, y una partida en la que todos empatan da **6** a cada uno. Una partida con menos de la mitad de las líneas del tablero trazadas no suma nada, pero cuenta en tu récord. Igual que una partida con un invitado en cualquier asiento (alguien que juega sin iniciar sesión): nadie gana puntos, y los récords de quienes iniciaron sesión la cuentan.',
+              'Si el creador de la sala o un moderador quita a un jugador a mitad de partida, ese jugador queda fuera y nadie gana puntos por la partida. No puedes quitar a un jugador contra el que juegas: ríndete o cierra la sala.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'sea-battle': {
+      title: 'Sea Battle',
+      summary: 'Dos jugadores esconden diez barcos cada uno y se turnan para disparar a las aguas del otro. Un acierto vuelve a disparar. Hunde toda la flota primero.',
+      quick: [
+        'Primero, coloca tus diez barcos: uno de 4 casillas, dos de 3, tres de 2 y cuatro de una. Van en línea recta, de lado o hacia abajo, y nunca se tocan, ni siquiera en una esquina. **Mezclar** los coloca por ti.',
+        'Después os turnáis para disparar a una casilla de las aguas del otro. Un aro abierto es agua, una marca ámbar con una cruz es tocado.',
+        'Un acierto te deja volver a disparar; un fallo pasa el turno.',
+        'Acierta en todas las casillas de un barco y se hunde: se oscurece, y el agua a su alrededor queda marcada, porque ahí no puede haber otro barco.',
+        'Gana quien hunda primero los diez barcos del otro. En una sala **Salvo**, cada turno dispara una vez por cada barco que te queda a flote.',
+        'Ganar suma 12 a tus [puntos de juego](guide:game-points), empatar 6, perder 3.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una partida',
+          blocks: [
+            {kind: 'text', text: 'Sea Battle se juega en salas en la Actividad de Discord de NotSoBot y en notsogames.com, como [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Usa `/games play` en un canal, o pulsa **Mess Around** en NotSoBot en el lanzador de apps de Discord y elige **Games**.',
+              'En la pestaña de juegos, elige **Sea Battle**.',
+              'Pulsa **Jugar** en una sala con alguien esperando, usa **Partida rápida**, crea la tuya con **Nueva sala** o pulsa **Jugar solo** para jugar contra NotSoBot.',
+              'Con los dos puestos ocupados (una persona o un [NotSoBot](guide:sea-battle#bots)), el anfitrión pulsa **Empezar juego**. Los demás en la sala miran.',
+            ]},
+          ],
+        },
+        {
+          id: 'placing',
+          title: 'Colocar tu flota',
+          blocks: [
+            {kind: 'text', text: 'Los dos jugadores colocan a la vez. Tus aguas son la cuadrícula grande, de diez por diez casillas, con A a J arriba y 1 a 10 al lado. Tus barcos esperan en una bandeja debajo.'},
+            {kind: 'list', items: [
+              'La flota siempre es la misma: un barco de 4 casillas, dos de 3, tres de 2 y cuatro de una.',
+              'Arrastra un barco de la bandeja a tus aguas, o tócalo y luego toca una casilla. Arrastra un barco colocado para moverlo, y tócalo para girarlo entre de lado y hacia abajo.',
+              'Los barcos no pueden tocarse, ni siquiera en una esquina. Un sitio que tocaría o pisaría otro barco muestra un halo rojo y no acepta el barco.',
+              '**Mezclar** coloca toda la flota al azar, **Vaciar** devuelve todos los barcos a la bandeja.',
+              'Pulsa **Listo** cuando los diez estén colocados. El puesto del otro jugador dice **Colocando** o **Listo**, y la batalla empieza en cuanto los dos están listos.',
+            ]},
+            {kind: 'tip', text: 'Con reloj de turno, colocar también tiene reloj: 60 segundos. Cuando se acaba, quien no tenga flota recibe una al azar y empieza la batalla.'},
+          ],
+        },
+        {
+          id: 'firing',
+          title: 'Disparar',
+          blocks: [
+            {kind: 'text', text: 'En tu turno, la cuadrícula grande muestra las aguas del otro jugador. Toca una casilla para dispararle. Tu flota es la cuadrícula pequeña de debajo; tócala para verla en grande hasta que cambie el turno. En el turno del otro, la cuadrícula grande pasa a tu flota para que veas caer sus disparos. En una pantalla ancha, las dos cuadrículas están una al lado de la otra.'},
+            {kind: 'list', items: [
+              'Un aro blanco abierto es agua: ahí no hay nada.',
+              'Un disco ámbar con una cruz oscura es tocado.',
+              'Un acierto te deja volver a disparar enseguida. Un fallo pasa el turno.',
+              'El último disparo deja un contorno blanco en su casilla.',
+              'No puedes disparar a una casilla que ya se conoce.',
+            ]},
+            {kind: 'text', text: 'Con teclado, las flechas mueven la mira, **Intro** o **Espacio** dispara y **Tab** pasa de una cuadrícula a otra. Con mando es igual: la cruceta o el stick apuntan, **A** dispara, **LB** y **RB** cambian las cuadrículas. Al colocar, **R** o **Y** gira un barco y **S** o **X** mezcla.'},
+          ],
+        },
+        {
+          id: 'sinking',
+          title: 'Hundir barcos',
+          blocks: [
+            {kind: 'list', items: [
+              'Cuando todas las casillas de un barco han recibido un acierto, se hunde. Se ve como una sola barra oscura y chamuscada, así que sabes su tamaño.',
+              'Las casillas alrededor de un barco hundido quedan marcadas como agua (un puntito), porque los barcos nunca se tocan. No hace falta disparar ahí.',
+              'El recuento de su flota, junto a la cuadrícula pequeña, muestra qué tamaños siguen a flote.',
+            ]},
+          ],
+        },
+        {
+          id: 'salvo',
+          title: 'Salas Salvo',
+          blocks: [
+            {kind: 'text', text: 'En una sala con **Salvo**, cada turno dispara una vez por cada barco que te queda a flote (nunca más que las casillas que quedan por disparar). Toca esas casillas (cada una lleva un número; tócala otra vez para quitarla) y pulsa **Disparar**, o **F** con teclado, **X** con mando.'},
+            {kind: 'list', items: [
+              'Todos los disparos caen a la vez. Los barcos que hunden se hunden después de toda la salva.',
+              'El turno siempre pasa, aciertes o no.',
+              'A medida que se hunden tus barcos, tus salvas se encogen.',
+            ]},
+          ],
+        },
+        {
+          id: 'winning',
+          title: 'Ganar',
+          blocks: [
+            {kind: 'list', items: [
+              'Gana el primero que hunda los diez barcos del otro.',
+              'Quedarte sin tiempo dos veces seguidas, irte más de 15 segundos o rendirte hace que pierdas la partida.',
+            ]},
+            {kind: 'text', text: 'Al final se ven las dos flotas, con los barcos que nadie encontró. En **Jugar otra vez**, dispara primero quien perdió.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'El reloj de turno',
+          blocks: [
+            {kind: 'text', text: 'Cada turno tiene un reloj, 30 segundos por defecto, y un acierto empieza uno nuevo. Cuando se acaba, se dispara por ti a una casilla al azar (una salva entera en una sala Salvo). Es un aviso: una segunda vez seguida y pierdes. Disparar tú lo borra.'},
+            {kind: 'text', text: 'Una sala puede quitar el reloj, pero las salas globales siempre juegan con uno: con **Ninguno**, usan 30 segundos.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes',
+          blocks: [
+            {kind: 'text', text: 'Solo el anfitrión los cambia, antes de que empiece una partida o cuando termina.'},
+            {kind: 'facts', items: [
+              {label: 'Disparos', value: '**Clásico** (por defecto): un disparo por turno, y un acierto vuelve a disparar. **Salvo**: un disparo por cada barco que te queda a flote, y el turno siempre pasa.'},
+              {label: 'Reloj de turno', value: 'Ninguno, 15, 30 (por defecto) o 60 segundos por turno.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jugar contra NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Jugar solo** en la lista de salas, con Sea Battle elegido, empieza al momento una partida contra NotSoBot, Clásico o Salvo. Se juega en tu navegador: sin sala y sin reloj de turno.'},
+            {kind: 'list', items: [
+              '**Fácil** dispara al azar hasta que acierta y entonces termina ese barco. **Normal** además dispara en damero según el barco más pequeño que queda y se salta casillas donde no cabe ningún barco. **Difícil** calcula dónde podría estar aún cada barco que queda y dispara a la casilla más probable.',
+              'Las partidas contra NotSoBot no suman a tus puntos de juego, a tus victorias ni a tus estadísticas de Sea Battle. Tus victorias en cada nivel se guardan en tu cuenta si has iniciado sesión.',
+            ]},
+          ],
+        },
+        {
+          id: 'bots',
+          title: 'NotSoBot en las salas',
+          blocks: [
+            {kind: 'text', text: 'El puesto libre de una sala puede ocuparlo NotSoBot, así puedes empezar sin esperar. En la sala de espera, el anfitrión elige **Fácil** o **Normal** y pulsa **Añadir NotSoBot**. El botón de su fila lo quita.'},
+            {kind: 'list', items: [
+              'Los NotSoBots de sala juegan en el servidor, donde todos los ven. Cada disparo tarda alrededor de un segundo. No tienen reloj de turno.',
+              'Quien entra en una sala de espera con los dos puestos ocupados ocupa el lugar de NotSoBot. Nadie entra durante una partida.',
+              'Una partida contra un NotSoBot no suma puntos y cuenta como partida en solitario en tu historial. **Difícil** solo está en **Jugar solo**, en tu navegador.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas, mirar y puntos',
+          blocks: [
+            {kind: 'text', text: 'Las salas funcionan igual que las de Flag Guesser: de este servidor o globales, con contraseña o solo para mirar, el anfitrión y el creador, quitar a gente e invitaciones. Mira [las salas de Flag Guesser](guide:flag-guesser#rooms) para los detalles.'},
+            {kind: 'list', items: [
+              'Una sala tiene dos puestos. Los demás miran la partida en directo: las aguas de los dos jugadores y cada disparo, pero nunca un barco que no se haya hundido.',
+              'Ganar suma **12** a tus [puntos de juego](guide:game-points), empatar **6** y perder **3**. Una partida con menos de 20 disparos en total no suma nada, pero cuenta en tu historial. Igual que una partida con un invitado en cualquier puesto (alguien que juega sin iniciar sesión).',
+              'Si el creador de la sala o un moderador quita a un jugador a mitad de partida, ese jugador pierde, y nadie recibe puntos por la partida.',
             ]},
           ],
         },
@@ -1852,12 +2268,14 @@ export const GUIDES_SPANISH: GuideBook = {
       title: 'Loose Ends',
       summary: 'Une cada par de botones iguales con hilo y cubre todos los cuadros. Tableros sin fin y un puzle nuevo cada día.',
       quick: [
-        'Arrastra desde un botón hasta el otro botón del mismo color para coserlos.',
-        'Los hilos van arriba, abajo, a la izquierda y a la derecha, cuadro a cuadro, y nunca se cruzan.',
+        'Arrastra desde un botón hasta el otro botón igual (mismo color, misma forma) para coserlos.',
+        'Los hilos van arriba, abajo, a la izquierda y a la derecha, cuadro a cuadro, y nunca se cruzan, salvo por un ojal.',
+        'Desde 7×7, los ojales dejan que dos hilos se crucen, cada uno en línea recta.',
         'El puzle está resuelto cuando todos los pares están unidos y por cada cuadro pasa un hilo.',
         'Si pasas por encima de un hilo, lo cortas. Si retrocedes antes de soltar, vuelve.',
         'Hay tableros de 5×5 a 9×9, cada uno con niveles sin fin que se vuelven más difíciles, y un Puzle del día de 8×8.',
         'Estrellas: una por resolverlo, otra por no usar pistas y otra por dibujar cada hilo de una vez.',
+        '**Deshacer** quita tu último hilo. También se juega con las flechas e **Intro**, o con un mando.',
       ],
       sections: [
         {
@@ -1881,6 +2299,7 @@ export const GUIDES_SPANISH: GuideBook = {
               'Un hilo no puede pasar por un botón de otro color, y se para al llegar a su pareja.',
               'Arrastra hacia atrás por un hilo para acortarlo.',
               'Pulsa en un hilo para seguir desde ese cuadro. Arrastra desde uno de sus botones para rehacerlo desde ahí, o toca el botón sin más para borrarlo.',
+              '**Deshacer** quita tu último hilo (o pista), y los hilos que cortó vuelven con él.',
             ]},
             {kind: 'text', text: 'El puzle se resuelve cuando todos los pares están unidos y por cada cuadro pasa un hilo. Casi todos los tableros tienen más de una solución, y vale cualquiera. El texto sobre el tablero muestra cuántos pares están unidos y cuánto está cubierto.'},
             {kind: 'tip', text: 'Un botón no cubre su propio cuadro hasta que su hilo sale de él.'},
@@ -1890,8 +2309,28 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'crossing',
           title: 'Cuando los hilos se encuentran',
           blocks: [
-            {kind: 'text', text: 'Los hilos nunca se cruzan. Pasa uno por encima de otro y el otro se corta justo antes del punto por donde lo cruzaste.'},
-            {kind: 'text', text: '¿Cambiaste de idea? Retrocede antes de soltar y el hilo cortado vuelve. Una vez que sueltas, el corte se queda.'},
+            {kind: 'text', text: 'Los hilos nunca se cruzan (salvo por un ojal, más abajo). Pasa uno por encima de otro y el otro se corta justo antes del punto por donde lo cruzaste.'},
+            {kind: 'text', text: '¿Cambiaste de idea? Retrocede antes de soltar y el hilo cortado vuelve. Una vez que sueltas, el corte se queda, pero **Deshacer** lo trae de vuelta.'},
+            {kind: 'text', text: 'Si un hilo no puede ir a un cuadro, el texto sobre el tablero dice por qué: ese cuadro es el botón de otro hilo, el hilo ya está unido o el hilo intentó girar en un ojal.'},
+          ],
+        },
+        {
+          id: 'buttonholes',
+          title: 'Ojales',
+          blocks: [
+            {kind: 'text', text: 'Desde **7×7**, y en el Puzle del día, algunos cuadros son ojales: un ojal ribeteado dentro del cuadro. El primer nivel de 7×7 muestra uno solo.'},
+            {kind: 'text', text: 'Pueden pasar dos hilos por un ojal, uno de izquierda a derecha y otro de arriba abajo; el que va de lado queda por encima. Un hilo lo cruza en línea recta: no puede girar, empezar ni terminar en un ojal. Con un hilo que pase, el cuadro ya está cubierto.'},
+            {kind: 'tip', text: 'Un hilo que pasa por un ojal solo corta a otro que lo cruce en la misma dirección.'},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Teclado y mando',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Teclado', value: 'Las flechas mueven el cursor. **Intro** o **Espacio** toma el hilo o el botón que hay debajo, las flechas dibujan e **Intro** lo suelta. **Escape** descarta lo que estás dibujando y devuelve lo que cortó. **Z** es Deshacer.'},
+              {label: 'Mando', value: 'La cruceta o el stick izquierdo mueven, **A** toma y suelta, **B** descarta lo que estás dibujando, **X** es Deshacer, **Y** es Pista y **Back** es Reiniciar. Sin nada en la mano, **B** pasa a los botones de arriba.'},
+            ]},
           ],
         },
         {
@@ -1901,16 +2340,16 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'facts', items: [
               {label: 'Resuelto', value: 'Todos los pares unidos y todos los cuadros cubiertos.'},
               {label: 'Sin pistas', value: 'Resuelto sin pulsar **Pista**.'},
-              {label: 'Cada hilo de una vez', value: 'Dibuja un hilo y pasa al siguiente. Corregir el que acabas de dibujar está bien, pero volver a uno que ya dejaste te quita esta estrella.'},
+              {label: 'Cada hilo de una vez', value: 'Dibuja un hilo y pasa al siguiente. Corregir el que acabas de dibujar está bien, pero volver a uno que ya dejaste te quita esta estrella. Los hilos que puso una pista no cuentan, así que tienes que dibujar al menos uno tú.'},
             ]},
-            {kind: 'text', text: '**Reiniciar** borra el tablero y te da otra oportunidad de conseguir las tres. Se guardan tus mejores estrellas de cada nivel.'},
+            {kind: 'text', text: '**Reiniciar** pregunta una vez y luego borra el tablero y te da otra oportunidad de conseguir las tres. No se puede deshacer. Se guardan tus mejores estrellas de cada nivel.'},
           ],
         },
         {
           id: 'hints',
           title: 'Pistas',
           blocks: [
-            {kind: 'text', text: '**Pista** coloca un hilo de la solución del propio puzle, el del primer par que aún no está unido. Los hilos que estorban se cortan, y como casi todos los tableros tienen más de una solución, puede que no coincida con la que estás armando. Usa todas las que necesites: cualquier pista te quita la estrella de sin pistas en ese intento. La primera **Pista** de un intento pregunta antes: púlsala otra vez para usarla.'},
+            {kind: 'text', text: '**Pista** coloca un hilo de la solución del propio puzle, el del primer par que aún no está unido. Los hilos que estorban se cortan, y como casi todos los tableros tienen más de una solución, puede que no coincida con la que estás armando. Usa todas las que necesites: cualquier pista te quita la estrella de sin pistas en ese intento. La primera **Pista** de un intento pregunta antes: púlsala otra vez para usarla. Un hilo que puso una pista lleva una pequeña puntada de hilván.'},
           ],
         },
         {
@@ -1933,9 +2372,10 @@ export const GUIDES_SPANISH: GuideBook = {
           title: 'El Puzle del día',
           blocks: [
             {kind: 'list', items: [
-              'Cada día hay un puzle de 8×8, más bien difícil y el mismo para todos.',
+              'Cada día hay un puzle de 8×8, más bien difícil, con ojales, y el mismo para todos.',
               'Llega uno nuevo a medianoche UTC.',
               'Cuando lo resuelves, tus estrellas aparecen a su lado, y **Jugar otra vez** te deja ir a por más.',
+              '**Copiar resultado** copia la fecha y tus estrellas (nunca la solución) para pegarlas donde quieras. **Siguiente** abre el siguiente nivel sin resolver del tamaño que jugaste por última vez.',
             ]},
           ],
         },
@@ -1946,6 +2386,124 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'list', items: [
               '**Con la sesión iniciada:** tus niveles, estrellas y puzles del día se guardan en tu cuenta, así que te siguen a otros dispositivos y entre notsogames.com y la Actividad. En la Actividad siempre tienes la sesión iniciada.',
               '**Sin iniciar sesión:** se guardan en este navegador. Si luego inicias sesión en él, pasan a tu cuenta.',
+              '**Un puzle a medias** se queda como estaba en este navegador: abre otra vez el mismo nivel o Puzle del día y tus hilos siguen ahí.',
+            ]},
+          ],
+        },
+      ],
+    },
+
+    'twin-stacks': {
+      title: 'Twin Stacks',
+      summary: 'Mahjong solitario: quita de las pilas parejas de fichas libres iguales hasta vaciar el tablero. Todas las partidas tienen solución.',
+      quick: [
+        'Quita las fichas por parejas iguales hasta que no quede ninguna.',
+        'Solo puedes quitar una ficha **libre**: sin nada encima y con el lado izquierdo o el derecho despejado.',
+        'Una pareja son dos fichas idénticas. Cualquier flor va con cualquier flor, y cualquier estación con cualquier estación.',
+        'Toca una ficha libre para cogerla y luego toca su pareja. Tócala otra vez para soltarla.',
+        '**Deshacer** todas las veces que quieras. **Pista** te muestra una pareja con la que el tablero sigue teniendo solución.',
+        'Tres niveles en cada tablero: **Tranquilo**, **Normal** y **Complicado**. Todas las partidas tienen solución.',
+        'También se juega con las flechas e **Intro**, o con un mando.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una partida',
+          blocks: [
+            {kind: 'text', text: 'Twin Stacks es Mahjong solitario, un juego de emparejar fichas para jugar a solas. No hace falta saber jugar al Mahjong: solo usa sus fichas. No hay salas y no suma a tus [puntos de juego](guide:game-points).'},
+            {kind: 'list', items: [
+              '**En notsogames.com:** abre **Twin Stacks** en la página de inicio, o ve a `notsogames.com/twin-stacks`.',
+              '**En la Actividad:** usa `/games play` (o pulsa **Trastear** en NotSoBot en el lanzador de apps de Discord y elige **Juegos**) y elige **Twin Stacks** en la pestaña Juegos.',
+            ]},
+            {kind: 'text', text: 'Después elige un tablero y un nivel y pulsa **Jugar**. ¿Es tu primera vez? Empieza por el tablero más pequeño en **Tranquilo**.'},
+          ],
+        },
+        {
+          id: 'free',
+          title: 'Fichas libres',
+          blocks: [
+            {kind: 'text', text: 'Las fichas están amontonadas en pilas de unas cuantas capas. Una ficha está **libre** cuando se cumplen las dos cosas:'},
+            {kind: 'list', items: [
+              'No tiene nada encima, ni siquiera en parte.',
+              'Su lado izquierdo o su lado derecho está despejado: no hay ninguna ficha justo al lado por ese lado, en la misma capa.',
+            ]},
+            {kind: 'text', text: 'Solo se pueden quitar fichas libres. Las del medio de una fila esperan a que se vayan las de uno de sus extremos, y una ficha bajo una pila espera a que se vacíe lo que tiene encima.'},
+            {kind: 'text', text: 'Si tocas una ficha que no está libre, se sacude un poco, se marcan las fichas que le estorban y el texto sobre el tablero dice por qué: **Tapada** o **Los dos lados cerrados**.'},
+            {kind: 'tip', text: 'Las fichas que se ven pero aún no están libres salen un poco más apagadas, para que destaquen las libres. Puedes quitarlo en los ajustes.'},
+          ],
+        },
+        {
+          id: 'matching',
+          title: 'Hacer parejas',
+          blocks: [
+            {kind: 'steps', items: [
+              'Toca una ficha libre para cogerla. Sus parejas libres se marcan.',
+              'Toca una de ellas: las dos salen del tablero a la vez.',
+              '¿Has cambiado de idea? Toca otra vez la ficha que tienes (o pulsa **Escape**) para soltarla.',
+            ]},
+            {kind: 'text', text: 'Una pareja son dos fichas con la misma cara: dos 5 de Círculos, dos vientos del Este, dos dragones rojos. Las únicas excepciones son las **flores** y las **estaciones**: hay una de cada, y cualquier flor hace pareja con cualquier otra flor, y cualquier estación con cualquier otra estación.'},
+            {kind: 'text', text: 'Quita todas las fichas del tablero y habrás ganado. Verás tu tiempo, las pistas y los deshacer que usaste, y **Nuevo récord** si es tu partida más rápida.'},
+          ],
+        },
+        {
+          id: 'tiles',
+          title: 'Las fichas',
+          blocks: [
+            {kind: 'text', text: 'Hay cuatro de cada ficha, salvo las flores y las estaciones. Todas llevan su número en una esquina, así que no hace falta leer los caracteres chinos.'},
+            {kind: 'facts', items: [
+              {label: 'Círculos', value: 'Círculos, del 1 al 9.'},
+              {label: 'Bambúes', value: 'Cañas, del 1 al 9.'},
+              {label: 'Caracteres', value: 'Un número con el carácter 萬 debajo, del 1 al 9.'},
+              {label: 'Vientos', value: 'Este, Sur, Oeste y Norte.'},
+              {label: 'Dragones', value: 'Rojo, verde y blanco.'},
+              {label: 'Flores y estaciones', value: 'Cuatro de cada, una ficha de cada una. Solo en el tablero más grande, donde cualquier flor hace pareja con cualquier flor y cualquier estación con cualquier estación.'},
+            ]},
+          ],
+        },
+        {
+          id: 'helpers',
+          title: 'Deshacer, Pista y empezar de nuevo',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Deshacer', value: 'Devuelve tu última pareja. Úsalo todas las veces que quieras, hasta el principio. Así se arregla una pareja que quitaste demasiado pronto.'},
+              {label: 'Pista', value: 'Marca una pareja libre con la que el tablero sigue teniendo solución. Nunca te dice que el tablero está perdido.'},
+              {label: 'Reiniciar', value: 'La misma partida desde el principio. Pregunta antes.'},
+              {label: 'Nueva partida', value: 'Un tablero nuevo con la misma forma y el mismo nivel.'},
+            ]},
+            {kind: 'text', text: 'Si no quedan parejas libres, te has atascado. No cuenta como derrota: **deshaz** unas cuantas parejas y prueba otro camino, **reinicia** o pide una **Nueva partida**.'},
+            {kind: 'tip', text: 'Si vacías un tablero sin pistas ni deshacer, cuenta como una partida limpia.'},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Teclado y mando',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Teclado', value: 'Las flechas se mueven entre las fichas que ves. **Tab** y **Mayús+Tab** saltan entre las fichas libres (solo a sus parejas cuando tienes una cogida). **Intro** o **Espacio** coge una ficha o hace la pareja. **Escape** la suelta y después vuelve atrás. **Z** o **Retroceso** es Deshacer, **H** es Pista.'},
+              {label: 'Mando', value: 'La cruceta o el stick izquierdo mueven, **RB** y **LB** saltan entre fichas libres, **A** coge o empareja, **B** suelta y después vuelve atrás, **X** es Deshacer, **Y** es Pista y **Back** (o **Select**) es Reiniciar, que pregunta antes.'},
+            ]},
+          ],
+        },
+        {
+          id: 'levels',
+          title: 'Tableros y niveles',
+          blocks: [
+            {kind: 'list', items: [
+              'Hay seis tableros, de **Sprout** (72 fichas) a **Full Bloom** (las 144, el único con flores y estaciones).',
+              'Cada tablero tiene tres niveles. En **Tranquilo** hay muchos caminos hasta el final, en **Normal** menos y en **Complicado** muy pocos, así que una pareja quitada antes de tiempo pesa más.',
+              'Cada partida está hecha para que tenga solución: nunca depende de la suerte. Si te atascas, otro orden habría funcionado, y **Deshacer** te puede llevar de vuelta a él.',
+              'No hay límite de tiempo ni de deshacer, pistas o partidas nuevas.',
+            ]},
+          ],
+        },
+        {
+          id: 'progress',
+          title: 'Dónde se guarda tu progreso',
+          blocks: [
+            {kind: 'list', items: [
+              '**Con la sesión iniciada:** los tableros que vacías y tus mejores tiempos en cada tablero y nivel se guardan en tu cuenta, así que te siguen a otros dispositivos y entre notsogames.com y la Actividad. En la Actividad siempre tienes la sesión iniciada.',
+              '**Sin iniciar sesión:** se guardan en este navegador. Si luego inicias sesión en él, pasan a tu cuenta.',
+              '**Un tablero a medias** se queda en este navegador, uno por tablero y nivel: **Continuar** lo retoma donde lo dejaste.',
             ]},
           ],
         },
@@ -2010,14 +2568,15 @@ export const GUIDES_SPANISH: GuideBook = {
 
     'retro': {
       title: 'Retro',
-      summary: 'Juega a clásicos de consola con tus propios archivos, a solas, en notsogames.com o en la Actividad.',
+      summary: 'Juega a clásicos de consola con tus propios archivos, a solas o en compañía, en notsogames.com o en la Actividad.',
       quick: [
         'Elige o suelta un archivo de juego tuyo, o un .zip que lo tenga dentro, y empieza.',
         'Los juegos que cargas se quedan en **Tus juegos** en este dispositivo para la próxima vez.',
         'Las flechas mueven, X es A, Z es B e Intro es Start. Esc abre el menú.',
         'También funcionan los mandos, y las pantallas táctiles tienen botones en pantalla.',
         'El menú tiene 4 espacios de estados guardados, tus controles y el sonido.',
-        'Tus juegos y partidas nunca salen de tu dispositivo. No se sube nada.',
+        '**Jugar en compañía** en un juego de NES crea una sala para 2 a 4 jugadores, cada uno con su propia copia del mismo archivo.',
+        'Tus archivos de juego nunca salen de tu dispositivo. No se sube nada.',
         'Juega solo a juegos que tengas derecho a usar.',
       ],
       sections: [
@@ -2025,7 +2584,7 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'starting',
           title: 'Abrir Retro',
           blocks: [
-            {kind: 'text', text: 'Retro carga juegos desde archivos que ya tienes, directamente en tu navegador. Juegas a solas: no hay salas y no suma a tus puntos de juego.'},
+            {kind: 'text', text: 'Retro carga juegos desde archivos que ya tienes, directamente en tu navegador. Juega a solas, o juega en compañía a un juego de NES en uno de tus servidores. No suma a tus puntos de juego.'},
             {kind: 'list', items: [
               '**En notsogames.com:** abre **Retro** en la página de inicio, o ve a `notsogames.com/retro`.',
               '**En la Actividad:** usa `/games play` (o pulsa **Trastear** en NotSoBot en el lanzador de apps de Discord y elige **Juegos**) y elige **Retro** en la pestaña Juegos.',
@@ -2120,10 +2679,30 @@ export const GUIDES_SPANISH: GuideBook = {
           ],
         },
         {
+          id: 'together',
+          title: 'Jugar en compañía',
+          blocks: [
+            {kind: 'text', text: 'Los juegos de NES se pueden jugar en compañía: de 2 a 4 jugadores en uno de tus servidores, cada uno con su propia copia del mismo archivo. El archivo de nadie se sube ni se envía a los demás.'},
+            {kind: 'steps', items: [
+              'En **Tus juegos**, pulsa **Jugar en compañía** en un juego de NES. Retro crea una sala en tu servidor. En notsogames.com, elige primero el servidor.',
+              'Invita a gente a la sala. Cada uno pulsa **Cargar tu copia** y elige su archivo. Retro lo comprueba en su dispositivo: tiene que ser exactamente el mismo archivo que el tuyo.',
+              'Elige cuántos **Mandos** tiene la sala. Van a los jugadores en el orden en que entraron, y los demás miran. Para mirar también hace falta el archivo.',
+              'Cuando todos aparezcan como **Listo**, empieza la partida.',
+            ]},
+            {kind: 'list', items: [
+              'Todos juegan la misma partida al mismo tiempo. Si la conexión de alguien va lenta, el juego muestra **Esperando a** esa persona. Si dos copias se desfasan, muestra **Corrigiendo una desincronización…** y vuelve a poner a todos en la partida del anfitrión.',
+              '**Salir** detiene tu mando para los demás, y la partida sigue sin ti. El anfitrión puede terminar la partida desde el menú de la sala.',
+              'Por ahora las salas son para juegos de NES, y se crean en un servidor, no como salas globales. Jugar en compañía no suma a tus puntos de juego.',
+            ]},
+            {kind: 'tip', text: 'Cada persona necesita tener derecho a usar el juego al que juega. Retro nunca comparte el archivo, así que cada jugador trae su propia copia.'},
+          ],
+        },
+        {
           id: 'storage',
           title: 'Dónde se guarda',
           blocks: [
             {kind: 'text', text: 'Tus juegos, partidas, estados guardados y ajustes se guardan en este navegador, en este dispositivo. Nunca se suben, así que nadie los ve, ni siquiera nosotros.'},
+            {kind: 'text', text: 'Cuando juegas en compañía, tus jugadas y, para corregir una desincronización, el estado guardado del anfitrión llegan a los demás jugadores a través de nuestros servidores. No se guardan, y el archivo del juego nunca se envía.'},
             {kind: 'list', items: [
               'notsogames.com y la Actividad guardan cada uno lo suyo. Un juego cargado en uno no está en el otro.',
               'Las partidas hechas en la Actividad se quedan en Discord, en ese dispositivo. Aún no se pueden pasar a notsogames.com.',

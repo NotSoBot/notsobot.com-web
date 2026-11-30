@@ -22,6 +22,7 @@ import { useSearchParamState, useStepBackFromEmptyPage } from '@/hooks/useSearch
 import { translate, useI18n, type TranslationKey } from '@/i18n';
 import type { UserFile, UserFilesSortBy } from '@/lib/api';
 import { ME_FILES_PAGE_SIZE, errorMessage, useDeleteMeFilesMutation, useMeFilesQuery } from '@/lib/api/dashboardQueries';
+import { parseQueryBoolean } from '@/lib/queryBoolean';
 import { cn, formatClock, formatDate, formatExactDateTime, formatNumber, formatSize, toDate } from '@/lib/utils';
 
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
@@ -78,8 +79,7 @@ export function FilesPage() {
   const query = searchParams.get('q') || '';
   const sortBy = SORTS.find((sort) => sort.value === searchParams.get('sort'))?.value ?? 'newest';
   // `?temporary=true` only temporary uploads, `false` only the ones that stay
-  const temporaryParam = searchParams.get('temporary');
-  const temporary = (temporaryParam === 'true') ? true : (temporaryParam === 'false') ? false : null;
+  const temporary = parseQueryBoolean(searchParams.get('temporary'));
   const debouncedQuery = useDebouncedValue(query.trim(), 300);
   // the panel starts closed, the button counts the ones not on their default (more filters will go in it). The sort
   // isn't one of them: it never hides a file, so it sits next to the search where it's always in sight

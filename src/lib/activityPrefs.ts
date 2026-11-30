@@ -22,13 +22,20 @@ export interface ActivityPrefs {
   autoDone: boolean,
   // the games' sounds (notsogames.com-web src/lib/gameSound.ts), on by default
   sound: boolean,
+  // every game's volume, 0-100 (the default 100: the full mix): the synthesized table sounds and Retro's emulator alike
+  volume: number,
+  // Cup Toss' throw: pull back from the ball and let go, or flick toward the cups (the default pull)
+  cupTossThrow: CupTossThrowPref,
 }
+
+export type CupTossThrowPref = 'pull' | 'flick';
 
 const STORAGE_KEY = 'nsb.activity.prefs';
 
-export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true};
+export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, cupTossThrow: 'pull'};
 
 const LOBBY_RULES: ReadonlyArray<LobbyRulesPref> = ['until_played', 'always', 'never'];
+const CUP_TOSS_THROWS: ReadonlyArray<CupTossThrowPref> = ['pull', 'flick'];
 
 
 // what's saved, null when storage can't be read at all (a value that isn't ours reads as the defaults)
@@ -55,6 +62,8 @@ function readStored(): ActivityPrefs | null {
     fourColourSuits: (typeof stored.fourColourSuits === 'boolean') ? stored.fourColourSuits : DEFAULT_ACTIVITY_PREFS.fourColourSuits,
     autoDone: (typeof stored.autoDone === 'boolean') ? stored.autoDone : DEFAULT_ACTIVITY_PREFS.autoDone,
     sound: (typeof stored.sound === 'boolean') ? stored.sound : DEFAULT_ACTIVITY_PREFS.sound,
+    volume: (typeof stored.volume === 'number' && Number.isFinite(stored.volume)) ? Math.max(0, Math.min(100, Math.round(stored.volume))) : DEFAULT_ACTIVITY_PREFS.volume,
+    cupTossThrow: (CUP_TOSS_THROWS.includes(stored.cupTossThrow as CupTossThrowPref)) ? stored.cupTossThrow as CupTossThrowPref : DEFAULT_ACTIVITY_PREFS.cupTossThrow,
   };
 }
 
@@ -104,7 +113,8 @@ if (typeof window !== 'undefined') {
   window.addEventListener('storage', onStorage);
 }
 
-function subscribe(listener: () => void): () => void {
+// also for code outside React (the sound engine's level, Retro's player)
+export function subscribeActivityPrefs(listener: () => void): () => void {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -112,7 +122,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 export function useActivityPrefs(): ActivityPrefs {
-  return useSyncExternalStore(subscribe, activityPrefs, () => DEFAULT_ACTIVITY_PREFS);
+  return useSyncExternalStore(subscribeActivityPrefs, activityPrefs, () => DEFAULT_ACTIVITY_PREFS);
 }
 
 

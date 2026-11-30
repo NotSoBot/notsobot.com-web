@@ -8,9 +8,10 @@ import type { TranslationKey } from '@/i18n';
 // someone's in ("Playing Drop Four") and skip a game that isn't here, and Settings' "Show tips again" clears every
 // game's How to play card (./howTo). The games half's catalog (notsogames.com-web's ./catalog: icons, guides, seats) has
 // an entry for each of these, in this order, with the same title, and no other (its ./roomGames.test.ts holds it to
-// that). A new room game is one entry here, in both repos, and its title's string in notsobot.com-web too.
-// The solo games (Hold the Line, Loose Ends, Lily Pads, Retro) have no rooms: nobody is ever `playing` one, so they
-// aren't here
+// that, plus Retro's rooms, which its catalog keeps apart as `RETRO_ROOM_GAME`: they're made from a game in Retro's
+// library, not New room). A new room game is one entry here, in both repos, and its title's string in notsobot.com-web
+// too. The solo games (Hold the Line, Loose Ends, Lily Pads, Twin Stacks) have no rooms: nobody is ever `playing` one,
+// so they aren't here
 export const ROOM_GAMES = [
   {id: 'flag_guesser', title: 'games.flag.title'},
   {id: 'letter_trail', title: 'games.letters.title'},
@@ -23,6 +24,10 @@ export const ROOM_GAMES = [
   {id: 'checkers', title: 'games.checkers.title'},
   {id: 'dominoes', title: 'games.dominoes.title'},
   {id: 'okey', title: 'games.okey.title'},
+  {id: 'cup_toss', title: 'games.cups.title'},
+  {id: 'dots_boxes', title: 'games.dots.title'},
+  {id: 'sea_battle', title: 'games.sea.title'},
+  {id: 'retro', title: 'games.retro.title'},
 ] as const satisfies ReadonlyArray<{id: string, title: TranslationKey}>;
 
 // a room game's id (the api's `game`)

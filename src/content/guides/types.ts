@@ -8,12 +8,12 @@
 // Each language is a whole book (en.ts, es.ts, pt.ts), so a guide or section missing in one is a type error.
 
 
-export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'hold-the-line', 'loose-ends', 'game-points', 'retro', 'linux', 'media-editor'] as const;
+export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'hold-the-line', 'loose-ends', 'twin-stacks', 'game-points', 'retro', 'linux', 'media-editor'] as const;
 export type GuideSlug = typeof GUIDE_SLUGS[number];
 
 // where each guide's page is (notsogames-plan.md): the games' on notsogames.com, the media editor's on notsobot.com. Both
 // sites put a guide at `/guides/<slug>`
-export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'hold-the-line', 'loose-ends', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
+export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'hold-the-line', 'loose-ends', 'twin-stacks', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
 export type GameGuideSlug = typeof GAME_GUIDE_SLUGS[number];
 export const SITE_GUIDE_SLUGS = ['media-editor'] as const satisfies ReadonlyArray<GuideSlug>;
 export type SiteGuideSlug = typeof SITE_GUIDE_SLUGS[number];
@@ -51,10 +51,14 @@ export interface GuideSectionIds {
   'okey': 'starting' | 'tiles' | 'okey' | 'playing' | 'finishing' | 'indicator' | 'ending' | 'countdown' | 'helper' | 'thrown' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
   'clear-ground': 'starting' | 'digging' | 'pegs' | 'keys' | 'no-guess' | 'solo' | 'race' | 'settings' | 'rooms',
   'checkers': 'starting' | 'playing' | 'capturing' | 'kings' | 'rules' | 'ending' | 'draws' | 'clock' | 'daily' | 'solo' | 'settings' | 'rooms',
+  'cup-toss': 'starting' | 'throwing' | 'cups' | 'balls-back' | 'rerack' | 'redemption' | 'overtime' | 'clock' | 'solo' | 'settings' | 'rooms',
+  'dots-and-boxes': 'starting' | 'playing' | 'boxes' | 'chains' | 'winning' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
+  'sea-battle': 'starting' | 'placing' | 'firing' | 'sinking' | 'salvo' | 'winning' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
   'hold-the-line': 'starting' | 'slates' | 'drawing' | 'go' | 'bolts' | 'hearts' | 'dangers' | 'hazards' | 'stars' | 'progress',
-  'loose-ends': 'starting' | 'threads' | 'crossing' | 'stars' | 'hints' | 'boards' | 'daily' | 'progress',
+  'loose-ends': 'starting' | 'threads' | 'crossing' | 'buttonholes' | 'keys' | 'stars' | 'hints' | 'boards' | 'daily' | 'progress',
+  'twin-stacks': 'starting' | 'free' | 'matching' | 'tiles' | 'helpers' | 'keys' | 'levels' | 'progress',
   'game-points': 'earning' | 'daily-limit' | 'commands' | 'activity',
-  'retro': 'starting' | 'loading' | 'your-games' | 'controls' | 'touch' | 'menu' | 'saves' | 'storage' | 'sound' | 'source',
+  'retro': 'starting' | 'loading' | 'your-games' | 'controls' | 'touch' | 'menu' | 'saves' | 'together' | 'storage' | 'sound' | 'source',
   'linux': 'starting' | 'desktop' | 'apps' | 'terminals' | 'files' | 'screen' | 'saving' | 'network' | 'sharing' | 'settings' | 'requirements' | 'source',
   'media-editor': 'opening' | 'start-screen' | 'who' | 'together' | 'watch-only' | 'managing' | 'invites' | 'templates' | 'posting' | 'premium',
 }

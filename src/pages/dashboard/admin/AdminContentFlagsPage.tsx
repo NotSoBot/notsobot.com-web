@@ -37,6 +37,7 @@ import {
 } from '@/lib/api';
 import { useSearchParamState, useStepBackFromEmptyPage } from '@/hooks/useSearchParamState';
 import { ADMIN_CONTENT_FLAGS_PAGE_SIZE, errorMessage, useAcceptContentFlagSuggestionsMutation, useAdminContentFlagQuery, useAdminContentFlagsQuery, useFetchContentFlagMatches, useFlagAdminContentFlagPromptMutation, usePatchAdminContentFlagMutation, usePatchAdminUserMutation, useTranslateAdminContentFlagMutation } from '@/lib/api/dashboardQueries';
+import { parseQueryBoolean, queryFlag } from '@/lib/queryBoolean';
 import { cn, formatDateTime, formatMemory, formatUptime, NO_AUTOFILL } from '@/lib/utils';
 
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton, Toggle } from '../ui';
@@ -286,10 +287,6 @@ function parseStatus(value: string | null): number | null {
   return Number(value);
 }
 
-function parseBool(value: string | null): boolean | null {
-  return (value === '1' || value === 'true') ? true : (value === '0' || value === 'false') ? false : null;
-}
-
 // these never get a "Show media" button, and the api refuses them too (`admin_get_content_flag_media`)
 const CHILD_SAFETY_CATEGORIES: ReadonlyArray<string> = ['unsafe_child_safety', 'review_child_safety'];
 const CHILD_SAFETY_LABEL = 'child_safety';
@@ -343,15 +340,15 @@ export function AdminContentFlagsPage() {
   const commandId = (searchParams.get('command_id') || '').trim();
   const status = parseStatus(searchParams.get('status'));
   const category = searchParams.get('category') || '';
-  const needsHumanReview = parseBool(searchParams.get('needs_human_review'));
+  const needsHumanReview = parseQueryBoolean(searchParams.get('needs_human_review'));
   // one select for both kinds of automatic review, `hash` is the api's `auto_confirmed`, the rest its `auto_review`
   const auto = AUTO_REVIEW_OPTIONS.find((option) => option.value === searchParams.get('auto'))?.value ?? null;
   const autoConfirmed = (auto === 'hash') ? true : null;
   const autoReview = ContentFlagAutoReviewFilters.find((value) => value === auto) ?? null;
   const promptHash = (searchParams.get('prompt_hash') || '').trim();
   const type = ContentFlagTypes.find((item) => item === searchParams.get('type')) ?? null;
-  // flags of blocked users are hidden unless `blocked=1`
-  const includeBlocked = searchParams.get('blocked') === '1';
+  // flags of blocked users are hidden unless `blocked=true`
+  const includeBlocked = queryFlag(searchParams.get('blocked'));
   const search = searchParams.get('q') || '';
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
   // collapsed on every visit, the count on its button says when any of them are set
@@ -448,12 +445,12 @@ export function AdminContentFlagsPage() {
           <span className='mb-1 block text-subtle'>Needs review</span>
           <select
             className='input'
-            value={(needsHumanReview === null) ? '' : (needsHumanReview) ? '1' : '0'}
+            value={(needsHumanReview === null) ? '' : (needsHumanReview) ? 'true' : 'false'}
             onChange={(event) => update({needs_human_review: event.target.value})}
           >
             <option value=''>Any</option>
-            <option value='1'>Yes</option>
-            <option value='0'>No</option>
+            <option value='true'>Yes</option>
+            <option value='false'>No</option>
           </select>
         </label>
         <IdFilter label='User id' placeholder='Any user' value={userId} onChange={(value) => update({user_id: value})}/>
@@ -485,7 +482,7 @@ export function AdminContentFlagsPage() {
         />
         <div className='flex items-end lg:col-span-4'>
           <div className='w-full rounded-md border border-line bg-surface px-3 py-2'>
-            <Toggle label='Show blocked users' checked={includeBlocked} onChange={(value) => update({blocked: (value) ? '1' : null})}/>
+            <Toggle label='Show blocked users' checked={includeBlocked} onChange={(value) => update({blocked: (value) ? 'true' : null})}/>
           </div>
         </div>
       </div>

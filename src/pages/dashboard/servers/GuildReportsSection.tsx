@@ -48,6 +48,7 @@ import {
   usePostGuildReportMessageMutation,
 } from '@/lib/api/dashboardQueries';
 import { queryKeys } from '@/lib/api/queries';
+import { parseQueryBoolean } from '@/lib/queryBoolean';
 import { cn, formatDate, formatDateTime } from '@/lib/utils';
 
 import { REPORT_TONE_FILLS, ROW_EDGE_BAR, reportJumpUrl, reportStatusInfo } from '../reports/reportLabels';
@@ -170,10 +171,6 @@ function parseType(value: string | null): number | null {
   return (value === String(GuildReportTypes.USER) || value === String(GuildReportTypes.MESSAGE)) ? Number(value) : null;
 }
 
-function parseBool(value: string | null): boolean | null {
-  return (value === 'true') ? true : (value === 'false') ? false : null;
-}
-
 
 // like the admin reports page: a search box with the filters behind a button, and page numbers. The filters live in the
 // url, so a filtered list can be linked to
@@ -182,7 +179,7 @@ function ReportsList({ guildId, hasLogger, editable }: {guildId: string, hasLogg
   const { searchParams, page, update, setPage } = useSearchParamState();
   const status = parseStatus(searchParams.get('status'));
   const type = parseType(searchParams.get('type'));
-  const awaitingReply = parseBool(searchParams.get('awaiting_reply'));
+  const awaitingReply = parseQueryBoolean(searchParams.get('awaiting_reply'));
   const search = searchParams.get('q') || '';
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 

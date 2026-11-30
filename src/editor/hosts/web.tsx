@@ -5,6 +5,7 @@ import { FullPageMessage } from '@/components/ui/FullPageMessage';
 import { Spinner } from '@/components/ui/Spinner';
 import { Routes } from '@/config';
 import { useI18n } from '@/i18n';
+import { queryFlag } from '@/lib/queryBoolean';
 
 import { createEditorApi, EditorErrorCodes, pathId, type EditorHost } from '../api';
 import { webErrorOf, webRequest } from '../webRequest';
@@ -101,14 +102,14 @@ export function WebEditorPage() {
         effectNames={effectNames}
         // the link is used up once it's opened, a reload of the document shouldn't upload it again
         // Try it's effect goes on once the document's open (`?add=`, dropped after)
-        // a template's questions are asked once it's open (`?fill=1`, dropped after)
+        // a template's questions are asked once it's open (`?fill=true`, dropped after)
         onOpen={(document) => {
           const query = new URLSearchParams();
           if (searchParams.get('effect')) {
             query.set('add', searchParams.get('effect')!);
           }
           if (template.status === 'ready' && 'steps' in document && document.steps.some((step) => step.inputs)) {
-            query.set('fill', '1');
+            query.set('fill', 'true');
           }
           navigate(Routes.EDITOR_DOCUMENT.replace(':documentId', document.id) + ((query.size) ? `?${query}` : ''));
         }}
@@ -142,8 +143,8 @@ export function WebEditorPage() {
       documentId={documentId}
       catalogue={catalogue}
       addEffectId={searchParams.get('add')}
-      askInputs={searchParams.get('fill') === '1'}
-      // `?add=` and `?fill=1` are used up together, a reload neither adds the effect nor asks again
+      askInputs={queryFlag(searchParams.get('fill'))}
+      // `?add=` and `?fill=true` are used up together, a reload neither adds the effect nor asks again
       onLaunchUsed={() => navigate(Routes.EDITOR_DOCUMENT.replace(':documentId', documentId), {replace: true})}
     />
   );

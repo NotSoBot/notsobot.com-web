@@ -66,6 +66,8 @@ export const Games = {
   'games.settings.sound': 'Sound',
   'games.settings.game_sounds': 'Game sounds',
   'games.settings.game_sounds_hint': 'Cards and stones on the table, and a knock when it’s your turn. Some browsers stay quiet until you tap the page once.',
+  'games.settings.volume': 'Volume',
+  'games.settings.volume_hint': 'For every game, Retro included.',
   'games.settings.sound_on': 'Sound on',
   'games.settings.sound_off': 'Sound off',
   'games.settings.cards': 'Cards',
@@ -73,6 +75,12 @@ export const Games = {
   'games.settings.four_colour_hint': 'Diamonds turn blue and clubs green, so every suit has its own colour. Suits keep their shapes either way.',
   'games.settings.auto_done': 'Skip throw-ins I can’t make',
   'games.settings.auto_done_hint': 'In Durak, when a throw-in window opens and nothing in your hand fits, Done is pressed for you after a moment.',
+  'games.settings.cup_toss': 'Cup Toss',
+  'games.settings.cup_toss_throw': 'Throw',
+  'games.settings.cup_toss_pull': 'Pull back',
+  'games.settings.cup_toss_flick': 'Flick',
+  'games.settings.cup_toss_pull_hint': 'Press near the ball, pull back away from the cups and let go: the angle aims, the pull’s length is the power.',
+  'games.settings.cup_toss_flick_hint': 'Swipe toward the cups: the angle aims, a faster swipe throws harder.',
   // the Discord profile switch (ProfileStatusSection): the permission for the profile line, the shell's (src/activity/shell.ts `profileStatus`)
   'games.settings.profile': 'Discord profile',
   'games.settings.profile_status': 'Show what I’m doing on my Discord profile',
@@ -205,6 +213,10 @@ export const Games = {
   'games.checkers.title': 'Checkers',
   'games.dominoes.title': 'Dominoes',
   'games.okey.title': 'Okey',
+  'games.cups.title': 'Cup Toss',
+  'games.dots.title': 'Dots & Boxes',
+  'games.sea.title': 'Sea Battle',
+  'games.retro.title': 'Retro',
 
   // Letter Trail (src/activity-games/LetterTrail.tsx)
   'games.letters.title': 'Letter Trail',

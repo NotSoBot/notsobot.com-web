@@ -60,7 +60,7 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
   // the commands page's Try it: this effect goes on once the document's here (only on one with no steps yet)
   addEffectId?: string | null,
   // both of those were seen to, once: the web drops them from the url here (one call for the two. Each used to have its
-  // own, and with both set the second one's navigation put the first one's `?fill=1` back)
+  // own, and with both set the second one's navigation put the first one's `?fill=true` back)
   onLaunchUsed?: () => void,
 }) {
   const { t, plural } = useI18n();

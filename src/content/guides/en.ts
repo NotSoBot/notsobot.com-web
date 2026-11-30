@@ -90,7 +90,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               '**Global**: rooms listed in every server’s Activity. People from other servers see your Discord name and avatar, and you see theirs.',
             ]},
             {kind: 'text', text: 'Search rooms by name, pick a game, and sort them by **Filling up**, **Playing now** or **Newest**.'},
-            {kind: 'text', text: '**Quick play** joins the lobby with the most players in the tab you’re on. When there’s none, it joins the game in progress with the most players, and you play from the round that’s on. It skips rooms with a password, watch-only rooms, full rooms, rooms you were removed from and solo games. When there’s nothing to join, it makes a new room for you.'},
+            {kind: 'text', text: '**Quick play** joins the lobby with the most players in the tab you’re on. When there’s none, it joins the game in progress with the most players, and you play from the round that’s on. It skips rooms with a password, watch-only rooms, full rooms, rooms you were removed from and solo games. When there’s nothing to join, it makes a new room for you. With every game shown, it asks which game first.'},
             {kind: 'text', text: 'When you make a room with **New room**, you pick:'},
             {kind: 'list', items: [
               'A name. Leave it empty and it’s called after you.',
@@ -345,7 +345,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'On your turn, tap anywhere in a column (or click it) and your disc falls to the lowest empty well in it. With a mouse, your disc waits above the column you point at. On a keyboard, **Tab** moves between columns and **Enter** drops.'},
             {kind: 'text', text: 'Your disc is shown on your name at the top: cream with a ring, or purple with a dot. Whose turn it is lights up there, with their clock under it.'},
-            {kind: 'tip', text: '**Give up**, the flag at the top of the screen, ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
+            {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
           ],
         },
         {
@@ -463,7 +463,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'The board has a row of six pits for each player and a store at each end. Your row is the one nearest you, and your store is at its end: on the right, or at the top when the board stands up on a phone.'},
             {kind: 'text', text: 'On your turn, pick one of your pits that has seeds. All of them are picked up and dropped one per pit, counter-clockwise: along your row, into your store, then along the other row. Every pit and store shows how many seeds it holds.'},
             {kind: 'text', text: 'Press and hold a pit to see the **sowing trail**: the path the seeds take, the pit where the last one lands, and a badge that counts Relay’s pickups and says when you go again or capture. Let go on the same pit to sow it, or slide off to change your mind. With a mouse, pointing at a pit shows it too. On a keyboard, the arrow keys move between your pits and **Enter** sows.'},
-            {kind: 'tip', text: '**Give up**, the flag at the top of the screen, ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
+            {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
           ],
         },
         {
@@ -1597,7 +1597,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'Your side is always at the bottom of the board. On your turn, tap one of your pieces: it lifts, and the squares it can go to show a dot (a step) or a ring (a jump). Tap one to move there. You can also drag a piece to its square.'},
             {kind: 'text', text: 'On a keyboard or a gamepad, the arrow keys (or the d-pad) move between the wells, **Enter** or **Space** (or **A**) picks a piece and puts it down, and **Escape** (or **B**) puts it back.'},
             {kind: 'text', text: 'Your pieces are shown on your name at the top, with how many you have left: cream with a ring, or purple with a dot. Whoever moves first plays cream.'},
-            {kind: 'tip', text: '**Give up**, the flag at the top of the screen, ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
+            {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
           ],
         },
         {
@@ -1711,6 +1711,422 @@ export const GUIDES_ENGLISH: GuideBook = {
               'A room has two seats. Everyone else watches the match live.',
               'The host can fill the empty seat with a NotSoBot (Easy or Normal). A match against one adds no points.',
               'A win adds 12 to your [game points](guide:game-points), a draw 6 and a loss 3. A match that ends in under 10 moves adds none, but still counts in your record.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'cup-toss': {
+      title: 'Cup Toss',
+      summary: 'Two players take turns tossing a ball down the table into the other side’s red cups. Sink every one of theirs before they sink yours.',
+      quick: [
+        'Two players take turns throwing a ball down the table at the other side’s red cups, two throws a turn.',
+        'Pull back from the ball and let go, or flick it toward the cups: pick the one you like in Settings or beside the table. A ball that lands in a cup takes that cup away.',
+        'Sink both throws of a turn and you get **balls back**: two more throws, for as long as you keep sinking both.',
+        'Once a match, at the start of your turn or of a balls-back pair, with 6, 4, 3 or 2 cups left to aim at, **Rerack** gathers them into a tight shape.',
+        'Sink their last cup and they get **redemption**: they throw until they miss. If they clear yours too, it’s **overtime** with three cups each; if not, you win.',
+        'Play solo against NotSoBot on Easy, Normal or Hard, right in your browser.',
+        'A win adds 12 to your [game points](guide:game-points), a tie 6, a loss 3. Games against NotSoBot add none.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Cup Toss is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
+              'On the Games tab, pick **Cup Toss**.',
+              'Press **Play** on a room with one player waiting, use **Quick play**, make your own with **New room**, or press **Play solo** to play NotSoBot.',
+              'Once two players are in the room (or the host adds a NotSoBot), the host presses **Start game**. Anyone else who comes in watches.',
+            ]},
+            {kind: 'text', text: 'The table is drawn in 3D, so it needs a browser or device with WebGL turned on.'},
+          ],
+        },
+        {
+          id: 'throwing',
+          title: 'Throwing',
+          blocks: [
+            {kind: 'text', text: 'On your throw you look down the table from your end, the ball resting near the bottom. There are two ways to throw; pick one under **Throw** in the Activity’s **Settings**, or with the switch under the table.'},
+            {kind: 'facts', items: [
+              {label: 'Pull back', value: 'The default. Press on or near the ball, pull back away from the cups, and let go. The angle you pull at aims (pull down and left to throw right), the length of the pull is the power.'},
+              {label: 'Flick', value: 'Swipe toward the cups. The swipe’s angle aims, and a faster swipe throws harder.'},
+            ]},
+            {kind: 'text', text: 'On a keyboard, **Left** and **Right** aim, hold **Space** or **Enter** to charge (the power rises, then falls back) and let go to throw. On a gamepad, the left stick aims, hold **A** to charge and let go to throw.'},
+            {kind: 'text', text: 'A short meter beside the ball shows the power and a tick on the table shows the aim, but there’s no line showing where it will land: every throw has a little wobble, a harder one more.'},
+            {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
+          ],
+        },
+        {
+          id: 'cups',
+          title: 'Cups and misses',
+          blocks: [
+            {kind: 'text', text: 'Each side has a rack of red cups at the far end of the table, 10 in rows of 4, 3, 2 and 1 (or 6 in rows of 3, 2 and 1), the point toward the middle. You throw at the other side’s rack; when they throw, the view turns round to their end and you watch their ball come at yours.'},
+            {kind: 'list', items: [
+              'A ball that drops into a cup sinks it: the cup is taken away for the rest of the match. The gaps stay where they are.',
+              'A ball that bounces off a rim, rolls off the table, stops on it, or drops into your own cups is a miss.',
+              'Your name at the top shows how many cups you have left, with a small picture of your rack.',
+            ]},
+          ],
+        },
+        {
+          id: 'balls-back',
+          title: 'Balls back',
+          blocks: [
+            {kind: 'text', text: 'A turn is two throws. Sink both and you get the balls back: two more throws, straight away. It keeps going for as long as you sink both of every pair. The two balls between the names show which throw of the two you’re on.'},
+          ],
+        },
+        {
+          id: 'rerack',
+          title: 'Rerack',
+          blocks: [
+            {kind: 'text', text: 'Once a match each, at the start of your turn or of a balls-back pair (not during redemption), you can ask for a rerack: the cups left in the rack you throw at move into a tight shape at the back, so there are no gaps to fall through.'},
+            {kind: 'list', items: [
+              'With 10 cups, a rerack is there at 6, 4, 3 or 2 cups left; with 6 cups, at 4, 3 or 2.',
+              'The cups go into a triangle (6 and 3), a diamond (4) or a line pointing at you (2).',
+              'Press **Rerack** under the table, **R** on a keyboard, or **Y** on a gamepad. When you can’t, the button says why.',
+            ]},
+          ],
+        },
+        {
+          id: 'redemption',
+          title: 'Redemption',
+          blocks: [
+            {kind: 'text', text: 'Sinking the other side’s last cup doesn’t win straight away. They get their redemption: they throw, again and again, until they miss.'},
+            {kind: 'list', items: [
+              'If they miss before clearing your cups, you win.',
+              'If they sink every cup you have left, the match goes to overtime.',
+            ]},
+          ],
+        },
+        {
+          id: 'overtime',
+          title: 'Overtime and winning',
+          blocks: [
+            {kind: 'text', text: 'In overtime both racks start again with three cups each, in a triangle. The side that was redeemed throws first, and it plays the same way: two throws a turn, balls back, and redemption at the end. Overtime can happen again.'},
+            {kind: 'list', items: [
+              'Clear the other rack (and survive their redemption) to win.',
+              'Running out of time twice in a row, leaving for more than 15 seconds, or giving up loses the match.',
+            ]},
+            {kind: 'text', text: 'In **Play again**, the same two play again and whoever lost throws first.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'The throw clock',
+          blocks: [
+            {kind: 'text', text: 'Each throw has a clock, 15 seconds by default. When it runs out, a weak lob that misses is thrown for you. That’s a warning: a second time in a row and you lose the match. Throwing yourself clears it.'},
+            {kind: 'text', text: 'A room can turn the clock off, but global rooms always play with one: with **None** set, they use 30 seconds. While a player is reconnecting, their clock waits.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Play solo** in the room list, with Cup Toss picked, starts a match against NotSoBot right away, with 10 or 6 cups. It runs in your browser: no room, no throw clock. You throw first in your first match; after that, whoever lost does.'},
+            {kind: 'list', items: [
+              '**Easy** throws at any cup and often misses, and never reracks. **Normal** aims at the front cup and reracks once 4 or fewer are left. **Hard** aims where the cups stand closest together, so a near miss can still drop in, and sinks more than half its throws.',
+              'Its throws have the same wobble as yours: the same table, the same ball.',
+              'A match you leave unfinished is kept on that device: open Play solo with the same settings and **Continue** it.',
+              'Matches against NotSoBot don’t add to your game points or your record. Your wins against each level and rack size are kept, on your account when you’re signed in.',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'text', text: 'Only the host changes these, before a match starts or after one ends.'},
+            {kind: 'facts', items: [
+              {label: 'Cups', value: '**10** (the default) or **6** a side.'},
+              {label: 'Throw clock', value: 'None, 15 (the default), 30 or 60 seconds a throw.'},
+              {label: 'NotSoBot', value: 'In **Play solo** only, instead of the throw clock: **Easy**, **Normal** (the default) or **Hard**.'},
+            ]},
+            {kind: 'text', text: 'Pull back or Flick is your own setting, not the room’s: each player throws their own way.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms, watching and points',
+          blocks: [
+            {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
+            {kind: 'list', items: [
+              'A room has two seats. Everyone else watches the match live, from behind whoever is throwing.',
+              'The host can fill the empty seat with a NotSoBot (Easy or Normal). A match against one adds no points.',
+              'A win adds 12 to your [game points](guide:game-points), a tie 6 and a loss 3. A match that ends in under 12 throws adds none, but still counts in your record.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'dots-and-boxes': {
+      title: 'Dots & Boxes',
+      summary: 'Two to four players take turns drawing lines between pegs. Close a box to keep it and draw again. Most boxes wins.',
+      quick: [
+        'On your turn, draw one line between two pegs next to each other, across or down: tap between them.',
+        'Draw the fourth side of a box and it’s yours, stamped with your seat’s number, and you draw again. One line can close two boxes at once.',
+        'There’s no passing. Late in the match every line hands someone boxes, so give away the shortest chain you can.',
+        'When every line is drawn, most boxes wins.',
+        'Two to four seats. The host can fill free ones with NotSoBots, or play solo against one to three.',
+        'With two players a win adds 12 to your [game points](guide:game-points), a tie 6, a loss 3. With three or four, 12 for first down to 3 for last.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Dots & Boxes is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
+              'On the Games tab, pick **Dots & Boxes**.',
+              'Press **Play** on a room with players waiting, use **Quick play**, make your own with **New room**, or press **Play solo** to play NotSoBot.',
+              'With two to four seats filled, the host presses **Start game**: people, or people and [NotSoBots](guide:dots-and-boxes#bots). Everyone in the room then gets a seat; anyone who comes in after watches.',
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Drawing lines',
+          blocks: [
+            {kind: 'text', text: 'The board is a square of pegs. On your turn, tap anywhere between two pegs that sit next to each other, across or down, and a line is set in your seat’s colour. Point at a gap (or press and hold it) and the line shows faintly first; a box it would close is tinted too.'},
+            {kind: 'text', text: 'On a keyboard, the arrow keys move between the gaps, **Enter** or **Space** draws, and **Home** jumps to a box you can close. A gamepad works the same: the d-pad or stick moves, **A** draws.'},
+            {kind: 'tip', text: 'Every seat has a colour and a number. The number is on your name at the top and stamped in each box you close, so the board reads without the colours.'},
+          ],
+        },
+        {
+          id: 'boxes',
+          title: 'Closing boxes',
+          blocks: [
+            {kind: 'list', items: [
+              'The line that draws a box’s fourth side closes it: the box is yours, whoever drew its other three.',
+              'Closing a box means you draw again, straight away. Close another and you go again, as long as you keep closing.',
+              'A line between two boxes that each have three sides closes both at once.',
+              'A line that closes nothing ends your turn.',
+            ]},
+          ],
+        },
+        {
+          id: 'chains',
+          title: 'Chains',
+          blocks: [
+            {kind: 'text', text: 'Early on, draw lines that don’t give a box a third side. Sooner or later there are none left, and every line hands the next player something: a chain of boxes they can close one after another.'},
+            {kind: 'list', items: [
+              'When you have to give boxes away, give the shortest chain.',
+              'When you take a long chain, you can leave its last two boxes for the other player with one line down the middle. They take two, then have to open the next chain for you.',
+              'There’s no passing, so the player who controls the last long chains usually wins.',
+            ]},
+          ],
+        },
+        {
+          id: 'winning',
+          title: 'Winning',
+          blocks: [
+            {kind: 'list', items: [
+              'The match ends when every line is drawn. Most boxes wins; the others are placed by their boxes, and a tie shares the place.',
+              'Running out of time twice in a row, leaving for more than 15 seconds, or giving up puts you out. With two players that loses the match. With three or four, your boxes stay on the board, the others play on, and you place last.',
+              'The last player still in wins.',
+            ]},
+            {kind: 'text', text: 'In **Play again**, the player who placed last draws first.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'The turn clock',
+          blocks: [
+            {kind: 'text', text: 'Each line has a clock, 15 seconds by default. When it runs out, a safe line is drawn for you, one that gives nobody a box if there is one. That’s a warning: a second time in a row and you’re out. Drawing a line yourself clears it.'},
+            {kind: 'text', text: 'A room can turn the clock off, but global rooms always play with one: with **None** set, they use 30 seconds.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'text', text: 'Only the host changes these, before a match starts or after one ends.'},
+            {kind: 'facts', items: [
+              {label: 'Board', value: '**3×3**, **4×4** (the default), **5×5** or **6×6** boxes. With three or four players, 5×5 or 6×6 gives everyone more lines.'},
+              {label: 'Turn clock', value: 'None, 15 (the default), 30 or 60 seconds a line.'},
+              {label: 'NotSoBots', value: 'In **Play solo**, instead of the turn clock: one to three, on **Easy**, **Normal** (the default) or **Hard**. In a room, the host adds them in the lobby ([NotSoBot seats](guide:dots-and-boxes#bots)).'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Play solo** in the room list, with Dots & Boxes picked, starts a match against one to three NotSoBots right away. It runs in your browser: no room and no turn clock.'},
+            {kind: 'list', items: [
+              '**Easy** takes most boxes it sees and otherwise draws anywhere safe. **Normal** takes every box, gives away the shortest chain and counts chains. **Hard** also keeps control at the end by leaving you the last two boxes of a chain, and searches the endgame exactly.',
+              'Matches against NotSoBot don’t add to your game points, your win record or your Dots & Boxes stats. Your wins at each level are saved to your account when you’re signed in.',
+            ]},
+          ],
+        },
+        {
+          id: 'bots',
+          title: 'NotSoBot seats in rooms',
+          blocks: [
+            {kind: 'text', text: 'A room’s free seats can be filled with NotSoBots, so two friends can play a three-seat match, or one player can start without waiting. In the lobby, the host picks **Easy** or **Normal** and presses **Add NotSoBot**. The button on a NotSoBot’s row takes it out again.'},
+            {kind: 'list', items: [
+              'Room NotSoBots play on the server, in the room, where everyone sees them. Each line takes about a second, a little less for the next box in a chain, so you can follow it. They have no turn clock and never go out.',
+              'Someone joining a lobby with every seat taken takes the newest NotSoBot’s place. Nobody joins during a match.',
+              'NotSoBots never score: no points, no record and no stats. Players are placed against each other only. On your own with NotSoBots, the match adds no points and counts as a solo game in your record.',
+              'Room NotSoBots play **Easy** or **Normal**. **Hard** is only in **Play solo**, in your browser.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms, watching and points',
+          blocks: [
+            {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
+            {kind: 'list', items: [
+              'A room has up to four seats. Everyone else watches the match live.',
+              'With two players, a win adds **12** to your [game points](guide:game-points), a tie **6** and a loss **3**. With three, **12**, **8** and **3** by place; with four, **12**, **9**, **6** and **3**. Players tied for a place share the better one, and a match where everyone ties gives **6** each. A match with under half the board’s lines drawn adds none, but still counts in your record. So does a match with a guest in any seat (someone playing without signing in): nobody gets points, and the signed-in players’ records still count it.',
+              'If the room’s creator or a moderator removes a player mid-match, that player is out, and nobody gets points for the match. You can’t remove a player you’re playing against: give up or close the room instead.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'sea-battle': {
+      title: 'Sea Battle',
+      summary: 'Two players hide ten ships each, then take turns firing into each other’s waters. A hit fires again. Sink the whole fleet first.',
+      quick: [
+        'First, lay out your ten ships: one of 4 squares, two of 3, three of 2 and four singles. They run straight across or down and never touch, not even at a corner. **Shuffle** places them for you.',
+        'Then take turns firing at a square in the other player’s waters. An open ring is a miss, an amber mark with a cross a hit.',
+        'A hit lets you fire again; a miss passes the turn.',
+        'Hit every square of a ship and it sinks: it turns dark, and the water around it is marked, because no other ship can be there.',
+        'Sink all ten of their ships first to win. In a **Salvo** room, each turn fires one shot for every ship you still have afloat.',
+        'A win adds 12 to your [game points](guide:game-points), a tie 6, a loss 3.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Sea Battle is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
+              'On the Games tab, pick **Sea Battle**.',
+              'Press **Play** on a room with someone waiting, use **Quick play**, make your own with **New room**, or press **Play solo** to play NotSoBot.',
+              'With both seats filled (a person or a [NotSoBot](guide:sea-battle#bots)), the host presses **Start game**. Anyone else in the room watches.',
+            ]},
+          ],
+        },
+        {
+          id: 'placing',
+          title: 'Laying out your fleet',
+          blocks: [
+            {kind: 'text', text: 'Both players place at the same time. Your waters are the big grid, ten squares by ten, with A to J across the top and 1 to 10 down the side. Your ships wait in a tray under it.'},
+            {kind: 'list', items: [
+              'The fleet is always the same ten: one ship of 4 squares, two of 3, three of 2 and four singles.',
+              'Drag a ship from the tray onto your waters, or tap it and then tap a square. Drag a placed ship to move it, and tap it to turn it between across and down.',
+              'Ships can’t touch each other, not even at a corner. A spot that would touch or overlap another ship shows a red halo and won’t take the ship.',
+              '**Shuffle** lays out the whole fleet at random, **Clear** sends every ship back to the tray.',
+              'Press **Ready** once all ten are placed. The other player’s seat says **Placing** or **Ready**, and the battle starts as soon as both are ready.',
+            ]},
+            {kind: 'tip', text: 'With a turn clock, placing has a clock too: 60 seconds. When it runs out, anyone without a fleet gets a shuffled one and the battle starts.'},
+          ],
+        },
+        {
+          id: 'firing',
+          title: 'Firing',
+          blocks: [
+            {kind: 'text', text: 'On your turn, the big grid shows the other player’s waters. Tap a square to fire at it. Your own fleet is the small grid under it; tap it to look at it big until the turn changes. On the other player’s turn, the big grid switches to your fleet so you can watch their shots land. On a wide screen, both grids sit side by side.'},
+            {kind: 'list', items: [
+              'An open white ring is a miss: nothing there.',
+              'An amber disc with a dark cross is a hit.',
+              'A hit lets you fire again, straight away. A miss passes the turn.',
+              'The last shot keeps a white outline on its square.',
+              'You can’t fire at a square that’s already known.',
+            ]},
+            {kind: 'text', text: 'On a keyboard, the arrow keys move the aim, **Enter** or **Space** fires, and **Tab** moves between the grids. A gamepad works the same: the d-pad or stick aims, **A** fires, **LB** and **RB** swap the grids. While placing, **R** or **Y** turns a ship and **S** or **X** shuffles.'},
+          ],
+        },
+        {
+          id: 'sinking',
+          title: 'Sinking ships',
+          blocks: [
+            {kind: 'list', items: [
+              'When every square of a ship has been hit, it sinks. It shows as one dark scorched bar, so you can see its size.',
+              'The squares around a sunk ship are marked as open water (a small dot), since ships never touch. No need to fire there.',
+              'Their fleet’s tally beside the small grid shows which sizes are still afloat.',
+            ]},
+          ],
+        },
+        {
+          id: 'salvo',
+          title: 'Salvo rooms',
+          blocks: [
+            {kind: 'text', text: 'In a room set to **Salvo**, each turn fires one shot for every ship you still have afloat (never more than the squares left to fire at). Tap that many squares (each gets a number, tap again to take it back), then press **Fire**, or **F** on a keyboard, **X** on a gamepad.'},
+            {kind: 'list', items: [
+              'All the shots land together. Ships sunk by them sink after the whole salvo.',
+              'The turn always passes, hit or miss.',
+              'As your ships sink, your salvos shrink.',
+            ]},
+          ],
+        },
+        {
+          id: 'winning',
+          title: 'Winning',
+          blocks: [
+            {kind: 'list', items: [
+              'The first player to sink all ten of the other’s ships wins.',
+              'Running out of time twice in a row, leaving for more than 15 seconds, or giving up loses the match.',
+            ]},
+            {kind: 'text', text: 'At the end both fleets are shown, with the ships nobody found. In **Play again**, whoever lost fires first.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'The turn clock',
+          blocks: [
+            {kind: 'text', text: 'Each turn has a clock, 30 seconds by default, and a hit starts a fresh one. When it runs out, a shot is fired for you at a random square (a whole salvo in a Salvo room). That’s a warning: a second time in a row and you lose. Firing yourself clears it.'},
+            {kind: 'text', text: 'A room can turn the clock off, but global rooms always play with one: with **None** set, they use 30 seconds.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'text', text: 'Only the host changes these, before a match starts or after one ends.'},
+            {kind: 'facts', items: [
+              {label: 'Shots', value: '**Classic** (the default): one shot a turn, and a hit fires again. **Salvo**: one shot for every ship you have afloat, and the turn always passes.'},
+              {label: 'Turn clock', value: 'None, 15, 30 (the default) or 60 seconds a turn.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Play solo** in the room list, with Sea Battle picked, starts a match against NotSoBot right away, Classic or Salvo. It runs in your browser: no room and no turn clock.'},
+            {kind: 'list', items: [
+              '**Easy** fires at random until it hits, then finishes that ship. **Normal** also fires in a checkerboard by the smallest ship left and skips squares a ship can’t be in. **Hard** works out where every ship that’s left could still be and fires at the likeliest square.',
+              'Matches against NotSoBot don’t add to your game points, your win record or your Sea Battle stats. Your wins at each level are saved to your account when you’re signed in.',
+            ]},
+          ],
+        },
+        {
+          id: 'bots',
+          title: 'NotSoBot in rooms',
+          blocks: [
+            {kind: 'text', text: 'A room’s free seat can be filled with NotSoBot, so you can start without waiting. In the lobby, the host picks **Easy** or **Normal** and presses **Add NotSoBot**. The button on its row takes it out again.'},
+            {kind: 'list', items: [
+              'Room NotSoBots play on the server, where everyone sees them. Each shot takes about a second. They have no turn clock.',
+              'Someone joining a lobby with both seats taken takes NotSoBot’s place. Nobody joins during a match.',
+              'A match against a NotSoBot adds no points and counts as a solo game in your record. **Hard** is only in **Play solo**, in your browser.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms, watching and points',
+          blocks: [
+            {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
+            {kind: 'list', items: [
+              'A room has two seats. Everyone else watches the match live: both players’ waters and every shot, but never a ship that hasn’t been sunk.',
+              'A win adds **12** to your [game points](guide:game-points), a tie **6** and a loss **3**. A match with under 20 shots fired in all adds none, but still counts in your record. So does a match with a guest in either seat (someone playing without signing in).',
+              'If the room’s creator or a moderator removes a player mid-match, that player loses, and nobody gets points for the match.',
             ]},
           ],
         },
@@ -1868,12 +2284,14 @@ export const GUIDES_ENGLISH: GuideBook = {
       title: 'Loose Ends',
       summary: 'Join each pair of matching buttons with thread and cover every square. Endless boards, and a new Daily puzzle every day.',
       quick: [
-        'Drag from a button to the other button of the same colour to stitch them together.',
-        'Threads go up, down, left and right, one square at a time, and never cross.',
+        'Drag from a button to the other button just like it (same colour, same shape) to stitch them together.',
+        'Threads go up, down, left and right, one square at a time, and never cross, except through a buttonhole.',
+        'From 7×7, buttonholes let two threads cross, each going straight through.',
         'A puzzle is done when every pair is joined and every square has a thread through it.',
         'Drawing over a thread cuts it. Pull back before you let go and it comes back.',
         'Boards go from 5×5 to 9×9, each with endless levels that get harder as you go, plus an 8×8 Daily puzzle.',
         'Stars: one for solving, one for no hints, one for drawing each thread in one go.',
+        '**Undo** takes back your last thread. The arrow keys and **Enter**, or a gamepad, play too.',
       ],
       sections: [
         {
@@ -1897,6 +2315,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               'A thread can’t go through a button of another colour, and it stops once it reaches its pair.',
               'Drag back along a thread to make it shorter.',
               'Press on a thread to carry on from that square. Drag from one of its buttons to draw it over from there, or just tap the button to clear it.',
+              '**Undo** takes back your last thread (or hint), and any thread it cut comes back with it.',
             ]},
             {kind: 'text', text: 'The puzzle is solved when every pair is joined and every square has a thread through it. Most boards can be solved more than one way, and any of them counts. The text above the board shows how many pairs are joined and how much is covered.'},
             {kind: 'tip', text: 'A button doesn’t cover its own square until its thread leaves it.'},
@@ -1906,8 +2325,28 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'crossing',
           title: 'When threads meet',
           blocks: [
-            {kind: 'text', text: 'Threads never cross. Drag one over another and the other is cut back to just before the spot you crossed.'},
-            {kind: 'text', text: 'Changed your mind? Pull back before you let go and the cut thread comes back. Once you let go, the cut stays.'},
+            {kind: 'text', text: 'Threads never cross (except through a buttonhole, below). Drag one over another and the other is cut back to just before the spot you crossed.'},
+            {kind: 'text', text: 'Changed your mind? Pull back before you let go and the cut thread comes back. Once you let go, the cut stays, but **Undo** brings it back.'},
+            {kind: 'text', text: 'If a thread won’t go somewhere, the text above the board says why: that square is another thread’s button, the thread is already joined, or the thread tried to turn in a buttonhole.'},
+          ],
+        },
+        {
+          id: 'buttonholes',
+          title: 'Buttonholes',
+          blocks: [
+            {kind: 'text', text: 'From **7×7** up, and in the Daily puzzle, some squares are buttonholes: a bound eyelet in the square. The first level of 7×7 shows one on its own.'},
+            {kind: 'text', text: 'Two threads can pass through a buttonhole, one left to right and one top to bottom; the one going across lies over the other. A thread goes straight through: it can’t turn, start or end in a buttonhole. One thread through it is enough to cover the square.'},
+            {kind: 'tip', text: 'A thread drawn through a buttonhole only cuts a thread going the same way through it.'},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'The arrows move the cursor. **Enter** or **Space** picks up the thread or button under it, the arrows draw, and **Enter** puts it down. **Escape** drops what you’re drawing and brings back what it cut. **Z** is Undo.'},
+              {label: 'Gamepad', value: 'The d-pad or left stick moves, **A** picks up and puts down, **B** drops what you’re drawing, **X** is Undo, **Y** is Hint and **Back** is Restart. With nothing held, **B** moves to the buttons at the top.'},
+            ]},
           ],
         },
         {
@@ -1917,16 +2356,16 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'facts', items: [
               {label: 'Solved', value: 'Every pair joined and every square covered.'},
               {label: 'No hints', value: 'Solved without pressing **Hint**.'},
-              {label: 'Each thread in one go', value: 'Draw a thread, then move on to the next. Fixing the one you just drew is fine, but going back to one you already left costs this star.'},
+              {label: 'Each thread in one go', value: 'Draw a thread, then move on to the next. Fixing the one you just drew is fine, but going back to one you already left costs this star. Threads a hint laid down don’t count, so you need to draw at least one yourself.'},
             ]},
-            {kind: 'text', text: '**Restart** clears the board and gives you a fresh go at all three. Your best stars on each level are kept.'},
+            {kind: 'text', text: '**Restart** asks once, then clears the board and gives you a fresh go at all three. It can’t be undone. Your best stars on each level are kept.'},
           ],
         },
         {
           id: 'hints',
           title: 'Hints',
           blocks: [
-            {kind: 'text', text: '**Hint** lays down one thread from the puzzle’s own answer, for the first pair that isn’t joined yet. Threads in its way are cut back, and since most boards have more than one answer, it may not match the one you’re building. Use as many as you need: any hint costs the no hints star for that try. The first **Hint** of a try asks first: press it again to use it.'},
+            {kind: 'text', text: '**Hint** lays down one thread from the puzzle’s own answer, for the first pair that isn’t joined yet. Threads in its way are cut back, and since most boards have more than one answer, it may not match the one you’re building. Use as many as you need: any hint costs the no hints star for that try. The first **Hint** of a try asks first: press it again to use it. A thread a hint laid down has a small tack stitched on it.'},
           ],
         },
         {
@@ -1949,9 +2388,10 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'The Daily puzzle',
           blocks: [
             {kind: 'list', items: [
-              'Every day there’s one 8×8 puzzle, medium-hard and the same for everyone.',
+              'Every day there’s one 8×8 puzzle, medium-hard, with buttonholes, and the same for everyone.',
               'A new one comes at midnight UTC.',
               'Once you solve it, your stars show beside it, and **Play again** lets you go for more.',
+              '**Copy result** copies the date and your stars (never the answer) to paste anywhere. **Next** opens the next unsolved level of the board size you played last.',
             ]},
           ],
         },
@@ -1962,6 +2402,124 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'list', items: [
               '**Signed in:** your levels, stars and Dailies are kept on your account, so they follow you to other devices and between notsogames.com and the Activity. In the Activity you’re always signed in.',
               '**Not signed in:** they’re kept in this browser. Sign in on it later and they move onto your account.',
+              '**A puzzle left part-way** stays as it was in this browser: open the same level or Daily again and your threads are back.',
+            ]},
+          ],
+        },
+      ],
+    },
+
+    'twin-stacks': {
+      title: 'Twin Stacks',
+      summary: 'Mahjong solitaire: take matching pairs of free tiles off the stacks until the board is empty. Every deal can be cleared.',
+      quick: [
+        'Take the tiles off in matching pairs until none are left.',
+        'You can only take a **free** tile: nothing on top of it, and its left or right side open.',
+        'Pairs are two identical tiles. Any flower goes with any flower, and any season with any season.',
+        'Tap a free tile to pick it up, then tap its match. Tap it again to put it down.',
+        '**Undo** as often as you like. **Hint** shows a pair that keeps the board clearable.',
+        'Three levels for every layout: **Calm**, **Normal** and **Tricky**. Every deal can be cleared.',
+        'The arrow keys and **Enter**, or a gamepad, play too.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a game',
+          blocks: [
+            {kind: 'text', text: 'Twin Stacks is Mahjong solitaire, a tile-matching game you play on your own. You don’t need to know Mahjong: it only uses the tiles. There are no rooms, and it doesn’t add to your [game points](guide:game-points).'},
+            {kind: 'list', items: [
+              '**On notsogames.com:** open **Twin Stacks** on the home page, or go to `notsogames.com/twin-stacks`.',
+              '**In the Activity:** use `/games play` (or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**), then pick **Twin Stacks** on the Games tab.',
+            ]},
+            {kind: 'text', text: 'Then pick a layout and a level and press **Play**. New to it? Start with the smallest layout on **Calm**.'},
+          ],
+        },
+        {
+          id: 'free',
+          title: 'Free tiles',
+          blocks: [
+            {kind: 'text', text: 'The tiles are piled up in stacks, a few layers high. A tile is **free** when both of these are true:'},
+            {kind: 'list', items: [
+              'Nothing is on top of it, not even partly.',
+              'Its left side or its right side is open: no tile right next to it on that side, in the same layer.',
+            ]},
+            {kind: 'text', text: 'Only free tiles can be taken. Tiles in the middle of a row wait until the tiles at one of its ends are gone, and a tile under a stack waits until the stack above it is cleared.'},
+            {kind: 'text', text: 'Tap a tile that isn’t free and it gives a little shake, the tiles in its way are outlined, and the line above the board says why: **Covered**, or **Both sides closed**.'},
+            {kind: 'tip', text: 'Tiles that can be seen but aren’t free yet are dimmed a little, so the free ones stand out. You can turn that off in the settings.'},
+          ],
+        },
+        {
+          id: 'matching',
+          title: 'Making pairs',
+          blocks: [
+            {kind: 'steps', items: [
+              'Tap a free tile to pick it up. Its free matches get an outline.',
+              'Tap one of them: the two come off the board together.',
+              'Changed your mind? Tap the picked tile again (or press **Escape**) to put it down.',
+            ]},
+            {kind: 'text', text: 'A pair is two tiles with the same face: two 5 of Dots, two East winds, two red dragons. The only exceptions are the **flowers** and the **seasons**: there’s one of each, and any flower pairs with any other flower, any season with any other season.'},
+            {kind: 'text', text: 'Clear every tile off the board and you’ve won. You see your time, the hints and undos you used, and **New best** when it’s your quickest yet.'},
+          ],
+        },
+        {
+          id: 'tiles',
+          title: 'The tiles',
+          blocks: [
+            {kind: 'text', text: 'There are four of every tile except the flowers and seasons. Each one has its number in a corner, so you don’t need to read the Chinese characters.'},
+            {kind: 'facts', items: [
+              {label: 'Dots', value: 'Circles, 1 to 9.'},
+              {label: 'Bamboo', value: 'Sticks, 1 to 9.'},
+              {label: 'Characters', value: 'A number with the character 萬 under it, 1 to 9.'},
+              {label: 'Winds', value: 'East, South, West and North.'},
+              {label: 'Dragons', value: 'Red, green and white.'},
+              {label: 'Flowers and seasons', value: 'Four of each, one tile apiece. Only in the biggest layout, where any flower pairs with any flower and any season with any season.'},
+            ]},
+          ],
+        },
+        {
+          id: 'helpers',
+          title: 'Undo, Hint and starting over',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Undo', value: 'Puts your last pair back. Use it as often as you like, all the way back to the start. It’s how you fix a pair you took too soon.'},
+              {label: 'Hint', value: 'Outlines a free pair that still leaves the board clearable. It never tells you the board is lost.'},
+              {label: 'Restart', value: 'The same deal from the start. It asks first.'},
+              {label: 'New deal', value: 'A new board on the same layout and level.'},
+            ]},
+            {kind: 'text', text: 'Run out of free pairs and you’re stuck. That isn’t a loss: **Undo** a few pairs and try another way, **Restart**, or take a **New deal**.'},
+            {kind: 'tip', text: 'Clear a board without any hints or undos and it counts as a clean clear.'},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'The arrows move between the tiles you can see. **Tab** and **Shift+Tab** jump between free tiles (only to the matches once one is picked up). **Enter** or **Space** picks up a tile or makes the pair. **Escape** puts it down, then goes back. **Z** or **Backspace** is Undo, **H** is Hint.'},
+              {label: 'Gamepad', value: 'The d-pad or left stick moves, **RB** and **LB** jump between free tiles, **A** picks up or pairs, **B** puts down then goes back, **X** is Undo, **Y** is Hint and **Back** (or **Select**) is Restart, which asks first.'},
+            ]},
+          ],
+        },
+        {
+          id: 'levels',
+          title: 'Layouts and levels',
+          blocks: [
+            {kind: 'list', items: [
+              'There are six layouts, from **Sprout** (72 tiles) to **Full Bloom** (all 144, the only one with flowers and seasons).',
+              'Each layout has three levels. **Calm** deals leave you lots of ways through, **Normal** ones fewer, and **Tricky** ones only a few, so a pair taken too soon matters more.',
+              'Every deal is built so it can be cleared: it’s never down to luck. If you’re stuck, a different order would have worked, and **Undo** can take you back to it.',
+              'There’s no time limit and no limit on undos, hints or new deals.',
+            ]},
+          ],
+        },
+        {
+          id: 'progress',
+          title: 'Where your progress is kept',
+          blocks: [
+            {kind: 'list', items: [
+              '**Signed in:** your clears and best times on each layout and level are kept on your account, so they follow you to other devices and between notsogames.com and the Activity. In the Activity you’re always signed in.',
+              '**Not signed in:** they’re kept in this browser. Sign in on it later and they move onto your account.',
+              '**A board left part-way** stays in this browser, one for each layout and level: **Continue** picks it up where you left it.',
             ]},
           ],
         },
@@ -2026,14 +2584,15 @@ export const GUIDES_ENGLISH: GuideBook = {
 
     'retro': {
       title: 'Retro',
-      summary: 'Play classic console games from your own files, on your own, on notsogames.com or in the Activity.',
+      summary: 'Play classic console games from your own files, alone or together, on notsogames.com or in the Activity.',
       quick: [
         'Choose or drop a game file of your own, or a .zip with one inside, and it starts.',
         'Games you load stay in **Your games** on this device for next time.',
         'Arrow keys move, X is A, Z is B and Enter is Start. Esc opens the menu.',
         'Gamepads work too, and touch screens get buttons on screen.',
         'The menu has 4 save state slots, your controls and the sound.',
-        'Your games and saves never leave your device. Nothing is uploaded.',
+        '**Play together** on an NES game makes a room for 2 to 4 players, each with their own copy of the same file.',
+        'Your game files never leave your device. Nothing is uploaded.',
         'Only play games you have the right to use.',
       ],
       sections: [
@@ -2041,7 +2600,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'starting',
           title: 'Opening Retro',
           blocks: [
-            {kind: 'text', text: 'Retro plays games from files you already have, right in your browser. It’s just you and the game: there are no rooms, and it doesn’t add to your game points.'},
+            {kind: 'text', text: 'Retro plays games from files you already have, right in your browser. Play on your own, or play an NES game together in one of your servers. It doesn’t add to your game points.'},
             {kind: 'list', items: [
               '**On notsogames.com:** open **Retro** on the home page, or go to `notsogames.com/retro`.',
               '**In the Activity:** use `/games play` (or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**), then pick **Retro** on the Games tab.',
@@ -2136,10 +2695,30 @@ export const GUIDES_ENGLISH: GuideBook = {
           ],
         },
         {
+          id: 'together',
+          title: 'Playing together',
+          blocks: [
+            {kind: 'text', text: 'NES games can be played together: 2 to 4 players in one of your servers, each from their own copy of the same game file. Nobody’s file is ever uploaded or sent to the others.'},
+            {kind: 'steps', items: [
+              'In **Your games**, press **Play together** on an NES game. Retro makes a room in your server. On notsogames.com, pick the server first.',
+              'Invite people to the room. Each of them presses **Load your copy** and picks their file. Retro checks it on their device: it has to be exactly the same file as yours.',
+              'Set how many **Controllers** the room has. They go to players in the order they joined, and everyone else watches. Watchers need the file too.',
+              'When everyone shows **Ready**, start the game.',
+            ]},
+            {kind: 'list', items: [
+              'Everyone plays the same game at the same moment. If someone’s connection is slow, the game shows **Waiting for** them. If two copies drift apart, it shows **Fixing a desync…** and puts everyone back on the host’s game.',
+              '**Leave** stops your controller for the others, and the game goes on without you. The host can end the game from the room’s menu.',
+              'Rooms are for NES games for now, and they’re made in a server, not as global rooms. Playing together doesn’t add to your game points.',
+            ]},
+            {kind: 'tip', text: 'Everyone needs the right to use the game they play. Retro never shares the file, so each player brings their own copy.'},
+          ],
+        },
+        {
           id: 'storage',
           title: 'Where it’s kept',
           blocks: [
             {kind: 'text', text: 'Your games, saves, save states and settings are kept in this browser on this device. They’re never uploaded, so nobody sees them, us included.'},
+            {kind: 'text', text: 'When you play together, your moves and, to fix a desync, the host’s save state go to the other players through our servers. They aren’t kept, and the game file itself never goes.'},
             {kind: 'list', items: [
               'notsogames.com and the Activity each keep their own. A game loaded in one isn’t in the other.',
               'Saves made in the Activity stay in Discord on that device. They can’t be moved to notsogames.com yet.',

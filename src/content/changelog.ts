@@ -28,6 +28,25 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-11-30',
+    title: 'Cup Toss, Dots & Boxes, Twin Stacks, Retro together, game previews',
+    items: [
+      {kind: 'new', text: 'Cup Toss, for two, in the Activity and on notsogames.com: pull back and let go, or flick, to toss a ball into the other side\'s red cups. Sink both throws for balls back, rerack once a match, and get a redemption turn when your last cup goes. Fill the other seat with NotSoBot, or play solo against Easy, Normal or Hard.'},
+      {kind: 'new', text: 'Dots & Boxes, for 2 to 4 players, in the Activity and on notsogames.com: draw lines between pegs, close a box to keep it and draw again, and most boxes wins. Fill seats with NotSoBot, or play solo against 1 to 3.'},
+      {kind: 'new', text: 'Sea Battle, for two, in the Activity and on notsogames.com: hide your ten ships, then take turns firing into the other player\'s waters. A hit fires again, and Salvo rooms fire one shot for every ship you have left. Fill the other seat with NotSoBot, or play solo against Easy, Normal or Hard.'},
+      {kind: 'new', text: 'Twin Stacks on notsogames.com and in the Activity: Mahjong solitaire where every deal can be cleared. Take matching free tiles off in pairs, with Undo, a Hint that keeps the board clearable, and Calm, Normal and Tricky levels for every layout.'},
+      {kind: 'new', text: 'Picking a game on the notsogames.com home page plays a short loop of it before the Play buttons.'},
+      {kind: 'new', text: 'Play Retro together: press Play together on an NES game in Your games to make a room for 2 to 4 players in one of your servers, each playing from their own copy of the same file. Nobody\'s file is uploaded or shared. Retro moves to the Apps shelf, next to Linux.'},
+      {kind: 'improved', text: 'The notsogames.com home page sorts the games into shelves: Party games, Board games, Cards & tiles, On your own, and Apps for Linux.'},
+      {kind: 'improved', text: 'The notsogames.com home page has filters: All games, Multiplayer or Singleplayer, and with Multiplayer, how many players (2, 3–4 or 5+).'},
+      {kind: 'improved', text: 'In Durak and Crazy Eights, each opponent\'s hand shows as a fan of card backs that grows with every card up to 10, so you can see who\'s holding a lot at a glance.'},
+      {kind: 'improved', text: 'Crazy Eights and Okey have sound, like the other games.'},
+      {kind: 'improved', text: 'Loose Ends has a new look, buttonholes that a thread must pass through on the bigger boards and the Daily, and full keyboard play.'},
+      {kind: 'improved', text: 'The rooms on the home page and the Games tab use the same rows as the room browser. Tapping a room opens its details (the game, rules, players and who made it) with Watch and Join, and the Jump in rows have a Watch button too.'},
+      {kind: 'improved', text: 'Quick play without a game picked opens the list of games instead of starting Drop Four.'},
+    ],
+  },
+  {
     date: '2026-11-29',
     title: 'Crazy Eights, Okey, Dominoes, Checkers, Clear Ground, 64 Hold the Line levels, game sounds',
     items: [
@@ -64,7 +83,7 @@ export const CHANGELOG: Array<ChangelogDay> = [
       {kind: 'improved', text: 'In every table game, the turn clock pauses while the player whose turn it is reconnects, and they get back the time they had left.'},
       {kind: 'improved', text: 'The end screen of every game leads with one result header, says why a watcher can\'t join the next game, and shows Mancala\'s final board.'},
       {kind: 'improved', text: 'notsogames.com\'s home shows each game\'s short description on phones and a Back to button for your last game, and Quick play on the rooms page stays at the bottom of the screen.'},
-      {kind: 'improved', text: 'Give up and the sound switch moved from under the board to the top of the screen in every table game, and Give up now asks in a dialog that says what giving up costs, with Keep playing first. Flag Guesser\'s sound switch moved up there too.'},
+      {kind: 'improved', text: 'Give up and the sound switch moved from under the board to the top of the screen in every table game (on a phone, into the room\'s ⋮ menu), so the board gets that space. Give up now asks in a dialog that says what giving up costs, with Keep playing first, and a gamepad\'s Start opens a menu with both. Flag Guesser\'s sound switch moved up there too. Play solo Drop Four and Checkers show their result as a card over the board, so those boards grew too, and See the board shows the final position.'},
       {kind: 'fixed', text: 'Flag Guesser\'s I don\'t know button overlapping Guess, so tapping the bottom of Guess could pass on the flag.'},
       {kind: 'fixed', text: 'The phone keyboard squeezing the Activity on iPhone, like Linux\'s terminal getting tiny while you type.'},
       {kind: 'fixed', text: 'With Less motion on, fades and transitions no longer start for a moment before stopping.'},

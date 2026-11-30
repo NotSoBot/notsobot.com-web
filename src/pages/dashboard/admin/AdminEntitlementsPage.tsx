@@ -8,6 +8,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useSearchParamState, useStepBackFromEmptyPage } from '@/hooks/useSearchParamState';
 import { EntitlementProviders, type AdminEntitlement } from '@/lib/api';
 import { ADMIN_PAGE_SIZE, errorMessage, useAdminEntitlementsQuery } from '@/lib/api/dashboardQueries';
+import { parseQueryBoolean } from '@/lib/queryBoolean';
 import { cn, toDate } from '@/lib/utils';
 
 import { ENTITLEMENT_PROVIDERS, ENTITLEMENT_TIERS, entitlementProviderLabel, entitlementStatus, entitlementTierLabel } from '../premium';
@@ -22,17 +23,13 @@ function parseNumber(value: string | null): number | null {
   return Number(value);
 }
 
-function parseActive(value: string | null): boolean | null {
-  return (value === 'true') ? true : (value === 'false') ? false : null;
-}
-
 
 export function AdminEntitlementsPage() {
   const { searchParams, page, update, setPage } = useSearchParamState();
   const userId = searchParams.get('user_id') || '';
   const provider = searchParams.get('provider') || null;
   const premiumType = parseNumber(searchParams.get('premium_type'));
-  const active = parseActive(searchParams.get('active'));
+  const active = parseQueryBoolean(searchParams.get('active'));
   const debouncedUserId = useDebouncedValue(userId.trim(), 300);
   // the api only takes an id here, so anything else isn't sent
   const validUserId = /^\d{1,20}$/.test(debouncedUserId) ? debouncedUserId : '';

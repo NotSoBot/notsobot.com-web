@@ -25,6 +25,7 @@ import {
   usePostAdminReportMessageMutation,
   useTranslateAdminReportMutation,
 } from '@/lib/api/dashboardQueries';
+import { parseQueryBoolean } from '@/lib/queryBoolean';
 import { cn, formatDateTime } from '@/lib/utils';
 
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
@@ -65,10 +66,6 @@ function parseEnum(value: string | null): number | null {
 // defaults to the open ones (the review queue), `status=all` shows every report
 function parseStatus(value: string | null): number | null {
   return (value === 'all') ? null : parseEnum(value) ?? ReportStatuses.OPEN;
-}
-
-function parseBool(value: string | null): boolean | null {
-  return (value === 'true') ? true : (value === 'false') ? false : null;
 }
 
 // the reporter sent the last reply. Replying doesn't reopen a closed report, so these can be resolved or dismissed too
@@ -128,8 +125,8 @@ export function AdminReportsPage() {
   const navigate = useNavigate();
   const type = parseEnum(searchParams.get('type'));
   const status = parseStatus(searchParams.get('status'));
-  const awaiting = parseBool(searchParams.get('awaiting_reply'));
-  const anonymous = parseBool(searchParams.get('anonymous'));
+  const awaiting = parseQueryBoolean(searchParams.get('awaiting_reply'));
+  const anonymous = parseQueryBoolean(searchParams.get('anonymous'));
   // what they wrote, or an id: `#<report>`, `user:<reporter>`, `target:<id>`, `server:<sent from or about>` or a bare one
   const query = searchParams.get('q') || '';
   const debouncedQuery = useDebouncedValue(query.trim(), 300);

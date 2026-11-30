@@ -62,7 +62,7 @@ describe('the handoff state', () => {
     for (const value of ['https://evil.example/', '//evil.example', '/\\evil.example', 'play', '/auth/callback', '/es/auth/callback?x', '', null]) {
       expect(sanitizeGamesReturnTo(value)).toBe('/');
     }
-    expect(sanitizeGamesReturnTo('/es/play/abc?watch=1')).toBe('/es/play/abc?watch=1');
+    expect(sanitizeGamesReturnTo('/es/play/abc?watch=true')).toBe('/es/play/abc?watch=true');
     const state = newHandoffState();
     saveHandoff(state, 'https://evil.example', 1000);
     expect(consumeHandoff(state, 1000)).toEqual({ok: true, returnTo: '/'});

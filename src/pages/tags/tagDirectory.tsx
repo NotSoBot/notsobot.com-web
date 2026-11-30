@@ -8,6 +8,7 @@ import { Markdown } from '@/components/ui/Markdown';
 import { config, Routes, TAG_ADD_PARAM, TAG_ADD_VALUE } from '@/config';
 import { translate, useI18n, type TranslationKey } from '@/i18n';
 import { TagDirectoryCategories, TagDirectoryVerificationStates, type Tag, type TagDirectoryCategory } from '@/lib/api';
+import { queryFlag } from '@/lib/queryBoolean';
 import { cn } from '@/lib/utils';
 
 
@@ -281,7 +282,7 @@ export function AddTagButton({ tag, verified, size = 'sm', openFromUrl = false }
   const { t } = useI18n();
   const [ open, setOpen ] = useState(false);
   const [ searchParams, setSearchParams ] = useSearchParams();
-  const requested = openFromUrl && [TAG_ADD_VALUE, '1'].includes(searchParams.get(TAG_ADD_PARAM) ?? '');
+  const requested = openFromUrl && queryFlag(searchParams.get(TAG_ADD_PARAM));
   // a stored login is still being checked: a click now would send someone who's logged in off to Discord
   const checking = status === 'loading';
 

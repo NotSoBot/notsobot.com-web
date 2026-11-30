@@ -11,6 +11,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useSearchParamState, useStepBackFromEmptyPage } from '@/hooks/useSearchParamState';
 import { TagDirectoryVerificationStates, type AdminTagItem, type AdminTagsSortBy } from '@/lib/api';
 import { ADMIN_TAGS_PAGE_SIZE, errorMessage, useAdminTagsQuery, type AdminTagsFilters } from '@/lib/api/dashboardQueries';
+import { queryFlag } from '@/lib/queryBoolean';
 import { cn, formatDate, formatDateTime } from '@/lib/utils';
 import { TagCardDeleteButton, tagLocation, TagLocationChip, TagStatusBadges, type TagLocation, type TagLocationKind } from '@/pages/dashboard/tags/tagMeta';
 import { NsfwBadge, VerificationBadge } from '@/pages/tags/tagDirectory';
@@ -47,7 +48,7 @@ export function AdminAllTagsPage() {
   // deleting from a card, without opening it
   const [ deleting, setDeleting ] = useState<AdminTagItem | null>(null);
   const hideNsfw = searchParams.get('nsfw') === 'hide';
-  const searchContent = searchParams.get('content') === '1';
+  const searchContent = queryFlag(searchParams.get('content'));
   const sortBy = SORTS.find((sort) => sort.value === searchParams.get('sort'))?.value ?? 'newest';
   const query = searchParams.get('q') || '';
   const debouncedQuery = useDebouncedValue(query.trim(), 300);
@@ -128,7 +129,7 @@ export function AdminAllTagsPage() {
             </select>
           </label>
           <div className='rounded-md border border-line bg-surface px-3 py-2'>
-            <Toggle label='Search content' checked={searchContent} onChange={(value) => update({content: (value) ? '1' : null})}/>
+            <Toggle label='Search content' checked={searchContent} onChange={(value) => update({content: (value) ? 'true' : null})}/>
           </div>
           <div className='rounded-md border border-line bg-surface px-3 py-2'>
             <Toggle label='Show NSFW' checked={!hideNsfw} onChange={(value) => update({nsfw: (value) ? null : 'hide'})}/>
@@ -147,7 +148,7 @@ export function AdminAllTagsPage() {
           {(debouncedQuery && !searchContent && !ID_SEARCH.test(debouncedQuery)) ? (
             <>
               No tag names match that search.{' '}
-              <button type='button' className='cursor-pointer text-brand-text hover:underline' onClick={() => update({content: '1'})}>Search content too</button>
+              <button type='button' className='cursor-pointer text-brand-text hover:underline' onClick={() => update({content: 'true'})}>Search content too</button>
             </>
           ) : (debouncedQuery || hideNsfw || serverId) ? 'Try a different search or filter.' : null}
         </EmptyState>

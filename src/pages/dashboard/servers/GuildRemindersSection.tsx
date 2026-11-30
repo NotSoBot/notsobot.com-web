@@ -13,6 +13,7 @@ import { useSearchParamState, useStepBackFromEmptyPage } from '@/hooks/useSearch
 import { useI18n, type TranslationKey } from '@/i18n';
 import type { GuildReminder, GuildReminderSort, GuildReminderWithin, UserGuild } from '@/lib/api';
 import { GUILD_REMINDERS_PAGE_SIZE, errorMessage, useGuildReminderMoveMutation, useGuildRemindersQuery } from '@/lib/api/dashboardQueries';
+import { parseQueryBoolean } from '@/lib/queryBoolean';
 import { cn, formatDate, formatDateTime } from '@/lib/utils';
 
 import { EmptyState, HelpDisclosure, Panel, Skeleton } from '../ui';
@@ -39,10 +40,6 @@ function parseSort(value: string | null): GuildReminderSort {
 
 function parseWithin(value: string | null): GuildReminderWithin | null {
   return WITHIN.find((option) => option.value === value)?.value ?? null;
-}
-
-function parseBool(value: string | null): boolean | null {
-  return (value === 'true') ? true : (value === 'false') ? false : null;
 }
 
 
@@ -75,7 +72,7 @@ function RemindersList({ guildId }: {guildId: string}) {
   const { searchParams, page, update, setPage } = useSearchParamState();
   const sort = parseSort(searchParams.get('sort'));
   const within = parseWithin(searchParams.get('within'));
-  const allDay = parseBool(searchParams.get('all_day'));
+  const allDay = parseQueryBoolean(searchParams.get('all_day'));
   const search = searchParams.get('q') || '';
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
