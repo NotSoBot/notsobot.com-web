@@ -9,7 +9,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { Toggle } from '@/components/ui/form';
 import { useActivityLanguage } from '@/editor/activityLanguage';
 import { LANGUAGE_NAMES, useI18n } from '@/i18n';
-import { setActivityPrefs, useActivityPrefs, type CupTossThrowPref, type LobbyRulesPref } from '@/lib/activityPrefs';
+import { setActivityPrefs, useActivityPrefs, type CupTossThrowPref, type LobbyRulesPref, type PoolShotPref } from '@/lib/activityPrefs';
 import { cn } from '@/lib/utils';
 
 import { forgetPlayedGames } from './howTo';
@@ -69,8 +69,12 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
     {value: 'never', label: t('games.settings.rules_never')},
   ];
   const throwOptions: Array<{value: CupTossThrowPref, label: string}> = [
-    {value: 'pull', label: t('games.settings.cup_toss_pull')},
     {value: 'flick', label: t('games.settings.cup_toss_flick')},
+    {value: 'pull', label: t('games.settings.cup_toss_pull')},
+  ];
+  const poolShotOptions: Array<{value: PoolShotPref, label: string}> = [
+    {value: 'pull', label: t('games.settings.pool_pull')},
+    {value: 'bar', label: t('games.settings.pool_bar')},
   ];
 
   return (
@@ -211,14 +215,30 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
           <span aria-hidden className='text-sm font-medium text-fg'>{t('games.settings.cup_toss_throw')}</span>
           <Segmented
             label={t('games.settings.cup_toss_throw')}
-            value={prefs.cupTossThrow}
+            value={prefs.cupTossThrowStyle}
             options={throwOptions}
             onChange={(value) => {
               setReset(false);
-              setActivityPrefs({cupTossThrow: value as CupTossThrowPref});
+              setActivityPrefs({cupTossThrowStyle: value as CupTossThrowPref});
             }}
           />
-          <p className='text-xs text-subtle'>{t(`games.settings.cup_toss_${prefs.cupTossThrow}_hint`)}</p>
+          <p className='text-xs text-subtle'>{t(`games.settings.cup_toss_${prefs.cupTossThrowStyle}_hint`)}</p>
+        </section>
+
+        {/* Pool's shot (the match screen has the same switch beside the spin face) */}
+        <section aria-labelledby={`${titleId}-pool`} className='flex flex-col gap-2'>
+          <h3 id={`${titleId}-pool`} className='section-label'>{t('games.settings.pool')}</h3>
+          <span aria-hidden className='text-sm font-medium text-fg'>{t('games.settings.pool_shot')}</span>
+          <Segmented
+            label={t('games.settings.pool_shot')}
+            value={prefs.poolShot}
+            options={poolShotOptions}
+            onChange={(value) => {
+              setReset(false);
+              setActivityPrefs({poolShot: value as PoolShotPref});
+            }}
+          />
+          <p className='text-xs text-subtle'>{t(`games.settings.pool_${prefs.poolShot}_hint`)}</p>
         </section>
       </div>
     </Modal>

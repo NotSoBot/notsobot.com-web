@@ -1724,6 +1724,7 @@ export const GUIDES_ENGLISH: GuideBook = {
         'Pull back from the ball and let go, or flick it toward the cups: pick the one you like in Settings or beside the table. A ball that lands in a cup takes that cup away.',
         'Sink both throws of a turn and you get **balls back**: two more throws, for as long as you keep sinking both.',
         'Once a match, at the start of your turn or of a balls-back pair, with 6, 4, 3 or 2 cups left to aim at, **Rerack** gathers them into a tight shape.',
+        'Two house rules a room (or Play solo) can turn on: **Bounce shots take two**, and **Islands**: call a cup no other cup touches, sink it, and take a second cup.',
         'Sink their last cup and they get **redemption**: they throw until they miss. If they clear yours too, it’s **overtime** with three cups each; if not, you win.',
         'Play solo against NotSoBot on Easy, Normal or Hard, right in your browser.',
         'A win adds 12 to your [game points](guide:game-points), a tie 6, a loss 3. Games against NotSoBot add none.',
@@ -1749,8 +1750,8 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'On your throw you look down the table from your end, the ball resting near the bottom. There are two ways to throw; pick one under **Throw** in the Activity’s **Settings**, or with the switch under the table.'},
             {kind: 'facts', items: [
-              {label: 'Pull back', value: 'The default. Press on or near the ball, pull back away from the cups, and let go. The angle you pull at aims (pull down and left to throw right), the length of the pull is the power.'},
-              {label: 'Flick', value: 'Swipe toward the cups. The swipe’s angle aims, and a faster swipe throws harder.'},
+              {label: 'Flick', value: 'The default. Swipe toward the cups: the ball follows your finger. The swipe’s angle aims, and a faster swipe throws harder.'},
+              {label: 'Pull back', value: 'Press on or near the ball, pull back away from the cups, and let go. The angle you pull at aims (pull down and left to throw right), the length of the pull is the power.'},
             ]},
             {kind: 'text', text: 'On a keyboard, **Left** and **Right** aim, hold **Space** or **Enter** to charge (the power rises, then falls back) and let go to throw. On a gamepad, the left stick aims, hold **A** to charge and let go to throw.'},
             {kind: 'text', text: 'A short meter beside the ball shows the power and a tick on the table shows the aim, but there’s no line showing where it will land: every throw has a little wobble, a harder one more.'},
@@ -1809,6 +1810,19 @@ export const GUIDES_ENGLISH: GuideBook = {
               'Running out of time twice in a row, leaving for more than 15 seconds, or giving up loses the match.',
             ]},
             {kind: 'text', text: 'In **Play again**, the same two play again and whoever lost throws first.'},
+          ],
+        },
+        {
+          id: 'house-rules',
+          title: 'House rules',
+          blocks: [
+            {kind: 'text', text: 'Two optional rules, both off unless the room’s settings (or Play solo’s) turn them on. A bonus cup is the thrower’s pick, from the cups they throw at.'},
+            {kind: 'list', items: [
+              '**Bounce shots take two.** A ball that bounces on the table and then drops in takes its cup and one more.',
+              '**Islands.** A cup no other standing cup touches is an island. Once a match, before a throw, press **Island** (**I** on a keyboard, **X** on a gamepad) and choose it. Sink that cup and you take a second one; sink a different cup and it counts as usual. **Take back** undoes the call before you throw.',
+              'To pick a cup, tap it (the cups you can choose are lit), or use **Left** and **Right** with **Enter**, or the stick and **A** on a gamepad. If your time runs out, the loosest cup at the back is taken for you.',
+              'When the extra cup would be the last one standing, it’s taken straight away.',
+            ]},
           ],
         },
         {
@@ -2127,6 +2141,207 @@ export const GUIDES_ENGLISH: GuideBook = {
               'A room has two seats. Everyone else watches the match live: both players’ waters and every shot, but never a ship that hasn’t been sunk.',
               'A win adds **12** to your [game points](guide:game-points), a tie **6** and a loss **3**. A match with under 20 shots fired in all adds none, but still counts in your record. So does a match with a guest in either seat (someone playing without signing in).',
               'If the room’s creator or a moderator removes a player mid-match, that player loses, and nobody gets points for the match.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'pool': {
+      title: 'Pool',
+      summary: 'Two players, or two teams of two, take turns at a pool table seen from above. Pot your group and then the 8 in the pocket you call, or play 9-ball and pot the 9.',
+      quick: [
+        'Two players (or two teams of two) take turns at the table. Your turn goes on while you pot a ball of yours on a legal shot.',
+        'Drag on the cloth to aim the cue. Then pull the cue back from the cue ball and let go, or drag the power bar beside the table: pick one in Settings or under the table.',
+        'Tap the small cue ball under the table to put spin on your shot: high to follow through, low to draw back, to one side for side spin.',
+        '**8-ball** (the default): the first ball you pot after the break makes you **solids** (1-7) or **stripes** (9-15). Pot all of yours, then call a pocket and pot the 8 in it.',
+        '**9-ball**: always hit the lowest-numbered ball on the table first. Pot the 9 on a legal shot to win.',
+        'A foul (the cue ball potted, no ball hit, the wrong ball hit first, nothing reaching a cushion) gives the other side **ball in hand**: they put the cue ball anywhere.',
+        'A win adds 12 to your [game points](guide:game-points), a tie 6, a loss 3. Games against NotSoBot add none.',
+      ],
+      ruleSets: {
+        '8ball': [
+          'You (or your team) and the other side take turns at the table: the white cue ball and 15 numbered balls. Your turn goes on while you pot one of yours.',
+          'Drag on the cloth to aim the cue, then pull it back from the cue ball and let go (or drag the power bar). Your shot must hit one of your own balls first.',
+          'After the break the table is open: the first ball you pot makes you **solids** (1-7, all one colour) or **stripes** (9-15, a band of colour), and the other side gets the rest.',
+          'Potting the cue ball, hitting nothing, or hitting one of theirs first is a foul: they get **ball in hand** and put the cue ball anywhere they like.',
+          'Pot all of yours, then call a pocket and pot the black 8 in it to win. The 8 too early, in another pocket, or with the cue ball following it in loses.',
+        ],
+        '9ball': [
+          'You (or your team) and the other side take turns at the table: the white cue ball and balls 1 to 9. Your turn goes on while you pot any ball on a legal shot.',
+          'Drag on the cloth to aim the cue, then pull it back from the cue ball and let go (or drag the power bar).',
+          'The cue ball must hit the lowest-numbered ball on the table first. Anything that drops after that counts, wherever it goes.',
+          'Potting the cue ball, hitting nothing, or hitting another ball first is a foul: the other side gets **ball in hand**. Three fouls in a row lose the rack.',
+          'Pot the 9 on a legal shot, even on the break, to win.',
+        ],
+      },
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Pool is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
+              'On the Games tab, pick **Pool**.',
+              'Press **Play** on a room with a seat free, use **Quick play**, or make your own with **New room**.',
+              'Once two players are in the room (four with **Doubles**), or the host has filled the empty seats with NotSoBots, the host presses **Start game**. Anyone else who comes in watches.',
+            ]},
+            {kind: 'text', text: 'You see the whole table from straight above, rails and pockets too: lying across the screen when it’s wide, running up it on a phone with the end you break from at the bottom. It’s drawn in 3D, so it needs a browser or device with WebGL turned on.'},
+          ],
+        },
+        {
+          id: 'shooting',
+          title: 'Shooting',
+          blocks: [
+            {kind: 'text', text: 'On your shot the cue lies behind the cue ball. Drag anywhere on the cloth to swing it round: it points from the cue ball toward your finger. For fine aim, hold **Shift**, or drag a second finger while the first is down.'},
+            {kind: 'text', text: 'Then the power, two ways; pick one under **Shot** in the Activity’s **Settings**, or with the switch under the table.'},
+            {kind: 'facts', items: [
+              {label: 'Pull back', value: 'The default. Press on the cue, drag it back away from the cue ball and let go: the further back, the harder the shot. Bring it back up to the ball to put it down without shooting.'},
+              {label: 'Power bar', value: 'Drag down the bar beside the table and let go: the further down, the harder the shot.'},
+            ]},
+            {kind: 'text', text: 'On a keyboard, **Left** and **Right** aim (finely with **Shift**), hold **Space** or **Enter** to charge (the power rises, then falls back) and let go to shoot. On a gamepad, the left stick aims and the right stick aims finely; hold **A** to charge and let go to shoot, and **B** goes back.'},
+            {kind: 'text', text: 'Every shot has a little wobble, more on a hard one, so a perfect line isn’t a sure pot.'},
+            {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
+          ],
+        },
+        {
+          id: 'spin',
+          title: 'Spin',
+          blocks: [
+            {kind: 'text', text: 'The small cue ball under the table is where your cue’s tip will hit it. Tap a point on it, or drag the dot, before you shoot; the middle is no spin.'},
+            {kind: 'list', items: [
+              'High: **follow**. The cue ball rolls on after it hits a ball.',
+              'Low: **draw**. The cue ball comes back toward you.',
+              'Left or right: **side spin**. It changes the angle the cue ball takes off a cushion.',
+              'Spin goes back to the middle after every shot.',
+              'On a keyboard, **S** turns the arrows to spin (press it again to aim); on a gamepad, **X**.',
+            ]},
+          ],
+        },
+        {
+          id: 'eight-ball',
+          title: '8-ball',
+          blocks: [
+            {kind: 'text', text: '8-ball is the default rule set. The 15 balls start in a triangle at the far end, the black 8 in its middle. The break is from behind the line across the near end (the head string): place the cue ball there, then shoot.'},
+            {kind: 'list', items: [
+              '**A legal break** pots a ball or sends at least four balls to a cushion. If it doesn’t, the other side picks: **Rerack** and break themselves, or **Play on** from where the balls lie.',
+              'The 8 potted on the break: the balls are racked again and the same side breaks.',
+              '**Open table:** after the break, the first ball potted on a legal shot picks your group, **solids** (1-7, all one colour) or **stripes** (9-15, a band of colour), and the other side gets the rest. Balls potted on the break don’t pick.',
+              'Your turn goes on while you pot one of your own. On an open table, any ball but the 8 may be hit first.',
+              'Under your name are your group’s balls still on the table. Once they’re all down, the 8 is yours.',
+              'Only the 8 is called: every other ball counts wherever it drops.',
+            ]},
+            {kind: 'text', text: 'To shoot at the 8, first **call a pocket**: tap one of the six pockets (on a keyboard press **1** to **6**; on a gamepad, **Y** goes round them). Pot the 8 there to win the rack.'},
+            {kind: 'text', text: 'Potting the 8 before your group is cleared, in another pocket than the one you called, or with the cue ball going down too, loses the rack.'},
+          ],
+        },
+        {
+          id: 'nine-ball',
+          title: '9-ball',
+          blocks: [
+            {kind: 'text', text: 'With **Rules** set to **9-ball**, only balls 1 to 9 are on the table, in a diamond with the 1 at the front and the 9 in the middle.'},
+            {kind: 'list', items: [
+              'The cue ball must hit the **lowest-numbered ball** on the table first. The balls left show under the names, lowest first.',
+              'Any ball potted on a legal shot keeps your turn, wherever it went: nothing is called.',
+              'Pot the **9** on a legal shot to win the rack, on the break too, and even when another ball knocks it in.',
+              'Three fouls in a row lose the rack. Your fouls in a row show beside your name.',
+              'A 9 potted on a foul comes back to its spot at the far end.',
+            ]},
+          ],
+        },
+        {
+          id: 'fouls',
+          title: 'Fouls and ball in hand',
+          blocks: [
+            {kind: 'text', text: 'These are fouls, in both rule sets:'},
+            {kind: 'list', items: [
+              'The cue ball goes into a pocket (a scratch).',
+              'The cue ball hits no ball.',
+              'The first ball it hits isn’t one you may hit: one of the other side’s, the 8 before your group is cleared, or in 9-ball any but the lowest.',
+              'Nothing is potted and no ball reaches a cushion after the cue ball hits one.',
+              'The shot clock runs out.',
+            ]},
+            {kind: 'text', text: 'After a foul the other side has **ball in hand**: they put the cue ball anywhere on the table where it doesn’t touch another ball (for the break, behind the head string). Drag the cue ball where you want it; it shows faded where it can’t go, and the shot controls come back once it’s down. On a keyboard, **P** turns the arrows to moving it.'},
+            {kind: 'text', text: 'Balls potted on a foul stay down, except that the 8 loses the rack, and in 9-ball the 9 comes back to its spot.'},
+          ],
+        },
+        {
+          id: 'aim-guide',
+          title: 'The aim guide',
+          blocks: [
+            {kind: 'text', text: 'The room’s **Aim guide** setting picks how much help everyone gets while aiming. It only ever shows what the cue ball hits first, never the whole shot.'},
+            {kind: 'facts', items: [
+              {label: 'Full', value: 'The default. A line from the cue ball to the first ball or cushion it would hit, a ghost ball where they’d meet, and short lines for where that ball and the cue ball head after.'},
+              {label: 'Short', value: 'The line and the ghost ball only.'},
+              {label: 'Off', value: 'Just the cue.'},
+            ]},
+          ],
+        },
+        {
+          id: 'doubles',
+          title: 'Doubles',
+          blocks: [
+            {kind: 'text', text: 'With **Doubles** on and four seated, it’s two against two. Teams go by seat, every other one: the **Star team** and the **Moon team**, each with its mark beside its players’ names.'},
+            {kind: 'list', items: [
+              'Teammates take turns at the table by innings: an inning lasts while the team keeps potting, and the team’s next inning goes to the other partner. The table goes round first Star, first Moon, second Star, second Moon.',
+              'The group, fouls in a row and ball in hand are the team’s.',
+              'Empty seats can be NotSoBots. A match only adds points when there are people on both teams.',
+            ]},
+          ],
+        },
+        {
+          id: 'races',
+          title: 'Races',
+          blocks: [
+            {kind: 'text', text: 'With **Race to** set to 2 or 3, a match is several racks: the first side to win that many wins the match. The break takes turns, and between racks the table shows how the last one ended for a few seconds. Racks won show beside the names.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'The shot clock',
+          blocks: [
+            {kind: 'text', text: 'Each shot has a clock, 45 seconds by default. When it runs out, it’s a foul: the other side gets ball in hand. That’s a warning: a second time in a row and you lose the match (in Doubles, NotSoBot takes over your seat instead). Shooting yourself clears it.'},
+            {kind: 'text', text: 'A room can turn the clock off, but global rooms always play with one. While a player is reconnecting, their clock waits.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Play solo** in the room list, with Pool picked, starts a match against NotSoBot right away: 8-ball or 9-ball, a single rack or a race to 2 or 3, and **Doubles** if you like (you and a NotSoBot partner against two NotSoBots). It runs in your browser: no room, no shot clock, and the aim guide always full. You break in your first match; after that, the side that lost does.'},
+            {kind: 'list', items: [
+              '**Easy** pots about a third of what it goes for. **Normal** pots about half and plays for its next shot. **Hard** pots three in four, tries banks off a rail, places the cue ball for its next shot, and plays a safety when nothing’s on.',
+              'Its shots run on the same table as yours, with the same rules: fouls give you ball in hand.',
+              'A match you leave unfinished is kept on that device: open Play solo with the same settings and **Continue** it.',
+              'Matches against NotSoBot don’t add to your game points or your record. Your wins against each level and rule set are kept, on your account when you’re signed in. Giving up counts as a loss.',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'text', text: 'Only the host changes these, before a match starts or after one ends.'},
+            {kind: 'facts', items: [
+              {label: 'Rules', value: '**8-ball** (the default) or **9-ball**.'},
+              {label: 'Race to', value: '**1** rack (the default), **2** or **3**.'},
+              {label: 'Shot clock', value: 'None, 30, 45 (the default) or 60 seconds a shot.'},
+              {label: 'Aim guide', value: '**Full** (the default), **Short** or **Off**.'},
+              {label: 'Doubles', value: 'Off by default. Two against two; it needs four seated.'},
+            ]},
+            {kind: 'text', text: 'Pull back or Power bar is your own setting, not the room’s: each player shoots their own way.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms, watching and points',
+          blocks: [
+            {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
+            {kind: 'list', items: [
+              'A room has two seats, or four with Doubles. Everyone else watches the match live.',
+              'The host can fill empty seats with NotSoBots (Easy or Normal). They never get points.',
+              'A win adds **12** to your [game points](guide:game-points), a tie **6** and a loss **3**. A match that ends in under 6 shots in all adds none, but still counts in your record. So does a match with people on only one side, or with a guest in a seat (someone playing without signing in).',
+              'Leaving for more than 15 seconds, or giving up, loses the match. If the room’s creator or a moderator removes a player mid-match, that player loses, and nobody gets points for the match.',
             ]},
           ],
         },

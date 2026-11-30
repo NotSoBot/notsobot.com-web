@@ -1708,6 +1708,7 @@ export const GUIDES_SPANISH: GuideBook = {
         'Tira de la pelota hacia atrás y suelta, o deslízala hacia los vasos: elige lo que prefieras en Ajustes o junto a la mesa. Una pelota que cae en un vaso se lo lleva.',
         'Encesta los dos lanzamientos de un turno y tienes las **pelotas de vuelta**: dos lanzamientos más, mientras sigas encestando los dos.',
         'Una vez por partida, al empezar tu turno o de un par de pelotas de vuelta, con 6, 4, 3 o 2 vasos a los que apuntar, **Reordenar** los junta en una forma compacta.',
+        'Dos reglas de la casa que una sala (o Jugar solo) puede activar: **Rebote vale dos** e **Islas**: canta un vaso que no toca a ningún otro, mételo y te llevas un segundo vaso.',
         'Encesta en su último vaso y tienen su **redención**: lanzan hasta que fallen. Si también vacían los tuyos, hay **prórroga** con tres vasos cada uno; si no, ganas.',
         'Juega solo contra NotSoBot en Fácil, Normal o Difícil, en tu navegador.',
         'Ganar suma 12 a tus [puntos de juego](guide:game-points), un empate 6 y perder 3. Las partidas contra NotSoBot no suman.',
@@ -1733,8 +1734,8 @@ export const GUIDES_SPANISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'En tu lanzamiento miras la mesa desde tu lado, con la pelota quieta cerca de abajo. Hay dos formas de lanzar; elige una en **Lanzamiento**, en los **Ajustes** de la Actividad, o con el interruptor bajo la mesa.'},
             {kind: 'facts', items: [
-              {label: 'Tirar hacia atrás', value: 'Por defecto. Pulsa sobre la pelota o cerca, tira hacia atrás, lejos de los vasos, y suelta. El ángulo apunta (tira abajo a la izquierda para lanzar a la derecha) y la distancia es la fuerza.'},
-              {label: 'Deslizar', value: 'Desliza hacia los vasos. El ángulo del gesto apunta, y un gesto más rápido lanza más fuerte.'},
+              {label: 'Deslizar', value: 'Por defecto. Desliza hacia los vasos. El ángulo del gesto apunta, y un gesto más rápido lanza más fuerte.'},
+              {label: 'Tirar hacia atrás', value: 'Pulsa sobre la pelota o cerca, tira hacia atrás, lejos de los vasos, y suelta. El ángulo apunta (tira abajo a la izquierda para lanzar a la derecha) y la distancia es la fuerza.'},
             ]},
             {kind: 'text', text: 'Con teclado, **Izquierda** y **Derecha** apuntan, mantén **Espacio** o **Intro** para cargar (la fuerza sube y luego vuelve a bajar) y suelta para lanzar. Con mando, el stick izquierdo apunta, mantén **A** para cargar y suelta para lanzar.'},
             {kind: 'text', text: 'Un medidor corto junto a la pelota muestra la fuerza y una marca en la mesa muestra la puntería, pero ninguna línea dice dónde caerá: cada lanzamiento tiene un pequeño temblor, más cuanto más fuerte.'},
@@ -1793,6 +1794,19 @@ export const GUIDES_SPANISH: GuideBook = {
               'Quedarte sin tiempo dos veces seguidas, salir más de 15 segundos o rendirte pierde la partida.',
             ]},
             {kind: 'text', text: 'En **Jugar otra vez**, los mismos dos vuelven a jugar y quien perdió lanza primero.'},
+          ],
+        },
+        {
+          id: 'house-rules',
+          title: 'Reglas de la casa',
+          blocks: [
+            {kind: 'text', text: 'Dos reglas opcionales, desactivadas salvo que los ajustes de la sala (o de Jugar solo) las activen. El vaso de más lo elige quien lanzó, de los vasos a los que lanza.'},
+            {kind: 'list', items: [
+              '**Rebote vale dos.** Una pelota que rebota en la mesa y luego entra se lleva su vaso y uno más.',
+              '**Islas.** Un vaso que no toca a ningún otro vaso en pie es una isla. Una vez por partida, antes de lanzar, pulsa **Isla** (**I** en un teclado, **X** en un mando) y elígela. Si metes ese vaso, te llevas un segundo; si metes otro, cuenta como siempre. **Retirar** deshace el canto antes de lanzar.',
+              'Para elegir un vaso, tócalo (los que puedes elegir se iluminan), o usa **Izquierda** y **Derecha** con **Enter**, o el stick y **A** en un mando. Si se te acaba el tiempo, se lleva por ti el vaso más suelto del fondo.',
+              'Si el vaso de más sería el último en pie, se lo lleva al momento.',
+            ]},
           ],
         },
         {
@@ -2111,6 +2125,207 @@ export const GUIDES_SPANISH: GuideBook = {
               'Una sala tiene dos puestos. Los demás miran la partida en directo: las aguas de los dos jugadores y cada disparo, pero nunca un barco que no se haya hundido.',
               'Ganar suma **12** a tus [puntos de juego](guide:game-points), empatar **6** y perder **3**. Una partida con menos de 20 disparos en total no suma nada, pero cuenta en tu historial. Igual que una partida con un invitado en cualquier puesto (alguien que juega sin iniciar sesión).',
               'Si el creador de la sala o un moderador quita a un jugador a mitad de partida, ese jugador pierde, y nadie recibe puntos por la partida.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'pool': {
+      title: 'Pool',
+      summary: 'Dos jugadores, o dos equipos de dos, se turnan en una mesa de billar vista desde arriba. Mete tu grupo y luego la 8 en la tronera que cantes, o juega a bola 9 y mete la 9.',
+      quick: [
+        'Dos jugadores (o dos equipos de dos) se turnan en la mesa. Tu turno sigue mientras metas una bola tuya con un tiro válido.',
+        'Arrastra sobre el paño para apuntar el taco. Luego tira del taco hacia atrás desde la bola blanca y suelta, o arrastra la barra de fuerza junto a la mesa: elige una en Ajustes o bajo la mesa.',
+        'Toca la pequeña bola blanca bajo la mesa para dar efecto al tiro: arriba para que siga, abajo para que vuelva, a un lado para efecto lateral.',
+        '**Bola 8** (por defecto): la primera bola que metas tras el saque te da las **lisas** (1-7) o las **rayadas** (9-15). Mete todas las tuyas, luego canta una tronera y mete la 8 en ella.',
+        '**Bola 9**: golpea siempre primero la bola de número más bajo de la mesa. Mete la 9 con un tiro válido para ganar.',
+        'Una falta (meter la blanca, no tocar ninguna bola, tocar primero la que no toca, que nada llegue a una banda) da al otro lado **bola en mano**: ponen la blanca donde quieran.',
+        'Ganar suma 12 a tus [puntos de juego](guide:game-points), un empate 6 y perder 3. Las partidas contra NotSoBot no suman.',
+      ],
+      ruleSets: {
+        '8ball': [
+          'Tú (o tu equipo) y el otro lado os turnáis en la mesa: la bola blanca y 15 bolas numeradas. Tu turno sigue mientras metas una de las tuyas.',
+          'Arrastra sobre el paño para apuntar el taco, luego tira de él hacia atrás desde la blanca y suelta (o arrastra la barra de fuerza). Tu tiro tiene que tocar primero una de tus bolas.',
+          'Tras el saque la mesa está abierta: la primera bola que metas te da las **lisas** (1-7, de un solo color) o las **rayadas** (9-15, con una franja de color), y el otro lado se queda las demás.',
+          'Meter la blanca, no tocar nada o tocar primero una de las suyas es falta: tienen **bola en mano** y ponen la blanca donde quieran.',
+          'Mete todas las tuyas, luego canta una tronera y mete la 8 negra en ella para ganar. La 8 antes de tiempo, en otra tronera o con la blanca detrás pierde.',
+        ],
+        '9ball': [
+          'Tú (o tu equipo) y el otro lado os turnáis en la mesa: la bola blanca y las bolas del 1 al 9. Tu turno sigue mientras metas cualquier bola con un tiro válido.',
+          'Arrastra sobre el paño para apuntar el taco, luego tira de él hacia atrás desde la blanca y suelta (o arrastra la barra de fuerza).',
+          'La blanca tiene que tocar primero la bola de número más bajo de la mesa. Lo que entre después cuenta, vaya donde vaya.',
+          'Meter la blanca, no tocar nada o tocar primero otra bola es falta: el otro lado tiene **bola en mano**. Tres faltas seguidas pierden la ronda.',
+          'Mete la 9 con un tiro válido, incluso en el saque, para ganar.',
+        ],
+      },
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una partida',
+          blocks: [
+            {kind: 'text', text: 'Pool se juega en salas en la Actividad de Discord de NotSoBot y en notsogames.com, como [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Usa `/games play` en un canal, o pulsa **Mess Around** en NotSoBot en el lanzador de apps de Discord y elige **Juegos**.',
+              'En la pestaña Juegos, elige **Pool**.',
+              'Pulsa **Jugar** en una sala con un puesto libre, usa **Partida rápida**, o crea la tuya con **Nueva sala**.',
+              'Cuando hay dos jugadores en la sala (cuatro con **Dobles**), o el anfitrión ha ocupado los puestos libres con NotSoBots, el anfitrión pulsa **Empezar partida**. Quien llegue después mira.',
+            ]},
+            {kind: 'text', text: 'Ves la mesa entera desde arriba, con bandas y troneras: tumbada a lo ancho cuando la pantalla es ancha, y a lo alto en un teléfono, con el lado desde el que sacas abajo. Se dibuja en 3D, así que necesita un navegador o dispositivo con WebGL activado.'},
+          ],
+        },
+        {
+          id: 'shooting',
+          title: 'Tirar',
+          blocks: [
+            {kind: 'text', text: 'En tu tiro el taco está detrás de la bola blanca. Arrastra en cualquier parte del paño para girarlo: apunta desde la blanca hacia tu dedo. Para apuntar fino, mantén **Mayús**, o arrastra un segundo dedo mientras el primero sigue abajo.'},
+            {kind: 'text', text: 'Luego la fuerza, de dos formas; elige una en **Tiro**, en los **Ajustes** de la Actividad, o con el interruptor bajo la mesa.'},
+            {kind: 'facts', items: [
+              {label: 'Tirar hacia atrás', value: 'Por defecto. Pulsa sobre el taco, llévalo hacia atrás, lejos de la blanca, y suelta: cuanto más atrás, más fuerte el tiro. Vuelve a acercarlo a la bola para dejarlo sin tirar.'},
+              {label: 'Barra de fuerza', value: 'Arrastra hacia abajo la barra junto a la mesa y suelta: cuanto más abajo, más fuerte el tiro.'},
+            ]},
+            {kind: 'text', text: 'Con teclado, **Izquierda** y **Derecha** apuntan (fino con **Mayús**), mantén **Espacio** o **Intro** para cargar (la fuerza sube y luego vuelve a bajar) y suelta para tirar. Con mando, el stick izquierdo apunta y el derecho apunta fino; mantén **A** para cargar y suelta para tirar, y **B** vuelve atrás.'},
+            {kind: 'text', text: 'Cada tiro tiene un pequeño temblor, más cuanto más fuerte, así que una línea perfecta no es una bola metida segura.'},
+            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla (en un teléfono, en el menú ⋮), termina la partida como derrota tuya. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
+          ],
+        },
+        {
+          id: 'spin',
+          title: 'Efecto',
+          blocks: [
+            {kind: 'text', text: 'La pequeña bola blanca bajo la mesa es donde la punta del taco la golpeará. Toca un punto de ella, o arrastra el punto, antes de tirar; el centro es sin efecto.'},
+            {kind: 'list', items: [
+              'Arriba: **seguir**. La blanca sigue rodando después de tocar una bola.',
+              'Abajo: **retroceso**. La blanca vuelve hacia ti.',
+              'Izquierda o derecha: **efecto lateral**. Cambia el ángulo con el que la blanca sale de una banda.',
+              'El efecto vuelve al centro después de cada tiro.',
+              'Con teclado, **S** pasa las flechas al efecto (púlsala otra vez para apuntar); con mando, **X**.',
+            ]},
+          ],
+        },
+        {
+          id: 'eight-ball',
+          title: 'Bola 8',
+          blocks: [
+            {kind: 'text', text: 'Bola 8 son las reglas por defecto. Las 15 bolas empiezan en un triángulo al fondo, con la 8 negra en el medio. El saque es desde detrás de la línea que cruza el lado cercano (la línea de cabecera): pon ahí la blanca y tira.'},
+            {kind: 'list', items: [
+              '**Un saque válido** mete una bola o lleva al menos cuatro bolas a una banda. Si no, elige el otro lado: **Recolocar** y sacar ellos, o **Jugar así** desde donde están las bolas.',
+              'La 8 metida en el saque: las bolas se vuelven a colocar y saca el mismo lado.',
+              '**Mesa abierta:** tras el saque, la primera bola metida con un tiro válido elige tu grupo, **lisas** (1-7, de un solo color) o **rayadas** (9-15, con una franja de color), y el otro lado se queda las demás. Las bolas metidas en el saque no eligen.',
+              'Tu turno sigue mientras metas una de las tuyas. Con la mesa abierta, se puede tocar primero cualquier bola menos la 8.',
+              'Bajo tu nombre están las bolas de tu grupo que siguen en la mesa. Cuando caen todas, la 8 es tuya.',
+              'Solo se canta la 8: las demás bolas cuentan entren donde entren.',
+            ]},
+            {kind: 'text', text: 'Para tirar a la 8, primero **canta una tronera**: toca una de las seis troneras (con teclado pulsa **1** a **6**; con mando, **Y** las recorre). Mete ahí la 8 para ganar la ronda.'},
+            {kind: 'text', text: 'Meter la 8 antes de vaciar tu grupo, en otra tronera que la cantada, o con la blanca entrando también, pierde la ronda.'},
+          ],
+        },
+        {
+          id: 'nine-ball',
+          title: 'Bola 9',
+          blocks: [
+            {kind: 'text', text: 'Con **Reglas** en **Bola 9**, en la mesa solo están las bolas del 1 al 9, en un rombo con la 1 delante y la 9 en el medio.'},
+            {kind: 'list', items: [
+              'La blanca tiene que tocar primero la **bola de número más bajo** de la mesa. Las bolas que quedan se ven bajo los nombres, de menor a mayor.',
+              'Cualquier bola metida con un tiro válido mantiene tu turno, entre donde entre: no se canta nada.',
+              'Mete la **9** con un tiro válido para ganar la ronda, también en el saque, e incluso cuando otra bola la empuja dentro.',
+              'Tres faltas seguidas pierden la ronda. Tus faltas seguidas se ven junto a tu nombre.',
+              'Una 9 metida en una falta vuelve a su punto al fondo de la mesa.',
+            ]},
+          ],
+        },
+        {
+          id: 'fouls',
+          title: 'Faltas y bola en mano',
+          blocks: [
+            {kind: 'text', text: 'Esto es falta, con las dos reglas:'},
+            {kind: 'list', items: [
+              'La blanca entra en una tronera.',
+              'La blanca no toca ninguna bola.',
+              'La primera bola que toca no es una que puedas tocar: una del otro lado, la 8 antes de vaciar tu grupo, o en bola 9 cualquiera que no sea la más baja.',
+              'No entra nada y ninguna bola llega a una banda después de que la blanca toque una.',
+              'Se acaba el reloj de tiro.',
+            ]},
+            {kind: 'text', text: 'Tras una falta el otro lado tiene **bola en mano**: pone la blanca en cualquier punto de la mesa donde no toque otra bola (para el saque, detrás de la línea de cabecera). Arrastra la blanca adonde la quieras; se ve apagada donde no puede ir, y los controles de tiro vuelven cuando está colocada. Con teclado, **P** pasa las flechas a moverla.'},
+            {kind: 'text', text: 'Las bolas metidas en una falta se quedan dentro, salvo que la 8 pierde la ronda, y en bola 9 la 9 vuelve a su punto.'},
+          ],
+        },
+        {
+          id: 'aim-guide',
+          title: 'La guía de puntería',
+          blocks: [
+            {kind: 'text', text: 'El ajuste **Guía de puntería** de la sala elige cuánta ayuda tienen todos al apuntar. Solo muestra lo que la blanca toca primero, nunca el tiro entero.'},
+            {kind: 'facts', items: [
+              {label: 'Completa', value: 'Por defecto. Una línea desde la blanca hasta la primera bola o banda que tocaría, una bola fantasma donde se encontrarían, y líneas cortas hacia donde irán esa bola y la blanca después.'},
+              {label: 'Corta', value: 'Solo la línea y la bola fantasma.'},
+              {label: 'Desactivada', value: 'Solo el taco.'},
+            ]},
+          ],
+        },
+        {
+          id: 'doubles',
+          title: 'Dobles',
+          blocks: [
+            {kind: 'text', text: 'Con **Dobles** activado y cuatro sentados, se juega dos contra dos. Los equipos van por asiento, uno sí y uno no: el **Equipo Estrella** y el **Equipo Luna**, cada uno con su marca junto a los nombres de sus jugadores.'},
+            {kind: 'list', items: [
+              'Los compañeros se turnan en la mesa por entradas: una entrada dura mientras el equipo siga metiendo, y la siguiente entrada del equipo es del otro compañero. La mesa va por turnos: primero de Estrella, primero de Luna, segundo de Estrella, segundo de Luna.',
+              'El grupo, las faltas seguidas y la bola en mano son del equipo.',
+              'Los puestos libres pueden ser NotSoBots. Una partida solo suma puntos cuando hay personas en los dos equipos.',
+            ]},
+          ],
+        },
+        {
+          id: 'races',
+          title: 'Carreras',
+          blocks: [
+            {kind: 'text', text: 'Con **Carrera** en 2 o 3, una partida son varias rondas: el primer lado que gane esas rondas gana la partida. El saque va por turnos, y entre rondas la mesa muestra unos segundos cómo terminó la última. Las rondas ganadas se ven junto a los nombres.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'El reloj de tiro',
+          blocks: [
+            {kind: 'text', text: 'Cada tiro tiene un reloj, 45 segundos por defecto. Cuando se acaba, es falta: el otro lado tiene bola en mano. Es un aviso: una segunda vez seguida y pierdes la partida (en Dobles, NotSoBot ocupa tu puesto). Tirar tú lo borra.'},
+            {kind: 'text', text: 'Una sala puede quitar el reloj, pero las salas globales siempre juegan con uno. Mientras un jugador se reconecta, su reloj espera.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jugar contra NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Jugar solo** en la lista de salas, con Pool elegido, empieza al momento una partida contra NotSoBot: bola 8 o bola 9, una sola ronda o una carrera a 2 o 3, y **Dobles** si quieres (tú y un compañero NotSoBot contra dos NotSoBots). Va en tu navegador: sin sala, sin reloj de tiro y con la guía de tiro siempre completa. En tu primera partida sacas tú; después, el lado que perdió.'},
+            {kind: 'list', items: [
+              '**Fácil** mete alrededor de un tercio de lo que intenta. **Normal** mete alrededor de la mitad y juega para su siguiente tiro. **Difícil** mete tres de cada cuatro, prueba bandas, coloca la blanca para el siguiente tiro y juega una defensa cuando no hay nada.',
+              'Sus tiros van en la misma mesa que los tuyos y con las mismas reglas: sus faltas te dan bola en mano.',
+              'Una partida que dejas a medias se guarda en ese dispositivo: abre Jugar solo con los mismos ajustes y pulsa **Continuar**.',
+              'Las partidas contra NotSoBot no suman puntos de juego ni cuentan en tu historial. Tus victorias contra cada nivel y reglas se guardan, en tu cuenta si has iniciado sesión. Rendirse cuenta como derrota.',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes',
+          blocks: [
+            {kind: 'text', text: 'Solo el anfitrión los cambia, antes de que empiece una partida o después de que termine.'},
+            {kind: 'facts', items: [
+              {label: 'Reglas', value: '**Bola 8** (por defecto) o **Bola 9**.'},
+              {label: 'Carrera', value: '**1** ronda (por defecto), **2** o **3**.'},
+              {label: 'Reloj de tiro', value: 'Ninguno, 30, 45 (por defecto) o 60 segundos por tiro.'},
+              {label: 'Guía de puntería', value: '**Completa** (por defecto), **Corta** o **Desactivada**.'},
+              {label: 'Dobles', value: 'Desactivado por defecto. Dos contra dos; necesita cuatro sentados.'},
+            ]},
+            {kind: 'text', text: 'Tirar hacia atrás o Barra de fuerza es un ajuste tuyo, no de la sala: cada jugador tira a su manera.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas, mirar y puntos',
+          blocks: [
+            {kind: 'text', text: 'Las salas funcionan igual que las de Flag Guesser: de este servidor o globales, con contraseña o solo para mirar, el anfitrión y el creador, quitar a gente e invitaciones. Mira [las salas de Flag Guesser](guide:flag-guesser#rooms) para los detalles.'},
+            {kind: 'list', items: [
+              'Una sala tiene dos puestos, o cuatro con Dobles. Los demás miran la partida en directo.',
+              'El anfitrión puede ocupar los puestos libres con NotSoBots (Fácil o Normal). Nunca reciben puntos.',
+              'Ganar suma **12** a tus [puntos de juego](guide:game-points), empatar **6** y perder **3**. Una partida que termina con menos de 6 tiros en total no suma nada, pero cuenta en tu historial. Igual que una partida con personas en un solo lado, o con un invitado en un puesto (alguien que juega sin iniciar sesión).',
+              'Irte más de 15 segundos, o rendirte, pierde la partida. Si el creador de la sala o un moderador quita a un jugador a mitad de partida, ese jugador pierde, y nadie recibe puntos por la partida.',
             ]},
           ],
         },

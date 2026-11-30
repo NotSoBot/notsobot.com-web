@@ -1708,6 +1708,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         'Puxe a bola para trás e solte, ou deslize na direção dos copos: escolha o que preferir em Configurações ou ao lado da mesa. Uma bola que cai num copo tira esse copo.',
         'Acerte os dois arremessos de uma vez e **as bolas voltam**: mais dois arremessos, enquanto você continuar acertando os dois.',
         'Uma vez por partida, no começo da sua vez ou de um par de bolas que voltam, com 6, 4, 3 ou 2 copos para mirar, **Reorganizar** junta os copos numa forma compacta.',
+        'Duas regras da casa que uma sala (ou o Jogar sozinho) pode ligar: **Quique vale dois** e **Ilhas**: chame um copo que não encosta em nenhum outro, acerte e leve um segundo copo.',
         'Acerte o último copo deles e eles têm a **redenção**: arremessam até errar. Se esvaziarem os seus também, tem **prorrogação** com três copos para cada um; se não, você vence.',
         'Jogue sozinho contra o NotSoBot no Fácil, Normal ou Difícil, no seu navegador.',
         'Vencer soma 12 aos seus [pontos de jogo](guide:game-points), empatar 6 e perder 3. Partidas contra o NotSoBot não somam.',
@@ -1733,8 +1734,8 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Na sua vez você olha a mesa do seu lado, com a bola parada perto da parte de baixo. Há dois jeitos de arremessar; escolha um em **Arremesso**, nas **Configurações** da Atividade, ou com a chave embaixo da mesa.'},
             {kind: 'facts', items: [
-              {label: 'Puxar e soltar', value: 'O padrão. Toque na bola ou perto dela, puxe para trás, longe dos copos, e solte. O ângulo mira (puxe para baixo e para a esquerda para arremessar para a direita) e a distância é a força.'},
-              {label: 'Deslizar', value: 'Deslize na direção dos copos. O ângulo do gesto mira, e um gesto mais rápido arremessa mais forte.'},
+              {label: 'Deslizar', value: 'O padrão. Deslize na direção dos copos. O ângulo do gesto mira, e um gesto mais rápido arremessa mais forte.'},
+              {label: 'Puxar e soltar', value: 'Toque na bola ou perto dela, puxe para trás, longe dos copos, e solte. O ângulo mira (puxe para baixo e para a esquerda para arremessar para a direita) e a distância é a força.'},
             ]},
             {kind: 'text', text: 'No teclado, **Esquerda** e **Direita** miram, segure **Espaço** ou **Enter** para carregar (a força sobe e depois desce de novo) e solte para arremessar. No controle, o analógico esquerdo mira, segure **A** para carregar e solte para arremessar.'},
             {kind: 'text', text: 'Um medidor curto ao lado da bola mostra a força e uma marca na mesa mostra a mira, mas nenhuma linha mostra onde ela vai cair: todo arremesso tem um pouco de tremida, e um mais forte tem mais.'},
@@ -1793,6 +1794,19 @@ export const GUIDES_PORTUGUESE: GuideBook = {
               'Ficar sem tempo duas vezes seguidas, sair por mais de 15 segundos ou desistir perde a partida.',
             ]},
             {kind: 'text', text: 'Em **Jogar de novo**, os mesmos dois jogam de novo e quem perdeu arremessa primeiro.'},
+          ],
+        },
+        {
+          id: 'house-rules',
+          title: 'Regras da casa',
+          blocks: [
+            {kind: 'text', text: 'Duas regras opcionais, desligadas a não ser que as configurações da sala (ou do Jogar sozinho) as liguem. O copo a mais é escolhido por quem jogou, entre os copos em que mira.'},
+            {kind: 'list', items: [
+              '**Quique vale dois.** Uma bola que quica na mesa e depois entra leva o seu copo e mais um.',
+              '**Ilhas.** Um copo que não encosta em nenhum outro copo de pé é uma ilha. Uma vez por partida, antes de jogar, toque em **Ilha** (**I** no teclado, **X** no controle) e escolha o copo. Acertou esse copo, você leva um segundo; acertou outro, conta como sempre. **Desfazer** cancela a chamada antes de jogar.',
+              'Para escolher um copo, toque nele (os que dá para escolher ficam acesos), ou use **Esquerda** e **Direita** com **Enter**, ou o analógico e **A** no controle. Se o seu tempo acabar, o copo mais solto do fundo é levado por você.',
+              'Se o copo a mais for o último de pé, ele sai na hora.',
+            ]},
           ],
         },
         {
@@ -2111,6 +2125,207 @@ export const GUIDES_PORTUGUESE: GuideBook = {
               'Uma sala tem dois lugares. Os outros assistem à partida ao vivo: as águas dos dois jogadores e cada tiro, mas nunca um navio que não foi afundado.',
               'Uma vitória soma **12** aos seus [pontos de jogo](guide:game-points), um empate **6** e uma derrota **3**. Uma partida com menos de 20 tiros no total não soma nada, mas conta no seu histórico. O mesmo vale para uma partida com um convidado em qualquer lugar (alguém jogando sem entrar na conta).',
               'Se o criador da sala ou um moderador remover um jogador no meio da partida, esse jogador perde, e ninguém ganha pontos pela partida.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'pool': {
+      title: 'Pool',
+      summary: 'Dois jogadores, ou duas duplas, se revezam numa mesa de sinuca vista de cima. Encaçape o seu grupo e depois a 8 na caçapa que você cantar, ou jogue bola 9 e encaçape a 9.',
+      quick: [
+        'Dois jogadores (ou duas duplas) se revezam na mesa. A sua vez continua enquanto você encaçapar uma bola sua numa tacada válida.',
+        'Arraste no pano para mirar o taco. Depois puxe o taco para trás da bola branca e solte, ou arraste a barra de força ao lado da mesa: escolha um em Configurações ou embaixo da mesa.',
+        'Toque na pequena bola branca embaixo da mesa para dar efeito à tacada: em cima para seguir, embaixo para voltar, de lado para efeito lateral.',
+        '**Bola 8** (o padrão): a primeira bola que você encaçapar depois da saída te dá as **lisas** (1-7) ou as **listradas** (9-15). Encaçape todas as suas, depois cante uma caçapa e encaçape a 8 nela.',
+        '**Bola 9**: acerte sempre primeiro a bola de número mais baixo na mesa. Encaçape a 9 numa tacada válida para vencer.',
+        'Uma falta (encaçapar a branca, não acertar nenhuma bola, acertar primeiro a bola errada, nada chegar a uma tabela) dá ao outro lado **bola na mão**: eles põem a branca onde quiserem.',
+        'Vencer soma 12 aos seus [pontos de jogo](guide:game-points), empatar 6 e perder 3. Partidas contra o NotSoBot não somam.',
+      ],
+      ruleSets: {
+        '8ball': [
+          'Você (ou sua dupla) e o outro lado se revezam na mesa: a bola branca e 15 bolas numeradas. A sua vez continua enquanto você encaçapar uma das suas.',
+          'Arraste no pano para mirar o taco, depois puxe ele para trás da branca e solte (ou arraste a barra de força). A sua tacada tem que acertar primeiro uma bola sua.',
+          'Depois da saída a mesa está aberta: a primeira bola que você encaçapar te dá as **lisas** (1-7, de uma cor só) ou as **listradas** (9-15, com uma faixa de cor), e o outro lado fica com as outras.',
+          'Encaçapar a branca, não acertar nada ou acertar primeiro uma das deles é falta: eles têm **bola na mão** e põem a branca onde quiserem.',
+          'Encaçape todas as suas, depois cante uma caçapa e encaçape a 8 preta nela para vencer. A 8 antes da hora, em outra caçapa ou com a branca caindo junto perde.',
+        ],
+        '9ball': [
+          'Você (ou sua dupla) e o outro lado se revezam na mesa: a bola branca e as bolas de 1 a 9. A sua vez continua enquanto você encaçapar qualquer bola numa tacada válida.',
+          'Arraste no pano para mirar o taco, depois puxe ele para trás da branca e solte (ou arraste a barra de força).',
+          'A branca tem que acertar primeiro a bola de número mais baixo na mesa. O que cair depois conta, onde quer que caia.',
+          'Encaçapar a branca, não acertar nada ou acertar primeiro outra bola é falta: o outro lado tem **bola na mão**. Três faltas seguidas perdem a rodada.',
+          'Encaçape a 9 numa tacada válida, até na saída, para vencer.',
+        ],
+      },
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começar uma partida',
+          blocks: [
+            {kind: 'text', text: 'Pool é jogado em salas na Atividade do Discord do NotSoBot e no notsogames.com, como o [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Use `/games play` em um canal, ou toque em **Mess Around** no NotSoBot no lançador de apps do Discord e escolha **Jogos**.',
+              'Na aba Jogos, escolha **Pool**.',
+              'Toque em **Jogar** em uma sala com um lugar livre, use **Jogo rápido**, ou crie a sua com **Nova sala**.',
+              'Quando houver dois jogadores na sala (quatro com **Duplas**), ou o anfitrião tiver preenchido os lugares vazios com NotSoBots, o anfitrião toca em **Começar jogo**. Quem entrar depois assiste.',
+            ]},
+            {kind: 'text', text: 'Você vê a mesa inteira de cima, com tabelas e caçapas: deitada na tela quando ela é larga, e em pé no celular, com o lado de onde você sai embaixo. Ela é desenhada em 3D, então precisa de um navegador ou aparelho com WebGL ligado.'},
+          ],
+        },
+        {
+          id: 'shooting',
+          title: 'Dar a tacada',
+          blocks: [
+            {kind: 'text', text: 'Na sua tacada o taco fica atrás da bola branca. Arraste em qualquer lugar do pano para girar ele: ele aponta da branca na direção do seu dedo. Para mirar com precisão, segure **Shift**, ou arraste um segundo dedo enquanto o primeiro continua na tela.'},
+            {kind: 'text', text: 'Depois a força, de dois jeitos; escolha um em **Tacada**, nas **Configurações** da Atividade, ou com a chave embaixo da mesa.'},
+            {kind: 'facts', items: [
+              {label: 'Puxar e soltar', value: 'O padrão. Toque no taco, puxe ele para trás, longe da branca, e solte: quanto mais para trás, mais forte a tacada. Traga ele de volta até a bola para largar sem tacar.'},
+              {label: 'Barra de força', value: 'Arraste para baixo a barra ao lado da mesa e solte: quanto mais para baixo, mais forte a tacada.'},
+            ]},
+            {kind: 'text', text: 'No teclado, **Esquerda** e **Direita** miram (com precisão segurando **Shift**), segure **Espaço** ou **Enter** para carregar (a força sobe e depois desce de novo) e solte para tacar. No controle, o analógico esquerdo mira e o direito mira com precisão; segure **A** para carregar e solte para tacar, e **B** volta.'},
+            {kind: 'text', text: 'Toda tacada tem um pouco de tremida, e uma mais forte tem mais, então uma linha perfeita não é bola caída na certa.'},
+            {kind: 'tip', text: '**Desistir**, a bandeira no alto da tela (no celular, no menu ⋮), encerra a partida como derrota sua. Antes pergunta, numa caixa com **Continuar jogando**.'},
+          ],
+        },
+        {
+          id: 'spin',
+          title: 'Efeito',
+          blocks: [
+            {kind: 'text', text: 'A pequena bola branca embaixo da mesa é onde a ponta do taco vai bater nela. Toque num ponto dela, ou arraste o ponto, antes de tacar; o meio é sem efeito.'},
+            {kind: 'list', items: [
+              'Em cima: **seguir**. A branca continua rolando depois de bater numa bola.',
+              'Embaixo: **puxar**. A branca volta na sua direção.',
+              'Esquerda ou direita: **efeito lateral**. Muda o ângulo com que a branca sai de uma tabela.',
+              'O efeito volta para o meio depois de cada tacada.',
+              'No teclado, **S** passa as setas para o efeito (aperte de novo para mirar); no controle, **X**.',
+            ]},
+          ],
+        },
+        {
+          id: 'eight-ball',
+          title: 'Bola 8',
+          blocks: [
+            {kind: 'text', text: 'Bola 8 é a regra padrão. As 15 bolas começam num triângulo no fundo, com a 8 preta no meio. A saída é de trás da linha que cruza o lado de perto (a linha de cabeceira): ponha a branca ali e taque.'},
+            {kind: 'list', items: [
+              '**Uma saída válida** encaçapa uma bola ou leva pelo menos quatro bolas a uma tabela. Se não, o outro lado escolhe: **Rearrumar** e sair eles, ou **Jogar assim** de onde as bolas estão.',
+              'A 8 encaçapada na saída: as bolas são arrumadas de novo e o mesmo lado sai.',
+              '**Mesa aberta:** depois da saída, a primeira bola encaçapada numa tacada válida escolhe o seu grupo, **lisas** (1-7, de uma cor só) ou **listradas** (9-15, com uma faixa de cor), e o outro lado fica com as outras. Bolas encaçapadas na saída não escolhem.',
+              'A sua vez continua enquanto você encaçapar uma das suas. Com a mesa aberta, qualquer bola menos a 8 pode ser acertada primeiro.',
+              'Embaixo do seu nome ficam as bolas do seu grupo que ainda estão na mesa. Quando caírem todas, a 8 é sua.',
+              'Só a 8 é cantada: as outras bolas contam onde quer que caiam.',
+            ]},
+            {kind: 'text', text: 'Para tacar na 8, primeiro **cante uma caçapa**: toque numa das seis caçapas (no teclado aperte **1** a **6**; no controle, **Y** passa por elas). Encaçape a 8 ali para vencer a rodada.'},
+            {kind: 'text', text: 'Encaçapar a 8 antes de limpar o seu grupo, numa caçapa diferente da cantada, ou com a branca caindo junto, perde a rodada.'},
+          ],
+        },
+        {
+          id: 'nine-ball',
+          title: 'Bola 9',
+          blocks: [
+            {kind: 'text', text: 'Com **Regras** em **Bola 9**, só as bolas de 1 a 9 ficam na mesa, num losango com a 1 na frente e a 9 no meio.'},
+            {kind: 'list', items: [
+              'A branca tem que acertar primeiro a **bola de número mais baixo** na mesa. As bolas que restam aparecem embaixo dos nomes, da menor para a maior.',
+              'Qualquer bola encaçapada numa tacada válida mantém a sua vez, onde quer que caia: nada é cantado.',
+              'Encaçape a **9** numa tacada válida para vencer a rodada, até na saída, e mesmo quando outra bola empurra ela para dentro.',
+              'Três faltas seguidas perdem a rodada. As suas faltas seguidas aparecem ao lado do seu nome.',
+              'Uma 9 encaçapada numa falta volta para o seu ponto no fundo da mesa.',
+            ]},
+          ],
+        },
+        {
+          id: 'fouls',
+          title: 'Faltas e bola na mão',
+          blocks: [
+            {kind: 'text', text: 'Isto é falta, nas duas regras:'},
+            {kind: 'list', items: [
+              'A branca cai numa caçapa.',
+              'A branca não acerta nenhuma bola.',
+              'A primeira bola que ela acerta não é uma que você pode acertar: uma do outro lado, a 8 antes de limpar o seu grupo, ou na bola 9 qualquer uma que não seja a mais baixa.',
+              'Nada cai e nenhuma bola chega a uma tabela depois que a branca acerta uma.',
+              'O relógio da tacada acaba.',
+            ]},
+            {kind: 'text', text: 'Depois de uma falta o outro lado tem **bola na mão**: põe a branca em qualquer lugar da mesa onde ela não encoste em outra bola (para a saída, atrás da linha de cabeceira). Arraste a branca para onde quiser; ela fica apagada onde não pode ficar, e os controles da tacada voltam quando ela está posta. No teclado, **P** passa as setas para mover ela.'},
+            {kind: 'text', text: 'Bolas encaçapadas numa falta ficam dentro, só que a 8 perde a rodada, e na bola 9 a 9 volta para o seu ponto.'},
+          ],
+        },
+        {
+          id: 'aim-guide',
+          title: 'O guia de mira',
+          blocks: [
+            {kind: 'text', text: 'A configuração **Guia de mira** da sala escolhe quanta ajuda todo mundo tem ao mirar. Ele só mostra o que a branca acerta primeiro, nunca a tacada inteira.'},
+            {kind: 'facts', items: [
+              {label: 'Completo', value: 'O padrão. Uma linha da branca até a primeira bola ou tabela que ela acertaria, uma bola fantasma onde elas se encontrariam, e linhas curtas para onde essa bola e a branca vão depois.'},
+              {label: 'Curto', value: 'Só a linha e a bola fantasma.'},
+              {label: 'Desligado', value: 'Só o taco.'},
+            ]},
+          ],
+        },
+        {
+          id: 'doubles',
+          title: 'Duplas',
+          blocks: [
+            {kind: 'text', text: 'Com **Duplas** ligado e quatro sentados, é dois contra dois. As equipes vão pelo lugar, um sim, um não: a **Equipe Estrela** e a **Equipe Lua**, cada uma com a sua marca ao lado dos nomes dos seus jogadores.'},
+            {kind: 'list', items: [
+              'Os parceiros se revezam na mesa por entradas: uma entrada dura enquanto a equipe continuar encaçapando, e a próxima entrada da equipe é do outro parceiro. A mesa roda assim: primeiro da Estrela, primeiro da Lua, segundo da Estrela, segundo da Lua.',
+              'O grupo, as faltas seguidas e a bola na mão são da equipe.',
+              'Lugares vazios podem ser NotSoBots. Uma partida só soma pontos quando há pessoas nas duas equipes.',
+            ]},
+          ],
+        },
+        {
+          id: 'races',
+          title: 'Corridas',
+          blocks: [
+            {kind: 'text', text: 'Com **Corrida** em 2 ou 3, uma partida tem várias rodadas: o primeiro lado a vencer essa quantidade vence a partida. A saída se reveza, e entre as rodadas a mesa mostra por alguns segundos como a última terminou. As rodadas vencidas aparecem ao lado dos nomes.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'O relógio da tacada',
+          blocks: [
+            {kind: 'text', text: 'Cada tacada tem um relógio, 45 segundos por padrão. Quando ele acaba, é falta: o outro lado tem bola na mão. É um aviso: uma segunda vez seguida e você perde a partida (em Duplas, o NotSoBot assume o seu lugar). Tacar você mesmo zera.'},
+            {kind: 'text', text: 'Uma sala pode desligar o relógio, mas as salas globais sempre jogam com um. Enquanto um jogador reconecta, o relógio dele espera.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jogando contra o NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Jogar sozinho** na lista de salas, com Pool escolhido, começa na hora uma partida contra o NotSoBot: bola 8 ou bola 9, uma rodada só ou uma corrida até 2 ou 3, e **Duplas** se quiser (você e um parceiro NotSoBot contra dois NotSoBots). Roda no seu navegador: sem sala, sem relógio de tacada e com a guia de mira sempre completa. Na sua primeira partida você sai; depois, sai o lado que perdeu.'},
+            {kind: 'list', items: [
+              '**Fácil** encaçapa cerca de um terço do que tenta. **Normal** encaçapa cerca de metade e joga pensando na próxima tacada. **Difícil** encaçapa três de cada quatro, tenta tabelas, deixa a branca para a próxima tacada e joga uma defesa quando não há nada.',
+              'As tacadas dele rodam na mesma mesa que as suas e com as mesmas regras: as faltas dele dão bola na mão para você.',
+              'Uma partida que você deixa pela metade fica guardada nesse dispositivo: abra Jogar sozinho com as mesmas opções e toque em **Continuar**.',
+              'Partidas contra o NotSoBot não somam pontos de jogo nem contam no seu histórico. Suas vitórias contra cada nível e regra ficam guardadas, na sua conta se você estiver conectado. Desistir conta como derrota.',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Configurações',
+          blocks: [
+            {kind: 'text', text: 'Só o anfitrião muda isso, antes de uma partida começar ou depois que ela termina.'},
+            {kind: 'facts', items: [
+              {label: 'Regras', value: '**Bola 8** (o padrão) ou **Bola 9**.'},
+              {label: 'Corrida', value: '**1** rodada (o padrão), **2** ou **3**.'},
+              {label: 'Relógio da tacada', value: 'Nenhum, 30, 45 (o padrão) ou 60 segundos por tacada.'},
+              {label: 'Guia de mira', value: '**Completo** (o padrão), **Curto** ou **Desligado**.'},
+              {label: 'Duplas', value: 'Desligado por padrão. Dois contra dois; precisa de quatro sentados.'},
+            ]},
+            {kind: 'text', text: 'Puxar e soltar ou Barra de força é uma configuração sua, não da sala: cada jogador taca do seu jeito.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas, assistir e pontos',
+          blocks: [
+            {kind: 'text', text: 'As salas funcionam igual às do Flag Guesser: deste servidor ou globais, com senha ou só para assistir, o anfitrião e o criador, remover pessoas e convites. Veja [as salas do Flag Guesser](guide:flag-guesser#rooms) para os detalhes.'},
+            {kind: 'list', items: [
+              'Uma sala tem dois lugares, ou quatro com Duplas. Os outros assistem à partida ao vivo.',
+              'O anfitrião pode preencher os lugares vazios com NotSoBots (Fácil ou Normal). Eles nunca ganham pontos.',
+              'Vencer soma **12** aos seus [pontos de jogo](guide:game-points), empatar **6** e perder **3**. Uma partida que termina com menos de 6 tacadas no total não soma nada, mas conta no seu histórico. O mesmo vale para uma partida com pessoas de um lado só, ou com um convidado num lugar (alguém jogando sem entrar na conta).',
+              'Sair por mais de 15 segundos, ou desistir, perde a partida. Se o criador da sala ou um moderador remover um jogador no meio da partida, esse jogador perde, e ninguém ganha pontos pela partida.',
             ]},
           ],
         },

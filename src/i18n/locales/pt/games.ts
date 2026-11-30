@@ -77,6 +77,12 @@ export const Games: Record<keyof typeof English, string> = {
   'games.settings.cup_toss_flick': 'Deslizar',
   'games.settings.cup_toss_pull_hint': 'Toque perto da bola, puxe para trás, longe dos copos, e solte: o ângulo mira e a distância é a força.',
   'games.settings.cup_toss_flick_hint': 'Deslize na direção dos copos: o ângulo mira e um gesto mais rápido arremessa mais forte.',
+  'games.settings.pool': 'Pool',
+  'games.settings.pool_shot': 'Tacada',
+  'games.settings.pool_pull': 'Puxar e soltar',
+  'games.settings.pool_bar': 'Barra de força',
+  'games.settings.pool_pull_hint': 'Toque no taco atrás da bola, puxe-o para trás e solte: quanto mais para trás, mais forte. Se voltar até a bola, não tem tacada.',
+  'games.settings.pool_bar_hint': 'Mire no pano, depois arraste para baixo a barra ao lado da mesa e solte: quanto mais para baixo, mais forte.',
   'games.settings.profile': 'Perfil do Discord',
   'games.settings.profile_status': 'Mostrar o que estou fazendo no meu perfil do Discord',
   'games.settings.profile_status_hint': 'Pede permissão ao Discord para mostrar seu status também em mensagens diretas e canais de texto. Sem essa permissão, o Discord só mostra o status em alguns canais de voz.',
@@ -209,6 +215,7 @@ export const Games: Record<keyof typeof English, string> = {
   'games.cups.title': 'Cup Toss',
   'games.dots.title': 'Dots & Boxes',
   'games.sea.title': 'Sea Battle',
+  'games.pool.title': 'Pool',
   'games.retro.title': 'Retro',
 
   // Letter Trail (src/activity-games/LetterTrail.tsx)

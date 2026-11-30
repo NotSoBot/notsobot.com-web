@@ -81,6 +81,12 @@ export const Games = {
   'games.settings.cup_toss_flick': 'Flick',
   'games.settings.cup_toss_pull_hint': 'Press near the ball, pull back away from the cups and let go: the angle aims, the pull’s length is the power.',
   'games.settings.cup_toss_flick_hint': 'Swipe toward the cups: the angle aims, a faster swipe throws harder.',
+  'games.settings.pool': 'Pool',
+  'games.settings.pool_shot': 'Shot',
+  'games.settings.pool_pull': 'Pull back',
+  'games.settings.pool_bar': 'Power bar',
+  'games.settings.pool_pull_hint': 'Press on the cue behind the ball, draw it back and let go: the further back, the harder. Back to the ball puts it down.',
+  'games.settings.pool_bar_hint': 'Aim on the cloth, then drag the bar beside the table down and let go: the further down, the harder.',
   // the Discord profile switch (ProfileStatusSection): the permission for the profile line, the shell's (src/activity/shell.ts `profileStatus`)
   'games.settings.profile': 'Discord profile',
   'games.settings.profile_status': 'Show what I’m doing on my Discord profile',
@@ -216,6 +222,7 @@ export const Games = {
   'games.cups.title': 'Cup Toss',
   'games.dots.title': 'Dots & Boxes',
   'games.sea.title': 'Sea Battle',
+  'games.pool.title': 'Pool',
   'games.retro.title': 'Retro',
 
   // Letter Trail (src/activity-games/LetterTrail.tsx)

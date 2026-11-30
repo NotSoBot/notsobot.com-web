@@ -27,6 +27,7 @@ export const ROOM_GAMES = [
   {id: 'cup_toss', title: 'games.cups.title'},
   {id: 'dots_boxes', title: 'games.dots.title'},
   {id: 'sea_battle', title: 'games.sea.title'},
+  {id: 'pool', title: 'games.pool.title'},
   {id: 'retro', title: 'games.retro.title'},
 ] as const satisfies ReadonlyArray<{id: string, title: TranslationKey}>;
 

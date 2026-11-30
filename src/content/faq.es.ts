@@ -34,7 +34,7 @@ export const FAQ_SPANISH: FaqTranslation = {
     // comandos y multimedia
     'image-input': {
       question: '¿Cómo uso un comando de imagen con una foto concreta?',
-      answer: 'Los comandos de imagen y vídeo toman lo que van a editar de aquí, por orden de preferencia:\n\n- Un archivo adjunto a tu mensaje\n- Un mensaje al que estés respondiendo\n- Un enlace, un emoji personalizado o un usuario (para su avatar), como `.magik @alguien`\n\nSi no le das nada, NotSoBot usa la imagen o el vídeo más reciente del canal.',
+      answer: 'Los comandos de imagen y vídeo toman lo que van a editar de aquí, por orden de preferencia:\n\n- Un archivo adjunto a tu mensaje\n- Un mensaje al que estés respondiendo\n- Un enlace, un emoji personalizado o un usuario (para su avatar), como `.magik @alguien`\n\nLos comandos de barra no pueden responder a un mensaje, así que para ellos haz clic derecho (o mantén pulsado) el mensaje y elige **Apps → Seleccionar multimedia**. Durante 5 minutos, los comandos que uses sin multimedia usan la de ese mensaje, en cualquier servidor o MD, incluso donde no está NotSoBot. Vuelve a elegirlo en el mismo mensaje para quitarlo.\n\nSi no le das nada, NotSoBot usa la imagen o el vídeo más reciente del canal.',
     },
     'chain-effects': {
       question: '¿Puedo aplicar varios efectos a la vez?',

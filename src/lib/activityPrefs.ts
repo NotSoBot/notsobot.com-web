@@ -24,18 +24,22 @@ export interface ActivityPrefs {
   sound: boolean,
   // every game's volume, 0-100 (the default 100: the full mix): the synthesized table sounds and Retro's emulator alike
   volume: number,
-  // Cup Toss' throw: pull back from the ball and let go, or flick toward the cups (the default pull)
-  cupTossThrow: CupTossThrowPref,
+  // Cup Toss' throw: pull back from the ball and let go, or flick toward the cups (the default flick)
+  cupTossThrowStyle: CupTossThrowPref,
+  // Pool's power: pull the cue back from the ball and let go, or drag the power bar beside the table (the default pull)
+  poolShot: PoolShotPref,
 }
 
 export type CupTossThrowPref = 'pull' | 'flick';
+export type PoolShotPref = 'pull' | 'bar';
 
 const STORAGE_KEY = 'nsb.activity.prefs';
 
-export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, cupTossThrow: 'pull'};
+export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, cupTossThrowStyle: 'flick', poolShot: 'pull'};
 
 const LOBBY_RULES: ReadonlyArray<LobbyRulesPref> = ['until_played', 'always', 'never'];
-const CUP_TOSS_THROWS: ReadonlyArray<CupTossThrowPref> = ['pull', 'flick'];
+const CUP_TOSS_THROWS: ReadonlyArray<CupTossThrowPref> = ['flick', 'pull'];
+const POOL_SHOTS: ReadonlyArray<PoolShotPref> = ['pull', 'bar'];
 
 
 // what's saved, null when storage can't be read at all (a value that isn't ours reads as the defaults)
@@ -63,7 +67,8 @@ function readStored(): ActivityPrefs | null {
     autoDone: (typeof stored.autoDone === 'boolean') ? stored.autoDone : DEFAULT_ACTIVITY_PREFS.autoDone,
     sound: (typeof stored.sound === 'boolean') ? stored.sound : DEFAULT_ACTIVITY_PREFS.sound,
     volume: (typeof stored.volume === 'number' && Number.isFinite(stored.volume)) ? Math.max(0, Math.min(100, Math.round(stored.volume))) : DEFAULT_ACTIVITY_PREFS.volume,
-    cupTossThrow: (CUP_TOSS_THROWS.includes(stored.cupTossThrow as CupTossThrowPref)) ? stored.cupTossThrow as CupTossThrowPref : DEFAULT_ACTIVITY_PREFS.cupTossThrow,
+    cupTossThrowStyle: (CUP_TOSS_THROWS.includes(stored.cupTossThrowStyle as CupTossThrowPref)) ? stored.cupTossThrowStyle as CupTossThrowPref : DEFAULT_ACTIVITY_PREFS.cupTossThrowStyle,
+    poolShot: (POOL_SHOTS.includes(stored.poolShot as PoolShotPref)) ? stored.poolShot as PoolShotPref : DEFAULT_ACTIVITY_PREFS.poolShot,
   };
 }
 
