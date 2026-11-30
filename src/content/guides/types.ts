@@ -8,12 +8,12 @@
 // Each language is a whole book (en.ts, es.ts, pt.ts), so a guide or section missing in one is a type error.
 
 
-export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'wild-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'hold-the-line', 'loose-ends', 'game-points', 'retro', 'linux', 'media-editor'] as const;
+export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'hold-the-line', 'loose-ends', 'game-points', 'retro', 'linux', 'media-editor'] as const;
 export type GuideSlug = typeof GUIDE_SLUGS[number];
 
 // where each guide's page is (notsogames-plan.md): the games' on notsogames.com, the media editor's on notsobot.com. Both
 // sites put a guide at `/guides/<slug>`
-export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'wild-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'hold-the-line', 'loose-ends', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
+export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'hold-the-line', 'loose-ends', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
 export type GameGuideSlug = typeof GAME_GUIDE_SLUGS[number];
 export const SITE_GUIDE_SLUGS = ['media-editor'] as const satisfies ReadonlyArray<GuideSlug>;
 export type SiteGuideSlug = typeof SITE_GUIDE_SLUGS[number];
@@ -46,7 +46,7 @@ export interface GuideSectionIds {
   'mancala': 'starting' | 'playing' | 'kalah' | 'oware' | 'relay' | 'winning' | 'clock' | 'settings' | 'solo' | 'rooms',
   'spill': 'starting' | 'playing' | 'colours' | 'winning' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
   'durak': 'starting' | 'playing' | 'beating' | 'throwing' | 'transfer' | 'ending' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
-  'wild-eights': 'starting' | 'playing' | 'eights' | 'drawing' | 'actions' | 'last-card' | 'ending' | 'race' | 'teams' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
+  'crazy-eights': 'starting' | 'playing' | 'eights' | 'drawing' | 'actions' | 'last-card' | 'ending' | 'race' | 'teams' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
   'dominoes': 'starting' | 'playing' | 'ends' | 'drawing' | 'fives' | 'ending' | 'race' | 'teams' | 'pips' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
   'okey': 'starting' | 'tiles' | 'okey' | 'playing' | 'finishing' | 'indicator' | 'ending' | 'countdown' | 'helper' | 'thrown' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
   'clear-ground': 'starting' | 'digging' | 'pegs' | 'keys' | 'no-guess' | 'solo' | 'race' | 'settings' | 'rooms',

@@ -329,7 +329,7 @@ export const GUIDES_SPANISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'En tu turno, toca cualquier parte de una columna (o haz clic) y tu ficha cae al hueco libre más bajo. Con ratón, tu ficha espera sobre la columna que señalas. Con teclado, **Tab** pasa de columna en columna y **Enter** suelta.'},
             {kind: 'text', text: 'Tu ficha aparece junto a tu nombre arriba: crema con un aro o morado con un punto. Ahí se ilumina de quién es el turno, con su reloj debajo.'},
-            {kind: 'tip', text: '**Rendirse**, bajo el tablero, termina la partida como derrota tuya. Antes te lo pregunta otra vez.'},
+            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla, termina la partida como derrota tuya. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
           ],
         },
         {
@@ -447,7 +447,7 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'text', text: 'El tablero tiene una fila de seis hoyos por jugador y un almacén en cada extremo. Tu fila es la más cercana a ti y tu almacén está al final: a la derecha, o arriba cuando el tablero se pone en vertical en un móvil.'},
             {kind: 'text', text: 'En tu turno, elige uno de tus hoyos con semillas. Se recogen todas y se dejan una por hoyo en sentido antihorario: por tu fila, en tu almacén y luego por la otra fila. Cada hoyo y almacén muestra cuántas semillas tiene.'},
             {kind: 'text', text: 'Mantén pulsado un hoyo para ver el **rastro de siembra**: el camino de las semillas, el hoyo donde cae la última y una etiqueta que cuenta las recogidas de Relevo y avisa cuando vuelves a jugar o capturas. Suelta en el mismo hoyo para sembrarlo, o desliza fuera si cambias de idea. Con ratón, basta con apuntar a un hoyo. Con teclado, te mueves por tus hoyos con las flechas y **Enter** siembra.'},
-            {kind: 'tip', text: '**Rendirse**, bajo el tablero, termina la partida como derrota tuya. Antes te lo pregunta otra vez.'},
+            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla, termina la partida como derrota tuya. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
           ],
         },
         {
@@ -822,14 +822,14 @@ export const GUIDES_SPANISH: GuideBook = {
         },
       ],
     },
-    'wild-eights': {
-      title: 'Wild Eights',
-      summary: 'De dos a seis jugadores, o dos equipos, compiten por quedarse sin cartas. Iguala el palo o el número; un 8 cambia el palo.',
+    'crazy-eights': {
+      title: 'Ocho loco',
+      summary: 'De dos a seis jugadores, o dos equipos, compiten por quedarse sin cartas. Iguala el color o la carta de arriba; un comodín cambia el color.',
       quick: [
-        'Iguala la carta de arriba de los descartes por su palo o su número. Las cartas que sirven están levantadas en tu mano.',
-        'Un 8 sirve sobre cualquier carta: juégalo y elige el palo que tendrá que seguir el siguiente.',
+        'Iguala la carta de arriba de los descartes por su color, o por su número o su acción. Las cartas que sirven están levantadas en tu mano.',
+        'Un **comodín** sirve sobre cualquier carta: juégalo y elige el color que tendrá que seguir el siguiente. El **comodín +4** hace lo mismo, y el siguiente roba cuatro.',
         '¿No te sirve nada? Roba. Por defecto robas hasta que una sirva, y luego la juegas o pasas.',
-        'Un 2 hace robar dos al siguiente (o que lo pase con un 2 suyo), una reina le hace perder el turno y un as cambia el sentido del juego.',
+        '**Salto** hace perder el turno al siguiente, **Giro** cambia el sentido del juego y **Roba dos** hace robar dos al siguiente. Acumulando, puede pasar las cartas con un +2 o un +4 suyo.',
         'Al quedarte con una carta, activa **Última carta**. Si se te olvida, cualquiera puede pulsar **¡Pillado!** en tres segundos: robas dos.',
         'Gana el primero que se queda sin cartas. De dos a seis asientos, y equipos con cuatro o seis. El anfitrión puede llenar los libres con NotSoBots, o puedes jugar solo contra uno a cinco.',
         'Los puestos suman [puntos de juego](guide:game-points): 12 por el primero, hasta 3 por el último.',
@@ -839,26 +839,32 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'starting',
           title: 'Empezar una partida',
           blocks: [
-            {kind: 'text', text: 'Wild Eights se juega en salas en la Actividad de Discord de NotSoBot y en notsogames.com, como [Durak](guide:durak).'},
+            {kind: 'text', text: 'Ocho loco se juega en salas en la Actividad de Discord de NotSoBot y en notsogames.com, como [Durak](guide:durak).'},
             {kind: 'steps', items: [
               'Usa `/games play` en un canal, o pulsa **Mess Around** en NotSoBot en el lanzador de apps de Discord y elige **Juegos**.',
-              'En la pestaña Juegos, elige **Wild Eights**.',
+              'En la pestaña Juegos, elige **Ocho loco**.',
               'Pulsa **Jugar** en una sala con jugadores esperando, usa **Partida rápida**, crea la tuya con **Nueva sala**, o pulsa **Jugar solo** para jugar contra NotSoBots.',
-              'Con dos a seis asientos ocupados, el anfitrión pulsa **Empezar juego**: personas, o personas y [NotSoBots](guide:wild-eights#bots). Todos los que estén en la sala tienen asiento; quien llegue después mira.',
+              'Con dos a seis asientos ocupados, el anfitrión pulsa **Empezar juego**: personas, o personas y [NotSoBots](guide:crazy-eights#bots). Todos los que estén en la sala tienen asiento; quien llegue después mira.',
             ]},
-            {kind: 'text', text: 'Se juega con una baraja normal de 52 cartas. Cada uno recibe siete (cinco con cinco o seis jugadores), la siguiente carta se pone boca arriba para empezar los descartes y el resto es el mazo.'},
+            {kind: 'text', text: 'Se juega con su propia baraja de 104 cartas en cuatro colores, cada uno con su forma para que nunca haga falta distinguir los colores: el **rojo** lleva un círculo, el **amarillo** un triángulo, el **azul** un rombo y el **verde** un cuadrado.'},
+            {kind: 'facts', items: [
+              {label: 'Números', value: 'Del 1 al 9 en cada color, dos de cada.'},
+              {label: 'Acciones', value: '**Salto**, **Giro** y **Roba dos** (marcado +2) en cada color, dos de cada.'},
+              {label: 'Comodines', value: 'Cuatro **comodines** y cuatro **comodines +4**, sin color propio.'},
+            ]},
+            {kind: 'text', text: 'Cada uno recibe siete cartas. La siguiente carta de color se pone boca arriba para empezar los descartes (un comodín que salga vuelve debajo del mazo) y el resto es el mazo. Una carta de acción que sale al empezar no hace nada: su color es el que hay que seguir.'},
           ],
         },
         {
           id: 'playing',
           title: 'Tu turno',
           blocks: [
-            {kind: 'text', text: 'En tu turno, juega una carta que iguale la de arriba de los descartes: del mismo palo o del mismo número. Un siete de corazones sirve sobre cualquier corazón o cualquier siete.'},
+            {kind: 'text', text: 'En tu turno, juega una carta que iguale la de arriba de los descartes: del mismo color, o con el mismo número o la misma acción. Un 7 rojo sirve sobre cualquier carta roja o cualquier 7; un Salto azul, sobre cualquier carta azul o cualquier Salto.'},
             {kind: 'list', items: [
               'Tus rivales están arriba con cuántas cartas tienen. El que la mesa está esperando se ilumina, con su reloj debajo.',
-              'En el centro de la mesa está el mazo a la izquierda y las últimas cartas de los descartes en abanico, la de arriba entera. Al lado, un hueco redondo muestra el palo que hay que seguir, con su nombre.',
+              'En el centro de la mesa está el mazo a la izquierda y las últimas cartas de los descartes en abanico, la de arriba entera. Al lado, un hueco redondo muestra el color que hay que seguir: su forma sobre su color, con su nombre.',
               'Un anillo alrededor de los descartes indica hacia dónde va el juego. Cuando cambia de sentido, sus flechas apuntan al otro lado.',
-              'Tu mano es la fila de cartas de abajo. Solo se levantan las cartas que sirven; las demás se oscurecen y quedan más bajas.',
+              'Tu mano es la fila de cartas de abajo, ordenada por color. Solo se levantan las cartas que sirven; las demás se oscurecen y quedan más bajas.',
             ]},
             {kind: 'steps', items: [
               'Toca una carta para levantarla.',
@@ -869,10 +875,15 @@ export const GUIDES_SPANISH: GuideBook = {
         },
         {
           id: 'eights',
-          title: 'Los ochos',
+          title: 'Los comodines',
           blocks: [
-            {kind: 'text', text: 'Un 8 sirve sobre cualquier carta (menos un Roba dos). Al jugarlo se abren cuatro palos grandes sobre la mesa: elige el palo que tendrá que seguir el siguiente. Pulsa de **1** a **4**, o usa las flechas e Intro; **Volver** (o Escape) devuelve el 8 a tu mano.'},
-            {kind: 'text', text: 'El hueco junto a los descartes muestra entonces el palo que elegiste, con un aro para que nadie lo pase por alto. Un 8 que sale al empezar mantiene su propio palo.'},
+            {kind: 'text', text: 'Los comodines no tienen color y sirven sobre cualquier carta en cualquier momento (con cartas pendientes, solo un +4 se puede [acumular](guide:crazy-eights#actions)).'},
+            {kind: 'facts', items: [
+              {label: 'Comodín', value: 'Juégalo y elige el color que tendrá que seguir el siguiente.'},
+              {label: 'Comodín +4', value: 'Elige también un color, y el siguiente roba cuatro y pierde el turno. Puedes jugarlo cuando quieras, aunque tengas el color de arriba.'},
+            ]},
+            {kind: 'text', text: 'Al jugar uno se abren cuatro teclas de color grandes sobre la mesa, cada una con su forma y su nombre: elige el color. Pulsa de **1** a **4**, o usa las flechas e Intro; **Volver** (o Escape) devuelve la carta a tu mano.'},
+            {kind: 'text', text: 'El hueco junto a los descartes muestra entonces el color que elegiste, con un aro para que nadie lo pase por alto, y tu asiento dice qué color elegiste.'},
           ],
         },
         {
@@ -889,15 +900,20 @@ export const GUIDES_SPANISH: GuideBook = {
         },
         {
           id: 'actions',
-          title: 'Cartas de acción',
+          title: 'Cartas de acción y acumular',
           blocks: [
-            {kind: 'text', text: 'Con **Cartas de acción** activadas (por defecto), tres números hacen algo más que igualar:'},
+            {kind: 'text', text: 'Las cartas de acción hacen algo más que igualar. Cada una lleva su propia marca en el centro y en la esquina:'},
             {kind: 'facts', items: [
-              {label: '2: Roba dos', value: 'El siguiente roba dos y pierde el turno. Con **Acumular doses** activado, puede jugar un 2 suyo y pasar cuatro, y así sucesivamente. Un número sobre los descartes indica cuántas se deben.'},
-              {label: 'Reina: Salta', value: 'El siguiente pierde el turno. Con dos jugadores, vuelves a jugar.'},
-              {label: 'As: Cambio de sentido', value: 'El juego da la vuelta a la mesa al revés. Con dos jugadores, vuelves a jugar.'},
+              {label: 'Salto', value: 'El siguiente pierde el turno. Con dos jugadores, vuelves a jugar.'},
+              {label: 'Giro', value: 'El juego da la vuelta a la mesa al revés. Con dos jugadores, vuelves a jugar.'},
+              {label: 'Roba dos (+2)', value: 'El siguiente roba dos y pierde el turno.'},
             ]},
-            {kind: 'text', text: 'Con un Roba dos encima, solo puedes jugar un 2 (si se acumulan) o **Robar**, que se lleva todas las cartas pendientes y acaba tu turno.'},
+            {kind: 'text', text: 'Las cartas pendientes aparecen sobre los descartes como un número, **+2**, **+6** y así, con qué carta se puede acumular todavía.'},
+            {kind: 'list', items: [
+              'Con **Acumular** activado (por defecto), quien debe las cartas puede pasar el total: un +2 sobre un +2, o un comodín +4 sobre cualquiera de los dos. El siguiente las debe todas, y puede volver a acumular.',
+              'Un +2 nunca va sobre un +4: con un +4 arriba, solo se acumula otro +4.',
+              'Si no, o con **Acumular** desactivado, la única jugada es **Robar**, que se lleva todas las cartas pendientes y acaba tu turno.',
+            ]},
           ],
         },
         {
@@ -918,8 +934,8 @@ export const GUIDES_SPANISH: GuideBook = {
           title: 'Quedarse sin cartas y puestos',
           blocks: [
             {kind: 'list', items: [
-              'El primero en jugar su última carta gana la mano. La última carta puede ser cualquiera, también un 8 o una carta de acción; su efecto ya no cuenta.',
-              'Los demás se ordenan por los puntos que les quedan en la mano: un 8 vale 50, un rey, una reina o una jota 10, un as 1 y el resto su número. Menos es mejor, y los mismos puntos comparten puesto.',
+              'El primero en jugar su última carta gana la mano. La última carta puede ser cualquiera, también un comodín o una carta de acción; su efecto ya no cuenta (un comodín igual elige color).',
+              'Los demás se ordenan por los puntos que les quedan en la mano: un número vale su valor, un Salto, un Giro o un Roba dos 20, y un comodín o un comodín +4 50. Menos es mejor, y los mismos puntos comparten puesto.',
               'Si nadie puede jugar y no queda nada que robar, la mano se bloquea y gana quien tenga menos puntos.',
               'Al final, las cartas que le quedan a cada uno se ponen boca arriba con sus puntos.',
             ]},
@@ -937,9 +953,10 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'teams',
           title: 'Por equipos',
           blocks: [
-            {kind: 'text', text: 'Con **Equipos** activado y cuatro o seis jugadores, se juega dos contra dos o tres contra tres. Los compañeros se sientan en asientos alternos, así que un 2 o una reina siempre caen primero en el otro equipo.'},
+            {kind: 'text', text: 'Con **Equipos** activado y cuatro o seis jugadores, se juega dos contra dos o tres contra tres. Los compañeros se sientan en asientos alternos, así que un Salto o un +2 siempre caen primero en el otro equipo.'},
             {kind: 'list', items: [
-              'Cada equipo tiene un color y una marca: el **Equipo Círculo** y el **Equipo Triángulo**. La marca está en cada asiento, así que se distinguen sin el color.',
+              'Cada equipo tiene un color y una marca: el **Equipo Estrella** (cian) y el **Equipo Luna** (morado), nunca una de las formas de color de la baraja. Cada asiento lleva el tinte del color de su equipo con su marca encima, los asientos de tus compañeros dicen **Compañero** y el tuyo muestra tu equipo.',
+              'Una línea bajo la mesa nombra los dos equipos: primero el tuyo, luego **vs** y el otro (con tres por lado en el móvil: **Tú + 2 compañeros vs 3 rivales**).',
               'Tu equipo gana la mano en cuanto cualquiera de vosotros se queda sin cartas. Las manos siguen ocultas también para los compañeros.',
               'En una carrera, los puntos de un equipo se suman.',
               'El equipo ganador comparte el primer puesto y el otro el segundo, así que los puntos cuentan como en una partida de dos.',
@@ -950,7 +967,7 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'clock',
           title: 'El reloj de turno',
           blocks: [
-            {kind: 'text', text: 'Cada turno tiene reloj, 30 segundos por defecto. Si se acaba, robas (con un Roba dos, las cartas pendientes); después de robar, pasas. Nunca juega una carta por ti. Una segunda vez seguida te deja fuera, y NotSoBot sigue jugando tu mano.'},
+            {kind: 'text', text: 'Cada turno tiene reloj, 30 segundos por defecto. Si se acaba, robas (si debes cartas, todas); después de robar, pasas. Nunca juega una carta por ti. Una segunda vez seguida te deja fuera, y NotSoBot sigue jugando tu mano.'},
             {kind: 'text', text: 'Una sala puede quitar el reloj, pero las salas globales siempre juegan con él: con **Ninguno**, usan 30 segundos.'},
           ],
         },
@@ -960,29 +977,27 @@ export const GUIDES_SPANISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Solo el anfitrión los cambia, antes de empezar una partida o cuando termina.'},
             {kind: 'facts', items: [
-              {label: 'Robar', value: '**Hasta que sirva una** (por defecto) o **Robar una** ([robar](guide:wild-eights#drawing)).'},
-              {label: 'Cartas de acción', value: '**Sí** (por defecto) o **No**: todas las cartas son normales y solo los 8 son comodines.'},
-              {label: 'Acumular doses', value: '**Sí** (por defecto) o **No**: un Roba dos siempre se roba.'},
+              {label: 'Robar', value: '**Hasta que sirva una** (por defecto) o **Robar una** ([robar](guide:crazy-eights#drawing)).'},
+              {label: 'Acumular', value: '**Sí** (por defecto) o **No**: un +2 o un +4 siempre se roba ([acumular](guide:crazy-eights#actions)).'},
               {label: 'Última carta', value: '**Sí** (por defecto) o **No**: nadie tiene que decir nada.'},
-              {label: 'Equipos', value: '**No** (por defecto) o **Sí**, con cuatro o seis jugadores ([por equipos](guide:wild-eights#teams)).'},
-              {label: 'Partida', value: '**Una mano** (por defecto) o **Carrera**, a **100** o **200** puntos ([carrera](guide:wild-eights#race)).'},
+              {label: 'Equipos', value: '**No** (por defecto) o **Sí**, con cuatro o seis jugadores ([por equipos](guide:crazy-eights#teams)).'},
+              {label: 'Partida', value: '**Una mano** (por defecto) o **Carrera**, a **100** o **200** puntos ([carrera](guide:crazy-eights#race)).'},
               {label: 'Reloj de turno', value: 'Ninguno, 15, 30 (por defecto) o 60 segundos.'},
-              {label: 'NotSoBots', value: 'En **Jugar solo**, en lugar del reloj del turno: de uno a cinco, en **Fácil**, **Normal** (por defecto) o **Difícil**. En una sala, el anfitrión los añade en el lobby ([asientos de NotSoBot](guide:wild-eights#bots)).'},
+              {label: 'NotSoBots', value: 'En **Jugar solo**, en lugar del reloj del turno: de uno a cinco, en **Fácil**, **Normal** (por defecto) o **Difícil**. En una sala, el anfitrión los añade en el lobby ([asientos de NotSoBot](guide:crazy-eights#bots)).'},
             ]},
-            {kind: 'tip', text: '¿Prefieres cada palo de su propio color? Activa **Palos de cuatro colores** en los ajustes de la Actividad: los diamantes se vuelven azules y los tréboles verdes. Cada palo mantiene su forma de todos modos.'},
           ],
         },
         {
           id: 'solo',
           title: 'Jugar contra NotSoBot',
           blocks: [
-            {kind: 'text', text: '**Jugar solo** en la lista de salas, con Wild Eights elegido, empieza al momento una partida contra uno a cinco NotSoBots, con cualquiera de las reglas de la casa. Se juega en tu navegador: sin sala y sin reloj del turno.'},
+            {kind: 'text', text: '**Jugar solo** en la lista de salas, con Ocho loco elegido, empieza al momento una partida contra uno a cinco NotSoBots, con cualquiera de las reglas de la casa. Se juega en tu navegador: sin sala y sin reloj del turno.'},
             {kind: 'list', items: [
-              '**Fácil** juega cualquier carta que sirva, a veces roba sin necesidad y de vez en cuando se olvida de Última carta. **Normal** mantiene su palo más largo, guarda sus 8 y apunta los 2 y las reinas a quien está más cerca de terminar. **Difícil** además cuenta las cartas que han salido, elige un palo con el que el siguiente tuvo que robar y guarda un 2 para cuando le llegue un Roba dos.',
+              '**Fácil** juega cualquier carta que sirva, a veces roba sin necesidad y de vez en cuando se olvida de Última carta. **Normal** mantiene su color más largo, guarda sus comodines y apunta los Saltos, +2 y +4 a quien está más cerca de terminar. **Difícil** además cuenta las cartas que han salido, elige un color con el que el siguiente tuvo que robar y guarda un +2 o un +4 para acumular.',
               'Con tres o cinco NotSoBots, activa **Equipos** para jugar con los NotSoBots que están dos y cuatro asientos más allá como compañeros.',
               'Los NotSoBots pillan una Última carta olvidada: Fácil solo a veces y despacio, Normal y Difícil siempre y rápido. En Normal y Difícil siempre la dicen; en Fácil puedes pillarlos tú.',
               'Una partida que dejas a medias se guarda en este dispositivo. Abre **Jugar solo** con los mismos ajustes y pulsa **Seguir tu partida** para retomarla, o **Partida nueva** para repartir otra vez. **Rendirse** termina la partida.',
-              'Las partidas contra NotSoBot no suman a tus puntos de juego, tu historial ni tus estadísticas de Wild Eights. Cada partida en la que tú o tu equipo terminéis primeros cuenta como victoria, guardada por tamaño de mesa y nivel en tu cuenta si has iniciado sesión.',
+              'Las partidas contra NotSoBot no suman a tus puntos de juego, tu historial ni tus estadísticas de Ocho loco. Cada partida en la que tú o tu equipo terminéis primeros cuenta como victoria, guardada por tamaño de mesa y nivel en tu cuenta si has iniciado sesión.',
             ]},
           ],
         },
@@ -1007,7 +1022,7 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'list', items: [
               'Una sala tiene hasta seis asientos. Los demás miran la partida en directo, sin ver la mano de nadie.',
               'Con dos jugadores o por equipos, el primer puesto suma **12** a tus [puntos de juego](guide:game-points) y el segundo **3**. Con tres o más, los puestos van de **12** por el primero a **3** por el último. Una partida de menos de 8 jugadas no suma, pero cuenta en tu historial.',
-              'Tu historial de Wild Eights cuenta tus puestos, las manos ganadas, los 8 jugados, las cartas que tus doses y pilladas hicieron robar a otros, tus pilladas de Última carta, tus victorias en equipo y las veces que un compañero terminó por ti.',
+              'Tu historial de Ocho loco cuenta tus puestos, las manos ganadas, los comodines y comodines +4 jugados, las cartas que tus +2, +4 y pilladas hicieron robar a otros, tus pilladas de Última carta, tus victorias en equipo y las veces que un compañero terminó por ti.',
             ]},
           ],
         },
@@ -1030,7 +1045,7 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'starting',
           title: 'Empezar una partida',
           blocks: [
-            {kind: 'text', text: 'El dominó se juega en salas en la Actividad de Discord de NotSoBot y en notsogames.com, como [Wild Eights](guide:wild-eights).'},
+            {kind: 'text', text: 'El dominó se juega en salas en la Actividad de Discord de NotSoBot y en notsogames.com, como [Ocho loco](guide:crazy-eights).'},
             {kind: 'steps', items: [
               'Usa `/games play` en un canal, o pulsa **Mess Around** en NotSoBot en el lanzador de apps de Discord y elige **Juegos**.',
               'En la pestaña Juegos, elige **Dominó**.',
@@ -1215,7 +1230,7 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'starting',
           title: 'Empezar una partida',
           blocks: [
-            {kind: 'text', text: 'Okey se juega en salas en la Actividad de Discord de NotSoBot y en notsogames.com, como [Wild Eights](guide:wild-eights). Es el clásico juego turco de fichas.'},
+            {kind: 'text', text: 'Okey se juega en salas en la Actividad de Discord de NotSoBot y en notsogames.com, como [Ocho loco](guide:crazy-eights). Es el clásico juego turco de fichas.'},
             {kind: 'steps', items: [
               'Usa `/games play` en un canal, o pulsa **Mess Around** en NotSoBot en el lanzador de apps de Discord y elige **Juegos**.',
               'En la pestaña Juegos, elige **Okey**.',
@@ -1566,7 +1581,7 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'text', text: 'Tu lado siempre está abajo del tablero. En tu turno, toca una de tus fichas: se levanta, y las casillas adonde puede ir muestran un punto (un paso) o un anillo (un salto). Toca una para moverla allí. También puedes arrastrar la ficha a su casilla.'},
             {kind: 'text', text: 'Con teclado o mando, las flechas (o la cruceta) van por los huecos, **Intro** o **Espacio** (o **A**) cogen una ficha y la dejan, y **Escape** (o **B**) la devuelve.'},
             {kind: 'text', text: 'Tus fichas se ven junto a tu nombre arriba, con cuántas te quedan: crema con un anillo, o morado con un punto. Quien mueve primero juega con las fichas crema.'},
-            {kind: 'tip', text: '**Rendirse** bajo el tablero termina la partida como derrota para ti. Antes pregunta otra vez.'},
+            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla, termina la partida como derrota para ti. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
           ],
         },
         {

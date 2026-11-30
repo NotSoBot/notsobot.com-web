@@ -19,7 +19,7 @@ export const GUIDE_ICONS: Readonly<Record<GuideSlug | UpcomingGuideSlug, LucideI
   'mancala': Ellipsis,
   'spill': PaintBucket,
   'durak': Spade,
-  'wild-eights': Club,
+  'crazy-eights': Club,
   'dominoes': GripVertical,
   'okey': Rows3,
   'clear-ground': Grid2x2Check,

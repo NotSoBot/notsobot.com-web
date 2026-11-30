@@ -345,7 +345,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'On your turn, tap anywhere in a column (or click it) and your disc falls to the lowest empty well in it. With a mouse, your disc waits above the column you point at. On a keyboard, **Tab** moves between columns and **Enter** drops.'},
             {kind: 'text', text: 'Your disc is shown on your name at the top: cream with a ring, or purple with a dot. Whose turn it is lights up there, with their clock under it.'},
-            {kind: 'tip', text: '**Give up** under the board ends the match as a loss for you. It asks once more first.'},
+            {kind: 'tip', text: '**Give up**, the flag at the top of the screen, ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
           ],
         },
         {
@@ -463,7 +463,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'The board has a row of six pits for each player and a store at each end. Your row is the one nearest you, and your store is at its end: on the right, or at the top when the board stands up on a phone.'},
             {kind: 'text', text: 'On your turn, pick one of your pits that has seeds. All of them are picked up and dropped one per pit, counter-clockwise: along your row, into your store, then along the other row. Every pit and store shows how many seeds it holds.'},
             {kind: 'text', text: 'Press and hold a pit to see the **sowing trail**: the path the seeds take, the pit where the last one lands, and a badge that counts Relay’s pickups and says when you go again or capture. Let go on the same pit to sow it, or slide off to change your mind. With a mouse, pointing at a pit shows it too. On a keyboard, the arrow keys move between your pits and **Enter** sows.'},
-            {kind: 'tip', text: '**Give up** under the board ends the match as a loss for you. It asks once more first.'},
+            {kind: 'tip', text: '**Give up**, the flag at the top of the screen, ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
           ],
         },
         {
@@ -838,14 +838,14 @@ export const GUIDES_ENGLISH: GuideBook = {
         },
       ],
     },
-    'wild-eights': {
-      title: 'Wild Eights',
-      summary: 'Two to six players, or two teams, race to get rid of their cards. Match the suit or the rank; an 8 changes the suit.',
+    'crazy-eights': {
+      title: 'Crazy Eights',
+      summary: 'Two to six players, or two teams, race to get rid of their cards. Match the colour or the card on top; a Crazy 8 changes the colour.',
       quick: [
-        'Match the top card of the discard by its suit or its rank. The cards that fit stand up in your hand.',
-        'An 8 fits on anything: play it and name the suit the next player has to match.',
+        'Match the top card of the discard by its colour, or by its number or action. The cards that fit stand up in your hand.',
+        'A **Crazy 8** fits on anything: play it and name the colour the next player has to match. The **Crazy 8 +4** does the same, and the next player draws four.',
         'Nothing fits? Draw. By default you draw until a card fits, then play it or pass.',
-        'A 2 makes the next player draw two (or pass it on with a 2 of their own), a Queen skips the next player and an Ace turns play around.',
+        '**Skip** skips the next player, **Turn around** turns play the other way and **Draw two** makes the next player draw two. With stacking, they can pass the cards on with a +2 or a +4 of their own.',
         'Playing down to one card, turn on **Last card**. Forget it and anyone can press **Catch!** within three seconds: you draw two.',
         'The first one out wins. Two to six seats, and teams with four or six. The host can fill free seats with NotSoBots, or play solo against one to five.',
         'Places score [game points](guide:game-points): 12 for first place, down to 3 for the last.',
@@ -855,26 +855,32 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'starting',
           title: 'Starting a match',
           blocks: [
-            {kind: 'text', text: 'Wild Eights is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Durak](guide:durak).'},
+            {kind: 'text', text: 'Crazy Eights is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Durak](guide:durak).'},
             {kind: 'steps', items: [
               'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
-              'On the Games tab, pick **Wild Eights**.',
+              'On the Games tab, pick **Crazy Eights**.',
               'Press **Play** on a room with players waiting, use **Quick play**, make your own with **New room**, or press **Play solo** to play NotSoBots.',
-              'With two to six seats filled, the host presses **Start game**: people, or people and [NotSoBots](guide:wild-eights#bots). Everyone in the room then gets a seat; anyone who comes in after watches.',
+              'With two to six seats filled, the host presses **Start game**: people, or people and [NotSoBots](guide:crazy-eights#bots). Everyone in the room then gets a seat; anyone who comes in after watches.',
             ]},
-            {kind: 'text', text: 'It’s played with a normal deck of 52 cards. Everyone gets seven (five each with five or six players), the next card is turned face up to start the discard, and the rest is the stock.'},
+            {kind: 'text', text: 'It’s played with its own deck of 104 cards in four colours, each with its own shape so you never need to tell the colours apart: **red** has a circle, **yellow** a triangle, **blue** a diamond and **green** a square.'},
+            {kind: 'facts', items: [
+              {label: 'Numbers', value: '1 to 9 in every colour, two of each.'},
+              {label: 'Actions', value: '**Skip**, **Turn around** and **Draw two** (marked +2) in every colour, two of each.'},
+              {label: 'Wilds', value: 'Four **Crazy 8s** and four **Crazy 8 +4s**, with no colour of their own.'},
+            ]},
+            {kind: 'text', text: 'Everyone gets seven cards. The next coloured card is turned face up to start the discard (a wild turned up goes back under the stock), and the rest is the stock. An action card turned up at the start does nothing: its colour is the one to match.'},
           ],
         },
         {
           id: 'playing',
           title: 'Your turn',
           blocks: [
-            {kind: 'text', text: 'On your turn, play one card that matches the top of the discard: the same suit, or the same rank. A seven of hearts fits on any heart or any seven.'},
+            {kind: 'text', text: 'On your turn, play one card that matches the top of the discard: the same colour, or the same number or action. A red 7 fits on any red card or any 7; a blue Skip fits on any blue card or any Skip.'},
             {kind: 'list', items: [
               'Your opponents sit along the top with how many cards they hold. The one the table is waiting on is lit, with their clock under them.',
-              'In the middle of the table is the stock on the left and the discard’s last few cards fanned out, the top one whole. Beside it, a round well shows the suit to match, with its name.',
+              'In the middle of the table is the stock on the left and the discard’s last few cards fanned out, the top one whole. Beside it, a round well shows the colour to match: its shape on its colour, with its name.',
               'A ring around the discard shows which way play goes. When it’s turned around, its arrows point the other way.',
-              'Your hand is the row of cards at the bottom. Only the cards that fit stand up; the rest dim and sit lower.',
+              'Your hand is the row of cards at the bottom, sorted by colour. Only the cards that fit stand up; the rest dim and sit lower.',
             ]},
             {kind: 'steps', items: [
               'Tap a card to lift it.',
@@ -885,10 +891,15 @@ export const GUIDES_ENGLISH: GuideBook = {
         },
         {
           id: 'eights',
-          title: 'Eights',
+          title: 'Crazy 8s, the wilds',
           blocks: [
-            {kind: 'text', text: 'An 8 fits on anything (except a Draw two). When you play one, four big suits open over the table: pick the suit the next player has to match. Press **1** to **4**, or use the arrow keys and Enter; **Back** (or Escape) puts the 8 back in your hand.'},
-            {kind: 'text', text: 'The well beside the discard then shows the suit you named, ringed so nobody misses it. An 8 turned up at the start keeps its own suit.'},
+            {kind: 'text', text: 'The wilds have no colour, and fit on anything at any time (under a draw, only a +4 can [stack](guide:crazy-eights#actions)).'},
+            {kind: 'facts', items: [
+              {label: 'Crazy 8', value: 'Play it and name the colour the next player has to match.'},
+              {label: 'Crazy 8 +4', value: 'Name a colour too, and the next player draws four and misses their turn. You can play it whenever you like, even holding the colour on top.'},
+            ]},
+            {kind: 'text', text: 'When you play one, four big colour keys open over the table, each with its shape and name: pick the colour. Press **1** to **4**, or use the arrow keys and Enter; **Back** (or Escape) puts the card back in your hand.'},
+            {kind: 'text', text: 'The well beside the discard then shows the colour you named, ringed so nobody misses it, and your seat says which colour you named.'},
           ],
         },
         {
@@ -905,15 +916,20 @@ export const GUIDES_ENGLISH: GuideBook = {
         },
         {
           id: 'actions',
-          title: 'Action cards',
+          title: 'Action cards and stacking',
           blocks: [
-            {kind: 'text', text: 'With **Action cards** on (the default), three ranks do more than match:'},
+            {kind: 'text', text: 'The action cards do more than match. Each has its own mark in the middle and in its corner:'},
             {kind: 'facts', items: [
-              {label: '2: Draw two', value: 'The next player draws two and misses their turn. With **Stack twos** on, they can play a 2 of their own instead and pass on four, and so on. A number on the discard shows how many are owed.'},
-              {label: 'Queen: Skip', value: 'The next player misses their turn. With two players, you play again.'},
-              {label: 'Ace: Turn around', value: 'Play goes the other way round the table. With two players, you play again.'},
+              {label: 'Skip', value: 'The next player misses their turn. With two players, you play again.'},
+              {label: 'Turn around', value: 'Play goes the other way round the table. With two players, you play again.'},
+              {label: 'Draw two (+2)', value: 'The next player draws two and misses their turn.'},
             ]},
-            {kind: 'text', text: 'Under a Draw two, the only moves are a 2 (when twos stack) or **Draw**, which takes all the cards owed and ends your turn.'},
+            {kind: 'text', text: 'Cards owed show on the discard as a count, **+2**, **+6** and so on, with which card can still stack on it.'},
+            {kind: 'list', items: [
+              'With **Stacking** on (the default), the player who owes can pass the total on: a +2 on a +2, or a Crazy 8 +4 on either. The next player then owes it all, and can stack again.',
+              'A +2 never goes on a +4: once a +4 is on top, only another +4 stacks.',
+              'Otherwise, or with **Stacking** off, the only move is **Draw**, which takes all the cards owed and ends your turn.',
+            ]},
           ],
         },
         {
@@ -934,8 +950,8 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Going out and places',
           blocks: [
             {kind: 'list', items: [
-              'The first player to play their last card wins the hand. The last card can be anything, an 8 or an action card too; its effect doesn’t matter any more.',
-              'Everyone else places by the points left in their hand: an 8 is 50, a King, Queen or Jack 10, an Ace 1, and the rest their number. Fewer is better, and the same points share a place.',
+              'The first player to play their last card wins the hand. The last card can be anything, a wild or an action card too; its effect doesn’t matter any more (a wild still names a colour).',
+              'Everyone else places by the points left in their hand: a number is its value, a Skip, Turn around or Draw two 20, and a Crazy 8 or Crazy 8 +4 50. Fewer is better, and the same points share a place.',
               'If nobody can play and there’s nothing left to draw, the hand is blocked and the fewest points wins.',
               'At the end, everyone’s cards left turn face up with their points.',
             ]},
@@ -953,9 +969,10 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'teams',
           title: 'Team play',
           blocks: [
-            {kind: 'text', text: 'With **Teams** on and four or six players, it’s two against two or three against three. Partners sit every other seat, so a 2 or a Queen always lands on the other team first.'},
+            {kind: 'text', text: 'With **Teams** on and four or six players, it’s two against two or three against three. Partners sit every other seat, so a Skip or a +2 always lands on the other team first.'},
             {kind: 'list', items: [
-              'Each team has a colour and a mark: the **Circle team** and the **Triangle team**. The mark sits on every seat, so you can tell them apart without the colour.',
+              'Each team has a colour and a mark: the **Star team** (cyan) and the **Moon team** (purple), never one of the deck’s colour shapes. Every seat is tinted in its team’s colour with its mark over the top, your partners’ seats say **Partner**, and your own seat shows your team.',
+              'A line under the table names both teams: your team first, then **vs** and the other team (with three a side on a phone: **You + 2 partners vs 3 opponents**).',
               'Your team wins the hand the moment any of you goes out. Hands stay hidden from partners too.',
               'In a race, a team’s points are added together.',
               'The winning team shares first place and the other team second, so points score as in a two-player match.',
@@ -966,7 +983,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'clock',
           title: 'The turn clock',
           blocks: [
-            {kind: 'text', text: 'Each turn has a clock, 30 seconds by default. When it runs out, you draw (under a Draw two, the cards owed); after a draw, you pass. It never plays a card for you. A second time in a row puts you out, and NotSoBot plays your hand on.'},
+            {kind: 'text', text: 'Each turn has a clock, 30 seconds by default. When it runs out, you draw (when cards are owed, all of them); after a draw, you pass. It never plays a card for you. A second time in a row puts you out, and NotSoBot plays your hand on.'},
             {kind: 'text', text: 'A room can turn the clock off, but global rooms always play with one: with **None** set, they use 30 seconds.'},
           ],
         },
@@ -976,29 +993,27 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Only the host changes these, before a match starts or after one ends.'},
             {kind: 'facts', items: [
-              {label: 'Drawing', value: '**Until one fits** (the default) or **Draw one** ([drawing](guide:wild-eights#drawing)).'},
-              {label: 'Action cards', value: '**On** (the default) or **Off**: every card is plain and only 8s are wild.'},
-              {label: 'Stack twos', value: '**On** (the default) or **Off**: a Draw two is always drawn.'},
+              {label: 'Drawing', value: '**Until one fits** (the default) or **Draw one** ([drawing](guide:crazy-eights#drawing)).'},
+              {label: 'Stacking', value: '**On** (the default) or **Off**: a +2 or a +4 is always drawn ([stacking](guide:crazy-eights#actions)).'},
               {label: 'Last card', value: '**On** (the default) or **Off**: nobody has to say anything.'},
-              {label: 'Teams', value: '**Off** (the default) or **On**, with four or six players ([team play](guide:wild-eights#teams)).'},
-              {label: 'Match', value: '**One hand** (the default) or **Race**, to **100** or **200** points ([race](guide:wild-eights#race)).'},
+              {label: 'Teams', value: '**Off** (the default) or **On**, with four or six players ([team play](guide:crazy-eights#teams)).'},
+              {label: 'Match', value: '**One hand** (the default) or **Race**, to **100** or **200** points ([race](guide:crazy-eights#race)).'},
               {label: 'Turn clock', value: 'None, 15, 30 (the default) or 60 seconds.'},
-              {label: 'NotSoBots', value: 'In **Play solo**, instead of the turn clock: one to five, on **Easy**, **Normal** (the default) or **Hard**. In a room, the host adds them in the lobby ([NotSoBot seats](guide:wild-eights#bots)).'},
+              {label: 'NotSoBots', value: 'In **Play solo**, instead of the turn clock: one to five, on **Easy**, **Normal** (the default) or **Hard**. In a room, the host adds them in the lobby ([NotSoBot seats](guide:crazy-eights#bots)).'},
             ]},
-            {kind: 'tip', text: 'Prefer every suit in its own colour? Turn on **Four-colour suits** in the Activity’s settings: diamonds turn blue and clubs green. Every suit keeps its shape either way.'},
           ],
         },
         {
           id: 'solo',
           title: 'Playing NotSoBot',
           blocks: [
-            {kind: 'text', text: '**Play solo** in the room list, with Wild Eights picked, starts a match against one to five NotSoBots right away, with any of the house rules. It runs in your browser: no room and no turn clock.'},
+            {kind: 'text', text: '**Play solo** in the room list, with Crazy Eights picked, starts a match against one to five NotSoBots right away, with any of the house rules. It runs in your browser: no room and no turn clock.'},
             {kind: 'list', items: [
-              '**Easy** plays any card that fits, sometimes draws when it didn’t need to and forgets Last card now and then. **Normal** keeps its longest suit going, saves its 8s and aims 2s and Queens at whoever is closest to going out. **Hard** also counts the cards gone, names a suit the next player drew on and keeps a 2 back for a Draw two.',
+              '**Easy** plays any card that fits, sometimes draws when it didn’t need to and forgets Last card now and then. **Normal** keeps its biggest colour going, saves its Crazy 8s and aims Skips, +2s and +4s at whoever is closest to going out. **Hard** also counts the cards gone, names a colour the next player drew on and keeps a +2 or a +4 back to stack.',
               'With three or five NotSoBots, turn on **Teams** to play with the NotSoBots two and four seats along as your partners.',
               'NotSoBots catch a forgotten Last card: Easy only sometimes and slowly, Normal and Hard every time and fast. They always say it themselves on Normal and Hard; on Easy you can catch them.',
               'A match you leave unfinished is kept on this device. Open **Play solo** with the same settings and press **Continue your match** to pick it up, or **New match** to deal again. **Give up** ends the match.',
-              'Matches against NotSoBot don’t add to your game points, your record or your Wild Eights stats. Every match you or your team finish first in counts as a win, saved per table size and level to your account when you’re signed in.',
+              'Matches against NotSoBot don’t add to your game points, your record or your Crazy Eights stats. Every match you or your team finish first in counts as a win, saved per table size and level to your account when you’re signed in.',
             ]},
           ],
         },
@@ -1023,7 +1038,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'list', items: [
               'A room has up to six seats. Everyone else watches the match live, without seeing anyone’s hand.',
               'With two players or teams, first place adds **12** to your [game points](guide:game-points) and second **3**. With three or more, places run from **12** for first down to **3** for the last. A match that ends in fewer than 8 moves adds none, but still counts in your record.',
-              'Your Wild Eights record counts your places, the hands you won, the 8s you played, the cards your 2s and catches made others draw, your Last card catches, your team wins and the times a partner went out for you.',
+              'Your Crazy Eights record counts your places, the hands you won, the Crazy 8s and +4s you played, the cards your +2s, +4s and catches made others draw, your Last card catches, your team wins and the times a partner went out for you.',
             ]},
           ],
         },
@@ -1046,7 +1061,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'starting',
           title: 'Starting a match',
           blocks: [
-            {kind: 'text', text: 'Dominoes is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Wild Eights](guide:wild-eights).'},
+            {kind: 'text', text: 'Dominoes is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Crazy Eights](guide:crazy-eights).'},
             {kind: 'steps', items: [
               'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
               'On the Games tab, pick **Dominoes**.',
@@ -1231,7 +1246,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'starting',
           title: 'Starting a match',
           blocks: [
-            {kind: 'text', text: 'Okey is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Wild Eights](guide:wild-eights). It’s the classic Turkish tile game.'},
+            {kind: 'text', text: 'Okey is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Crazy Eights](guide:crazy-eights). It’s the classic Turkish tile game.'},
             {kind: 'steps', items: [
               'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
               'On the Games tab, pick **Okey**.',
@@ -1582,7 +1597,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'Your side is always at the bottom of the board. On your turn, tap one of your pieces: it lifts, and the squares it can go to show a dot (a step) or a ring (a jump). Tap one to move there. You can also drag a piece to its square.'},
             {kind: 'text', text: 'On a keyboard or a gamepad, the arrow keys (or the d-pad) move between the wells, **Enter** or **Space** (or **A**) picks a piece and puts it down, and **Escape** (or **B**) puts it back.'},
             {kind: 'text', text: 'Your pieces are shown on your name at the top, with how many you have left: cream with a ring, or purple with a dot. Whoever moves first plays cream.'},
-            {kind: 'tip', text: '**Give up** under the board ends the match as a loss for you. It asks once more first.'},
+            {kind: 'tip', text: '**Give up**, the flag at the top of the screen, ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
           ],
         },
         {

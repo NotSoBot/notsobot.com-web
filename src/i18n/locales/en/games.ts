@@ -200,7 +200,7 @@ export const Games = {
   'games.mancala.title': 'Mancala',
   'games.spill.title': 'Spill',
   'games.durak.title': 'Durak',
-  'games.eights.title': 'Wild Eights',
+  'games.eights.title': 'Crazy Eights',
   'games.ground.title': 'Clear Ground',
   'games.checkers.title': 'Checkers',
   'games.dominoes.title': 'Dominoes',

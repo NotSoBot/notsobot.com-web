@@ -329,7 +329,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Na sua vez, toque em qualquer parte de uma coluna (ou clique) e sua ficha cai no espaço livre mais baixo. Com mouse, sua ficha espera acima da coluna que você aponta. No teclado, **Tab** passa de coluna em coluna e **Enter** solta.'},
             {kind: 'text', text: 'Sua ficha aparece junto ao seu nome no topo: creme com um anel ou roxo com um ponto. Ali se acende de quem é a vez, com o relógio embaixo.'},
-            {kind: 'tip', text: '**Desistir**, embaixo do tabuleiro, encerra a partida como derrota sua. Antes pergunta mais uma vez.'},
+            {kind: 'tip', text: '**Desistir**, a bandeira no alto da tela, encerra a partida como derrota sua. Antes pergunta, numa caixa com **Continuar jogando**.'},
           ],
         },
         {
@@ -447,7 +447,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
             {kind: 'text', text: 'O tabuleiro tem uma fileira de seis covas para cada jogador e um depósito em cada ponta. Sua fileira é a mais perto de você e seu depósito fica no fim dela: à direita, ou em cima quando o tabuleiro fica na vertical no celular.'},
             {kind: 'text', text: 'Na sua vez, escolha uma das suas covas com sementes. Todas são recolhidas e deixadas uma por cova no sentido anti-horário: pela sua fileira, no seu depósito e depois pela outra fileira. Cada cova e depósito mostra quantas sementes tem.'},
             {kind: 'text', text: 'Segure uma cova para ver o **rastro da semeadura**: o caminho das sementes, a cova onde cai a última e uma etiqueta que conta as coletas do Revezamento e avisa quando você joga de novo ou captura. Solte na mesma cova para semear, ou deslize para fora se mudar de ideia. Com mouse, basta apontar para a cova. No teclado, use as setas para passar pelas suas covas e **Enter** para semear.'},
-            {kind: 'tip', text: '**Desistir**, embaixo do tabuleiro, encerra a partida como derrota sua. Antes pergunta mais uma vez.'},
+            {kind: 'tip', text: '**Desistir**, a bandeira no alto da tela, encerra a partida como derrota sua. Antes pergunta, numa caixa com **Continuar jogando**.'},
           ],
         },
         {
@@ -822,14 +822,14 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         },
       ],
     },
-    'wild-eights': {
-      title: 'Wild Eights',
-      summary: 'De dois a seis jogadores, ou duas equipes, disputam quem fica sem cartas primeiro. Combine o naipe ou o número; um 8 troca o naipe.',
+    'crazy-eights': {
+      title: 'Oito maluco',
+      summary: 'De dois a seis jogadores, ou duas equipes, disputam quem fica sem cartas primeiro. Combine a cor ou a carta de cima; um curinga troca a cor.',
       quick: [
-        'Combine a carta de cima do descarte pelo naipe ou pelo número. As cartas que servem ficam levantadas na sua mão.',
-        'Um 8 serve em qualquer carta: jogue e escolha o naipe que o próximo terá que seguir.',
+        'Combine a carta de cima do descarte pela cor, ou pelo número ou pela ação. As cartas que servem ficam levantadas na sua mão.',
+        'Um **curinga** serve em qualquer carta: jogue e escolha a cor que o próximo terá que seguir. O **curinga +4** faz o mesmo, e o próximo compra quatro.',
         'Nada serve? Compre. Por padrão você compra até uma servir, e então joga ou passa.',
-        'Um 2 faz o próximo comprar duas (ou passar adiante com um 2 dele), uma dama faz o próximo perder a vez e um ás muda o sentido do jogo.',
+        '**Pulo** faz o próximo perder a vez, **Giro** muda o sentido do jogo e **Compre dois** faz o próximo comprar duas. Acumulando, ele pode passar as cartas adiante com um +2 ou um +4 dele.',
         'Ao ficar com uma carta, ative **Última carta**. Se esquecer, qualquer um pode apertar **Peguei!** em três segundos: você compra duas.',
         'Vence o primeiro a ficar sem cartas. De dois a seis lugares, e equipes com quatro ou seis. O anfitrião pode completar os livres com NotSoBots, ou você joga sozinho contra um a cinco.',
         'As colocações valem [pontos de jogo](guide:game-points): 12 pelo primeiro, até 3 pelo último.',
@@ -839,26 +839,32 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'starting',
           title: 'Começar uma partida',
           blocks: [
-            {kind: 'text', text: 'Wild Eights é jogado em salas na Atividade do Discord do NotSoBot e no notsogames.com, como o [Durak](guide:durak).'},
+            {kind: 'text', text: 'Oito maluco é jogado em salas na Atividade do Discord do NotSoBot e no notsogames.com, como o [Durak](guide:durak).'},
             {kind: 'steps', items: [
               'Use `/games play` num canal, ou toque em **Mess Around** no NotSoBot no lançador de apps do Discord e escolha **Jogos**.',
-              'Na aba Jogos, escolha **Wild Eights**.',
+              'Na aba Jogos, escolha **Oito maluco**.',
               'Toque em **Jogar** numa sala com jogadores esperando, use **Jogo rápido**, crie a sua com **Nova sala**, ou toque em **Jogar sozinho** para jogar contra NotSoBots.',
-              'Com dois a seis lugares ocupados, o anfitrião toca em **Começar jogo**: pessoas, ou pessoas e [NotSoBots](guide:wild-eights#bots). Todos na sala ganham um lugar; quem chegar depois assiste.',
+              'Com dois a seis lugares ocupados, o anfitrião toca em **Começar jogo**: pessoas, ou pessoas e [NotSoBots](guide:crazy-eights#bots). Todos na sala ganham um lugar; quem chegar depois assiste.',
             ]},
-            {kind: 'text', text: 'Joga-se com um baralho normal de 52 cartas. Cada um recebe sete (cinco com cinco ou seis jogadores), a carta seguinte é virada para começar o descarte e o resto é o monte.'},
+            {kind: 'text', text: 'Joga-se com um baralho próprio de 104 cartas em quatro cores, cada uma com a sua forma para você nunca precisar distinguir as cores: o **vermelho** tem um círculo, o **amarelo** um triângulo, o **azul** um losango e o **verde** um quadrado.'},
+            {kind: 'facts', items: [
+              {label: 'Números', value: 'De 1 a 9 em cada cor, dois de cada.'},
+              {label: 'Ações', value: '**Pulo**, **Giro** e **Compre dois** (marcado +2) em cada cor, dois de cada.'},
+              {label: 'Curingas', value: 'Quatro **curingas** e quatro **curingas +4**, sem cor própria.'},
+            ]},
+            {kind: 'text', text: 'Cada um recebe sete cartas. A carta colorida seguinte é virada para começar o descarte (um curinga virado volta para baixo do monte) e o resto é o monte. Uma carta de ação virada no começo não faz nada: a cor dela é a que se segue.'},
           ],
         },
         {
           id: 'playing',
           title: 'Sua vez',
           blocks: [
-            {kind: 'text', text: 'Na sua vez, jogue uma carta que combine com a de cima do descarte: do mesmo naipe ou do mesmo número. Um sete de copas serve em qualquer copas ou qualquer sete.'},
+            {kind: 'text', text: 'Na sua vez, jogue uma carta que combine com a de cima do descarte: da mesma cor, ou com o mesmo número ou a mesma ação. Um 7 vermelho serve em qualquer carta vermelha ou qualquer 7; um Pulo azul, em qualquer carta azul ou qualquer Pulo.'},
             {kind: 'list', items: [
               'Seus adversários ficam no alto com quantas cartas têm. Quem a mesa está esperando fica aceso, com o relógio embaixo.',
-              'No meio da mesa ficam o monte à esquerda e as últimas cartas do descarte em leque, a de cima inteira. Ao lado, um buraco redondo mostra o naipe a seguir, com o nome.',
+              'No meio da mesa ficam o monte à esquerda e as últimas cartas do descarte em leque, a de cima inteira. Ao lado, um buraco redondo mostra a cor a seguir: a forma dela sobre a cor, com o nome.',
               'Um anel em volta do descarte mostra para onde o jogo vai. Quando o sentido muda, as setas apontam para o outro lado.',
-              'Sua mão é a fileira de cartas embaixo. Só as cartas que servem ficam levantadas; as outras escurecem e ficam mais baixas.',
+              'Sua mão é a fileira de cartas embaixo, em ordem de cor. Só as cartas que servem ficam levantadas; as outras escurecem e ficam mais baixas.',
             ]},
             {kind: 'steps', items: [
               'Toque numa carta para levantá-la.',
@@ -869,10 +875,15 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         },
         {
           id: 'eights',
-          title: 'Os oitos',
+          title: 'Os curingas',
           blocks: [
-            {kind: 'text', text: 'Um 8 serve em qualquer carta (menos num Compre dois). Ao jogá-lo, quatro naipes grandes aparecem sobre a mesa: escolha o naipe que o próximo terá que seguir. Aperte de **1** a **4**, ou use as setas e Enter; **Voltar** (ou Escape) devolve o 8 à sua mão.'},
-            {kind: 'text', text: 'O buraco ao lado do descarte passa a mostrar o naipe escolhido, com um anel para ninguém deixar passar. Um 8 virado no começo mantém o próprio naipe.'},
+            {kind: 'text', text: 'Os curingas não têm cor e servem em qualquer carta a qualquer momento (com cartas pendentes, só um +4 pode [acumular](guide:crazy-eights#actions)).'},
+            {kind: 'facts', items: [
+              {label: 'Curinga', value: 'Jogue e escolha a cor que o próximo terá que seguir.'},
+              {label: 'Curinga +4', value: 'Escolha uma cor também, e o próximo compra quatro e perde a vez. Você pode jogá-lo quando quiser, mesmo tendo a cor de cima.'},
+            ]},
+            {kind: 'text', text: 'Ao jogar um, quatro teclas de cor grandes aparecem sobre a mesa, cada uma com a sua forma e o seu nome: escolha a cor. Aperte de **1** a **4**, ou use as setas e Enter; **Voltar** (ou Escape) devolve a carta à sua mão.'},
+            {kind: 'text', text: 'O buraco ao lado do descarte passa a mostrar a cor escolhida, com um anel para ninguém deixar passar, e o seu lugar diz qual cor você escolheu.'},
           ],
         },
         {
@@ -889,15 +900,20 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         },
         {
           id: 'actions',
-          title: 'Cartas de ação',
+          title: 'Cartas de ação e acumular',
           blocks: [
-            {kind: 'text', text: 'Com **Cartas de ação** ativadas (o padrão), três números fazem mais do que combinar:'},
+            {kind: 'text', text: 'As cartas de ação fazem mais do que combinar. Cada uma tem a sua marca no meio e no canto:'},
             {kind: 'facts', items: [
-              {label: '2: Compre dois', value: 'O próximo compra duas e perde a vez. Com **Acumular dois** ativado, ele pode jogar um 2 e passar quatro adiante, e assim por diante. Um número sobre o descarte mostra quantas estão pendentes.'},
-              {label: 'Dama: Pula', value: 'O próximo perde a vez. Com dois jogadores, você joga de novo.'},
-              {label: 'Ás: Inverte', value: 'O jogo passa a ir para o outro lado da mesa. Com dois jogadores, você joga de novo.'},
+              {label: 'Pulo', value: 'O próximo perde a vez. Com dois jogadores, você joga de novo.'},
+              {label: 'Giro', value: 'O jogo passa a ir para o outro lado da mesa. Com dois jogadores, você joga de novo.'},
+              {label: 'Compre dois (+2)', value: 'O próximo compra duas e perde a vez.'},
             ]},
-            {kind: 'text', text: 'Num Compre dois, as únicas jogadas são um 2 (se acumular) ou **Comprar**, que leva todas as cartas pendentes e encerra a sua vez.'},
+            {kind: 'text', text: 'As cartas pendentes aparecem sobre o descarte como um número, **+2**, **+6** e assim por diante, com qual carta ainda pode acumular.'},
+            {kind: 'list', items: [
+              'Com **Acumular** ativado (o padrão), quem deve as cartas pode passar o total adiante: um +2 sobre um +2, ou um curinga +4 sobre qualquer um dos dois. O próximo passa a dever tudo, e pode acumular de novo.',
+              'Um +2 nunca vai sobre um +4: com um +4 em cima, só outro +4 acumula.',
+              'Senão, ou com **Acumular** desligado, a única jogada é **Comprar**, que leva todas as cartas pendentes e encerra a sua vez.',
+            ]},
           ],
         },
         {
@@ -918,8 +934,8 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           title: 'Ficar sem cartas e colocações',
           blocks: [
             {kind: 'list', items: [
-              'O primeiro a jogar a última carta vence a mão. A última carta pode ser qualquer uma, até um 8 ou uma carta de ação; o efeito dela não conta mais.',
-              'Os outros se classificam pelos pontos que sobram na mão: um 8 vale 50, um rei, uma dama ou um valete 10, um ás 1 e o resto o seu número. Menos é melhor, e os mesmos pontos dividem a colocação.',
+              'O primeiro a jogar a última carta vence a mão. A última carta pode ser qualquer uma, até um curinga ou uma carta de ação; o efeito dela não conta mais (um curinga ainda escolhe a cor).',
+              'Os outros se classificam pelos pontos que sobram na mão: um número vale o seu valor, um Pulo, um Giro ou um Compre dois 20, e um curinga ou um curinga +4 50. Menos é melhor, e os mesmos pontos dividem a colocação.',
               'Se ninguém pode jogar e não há o que comprar, a mão trava e vence quem tem menos pontos.',
               'No fim, as cartas que sobraram de cada um são viradas com os seus pontos.',
             ]},
@@ -937,9 +953,10 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'teams',
           title: 'Em equipes',
           blocks: [
-            {kind: 'text', text: 'Com **Equipes** ativado e quatro ou seis jogadores, é dois contra dois ou três contra três. Os parceiros sentam em lugares alternados, então um 2 ou uma dama sempre caem primeiro na outra equipe.'},
+            {kind: 'text', text: 'Com **Equipes** ativado e quatro ou seis jogadores, é dois contra dois ou três contra três. Os parceiros sentam em lugares alternados, então um Pulo ou um +2 sempre caem primeiro na outra equipe.'},
             {kind: 'list', items: [
-              'Cada equipe tem uma cor e uma marca: a **Equipe Círculo** e a **Equipe Triângulo**. A marca fica em cada lugar, então dá para distinguir sem a cor.',
+              'Cada equipe tem uma cor e uma marca: a **Equipe Estrela** (ciano) e a **Equipe Lua** (roxo), nunca uma das formas de cor do baralho. Cada lugar tem a tinta da cor da sua equipe com a marca em cima, os lugares dos seus parceiros dizem **Parceiro** e o seu mostra a sua equipe.',
+              'Uma linha embaixo da mesa nomeia as duas equipes: primeiro a sua, depois **vs** e a outra (com três de cada lado no celular: **Você + 2 parceiros vs 3 adversários**).',
               'Sua equipe vence a mão assim que qualquer um de vocês fica sem cartas. As mãos continuam escondidas também dos parceiros.',
               'Numa corrida, os pontos de uma equipe são somados.',
               'A equipe vencedora divide o primeiro lugar e a outra o segundo, então os pontos contam como numa partida de dois.',
@@ -950,7 +967,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'clock',
           title: 'O relógio da vez',
           blocks: [
-            {kind: 'text', text: 'Cada vez tem um relógio, 30 segundos por padrão. Quando acaba, você compra (num Compre dois, as cartas pendentes); depois de comprar, passa. Ele nunca joga uma carta por você. Uma segunda vez seguida te tira da partida, e o NotSoBot continua jogando a sua mão.'},
+            {kind: 'text', text: 'Cada vez tem um relógio, 30 segundos por padrão. Quando acaba, você compra (se deve cartas, todas elas); depois de comprar, passa. Ele nunca joga uma carta por você. Uma segunda vez seguida te tira da partida, e o NotSoBot continua jogando a sua mão.'},
             {kind: 'text', text: 'Uma sala pode desligar o relógio, mas as salas globais sempre jogam com ele: com **Nenhum**, usam 30 segundos.'},
           ],
         },
@@ -960,29 +977,27 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Só o anfitrião muda isto, antes de uma partida começar ou depois que ela termina.'},
             {kind: 'facts', items: [
-              {label: 'Comprar', value: '**Até uma servir** (o padrão) ou **Comprar uma** ([comprar](guide:wild-eights#drawing)).'},
-              {label: 'Cartas de ação', value: '**Sim** (o padrão) ou **Não**: todas as cartas são comuns e só os 8 são coringas.'},
-              {label: 'Acumular dois', value: '**Sim** (o padrão) ou **Não**: um Compre dois é sempre comprado.'},
+              {label: 'Comprar', value: '**Até uma servir** (o padrão) ou **Comprar uma** ([comprar](guide:crazy-eights#drawing)).'},
+              {label: 'Acumular', value: '**Sim** (o padrão) ou **Não**: um +2 ou um +4 é sempre comprado ([acumular](guide:crazy-eights#actions)).'},
               {label: 'Última carta', value: '**Sim** (o padrão) ou **Não**: ninguém precisa dizer nada.'},
-              {label: 'Equipes', value: '**Não** (o padrão) ou **Sim**, com quatro ou seis jogadores ([em equipes](guide:wild-eights#teams)).'},
-              {label: 'Partida', value: '**Uma mão** (o padrão) ou **Corrida**, até **100** ou **200** pontos ([corrida](guide:wild-eights#race)).'},
+              {label: 'Equipes', value: '**Não** (o padrão) ou **Sim**, com quatro ou seis jogadores ([em equipes](guide:crazy-eights#teams)).'},
+              {label: 'Partida', value: '**Uma mão** (o padrão) ou **Corrida**, até **100** ou **200** pontos ([corrida](guide:crazy-eights#race)).'},
               {label: 'Relógio da vez', value: 'Nenhum, 15, 30 (o padrão) ou 60 segundos.'},
-              {label: 'NotSoBots', value: 'Em **Jogar sozinho**, no lugar do relógio da vez: de um a cinco, no **Fácil**, **Normal** (o padrão) ou **Difícil**. Numa sala, o anfitrião adiciona no lobby ([lugares de NotSoBot](guide:wild-eights#bots)).'},
+              {label: 'NotSoBots', value: 'Em **Jogar sozinho**, no lugar do relógio da vez: de um a cinco, no **Fácil**, **Normal** (o padrão) ou **Difícil**. Numa sala, o anfitrião adiciona no lobby ([lugares de NotSoBot](guide:crazy-eights#bots)).'},
             ]},
-            {kind: 'tip', text: 'Prefere cada naipe na sua cor? Ative **Naipes de quatro cores** nas configurações da Atividade: ouros ficam azuis e paus verdes. Cada naipe mantém a sua forma de qualquer jeito.'},
           ],
         },
         {
           id: 'solo',
           title: 'Jogar contra o NotSoBot',
           blocks: [
-            {kind: 'text', text: '**Jogar sozinho** na lista de salas, com Wild Eights escolhido, começa na hora uma partida contra um a cinco NotSoBots, com qualquer uma das regras da casa. Roda no seu navegador: sem sala e sem relógio da vez.'},
+            {kind: 'text', text: '**Jogar sozinho** na lista de salas, com Oito maluco escolhido, começa na hora uma partida contra um a cinco NotSoBots, com qualquer uma das regras da casa. Roda no seu navegador: sem sala e sem relógio da vez.'},
             {kind: 'list', items: [
-              '**Fácil** joga qualquer carta que sirva, às vezes compra sem precisar e de vez em quando esquece o Última carta. **Normal** mantém o naipe mais longo em jogo, guarda os 8 e mira os 2 e as damas em quem está mais perto de acabar. **Difícil** também conta as cartas que já saíram, escolhe um naipe em que o próximo teve de comprar e guarda um 2 para quando vier um Compre dois.',
+              '**Fácil** joga qualquer carta que sirva, às vezes compra sem precisar e de vez em quando esquece o Última carta. **Normal** mantém a cor mais longa em jogo, guarda os curingas e mira Pulos, +2 e +4 em quem está mais perto de acabar. **Difícil** também conta as cartas que já saíram, escolhe uma cor em que o próximo teve de comprar e guarda um +2 ou um +4 para acumular.',
               'Com três ou cinco NotSoBots, ative **Equipes** para jogar com os NotSoBots que estão dois e quatro lugares adiante como parceiros.',
               'Os NotSoBots pegam um Última carta esquecido: o Fácil só às vezes e devagar, o Normal e o Difícil sempre e rápido. No Normal e no Difícil eles sempre avisam; no Fácil você pode pegá-los.',
               'Uma partida que você deixa no meio fica guardada neste dispositivo. Abra **Jogar sozinho** com as mesmas configurações e toque em **Continuar sua partida** para retomar, ou **Nova partida** para distribuir de novo. **Desistir** encerra a partida.',
-              'Partidas contra o NotSoBot não somam aos seus pontos de jogo, ao seu histórico nem às suas estatísticas de Wild Eights. Toda partida em que você ou sua equipe terminam em primeiro conta como vitória, salva por tamanho de mesa e nível na sua conta quando você está conectado.',
+              'Partidas contra o NotSoBot não somam aos seus pontos de jogo, ao seu histórico nem às suas estatísticas de Oito maluco. Toda partida em que você ou sua equipe terminam em primeiro conta como vitória, salva por tamanho de mesa e nível na sua conta quando você está conectado.',
             ]},
           ],
         },
@@ -1007,7 +1022,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
             {kind: 'list', items: [
               'Uma sala tem até seis lugares. Os outros assistem à partida ao vivo, sem ver a mão de ninguém.',
               'Com dois jogadores ou em equipes, o primeiro lugar soma **12** aos seus [pontos de jogo](guide:game-points) e o segundo **3**. Com três ou mais, as colocações vão de **12** pelo primeiro a **3** pelo último. Uma partida com menos de 8 jogadas não soma, mas conta no seu histórico.',
-              'Seu histórico de Wild Eights conta suas colocações, as mãos vencidas, os 8 jogados, as cartas que seus dois e pegadas fizeram os outros comprar, suas pegadas de Última carta, suas vitórias em equipe e as vezes em que um parceiro terminou por você.',
+              'Seu histórico de Oito maluco conta suas colocações, as mãos vencidas, os curingas e curingas +4 jogados, as cartas que seus +2, +4 e pegadas fizeram os outros comprar, suas pegadas de Última carta, suas vitórias em equipe e as vezes em que um parceiro terminou por você.',
             ]},
           ],
         },
@@ -1030,7 +1045,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'starting',
           title: 'Começar uma partida',
           blocks: [
-            {kind: 'text', text: 'O dominó é jogado em salas na Atividade do Discord do NotSoBot e no notsogames.com, como o [Wild Eights](guide:wild-eights).'},
+            {kind: 'text', text: 'O dominó é jogado em salas na Atividade do Discord do NotSoBot e no notsogames.com, como o [Oito maluco](guide:crazy-eights).'},
             {kind: 'steps', items: [
               'Use `/games play` num canal, ou toque em **Mess Around** no NotSoBot no lançador de apps do Discord e escolha **Jogos**.',
               'Na aba Jogos, escolha **Dominó**.',
@@ -1215,7 +1230,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'starting',
           title: 'Começar uma partida',
           blocks: [
-            {kind: 'text', text: 'Okey é jogado em salas na Atividade do Discord do NotSoBot e no notsogames.com, como [Wild Eights](guide:wild-eights). É o clássico jogo turco de peças.'},
+            {kind: 'text', text: 'Okey é jogado em salas na Atividade do Discord do NotSoBot e no notsogames.com, como [Oito maluco](guide:crazy-eights). É o clássico jogo turco de peças.'},
             {kind: 'steps', items: [
               'Use `/games play` num canal, ou toque em **Mess Around** no NotSoBot no lançador de apps do Discord e escolha **Jogos**.',
               'Na aba Jogos, escolha **Okey**.',
@@ -1566,7 +1581,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
             {kind: 'text', text: 'O seu lado fica sempre embaixo no tabuleiro. Na sua vez, toque numa das suas peças: ela levanta, e as casas para onde pode ir mostram um ponto (um passo) ou um anel (um pulo). Toque numa para mover. Também dá para arrastar a peça até a casa.'},
             {kind: 'text', text: 'No teclado ou no controle, as setas (ou o direcional) andam pelas cavidades, **Enter** ou **Espaço** (ou **A**) pegam a peça e a soltam, e **Esc** (ou **B**) a devolve.'},
             {kind: 'text', text: 'As suas peças aparecem junto ao seu nome no alto, com quantas sobram: creme com um anel, ou roxo com um ponto. Quem move primeiro joga de creme.'},
-            {kind: 'tip', text: '**Desistir** embaixo do tabuleiro encerra a partida como derrota para você. Ele pergunta mais uma vez antes.'},
+            {kind: 'tip', text: '**Desistir**, a bandeira no alto da tela, encerra a partida como derrota para você. Antes pergunta, numa caixa com **Continuar jogando**.'},
           ],
         },
         {

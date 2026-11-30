@@ -80,5 +80,9 @@ export interface RoomInviter {
   // the bot posts it in the activity's channel with a Join button, `posted: false` with why when it can't. None on
   // notsogames.com, there's no channel
   post?: (code: string) => Promise<{posted: boolean, reason?: string}>,
+  // the invite's own link, shown in the dialog with Copy (notsogames.com's room page). `share`: whether the system's
+  // share sheet is offered too (a phone's), else the link and Copy are all there is: asked each time the dialog opens
+  // (a tablet's keyboard or mouse can come and go while a room's open)
+  link?: {of: (code: string) => string, share: () => boolean},
   errorOf: (error: unknown) => EditorApiError | null,
 }
