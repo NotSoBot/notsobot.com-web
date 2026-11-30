@@ -345,7 +345,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'On your turn, tap anywhere in a column (or click it) and your disc falls to the lowest empty well in it. With a mouse, your disc waits above the column you point at. On a keyboard, **Tab** moves between columns and **Enter** drops.'},
             {kind: 'text', text: 'Your disc is shown on your name at the top: cream with a ring, or purple with a dot. Whose turn it is lights up there, with their clock under it.'},
-            {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
+            {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu; on a gamepad, **Start**), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
           ],
         },
         {
@@ -463,7 +463,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'The board has a row of six pits for each player and a store at each end. Your row is the one nearest you, and your store is at its end: on the right, or at the top when the board stands up on a phone.'},
             {kind: 'text', text: 'On your turn, pick one of your pits that has seeds. All of them are picked up and dropped one per pit, counter-clockwise: along your row, into your store, then along the other row. Every pit and store shows how many seeds it holds.'},
             {kind: 'text', text: 'Press and hold a pit to see the **sowing trail**: the path the seeds take, the pit where the last one lands, and a badge that counts Relay’s pickups and says when you go again or capture. Let go on the same pit to sow it, or slide off to change your mind. With a mouse, pointing at a pit shows it too. On a keyboard, the arrow keys move between your pits and **Enter** sows.'},
-            {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
+            {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu; on a gamepad, **Start**), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
           ],
         },
         {
@@ -886,7 +886,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               'Tap a card to lift it.',
               'Tap it again to play it. You can also drag it onto the discard.',
             ]},
-            {kind: 'tip', text: 'With a keyboard: Tab to your hand, the arrow keys move along it, Enter lifts a card and Enter again plays it. **D** draws, **P** passes, **L** is Last card and **C** catches. A gamepad works too: the d-pad or stick moves, **A** presses, **B** goes back, and up and down move between your hand and the buttons.'},
+            {kind: 'tip', text: 'With a keyboard: Tab to your hand, the arrow keys move along it, Enter lifts a card and Enter again plays it. **D** draws, **P** passes, **L** is Last card and **C** catches. A gamepad works too: the d-pad or stick moves, **A** presses, **B** goes back, and up and down move between your hand and the buttons. **Start** is **Give up**, which asks first.'},
           ],
         },
         {
@@ -1086,7 +1086,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               'Tap a tile to lift it.',
               'Tap it again to play it, or tap the lit end of the line it goes on.',
             ]},
-            {kind: 'tip', text: 'With a keyboard: Tab to your hand, the arrow keys move along it, Enter or Space lifts a tile and Enter again plays it. Escape puts a lifted tile back, **D** draws and **P** passes. A gamepad works too: the d-pad or stick moves, **A** presses, **B** goes back, and up and down move between your hand and the buttons.'},
+            {kind: 'tip', text: 'With a keyboard: Tab to your hand, the arrow keys move along it, Enter or Space lifts a tile and Enter again plays it. Escape puts a lifted tile back, **D** draws and **P** passes. A gamepad works too: the d-pad or stick moves, **A** presses, **B** goes back, and up and down move between your hand and the buttons. **Start** is **Give up**, which asks first.'},
           ],
         },
         {
@@ -1294,7 +1294,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               'Arrange: move tiles around your rack as much as you like, the new one included. You can do this on anyone’s turn.',
               'Throw: lift a tile and press **Throw**, drag it onto your pile, or tap your pile while it’s lifted. Tapping a tile on the rack never throws it, so you can rearrange freely.',
             ]},
-            {kind: 'tip', text: 'With a keyboard: Tab to your rack, the arrow keys move along its shelves, and Enter or Space lifts a tile and drops it in the slot you move to. Escape puts a lifted tile back. **D** draws from the centre, **L** takes the left tile, **T** throws the lifted tile, **F** finishes with it and **S** shows the indicator. A gamepad works too: the d-pad or stick moves, **A** presses and **B** puts a tile back.'},
+            {kind: 'tip', text: 'With a keyboard: Tab to your rack, the arrow keys move along its shelves, and Enter or Space lifts a tile and drops it in the slot you move to. Escape puts a lifted tile back. **D** draws from the centre, **L** takes the left tile, **T** throws the lifted tile, **F** finishes with it and **S** shows the indicator. A gamepad works too: the d-pad or stick moves, **A** presses and **B** puts a tile back. **Start** is **Give up**, which asks first.'},
           ],
         },
         {
@@ -1597,7 +1597,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'Your side is always at the bottom of the board. On your turn, tap one of your pieces: it lifts, and the squares it can go to show a dot (a step) or a ring (a jump). Tap one to move there. You can also drag a piece to its square.'},
             {kind: 'text', text: 'On a keyboard or a gamepad, the arrow keys (or the d-pad) move between the wells, **Enter** or **Space** (or **A**) picks a piece and puts it down, and **Escape** (or **B**) puts it back.'},
             {kind: 'text', text: 'Your pieces are shown on your name at the top, with how many you have left: cream with a ring, or purple with a dot. Whoever moves first plays cream.'},
-            {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
+            {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu; on a gamepad, **Start**), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
           ],
         },
         {
@@ -1755,7 +1755,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             ]},
             {kind: 'text', text: 'On a keyboard, **Left** and **Right** aim, hold **Space** or **Enter** to charge (the power rises, then falls back) and let go to throw. On a gamepad, the left stick aims, hold **A** to charge and let go to throw.'},
             {kind: 'text', text: 'A short meter beside the ball shows the power and a tick on the table shows the aim, but there’s no line showing where it will land: every throw has a little wobble, a harder one more.'},
-            {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
+            {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu; on a gamepad, **Start**), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
           ],
         },
         {
@@ -1903,7 +1903,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Drawing lines',
           blocks: [
             {kind: 'text', text: 'The board is a square of pegs. On your turn, tap anywhere between two pegs that sit next to each other, across or down, and a line is set in your seat’s colour. Point at a gap (or press and hold it) and the line shows faintly first; a box it would close is tinted too.'},
-            {kind: 'text', text: 'On a keyboard, the arrow keys move between the gaps, **Enter** or **Space** draws, and **Home** jumps to a box you can close. A gamepad works the same: the d-pad or stick moves, **A** draws.'},
+            {kind: 'text', text: 'On a keyboard, the arrow keys move between the gaps, **Enter** or **Space** draws, and **Home** jumps to a box you can close. A gamepad works the same: the d-pad or stick moves, **A** draws. **Start** is **Give up**, which asks first.'},
             {kind: 'tip', text: 'Every seat has a colour and a number. The number is on your name at the top and stamped in each box you close, so the board reads without the colours.'},
           ],
         },
@@ -2053,7 +2053,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               'The last shot keeps a white outline on its square.',
               'You can’t fire at a square that’s already known.',
             ]},
-            {kind: 'text', text: 'On a keyboard, the arrow keys move the aim, **Enter** or **Space** fires, and **Tab** moves between the grids. A gamepad works the same: the d-pad or stick aims, **A** fires, **LB** and **RB** swap the grids. While placing, **R** or **Y** turns a ship and **S** or **X** shuffles.'},
+            {kind: 'text', text: 'On a keyboard, the arrow keys move the aim, **Enter** or **Space** fires, and **Tab** moves between the grids. A gamepad works the same: the d-pad or stick aims, **A** fires, **LB** and **RB** swap the grids. While placing, **R** or **Y** turns a ship and **S** or **X** shuffles. **Start** is **Give up**, which asks first.'},
           ],
         },
         {
@@ -2201,7 +2201,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             ]},
             {kind: 'text', text: 'On a keyboard, **Left** and **Right** aim (finely with **Shift**), hold **Space** or **Enter** to charge (the power rises, then falls back) and let go to shoot. On a gamepad, the left stick aims and the right stick aims finely; hold **A** to charge and let go to shoot, and **B** goes back.'},
             {kind: 'text', text: 'Every shot has a little wobble, more on a hard one, so a perfect line isn’t a sure pot.'},
-            {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
+            {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu; on a gamepad, **Start**), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
           ],
         },
         {
@@ -2806,7 +2806,7 @@ export const GUIDES_ENGLISH: GuideBook = {
         'Arrow keys move, X is A, Z is B and Enter is Start. Esc opens the menu.',
         'Gamepads work too, and touch screens get buttons on screen.',
         'The menu has 4 save state slots, your controls and the sound.',
-        '**Play together** on an NES game makes a room for 2 to 4 players, each with their own copy of the same file.',
+        '**Play together** on a game makes a room: versus for 2 to 4 players on NES and SNES, or a crowd of up to 12 sharing the controllers on any console. Everyone brings their own copy of the same file.',
         'Your game files never leave your device. Nothing is uploaded.',
         'Only play games you have the right to use.',
       ],
@@ -2815,7 +2815,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'starting',
           title: 'Opening Retro',
           blocks: [
-            {kind: 'text', text: 'Retro plays games from files you already have, right in your browser. Play on your own, or play an NES game together in one of your servers. It doesn’t add to your game points.'},
+            {kind: 'text', text: 'Retro plays games from files you already have, right in your browser. Play on your own, or play together in one of your servers. It doesn’t add to your game points.'},
             {kind: 'list', items: [
               '**On notsogames.com:** open **Retro** on the home page, or go to `notsogames.com/retro`.',
               '**In the Activity:** use `/games play` (or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**), then pick **Retro** on the Games tab.',
@@ -2913,17 +2913,29 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'together',
           title: 'Playing together',
           blocks: [
-            {kind: 'text', text: 'NES games can be played together: 2 to 4 players in one of your servers, each from their own copy of the same game file. Nobody’s file is ever uploaded or sent to the others.'},
+            {kind: 'text', text: 'Any game in Retro can be played together in one of your servers, each player from their own copy of the same game file. Nobody’s file is ever uploaded or sent to the others.'},
             {kind: 'steps', items: [
-              'In **Your games**, press **Play together** on an NES game. Retro makes a room in your server. On notsogames.com, pick the server first.',
-              'Invite people to the room. Each of them presses **Load your copy** and picks their file. Retro checks it on their device: it has to be exactly the same file as yours.',
-              'Set how many **Controllers** the room has. They go to players in the order they joined, and everyone else watches. Watchers need the file too.',
+              'In **Your games**, press **Play together** on a game. Retro makes a room in your server. On notsogames.com, pick the server first.',
+              'Invite people to the room. Each of them presses **Load your copy** and picks their file. Retro checks it on their device: it has to be exactly the same file as yours. Watchers need the file too.',
+              'Pick the **Mode** and how many **Controllers** the room has.',
               'When everyone shows **Ready**, start the game.',
             ]},
+            {kind: 'facts', items: [
+              {label: 'Versus', value: 'NES and SNES games. Each player has a controller of their own: 2 to 4 on the NES, 2 on the SNES. They go to players in the order they joined, and everyone else watches.'},
+              {label: 'Crowd', value: 'Any console. Up to 12 players team up, one team on each controller (1 to 4 on the NES, 1 or 2 on the SNES, 1 on the others). It can start with just you, and people can join in mid-game.'},
+            ]},
+            {kind: 'text', text: 'In a crowd, **How each team presses** decides what a team’s controller does:'},
+            {kind: 'facts', items: [
+              {label: 'Vote', value: 'A button presses when enough of the team holds it. **Votes needed** sets how much, from 10% to 100%. Bars under the game show how much of your team holds each button, with a line where it presses.'},
+              {label: 'Split', value: 'The buttons are shared out, so each player has some of them, like the d-pad or A. Yours are shown under the game.'},
+              {label: 'Anarchy', value: 'Anyone’s press counts. Bars under the game show what your team is pressing.'},
+              {label: 'Pass the controller', value: 'One player on each team has the controller, and only their presses count. They press **Pass** to hand it to a teammate. The host can pass any team’s controller, and **Take it back** on their own team.'},
+            ]},
             {kind: 'list', items: [
-              'Everyone plays the same game at the same moment. If someone’s connection is slow, the game shows **Waiting for** them. If two copies drift apart, it shows **Fixing a desync…** and puts everyone back on the host’s game.',
-              '**Leave** stops your controller for the others, and the game goes on without you. The host can end the game from the room’s menu.',
-              'Rooms are for NES games for now, and they’re made in a server, not as global rooms. Playing together doesn’t add to your game points.',
+              'Game Boy, Game Boy Color and Game Boy Advance games have one controller, so their rooms are always a crowd. Pass the controller turns them into a couch game.',
+              'Everyone plays the same game at the same moment. In versus, if someone’s connection is slow, the game shows **Waiting for** them; in a crowd it shows **Waiting for the game**. If two copies drift apart, it shows **Fixing a desync…** and puts everyone back on the host’s game.',
+              'In versus, **Leave** stops your controller for the others and the game goes on without you. In a crowd your team plays on. The host can end the game from the room’s menu.',
+              'Rooms are made in a server, not as global rooms. Playing together doesn’t add to your game points.',
             ]},
             {kind: 'tip', text: 'Everyone needs the right to use the game they play. Retro never shares the file, so each player brings their own copy.'},
           ],

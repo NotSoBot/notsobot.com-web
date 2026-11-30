@@ -16,7 +16,7 @@ export type ActivityFeed = Pick<EditorRoom, 'subscribe' | 'members' | 'you'>;
 // someone else here who's in a room the start screen can take you to: a lobby they're editing, or a game room
 export type JoinTarget =
   | {kind: 'editor', member: RoomMember, documentId: string}
-  | {kind: 'game', member: RoomMember, gameId: string, game: GameKind};
+  | {kind: 'room', member: RoomMember, roomId: string, game: GameKind};
 
 // people editing media: starting an edit or in one (a lobby they're in counts too)
 export function countEditing(members: Array<RoomMember>): number {
@@ -74,7 +74,7 @@ export function joinTargets(members: Array<RoomMember>, you: string | null, firs
     const playing = member.playing;
     const known = (playing) ? GAMES.find((game) => game.id === playing.game) : undefined;
     const target: JoinTarget | null = (member.editing) ? {kind: 'editor', member, documentId: member.editing}
-      : (playing && known) ? {kind: 'game', member, gameId: playing.game_id, game: known.id} : null;
+      : (playing && known) ? {kind: 'room', member, roomId: playing.room_id, game: known.id} : null;
     if (!target) {
       continue;
     }
@@ -105,7 +105,7 @@ export function joinTargets(members: Array<RoomMember>, you: string | null, firs
 }
 
 export function joinTargetKey(target: JoinTarget): string {
-  return (target.kind === 'editor') ? `editor:${target.documentId}` : `game:${target.gameId}`;
+  return (target.kind === 'editor') ? `editor:${target.documentId}` : `room:${target.roomId}`;
 }
 
 // `joinTargets`, live, empty until the socket's said who's in

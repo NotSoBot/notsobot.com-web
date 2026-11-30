@@ -329,7 +329,7 @@ export const GUIDES_SPANISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'En tu turno, toca cualquier parte de una columna (o haz clic) y tu ficha cae al hueco libre más bajo. Con ratón, tu ficha espera sobre la columna que señalas. Con teclado, **Tab** pasa de columna en columna y **Enter** suelta.'},
             {kind: 'text', text: 'Tu ficha aparece junto a tu nombre arriba: crema con un aro o morado con un punto. Ahí se ilumina de quién es el turno, con su reloj debajo.'},
-            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla (en un teléfono, en el menú ⋮), termina la partida como derrota tuya. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
+            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla (en un teléfono, en el menú ⋮; con mando, **Start**), termina la partida como derrota tuya. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
           ],
         },
         {
@@ -447,7 +447,7 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'text', text: 'El tablero tiene una fila de seis hoyos por jugador y un almacén en cada extremo. Tu fila es la más cercana a ti y tu almacén está al final: a la derecha, o arriba cuando el tablero se pone en vertical en un móvil.'},
             {kind: 'text', text: 'En tu turno, elige uno de tus hoyos con semillas. Se recogen todas y se dejan una por hoyo en sentido antihorario: por tu fila, en tu almacén y luego por la otra fila. Cada hoyo y almacén muestra cuántas semillas tiene.'},
             {kind: 'text', text: 'Mantén pulsado un hoyo para ver el **rastro de siembra**: el camino de las semillas, el hoyo donde cae la última y una etiqueta que cuenta las recogidas de Relevo y avisa cuando vuelves a jugar o capturas. Suelta en el mismo hoyo para sembrarlo, o desliza fuera si cambias de idea. Con ratón, basta con apuntar a un hoyo. Con teclado, te mueves por tus hoyos con las flechas y **Enter** siembra.'},
-            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla (en un teléfono, en el menú ⋮), termina la partida como derrota tuya. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
+            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla (en un teléfono, en el menú ⋮; con mando, **Start**), termina la partida como derrota tuya. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
           ],
         },
         {
@@ -870,7 +870,7 @@ export const GUIDES_SPANISH: GuideBook = {
               'Toca una carta para levantarla.',
               'Tócala otra vez para jugarla. También puedes arrastrarla a los descartes.',
             ]},
-            {kind: 'tip', text: 'Con teclado: Tab hasta tu mano, las flechas se mueven por ella, Intro levanta una carta e Intro otra vez la juega. **D** roba, **P** pasa, **L** es Última carta y **C** pilla. También funciona con mando: la cruceta o el stick mueven, **A** pulsa, **B** vuelve, y arriba y abajo pasan entre tu mano y los botones.'},
+            {kind: 'tip', text: 'Con teclado: Tab hasta tu mano, las flechas se mueven por ella, Intro levanta una carta e Intro otra vez la juega. **D** roba, **P** pasa, **L** es Última carta y **C** pilla. También funciona con mando: la cruceta o el stick mueven, **A** pulsa, **B** vuelve, y arriba y abajo pasan entre tu mano y los botones. **Start** es **Rendirse**, que antes pregunta.'},
           ],
         },
         {
@@ -1070,7 +1070,7 @@ export const GUIDES_SPANISH: GuideBook = {
               'Toca una ficha para alzarla.',
               'Tócala otra vez para jugarla, o toca la punta iluminada de la fila donde va.',
             ]},
-            {kind: 'tip', text: 'Con teclado: Tab hasta tu mano, las flechas recorren las fichas, Enter o Espacio alza una y Enter otra vez la juega. Escape devuelve una ficha alzada, **D** roba y **P** pasa. También funciona con mando: la cruceta o el stick mueven, **A** pulsa, **B** vuelve, y arriba y abajo pasan de tu mano a los botones.'},
+            {kind: 'tip', text: 'Con teclado: Tab hasta tu mano, las flechas recorren las fichas, Enter o Espacio alza una y Enter otra vez la juega. Escape devuelve una ficha alzada, **D** roba y **P** pasa. También funciona con mando: la cruceta o el stick mueven, **A** pulsa, **B** vuelve, y arriba y abajo pasan de tu mano a los botones. **Start** es **Rendirse**, que antes pregunta.'},
           ],
         },
         {
@@ -1278,7 +1278,7 @@ export const GUIDES_SPANISH: GuideBook = {
               'Ordenar: mueve fichas por tu atril todo lo que quieras, la nueva incluida. Puedes hacerlo en el turno de cualquiera.',
               'Tirar: levanta una ficha y pulsa **Tirar**, arrástrala a tu pila o toca tu pila mientras está levantada. Tocar una ficha del atril nunca la tira, así que puedes reordenar sin miedo.',
             ]},
-            {kind: 'tip', text: 'Con teclado: Tab hasta tu atril, las flechas recorren sus filas y Enter o Espacio levanta una ficha y la deja en el hueco al que te muevas. Escape devuelve la ficha levantada. **D** roba del centro, **L** coge la ficha de la izquierda, **T** tira la ficha levantada, **F** cierra con ella y **S** muestra el indicador. También funciona un mando: la cruceta o el stick mueven, **A** pulsa y **B** devuelve la ficha.'},
+            {kind: 'tip', text: 'Con teclado: Tab hasta tu atril, las flechas recorren sus filas y Enter o Espacio levanta una ficha y la deja en el hueco al que te muevas. Escape devuelve la ficha levantada. **D** roba del centro, **L** coge la ficha de la izquierda, **T** tira la ficha levantada, **F** cierra con ella y **S** muestra el indicador. También funciona un mando: la cruceta o el stick mueven, **A** pulsa y **B** devuelve la ficha. **Start** es **Rendirse**, que antes pregunta.'},
           ],
         },
         {
@@ -1581,7 +1581,7 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'text', text: 'Tu lado siempre está abajo del tablero. En tu turno, toca una de tus fichas: se levanta, y las casillas adonde puede ir muestran un punto (un paso) o un anillo (un salto). Toca una para moverla allí. También puedes arrastrar la ficha a su casilla.'},
             {kind: 'text', text: 'Con teclado o mando, las flechas (o la cruceta) van por los huecos, **Intro** o **Espacio** (o **A**) cogen una ficha y la dejan, y **Escape** (o **B**) la devuelve.'},
             {kind: 'text', text: 'Tus fichas se ven junto a tu nombre arriba, con cuántas te quedan: crema con un anillo, o morado con un punto. Quien mueve primero juega con las fichas crema.'},
-            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla (en un teléfono, en el menú ⋮), termina la partida como derrota para ti. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
+            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla (en un teléfono, en el menú ⋮; con mando, **Start**), termina la partida como derrota para ti. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
           ],
         },
         {
@@ -1739,7 +1739,7 @@ export const GUIDES_SPANISH: GuideBook = {
             ]},
             {kind: 'text', text: 'Con teclado, **Izquierda** y **Derecha** apuntan, mantén **Espacio** o **Intro** para cargar (la fuerza sube y luego vuelve a bajar) y suelta para lanzar. Con mando, el stick izquierdo apunta, mantén **A** para cargar y suelta para lanzar.'},
             {kind: 'text', text: 'Un medidor corto junto a la pelota muestra la fuerza y una marca en la mesa muestra la puntería, pero ninguna línea dice dónde caerá: cada lanzamiento tiene un pequeño temblor, más cuanto más fuerte.'},
-            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla (en un teléfono, en el menú ⋮), termina la partida como derrota tuya. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
+            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla (en un teléfono, en el menú ⋮; con mando, **Start**), termina la partida como derrota tuya. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
           ],
         },
         {
@@ -1887,7 +1887,7 @@ export const GUIDES_SPANISH: GuideBook = {
           title: 'Trazar líneas',
           blocks: [
             {kind: 'text', text: 'El tablero es un cuadrado de clavijas. En tu turno, toca en cualquier punto entre dos clavijas vecinas, en horizontal o en vertical, y se incrusta una línea del color de tu asiento. Pasa el puntero por un hueco (o mantenlo pulsado) y la línea se ve tenue primero; si cerraría una caja, la caja también se tiñe.'},
-            {kind: 'text', text: 'Con teclado, las flechas se mueven entre los huecos, **Intro** o **Espacio** traza e **Inicio** salta a una caja que puedes cerrar. Un mando funciona igual: la cruceta o el stick mueven y **A** traza.'},
+            {kind: 'text', text: 'Con teclado, las flechas se mueven entre los huecos, **Intro** o **Espacio** traza e **Inicio** salta a una caja que puedes cerrar. Un mando funciona igual: la cruceta o el stick mueven y **A** traza. **Start** es **Rendirse**, que antes pregunta.'},
             {kind: 'tip', text: 'Cada asiento tiene un color y un número. El número está junto a tu nombre arriba y marcado en cada caja que cierras, así que el tablero se lee sin los colores.'},
           ],
         },
@@ -2037,7 +2037,7 @@ export const GUIDES_SPANISH: GuideBook = {
               'El último disparo deja un contorno blanco en su casilla.',
               'No puedes disparar a una casilla que ya se conoce.',
             ]},
-            {kind: 'text', text: 'Con teclado, las flechas mueven la mira, **Intro** o **Espacio** dispara y **Tab** pasa de una cuadrícula a otra. Con mando es igual: la cruceta o el stick apuntan, **A** dispara, **LB** y **RB** cambian las cuadrículas. Al colocar, **R** o **Y** gira un barco y **S** o **X** mezcla.'},
+            {kind: 'text', text: 'Con teclado, las flechas mueven la mira, **Intro** o **Espacio** dispara y **Tab** pasa de una cuadrícula a otra. Con mando es igual: la cruceta o el stick apuntan, **A** dispara, **LB** y **RB** cambian las cuadrículas. Al colocar, **R** o **Y** gira un barco y **S** o **X** mezcla. **Start** es **Rendirse**, que antes pregunta.'},
           ],
         },
         {
@@ -2185,7 +2185,7 @@ export const GUIDES_SPANISH: GuideBook = {
             ]},
             {kind: 'text', text: 'Con teclado, **Izquierda** y **Derecha** apuntan (fino con **Mayús**), mantén **Espacio** o **Intro** para cargar (la fuerza sube y luego vuelve a bajar) y suelta para tirar. Con mando, el stick izquierdo apunta y el derecho apunta fino; mantén **A** para cargar y suelta para tirar, y **B** vuelve atrás.'},
             {kind: 'text', text: 'Cada tiro tiene un pequeño temblor, más cuanto más fuerte, así que una línea perfecta no es una bola metida segura.'},
-            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla (en un teléfono, en el menú ⋮), termina la partida como derrota tuya. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
+            {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla (en un teléfono, en el menú ⋮; con mando, **Start**), termina la partida como derrota tuya. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
           ],
         },
         {
@@ -2790,7 +2790,7 @@ export const GUIDES_SPANISH: GuideBook = {
         'Las flechas mueven, X es A, Z es B e Intro es Start. Esc abre el menú.',
         'También funcionan los mandos, y las pantallas táctiles tienen botones en pantalla.',
         'El menú tiene 4 espacios de estados guardados, tus controles y el sonido.',
-        '**Jugar en compañía** en un juego de NES crea una sala para 2 a 4 jugadores, cada uno con su propia copia del mismo archivo.',
+        '**Jugar en compañía** en un juego crea una sala: versus para 2 a 4 jugadores en NES y SNES, o una multitud de hasta 12 que comparten los mandos en cualquier consola. Cada quien trae su propia copia del mismo archivo.',
         'Tus archivos de juego nunca salen de tu dispositivo. No se sube nada.',
         'Juega solo a juegos que tengas derecho a usar.',
       ],
@@ -2799,7 +2799,7 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'starting',
           title: 'Abrir Retro',
           blocks: [
-            {kind: 'text', text: 'Retro carga juegos desde archivos que ya tienes, directamente en tu navegador. Juega a solas, o juega en compañía a un juego de NES en uno de tus servidores. No suma a tus puntos de juego.'},
+            {kind: 'text', text: 'Retro carga juegos desde archivos que ya tienes, directamente en tu navegador. Juega a solas, o en compañía en uno de tus servidores. No suma a tus puntos de juego.'},
             {kind: 'list', items: [
               '**En notsogames.com:** abre **Retro** en la página de inicio, o ve a `notsogames.com/retro`.',
               '**En la Actividad:** usa `/games play` (o pulsa **Trastear** en NotSoBot en el lanzador de apps de Discord y elige **Juegos**) y elige **Retro** en la pestaña Juegos.',
@@ -2897,17 +2897,29 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'together',
           title: 'Jugar en compañía',
           blocks: [
-            {kind: 'text', text: 'Los juegos de NES se pueden jugar en compañía: de 2 a 4 jugadores en uno de tus servidores, cada uno con su propia copia del mismo archivo. El archivo de nadie se sube ni se envía a los demás.'},
+            {kind: 'text', text: 'Cualquier juego de Retro se puede jugar en compañía en uno de tus servidores, cada jugador con su propia copia del mismo archivo. El archivo de nadie se sube ni se envía a los demás.'},
             {kind: 'steps', items: [
-              'En **Tus juegos**, pulsa **Jugar en compañía** en un juego de NES. Retro crea una sala en tu servidor. En notsogames.com, elige primero el servidor.',
-              'Invita a gente a la sala. Cada uno pulsa **Cargar tu copia** y elige su archivo. Retro lo comprueba en su dispositivo: tiene que ser exactamente el mismo archivo que el tuyo.',
-              'Elige cuántos **Mandos** tiene la sala. Van a los jugadores en el orden en que entraron, y los demás miran. Para mirar también hace falta el archivo.',
+              'En **Tus juegos**, pulsa **Jugar en compañía** en un juego. Retro crea una sala en tu servidor. En notsogames.com, elige primero el servidor.',
+              'Invita a gente a la sala. Cada uno pulsa **Cargar tu copia** y elige su archivo. Retro lo comprueba en su dispositivo: tiene que ser exactamente el mismo archivo que el tuyo. Para mirar también hace falta el archivo.',
+              'Elige el **Modo** y cuántos **Mandos** tiene la sala.',
               'Cuando todos aparezcan como **Listo**, empieza la partida.',
             ]},
+            {kind: 'facts', items: [
+              {label: 'Versus', value: 'Juegos de NES y SNES. Cada jugador tiene su propio mando: de 2 a 4 en la NES, 2 en la SNES. Van a los jugadores en el orden en que entraron, y los demás miran.'},
+              {label: 'Multitud', value: 'Cualquier consola. Hasta 12 jugadores forman equipos, uno en cada mando (de 1 a 4 en la NES, 1 o 2 en la SNES, 1 en las demás). Puede empezar solo contigo, y se puede entrar a mitad de partida.'},
+            ]},
+            {kind: 'text', text: 'En una multitud, **Cómo pulsa cada equipo** decide lo que hace el mando de un equipo:'},
+            {kind: 'facts', items: [
+              {label: 'Votación', value: 'Un botón se pulsa cuando lo mantiene suficiente parte del equipo. **Votos necesarios** fija cuánta, del 10% al 100%. Unas barras bajo el juego muestran qué parte de tu equipo mantiene cada botón, con una línea donde se pulsa.'},
+              {label: 'Reparto', value: 'Los botones se reparten, así que cada jugador tiene algunos, como la cruceta o la A. Los tuyos se muestran bajo el juego.'},
+              {label: 'Anarquía', value: 'Cuenta lo que pulse cualquiera. Unas barras bajo el juego muestran lo que pulsa tu equipo.'},
+              {label: 'Pasa el mando', value: 'Un jugador de cada equipo tiene el mando, y solo cuenta lo que pulsa él. Con **Pasar** se lo da a alguien de su equipo. El anfitrión puede pasar el mando de cualquier equipo, y **Recuperarlo** en el suyo.'},
+            ]},
             {kind: 'list', items: [
-              'Todos juegan la misma partida al mismo tiempo. Si la conexión de alguien va lenta, el juego muestra **Esperando a** esa persona. Si dos copias se desfasan, muestra **Corrigiendo una desincronización…** y vuelve a poner a todos en la partida del anfitrión.',
-              '**Salir** detiene tu mando para los demás, y la partida sigue sin ti. El anfitrión puede terminar la partida desde el menú de la sala.',
-              'Por ahora las salas son para juegos de NES, y se crean en un servidor, no como salas globales. Jugar en compañía no suma a tus puntos de juego.',
+              'Los juegos de Game Boy, Game Boy Color y Game Boy Advance tienen un solo mando, así que sus salas son siempre una multitud. Pasa el mando los convierte en un juego de sofá.',
+              'Todos juegan la misma partida al mismo tiempo. En versus, si la conexión de alguien va lenta, el juego muestra **Esperando a** esa persona; en una multitud muestra **Esperando la partida**. Si dos copias se desfasan, muestra **Corrigiendo una desincronización…** y vuelve a poner a todos en la partida del anfitrión.',
+              'En versus, **Salir** detiene tu mando para los demás y la partida sigue sin ti. En una multitud tu equipo sigue jugando. El anfitrión puede terminar la partida desde el menú de la sala.',
+              'Las salas se crean en un servidor, no como salas globales. Jugar en compañía no suma a tus puntos de juego.',
             ]},
             {kind: 'tip', text: 'Cada persona necesita tener derecho a usar el juego al que juega. Retro nunca comparte el archivo, así que cada jugador trae su propia copia.'},
           ],

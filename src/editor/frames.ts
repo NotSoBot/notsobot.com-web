@@ -4,11 +4,11 @@
 //
 //   → {op: 2, d: {token, ...}}               IDENTIFY, the first frame
 //   → {op: 1, d: null}                       HEARTBEAT
-//   → {op: 3, t: 'GAME_JOIN', d: {game_id}}  COMMAND
+//   → {op: 3, t: 'GAME_JOIN', d: {room_id}}  COMMAND
 //   ← {op: 0, t: 'GAME_READY', d: {...}}     EVENT
 //   ← {op: 11, d: {now}}                     HEARTBEAT_ACK
 //
-// Everything past ./room.ts goes by the internal names, with the fields flat beside them: `{op: 'game_join', game_id}`
+// Everything past ./room.ts goes by the internal names, with the fields flat beside them: `{op: 'game_join', room_id}`
 // out, `{t: 'game.ready', ...}` in. These two functions turn them into frames and back, nothing else builds or reads one.
 // Same file in notsobot.com-web and notsogames.com-web.
 
@@ -26,7 +26,7 @@ export interface SocketFrame {
   d: Record<string, unknown> | null,
 }
 
-// an event's internal name and fields (`{t: 'game.ready', game_id, ...}`)
+// an event's internal name and fields (`{t: 'game.ready', room_id, ...}`)
 export type SocketEvent = Record<string, unknown> & {t: string};
 
 // the events whose internal name has a dot after its prefix (`game.ready`, `linux.data`): their listeners pick them

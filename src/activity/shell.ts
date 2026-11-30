@@ -34,7 +34,10 @@ export type GamesLaunch =
   | {screen: 'solo', game: string}
   // someone's shared Linux, from their invite the shell already redeemed: Linux opens and joins that session. A games
   // half that doesn't know it opens on the Games tab
-  | {screen: 'linux', sessionId: string};
+  | {screen: 'linux', sessionId: string}
+  // a game by its kind from a link (`custom_id` `play:<kind>`, notsogames.com's Discord cards): a room game's rooms, a
+  // game played alone straight in, `all` (or a game this build doesn't have, or one not open to everyone) the Games tab
+  | {screen: 'play', game: string};
 
 // the Discord profile line (`setActivity`'s activity) and what its timer counts from
 export interface ShellPresence {

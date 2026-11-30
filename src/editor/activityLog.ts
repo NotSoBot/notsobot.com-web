@@ -75,8 +75,8 @@ export function isOwnerDevice(): boolean {
 }
 
 
-// a message's small fields for a log line (`code=4029 game_id=…`), leaving out anything big or secret
-const SUMMARY_FIELDS = ['op', 'game_id', 'document_id', 'code', 'error', 'op_id', 'message', 'reason', 'watch', 'full'] as const;
+// a message's small fields for a log line (`code=4029 room_id=…`), leaving out anything big or secret
+const SUMMARY_FIELDS = ['op', 'room_id', 'document_id', 'code', 'error', 'op_id', 'message', 'reason', 'watch', 'full'] as const;
 
 export function summarize(message: Record<string, unknown>): string {
   const parts: Array<string> = [];

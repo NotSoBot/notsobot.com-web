@@ -23,7 +23,7 @@ export interface RoomMember {
 }
 
 export interface RoomMemberPlaying {
-  game_id: string,
+  room_id: string,
   game: string,
 }
 
@@ -101,7 +101,7 @@ export type RoomEvent =
 // a flag game message (`game.state`, `game.ready`, ...), for the one game this socket is in
 export interface RoomGameMessage {
   t: string,
-  game_id?: string | null,
+  room_id?: string | null,
   now?: number,
   [key: string]: unknown,
 }

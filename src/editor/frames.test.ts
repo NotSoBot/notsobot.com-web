@@ -10,7 +10,7 @@ describe('encodeFrame', () => {
   });
 
   it('sends everything else as a COMMAND', () => {
-    expect(encodeFrame({op: 'game_join', game_id: 'g', watch: true})).toEqual({op: 3, t: 'GAME_JOIN', d: {game_id: 'g', watch: true}});
+    expect(encodeFrame({op: 'game_join', room_id: 'g', watch: true})).toEqual({op: 3, t: 'GAME_JOIN', d: {room_id: 'g', watch: true}});
     expect(encodeFrame({op: 'set_param', step_id: 's', name: 'n', value: 1, op_id: 'o'})).toEqual({op: 3, t: 'SET_PARAM', d: {step_id: 's', name: 'n', value: 1, op_id: 'o'}});
   });
 });
@@ -18,7 +18,7 @@ describe('encodeFrame', () => {
 
 describe('decodeFrame', () => {
   it('reads an EVENT by its internal name', () => {
-    expect(decodeFrame({op: 0, t: 'GAME_READY', d: {game_id: 'g', user_id: '1'}})).toEqual({t: 'game.ready', game_id: 'g', user_id: '1'});
+    expect(decodeFrame({op: 0, t: 'GAME_READY', d: {room_id: 'g', user_id: '1'}})).toEqual({t: 'game.ready', room_id: 'g', user_id: '1'});
     expect(decodeFrame({op: 0, t: 'LINUX_SESSIONS_CHANGED', d: {}})).toEqual({t: 'linux.sessions_changed'});
     expect(decodeFrame({op: 0, t: 'LOBBY_EDITED', d: {document_id: 'd'}})).toEqual({t: 'lobby_edited', document_id: 'd'});
     expect(decodeFrame({op: 0, t: 'ROOMS_CHANGED', d: {scope: 'global'}})).toEqual({t: 'rooms_changed', scope: 'global'});

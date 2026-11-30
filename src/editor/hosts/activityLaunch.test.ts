@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { launchScreen, launchSharedGame, launchTemplateCode } from './activityLaunch';
+import { launchLinkedGame, launchScreen, launchSharedGame, launchTemplateCode } from './activityLaunch';
 
 
 describe('launchTemplateCode', () => {
@@ -68,5 +68,25 @@ describe('launchSharedGame', () => {
   it('is only ever the game of a game result\'s launch', () => {
     expect(launchSharedGame({surface: 'games', game: 'hold_line'})).toBeNull();
     expect(launchSharedGame(null)).toBeNull();
+  });
+});
+
+
+describe('launchLinkedGame', () => {
+  it('takes the game a notsogames.com card’s Play in Discord named, for the games half to open', () => {
+    expect(launchLinkedGame('play:drop_four')).toBe('drop_four');
+    expect(launchLinkedGame('play:linux')).toBe('linux');
+    expect(launchLinkedGame('play:all')).toBe('all');
+  });
+
+  it('leaves any other link or launch alone', () => {
+    expect(launchLinkedGame(null)).toBeNull();
+    expect(launchLinkedGame(undefined)).toBeNull();
+    expect(launchLinkedGame('invite:abc123')).toBeNull();
+    expect(launchLinkedGame('game:drop_four')).toBeNull();
+    expect(launchLinkedGame('template:abcDEF')).toBeNull();
+    expect(launchLinkedGame('play:')).toBeNull();
+    expect(launchLinkedGame('play:Drop Four')).toBeNull();
+    expect(launchLinkedGame(`play:${'a'.repeat(33)}`)).toBeNull();
   });
 });

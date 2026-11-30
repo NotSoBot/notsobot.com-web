@@ -37,7 +37,7 @@ import { nsbPageUrl } from '../nsbLinks';
 import { StartupLog } from '../components/StartupLog';
 import type { EditorDocument, EditorLobby, EditorTemplate } from '../types';
 import { useCatalogue } from '../useCatalogue';
-import { carriedFlagGameOf, inviteScreen, launchInviteCode, launchScreen, launchSharedGame, launchTemplateCode, TEMPLATE_CUSTOM_ID, type ActivityLaunchScreen, type CarriedFlagGame, type SharedGame } from './activityLaunch';
+import { carriedFlagGameOf, inviteScreen, launchInviteCode, launchLinkedGame, launchScreen, launchSharedGame, launchTemplateCode, TEMPLATE_CUSTOM_ID, type ActivityLaunchScreen, type CarriedFlagGame, type SharedGame } from './activityLaunch';
 import { isSamePhase, nextPhase, PHASE_SCREENS, type Phase, type Step } from './activityPhase';
 
 
@@ -1071,7 +1071,10 @@ function ActivityScreens() {
         // one that came while signing in is what opens, over the launch's own
         const inviteCode = pendingJoin ?? launchInviteCode(sdk.customId, context.launch);
         pendingJoin = null;
+        // a game's link (notsogames.com's Discord card) opens that game, it's what they just clicked
+        const linkedGame = launchLinkedGame(sdk.customId);
         const first = (inviteCode) ? await openInvite(inviteCode)
+          : (linkedGame) ? {kind: 'games_frame' as const, launch: {screen: 'play' as const, game: linkedGame}}
           : firstPhase({surface, launchedOn: Boolean(mediaUrl || template), carry: carriedFlagGameOf(context.launch), game: launchSharedGame(context.launch)});
         if (alive) {
           setPhase(first);
@@ -1175,8 +1178,8 @@ function ActivityScreens() {
             // someone's room here: a game room opens like it does from its list (a password one closes back to that
             // game's rooms saying so), a lobby is joined like from the lobby list and lands on it when that's refused
             onJoin={async (target) => {
-              if (target.kind === 'game') {
-                setPhase({kind: 'games_frame', launch: {screen: 'room', roomId: target.gameId}}, phase);
+              if (target.kind === 'room') {
+                setPhase({kind: 'games_frame', launch: {screen: 'room', roomId: target.roomId}}, phase);
                 return;
               }
               const { result, message } = await setup.enterLobby(target.documentId, undefined, false, undefined, phase);

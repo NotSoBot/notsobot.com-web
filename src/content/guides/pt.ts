@@ -329,7 +329,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Na sua vez, toque em qualquer parte de uma coluna (ou clique) e sua ficha cai no espaço livre mais baixo. Com mouse, sua ficha espera acima da coluna que você aponta. No teclado, **Tab** passa de coluna em coluna e **Enter** solta.'},
             {kind: 'text', text: 'Sua ficha aparece junto ao seu nome no topo: creme com um anel ou roxo com um ponto. Ali se acende de quem é a vez, com o relógio embaixo.'},
-            {kind: 'tip', text: '**Desistir**, a bandeira no alto da tela (no celular, no menu ⋮), encerra a partida como derrota sua. Antes pergunta, numa caixa com **Continuar jogando**.'},
+            {kind: 'tip', text: '**Desistir**, a bandeira no alto da tela (no celular, no menu ⋮; no controle, **Start**), encerra a partida como derrota sua. Antes pergunta, numa caixa com **Continuar jogando**.'},
           ],
         },
         {
@@ -447,7 +447,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
             {kind: 'text', text: 'O tabuleiro tem uma fileira de seis covas para cada jogador e um depósito em cada ponta. Sua fileira é a mais perto de você e seu depósito fica no fim dela: à direita, ou em cima quando o tabuleiro fica na vertical no celular.'},
             {kind: 'text', text: 'Na sua vez, escolha uma das suas covas com sementes. Todas são recolhidas e deixadas uma por cova no sentido anti-horário: pela sua fileira, no seu depósito e depois pela outra fileira. Cada cova e depósito mostra quantas sementes tem.'},
             {kind: 'text', text: 'Segure uma cova para ver o **rastro da semeadura**: o caminho das sementes, a cova onde cai a última e uma etiqueta que conta as coletas do Revezamento e avisa quando você joga de novo ou captura. Solte na mesma cova para semear, ou deslize para fora se mudar de ideia. Com mouse, basta apontar para a cova. No teclado, use as setas para passar pelas suas covas e **Enter** para semear.'},
-            {kind: 'tip', text: '**Desistir**, a bandeira no alto da tela (no celular, no menu ⋮), encerra a partida como derrota sua. Antes pergunta, numa caixa com **Continuar jogando**.'},
+            {kind: 'tip', text: '**Desistir**, a bandeira no alto da tela (no celular, no menu ⋮; no controle, **Start**), encerra a partida como derrota sua. Antes pergunta, numa caixa com **Continuar jogando**.'},
           ],
         },
         {
@@ -870,7 +870,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
               'Toque numa carta para levantá-la.',
               'Toque de novo para jogá-la. Você também pode arrastá-la até o descarte.',
             ]},
-            {kind: 'tip', text: 'Com teclado: Tab até a sua mão, as setas andam por ela, Enter levanta uma carta e Enter de novo a joga. **D** compra, **P** passa, **L** é Última carta e **C** pega. Também funciona com controle: o direcional ou o analógico movem, **A** aperta, **B** volta, e cima e baixo passam entre a sua mão e os botões.'},
+            {kind: 'tip', text: 'Com teclado: Tab até a sua mão, as setas andam por ela, Enter levanta uma carta e Enter de novo a joga. **D** compra, **P** passa, **L** é Última carta e **C** pega. Também funciona com controle: o direcional ou o analógico movem, **A** aperta, **B** volta, e cima e baixo passam entre a sua mão e os botões. **Start** é **Desistir**, que pergunta antes.'},
           ],
         },
         {
@@ -1070,7 +1070,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
               'Toque numa peça para erguê-la.',
               'Toque de novo para jogá-la, ou toque na ponta acesa da fila onde ela entra.',
             ]},
-            {kind: 'tip', text: 'Com teclado: Tab até a sua mão, as setas andam pelas peças, Enter ou Espaço ergue uma e Enter de novo joga. Esc devolve uma peça erguida, **D** compra e **P** passa. Um controle também funciona: o direcional ou o analógico movem, **A** aperta, **B** volta, e para cima e para baixo vão da sua mão aos botões.'},
+            {kind: 'tip', text: 'Com teclado: Tab até a sua mão, as setas andam pelas peças, Enter ou Espaço ergue uma e Enter de novo joga. Esc devolve uma peça erguida, **D** compra e **P** passa. Um controle também funciona: o direcional ou o analógico movem, **A** aperta, **B** volta, e para cima e para baixo vão da sua mão aos botões. **Start** é **Desistir**, que pergunta antes.'},
           ],
         },
         {
@@ -1278,7 +1278,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
               'Arrumar: mova as peças no suporte quanto quiser, a nova também. Dá para fazer isso na vez de qualquer um.',
               'Descartar: levante uma peça e toque em **Descartar**, arraste para sua pilha ou toque na sua pilha com ela levantada. Tocar numa peça do suporte nunca descarta, então você pode reorganizar à vontade.',
             ]},
-            {kind: 'tip', text: 'Com teclado: Tab até o suporte, as setas andam pelas fileiras e Enter ou Espaço levanta uma peça e a solta no vão para onde você for. Escape devolve a peça levantada. **D** compra do centro, **L** pega a peça da esquerda, **T** descarta a peça levantada, **F** bate com ela e **S** mostra o indicador. Um controle também funciona: o direcional ou o analógico movem, **A** aperta e **B** devolve a peça.'},
+            {kind: 'tip', text: 'Com teclado: Tab até o suporte, as setas andam pelas fileiras e Enter ou Espaço levanta uma peça e a solta no vão para onde você for. Escape devolve a peça levantada. **D** compra do centro, **L** pega a peça da esquerda, **T** descarta a peça levantada, **F** bate com ela e **S** mostra o indicador. Um controle também funciona: o direcional ou o analógico movem, **A** aperta e **B** devolve a peça. **Start** é **Desistir**, que pergunta antes.'},
           ],
         },
         {
@@ -1581,7 +1581,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
             {kind: 'text', text: 'O seu lado fica sempre embaixo no tabuleiro. Na sua vez, toque numa das suas peças: ela levanta, e as casas para onde pode ir mostram um ponto (um passo) ou um anel (um pulo). Toque numa para mover. Também dá para arrastar a peça até a casa.'},
             {kind: 'text', text: 'No teclado ou no controle, as setas (ou o direcional) andam pelas cavidades, **Enter** ou **Espaço** (ou **A**) pegam a peça e a soltam, e **Esc** (ou **B**) a devolve.'},
             {kind: 'text', text: 'As suas peças aparecem junto ao seu nome no alto, com quantas sobram: creme com um anel, ou roxo com um ponto. Quem move primeiro joga de creme.'},
-            {kind: 'tip', text: '**Desistir**, a bandeira no alto da tela (no celular, no menu ⋮), encerra a partida como derrota para você. Antes pergunta, numa caixa com **Continuar jogando**.'},
+            {kind: 'tip', text: '**Desistir**, a bandeira no alto da tela (no celular, no menu ⋮; no controle, **Start**), encerra a partida como derrota para você. Antes pergunta, numa caixa com **Continuar jogando**.'},
           ],
         },
         {
@@ -1739,7 +1739,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
             ]},
             {kind: 'text', text: 'No teclado, **Esquerda** e **Direita** miram, segure **Espaço** ou **Enter** para carregar (a força sobe e depois desce de novo) e solte para arremessar. No controle, o analógico esquerdo mira, segure **A** para carregar e solte para arremessar.'},
             {kind: 'text', text: 'Um medidor curto ao lado da bola mostra a força e uma marca na mesa mostra a mira, mas nenhuma linha mostra onde ela vai cair: todo arremesso tem um pouco de tremida, e um mais forte tem mais.'},
-            {kind: 'tip', text: '**Desistir**, a bandeira no alto da tela (no celular, no menu ⋮), encerra a partida como derrota sua. Antes pergunta, numa caixa com **Continuar jogando**.'},
+            {kind: 'tip', text: '**Desistir**, a bandeira no alto da tela (no celular, no menu ⋮; no controle, **Start**), encerra a partida como derrota sua. Antes pergunta, numa caixa com **Continuar jogando**.'},
           ],
         },
         {
@@ -1887,7 +1887,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           title: 'Traçar linhas',
           blocks: [
             {kind: 'text', text: 'O tabuleiro é um quadrado de pinos. Na sua vez, toque em qualquer ponto entre dois pinos vizinhos, na horizontal ou na vertical, e uma linha é encaixada na cor do seu lugar. Passe o ponteiro por um vão (ou segure) e a linha aparece fraca antes; se ela fecharia uma caixa, a caixa também fica tingida.'},
-            {kind: 'text', text: 'No teclado, as setas andam entre os vãos, **Enter** ou **Espaço** traça e **Home** pula para uma caixa que você pode fechar. Um controle funciona igual: o direcional ou o analógico movem, **A** traça.'},
+            {kind: 'text', text: 'No teclado, as setas andam entre os vãos, **Enter** ou **Espaço** traça e **Home** pula para uma caixa que você pode fechar. Um controle funciona igual: o direcional ou o analógico movem, **A** traça. **Start** é **Desistir**, que pergunta antes.'},
             {kind: 'tip', text: 'Cada lugar tem uma cor e um número. O número fica no seu nome lá em cima e marcado em cada caixa que você fecha, então o tabuleiro se lê sem as cores.'},
           ],
         },
@@ -2037,7 +2037,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
               'O último tiro deixa um contorno branco na casa.',
               'Não dá para atirar numa casa que já é conhecida.',
             ]},
-            {kind: 'text', text: 'No teclado, as setas movem a mira, **Enter** ou **Espaço** atira, e **Tab** passa de uma grade para a outra. No controle é igual: o direcional ou o analógico miram, **A** atira, **LB** e **RB** trocam as grades. Ao posicionar, **R** ou **Y** gira um navio e **S** ou **X** embaralha.'},
+            {kind: 'text', text: 'No teclado, as setas movem a mira, **Enter** ou **Espaço** atira, e **Tab** passa de uma grade para a outra. No controle é igual: o direcional ou o analógico miram, **A** atira, **LB** e **RB** trocam as grades. Ao posicionar, **R** ou **Y** gira um navio e **S** ou **X** embaralha. **Start** é **Desistir**, que pergunta antes.'},
           ],
         },
         {
@@ -2185,7 +2185,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
             ]},
             {kind: 'text', text: 'No teclado, **Esquerda** e **Direita** miram (com precisão segurando **Shift**), segure **Espaço** ou **Enter** para carregar (a força sobe e depois desce de novo) e solte para tacar. No controle, o analógico esquerdo mira e o direito mira com precisão; segure **A** para carregar e solte para tacar, e **B** volta.'},
             {kind: 'text', text: 'Toda tacada tem um pouco de tremida, e uma mais forte tem mais, então uma linha perfeita não é bola caída na certa.'},
-            {kind: 'tip', text: '**Desistir**, a bandeira no alto da tela (no celular, no menu ⋮), encerra a partida como derrota sua. Antes pergunta, numa caixa com **Continuar jogando**.'},
+            {kind: 'tip', text: '**Desistir**, a bandeira no alto da tela (no celular, no menu ⋮; no controle, **Start**), encerra a partida como derrota sua. Antes pergunta, numa caixa com **Continuar jogando**.'},
           ],
         },
         {
@@ -2790,7 +2790,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         'As setas movem, X é A, Z é B e Enter é Start. Esc abre o menu.',
         'Controles de videogame também funcionam, e telas sensíveis ao toque ganham botões na tela.',
         'O menu tem 4 espaços de estados salvos, seus controles e o som.',
-        '**Jogar junto** em um jogo de NES cria uma sala para 2 a 4 jogadores, cada um com a própria cópia do mesmo arquivo.',
+        '**Jogar junto** em um jogo cria uma sala: versus para 2 a 4 jogadores no NES e no SNES, ou uma multidão de até 12 dividindo os controles em qualquer console. Cada um traz a própria cópia do mesmo arquivo.',
         'Seus arquivos de jogo nunca saem do seu dispositivo. Nada é enviado.',
         'Jogue só jogos que você tenha o direito de usar.',
       ],
@@ -2799,7 +2799,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'starting',
           title: 'Abrir o Retro',
           blocks: [
-            {kind: 'text', text: 'O Retro roda jogos a partir de arquivos que você já tem, direto no navegador. Jogue sozinho, ou jogue um jogo de NES junto em um dos seus servidores. Não soma nos seus pontos de jogo.'},
+            {kind: 'text', text: 'O Retro roda jogos a partir de arquivos que você já tem, direto no navegador. Jogue sozinho, ou junto em um dos seus servidores. Não soma nos seus pontos de jogo.'},
             {kind: 'list', items: [
               '**No notsogames.com:** abra o **Retro** na página inicial, ou vá para `notsogames.com/retro`.',
               '**Na Atividade:** use `/games play` (ou toque em **Zoar** no NotSoBot no lançador de apps do Discord e escolha **Jogos**) e escolha **Retro** na aba Jogos.',
@@ -2897,17 +2897,29 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'together',
           title: 'Jogar junto',
           blocks: [
-            {kind: 'text', text: 'Jogos de NES podem ser jogados junto: de 2 a 4 jogadores em um dos seus servidores, cada um com a própria cópia do mesmo arquivo. O arquivo de ninguém é enviado para nós nem para os outros.'},
+            {kind: 'text', text: 'Qualquer jogo do Retro pode ser jogado junto em um dos seus servidores, cada jogador com a própria cópia do mesmo arquivo. O arquivo de ninguém é enviado para nós nem para os outros.'},
             {kind: 'steps', items: [
-              'Em **Seus jogos**, toque em **Jogar junto** em um jogo de NES. O Retro cria uma sala no seu servidor. No notsogames.com, escolha o servidor primeiro.',
-              'Convide pessoas para a sala. Cada uma toca em **Carregar sua cópia** e escolhe o próprio arquivo. O Retro confere no dispositivo dela: tem que ser exatamente o mesmo arquivo que o seu.',
-              'Escolha quantos **Controles** a sala tem. Eles vão para os jogadores na ordem em que entraram, e o resto assiste. Para assistir também é preciso o arquivo.',
+              'Em **Seus jogos**, toque em **Jogar junto** em um jogo. O Retro cria uma sala no seu servidor. No notsogames.com, escolha o servidor primeiro.',
+              'Convide pessoas para a sala. Cada uma toca em **Carregar sua cópia** e escolhe o próprio arquivo. O Retro confere no dispositivo dela: tem que ser exatamente o mesmo arquivo que o seu. Para assistir também é preciso o arquivo.',
+              'Escolha o **Modo** e quantos **Controles** a sala tem.',
               'Quando todo mundo aparecer como **Pronto**, comece o jogo.',
             ]},
+            {kind: 'facts', items: [
+              {label: 'Versus', value: 'Jogos de NES e SNES. Cada jogador tem o seu próprio controle: de 2 a 4 no NES, 2 no SNES. Eles vão para os jogadores na ordem em que entraram, e o resto assiste.'},
+              {label: 'Multidão', value: 'Qualquer console. Até 12 jogadores formam times, um em cada controle (de 1 a 4 no NES, 1 ou 2 no SNES, 1 nos outros). Dá para começar só com você, e dá para entrar no meio da partida.'},
+            ]},
+            {kind: 'text', text: 'Numa multidão, **Como cada time aperta** decide o que o controle de um time faz:'},
+            {kind: 'facts', items: [
+              {label: 'Votação', value: 'Um botão é apertado quando uma parte suficiente do time o segura. **Votos necessários** define quanto, de 10% a 100%. Barras embaixo do jogo mostram quanto do seu time segura cada botão, com uma linha onde ele é apertado.'},
+              {label: 'Divisão', value: 'Os botões são divididos, então cada jogador fica com alguns, como o direcional ou o A. Os seus aparecem embaixo do jogo.'},
+              {label: 'Anarquia', value: 'Vale o botão de qualquer um. Barras embaixo do jogo mostram o que o seu time está apertando.'},
+              {label: 'Passe o controle', value: 'Um jogador de cada time fica com o controle, e só os botões dele valem. Com **Passar** ele entrega para alguém do time. O anfitrião pode passar o controle de qualquer time, e **Pegar de volta** no time dele.'},
+            ]},
             {kind: 'list', items: [
-              'Todo mundo joga o mesmo jogo ao mesmo tempo. Se a conexão de alguém estiver lenta, o jogo mostra **Esperando** essa pessoa. Se duas cópias se desencontrarem, ele mostra **Corrigindo uma dessincronização…** e coloca todo mundo de volta no jogo do anfitrião.',
-              '**Sair** para o seu controle para os outros, e o jogo continua sem você. O anfitrião pode encerrar o jogo pelo menu da sala.',
-              'Por enquanto as salas são para jogos de NES, e são criadas em um servidor, não como salas globais. Jogar junto não soma nos seus pontos de jogo.',
+              'Jogos de Game Boy, Game Boy Color e Game Boy Advance têm um controle só, então as salas deles são sempre uma multidão. Passe o controle transforma eles num jogo de sofá.',
+              'Todo mundo joga o mesmo jogo ao mesmo tempo. No versus, se a conexão de alguém estiver lenta, o jogo mostra **Esperando** essa pessoa; numa multidão ele mostra **Esperando a partida**. Se duas cópias se desencontrarem, ele mostra **Corrigindo uma dessincronização…** e coloca todo mundo de volta no jogo do anfitrião.',
+              'No versus, **Sair** para o seu controle para os outros e o jogo continua sem você. Numa multidão o seu time continua jogando. O anfitrião pode encerrar o jogo pelo menu da sala.',
+              'As salas são criadas em um servidor, não como salas globais. Jogar junto não soma nos seus pontos de jogo.',
             ]},
             {kind: 'tip', text: 'Cada pessoa precisa ter o direito de usar o jogo que joga. O Retro nunca compartilha o arquivo, então cada jogador traz a própria cópia.'},
           ],

@@ -71,6 +71,18 @@ export function launchInviteCode(customId: string | null | undefined, launch: Re
 }
 
 
+// a game's link's `custom_id` (`play:<id>`, the game's kind: never a room, an invite is how a link gets into one): the Play in Discord on notsogames.com's Discord cards
+// (notsogames.com-web src/games/play/linkEmbed.ts), a `discord.com/activities/<app>?custom_id=play:<id>` link
+export const PLAY_CUSTOM_ID = 'play:';
+
+// the game a link named, handed to the games half as it is (`GamesLaunch` `game`: it knows its games, this shell
+// doesn't), none for any other launch or an id that can't be one
+export function launchLinkedGame(customId: string | null | undefined): string | null {
+  const game = (customId?.startsWith(PLAY_CUSTOM_ID)) ? customId.slice(PLAY_CUSTOM_ID.length) : null;
+  return (game && /^[a-z][a-z_]{0,31}$/.test(game)) ? game : null;
+}
+
+
 // a shared template link's `custom_id` (`template:<code>`)
 export const TEMPLATE_CUSTOM_ID = 'template:';
 

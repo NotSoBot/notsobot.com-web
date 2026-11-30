@@ -18,28 +18,28 @@ describe('joinTargets', () => {
   it('lists the others in a lobby or a game room, never you', () => {
     const targets = joinTargets([
       member('1', {editing: 'lobby1'}),
-      member('2', {playing: {game_id: 'room1', game: 'letter_trail'}}),
+      member('2', {playing: {room_id: 'room1', game: 'letter_trail'}}),
       member('3', {screen: 'editor'}),
       member('4', {screen: null}),
       member('9', {editing: 'lobby2'}),
     ], '9');
-    expect(targets.map(joinTargetKey)).toEqual(['editor:lobby1', 'game:room1']);
-    expect(targets[1]).toMatchObject({kind: 'game', gameId: 'room1', game: 'letter_trail'});
+    expect(targets.map(joinTargetKey)).toEqual(['editor:lobby1', 'room:room1']);
+    expect(targets[1]).toMatchObject({kind: 'room', roomId: 'room1', game: 'letter_trail'});
   });
 
   it('lists a room once, the busiest first', () => {
     const targets = joinTargets([
       member('1', {editing: 'lobby1'}),
-      member('2', {playing: {game_id: 'room1', game: 'flag_guesser'}}),
-      member('3', {playing: {game_id: 'room1', game: 'flag_guesser'}}),
+      member('2', {playing: {room_id: 'room1', game: 'flag_guesser'}}),
+      member('3', {playing: {room_id: 'room1', game: 'flag_guesser'}}),
     ], null);
-    expect(targets.map(joinTargetKey)).toEqual(['game:room1', 'editor:lobby1']);
+    expect(targets.map(joinTargetKey)).toEqual(['room:room1', 'editor:lobby1']);
     expect(targets[0].member.user_id).toBe('2');
   });
 
   it('lists someone in any room game the games half has, Drop Four, Mancala and Spill too', () => {
-    const members = ROOM_GAMES.map((game, index) => member(String(index + 1), {playing: {game_id: `room${index}`, game: game.id}}));
-    const games = joinTargets(members, null).map((target) => (target.kind === 'game') ? target.game : null);
+    const members = ROOM_GAMES.map((game, index) => member(String(index + 1), {playing: {room_id: `room${index}`, game: game.id}}));
+    const games = joinTargets(members, null).map((target) => (target.kind === 'room') ? target.game : null);
     expect(games).toEqual(ROOM_GAMES.map((game) => game.id));
     expect(games).toEqual(expect.arrayContaining(['drop_four', 'mancala', 'spill']));
     // each row names its own game ("Playing Drop Four"), never the fallback's
@@ -49,19 +49,19 @@ describe('joinTargets', () => {
   });
 
   it('skips a game this client has never heard of', () => {
-    expect(joinTargets([member('1', {playing: {game_id: 'room1', game: 'chess'}})], null)).toEqual([]);
+    expect(joinTargets([member('1', {playing: {room_id: 'room1', game: 'chess'}})], null)).toEqual([]);
   });
 
   it('puts the room of whose Join it was first, with their row', () => {
     const members = [
       member('1', {editing: 'lobby1'}),
       member('2', {editing: 'lobby1'}),
-      member('3', {playing: {game_id: 'room1', game: 'letter_trail'}}),
-      member('4', {playing: {game_id: 'room2', game: 'flag_guesser'}}),
-      member('5', {playing: {game_id: 'room2', game: 'flag_guesser'}}),
+      member('3', {playing: {room_id: 'room1', game: 'letter_trail'}}),
+      member('4', {playing: {room_id: 'room2', game: 'flag_guesser'}}),
+      member('5', {playing: {room_id: 'room2', game: 'flag_guesser'}}),
     ];
     // the quietest room goes first
-    expect(joinTargets(members, null, '3').map(joinTargetKey)).toEqual(['game:room1', 'editor:lobby1', 'game:room2']);
+    expect(joinTargets(members, null, '3').map(joinTargetKey)).toEqual(['room:room1', 'editor:lobby1', 'room:room2']);
     // someone else in their room was listed before them: the row is theirs
     const [ target ] = joinTargets(members, null, '2');
     expect(joinTargetKey(target)).toBe('editor:lobby1');
@@ -71,18 +71,18 @@ describe('joinTargets', () => {
   it('keeps the usual order when whose Join it was is in no room, or is you', () => {
     const members = [
       member('1', {editing: 'lobby1'}),
-      member('2', {playing: {game_id: 'room1', game: 'letter_trail'}}),
-      member('3', {playing: {game_id: 'room1', game: 'letter_trail'}}),
+      member('2', {playing: {room_id: 'room1', game: 'letter_trail'}}),
+      member('3', {playing: {room_id: 'room1', game: 'letter_trail'}}),
       member('4', {screen: 'games'}),
     ];
     const usual = joinTargets(members, null).map(joinTargetKey);
     expect(joinTargets(members, null, '4').map(joinTargetKey)).toEqual(usual);
     expect(joinTargets(members, null, '9').map(joinTargetKey)).toEqual(usual);
-    expect(joinTargets(members, '1', '1').map(joinTargetKey)).toEqual(['game:room1']);
+    expect(joinTargets(members, '1', '1').map(joinTargetKey)).toEqual(['room:room1']);
   });
 
   it('takes the lobby when a member is in both (two tabs)', () => {
-    const [ target ] = joinTargets([member('1', {editing: 'lobby1', playing: {game_id: 'room1', game: 'letter_trail'}})], null);
+    const [ target ] = joinTargets([member('1', {editing: 'lobby1', playing: {room_id: 'room1', game: 'letter_trail'}})], null);
     expect(joinTargetKey(target)).toBe('editor:lobby1');
   });
 });
@@ -94,7 +94,7 @@ describe('countEditing and countPlaying', () => {
     member('1', {screen: 'editor'}),
     member('2', {editing: 'lobby1'}),
     member('3', {screen: 'games'}),
-    member('4', {playing: {game_id: 'room1', game: 'letter_trail'}}),
+    member('4', {playing: {room_id: 'room1', game: 'letter_trail'}}),
     // on the start screen or the settings: neither
     member('5', {screen: null}),
     member('6'),
@@ -150,7 +150,7 @@ describe('usePlayingCount', () => {
 
   it('starts from the members the socket already has', () => {
     const feed = new FakeFeed();
-    feed.members = [member('1', {playing: {game_id: 'room1', game: 'flag_guesser'}})];
+    feed.members = [member('1', {playing: {room_id: 'room1', game: 'flag_guesser'}})];
     const { result } = renderHook(() => usePlayingCount(feed), {strict: true});
     expect(result.current).toBe(1);
   });

@@ -594,7 +594,7 @@ describe('pong watchdog', () => {
     vi.advanceTimersByTime(20_000);
     for (let i = 0; i < 5; i++) {
       vi.advanceTimersByTime(10_000);
-      socket.say({t: 'game.state', game_id: 'g'});
+      socket.say({t: 'game.state', room_id: 'g'});
     }
     expect(room.isOpen).toBe(true);
   });
@@ -855,7 +855,7 @@ describe('listeners', () => {
       throw new Error('boom');
     });
     room.onPong(() => seen.push('pong'));
-    socket.say({t: 'game.state', game_id: 'g'});
+    socket.say({t: 'game.state', room_id: 'g'});
     room.ping();
     socket.say({t: 'pong', now: 1});
     expect(seen).toEqual([ 'game.state', 'pong' ]);
@@ -867,9 +867,9 @@ describe('listeners', () => {
     const games: Array<RoomGameMessage> = [];
     room.subscribe((event) => events.push(event.t));
     room.onGame((message) => games.push(message));
-    socket.say({t: 'game.ready', game_id: 'g', now: 5});
+    socket.say({t: 'game.ready', room_id: 'g', now: 5});
     socket.say({t: 'members', members: []});
-    expect(games).toEqual([ {t: 'game.ready', game_id: 'g', now: 5} ]);
+    expect(games).toEqual([ {t: 'game.ready', room_id: 'g', now: 5} ]);
     expect(events).toEqual([ 'members' ]);
   });
 
