@@ -62,7 +62,7 @@ describe('launchSharedGame', () => {
   it('opens on the Games tab without the game, or one this build does not know', () => {
     // the api leaves it out of someone else's launch and of their own once it's not fresh
     expect(launchSharedGame({surface: 'game_post'})).toBeNull();
-    expect(launchSharedGame({surface: 'game_post', game: 'chess'})).toBeNull();
+    expect(launchSharedGame({surface: 'game_post', game: 'backgammon'})).toBeNull();
   });
 
   it('is only ever the game of a game result\'s launch', () => {

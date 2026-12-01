@@ -19,13 +19,19 @@ const REFUSED_CODES: ReadonlySet<number> = new Set([5012, 4006]);
 const OAUTH2_ERROR = 5000;
 
 export const PROFILE_STATUS_SCOPE = 'rpc.activities.write';
-// saved on this device (the shell's window and the games half share the origin's storage, never its module state)
+// local cache / startup fallback for the account setting (`UserSettings.activity_profile_status`; the shell's window
+// and the games half share the origin's storage, never its module state)
 const STORAGE_KEY = 'nsb.activity.profile_status';
 // a join before the first line's answer: how long it waits for it
 const JOIN_WAIT = 10 * 1000;
 
 type Choice = ProfileStatusSnapshot['choice'];
 const CHOICES: ReadonlyArray<Choice> = ['ask', 'on', 'off'];
+
+
+export function profileStatusChoice(value: boolean | null | undefined): Choice {
+  return (value === true) ? 'on' : (value === false) ? 'off' : 'ask';
+}
 
 
 export function codeOf(error: unknown): number | null {
@@ -47,6 +53,8 @@ export interface ProfileStatusDeps {
   authenticated: () => ReadonlyArray<string> | null,
   // the line once more, now that Discord may take it
   resend: () => void,
+  // persist `'on'` or `'off'` to the user's NotSoBot account settings so it follows them across devices
+  save?: (choice: 'on' | 'off') => Promise<unknown> | void,
   // for the owners' log
   log?: (text: string) => void,
   storage?: Pick<Storage, 'getItem' | 'setItem'> | null,
@@ -61,6 +69,8 @@ export class ProfileStatusController implements ProfileStatus {
   private joinTimer: ReturnType<typeof setTimeout> | null = null;
   // `on` asks by itself once a launch (Discord skips its screen when the permission's still there)
   private autoAsked = false;
+  // set when the user changes their pick during this launch so a late context sync cannot overwrite it
+  private localChanged = false;
   private closed = false;
 
   constructor(private readonly deps: ProfileStatusDeps) {
@@ -148,6 +158,26 @@ export class ProfileStatusController implements ProfileStatus {
     this.setChoice('off');
   };
 
+  // the account's saved pick from the Activity context: follows them across devices and survives cleared browser
+  // storage. When the account has no pick yet (`ask`) and this device already has one in storage, keep it and
+  // backfill the account once
+  sync = (choice: Choice): void => {
+    if (this.closed || this.localChanged) {
+      return;
+    }
+    if (choice === 'ask') {
+      if (this.state.choice !== 'ask') {
+        this.persist(this.state.choice);
+      }
+      return;
+    }
+    this.writeLocal(choice);
+    if (choice === 'on' && this.state.sends === 'refused' && !this.state.granted && !this.autoAsked) {
+      this.autoAsked = true;
+      void this.ask('auto');
+    }
+  };
+
   close(): void {
     this.closed = true;
     this.stopJoinWait();
@@ -226,16 +256,31 @@ export class ProfileStatusController implements ProfileStatus {
     }
   }
 
-  private setChoice(choice: Choice): void {
-    if (this.state.choice === choice) {
-      return;
-    }
+  private writeLocal(choice: Choice): void {
     try {
       this.deps.storage?.setItem(STORAGE_KEY, choice);
     } catch {
       // this launch only
     }
     this.set({choice});
+  }
+
+  private persist(choice: 'on' | 'off'): void {
+    if (!this.deps.save) {
+      return;
+    }
+    Promise.resolve(this.deps.save(choice)).catch((error: unknown) => {
+      this.deps.log?.(`profile status: save failed ${String(codeOf(error) ?? '?')} ${String((error as Error)?.message ?? error).slice(0, 160)}`);
+    });
+  }
+
+  private setChoice(choice: 'on' | 'off'): void {
+    this.localChanged = true;
+    if (this.state.choice === choice) {
+      return;
+    }
+    this.writeLocal(choice);
+    this.persist(choice);
   }
 
   private set(changes: Partial<ProfileStatusSnapshot>): void {

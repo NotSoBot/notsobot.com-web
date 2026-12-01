@@ -1716,6 +1716,132 @@ export const GUIDES_ENGLISH: GuideBook = {
         },
       ],
     },
+    'chess': {
+      title: 'Chess',
+      summary: 'Two players trade moves on 64 squares to trap the enemy king. Standard Chess or Chess960 with Bullet, Blitz, Rapid and Classical Fischer clocks, plus Play solo vs NotSoBot.',
+      quick: [
+        'White moves first, then players alternate moving one piece (or castling king and rook together).',
+        'Attacking the opposing king puts it in check — you must immediately get out of check, and a move may never leave your own king in check.',
+        'Checkmate (king in check with no legal escape) wins immediately.',
+        'Special moves: castling (including king-onto-rook in Chess960), en passant pawn captures, and pawn promotion on the far rank.',
+        'Draws: stalemate, threefold repetition, 50-move rule, insufficient material, timeout against insufficient mating material, or agreed draw offer.',
+        'Choose Bullet, Blitz, Rapid (default 10 | 5), Classical, or Untimed clocks, or play solo against NotSoBot on Easy, Normal or Hard.',
+        'A win adds 12 to your [game points](guide:game-points), a draw 6, a loss 3. Games under 10 plies or against NotSoBot add none.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Chess is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Use `/games play` in a channel, or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**.',
+              'On the Games tab, pick **Chess**.',
+              'Press **Play** on an open room, use **Quick play**, make your own with **New room**, or press **Play solo** to challenge NotSoBot right in your browser.',
+              'Once two players are in the room (or the host adds a NotSoBot), the host presses **Start game**. Anyone else who joins watches live.',
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Moving & controls',
+          blocks: [
+            {kind: 'text', text: 'Your pieces sit at the bottom of the board (flipped automatically when you play Black). Tap or drag a piece to see its legal destinations, then drop or tap a destination to move.'},
+            {kind: 'text', text: 'With a keyboard or gamepad, arrow keys or the d-pad move between squares, **Enter** / **Space** (or **A**) picks up a piece and puts it down, and **Escape** (or **B**) cancels.'},
+            {kind: 'text', text: 'Material advantage and captured pieces appear next to each player’s name chip, and the scrollable move strip shows standard algebraic notation (`e4`, `Nf3`, `O-O`).'},
+          ],
+        },
+        {
+          id: 'special',
+          title: 'Castling, en passant & promotion',
+          blocks: [
+            {kind: 'list', items: [
+              '**Castling:** neither king nor chosen rook may have moved, squares between must be clear, and the king cannot start in check, pass through check, or land in check.',
+              '**En passant:** when a pawn advances two squares past an adjacent enemy pawn, that enemy pawn may capture it behind it on the very next turn.',
+              '**Promotion:** when a pawn reaches the far rank (8th for White, 1st for Black), an inline picker lets you promote to Queen, Rook, Bishop, or Knight.',
+            ]},
+          ],
+        },
+        {
+          id: 'chess960',
+          title: 'Chess960 (Fischer Random)',
+          blocks: [
+            {kind: 'text', text: 'Pick **Chess960** in room settings to start from one of 960 mirrored Scharnagl back-rank positions: bishops on opposite colours, the king placed between the two rooks, and pawns on ranks 2 and 7.'},
+            {kind: 'text', text: 'To castle in Chess960, tap or drag your king directly onto the rook you want to castle with (or onto the king’s target square when unambiguous). The king always ends on `c` (queenside) or `g` (kingside) with the rook on `d` or `f`.'},
+          ],
+        },
+        {
+          id: 'clocks',
+          title: 'Time controls & Fischer increment',
+          blocks: [
+            {kind: 'text', text: 'Each player has their own chess clock in minutes plus seconds added back after each move (**10 | 5 Rapid** by default). If a player disconnects in a room, the active clock pauses while their grace window is open.'},
+            {kind: 'facts', items: [
+              {label: 'Bullet', value: '`1 | 0`, `1 | 1`, `2 | 1`'},
+              {label: 'Blitz', value: '`3 | 0`, `3 | 2`, `5 | 0`, `5 | 3`'},
+              {label: 'Rapid', value: '`10 | 0`, `10 | 5` (default), `15 | 10`'},
+              {label: 'Classical', value: '`30 | 0`, `30 | 20`'},
+              {label: 'Untimed', value: 'Allowed in private server rooms; global rooms fall back to `10 | 5` Rapid.'},
+            ]},
+          ],
+        },
+        {
+          id: 'ending',
+          title: 'Winning & flagging',
+          blocks: [
+            {kind: 'list', items: [
+              '**Checkmate** wins immediately.',
+              '**Running out of time (flag):** you lose if your clock hits 0:00 — unless your opponent does not have enough material to ever checkmate you (a lone king, king + knight, or king + bishop), which scores a draw instead.',
+              'Resigning or leaving for longer than the grace window loses the match. **Play again** swaps White and Black.',
+            ]},
+          ],
+        },
+        {
+          id: 'draws',
+          title: 'Draws',
+          blocks: [
+            {kind: 'list', items: [
+              '**Agreement:** tap **Offer a draw** (up to once every 10 of your own moves). Playing a move declines an incoming offer.',
+              '**Stalemate:** no legal moves left while not in check.',
+              '**Threefold repetition:** the exact same position, side to move, castling rights, and legal en passant occurs three times.',
+              '**Fifty-move rule:** 50 moves per side (100 plies) without a pawn move or capture.',
+              '**Insufficient material:** K vs K, K+N vs K, K+B vs K, or K+B vs K+B on matching square colours.',
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Play solo** launches a local match in your browser against NotSoBot (**Easy**, **Normal**, or **Hard**) in Standard Chess or Chess960, playing White, Black, or alternating. You can even **Undo** moves or close and **Continue** later.'},
+            {kind: 'text', text: 'Solo matches add no game points, but your wins per variant and difficulty level are saved to your account.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'text', text: 'Only the host changes room settings in the lobby or after a match ends.'},
+            {kind: 'facts', items: [
+              {label: 'Variant', value: '**Standard** (default) or **Chess960**.'},
+              {label: 'Time control', value: 'Bullet (`1|0`–`2|1`), Blitz (`3|0`–`5|3`), Rapid (`10|0`, `10|5` default, `15|10`), Classical (`30|0`, `30|20`), or **Untimed** (private rooms only).'},
+              {label: 'NotSoBot', value: 'In **Play solo**: **Easy**, **Normal** (default), or **Hard**, and White / Black / Random side.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms, watching & points',
+          blocks: [
+            {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: server or global, password or watch-only, host controls and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for details.'},
+            {kind: 'list', items: [
+              'Each room has two player seats; additional visitors watch live.',
+              'The host can fill an empty seat with a NotSoBot (Easy or Normal); games against a NotSoBot add no game points.',
+              'A win adds 12 to your [game points](guide:game-points), a draw 6, and a loss 3. Matches under 10 plies add no points but still count in your stats.',
+            ]},
+          ],
+        },
+      ],
+    },
     'cup-toss': {
       title: 'Cup Toss',
       summary: 'Two players take turns tossing a ball down the table into the other side’s red cups. Sink every one of theirs before they sink yours.',
@@ -2146,6 +2272,131 @@ export const GUIDES_ENGLISH: GuideBook = {
         },
       ],
     },
+    'darts': {
+      title: 'Darts',
+      summary: 'Two players trade three-dart visits on a 3D bristle board. Count down from 501 or 301 on a double, close Cricket marks, or race Around the Clock.',
+      quick: [
+        'Each turn gives you a visit of three darts, thrown one after another.',
+        'Throw either with **Flick** (swipe up toward the board; angle aims sideways and swipe speed controls height and power) or **Aim** (press on the board to steady the reticle, drag to adjust, and release). Switch styles under the board or in Settings.',
+        '**501** (the default) and **301** count down to zero. You must finish on a **double** ring or the **inner bull** (50). Going below zero, to 1, or to 0 without a double is a **bust** that resets your visit.',
+        '**Cricket** races to close **20, 19, 18, 17, 16, 15 and Bull** (three marks each: treble counts 3, double 2, outer bull 1, inner bull 2) while scoring extra points on numbers your opponent has not closed yet.',
+        '**Clock** goes from **1** through **20** in order and finishes on the **bull**.',
+        'A win adds 12 to your [game points](guide:game-points), a tie 6, a loss 3 (at least 12 scored darts in a match against another person).',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Darts is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Use `/games play` in a channel, or open NotSoBot from Discord’s app launcher and choose **Games**.',
+              'Select **Darts** on the Games tab.',
+              'Join an open seat, press **Quick play**, or start your own room with **New room**.',
+              'Once two seats are filled (with a person or a NotSoBot), the host presses **Start game**. Anyone else entering watches.',
+            ]},
+            {kind: 'text', text: 'The board and dart flights render in 3D, so Darts needs WebGL turned on in your browser or device.'},
+          ],
+        },
+        {
+          id: 'throwing',
+          title: 'Throwing',
+          blocks: [
+            {kind: 'text', text: 'Every visit gives you **three darts**. Each dart settles into the bristle before the next one is ready; striking a wire can kick a dart off the board for zero points.'},
+            {kind: 'facts', items: [
+              {label: 'Flick (default)', value: 'Swipe upward toward the board. Your swipe angle aims left or right, and your swipe speed sets elevation and velocity.'},
+              {label: 'Aim', value: 'Press on the board to bring up the sight, hold steady to let your hand settle, drag onto the segment you want, and let go to release.'},
+            ]},
+            {kind: 'text', text: 'Switch between **Flick** and **Aim** anytime with the control under the board or in **Settings**. On a keyboard, arrow keys nudge aim and holding **Space** steadies and releases the dart.'},
+            {kind: 'tip', text: '**Give up** (the flag button, or **Start** on a controller) concedes the match after confirmation.'},
+          ],
+        },
+        {
+          id: '501-and-301',
+          title: '501 & 301',
+          blocks: [
+            {kind: 'text', text: 'Both players start at **501** (or **301**) and subtract every scored dart until they reach **0** exactly.'},
+            {kind: 'list', items: [
+              '**Double out:** the final dart that brings your score to 0 must land in a **double** outer ring or the **inner bull** (50).',
+              '**Bust:** if a dart drops your score below 0, leaves **1** (since no double scores 1), or hits 0 without a double/inner bull, the entire three-dart visit is voided and your score returns to where the visit began.',
+              '**Double in (optional):** when turned on in **301** or **501**, your throws do not start counting until you hit a double or inner bull.',
+            ]},
+          ],
+        },
+        {
+          id: 'cricket',
+          title: 'Cricket',
+          blocks: [
+            {kind: 'text', text: 'Cricket uses only numbers **15 through 20** plus the **bull**. Hit a number to earn marks toward closing it:'},
+            {kind: 'list', items: [
+              'A **single** adds 1 mark, a **double** adds 2 marks, and a **treble** adds 3 marks (closing the number in one dart). **Outer bull** adds 1 mark; **inner bull** adds 2.',
+              '**3 marks** closes a number for you (`/` → `×` → `⊗` on the strip above the board).',
+              'Once you close a number, further hits on it score points (**20**, **19**, ..., **25** for bull) as long as your opponent still has fewer than 3 marks on that number.',
+              'You win the leg when all seven targets are closed by you and your Cricket points are at least equal to your opponent’s.',
+            ]},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'Around the Clock',
+          blocks: [
+            {kind: 'text', text: 'Hit numbers **1 through 20** in strict numerical order, then finish on the **bull** (outer or inner bull both win).'},
+            {kind: 'list', items: [
+              'With **Doubles & trebles skip ahead** enabled (the default), hitting a double on your active number moves you forward **2** steps, and a treble moves you forward **3**.',
+              'Skips never jump past the bull — you still need to hit the bull itself to finish.',
+            ]},
+          ],
+        },
+        {
+          id: 'legs',
+          title: 'Legs & match length',
+          blocks: [
+            {kind: 'text', text: 'Matches can be **1 leg**, **Best of 3** (first to 2), or **Best of 5** (first to 3). Whoever loses a leg throws first at the start of the next leg.'},
+          ],
+        },
+        {
+          id: 'checkout',
+          title: 'Checkout hint',
+          blocks: [
+            {kind: 'text', text: 'When **Checkout hint** is turned on in **501** or **301** (and you are already opened if Double in is enabled), suggested finishes from **2 to 170** appear beside your visit strip so you can see the standard finish path for your remaining score and darts in hand.'},
+          ],
+        },
+        {
+          id: 'clock-timer',
+          title: 'Turn clock',
+          blocks: [
+            {kind: 'text', text: 'Hosts can set **15s** (default), **30s**, **60s**, or **None** per throw (global rooms use at least **30s**). Letting the clock hit zero releases an automatic stray lob off the board; timing out twice in a row loses the match.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing NotSoBot',
+          blocks: [
+            {kind: 'text', text: 'Tap **Play solo** on Darts to practice against NotSoBot offline in your browser at **Easy** (~35 three-dart average), **Normal** (~55), or **Hard** (~75). Rooms also let you add Easy or Normal NotSoBots.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Rules', value: '501 (default), 301, Cricket, or Clock.'},
+              {label: 'Match length', value: '1 leg (default), Best of 3, or Best of 5.'},
+              {label: 'Double in', value: 'Off by default (available in 501 and 301).'},
+              {label: 'Doubles & trebles skip ahead', value: 'On by default (available in Clock).'},
+              {label: 'Turn clock', value: 'None, 15s (default), 30s, or 60s.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [
+            {kind: 'text', text: 'Win: **12**, tie: **6**, loss: **3** [game points](guide:game-points) when the match reaches at least **12 scored darts** against another human player. Games against NotSoBots or solo matches do not award points.'},
+          ],
+        },
+      ],
+    },
     'pool': {
       title: 'Pool',
       summary: 'Two players, or two teams of two, take turns at a pool table seen from above. Pot your group and then the 8 in the pocket you call, or play 9-ball and pot the 9.',
@@ -2347,6 +2598,123 @@ export const GUIDES_ENGLISH: GuideBook = {
         },
       ],
     },
+    'mahjong': {
+      title: 'Mahjong',
+      summary: 'Classic 4-player Hong Kong Mahjong — draw, claim Chow/Pung/Kong, and build hands meeting the table’s minimum faan.',
+      quick: [
+        'Four seats play across an **East round** or a **Full** 4-wind match. Dealer receives **14 tiles**, the other three receive **13**.',
+        'Any drawn Flower (`1f`–`4f`) or Season (`5f`–`8f`) is laid aside automatically and replaced from the back of the wall.',
+        'Make **4 melds + 1 pair** (Chow = run of three in one suit, Pung = three matching tiles, Kong = four of a kind), or **Seven pairs** (if enabled) / **Thirteen orphans**.',
+        'When someone discards, anyone may call **Win** (`W`), **Pung** (`P`), or **Kong** (`K`). Only the next player clockwise may call **Chow** (`C`).',
+        'A winning hand needs at least the room’s **minimum faan** (default **3 faan**, capped at **10** or **13**).',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a table',
+          blocks: [
+            {kind: 'text', text: 'Hong Kong Mahjong always seats **4 players** (humans and/or NotSoBots). Fill empty seats with NotSoBots or invite friends, then press **Start**.'},
+          ],
+        },
+        {
+          id: 'tiles',
+          title: 'The 144 tiles',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Suits (108)', value: 'Characters (`1m`–`9m`), Dots (`1p`–`9p`), and Bamboo (`1s`–`9s`), four copies of each.'},
+              {label: 'Winds (16)', value: 'East, South, West, North (`1z`–`4z`), four copies of each.'},
+              {label: 'Dragons (12)', value: 'White, Green, Red (`5z`–`7z`), four copies of each.'},
+              {label: 'Bonus (8)', value: 'Four Flowers (`1f`–`4f`) and four Seasons (`5f`–`8f`), auto-replaced with a fresh draw.'},
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Turns and discards',
+          blocks: [
+            {kind: 'steps', items: [
+              'Your turn starts by automatically drawing a tile from the live wall (14 tiles in hand + open melds).',
+              'If you complete a winning hand, press **Win** (`W`) for self-draw (*Zi Mo*), declare a concealed/added **Kong** (`K`), or pick any tile to **Discard**.',
+              'Discards land in your pond in order; each other seat briefly gets a claim window.',
+            ]},
+          ],
+        },
+        {
+          id: 'claims',
+          title: 'Claims and priority',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Win (Sek Wu)', value: 'Highest priority; claims the discard to win the hand (head-bump goes to the nearest claimant in turn order).'},
+              {label: 'Pung / Kong', value: 'May be claimed from any opponent when holding 2 or 3 matching tiles.'},
+              {label: 'Chow (Seung)', value: 'May only be claimed by the player to the discarder’s right (next in turn order).'},
+              {label: 'Robbing the Kong', value: 'When a player upgrades an exposed Pung into a Kong, any player who can win on that tile may claim it.'},
+            ]},
+          ],
+        },
+        {
+          id: 'winning',
+          title: 'Minimum faan and winning',
+          blocks: [
+            {kind: 'text', text: 'Your complete hand must meet or exceed the room’s **minimum faan** (`1` or `3`). Chicken hands (`0 faan`) are only playable if the room has `min_faan` set to `0`—standard tables require **3 faan** or **1 faan**.'},
+          ],
+        },
+        {
+          id: 'faan',
+          title: 'Common faan values',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: '1 faan', value: 'Common hand (*Ping Wu*), Self-draw (*Zi Mo*), Concealed hand, Dragon pung, Seat wind, Prevailing wind, Own flower/season, No bonus.'},
+              {label: '2 faan', value: 'All flowers or all seasons (if matching own bonus counts stack).'},
+              {label: '3 faan', value: 'All Pungs (*Deoi Deoi Wu*), Mixed one suit (*Wan Jat Sik*).'},
+              {label: '4–7 faan', value: 'Seven pairs (4, when enabled), Small three dragons (5), Pure one suit (*Cing Jat Sik*, 7).'},
+              {label: 'Limit hands (cap)', value: 'Great three dragons, Small/Great four winds, All honours, All terminals, Thirteen orphans, Nine gates, Four concealed pungs, All kongs, Heavenly/Earthly hand.'},
+            ]},
+          ],
+        },
+        {
+          id: 'flowers',
+          title: 'Flowers and Seasons',
+          blocks: [
+            {kind: 'text', text: 'Seat numbers match wind order (**East = 1**, **South = 2**, **West = 3**, **North = 4**). Drawing your matching Flower or Season scores **+1 faan** each; holding zero bonus tiles also awards **+1 faan**.'},
+          ],
+        },
+        {
+          id: 'helper',
+          title: 'Wait helper and Auto-pass',
+          blocks: [
+            {kind: 'text', text: 'When enabled, the **Wait helper** shows which tiles complete your hand, how many remain unseen, and their total faan (marking waits that only meet minimum faan on self-draw). You can also toggle **Auto-pass** to skip Chows or all non-winning calls automatically.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Room settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Match length', value: 'East round (default) or Full (4 prevailing winds).'},
+              {label: 'Minimum faan', value: '1 or 3 faan (default).'},
+              {label: 'Faan cap', value: '10 faan (default) or 13 faan limit.'},
+              {label: 'Seven pairs', value: 'Off (default) or On (4 faan).'},
+              {label: 'Wait helper', value: 'On (default) or Off.'},
+              {label: 'Timers', value: 'Claim window (4s / 6s / 10s) and Turn clock (None / 15s / 30s / 60s).'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {kind: 'text', text: 'Play a full 4-seat Hong Kong Mahjong table locally in your browser against three NotSoBots (**Easy**, **Normal**, or **Hard**) with automatic local save and resume.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms and game points',
+          blocks: [
+            {kind: 'text', text: 'All rooms seat 4 players (bots can fill open seats). Game points award **12 / 9 / 6 / 3** by finishing place when at least two human players sit at the table.'},
+          ],
+        },
+      ],
+    },
     'poker': {
       title: 'Poker',
       summary: 'Five classic variants — Texas Hold’em, Short Deck, Omaha, Five Card Draw, and Seven Card Stud — for 2 to 6 players on one table.',
@@ -2469,6 +2837,213 @@ export const GUIDES_ENGLISH: GuideBook = {
               'A Poker room seats **2 to 6 players**; extra visitors watch live without seeing hidden hole cards.',
               'The host can fill open seats with NotSoBots (Easy or Normal). Matches with only one human player earn no game points.',
               'Game points follow your finishing place (up to **12** for 1st, **3** for last, scaled between for 3–6 seats). Leaving for more than 15 seconds or timing out twice in a row folds/forfeits your seat.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'archery': {
+      title: 'Archery',
+      summary: 'Simultaneous 3D range duels over a 18 m to 50 m distance ladder with shared wind, figure-eight sway and closest-to-centre shoot-offs.',
+      quick: [
+        'Both archers shoot each end’s **3 arrows** at the same time — no waiting for alternating turns. Your opponent’s arrows land live on your target.',
+        '**Press and hold** on the range to draw, **drag** to place your sight through the figure-eight sway, and **release** to shoot (release outside the boss or press `Esc` to cancel).',
+        'Hold past **1.2 s** for full steady draw; past **4.5 s** fatigue adds shake. Quick snaps under-draw and drop short.',
+        'Read the **wind pill** and fluttering pennant flag at the target: every end has a base breeze plus a slight per-arrow gust.',
+        'Default matches climb the **Distance ladder** (`18 → 30 → 50 m` in 3 ends, `18 → 25 → 30 → 40 → 50 m` in 5 ends).',
+        'Tied after the last end goes straight to a 1-arrow closest-to-centre **Shoot-off** (up to 5 rounds).',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a duel',
+          blocks: [
+            {kind: 'text', text: 'Archery is a **2-seat simultaneous duel**. You and your opponent step onto the shooting line together each end and fire the same 3-arrow schedule under identical wind conditions.'},
+            {kind: 'steps', items: [
+              'Open an Archery room on notsogames.com or in Discord with `/games play`, or choose **Play solo** against a NotSoBot (**Easy**, **Normal**, or **Hard**) in your browser.',
+              'In the lobby, pick **Ends** (`3` or `5`), **Distance** (`Ladder`, `18 m`, `30 m`, or `50 m`), and **End clock**.',
+              'Seat a second player or NotSoBot and press **Start**.',
+            ]},
+          ],
+        },
+        {
+          id: 'shooting',
+          title: 'Drawing, swaying and releasing',
+          blocks: [
+            {kind: 'list', items: [
+              '**Draw curve:** holding from `0` to `1.2 s` pulls up to full draw power (`60% → 100%` velocity). Releasing early causes arrows to drop short.',
+              '**Sweet window (`1.2–4.5 s`):** full draw with gentle, predictable figure-eight sight sway.',
+              '**Fatigue (`4.5 s+`):** sway widens rapidly until the clock forces release at `8 s`.',
+              '**Line cutters:** arrows whose shaft radius (`4.5 mm`) touches the boundary of an inner ring score the **higher** ring.',
+            ]},
+          ],
+        },
+        {
+          id: 'wind',
+          title: 'Reading wind and distance',
+          blocks: [
+            {kind: 'text', text: 'Gravity drop scales with distance and under-draw, though your sight automatically zeroes cleanly for full draw at the active distance. **Crosswind** drifts arrows in proportion to flight time — barely felt at `18 m`, unmistakable at `50 m`.'},
+            {kind: 'tip', text: 'Notice both archers in an end experience the **exact same base wind speed and direction** plus small indexed gusts for arrows 1, 2 and 3. Watch the target’s pennant flag and wind arrow badge before drawing.'},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Target rings and X-rings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'X / 10 (inner gold)', value: '10 points (`X` marks shots inside the inner half of the 10-ring for tie-break flair).'},
+              {label: '9 (outer gold)', value: '9 points.'},
+              {label: '8 / 7 (crimson)', value: '8 and 7 points.'},
+              {label: '6 / 5 (slate blue)', value: '6 and 5 points.'},
+              {label: '4 / 3 (dark outer)', value: '4 and 3 points.'},
+              {label: '2 / 1 (cream outer)', value: '2 and 1 points; hitting off-face scores 0 (Miss).'},
+            ]},
+          ],
+        },
+        {
+          id: 'shootoff',
+          title: 'Closest-to-centre shoot-offs',
+          blocks: [
+            {kind: 'text', text: 'If totals are level after all regulation ends, both archers shoot **1 arrow simultaneously** at `50 m` (or the fixed match distance). The arrow physically closest to the target centre wins immediately — unless an exact tie forces up to 5 shoot-off rounds before declaring a draw.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Mouse / touch', value: 'Press and hold anywhere on the range to draw, drag to steer the reticle against sway and wind, release on target to loose the arrow. Drag off-boss and release to cancel and re-draw.'},
+              {label: 'Keyboard', value: 'Hold `Space` to draw, `Arrow keys` or `WASD` to aim (`Shift` for fine precision), release `Space` to shoot, or press `Esc` to cancel draw.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {kind: 'text', text: '**Play solo** lets you practice 3-end or 5-end matches against NotSoBot (**Easy** ~6.5 avg, **Normal** ~8.0 avg, **Hard** ~9.0 avg) in your browser with no end clock and no game points. Solo wins are saved per distance setting and bot level.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Room settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Match length', value: '3 ends (default, 9 arrows each) or 5 ends (15 arrows each).'},
+              {label: 'Distance', value: 'Ladder (default: `18→30→50 m` or `18→25→30→40→50 m`), or fixed `18 m`, `30 m`, or `50 m`.'},
+              {label: 'End clock', value: 'None, `30s`, `45s` (default), or `60s`. Global rooms replace None with `45s`.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms and game points',
+          blocks: [
+            {kind: 'list', items: [
+              'An Archery room seats **2 players**; extra visitors watch live from behind the shooting line.',
+              'The host can fill the open seat with a NotSoBot (**Easy** or **Normal**). Matches with a NotSoBot or fewer than **6 arrows** shot earn 0 game points.',
+              'Two-person matches award standard table [game points](guide:game-points): **12** for a win, **6** for a tie, **3** for a loss. Two timed-out ends in a row forfeit the match.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'backwater': {
+      title: 'Backwater',
+      summary: 'Reclaim a winding river valley by trading marsh goods in a shared window, raising Stilts and Lodges, and building against the tide.',
+      quick: [
+        'Place **2 Stilts** and **2 Boardwalks** on junctions and paths to claim your opening goods (**Reed**, **Peat**, **Fish**, and **Salt**).',
+        'Every round rolls **2d6**: matching **wooden posts** produce goods for adjacent Stilts (1) and Lodges (2). Any total **above 9** triggers a **Squall** that drops half of large hands.',
+        'All sides trade together in one **Trade Window** — post offers, take deals, or swap at the **Dock** whose rates shift with what players spend.',
+        'The active roller then builds **Boardwalks**, **Stilts**, **Lodges**, or claims shared **Contracts** toward the Prosperity goal (**8 / 10 / 12**).',
+        'Two **winding rivers** act as free sailing waterways wherever connected to your network.',
+        'Switch to **High Water** mode to defend the rising flood gauge cooperatively via the **Levee** — highest total donation wins if you hold **18 rounds**.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Setup snake and opening produce',
+          blocks: [
+            {kind: 'text', text: 'Each match generates a 24-hex marshland valley with height contours, two winding tributaries, and wooden marker posts.'},
+            {kind: 'steps', items: [
+              'In turn order and then back again (`A → B → C → C → B → A`), each side places a **Stilt** at an open junction and an adjacent **Boardwalk**.',
+              'No two buildings may ever share adjacent corners.',
+              'Your second Stilt immediately grants 1 good from each bordering parcel before Round 1 begins.',
+            ]},
+          ],
+        },
+        {
+          id: 'valley',
+          title: 'The valley, rivers, and squalls',
+          blocks: [
+            {kind: 'list', items: [
+              '**Four marsh goods:** ReedBeds yield `Reed`, Peat Bogs yield `Peat`, Tide Shallows yield `Fish`, and Salt Pans yield `Salt`. The central Flood Mound has no post.',
+              '**Winding rivers:** Any river edge connected to your network carries you outward for free without building a Boardwalk.',
+              '**Squall (`roll > 9`):** No goods are gathered; every side holding more than `9` goods discards `floor(max / 2)`.',
+            ]},
+          ],
+        },
+        {
+          id: 'window',
+          title: 'Shared Trade Window and Dock',
+          blocks: [
+            {kind: 'text', text: 'After the roll, everyone enters a live **Trade Window** at once (20–45 s, closing early once all active sides tap **Ready**).'},
+            {kind: 'list', items: [
+              '**Offers:** Post up to `3` open offers (holding those goods until taken, withdrawn, or expired). Anyone else may **Take**, **Counter**, or mark **Interested**.',
+              '**Dynamic Dock:** Swap with the harbor anytime (`3:1`, `4:1`, or `5:1`). Heavy selling makes a good’s Dock rate worse while goods rarely traded drop to `3:1`.',
+              '**Tags:** Advertise up to `2` quick tags (such as `Needs Salt`) so rivals know what to offer.',
+            ]},
+          ],
+        },
+        {
+          id: 'building',
+          title: 'Building pieces and Contracts',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Boardwalk (`1 Reed · 1 Peat`)', value: 'Extends your network along any non-river edge.'},
+              {label: 'Stilt (`1 Reed · 1 Peat · 1 Fish`)', value: 'Worth **1 Prosperity**. Must connect to your Boardwalk/river network and respect spacing.'},
+              {label: 'Lodge (`2 Peat · 2 Salt`)', value: 'Upgrades one of your Stilts to **2 Prosperity** and doubles neighboring harvest.'},
+              {label: 'Contracts (`3 face-up`)', value: 'Shipping crates and milestone goals awarding **1–3 Prosperity** from a shared 14-card market.'},
+            ]},
+          ],
+        },
+        {
+          id: 'high-water',
+          title: 'High Water mode',
+          blocks: [
+            {kind: 'text', text: 'In **High Water**, tidewaters rise by `+2` every round (plus `+2` on Squalls) toward a **24 Breach**! Every `6` steps on the gauge floods the lowest dry elevations (`H1`, `H2`, `H3`), halting production there and washing out marsh-level buildings unless dredged (`1 Peat · 1 Reed`).'},
+            {kind: 'tip', text: 'Donate goods into the **Levee** during the Trade Window or your Build turn to drop the gauge (`-1` per good) and earn credit toward the **Levee win** if the valley survives all `18` rounds!'},
+          ],
+        },
+        {
+          id: 'crews',
+          title: '2v2 Crews and solo tables',
+          blocks: [
+            {kind: 'list', items: [
+              'Enable **Crews** in lobby settings to pair two players (or a NotSoBot partner) on each side of the table (`4–8` seats).',
+              'In Crews, either teammate can propose placements, builds, or Contract claims; your partner gets **4 seconds** to **Agree** or **No**, while private team **Pings** and quick signals coordinate strategy.',
+              'Want a quick solo game? Open **Play solo** against 1–3 NotSoBots right in your browser.',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Room settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Mode & Target', value: '**Prosperity** (`8`, `10`, or `12` VP) or **High Water** (18-round tide survival).'},
+              {label: 'Timers', value: '**Trade Window** (`20s`, `30s`, `45s`) and **Build Turn** (`15s`, `20s`, `30s`).'},
+              {label: 'Crews', value: 'Off (`2–4` solo sides) or **2v2 Crews** (`2` players per side).'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms and game points',
+          blocks: [
+            {kind: 'list', items: [
+              'Backwater seats **2–4 sides** (up to **8 players** with Crews enabled).',
+              'Multi-seat matches without NotSoBots earn rank-scaled [game points](guide:game-points) once 8+ moves are played.',
             ]},
           ],
         },
@@ -2952,6 +3527,236 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Your progress',
           blocks: [
             {kind: 'text', text: 'Your highest stage and best stars per level save in this browser and sync to your account whenever you’re signed in.'},
+          ],
+        },
+      ],
+    },
+
+    'head-count': {
+      title: 'Head Count',
+      summary: 'Steer Pip’s froglet pack down a woodland stream, pick or straddle math gates, dodge river hazards and reach the finish with a crowd.',
+      quick: [
+        'Drag left and right across the stream (or use **Left/Right** or **A/D**, or a gamepad stick) to steer your pack.',
+        'Green/blue gates (**`+n`**, **`×m`**) grow your pack; red gates (**`−n`**, **`÷d`**) shrink it.',
+        'A wide pack **straddling** two gates splits proportionally so each side takes its own gate’s math.',
+        'Stay inside **narrow bridges** and dodge **waterwheel saws**, **swinging logs**, **snapping turtles** and **red rival packs**.',
+        'Climb the **waterfall stairs** or defeat the **river boss** at the end to clear the stage and earn up to 3 stars.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a run',
+          blocks: [
+            {kind: 'text', text: 'Head Count is a solo stream runner across 5 chapters (50 stages). There are no rooms, and it doesn’t add to your [game points](guide:game-points).'},
+            {kind: 'list', items: [
+              '**On notsogames.com:** open **Head Count** from Games, or go to `notsogames.com/games/head-count`.',
+              '**In the Activity:** open **Games** and pick **Head Count** under **On your own**.',
+            ]},
+          ],
+        },
+        {
+          id: 'steering',
+          title: 'Steering the pack',
+          blocks: [
+            {kind: 'text', text: 'Drag horizontally anywhere on the stream, tap toward a lane, use **ArrowLeft/ArrowRight** or **A/D**, or steer with a gamepad left stick / D-pad.'},
+            {kind: 'text', text: 'Press **R** (or **Y** / **Select** on a gamepad) to restart immediately, or **Esc** to return to the trail.'},
+          ],
+        },
+        {
+          id: 'gates',
+          title: 'Math gates and straddling',
+          blocks: [
+            {kind: 'text', text: 'If 85% or more of your froglets pass cleanly through one side of a gate pair, the whole pack takes that gate. If your wide pack **straddles** the center, it splits proportionally so each half gets its own side’s math.'},
+            {kind: 'facts', items: [
+              {label: '+n / ×m gates', value: 'Add `n` froglets or multiply your pack by `m`.'},
+              {label: '−n / ÷d gates', value: 'Subtract `n` froglets or divide your pack by `d` (rounded down). Reaching 0 ends the run.'},
+              {label: 'Sliding gates', value: 'Later chapters add moving bonus gates that drift back and forth across the stream.'},
+            ]},
+          ],
+        },
+        {
+          id: 'hazards',
+          title: 'River hazards and rivals',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Red rival packs', value: 'Clash 1-for-1 when they meet your pack. Steer into smaller packs only when you outnumber them.'},
+              {label: 'Narrow bridges', value: 'Stone piers narrow the channel; outer froglets hanging past the plank deck splash off.'},
+              {label: 'Saws & swinging logs', value: 'Waterwheel saws and anchored timber hammers sweep across lanes and trim anyone they clip.'},
+              {label: 'Snapping turtles', value: 'Patrol across the current in later gorges — weave around their shells.'},
+            ]},
+          ],
+        },
+        {
+          id: 'finish',
+          title: 'Stairs and river bosses',
+          blocks: [
+            {kind: 'text', text: 'Normal stages finish at a **waterfall stair cascade** (`×1` to `×5`), where your pack charges up tiers together. Every 5th and 10th stage ends in a pool guarded by a **Crawdad**, **Snapper**, or **King Crab** boss that clashes against your pack until its HP hits 0.'},
+          ],
+        },
+        {
+          id: 'stars',
+          title: 'Stars',
+          blocks: [
+            {kind: 'text', text: 'Every stage is verified winnable at 3 stars. Your surviving froglet count at the finish determines 1, 2 or 3 stars.'},
+          ],
+        },
+        {
+          id: 'progress',
+          title: 'Your progress',
+          blocks: [
+            {kind: 'text', text: 'Your highest stage and best stars per level save in this browser and sync to your account whenever you’re signed in.'},
+          ],
+        },
+      ],
+    },
+
+    'pond-patrol': {
+      title: 'Pond Patrol',
+      summary: 'Lead Pip’s froglet squad down a patrol stream, fire water pellets into reed gates without cracking them, smash jars for shells, and defeat river bosses.',
+      quick: [
+        'Your froglets auto-spit water pellets straight ahead; drag left/right (or use **Left/Right**, **A/D**, or a gamepad stick) to steer and aim.',
+        'Shooting a **reed gate** raises its bonus up toward its red striped cap—pushing past the cap **cracks** it back to its starting value.',
+        'Upgrade gates boost squad size (`+n`, `×m`), spit rate (`SPD`), pellet power (`PWR`), or spitter weapon (`Twin`, `Bubble`, `Geyser`).',
+        'Repel **crawler**, **skitter**, **shellback**, and **stag beetle** waves, and smash **driftwood** and **clay jars** for **shells**.',
+        'Spend shells in the **Shell Shop** between runs for permanent upgrades, and defeat the **river boss** at the end of each stage.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a patrol',
+          blocks: [
+            {kind: 'text', text: 'Pond Patrol is a solo shoot-the-gate runner across 5 chapters (50 stages). There are no rooms, and it doesn’t add to your [game points](guide:game-points).'},
+            {kind: 'list', items: [
+              '**On notsogames.com:** open **Pond Patrol** from Games, or go to `notsogames.com/games/pond-patrol`.',
+              '**In the Activity:** open **Games** and pick **Pond Patrol** under **On your own**.',
+            ]},
+          ],
+        },
+        {
+          id: 'shooting',
+          title: 'Steering and auto-spitting',
+          blocks: [
+            {kind: 'text', text: 'Your squad marches forward and fires water pellets straight ahead automatically. Drag horizontally across the stream, use **ArrowLeft/ArrowRight** or **A/D**, or steer with a gamepad stick / D-pad to aim your stream.'},
+            {kind: 'text', text: 'Press **R** (or **Y** / **Select** on a gamepad) to restart immediately, or **Esc** to return to the trail.'},
+          ],
+        },
+        {
+          id: 'gates',
+          title: 'Cracking gates and spitter tiers',
+          blocks: [
+            {kind: 'text', text: 'Every reed gate starts at a base value (often negative) and charges up with each pellet hit. Watch the charge bar and red striped danger zone: feeding one shot past the cap cracks the gate right back to its starting value.'},
+            {kind: 'facts', items: [
+              {label: 'Squad & Multiplier gates', value: 'Add froglets (`+n`) or multiply your squad (`×m`) when you pass through.'},
+              {label: 'SPD & PWR gates', value: 'Boost firing cadence or pellet damage for the rest of the run.'},
+              {label: 'Weapon gates', value: 'Upgrade from `PEBBLE` to `TWIN` (dual stream), `BUBBLE` (splash AoE), and `GEYSER` (piercing bolts).'},
+            ]},
+          ],
+        },
+        {
+          id: 'waves',
+          title: 'Beetle waves, props, and bosses',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Beetle horde', value: 'Crawlers march steadily, skitters weave side to side, armored shellbacks soak fire, and horned stag beetles drop bonus shells.'},
+              {label: 'Driftwood & clay jars', value: 'Smash props in the stream to collect shells—even if a run ends early, collected shells stay with you.'},
+              {label: 'River bosses', value: 'Snapclaw, Brambleback, Mudjaw, Ironhorn, and The Claw guard each stage’s finish. Steer with their sweep to bring their HP to 0.'},
+            ]},
+          ],
+        },
+        {
+          id: 'shop',
+          title: 'The Shell Shop',
+          blocks: [
+            {kind: 'text', text: 'Open the **Shell Shop** from the trail to spend shells on **Extra Froglets**, **Rapid Spit**, **Heavy Drops**, and **Crack Sight** (which shows the exact shots remaining before a gate cracks). All 50 stages are verified clearable at 3 stars with zero upgrades, so upgrades are a fun boost rather than a requirement.'},
+          ],
+        },
+        {
+          id: 'stars',
+          title: 'Stars',
+          blocks: [
+            {kind: 'text', text: 'Defeating the stage boss clears the run; your surviving froglet count determines 1, 2, or 3 stars.'},
+          ],
+        },
+        {
+          id: 'progress',
+          title: 'Your progress',
+          blocks: [
+            {kind: 'text', text: 'Your highest stage, best stars, lifetime shells, and Shell Shop upgrades save in this browser and sync to your account whenever you’re signed in.'},
+          ],
+        },
+      ],
+    },
+
+    'pull-through': {
+      title: 'Pull Through',
+      summary: 'Pull pins and slide two-way locks in the right order to cool hot mud into basalt bridges, collect shiny pebbles, outsmart Bog Pikes, and keep Pip safe.',
+      quick: [
+        'Tap or drag a brass pull pin in the direction of its handle to retract it.',
+        'Drop pond water onto glowing hot mud to harden it into solid porous basalt stepping stones.',
+        'Keep lava away from shiny golden pebbles—molten mud vaporizes pebbles on contact.',
+        'Slide blue two-way locks back and forth between stops to split flows or close a second gate.',
+        'Clear the chamber without hints within par pulls to earn all 3 stars.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a puzzle',
+          blocks: [
+            {kind: 'text', text: 'Pull Through is a solo physics puzzle across 3 chapters (30 chambers: Sunken Vaults, Sliding Locks, and Deep Cisterns). There are no rooms, and it doesn’t add to your [game points](guide:game-points).'},
+            {kind: 'list', items: [
+              '**On notsogames.com:** open **Pull Through** from Games, or go to `notsogames.com/games/pull-through`.',
+              '**In the Activity:** open **Games** and pick **Pull Through** under **On your own**.',
+            ]},
+          ],
+        },
+        {
+          id: 'pins',
+          title: 'Pulling pins and chamber goals',
+          blocks: [
+            {kind: 'text', text: 'Tap or swipe a brass pin to pull it clear of the chamber. Depending on the chamber, you win by collecting golden pebbles at Pip, clearing all Bog Pikes, or keeping both Pip and a trapped froglet friend safe until hazards settle.'},
+          ],
+        },
+        {
+          id: 'elements',
+          title: 'Water, hot mud, boulders, and pikes',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Water + hot mud', value: 'Drops cool molten mud into solid porous basalt stones—more falling water seeps right through top basalt to cool deeper pockets.'},
+              {label: 'Lava hazards', value: 'Hot mud ends the try if it reaches Pip or a friend, and vaporizes golden pebbles.'},
+              {label: 'Boulders & Bog Pikes', value: 'Heavy stone boulders tumble down slopes to crush Bog Pikes; don’t let a Bog Pike drop onto Pip.'},
+            ]},
+          ],
+        },
+        {
+          id: 'sliders',
+          title: 'Two-way sliding locks',
+          blocks: [
+            {kind: 'text', text: 'Starting in Chapter 2, blue two-way slider pins toggle cleanly between two stone stops instead of disappearing. Pull once to open one path, let the first payload clear, then slide it back to seal or divert the next.'},
+          ],
+        },
+        {
+          id: 'stars',
+          title: 'Stars and hints',
+          blocks: [
+            {kind: 'text', text: 'Beat a chamber within its par pull count with no hints for 3 stars. Exceeding par or revealing the next pin with **Hint** caps the clear at 2 stars (or 1 star if both happen).'},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Arrow keys', value: 'Cycle through remaining active pins.'},
+              {label: 'Enter or Space', value: 'Pull or slide the selected pin.'},
+              {label: 'H / R / Esc', value: 'Highlight hint pin, restart chamber, or dismiss overlay / return to trail.'},
+            ]},
+          ],
+        },
+        {
+          id: 'progress',
+          title: 'Your progress',
+          blocks: [
+            {kind: 'text', text: 'Your cleared chambers and best star ratings save locally and sync to your account when you sign in.'},
           ],
         },
       ],

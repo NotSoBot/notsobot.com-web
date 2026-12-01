@@ -49,8 +49,9 @@ export interface ShellPresence {
 // some places (a server voice channel in the app) and answers 5012 everywhere else; with it the line shows everywhere.
 // The shell keeps asking without it as before; this is only the opt-in on top
 export interface ProfileStatusSnapshot {
-  // their pick, saved on this device: `ask` (nothing yet: asked once, when a game room is joined while the line's
-  // turned away), `on`, `off` (closed or denied Discord's screen, or turned it off: never asked by itself again)
+  // their pick, saved on their NotSoBot account (cached on this device): `ask` (nothing yet: asked once, when a game
+  // room is joined while the line's turned away), `on`, `off` (closed or denied Discord's screen, or turned it off:
+  // never asked by itself again)
   choice: 'ask' | 'on' | 'off',
   // what the last line sent came to: `refused` is Discord turning it away for want of the permission
   sends: 'unknown' | 'working' | 'refused',

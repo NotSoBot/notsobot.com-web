@@ -30,7 +30,7 @@ import { remapAssets, usedAssets } from '../stack';
 import { PipView, useCompactLayout, usePipStatus, type LayoutSubscriber } from './pip';
 import { PresenceSender, presenceOf, presenceSession, type PresenceActivity } from './presence';
 import { ActivityToken } from './activityToken';
-import { PROFILE_STATUS_SCOPE, ProfileStatusController } from './profileStatus';
+import { PROFILE_STATUS_SCOPE, ProfileStatusController, profileStatusChoice } from './profileStatus';
 import { traceIncoming, traceOutgoing, traceStart } from './sdkTrace';
 import { renderAttachment, shareContent } from './shareContent';
 import { nsbPageUrl } from '../nsbLinks';
@@ -585,6 +585,15 @@ function ActivityScreens() {
           authorize: async () => (await ensureSdkAuth(true)).scopes,
           authenticated: () => sdkScopes,
           resend: () => presence?.resend(),
+          save: (choice) => {
+            if (!token.get()) {
+              return;
+            }
+            return createActivityRequest(token.get)('/users/@me/settings', {
+              method: 'PATCH',
+              body: {activity_profile_status: choice === 'on'},
+            });
+          },
           log: (text) => activityLog.add('sdk', text),
           storage: (() => {
             try {
@@ -709,6 +718,9 @@ function ActivityScreens() {
         const instanceId = context.instance_id;
         // their NotSoBot setting and the server's: the Activity switches to it a moment later when it's not the start's
         void applyActivityLocales(context.locales);
+        if (context.profile_status !== undefined) {
+          status.sync(profileStatusChoice(context.profile_status));
+        }
         activityLog.add('startup', `context ok, instance ${instanceId}, launch ${String(context.launch?.surface ?? 'none')}`);
 
         // the Activity's one socket (activity-plan.md "One Activity socket"): the editor's rooms and the flag game

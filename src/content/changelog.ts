@@ -28,6 +28,24 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-12-01',
+    title: 'Darts, Archery, Chess, Hong Kong Mahjong, Backwater, Pull Through, Head Count, Pond Patrol',
+    items: [
+      {kind: 'new', text: 'Darts, for two, in the Activity and on notsogames.com: trade three-dart visits in 501, 301, Cricket or Around the Clock on a 3D board, with Flick or Aim throws and a checkout hint. Fill the other seat with NotSoBot, or play solo against Easy, Normal or Hard.'},
+      {kind: 'new', text: 'Archery, for two, in the Activity and on notsogames.com: shoot three-arrow ends at the same time across an 18 m to 50 m range with shared wind, figure-eight sway and closest-to-centre shoot-offs. Fill the other seat with NotSoBot, or play solo against Easy, Normal or Hard.'},
+      {kind: 'new', text: 'Chess, for two, in the Activity and on notsogames.com: Standard Chess or Chess960 with Bullet, Blitz, Rapid and Classical Fischer clocks, draw offers and a board flip toggle. Fill the other seat with NotSoBot, or play solo against Easy, Normal or Hard.'},
+      {kind: 'new', text: 'Hong Kong Mahjong, for four, in the Activity and on notsogames.com: classic East-round or full 4-wind matches with Chow, Pung, Kong, Flowers and Seasons, and faan scoring. Fill seats with NotSoBot, or play solo against three.'},
+      {kind: 'new', text: 'Backwater, for 2 to 4 sides (or up to 8 players in 2-person Crews), in the Activity and on notsogames.com: build Stilts, Boardwalks and Lodges along a winding river valley, trade marsh goods in a shared window, and play Prosperity or High Water mode. Fill seats with NotSoBot, or play solo.'},
+      {kind: 'new', text: 'Pull Through on notsogames.com and in the Activity: pull pins and slide two-way locks in the right order to cool lava into basalt bridges, collect golden pebbles and keep Pip safe.'},
+      {kind: 'new', text: 'Head Count on notsogames.com and in the Activity: steer Pip\'s froglet pack down a 3D woodland stream through math gates and river hazards across 50 levels.'},
+      {kind: 'new', text: 'Pond Patrol on notsogames.com and in the Activity: lead Pip\'s auto-shooting froglets down the stream, charge reed gates without cracking them, collect shells for the Shell Shop and beat river bosses.'},
+      {kind: 'new', text: 'A Copy link button in each game\'s modal and on each game\'s page on notsogames.com to share its notso.games link.'},
+      {kind: 'improved', text: 'Show what I\'m doing on my Discord profile now saves to your NotSoBot account settings so your choice follows you across devices.'},
+      {kind: 'improved', text: 'Cup Toss touch flicks on phones are calmer so quick thumb flicks don\'t overshoot the cups.'},
+      {kind: 'fixed', text: 'Extra top and bottom margins on iPhone inside Discord\'s Activity, and scrolling on Local AI\'s setup screen.'},
+    ],
+  },
+  {
     date: '2026-11-30',
     title: 'Poker, Tower of Power, Local AI, a Games page, Cup Toss, Dots & Boxes, Retro together',
     items: [

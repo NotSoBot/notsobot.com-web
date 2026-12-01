@@ -8,12 +8,12 @@
 // Each language is a whole book (en.ts, es.ts, pt.ts), so a guide or section missing in one is a type error.
 
 
-export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'pool', 'poker', 'hold-the-line', 'loose-ends', 'twin-stacks', 'tower-of-power', 'game-points', 'retro', 'linux', 'media-editor'] as const;
+export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'pool', 'poker', 'archery', 'backwater', 'mahjong', 'hold-the-line', 'loose-ends', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'game-points', 'retro', 'linux', 'media-editor'] as const;
 export type GuideSlug = typeof GUIDE_SLUGS[number];
 
 // where each guide's page is (notsogames-plan.md): the games' on notsogames.com, the media editor's on notsobot.com. Both
 // sites put a guide at `/guides/<slug>`
-export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'pool', 'poker', 'hold-the-line', 'loose-ends', 'twin-stacks', 'tower-of-power', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
+export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'pool', 'poker', 'archery', 'backwater', 'mahjong', 'hold-the-line', 'loose-ends', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
 export type GameGuideSlug = typeof GAME_GUIDE_SLUGS[number];
 export const SITE_GUIDE_SLUGS = ['media-editor'] as const satisfies ReadonlyArray<GuideSlug>;
 export type SiteGuideSlug = typeof SITE_GUIDE_SLUGS[number];
@@ -48,15 +48,23 @@ export interface GuideSectionIds {
   'okey': 'starting' | 'tiles' | 'okey' | 'playing' | 'finishing' | 'indicator' | 'ending' | 'countdown' | 'helper' | 'thrown' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
   'clear-ground': 'starting' | 'digging' | 'pegs' | 'keys' | 'no-guess' | 'solo' | 'race' | 'settings' | 'rooms',
   'checkers': 'starting' | 'playing' | 'capturing' | 'kings' | 'rules' | 'ending' | 'draws' | 'clock' | 'daily' | 'solo' | 'settings' | 'rooms',
+  'chess': 'starting' | 'playing' | 'special' | 'chess960' | 'clocks' | 'ending' | 'draws' | 'solo' | 'settings' | 'rooms',
   'cup-toss': 'starting' | 'throwing' | 'cups' | 'balls-back' | 'rerack' | 'redemption' | 'overtime' | 'house-rules' | 'clock' | 'solo' | 'settings' | 'rooms',
   'dots-and-boxes': 'starting' | 'playing' | 'boxes' | 'chains' | 'winning' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
   'sea-battle': 'starting' | 'placing' | 'firing' | 'sinking' | 'salvo' | 'winning' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
+  'darts': 'starting' | 'throwing' | '501-and-301' | 'cricket' | 'clock' | 'legs' | 'checkout' | 'clock-timer' | 'solo' | 'settings' | 'rooms',
   'pool': 'starting' | 'shooting' | 'spin' | 'eight-ball' | 'nine-ball' | 'fouls' | 'aim-guide' | 'doubles' | 'races' | 'clock' | 'solo' | 'settings' | 'rooms',
   'poker': 'starting' | 'hands' | 'variants' | 'betting' | 'helper' | 'controls' | 'solo' | 'settings' | 'rooms',
+  'archery': 'starting' | 'shooting' | 'wind' | 'scoring' | 'shootoff' | 'controls' | 'solo' | 'settings' | 'rooms',
+  'backwater': 'starting' | 'valley' | 'window' | 'building' | 'high-water' | 'crews' | 'settings' | 'rooms',
+  'mahjong': 'starting' | 'tiles' | 'playing' | 'claims' | 'winning' | 'faan' | 'flowers' | 'helper' | 'settings' | 'solo' | 'rooms',
   'hold-the-line': 'starting' | 'slates' | 'drawing' | 'go' | 'bolts' | 'hearts' | 'dangers' | 'hazards' | 'stars' | 'progress',
   'loose-ends': 'starting' | 'threads' | 'crossing' | 'buttonholes' | 'keys' | 'stars' | 'hints' | 'boards' | 'daily' | 'progress',
   'twin-stacks': 'starting' | 'free' | 'matching' | 'tiles' | 'helpers' | 'keys' | 'levels' | 'progress',
   'tower-of-power': 'starting' | 'stalks' | 'stops' | 'par' | 'helpers' | 'keys' | 'progress',
+  'pull-through': 'starting' | 'pins' | 'elements' | 'sliders' | 'stars' | 'keys' | 'progress',
+  'head-count': 'starting' | 'steering' | 'gates' | 'hazards' | 'finish' | 'stars' | 'progress',
+  'pond-patrol': 'starting' | 'shooting' | 'gates' | 'waves' | 'shop' | 'stars' | 'progress',
   'game-points': 'earning' | 'daily-limit' | 'commands' | 'activity',
   'retro': 'starting' | 'loading' | 'your-games' | 'controls' | 'touch' | 'menu' | 'saves' | 'together' | 'storage' | 'sound' | 'source',
   'linux': 'starting' | 'desktop' | 'apps' | 'terminals' | 'files' | 'screen' | 'saving' | 'network' | 'sharing' | 'settings' | 'requirements' | 'source',

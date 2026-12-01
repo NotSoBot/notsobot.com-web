@@ -49,7 +49,7 @@ describe('joinTargets', () => {
   });
 
   it('skips a game this client has never heard of', () => {
-    expect(joinTargets([member('1', {playing: {room_id: 'room1', game: 'chess'}})], null)).toEqual([]);
+    expect(joinTargets([member('1', {playing: {room_id: 'room1', game: 'backgammon'}})], null)).toEqual([]);
   });
 
   it('puts the room of whose Join it was first, with their row', () => {

@@ -9,7 +9,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { Toggle } from '@/components/ui/form';
 import { useActivityLanguage } from '@/editor/activityLanguage';
 import { LANGUAGE_NAMES, useI18n } from '@/i18n';
-import { setActivityPrefs, useActivityPrefs, type CupTossThrowPref, type LobbyRulesPref, type PoolShotPref } from '@/lib/activityPrefs';
+import { setActivityPrefs, useActivityPrefs, type CupTossThrowPref, type DartsThrowPref, type LobbyRulesPref, type PoolShotPref } from '@/lib/activityPrefs';
 import { cn } from '@/lib/utils';
 
 import { forgetPlayedGames } from './howTo';
@@ -18,7 +18,7 @@ import { forgetPlayedGames } from './howTo';
 // The Activity's settings: a sheet from a gear on the start screen and the Games tab, per viewer (src/lib/activityPrefs.ts,
 // saved on this device). The language isn't picked here: it follows the bot's (your NotSoBot setting, your Discord app,
 // the server's setting, the server's Discord language), and the sheet says which one it came from and how to change it.
-// The Discord profile switch is the shell's (src/activity/shell.ts `profileStatus`, also saved on this device): both
+// The Discord profile switch is the shell's (src/activity/shell.ts `profileStatus`, saved on their NotSoBot account): both
 // halves' sheets show the same one
 
 
@@ -75,6 +75,10 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
   const poolShotOptions: Array<{value: PoolShotPref, label: string}> = [
     {value: 'pull', label: t('games.settings.pool_pull')},
     {value: 'bar', label: t('games.settings.pool_bar')},
+  ];
+  const dartsThrowOptions: Array<{value: DartsThrowPref, label: string}> = [
+    {value: 'flick', label: t('games.settings.darts_flick')},
+    {value: 'aim', label: t('games.settings.darts_aim')},
   ];
 
   return (
@@ -239,6 +243,31 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
             }}
           />
           <p className='text-xs text-subtle'>{t(`games.settings.pool_${prefs.poolShot}_hint`)}</p>
+        </section>
+
+        {/* Darts' throw & checkout helper */}
+        <section aria-labelledby={`${titleId}-darts`} className='flex flex-col gap-2'>
+          <h3 id={`${titleId}-darts`} className='section-label'>{t('games.settings.darts')}</h3>
+          <span aria-hidden className='text-sm font-medium text-fg'>{t('games.settings.darts_throw')}</span>
+          <Segmented
+            label={t('games.settings.darts_throw')}
+            value={prefs.dartsThrowStyle}
+            options={dartsThrowOptions}
+            onChange={(value) => {
+              setReset(false);
+              setActivityPrefs({dartsThrowStyle: value as DartsThrowPref});
+            }}
+          />
+          <p className='text-xs text-subtle'>{t(`games.settings.darts_${prefs.dartsThrowStyle}_hint`)}</p>
+          <Toggle
+            checked={prefs.dartsCheckoutHint}
+            onChange={(dartsCheckoutHint) => {
+              setReset(false);
+              setActivityPrefs({dartsCheckoutHint});
+            }}
+            label={t('games.settings.darts_checkout_hint')}
+            description={t('games.settings.darts_checkout_hint_desc')}
+          />
         </section>
       </div>
     </Modal>

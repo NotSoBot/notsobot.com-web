@@ -69,6 +69,7 @@ const owner: User = {
 
 export function createSettings(): UserSettings {
   return {
+    activity_profile_status: null,
     application_command_response_type: 0,
     dashboard_pinned_guilds: [],
     download_quality: '720p',

@@ -640,6 +640,8 @@ export const DiscordSkus = {
 
 // `UserSettings.to_dict()`
 export interface UserSettings {
+  // Activity Discord profile status opt-in (`rpc.activities.write`): true on, false off, null ask
+  activity_profile_status?: boolean | null,
   // the sites their own links get auto-embedded for (a premium perk, any tier), sorted, empty: off. only in servers that
   // allow it (`GuildSettings.auto_embed_members`), a server's own auto-embed sites go first
   auto_embed: Array<GuildAutoEmbedSite>,

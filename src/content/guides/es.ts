@@ -1700,6 +1700,132 @@ export const GUIDES_SPANISH: GuideBook = {
         },
       ],
     },
+    'chess': {
+      title: 'Ajedrez',
+      summary: 'Dos jugadores alternan jugadas en 64 casillas para dar jaque mate al rey rival. Ajedrez estándar o Chess960 con relojes Fischer Bullet, Blitz, Rápido y Clásico, más modo solo contra NotSoBot.',
+      quick: [
+        'Las blancas mueven primero y luego los jugadores alternan moviendo una pieza (o enrocando rey y torre juntos).',
+        'Atacar al rey rival es jaque: debes salir del jaque de inmediato, y ninguna jugada puede dejar a tu propio rey en jaque.',
+        'El jaque mate (rey en jaque sin jugada legal) gana al instante.',
+        'Jugadas especiales: enroque (también moviendo el rey sobre su torre en Chess960), captura al paso y coronación de peón en la última fila.',
+        'Tablas: ahogado, triple repetición, regla de 50 jugadas, material insuficiente, tiempo agotado contra material insuficiente para dar mate o tablas acordadas.',
+        'Elige controles Bullet, Blitz, Rápido (10 | 5 por defecto), Clásico o Sin reloj, o juega solo contra NotSoBot en Fácil, Normal o Difícil.',
+        'Ganar suma 12 a tus [puntos de juego](guide:game-points), unas tablas 6 y perder 3. Partidas de menos de 10 medias jugadas o contra NotSoBot no suman.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una partida',
+          blocks: [
+            {kind: 'text', text: 'El Ajedrez se juega en salas en la Actividad de Discord de NotSoBot y en notsogames.com, como [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Usa `/games play` en un canal, o pulsa **Mess Around** en NotSoBot desde Discord y elige **Games**.',
+              'En la pestaña Juegos, elige **Ajedrez**.',
+              'Pulsa **Jugar** en una sala abierta, usa **Partida rápida**, crea la tuya con **Nueva sala** o pulsa **Jugar solo** contra NotSoBot.',
+              'Con dos jugadores en la sala (o un NotSoBot añadido), el anfitrión pulsa **Empezar partida**. Quien entre después mira en directo.',
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Mover y controles',
+          blocks: [
+            {kind: 'text', text: 'Tus piezas quedan abajo del tablero (se gira automáticamente si juegas con negras). Toca o arrastra una pieza para ver sus destinos legales y toca o suelta para mover.'},
+            {kind: 'text', text: 'Con teclado o mando, las flechas o la cruceta recorren las casillas, **Intro** / **Espacio** (o **A**) coge y suelta una pieza, y **Escape** (o **B**) cancela.'},
+            {kind: 'text', text: 'La ventaja de material y las piezas capturadas salen junto a cada nombre, y la tira superior muestra la notación algebraica (`e4`, `Cf3`, `O-O`).'},
+          ],
+        },
+        {
+          id: 'special',
+          title: 'Enroque, al paso y coronación',
+          blocks: [
+            {kind: 'list', items: [
+              '**Enroque:** ni el rey ni la torre elegida pueden haberse movido, las casillas intermedias deben estar libres y el rey no puede estar en jaque ni atravesar o caer en jaque.',
+              '**Captura al paso:** cuando un peón avanza dos casillas junto a un peón enemigo, ese peón puede capturarlo al paso solo en la jugada siguiente.',
+              '**Coronación:** al llegar un peón a la última fila, elige dama, torre, alfil o caballo en el selector que aparece en la casilla.',
+            ]},
+          ],
+        },
+        {
+          id: 'chess960',
+          title: 'Chess960 (Ajedrez aleatorio de Fischer)',
+          blocks: [
+            {kind: 'text', text: 'Elige **Chess960** en los ajustes para sortear una de las 960 posiciones simétricas de Scharnagl: alfiles en distinto color, rey entre ambas torres y peones en las filas 2 y 7.'},
+            {kind: 'text', text: 'Para enrocar en Chess960, mueve o arrastra el rey directamente sobre la torre con la que quieras enrocar (o a la casilla de destino del rey cuando no haya ambigüedad). El rey siempre acaba en `c` o `g` y la torre en `d` o `f`.'},
+          ],
+        },
+        {
+          id: 'clocks',
+          title: 'Controles de tiempo e incremento Fischer',
+          blocks: [
+            {kind: 'text', text: 'Cada jugador tiene su reloj en minutos más segundos añadidos tras cada jugada (**10 | 5 Rápido** por defecto). Si alguien se desconecta en una sala, su reloj se pausa durante el margen de reconexión.'},
+            {kind: 'facts', items: [
+              {label: 'Bullet', value: '`1 | 0`, `1 | 1`, `2 | 1`'},
+              {label: 'Blitz', value: '`3 | 0`, `3 | 2`, `5 | 0`, `5 | 3`'},
+              {label: 'Rápido', value: '`10 | 0`, `10 | 5` (por defecto), `15 | 10`'},
+              {label: 'Clásico', value: '`30 | 0`, `30 | 20`'},
+              {label: 'Sin reloj', value: 'Disponible en salas privadas; en salas globales se juega a `10 | 5` Rápido.'},
+            ]},
+          ],
+        },
+        {
+          id: 'ending',
+          title: 'Ganar y caída de bandera',
+          blocks: [
+            {kind: 'list', items: [
+              '**Jaque mate** gana al instante.',
+              '**Tiempo agotado:** pierdes si tu reloj llega a 0:00, salvo que tu rival no tenga material suficiente para dar mate (rey solo, rey y caballo o rey y alfil), en cuyo caso son tablas.',
+              'Rendirse o ausentarse más allá del tiempo de gracia pierde la partida. **Jugar otra vez** intercambia blancas y negras.',
+            ]},
+          ],
+        },
+        {
+          id: 'draws',
+          title: 'Tablas',
+          blocks: [
+            {kind: 'list', items: [
+              '**Acuerdo:** pulsa **Ofrecer tablas** (como máximo una vez cada 10 jugadas tuyas). Hacer una jugada rechaza la oferta pendiente.',
+              '**Ahogado:** sin jugadas legales disponibles y sin estar en jaque.',
+              '**Triple repetición:** misma posición, turno, derechos de enroque y captura al paso legal tres veces.',
+              '**Regla de 50 jugadas:** 50 jugadas por bando (100 medias jugadas) sin movimiento de peón ni captura.',
+              '**Material insuficiente:** R contra R, R+C contra R, R+A contra R o R+A contra R+A en casillas del mismo color.',
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jugar contra NotSoBot',
+          blocks: [
+            {kind: 'text', text: '**Jugar solo** abre una partida local en tu navegador contra NotSoBot (**Fácil**, **Normal** o **Difícil**) en Estándar o Chess960, con blancas, negras o aleatorio. Puedes usar **Deshacer** o retomarla después con **Continuar**.'},
+            {kind: 'text', text: 'Las partidas contra NotSoBot no suman puntos de juego, pero tus victorias por variante y nivel se guardan en tu cuenta.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes',
+          blocks: [
+            {kind: 'text', text: 'Solo el anfitrión cambia los ajustes de la sala en el lobby o al acabar la partida.'},
+            {kind: 'facts', items: [
+              {label: 'Variante', value: '**Estándar** (por defecto) o **Chess960**.'},
+              {label: 'Control de tiempo', value: 'Bullet (`1|0`–`2|1`), Blitz (`3|0`–`5|3`), Rápido (`10|0`, `10|5` por defecto, `15|10`), Clásico (`30|0`, `30|20`) o **Sin reloj** (solo salas privadas).'},
+              {label: 'NotSoBot', value: 'En **Jugar solo**: **Fácil**, **Normal** (por defecto) o **Difícil**, y color Blancas / Negras / Aleatorio.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas, mirar y puntos',
+          blocks: [
+            {kind: 'text', text: 'Las salas funcionan como en Flag Guesser: de servidor o globales, con contraseña o solo para mirar, control del anfitrión e invitaciones. Mira [las salas de Flag Guesser](guide:flag-guesser#rooms).'},
+            {kind: 'list', items: [
+              'Cada sala tiene dos asientos; quienes lleguen después ven la partida en directo.',
+              'El anfitrión puede llenar el asiento libre con un NotSoBot (Fácil o Normal); esas partidas no suman puntos.',
+              'Ganar suma 12 a tus [puntos de juego](guide:game-points), unas tablas 6 y perder 3. Las partidas de menos de 10 medias jugadas no suman puntos pero sí cuentan en tus estadísticas.',
+            ]},
+          ],
+        },
+      ],
+    },
     'cup-toss': {
       title: 'Cup Toss',
       summary: 'Dos jugadores se turnan para lanzar una pelota por la mesa a los vasos rojos del otro lado. Encesta en todos los suyos antes de que encesten en los tuyos.',
@@ -2130,6 +2256,131 @@ export const GUIDES_SPANISH: GuideBook = {
         },
       ],
     },
+    'darts': {
+      title: 'Darts',
+      summary: 'Dos jugadores alternan tandas de tres dardos en una diana 3D. Descuenta desde 501 o 301 con cierre doble, cierra números en Cricket o recorre Alrededor del reloj.',
+      quick: [
+        'Cada turno te da una tanda de tres dardos seguidos.',
+        'Lanza con **Deslizar** (desliza hacia arriba hacia la diana; el ángulo apunta lateralmente y la velocidad controla altura y fuerza) o **Apuntar** (mantén pulsado para estabilizar la mira, ajusta y suelta). Cambia de estilo bajo la diana o en Ajustes.',
+        '**501** (por defecto) y **301** descuentan hasta cero. Hay que cerrar con un **doble** o la **diana interior** (50). Bajar de cero, quedar en 1 o llegar a 0 sin doble es **pasarse** y revierte la tanda.',
+        '**Cricket** consiste en cerrar **20, 19, 18, 17, 16, 15 y Centro** (tres marcas cada uno: triple suma 3, doble 2, centro exterior 1, centro interior 2) mientras sumas puntos en los que tu rival aún no cerró.',
+        '**Reloj** avanza del **1** al **20** en orden y termina en el **centro**.',
+        'Ganar suma 12 [puntos de juego](guide:game-points), empatar 6 y perder 3 (con al menos 12 dardos puntuados contra otra persona).',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una partida',
+          blocks: [
+            {kind: 'text', text: 'Darts se juega en salas de la Actividad de Discord de NotSoBot y en notsogames.com, igual que [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Usa `/games play` en un canal o abre NotSoBot desde el lanzador de apps de Discord y entra en **Juegos**.',
+              'Elige **Darts** en la pestaña Juegos.',
+              'Siéntate en un puesto libre, pulsa **Partida rápida** o crea tu sala con **Nueva sala**.',
+              'Cuando ambos puestos están ocupados (con personas o NotSoBots), quien hospeda pulsa **Empezar partida**. Quien entre después mira.',
+            ]},
+            {kind: 'text', text: 'La diana y el vuelo del dardo se dibujan en 3D, así que necesitas tener WebGL activado en tu navegador.'},
+          ],
+        },
+        {
+          id: 'throwing',
+          title: 'Lanzar',
+          blocks: [
+            {kind: 'text', text: 'Cada turno consta de **tres dardos**. Un golpe directo contra el alambre puede rebotar y quedar fuera con cero puntos.'},
+            {kind: 'facts', items: [
+              {label: 'Deslizar (por defecto)', value: 'Desliza hacia arriba hacia la diana. La dirección apunta a izquierda o derecha y la rapidez fija la altura y fuerza.'},
+              {label: 'Apuntar', value: 'Pulsa sobre la diana para sacar la retícula, mantén para afirmar el pulso, arrastra al segmento deseado y suelta.'},
+            ]},
+            {kind: 'text', text: 'Puedes cambiar entre **Deslizar** y **Apuntar** en cualquier momento bajo la diana o en **Ajustes**. Con teclado, las flechas mueven la mira y mantener **Espacio** estabiliza y lanza al soltar.'},
+            {kind: 'tip', text: '**Rendirse** (la bandera arriba o **Start** en mando) termina la partida como derrota tras confirmar.'},
+          ],
+        },
+        {
+          id: '501-and-301',
+          title: '501 y 301',
+          blocks: [
+            {kind: 'text', text: 'Ambos jugadores empiezan en **501** (o **301**) y restan cada dardo puntuado hasta llegar exactamente a **0**.'},
+            {kind: 'list', items: [
+              '**Cierre doble:** el dardo final que te deja en 0 debe entrar en un anillo **doble** o en la **diana interior** (50).',
+              '**Pasarse:** si bajas de 0, quedas en **1** o llegas a 0 sin doble ni diana interior, se anulan todos los dardos de esa tanda y vuelves al marcador previo.',
+              '**Entrada doble (opcional):** al activarla en **301** o **501**, tus tiros no empiezan a descontar hasta acertar un doble o el centro interior.',
+            ]},
+          ],
+        },
+        {
+          id: 'cricket',
+          title: 'Cricket',
+          blocks: [
+            {kind: 'text', text: 'En Cricket solo cuentan los números **15 a 20** y el **centro**. Acertar suma marcas:'},
+            {kind: 'list', items: [
+              'Un **simple** suma 1 marca, un **doble** suma 2 y un **triple** suma 3 (cierra de golpe). El **centro exterior** suma 1; el **interior** suma 2.',
+              '**3 marcas** cierran ese número (`/` → `×` → `⊗` en el marcador).',
+              'Cuando cierras un número, cada marca extra suma puntos (**20**, **19**, …, **25** en centro) mientras tu rival siga por debajo de 3 marcas ahí.',
+              'Ganas el leg si cierras los siete objetivos y tienes al menos los mismos puntos que tu rival.',
+            ]},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'Alrededor del reloj',
+          blocks: [
+            {kind: 'text', text: 'Acierta los números del **1 al 20** en orden estricto y remata en el **centro** (tanto anillo verde como rojo ganan).'},
+            {kind: 'list', items: [
+              'Con **Dobles y triples saltan** activado (por defecto), un doble en tu objetivo avanza **2** pasos y un triple avanza **3**.',
+              'Los saltos nunca pasan del centro: el centro siempre hay que acertarlo para ganar.',
+            ]},
+          ],
+        },
+        {
+          id: 'legs',
+          title: 'Legs y duración',
+          blocks: [
+            {kind: 'text', text: 'Las partidas pueden ser a **1 leg**, **Al mejor de 3** (primero en llegar a 2) o **Al mejor de 5** (primero en llegar a 3). Quien pierde un leg empieza lanzando el siguiente.'},
+          ],
+        },
+        {
+          id: 'checkout',
+          title: 'Guía de cierre',
+          blocks: [
+            {kind: 'text', text: 'Con **Guía de cierre** activada en **501** o **301** (y habiendo abierto si hay Entrada doble), verás junto a la tanda la ruta óptima para cerrar marcadores de **2 a 170** según los dardos que te queden.'},
+          ],
+        },
+        {
+          id: 'clock-timer',
+          title: 'Reloj por tiro',
+          blocks: [
+            {kind: 'text', text: 'El anfitrión elige **15 s** (por defecto), **30 s**, **60 s** o **Sin reloj** (las salas globales usan al menos **30 s**). Si se agota el tiempo cae un tiro flojo fuera; dos agotamientos seguidos pierden la partida.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jugar contra NotSoBot',
+          blocks: [
+            {kind: 'text', text: 'Pulsa **Jugar solo** en Darts para entrenar contra NotSoBot en tu navegador en nivel **Fácil** (~35 de media), **Normal** (~55) o **Difícil** (~75). En salas también puedes invitar bots Fácil o Normal.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Reglas', value: '501 (por defecto), 301, Cricket o Reloj.'},
+              {label: 'Duración', value: '1 leg (por defecto), Al mejor de 3 o Al mejor de 5.'},
+              {label: 'Entrada doble', value: 'Desactivada por defecto (disponible en 501 y 301).'},
+              {label: 'Dobles y triples saltan', value: 'Activado por defecto (disponible en Reloj).'},
+              {label: 'Reloj por tiro', value: 'Sin reloj, 15 s (por defecto), 30 s o 60 s.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas y puntos',
+          blocks: [
+            {kind: 'text', text: 'Victoria: **12**, empate: **6**, derrota: **3** [puntos de juego](guide:game-points) cuando la partida alcanza al menos **12 dardos anotados** contra otra persona. Las partidas solo o contra NotSoBots no suman puntos.'},
+          ],
+        },
+      ],
+    },
     'pool': {
       title: 'Pool',
       summary: 'Dos jugadores, o dos equipos de dos, se turnan en una mesa de billar vista desde arriba. Mete tu grupo y luego la 8 en la tronera que cantes, o juega a bola 9 y mete la 9.',
@@ -2331,6 +2582,123 @@ export const GUIDES_SPANISH: GuideBook = {
         },
       ],
     },
+    'mahjong': {
+      title: 'Mahjong',
+      summary: 'Mahjong clásico de Hong Kong para 4 jugadores: roba, canta Chow/Pung/Kong y reúne faan suficientes para ganar.',
+      quick: [
+        'Cuatro asientos juegan una **Ronda del Este** o una partida **Completa** de 4 vientos. Quien reparte empieza con **14 fichas** y los demás con **13**.',
+        'Cada Flor (`1f`–`4f`) o Estación (`5f`–`8f`) robada se aparta sola y se repone desde el fondo del muro.',
+        'Forma **4 grupos + 1 pareja** (Chow = escalera del mismo palo, Pung = trío igual, Kong = póker de 4), o **Siete parejas** (si está activo) / **Trece huérfanos**.',
+        'Al descartar alguien, cualquiera puede cantar **Ganar** (`W`), **Pung** (`P`) o **Kong** (`K`). Solo el jugador siguiente en turno puede cantar **Chow** (`C`).',
+        'Para ganar hace falta alcanzar al menos el **faan mínimo** de la sala (por defecto **3 faan**, con tope de **10** o **13**).',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una mesa',
+          blocks: [
+            {kind: 'text', text: 'El Mahjong de Hong Kong siempre sienta **4 jugadores** (personas o NotSoBots). Completa los asientos libres con NotSoBots o invita amigos y pulsa **Empezar**.'},
+          ],
+        },
+        {
+          id: 'tiles',
+          title: 'Las 144 fichas',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Palos (108)', value: 'Caracteres (`1m`–`9m`), Círculos (`1p`–`9p`) y Bambú (`1s`–`9s`), cuatro copias de cada una.'},
+              {label: 'Vientos (16)', value: 'Este, Sur, Oeste, Norte (`1z`–`4z`), cuatro copias de cada uno.'},
+              {label: 'Dragones (12)', value: 'Blanco, Verde, Rojo (`5z`–`7z`), cuatro copias de cada uno.'},
+              {label: 'Bonos (8)', value: 'Cuatro Flores (`1f`–`4f`) y cuatro Estaciones (`5f`–`8f`), con reposición automática.'},
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Turnos y descartes',
+          blocks: [
+            {kind: 'steps', items: [
+              'Tu turno roba automáticamente una ficha del muro (14 en mano + combinaciones abiertas).',
+              'Si completas una mano ganadora puedes cantar **Ganar** (`W`) por autorrobo (*Zi Mo*), declarar un **Kong** (`K`) o descartar una ficha.',
+              'Los descartes quedan visibles en tu zona y abren una breve ventana para cantos.',
+            ]},
+          ],
+        },
+        {
+          id: 'claims',
+          title: 'Cantos y prioridad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Ganar (Sek Wu)', value: 'Máxima prioridad; si cantan varios a la vez, gana el más cercano en orden de turno.'},
+              {label: 'Pung / Kong', value: 'Se pueden cantar sobre el descarte de cualquier rival.'},
+              {label: 'Chow (Seung)', value: 'Solo puede cantarlo el jugador situado justo después en turno.'},
+              {label: 'Robar el Kong', value: 'Si alguien amplía un Pung abierto a Kong, quien complete mano con esa ficha puede ganarla.'},
+            ]},
+          ],
+        },
+        {
+          id: 'winning',
+          title: 'Faan mínimo y victoria',
+          blocks: [
+            {kind: 'text', text: 'Tu mano debe alcanzar el **faan mínimo** de la sala (`1` o `3`).'}
+          ],
+        },
+        {
+          id: 'faan',
+          title: 'Valores habituales de faan',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: '1 faan', value: 'Mano común (*Ping Wu*), Autorrobo (*Zi Mo*), Mano oculta, Trío de Dragón, Viento propio, Viento de ronda, Flor/Estación propia, Sin bonos.'},
+              {label: '2 faan', value: 'Las cuatro flores o las cuatro estaciones.'},
+              {label: '3 faan', value: 'Todo tríos (*Deoi Deoi Wu*), Un palo con honores (*Wan Jat Sik*).'},
+              {label: '4–7 faan', value: 'Siete parejas (4, si está activo), Tres dragones pequeños (5), Un solo palo puro (7).'},
+              {label: 'Mano límite (tope)', value: 'Tres grandes dragones, Cuatro vientos, Solo honores, Solo extremos, Trece huérfanos, Nueve puertas, Cuatro tríos ocultos, Cuatro Kongs.'},
+            ]},
+          ],
+        },
+        {
+          id: 'flowers',
+          title: 'Flores y Estaciones',
+          blocks: [
+            {kind: 'text', text: 'El orden de asiento coincide con los números de viento (**Este = 1**, **Sur = 2**, **Oeste = 3**, **Norte = 4**). Tener tu Flor o Estación da **+1 faan** cada una; no tener ningún bono también da **+1 faan**.'},
+          ],
+        },
+        {
+          id: 'helper',
+          title: 'Ayuda de esperas y Auto-pasar',
+          blocks: [
+            {kind: 'text', text: 'Cuando está activa, la **Ayuda de esperas** muestra las fichas que completan tu mano, cuántas quedan ocultas y su faan. Puedes usar **Auto-pasar** para omitir Chows o cantos automáticamente.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes de la sala',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Duración', value: 'Ronda del Este (por defecto) o Completa (4 vientos).'},
+              {label: 'Faan mínimo', value: '1 o 3 faan (por defecto).'},
+              {label: 'Tope de faan', value: 'Límite de 10 faan (por defecto) o 13 faan.'},
+              {label: 'Siete parejas', value: 'No (por defecto) o Sí (4 faan).'},
+              {label: 'Ayuda de esperas', value: 'Sí (por defecto) o No.'},
+              {label: 'Relojes', value: 'Ventana de canto (4 s / 6 s / 10 s) y Reloj de turno (Sin reloj / 15 s / 30 s / 60 s).'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jugar solo',
+          blocks: [
+            {kind: 'text', text: 'Juega una mesa completa de 4 asientos en tu navegador contra tres NotSoBots (**Fácil**, **Normal** o **Difícil**) con guardado automático.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas y puntos de juego',
+          blocks: [
+            {kind: 'text', text: 'Todas las salas sientan 4 jugadores. Los puntos de juego reparten **12 / 9 / 6 / 3** según la posición final cuando hay al menos dos personas.'},
+          ],
+        },
+      ],
+    },
     'poker': {
       title: 'Póker',
       summary: 'Cinco variantes clásicas — Texas Hold’em, Baraja Corta, Omaha, 5 cartas (Draw) y Seven Card Stud — para 2 a 6 jugadores en una mesa.',
@@ -2453,6 +2821,210 @@ export const GUIDES_SPANISH: GuideBook = {
               'Una sala sienta de **2 a 6 jugadores**; los demás miran sin ver cartas ocultas.',
               'El anfitrión puede llenar puestos libres con NotSoBots (Fácil o Normal). Las partidas con una sola persona no suman puntos.',
               'Los [puntos de juego](guide:game-points) dependen de tu posición final (hasta **12** por el 1.º, **3** por el último).',
+            ]},
+          ],
+        },
+      ],
+    },
+    'archery': {
+      title: 'Tiro con arco',
+      summary: 'Duelos simultáneos en galería 3D con escalera de 18 m a 50 m, viento compartido, balanceo en ocho y desempate al centro.',
+      quick: [
+        'Ambos arqueros disparan las **3 flechas** de cada tanda a la vez: sin esperas entre turnos. Las flechas del rival se clavan en vivo en tu diana.',
+        '**Mantén pulsado** para tensar, **arrastra** para apuntar compensando el balanceo en ocho y **suelta** para disparar (suelta fuera de la diana o pulsa `Esc` para cancelar).',
+        'Mantén **1,2 s** para alcanzar tensión completa; pasado **4,5 s** la fatiga aumenta el temblor. Soltar antes resta fuerza y hace caer la flecha.',
+        'Observa el **indicador de viento** y la veleta en la diana: cada tanda comparte viento base más pequeñas ráfagas por flecha.',
+        'Por defecto se juega la **Escalera de distancia** (`18 → 30 → 50 m` en 3 tandas, `18 → 25 → 30 → 40 → 50 m` en 5 tandas).',
+        'Si hay empate tras la última tanda se pasa a un **Desempate** de 1 flecha al centro más cercano (hasta 5 rondas).',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar un duelo',
+          blocks: [
+            {kind: 'text', text: 'Tiro con arco es un **duelo simultáneo para 2 arqueros**. Ambos tiran las mismas 3 flechas por tanda bajo exactamente el mismo viento.'},
+            {kind: 'steps', items: [
+              'Abre una sala de Tiro con arco en notsogames.com o en Discord con `/games play`, o elige **Jugar solo** contra NotSoBot (**Fácil**, **Normal** o **Difícil**) en tu navegador.',
+              'En la sala de espera, elige **Duración** (`3` o `5` tandas), **Distancia** (`Escalera`, `18 m`, `30 m` o `50 m`) y **Reloj de tanda**.',
+              'Sienta a otro jugador o a NotSoBot y pulsa **Empezar**.',
+            ]},
+          ],
+        },
+        {
+          id: 'shooting',
+          title: 'Tensar, balanceo y suelta',
+          blocks: [
+            {kind: 'list', items: [
+              '**Curva de tensión:** mantener entre `0` y `1,2 s` sube la potencia del `60 %` al `100 %`. Soltar antes hace caer la flecha por debajo del centro.',
+              '**Ventana estable (`1,2–4,5 s`):** tensión máxima con suave balanceo en figura de ocho.',
+              '**Fatiga (`4,5 s+`):** el temblor crece rápido hasta la suelta forzosa a los `8 s`.',
+              '**Corte de línea:** si el grosor de la flecha (`4,5 mm`) toca la línea interior, cuenta el anillo **superior**.',
+            ]},
+          ],
+        },
+        {
+          id: 'wind',
+          title: 'Leer el viento y la distancia',
+          blocks: [
+            {kind: 'text', text: 'La mira viene calibrada para tensión completa en cada distancia, pero el **viento lateral** desvía la flecha en proporción al tiempo de vuelo — leve a `18 m`, decisivo a `50 m`.'},
+            {kind: 'tip', text: 'Ambos jugadores sufren el **mismo viento base** y las mismas ráfagas por flecha (1, 2 y 3). Mira la veleta sobre la diana antes de tensar.'},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Anillos de la diana y X',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'X / 10 (oro interior)', value: '10 puntos (`X` marca impactos en la mitad interior del 10).'},
+              {label: '9 (oro exterior)', value: '9 puntos.'},
+              {label: '8 / 7 (carmesí)', value: '8 y 7 puntos.'},
+              {label: '6 / 5 (azul)', value: '6 y 5 puntos.'},
+              {label: '4 / 3 (oscuro)', value: '4 y 3 puntos.'},
+              {label: '2 / 1 (crema)', value: '2 y 1 puntos; fuera del papel puntúa 0.'},
+            ]},
+          ],
+        },
+        {
+          id: 'shootoff',
+          title: 'Desempates al centro',
+          blocks: [
+            {kind: 'text', text: 'Si el marcador termina empatado tras las tandas reglamentarias, ambos tiran **1 flecha a la vez** a `50 m` (o a la distancia fija elegida). Gana la flecha más cercana al centro físico (hasta 5 rondas en caso de empate exacto).'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controles',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Ratón / táctil', value: 'Mantén pulsado para tensar, arrastra para apuntar y suelta en la diana para disparar. Suelta fuera de la diana para cancelar.'},
+              {label: 'Teclado', value: 'Mantén `Espacio` para tensar, `Flechas` o `WASD` para apuntar (`Shift` ajuste fino), suelta `Espacio` para tirar o pulsa `Esc` para cancelar.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jugar solo',
+          blocks: [
+            {kind: 'text', text: '**Jugar solo** enfrenta tu puntería contra NotSoBot (**Fácil**, **Normal** o **Difícil**) en tu navegador, sin reloj ni puntos de juego. Tus victorias se guardan por distancia y nivel.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes de la sala',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Duración', value: '3 tandas (por defecto, 9 flechas) o 5 tandas (15 flechas).'},
+              {label: 'Distancia', value: 'Escalera (`18→30→50 m` o `18→25→30→40→50 m`), o fija (`18 m`, `30 m`, `50 m`).'},
+              {label: 'Reloj de tanda', value: 'Sin reloj, `30 s`, `45 s` (por defecto) o `60 s` (las salas globales sustituyen Sin reloj por `45 s`).'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas y puntos de juego',
+          blocks: [
+            {kind: 'list', items: [
+              'Una sala admite **2 jugadores**; los demás ven el duelo en vivo.',
+              'Las partidas contra NotSoBot o con menos de **6 flechas** no otorgan puntos.',
+              'Los duelos entre dos personas dan **12** puntos al ganador, **6** en empate y **3** al perdedor en [puntos de juego](guide:game-points).',
+            ]},
+          ],
+        },
+      ],
+    },
+    'backwater': {
+      title: 'Backwater',
+      summary: 'Prospera en un valle pantanoso intercambiando recursos en una ventana común, alzando palafitos y refugios y conteniendo la crecida.',
+      quick: [
+        'Coloca **2 palafitos** y **2 pasarelas** en los cruces iniciales para recoger tus primeros bienes (**Junco**, **Turba**, **Pez** y **Sal**).',
+        'Cada ronda se tiran **2d6**: las parcelas con el número producen bienes; una suma **mayor que 9** desata un **Chubasco** y reduce las manos grandes a la mitad.',
+        'Todos comercian a la vez en la **Ventana de trueque** o cambian en el **Muelle** a tasas dinámicas.',
+        'El jugador activo construye **Pasarelas**, **Palafitos**, **Refugios** o reclama **Contratos** hacia el objetivo de Prosperidad.',
+        'Los **dos ríos** sirven como ruta gratuita de navegación conectada a tu red.',
+        'En modo **Aguas altas**, colabora en el **Dique** para frenar la brecha y ganar por contribución tras **18 rondas**.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Despliegue inicial',
+          blocks: [
+            {kind: 'text', text: 'Cada partida genera un valle de 24 hexágonos con cotas de altura, dos ríos y postes numerados.'},
+            {kind: 'steps', items: [
+              'En ida y vuelta (`A → B → C → C → B → A`), cada bando coloca un **Palafito** y una **Pasarela** contigua.',
+              'Ninguna construcción puede colocarse en una esquina adyacente a otra.',
+              'Tu segundo palafito otorga al instante 1 bien por cada parcela vecina.',
+            ]},
+          ],
+        },
+        {
+          id: 'valley',
+          title: 'El valle, los ríos y el chubasco',
+          blocks: [
+            {kind: 'list', items: [
+              '**Cuatro bienes:** Junco, Turba, Pez y Sal. El túmulo central no produce.',
+              '**Ríos navegables:** cualquier tramo de río tocado por tu red cuenta como conexión gratuita.',
+              '**Chubasco (`> 9`):** no hay producción y quien supere `9` cartas descarta `floor(max / 2)`.',
+            ]},
+          ],
+        },
+        {
+          id: 'window',
+          title: 'Ventana de trueque y Muelle',
+          blocks: [
+            {kind: 'text', text: 'Tras la tirada, todos negocian en vivo a la vez hasta que pulsan **Listo** o expira el reloj.'},
+            {kind: 'list', items: [
+              '**Ofertas:** publica hasta `3` ofertas abiertas; los rivales pueden **Aceptar**, **Contraofertar** o marcar **Interés**.',
+              '**Muelle dinámico:** intercambia a `3:1`, `4:1` o `5:1` según la oferta y demanda.',
+            ]},
+          ],
+        },
+        {
+          id: 'building',
+          title: 'Construcciones y Contratos',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Pasarela (`1 Junco · 1 Turba`)', value: 'Amplía tu red por cualquier borde terrestre.'},
+              {label: 'Palafito (`1 Junco · 1 Turba · 1 Pez`)', value: 'Vale **1 punto** y recoge 1 bien por tirada.'},
+              {label: 'Refugio (`2 Turba · 2 Sal`)', value: 'Mejora un palafito a **2 puntos** y produce doble.'},
+              {label: 'Contratos (`3 visibles`)', value: 'Envíos y objetivos compartidos de **1–3 puntos**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'high-water',
+          title: 'Modo Aguas altas',
+          blocks: [
+            {kind: 'text', text: 'El nivel sube `+2` cada ronda (y `+2` extra en chubascos) hasta **24 de brecha**, inundando cotas bajas (`H1–H3`) salvo que se **Drague** (`1 Turba · 1 Junco`).'},
+            {kind: 'tip', text: 'Aporta bienes al **Dique** para bajar `-1` el nivel y liderar la victoria si resistís las `18` rondas.'},
+          ],
+        },
+        {
+          id: 'crews',
+          title: 'Equipos 2v2 y juego solo',
+          blocks: [
+            {kind: 'list', items: [
+              'Activa **Equipos** para emparejar 2 jugadores por bando con propuestas de **4 segundos** y señales privadas en el mapa.',
+              'También puedes pulsar **Jugar solo** en el navegador contra 1–3 NotSoBots.',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes de la sala',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Modo y meta', value: '**Prosperidad** (`8`, `10` o `12` VP) o **Aguas altas** (18 rondas).'},
+              {label: 'Relojes', value: 'Trueque (`20/30/45 s`) y turno (`15/20/30 s`).'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas y puntos',
+          blocks: [
+            {kind: 'list', items: [
+              'Admite **2–4 bandos** (hasta **8 personas** en Equipos).',
+              'Las partidas sin bots otorgan [puntos de juego](guide:game-points) según tu puesto.',
             ]},
           ],
         },
@@ -2936,6 +3508,236 @@ export const GUIDES_SPANISH: GuideBook = {
           title: 'Tu progreso',
           blocks: [
             {kind: 'text', text: 'Tu nivel más alto y mejores estrellas se guardan en este navegador y se sincronizan con tu cuenta al iniciar sesión.'},
+          ],
+        },
+      ],
+    },
+
+    'head-count': {
+      title: 'Head Count',
+      summary: 'Guía a la bandada de ranitas de Pip por un arroyo, elige o pisa compuertas matemáticas, esquiva peligros del río y llega a la meta.',
+      quick: [
+        'Arrastra a izquierda y derecha por el arroyo (o usa **Izquierda/Derecha**, **A/D** o el stick del mando) para guiar a tu grupo.',
+        'Las compuertas verdes/azules (**`+n`**, **`×m`**) hacen crecer tu bandada; las rojas (**`−n`**, **`÷d`**) la reducen.',
+        'Un grupo ancho que **pisa dos compuertas** se divide en proporción para que cada mitad aplique su lado.',
+        'Mantente dentro de los **puentes estrechos** y esquiva **sierras**, **troncos giratorios**, **tortugas** y **bandadas rojas**.',
+        'Sube las **escaleras de cascada** o derrota al **jefe del río** al final para superar el nivel con hasta 3 estrellas.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar un recorrido',
+          blocks: [
+            {kind: 'text', text: 'Head Count es una carrera en solitario de 5 capítulos (50 niveles). No tiene salas y no suma a tus [puntos de juego](guide:game-points).'},
+            {kind: 'list', items: [
+              '**En notsogames.com:** abre **Head Count** en Juegos, o entra en `notsogames.com/games/head-count`.',
+              '**En la Actividad:** abre **Juegos** y elige **Head Count** en **Por tu cuenta**.',
+            ]},
+          ],
+        },
+        {
+          id: 'steering',
+          title: 'Guiar a la bandada',
+          blocks: [
+            {kind: 'text', text: 'Arrastra en horizontal sobre el arroyo, toca hacia un carril, usa las **flechas** o **A/D**, o guía con el stick izquierdo o cruceta del mando.'},
+            {kind: 'text', text: 'Pulsa **R** (o **Y** / **Select** en mando) para reiniciar al instante, o **Esc** para volver al mapa.'},
+          ],
+        },
+        {
+          id: 'gates',
+          title: 'Compuertas matemáticas y división',
+          blocks: [
+            {kind: 'text', text: 'Si el 85% o más de tus ranitas pasan por un solo lado, toda la bandada toma esa compuerta. Si un grupo ancho **pisa el centro**, se divide proporcionalmente entre ambos lados.'},
+            {kind: 'facts', items: [
+              {label: 'Compuertas +n / ×m', value: 'Suman `n` ranitas o multiplican tu bandada por `m`.'},
+              {label: 'Compuertas −n / ÷d', value: 'Restan `n` ranitas o dividen tu bandada entre `d` (hacia abajo). Llegar a 0 termina el intento.'},
+              {label: 'Compuertas móviles', value: 'Los capítulos avanzados añaden compuertas de bonificación que se deslizan de lado a lado.'},
+            ]},
+          ],
+        },
+        {
+          id: 'hazards',
+          title: 'Peligros del río y rivales',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Bandadas rojas', value: 'Chocan uno contra uno al encontrarse. Enfréntalas solo cuando las superes en número.'},
+              {label: 'Puentes estrechos', value: 'Los pilares de piedra estrechan el paso; las ranitas que sobresalen por fuera caen al agua.'},
+              {label: 'Sierras y troncos', value: 'Sierras hidráulicas y martillos de madera barren carriles y restan a quien tocan.'},
+              {label: 'Tortugas mordedoras', value: 'Patrullan de lado a lado en los tramos avanzados — esquiva su caparazón.'},
+            ]},
+          ],
+        },
+        {
+          id: 'finish',
+          title: 'Escaleras y jefes del río',
+          blocks: [
+            {kind: 'text', text: 'Los tramos normales terminan en una **cascada en escalones** (`×1` a `×5`). Cada nivel 5 y 10 termina en una poza custodiada por un **Cangrejo**, **Tortuga gigante** o **Rey Cangrejo** que lucha contra tu bandada hasta quedar sin vida.'},
+          ],
+        },
+        {
+          id: 'stars',
+          title: 'Estrellas',
+          blocks: [
+            {kind: 'text', text: 'Todos los niveles están verificados para ganar 3 estrellas. La cantidad de ranitas al llegar a la meta decide si obtienes 1, 2 o 3 estrellas.'},
+          ],
+        },
+        {
+          id: 'progress',
+          title: 'Tu progreso',
+          blocks: [
+            {kind: 'text', text: 'Tu nivel más alto y mejores estrellas se guardan en este navegador y se sincronizan con tu cuenta al iniciar sesión.'},
+          ],
+        },
+      ],
+    },
+
+    'pond-patrol': {
+      title: 'Pond Patrol',
+      summary: 'Guía a la patrulla de ranitas de Pip por el arroyo, dispara chorros de agua a compuertas de junco sin agrietarlas, rompe vasijas por conchas y vence a los jefes.',
+      quick: [
+        'Tus ranitas disparan chorros de agua automáticamente; arrastra a izquierda/derecha (o usa **Izquierda/Derecha**, **A/D** o mando) para moverte y apuntar.',
+        'Disparar a una **compuerta** sube su bonificación hacia la franja roja rayada; pasarse del límite la **agrieta** y la reinicia.',
+        'Las compuertas mejoran tu patrulla (`+n`, `×m`), cadencia (`SPD`), potencia (`PWR`) o arma (`Doble`, `Burbuja`, `Géiser`).',
+        'Frena oleadas de escarabajos y rompe **troncos** y **vasijas** para recoger **conchas**.',
+        'Gasta tus conchas en la **Tienda de conchas** entre partidas y derrota al **jefe del río** al final de cada nivel.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Cómo empezar',
+          blocks: [
+            {kind: 'text', text: 'Pond Patrol es una carrera de disparos en solitario de 5 capítulos (50 niveles). No tiene salas y no suma a tus [puntos de juego](guide:game-points).'},
+            {kind: 'list', items: [
+              '**En notsogames.com:** abre **Pond Patrol** en Juegos, o entra en `notsogames.com/games/pond-patrol`.',
+              '**En la Actividad:** abre **Juegos** y elige **Pond Patrol** en **Por tu cuenta**.',
+            ]},
+          ],
+        },
+        {
+          id: 'shooting',
+          title: 'Mover y disparar',
+          blocks: [
+            {kind: 'text', text: 'Tu patrulla avanza disparando hacia adelante de forma automática. Arrastra en horizontal sobre el arroyo, usa **flechas** o **A/D**, o el mando para alinear tu chorro.'},
+            {kind: 'text', text: 'Pulsa **R** (o **Y** / **Select** en mando) para reiniciar al instante, o **Esc** para volver al mapa.'},
+          ],
+        },
+        {
+          id: 'gates',
+          title: 'Compuertas que se agrietan y armas',
+          blocks: [
+            {kind: 'text', text: 'Cada compuerta empieza con un valor base y sube con cada impacto. Vigila la barra de carga y la zona roja rayada: un disparo de más la agrieta y vuelve al valor inicial.'},
+            {kind: 'facts', items: [
+              {label: 'Patrulla y Multiplicador', value: 'Suman ranitas (`+n`) o multiplican tu patrulla (`×m`) al atravesarlas.'},
+              {label: 'Compuertas SPD y PWR', value: 'Aumentan la cadencia de disparo o el daño de los chorros durante la partida.'},
+              {label: 'Compuertas de arma', value: 'Mejoran de `PEBBLE` a `TWIN` (doble), `BUBBLE` (área) y `GEYSER` (perforante).'},
+            ]},
+          ],
+        },
+        {
+          id: 'waves',
+          title: 'Oleadas, objetos y jefes',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Horda de escarabajos', value: 'Rastreros, esquivos rápidos, acorazados resistentes y ciervos volantes que sueltan conchas extra.'},
+              {label: 'Troncos y vasijas', value: 'Rómpelos para ganar conchas; incluso si pierdes la partida, conservas las conchas recogidas.'},
+              {label: 'Jefes del río', value: 'Duelo final contra un cangrejo gigante al terminar cada tramo.'},
+            ]},
+          ],
+        },
+        {
+          id: 'shop',
+          title: 'La Tienda de conchas',
+          blocks: [
+            {kind: 'text', text: 'Abre la **Tienda de conchas** en el mapa para mejorar **Ranitas iniciales**, **Disparo rápido**, **Gotas pesadas** y **Vista de grieta**. Los 50 niveles están verificados para ganar 3 estrellas sin mejoras.'},
+          ],
+        },
+        {
+          id: 'stars',
+          title: 'Estrellas',
+          blocks: [
+            {kind: 'text', text: 'Derrotar al jefe completa el nivel; las ranitas supervivientes deciden si consigues 1, 2 o 3 estrellas.'},
+          ],
+        },
+        {
+          id: 'progress',
+          title: 'Tu progreso',
+          blocks: [
+            {kind: 'text', text: 'Tu nivel más alto, mejores estrellas, conchas acumuladas y mejoras de tienda se guardan en este navegador y se sincronizan con tu cuenta al iniciar sesión.'},
+          ],
+        },
+      ],
+    },
+
+    'pull-through': {
+      title: 'Pull Through',
+      summary: 'Tira de pasadores y desliza compuertas de dos vías en el orden justo para enfriar lava en puentes de basalto, recoger gemas, vencer lucios y proteger a Pip.',
+      quick: [
+        'Toca o desliza un pasador dorado hacia su argolla para retirarlo.',
+        'Lanza agua del estanque sobre el lodo ardiente para solidificarlo en piedra de basalto porosa.',
+        'Mantén la lava lejos de las gemas doradas: el lodo fundido las vaporiza al contacto.',
+        'Desliza las compuertas azules entre sus topes para desviar flujos o volver a cerrar un paso.',
+        'Supera la cámara sin pistas y dentro del par de tiradas para conseguir las 3 estrellas.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Cómo empezar',
+          blocks: [
+            {kind: 'text', text: 'Pull Through es un acertijo de física en solitario con 3 capítulos (30 cámaras: Bóvedas Hundidas, Esclusas Móviles y Cisternas Profundas). No tiene salas ni suma a tus [puntos de juego](guide:game-points).'},
+            {kind: 'list', items: [
+              '**En notsogames.com:** abre **Pull Through** en Juegos, o entra en `notsogames.com/games/pull-through`.',
+              '**En la Actividad:** abre **Juegos** y elige **Pull Through** en **Por tu cuenta**.',
+            ]},
+          ],
+        },
+        {
+          id: 'pins',
+          title: 'Tirar pasadores y objetivos',
+          blocks: [
+            {kind: 'text', text: 'Toca o desliza un pasador dorado para sacarlo de la cámara. Según la cámara, ganas llevando gemas doradas a Pip, derrotando a todos los lucios o manteniendo a Pip y a su amigo a salvo.'},
+          ],
+        },
+        {
+          id: 'elements',
+          title: 'Agua, lodo ardiente, rocas y lucios',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Agua + lodo ardiente', value: 'El agua enfría la lava en piedra de basalto porosa; más agua atraviesa la piedra superior para enfriar bolsas más profundas.'},
+              {label: 'Peligro de lava', value: 'La lava termina el intento si toca a Pip o a un amigo, y destruye las gemas.'},
+              {label: 'Rocas y lucios', value: 'Las rocas pesadas aplastan lucios al caer por rampas; evita que un lucio llegue hasta Pip.'},
+            ]},
+          ],
+        },
+        {
+          id: 'sliders',
+          title: 'Compuertas de dos vías',
+          blocks: [
+            {kind: 'text', text: 'Desde el Capítulo 2, los pasadores azules se deslizan entre dos topes de piedra sin desaparecer. Ábrelos para soltar un flujo y vuelve a deslizarlos para redirigir el siguiente.'},
+          ],
+        },
+        {
+          id: 'stars',
+          title: 'Estrellas y pistas',
+          blocks: [
+            {kind: 'text', text: 'Completa una cámara sin pistas y dentro del par para ganar 3 estrellas. Superar el par o usar **Pista** limita la marca a 2 estrellas (o 1 estrella si ocurren ambas cosas).'},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Teclado y mando',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Flechas', value: 'Cambian entre los pasadores activos.'},
+              {label: 'Enter o Espacio', value: 'Tira o desliza el pasador seleccionado.'},
+              {label: 'H / R / Esc', value: 'Muestra la pista, reinicia la cámara o cierra avisos y vuelve al mapa.'},
+            ]},
+          ],
+        },
+        {
+          id: 'progress',
+          title: 'Tu progreso',
+          blocks: [
+            {kind: 'text', text: 'Tus cámaras superadas y estrellas se guardan localmente y se sincronizan con tu cuenta al iniciar sesión.'},
           ],
         },
       ],

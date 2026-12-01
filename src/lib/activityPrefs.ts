@@ -28,18 +28,24 @@ export interface ActivityPrefs {
   cupTossThrowStyle: CupTossThrowPref,
   // Pool's power: pull the cue back from the ball and let go, or drag the power bar beside the table (the default pull)
   poolShot: PoolShotPref,
+  // Darts' throw: flick up toward the board, or aim sight and release (the default flick)
+  dartsThrowStyle: DartsThrowPref,
+  // Darts' x01 checkout route helper pill (on by default)
+  dartsCheckoutHint: boolean,
 }
 
 export type CupTossThrowPref = 'pull' | 'flick';
 export type PoolShotPref = 'pull' | 'bar';
+export type DartsThrowPref = 'flick' | 'aim';
 
 const STORAGE_KEY = 'nsb.activity.prefs';
 
-export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, cupTossThrowStyle: 'flick', poolShot: 'pull'};
+export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true};
 
 const LOBBY_RULES: ReadonlyArray<LobbyRulesPref> = ['until_played', 'always', 'never'];
 const CUP_TOSS_THROWS: ReadonlyArray<CupTossThrowPref> = ['flick', 'pull'];
 const POOL_SHOTS: ReadonlyArray<PoolShotPref> = ['pull', 'bar'];
+const DARTS_THROWS: ReadonlyArray<DartsThrowPref> = ['flick', 'aim'];
 
 
 // what's saved, null when storage can't be read at all (a value that isn't ours reads as the defaults)
@@ -69,6 +75,8 @@ function readStored(): ActivityPrefs | null {
     volume: (typeof stored.volume === 'number' && Number.isFinite(stored.volume)) ? Math.max(0, Math.min(100, Math.round(stored.volume))) : DEFAULT_ACTIVITY_PREFS.volume,
     cupTossThrowStyle: (CUP_TOSS_THROWS.includes(stored.cupTossThrowStyle as CupTossThrowPref)) ? stored.cupTossThrowStyle as CupTossThrowPref : DEFAULT_ACTIVITY_PREFS.cupTossThrowStyle,
     poolShot: (POOL_SHOTS.includes(stored.poolShot as PoolShotPref)) ? stored.poolShot as PoolShotPref : DEFAULT_ACTIVITY_PREFS.poolShot,
+    dartsThrowStyle: (DARTS_THROWS.includes(stored.dartsThrowStyle as DartsThrowPref)) ? stored.dartsThrowStyle as DartsThrowPref : DEFAULT_ACTIVITY_PREFS.dartsThrowStyle,
+    dartsCheckoutHint: (typeof stored.dartsCheckoutHint === 'boolean') ? stored.dartsCheckoutHint : DEFAULT_ACTIVITY_PREFS.dartsCheckoutHint,
   };
 }
 

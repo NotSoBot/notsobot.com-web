@@ -259,6 +259,8 @@ export interface EditorActivityContext {
   owner: boolean,
   // what its language is picked from after sign-in (./activityLanguage)
   locales: EditorActivityLocales,
+  // saved Discord profile status opt-in on their account (true: on, false: off, null: ask)
+  profile_status?: boolean | null,
 }
 
 // raw locales, null when there's none (or the lookup failed). A dm's activity has no server ones

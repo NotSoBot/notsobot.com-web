@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PROFILE_STATUS_SCOPE, ProfileStatusController, type ProfileStatusDeps } from './profileStatus';
+import { PROFILE_STATUS_SCOPE, ProfileStatusController, profileStatusChoice, type ProfileStatusDeps } from './profileStatus';
 
 
 const REFUSED = {code: 5012, message: 'Command not available for this application'};
@@ -26,10 +26,11 @@ describe('ProfileStatusController', () => {
   let authenticated: ReadonlyArray<string> | null;
   let authorize: ReturnType<typeof vi.fn<ProfileStatusDeps['authorize']>>;
   let resend: ReturnType<typeof vi.fn<() => void>>;
+  let save: ReturnType<typeof vi.fn<NonNullable<ProfileStatusDeps['save']>>>;
   let controller: ProfileStatusController;
 
   const make = () => {
-    controller = new ProfileStatusController({authorize, authenticated: () => authenticated, resend, storage});
+    controller = new ProfileStatusController({authorize, authenticated: () => authenticated, resend, save, storage});
     return controller;
   };
 
@@ -41,6 +42,7 @@ describe('ProfileStatusController', () => {
       return authenticated;
     });
     resend = vi.fn();
+    save = vi.fn(async () => undefined);
   });
 
   afterEach(() => {
@@ -190,5 +192,122 @@ describe('ProfileStatusController', () => {
     expect(controller.snapshot()).toBe(first);
     controller.noteSend();
     expect(controller.snapshot()).not.toBe(first);
+  });
+
+  it('maps API profile_status values with profileStatusChoice', () => {
+    expect(profileStatusChoice(true)).toBe('on');
+    expect(profileStatusChoice(false)).toBe('off');
+    expect(profileStatusChoice(null)).toBe('ask');
+    expect(profileStatusChoice(undefined)).toBe('ask');
+  });
+
+  it('persists local changes across turnOn, turnOff, joined, and noteSignInRefused', async () => {
+    make();
+    await controller.turnOn();
+    expect(save).toHaveBeenCalledWith('on');
+
+    controller.turnOff();
+    expect(save).toHaveBeenCalledWith('off');
+
+    controller.close();
+    storage = memoryStorage();
+    authenticated = null;
+    authorize.mockRejectedValueOnce(CANCELLED);
+    make();
+    controller.noteSend(REFUSED);
+    controller.joined();
+    await settle();
+    expect(save).toHaveBeenLastCalledWith('off');
+
+    controller.close();
+    storage = memoryStorage({'nsb.activity.profile_status': 'on'});
+    make();
+    controller.noteSignInRefused(CANCELLED);
+    expect(save).toHaveBeenLastCalledWith('off');
+  });
+
+  it('syncs on from the account on a fresh device and auto-authorizes on refusal', async () => {
+    make();
+    controller.sync('on');
+    expect(controller.snapshot().choice).toBe('on');
+    expect(storage.values.get('nsb.activity.profile_status')).toBe('on');
+    expect(save).not.toHaveBeenCalled();
+
+    controller.noteSend(REFUSED);
+    await settle();
+    expect(authorize).toHaveBeenCalledTimes(1);
+    expect(resend).toHaveBeenCalledTimes(1);
+
+    // also triggers immediately if the first 5012 already arrived before context sync
+    controller.close();
+    storage = memoryStorage();
+    authenticated = null;
+    authorize.mockClear();
+    resend.mockClear();
+    make();
+    controller.noteSend(REFUSED);
+    expect(authorize).not.toHaveBeenCalled();
+    controller.sync('on');
+    await settle();
+    expect(authorize).toHaveBeenCalledTimes(1);
+    expect(resend).toHaveBeenCalledTimes(1);
+  });
+
+  it('syncs off from the account over stale local storage without auto-asking', async () => {
+    storage = memoryStorage({'nsb.activity.profile_status': 'on'});
+    make();
+    controller.sync('off');
+    expect(controller.snapshot().choice).toBe('off');
+    expect(storage.values.get('nsb.activity.profile_status')).toBe('off');
+    expect(save).not.toHaveBeenCalled();
+
+    controller.noteSend(REFUSED);
+    await settle();
+    expect(authorize).not.toHaveBeenCalled();
+  });
+
+  it('backfills an existing device choice when the account has no saved choice yet', async () => {
+    storage = memoryStorage({'nsb.activity.profile_status': 'on'});
+    make();
+    controller.sync('ask');
+    expect(controller.snapshot().choice).toBe('on');
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith('on');
+
+    controller.close();
+    save.mockClear();
+    storage = memoryStorage({'nsb.activity.profile_status': 'off'});
+    make();
+    controller.sync('ask');
+    expect(controller.snapshot().choice).toBe('off');
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith('off');
+  });
+
+  it('ignores a late sync when the user already changed their choice in this launch', async () => {
+    make();
+    controller.turnOff();
+    save.mockClear();
+    controller.sync('on');
+    expect(controller.snapshot().choice).toBe('off');
+    expect(storage.values.get('nsb.activity.profile_status')).toBe('off');
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('does not break turnOn, turnOff, or sync when save rejects', async () => {
+    save.mockRejectedValue(new Error('network down'));
+    make();
+    await expect(controller.turnOn()).resolves.toBe('granted');
+    expect(controller.snapshot().choice).toBe('on');
+
+    controller.turnOff();
+    expect(controller.snapshot().choice).toBe('off');
+
+    controller.close();
+    storage = memoryStorage({'nsb.activity.profile_status': 'on'});
+    make();
+    expect(() => controller.sync('ask')).not.toThrow();
+    await settle();
+    expect(controller.snapshot().choice).toBe('on');
   });
 });
