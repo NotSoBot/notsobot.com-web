@@ -375,7 +375,7 @@ function CategoryFilter({ value, onChange }: {value: string | null, onChange: (p
             onClick={() => onChange(option.param)}
             className={cn(
               'shrink-0 cursor-pointer rounded-full border px-3 py-1 text-sm transition-colors',
-              (selected) ? 'border-brand bg-brand text-white' : 'border-line bg-deep text-muted hover:border-subtle/50 hover:text-white',
+              (selected) ? 'border-brand bg-brand font-medium text-brand-ink' : 'border-line bg-deep text-muted hover:border-subtle/50 hover:text-white',
             )}
           >
             {t(option.label)}

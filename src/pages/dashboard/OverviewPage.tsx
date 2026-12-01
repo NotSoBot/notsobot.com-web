@@ -247,7 +247,7 @@ export function OverviewPage() {
             to={Routes.DASHBOARD_COMMANDS}
             value={(commands.data) ? formatNumber(commands.data.total) : (commands.isPending) ? null : '—'}
             detail={(commands.data?.first_used) ? t('overview.since', {date: formatDate(commands.data.first_used)}) : undefined}
-            color='#5865f2'
+            color='#cfb172'
           />
           <Stat
             label={t('overview.servers')}

@@ -2347,6 +2347,133 @@ export const GUIDES_ENGLISH: GuideBook = {
         },
       ],
     },
+    'poker': {
+      title: 'Poker',
+      summary: 'Five classic variants — Texas Hold’em, Short Deck, Omaha, Five Card Draw, and Seven Card Stud — for 2 to 6 players on one table.',
+      quick: [
+        'Every player starts with **2,000 table chips**. Chips belong to this match only — never a currency, never carried between matches.',
+        'Pick from five variants: **Texas Hold’em**, **Short Deck** (6–A), **Omaha** (use exactly two of your four hole cards), **Five Card Draw**, or **Seven Card Stud**.',
+        'Choose **No-limit**, **Pot-limit**, or **Fixed-limit** betting, and play **Knockout** (rising blinds until one player holds all chips) or a fixed **Hand count** (10, 20, or 30 hands).',
+        'On your turn, **Fold**, **Check / Call**, or **Bet / Raise** with quick pot presets (`Min`, `½ pot`, `¾ pot`, `Pot`, `All-in`) or the slider. Side pots split automatically.',
+        'When the room allows it, the **Hand helper** shows your best made hand and drawing outs right under your cards (toggle it any time).',
+        'Win by fold? Tap any hole card during the hand break to flash one or both cards to the table.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a table',
+          blocks: [
+            {kind: 'text', text: 'Poker seats **2 to 6 players** in a room (people or NotSoBots). Everyone begins with **2,000 table chips**. Table chips never leave the match and never touch points or credits.'},
+            {kind: 'steps', items: [
+              'Open a Poker room on notsogames.com or in Discord with `/games play`, or pick **Play solo** to play against 1–5 NotSoBots in your browser.',
+              'In the lobby, the host picks the **Variant**, **Betting** limit, **Match format**, **Hand helper**, **Showdown** rule, and **Turn clock**.',
+              'Seat at least 2 players (or add NotSoBots to free seats) and press **Start**.',
+            ]},
+          ],
+        },
+        {
+          id: 'hands',
+          title: 'Hand rankings',
+          blocks: [
+            {kind: 'text', text: 'Standard five-card poker hands from highest to lowest:'},
+            {kind: 'facts', items: [
+              {label: 'Royal flush', value: 'A-K-Q-J-10 of the same suit.'},
+              {label: 'Straight flush', value: 'Five consecutive cards of the same suit.'},
+              {label: 'Four of a kind', value: 'Four cards of the same rank plus one kicker.'},
+              {label: 'Full house', value: 'Three of a kind plus a pair.'},
+              {label: 'Flush', value: 'Any five cards of the same suit.'},
+              {label: 'Straight', value: 'Five consecutive cards of mixed suits (A-2-3-4-5 is the lowest).'},
+              {label: 'Three of a kind', value: 'Three cards of the same rank.'},
+              {label: 'Two pair', value: 'Two different pairs plus one kicker.'},
+              {label: 'Pair', value: 'Two cards of the same rank.'},
+              {label: 'High card', value: 'Highest single card when no other hand is made.'},
+            ]},
+            {kind: 'tip', text: 'In **Short Deck** (36 cards, 6–A), a **Flush beats a Full house**, Three of a kind beats a Straight, and **A-6-7-8-9** counts as the lowest straight.'},
+          ],
+        },
+        {
+          id: 'variants',
+          title: 'The five variants',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Texas Hold’em', value: 'Two private hole cards and five shared community cards (Flop 3, Turn 1, River 1). Make the best five-card hand from any combination.'},
+              {label: 'Short Deck (6+)', value: 'Played with a 36-card deck (2s through 5s removed). Everyone posts an ante and the Dealer button posts the blind. Flush beats Full house.'},
+              {label: 'Omaha', value: 'Four private hole cards and five shared community cards. You **must** use exactly **two** hole cards and **three** board cards.'},
+              {label: 'Five Card Draw', value: 'No shared board. Each player gets five private cards, bets, then swaps 0 to 5 cards on the Draw street before a final betting round.'},
+              {label: 'Seven Card Stud', value: 'No shared board. Everyone posts an ante; cards are dealt across 3rd to 7th street (three face down, four face up). Lowest up card posts the bring-in on 3rd street; highest showing board acts first on 4th–7th.'},
+            ]},
+          ],
+        },
+        {
+          id: 'betting',
+          title: 'Betting, blinds, and side pots',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'No-limit', value: 'Bet or raise any legal size up to your entire stack (all-in).'},
+              {label: 'Pot-limit', value: 'Maximum bet or raise is the size of the current pot (including your call). Default for Omaha.'},
+              {label: 'Fixed-limit', value: 'Fixed small bets on early streets and big bets (2×) on later streets, capped at four bets per street. Default for Seven Card Stud.'},
+            ]},
+            {kind: 'list', items: [
+              '**Knockout:** blinds and antes step up every 1 or 2 orbits until one player holds all the chips.',
+              '**Hand count:** play 10, 20, or 30 hands at fixed blinds; the biggest stack at the end wins.',
+              '**Side pots:** when a short stack goes all-in, the table splits the main pot and any side pots automatically. Each pot displays its own chip stack and eligible total in the centre well.',
+              '**All-in run-out:** when betting closes with two or more players all-in, live hole cards flip up and the remaining board cards step out one by one.',
+            ]},
+          ],
+        },
+        {
+          id: 'helper',
+          title: 'Hand helper and Show a card',
+          blocks: [
+            {kind: 'text', text: '**Hand helper** sits quietly beneath your hole cards, naming your current made hand (plus your drawing outs and, in Omaha, marking the two hole cards currently used). Rooms enable it by default; the host can turn it off for the whole table, and any player can hide or show it individually with the **Helper** button.'},
+            {kind: 'text', text: '**Show a card:** if everyone folds to your bet, you win the pot without showing. During the brief hand break, tap any of your hole cards to flash a single card — or press **Show cards** to reveal your hand to the table.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Touch / mouse', value: 'Tap **Fold**, **Check / Call**, or **Bet / Raise**. Opening Bet/Raise reveals pot presets (`Min`, `½ pot`, `¾ pot`, `Pot`, `All-in`), a 1-BB slider, and a direct number box inside the fixed control bar. In Draw, tap cards to lift them for swap.'},
+              {label: 'Keyboard', value: '`F` Fold, `C` Check/Call, `R` open/close Bet or Raise. Inside the raise drawer: `1`–`5` pick presets, `Left`/`Right` step by 1 BB (`Shift` for 5 BB), `Enter` confirm, `Esc` cancel. In Draw: arrows move across cards, `Space` marks/unmarks, `Enter` swaps.'},
+              {label: 'Gamepad', value: 'D-pad or stick moves between the action bar, presets, and cards; `A` selects or confirms; `B` cancels.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {kind: 'text', text: '**Play solo** runs a full 2–6 player table in your browser against 1–5 NotSoBots (**Easy**, **Normal**, or **Hard**) with no turn clock and no game points. Unfinished matches save automatically on your device so you can continue where you left off. Solo wins are recorded per table size and bot level.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Room settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Variant', value: 'Texas Hold’em (default), Short Deck, Omaha, Five Card Draw, Seven Card Stud.'},
+              {label: 'Betting', value: 'No-limit, Pot-limit, or Fixed-limit (updates to each variant’s classic default when you switch variants).'},
+              {label: 'Match format', value: 'Knockout (blinds rise every 1 or 2 orbits) or Hand count (10, 20, or 30 hands).'},
+              {label: 'Hand helper', value: 'Allowed (default) or Off for the whole table.'},
+              {label: 'Showdown', value: 'Show all (default) or Muck losers.'},
+              {label: 'Turn clock', value: '15s, 30s (default), 60s, or None (global rooms always use a clock).'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms and game points',
+          blocks: [
+            {kind: 'list', items: [
+              'A Poker room seats **2 to 6 players**; extra visitors watch live without seeing hidden hole cards.',
+              'The host can fill open seats with NotSoBots (Easy or Normal). Matches with only one human player earn no game points.',
+              'Game points follow your finishing place (up to **12** for 1st, **3** for last, scaled between for 3–6 seats). Leaving for more than 15 seconds or timing out twice in a row folds/forfeits your seat.',
+            ]},
+          ],
+        },
+      ],
+    },
     'hold-the-line': {
       title: 'Hold the Line',
       summary: 'Draw a line to keep Pip the frog safe from bees, bombs, boulders, icicles, sunbeams and lava until the clock runs out.',
@@ -2366,7 +2493,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Hold the Line is a puzzle you play on your own. There are no rooms, and it doesn’t add to your [game points](guide:game-points).'},
             {kind: 'list', items: [
-              '**On notsogames.com:** open **Hold the Line** on the home page, or go to `notsogames.com/hold-the-line`.',
+              '**On notsogames.com:** open **Hold the Line** from Games, or go to `notsogames.com/games/hold-the-line`.',
               '**In the Activity:** use `/games play` (or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**), then pick **Hold the Line** on the Games tab.',
             ]},
             {kind: 'text', text: 'Pick a level. There are 64, each made by hand. A level opens once you have a star on the one before it. When a level brings in something new, a tip above the board says what it does.'},
@@ -2515,7 +2642,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Loose Ends is a puzzle you play on your own. There are no rooms, and it doesn’t add to your [game points](guide:game-points).'},
             {kind: 'list', items: [
-              '**On notsogames.com:** open **Loose Ends** on the home page, or go to `notsogames.com/loose-ends`.',
+              '**On notsogames.com:** open **Loose Ends** from Games, or go to `notsogames.com/games/loose-ends`.',
               '**In the Activity:** use `/games play` (or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**), then pick **Loose Ends** on the Games tab.',
             ]},
             {kind: 'text', text: 'Then play the **Daily puzzle**, or pick a board size under **Boards** and press **Play** for its next level.'},
@@ -2643,7 +2770,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Twin Stacks is Mahjong solitaire, a tile-matching game you play on your own. You don’t need to know Mahjong: it only uses the tiles. There are no rooms, and it doesn’t add to your [game points](guide:game-points).'},
             {kind: 'list', items: [
-              '**On notsogames.com:** open **Twin Stacks** on the home page, or go to `notsogames.com/twin-stacks`.',
+              '**On notsogames.com:** open **Twin Stacks** from Games, or go to `notsogames.com/games/twin-stacks`.',
               '**In the Activity:** use `/games play` (or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**), then pick **Twin Stacks** on the Games tab.',
             ]},
             {kind: 'text', text: 'Then pick a layout and a level and press **Play**. New to it? Start with the smallest layout on **Calm**.'},
@@ -2741,6 +2868,95 @@ export const GUIDES_ENGLISH: GuideBook = {
       ],
     },
 
+    'tower-of-power': {
+      title: 'Tower of Power',
+      summary: 'Leap from Pip’s home keep into enemy tower rooms, defeat weaker monsters to absorb their power, collapse floors behind you and clear every monster.',
+      quick: [
+        'Tap **any unlocked room** on any floor of any enemy tower — Pip leaps straight into it.',
+        'Defeat monsters strictly **weaker** than Pip’s current power (green numbers) to absorb their strength. Attacking a stronger monster (red number) fails the level.',
+        'When Pip leaps out of an enemy room, that vacated floor collapses and the upper floors drop down.',
+        'Pick up **potions (`+n`)**, **swords (`×m`)** and **keys** to unlock barred rooms, and watch out for **poisons (`−n`)** and **cursed chests (`÷d`)**.',
+        'Clear all monsters (`💀 x0`) to finish the stage — you don’t need to touch leftover hazards.',
+        'Tap the **lightbulb** at the bottom of the island for a solver-backed hint.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a raid',
+          blocks: [
+            {kind: 'text', text: 'Tower of Power is a solo tower-conquest puzzle you play on your own. There are no rooms, and it doesn’t add to your [game points](guide:game-points).'},
+            {kind: 'list', items: [
+              '**On notsogames.com:** open **Tower of Power** from Games, or go to `notsogames.com/games/tower-of-power`.',
+              '**In the Activity:** open **Games** and pick **Tower of Power** under **On your own**.',
+            ]},
+          ],
+        },
+        {
+          id: 'stalks',
+          title: 'Towers and collapsing floors',
+          blocks: [
+            {kind: 'text', text: 'Pip starts inside the 1-floor home keep on the left (blue flag). One or two enemy towers stand to the right (red flags), three from chapter 4 and four in chapter 6. When the towers don’t all fit, drag the scene, scroll, or use the arrows at its edges to look across them.'},
+            {kind: 'text', text: 'You can leap directly into **any unlocked room on any floor** — bottom, middle or top. Pip stays in that room until your next move, and whenever Pip leaps out of a conquered enemy room, that floor shatters and the floors above drop down.'},
+          ],
+        },
+        {
+          id: 'stops',
+          title: 'Monsters, items and locks',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Monsters', value: 'Green numbers are weaker than Pip and safe to defeat (their power adds to yours). Red numbers are too strong and trigger **BLOCKED**.'},
+              {label: 'Potions (+n)', value: 'Add `n` directly to Pip’s power.'},
+              {label: 'Swords (×m)', value: 'Multiply Pip’s power by `m`. Save them until after you’ve stacked smaller wins and potions.'},
+              {label: 'Poisons (−n)', value: 'Subtract `n` from Pip’s power — skip them unless you have to.'},
+              {label: 'Cursed chests (÷d)', value: 'Divide Pip’s power by `d` (rounded down). Some cursed chests also hold a gold key.'},
+              {label: 'Keys & barred rooms', value: 'Grab a gold key to open an iron-barred room on another floor.'},
+            ]},
+          ],
+        },
+        {
+          id: 'par',
+          title: 'Winning and stars',
+          blocks: [
+            {kind: 'text', text: 'The stage clears the moment **all monsters are defeated (`💀 x0`)**. Every level is checked by an exact solver.'},
+            {kind: 'facts', items: [
+              {label: '3 stars', value: 'Clear at the maximum possible power without using Hint.'},
+              {label: '2 stars', value: 'Clear without Hint (or reach max power after taking a hint).'},
+              {label: '1 star', value: 'Clear below max power after taking a hint.'},
+            ]},
+          ],
+        },
+        {
+          id: 'helpers',
+          title: 'Hint and Pause',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Hint (lightbulb)', value: 'Frames the optimal next room with yellow corner brackets.'},
+              {label: 'Pause (||)', value: 'Restart the current level or jump back to any stage you’ve unlocked.'},
+            ]},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Arrow keys (D-pad)', value: 'Move the room bracket across towers and floors.'},
+              {label: 'Enter / Space (A)', value: 'Leap into the selected room.'},
+              {label: 'H (Y)', value: 'Highlight the optimal next room.'},
+              {label: 'R (Select) / Esc', value: 'Restart the level or toggle Pause.'},
+            ]},
+          ],
+        },
+        {
+          id: 'progress',
+          title: 'Your progress',
+          blocks: [
+            {kind: 'text', text: 'Your highest stage and best stars per level save in this browser and sync to your account whenever you’re signed in.'},
+          ],
+        },
+      ],
+    },
+
     'game-points': {
       title: 'Game points',
       summary: 'One points total for every NotSoBot game, with server and global leaderboards.',
@@ -2817,7 +3033,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Retro plays games from files you already have, right in your browser. Play on your own, or play together in one of your servers. It doesn’t add to your game points.'},
             {kind: 'list', items: [
-              '**On notsogames.com:** open **Retro** on the home page, or go to `notsogames.com/retro`.',
+              '**On notsogames.com:** open **Retro** from Games, or go to `notsogames.com/games/retro`.',
               '**In the Activity:** use `/games play` (or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**), then pick **Retro** on the Games tab.',
             ]},
             {kind: 'tip', text: 'Retro doesn’t come with any games, you bring your own. Only play games you have the right to use.'},
@@ -2993,7 +3209,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Linux is a real computer running in your browser: Alpine Linux on unkernel, the Linux kernel compiled to WebAssembly. It runs on your device, not on our servers, so what you do in it stays with you.'},
             {kind: 'list', items: [
-              '**On notsogames.com:** open **Linux** on the home page, or go to `notsogames.com/linux`.',
+              '**On notsogames.com:** open **Linux** from Games, or go to `notsogames.com/apps/linux`.',
               '**In the Activity:** use `/games play` (or press **Mess Around** on NotSoBot in Discord’s app launcher and pick **Games**), then pick **Linux** on the Games tab.',
             ]},
             {kind: 'text', text: 'The first start downloads the kernel and the system’s first few MB. Three bars show it: the kernel, the system files, then starting up. After that, it starts in a moment.'},

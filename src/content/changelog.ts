@@ -29,7 +29,7 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: Array<ChangelogDay> = [
   {
     date: '2026-11-30',
-    title: 'Cup Toss, Dots & Boxes, Twin Stacks, Retro together, game previews',
+    title: 'Poker, Tower of Power, Local AI, a Games page, Cup Toss, Dots & Boxes, Retro together',
     items: [
       {kind: 'new', text: 'Cup Toss, for two, in the Activity and on notsogames.com: pull back and let go, or flick, to toss a ball into the other side\'s red cups. Sink both throws for balls back, rerack once a match, and get a redemption turn when your last cup goes. Fill the other seat with NotSoBot, or play solo against Easy, Normal or Hard.'},
       {kind: 'new', text: 'Dots & Boxes, for 2 to 4 players, in the Activity and on notsogames.com: draw lines between pegs, close a box to keep it and draw again, and most boxes wins. Fill seats with NotSoBot, or play solo against 1 to 3.'},
@@ -41,6 +41,10 @@ export const CHANGELOG: Array<ChangelogDay> = [
       {kind: 'new', text: 'Pool, for two or two teams of two, in the Activity and on notsogames.com: 8-ball or 9-ball on a table seen from above. Aim by dragging on the cloth, pull the cue back or use the power bar, and put spin on the cue ball. Fill seats with NotSoBot, or play solo against Easy, Normal or Hard.'},
       {kind: 'new', text: 'Select Media: right-click a message, then Apps, then Select Media, and your next media commands use its files for 5 minutes. It works with slash commands, which can\'t reply to a message, and in servers NotSoBot isn\'t in. A Clear button ends it early.'},
       {kind: 'new', text: 'Opening NotSoBot\'s Activity in a server channel or thread posts a message there so others can join. If the last one is still near the bottom of the chat, the new one replaces it, so several launches don\'t fill the channel. Nothing is posted in DMs.'},
+      {kind: 'new', text: 'Poker, for 2 to 6 players, in the Activity and on notsogames.com: Texas Hold\'em, Short Deck, Omaha, Five Card Draw or Seven Card Stud, with No-limit, Pot-limit or Fixed-limit betting, Knockout or a set number of hands, and a Hand helper that shows your best hand. Everyone plays with table chips that stay in the match. Fill seats with NotSoBot, or play solo against 1 to 5.'},
+      {kind: 'new', text: 'Tower of Power on notsogames.com and in the Activity: leap Pip into the enemy towers\' rooms, beat monsters weaker than you to take their power, and clear every monster. 60 levels in 6 chapters, every one checked to be beatable, with a Hint. From chapter 4 the fortress spreads across three or four towers you drag to look across.'},
+      {kind: 'new', text: 'Local AI on notsogames.com and in the Activity\'s Apps: chat with a small AI model that runs on your own device. It downloads once and stays in your browser, and your chats are kept on your device.'},
+      {kind: 'new', text: 'notsogames.com has a Games page in the header with every game, and each room game has its own page with a live preview, who\'s playing, its open rooms and the Play buttons. The solo games and Retro moved to notsogames.com/games/, and Linux to notsogames.com/apps/linux.'},
       {kind: 'improved', text: 'The notsogames.com home page sorts the games into shelves: Party games, Board games, Cards & tiles, On your own, and Apps for Linux.'},
       {kind: 'improved', text: 'The notsogames.com home page has filters: All games, Multiplayer or Singleplayer, and with Multiplayer, how many players (2, 3–4 or 5+).'},
       {kind: 'improved', text: 'In Durak and Crazy Eights, each opponent\'s hand shows as a fan of card backs that grows with every card up to 10, so you can see who\'s holding a lot at a glance.'},
@@ -55,7 +59,14 @@ export const CHANGELOG: Array<ChangelogDay> = [
       {kind: 'improved', text: 'Invite and, for NotSoBot\'s owners, Connection logs moved into each game room\'s ⋮ menu. New Retro crowd rooms start on Anarchy.'},
       {kind: 'improved', text: 'The Activity\'s Games tab, Points & records and All rooms use more of a wide screen, with as many games in each row as fit.'},
       {kind: 'improved', text: 'On notsogames.com, the servers you pinned on the dashboard come first and the first one is picked for you. New room has its own server picker with your pinned servers on top, and the Global or Server switch puts Global first.'},
+      {kind: 'improved', text: 'Games are sorted A to Z on each shelf on notsogames.com and in the Activity\'s Games tab, and the home page and Games page can sort by Most active instead.'},
+      {kind: 'improved', text: 'A game\'s sheet in the Games tab has a Play solo button under Play and Browse rooms.'},
+      {kind: 'improved', text: 'NotSoBot\'s websites have new colors, charcoal with pewter buttons and brass highlights, and signing in says Log in with Discord.'},
+      {kind: 'improved', text: 'Cup Toss has a folding party table and red plastic cups, the ball flies in a higher arc, and the water sits low in each cup so the ball drops all the way in.'},
+      {kind: 'improved', text: 'Dots & Boxes: on phones the board sits in the middle and Give up and Sound move into a ⋮ menu, the clock turns amber and then red in the last seconds, a double box says Double! Draw again, finished boards are bigger on wide screens, and a solo match has Change settings next to Play again.'},
       {kind: 'fixed', text: 'Copying a room\'s invite link on notsogames.com failing in browsers that block the clipboard. It now falls back to the older copy method, and says Couldn\'t copy only if both fail.'},
+      {kind: 'fixed', text: 'Cup Toss balls passing through cup walls or the table\'s edge, stopping in mid-air, and snapping back to the middle when you let go of a quick flick.'},
+      {kind: 'fixed', text: 'Pool freezing when shots came in back to back, the cue\'s stroke not following your shot power, a break that hits nothing not counting as a foul, and Doubles sides with a NotSoBot not forfeiting when their last person leaves. NotSoBot also plays kick shots when it\'s snookered.'},
     ],
   },
   {

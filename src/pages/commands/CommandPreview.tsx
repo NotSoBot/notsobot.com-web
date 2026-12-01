@@ -201,7 +201,7 @@ function PlayButton({ playing, label, onClick }: {playing: boolean, label: strin
       type='button'
       aria-label={t((playing) ? 'commands.preview.pause' : 'commands.preview.play', {label})}
       onClick={onClick}
-      className='flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-brand text-white transition-opacity hover:opacity-90'
+      className='flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-cta text-cta-ink transition-opacity hover:opacity-90'
     >
       {(playing) ? <Pause className='size-4'/> : <Play className='size-4 translate-x-px'/>}
     </button>

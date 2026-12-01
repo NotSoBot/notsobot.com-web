@@ -209,7 +209,7 @@ export interface StorageMeta {
 
 // global first: it's the one every tag can use without knowing any ids. The labels are getters, read in the language on screen
 export const STORAGE_ORDER: ReadonlyArray<StorageMeta> = [
-  {type: TagStorageTypes.GLOBAL, get label() { return translate('dtags.storage.global'); }, get description() { return translate('dtags.storage.global_description'); }, color: '#5865f2'},
+  {type: TagStorageTypes.GLOBAL, get label() { return translate('dtags.storage.global'); }, get description() { return translate('dtags.storage.global_description'); }, color: '#cfb172'},
   {type: TagStorageTypes.USER, get label() { return translate('dtags.storage.user'); }, get description() { return translate('dtags.storage.user_description'); }, color: '#3ba55c'},
   {type: TagStorageTypes.GUILD, get label() { return translate('dtags.storage.guild'); }, get description() { return translate('dtags.storage.guild_description'); }, color: '#faa81a'},
   {type: TagStorageTypes.CHANNEL, get label() { return translate('dtags.storage.channel'); }, get description() { return translate('dtags.storage.channel_description'); }, color: '#00b0f4'},

@@ -30,9 +30,9 @@ interface Section {
 // the account (export/delete your data is at the bottom of Settings). Shown with Overview first and the rest alphabetical
 // in the language on screen (`sortedByLabel`), this is the English order
 export const DASHBOARD_SECTIONS: ReadonlyArray<Section> = [
-  {to: Routes.DASHBOARD, label: 'dash.nav.overview', icon: LayoutDashboard, color: '#5865f2', end: true},
+  {to: Routes.DASHBOARD, label: 'dash.nav.overview', icon: LayoutDashboard, color: '#cfb172', end: true},
   {to: Routes.DASHBOARD_APPLICATIONS, label: 'dash.nav.applications', icon: Blocks, color: '#3ba55c'},
-  {to: Routes.DASHBOARD_COMMANDS, label: 'dash.nav.commands', icon: SquareTerminal, color: '#5865f2'},
+  {to: Routes.DASHBOARD_COMMANDS, label: 'dash.nav.commands', icon: SquareTerminal, color: '#cfb172'},
   {to: Routes.DASHBOARD_PREMIUM, label: 'dash.nav.premium', icon: Crown, color: '#f0b232'},
   {to: Routes.DASHBOARD_SERVERS, label: 'dash.nav.servers', icon: Server, color: '#faa81a'},
   {to: Routes.DASHBOARD_SETTINGS, label: 'dash.nav.settings', icon: Settings, color: '#00b0f4'},
@@ -63,7 +63,7 @@ export const ADMIN_SECTIONS: ReadonlyArray<Section> = [
     end: true,
     children: [{to: Routes.DASHBOARD_ADMIN_TAG_DIRECTORY, label: 'Tag Directory', icon: ShieldCheck, color: '#3ba55c'}],
   },
-  {to: Routes.DASHBOARD_ADMIN_USERS, label: 'Users', icon: Users, color: '#5865f2'},
+  {to: Routes.DASHBOARD_ADMIN_USERS, label: 'Users', icon: Users, color: '#cfb172'},
   {to: Routes.DASHBOARD_ADMIN_VOICES, label: 'Voices', icon: AudioLines, color: '#eb459e'},
 ];
 
@@ -74,7 +74,7 @@ export const OWNER_SECTIONS: ReadonlyArray<Section> = [
   {to: Routes.DASHBOARD_OWNER_ENTITLEMENTS, label: 'Entitlements', icon: Crown, color: '#f0b232'},
   {to: Routes.DASHBOARD_OWNER_IDENTITIES, label: 'Identities', icon: Fingerprint, color: '#eb459e'},
   {to: Routes.DASHBOARD_OWNER_STATS, label: 'Stats', icon: ChartColumn, color: '#00b0f4'},
-  {to: Routes.DASHBOARD_OWNER_VOICE_NODES, label: 'Voice Nodes', icon: RadioTower, color: '#5865f2'},
+  {to: Routes.DASHBOARD_OWNER_VOICE_NODES, label: 'Voice Nodes', icon: RadioTower, color: '#cfb172'},
 ];
 
 // Alphabetical by the translated label like the Overview page's tiles and a server's pages, Overview stays first. The
@@ -237,7 +237,7 @@ function SectionSelect({ groups }: {groups: ReadonlyArray<SectionGroup>}) {
         {(current) ? <current.icon className='size-4 shrink-0 text-muted'/> : null}
         <span className='min-w-0 flex-1 truncate'>{(current) ? maybeTranslate(current.label) : t('dash.choose_page')}</span>
         {(current?.badge) ? (
-          <span className='min-w-5 rounded-full bg-brand px-1.5 text-center text-xs leading-5 font-semibold text-white tabular-nums'>{formatNumber(current.badge)}</span>
+          <span className='min-w-5 rounded-full bg-brand px-1.5 text-center text-xs leading-5 font-semibold text-brand-ink tabular-nums'>{formatNumber(current.badge)}</span>
         ) : null}
         {(elsewhere) ? <span className='size-2 shrink-0 rounded-full bg-brand'/> : null}
         <ChevronsUpDown className='size-4 shrink-0 text-muted'/>
@@ -299,7 +299,7 @@ function SectionList({ sections, badges }: {sections: ReadonlyArray<Section>, ba
             <section.icon aria-hidden className='size-4 shrink-0 text-muted transition-colors group-hover:text-white group-aria-[current=page]:text-white'/>
             {maybeTranslate(section.label)}
             {(badges?.[section.to]) ? (
-              <span className='ml-auto min-w-5 rounded-full bg-brand px-1.5 text-center text-xs leading-5 font-semibold text-white tabular-nums'>
+              <span className='ml-auto min-w-5 rounded-full bg-brand px-1.5 text-center text-xs leading-5 font-semibold text-brand-ink tabular-nums'>
                 {formatNumber(badges[section.to])}
                 <span className='sr-only'>{t('dash.with_updates')}</span>
               </span>

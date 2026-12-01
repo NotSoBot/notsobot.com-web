@@ -8,45 +8,50 @@
   --font-display: "Bricolage Grotesque Variable", var(--font-sans);
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* surfaces (Discord dark palette, from the Figma "Discord Bot Command Page" design) */
-  --color-bg: #36393f;
-  --color-surface: #2f3136;
-  --color-surface-2: #34373c;
-  --color-surface-3: #40444b;
-  --color-deep: #202225;
-  --color-line: #202225;
-  --color-line-strong: #42444d;
+  /* surfaces (Pure Neutral Charcoal) */
+  --color-bg: #242427;
+  --color-surface: #1c1c1f;
+  --color-surface-2: #2a2a2f;
+  --color-surface-3: #34343a;
+  --color-deep: #131316;
+  --color-line: #131316;
+  --color-line-strong: #3a3a42;
 
   /* text */
-  --color-fg: #dcddde;
-  --color-muted: #b9bbbe;
-  --color-subtle: #a7aaae;
-  --color-code: #00b0f4;
+  --color-fg: #e4e4e7;
+  --color-muted: #aeaeb6;
+  --color-subtle: #909099;
+  --color-code: #7cb8db;
 
-  /* brand */
-  --color-brand: #5865f2;
-  --color-brand-hover: #4752c4;
-  /* lighter than brand for text and icons, the fill color is under 3:1 on the dark surfaces */
-  --color-brand-text: #a5abff;
+  /* brand: Quiet Pewter primary actions + Antique Brass accent */
+  --color-cta: #c9c9cf;
+  --color-cta-hover: #dcdce2;
+  --color-cta-ink: #141417;
+  --color-brand: #a38546;
+  --color-brand-hover: #8a6e34;
+  --color-brand-ink: #141417;
+  /* lighter antique brass for text and icons on dark surfaces (7.5:1 on bg) */
+  --color-brand-text: #cfb172;
+  /* reserved strictly for Discord actions (Add to Discord, Log in with Discord, Support Server) */
   --color-blurple: #5865f2;
   --color-blurple-hover: #4752c4;
-  --color-success: #3ba55c;
-  --color-success-text: #5fd085;
-  --color-success-strong: #248046;
-  --color-warning: #faa81a;
-  --color-warning-text: #fcbd52;
-  --color-danger: #ed4245;
-  --color-danger-strong: #da373c;
-  --color-danger-text: #ff9496;
+  --color-success: #2e9e5b;
+  --color-success-text: #6ec98e;
+  --color-success-strong: #1f7a44;
+  --color-warning: #e69f28;
+  --color-warning-text: #f0bc5e;
+  --color-danger: #d94854;
+  --color-danger-strong: #bd3340;
+  --color-danger-text: #f2949c;
 
   /* gateway shard states */
-  --color-shard-ready: #3ba55c;
-  --color-shard-resuming: #faa81a;
-  --color-shard-identifying: #f26522;
-  --color-shard-connecting: #5865f2;
-  --color-shard-open: #fee75c;
-  --color-shard-closed: #ed4245;
-  --color-shard-dead: #747f8d;
+  --color-shard-ready: #2e9e5b;
+  --color-shard-resuming: #e69f28;
+  --color-shard-identifying: #e8723a;
+  --color-shard-connecting: #a38546;
+  --color-shard-open: #f0d259;
+  --color-shard-closed: #d94854;
+  --color-shard-dead: #747882;
 
   --animate-fade-in: fade-in 160ms ease-out;
 
@@ -163,22 +168,25 @@
     @apply px-8 py-4 text-lg font-medium;
   }
   .btn-primary {
-    @apply bg-brand text-white hover:bg-brand-hover;
+    @apply bg-cta text-cta-ink hover:bg-cta-hover;
   }
   .btn-discord {
     @apply bg-blurple text-white hover:bg-blurple-hover;
   }
+  .btn-outline-discord {
+    @apply border border-blurple bg-surface-2 text-fg hover:bg-surface-3;
+  }
   .btn-secondary {
-    @apply bg-surface-3 text-white hover:bg-line-strong;
+    @apply bg-surface-3 text-fg hover:bg-line-strong;
   }
   .btn-outline-brand {
-    @apply border border-brand bg-line-strong text-white hover:bg-[#4e5058];
+    @apply border border-brand bg-surface-2 text-fg hover:bg-surface-3;
   }
   .btn-ghost {
     @apply text-muted hover:bg-surface-2 hover:text-fg;
   }
   .btn-danger {
-    @apply bg-danger-strong text-white hover:bg-[#c03537];
+    @apply bg-danger-strong text-white hover:bg-[#a62a36];
   }
   /* 36px tall on phones, where it's pressed with a finger */
   .btn-sm {

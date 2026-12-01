@@ -204,7 +204,7 @@ function AiSection({ settings, onDirtyChange }: SectionProps) {
   const section = useSettingsSection('settings.ai.title', settings, ['ml_llm_personality', 'ml_llm_model', 'ml_diffusion_model'], onDirtyChange);
   const personality = section.values.ml_llm_personality ?? '';
   return (
-    <SectionForm id='ai' title={t('settings.ai.title')} accent='#5865f2' description={t('settings.ai.description')} section={section}>
+    <SectionForm id='ai' title={t('settings.ai.title')} accent='#a38546' description={t('settings.ai.description')} section={section}>
       <Field
         className='md:col-span-2'
         label={t('settings.ai.personality')}

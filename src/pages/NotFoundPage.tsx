@@ -9,7 +9,7 @@ export function NotFoundPage() {
   const { t } = useI18n();
   return (
     <FullPageMessage title={t('not_found.title')} description={t('not_found.description')}>
-      <Link to={Routes.HOME} className='btn btn-discord btn-lg'>{t('not_found.home')}</Link>
+      <Link to={Routes.HOME} className='btn btn-primary btn-lg'>{t('not_found.home')}</Link>
     </FullPageMessage>
   );
 }

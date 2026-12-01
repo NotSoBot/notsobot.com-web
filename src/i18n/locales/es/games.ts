@@ -216,6 +216,7 @@ export const Games: Record<keyof typeof English, string> = {
   'games.dots.title': 'Dots & Boxes',
   'games.sea.title': 'Sea Battle',
   'games.pool.title': 'Pool',
+  'games.poker.title': 'Póker',
   'games.retro.title': 'Retro',
 
   // Letter Trail (src/activity-games/LetterTrail.tsx)

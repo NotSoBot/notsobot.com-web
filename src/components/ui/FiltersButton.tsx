@@ -18,7 +18,7 @@ export function FiltersButton({ open, onToggle, active, controls }: {open: boole
       <SlidersHorizontal aria-hidden className='size-4'/>
       <span className='max-sm:sr-only'>{t('common.filters')}</span>
       {(active) ? (
-        <span className='rounded-full bg-brand px-1.5 text-xs leading-5 text-white' aria-label={t('ui.filters_active', {count: active})}>{active}</span>
+        <span className='rounded-full bg-brand px-1.5 text-xs leading-5 font-semibold text-brand-ink' aria-label={t('ui.filters_active', {count: active})}>{active}</span>
       ) : null}
       {(open) ? <ChevronUp aria-hidden className='size-4'/> : <ChevronDown aria-hidden className='size-4'/>}
     </button>

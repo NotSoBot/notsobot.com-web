@@ -223,7 +223,7 @@ export function PreviewStage({ state, pen, maxStrokes, maxPoints, maxTextLength 
             type='button'
             aria-label={(state.playing) ? t('editor.preview.pause') : t('editor.preview.play')}
             onClick={() => state.setPlaying(!state.playing)}
-            className='flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-white hover:bg-brand-hover'
+            className='flex size-10 shrink-0 items-center justify-center rounded-full bg-cta text-cta-ink hover:bg-cta-hover'
           >
             {(state.playing) ? <Pause aria-hidden className='size-4 fill-current'/> : <Play aria-hidden className='size-4 fill-current'/>}
           </button>

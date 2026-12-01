@@ -181,7 +181,7 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
                 setReset(false);
                 setActivityPrefs({volume: Number(event.target.value)});
               }}
-              className='min-h-11 w-full cursor-pointer accent-[var(--color-brand,#5865f2)] disabled:cursor-not-allowed disabled:opacity-60'
+              className='min-h-11 w-full cursor-pointer accent-[var(--color-brand,#a38546)] disabled:cursor-not-allowed disabled:opacity-60'
             />
             <p className='text-xs text-subtle'>{t('games.settings.volume_hint')}</p>
           </div>

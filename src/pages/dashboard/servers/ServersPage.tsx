@@ -194,7 +194,7 @@ function ServerCard({ guild, pinned, onTogglePin }: {guild: UserGuildSummary, pi
         <span
           className={cn(
             'inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors',
-            (guild.can_manage) ? 'bg-brand text-white group-hover:bg-brand-hover' : 'bg-surface-3 text-muted group-hover:text-white',
+            (guild.can_manage) ? 'bg-cta text-cta-ink group-hover:bg-cta-hover' : 'bg-surface-3 text-muted group-hover:text-white',
           )}
         >
           {(guild.can_manage) ? <Settings2 aria-hidden className='size-3.5'/> : <Eye aria-hidden className='size-3.5'/>}
@@ -238,7 +238,7 @@ function AddServerCard({ guild }: {guild: UserGuildSummary}) {
           </div>
           <div className='mt-0.5 text-xs text-subtle'>{t((guild.owner) ? 'dash.role.owner' : 'dash.role.manager')}</div>
         </div>
-        <span className='inline-flex shrink-0 items-center gap-1.5 rounded-md bg-surface-3 px-2.5 py-1.5 text-xs font-semibold text-muted transition-colors group-hover:bg-brand group-hover:text-white'>
+        <span className='inline-flex shrink-0 items-center gap-1.5 rounded-md bg-surface-3 px-2.5 py-1.5 text-xs font-semibold text-muted transition-colors group-hover:bg-cta group-hover:text-cta-ink'>
           <Plus aria-hidden className='size-3.5'/>
           {t('servers.add_to')}
         </span>

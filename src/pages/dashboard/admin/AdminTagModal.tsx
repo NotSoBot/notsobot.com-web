@@ -101,7 +101,7 @@ export function ReviewShortcutsToggle({ enabled, onChange, legend }: {enabled: b
         'relative mr-0.5 inline-flex cursor-pointer items-center gap-1 rounded text-xs font-medium whitespace-nowrap transition-colors sm:mr-2 sm:px-1',
         // easier to hit on a touch screen than its 14px
         'max-sm:after:absolute max-sm:after:-inset-2',
-        (enabled) ? 'bg-brand/25 text-[#aab2ff] hover:bg-brand/35' : 'text-subtle hover:bg-surface-2 hover:text-fg',
+        (enabled) ? 'bg-brand/20 text-brand-text hover:bg-brand/30' : 'text-subtle hover:bg-surface-2 hover:text-fg',
       )}
       onClick={() => onChange(!enabled)}
     >

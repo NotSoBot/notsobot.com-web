@@ -73,7 +73,7 @@ export function RoomSettingsFields({ mode, onModeChange, name, onNameChange, pas
             onClick={() => onModeChange(value)}
             className={cn(
               'flex min-h-10 items-center justify-center gap-1.5 rounded-md px-1.5 text-sm font-semibold transition-colors',
-              (mode === value) ? 'bg-brand text-white' : 'text-muted hover:text-fg',
+              (mode === value) ? 'bg-brand font-semibold text-brand-ink' : 'text-muted hover:text-fg',
             )}
           >
             {(value === 'solo') ? <User aria-hidden className='size-4 shrink-0'/> : (value === 'public') ? <Users aria-hidden className='size-4 shrink-0'/> : <Lock aria-hidden className='size-4 shrink-0'/>}

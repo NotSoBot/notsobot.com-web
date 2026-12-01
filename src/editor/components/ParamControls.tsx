@@ -82,7 +82,7 @@ function FormulaNumberControl({ param, value, onChange, refused }: {param: Edito
           onChange({expr: [...values.keys()][0] ?? String(value ?? param.default)});
         }
       }}
-      className={(formula) ? 'flex size-8 items-center justify-center rounded-md bg-brand text-white' : 'flex size-8 items-center justify-center rounded-md border border-line-strong text-muted hover:text-fg'}
+      className={(formula) ? 'flex size-8 items-center justify-center rounded-md bg-brand text-brand-ink' : 'flex size-8 items-center justify-center rounded-md border border-line-strong text-muted hover:text-fg'}
     >
       <Sigma aria-hidden className='size-4'/>
     </button>

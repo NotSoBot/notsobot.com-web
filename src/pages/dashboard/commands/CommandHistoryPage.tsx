@@ -105,7 +105,7 @@ export function CommandHistoryPage() {
       <div className='mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2'>
         <SummaryCard
           label={t((filtered) ? 'history.matching' : 'history.used')}
-          color='#5865f2'
+          color='#cfb172'
           value={(isPending) ? null : (data) ? formatNumber(data.count) : '—'}
           detail={(filtered && data) ? t('history.of_total', {total: formatNumber(data.total)}) : undefined}
         />
@@ -328,8 +328,8 @@ function CommandRow({ use, serverName, commandTypes, onFilter }: {
 
   return (
     <li className='flex items-start gap-3 px-4 py-3'>
-      <span aria-hidden className='flex size-9 shrink-0 items-center justify-center rounded-md bg-[#5865f2]/15'>
-        <SquareTerminal className='size-5 text-[#5865f2]'/>
+      <span aria-hidden className='flex size-9 shrink-0 items-center justify-center rounded-md bg-brand/15'>
+        <SquareTerminal className='size-5 text-brand-text'/>
       </span>
       <div className='min-w-0 flex-1'>
         <div className='flex flex-wrap items-center gap-2'>

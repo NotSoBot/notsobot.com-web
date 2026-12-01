@@ -850,7 +850,7 @@ function MiniMedia({ url, mimetype, label, badge }: {url: string | null, mimetyp
         ) : (
           <img src={url} alt='' loading='lazy' className='size-full object-cover'/>
         )}
-        {(badge) ? <span className='absolute top-0.5 right-0.5 rounded bg-brand px-1 text-[10px] font-medium text-white'>{badge}</span> : null}
+        {(badge) ? <span className='absolute top-0.5 right-0.5 rounded bg-brand px-1 text-[10px] font-semibold text-brand-ink'>{badge}</span> : null}
       </a>
       {(label) ? <span className='text-[10px] text-subtle'>{label}</span> : null}
     </div>

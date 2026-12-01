@@ -2331,6 +2331,133 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         },
       ],
     },
+    'poker': {
+      title: 'Pôquer',
+      summary: 'Cinco variantes clássicas — Texas Hold’em, Baralho Curto, Omaha, 5 Cartas (Draw) e Seven Card Stud — para 2 a 6 jogadores numa mesa.',
+      quick: [
+        'Todo mundo começa com **2.000 fichas de mesa**. Elas valem só para esta partida — nunca são moeda nem acumulam entre partidas.',
+        'Escolha entre cinco variantes: **Texas Hold’em**, **Baralho Curto** (6–A), **Omaha** (use exatamente duas de suas quatro cartas fechadas), **5 Cartas (Draw)** ou **Seven Card Stud**.',
+        'Jogue **Sem limite**, **Limite do pote** ou **Limite fixo**, em formato **Eliminação** (blinds subindo) ou **Contagem de mãos** (10, 20 ou 30 mãos).',
+        'Na sua vez, **Corra**, **Passe / Pague** ou **Aposte / Aumente** com atalhos do pote (`Mín`, `½ pote`, `¾ pote`, `Pote`, `All-in`) ou o controle deslizante. Potes paralelos dividem sozinhos.',
+        'Quando a sala permite, o **Ajudante de mão** mostra sua jogada atual e outs abaixo das cartas (você pode ocultar a qualquer momento).',
+        'Ganhou porque todos correram? Toque nas suas cartas na pausa para mostrar uma ou ambas para a mesa.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começando uma mesa',
+          blocks: [
+            {kind: 'text', text: 'Pôquer aceita de **2 a 6 jogadores** numa sala (pessoas ou NotSoBots). Todos começam com **2.000 fichas de mesa**. As fichas nunca saem da partida nem tocam seus pontos.'},
+            {kind: 'steps', items: [
+              'Abra uma sala de Pôquer no notsogames.com ou no Discord com `/games play`, ou escolha **Jogar sozinho** contra 1–5 NotSoBots no navegador.',
+              'Na sala de espera, o anfitrião escolhe **Variante**, **Apostas**, **Formato**, **Ajudante de mão**, **Showdown** e **Relógio do turno**.',
+              'Sente pelo menos 2 jogadores (ou adicione NotSoBots aos assentos livres) e aperte **Começar**.',
+            ]},
+          ],
+        },
+        {
+          id: 'hands',
+          title: 'Ordem das mãos',
+          blocks: [
+            {kind: 'text', text: 'As mãos de cinco cartas, da mais forte para a mais fraca:'},
+            {kind: 'facts', items: [
+              {label: 'Royal Flush', value: 'A-K-Q-J-10 do mesmo naipe.'},
+              {label: 'Straight Flush', value: 'Cinco cartas em sequência do mesmo naipe.'},
+              {label: 'Quadra', value: 'Quatro cartas do mesmo valor mais um kicker.'},
+              {label: 'Full House', value: 'Uma trinca mais um par.'},
+              {label: 'Flush', value: 'Cinco cartas quaisquer do mesmo naipe.'},
+              {label: 'Sequência', value: 'Cinco cartas em sequência de naipes variados (A-2-3-4-5 é a menor).'},
+              {label: 'Trinca', value: 'Três cartas do mesmo valor.'},
+              {label: 'Dois pares', value: 'Dois pares diferentes mais um kicker.'},
+              {label: 'Par', value: 'Duas cartas do mesmo valor.'},
+              {label: 'Carta alta', value: 'A carta mais alta quando nenhuma outra mão se forma.'},
+            ]},
+            {kind: 'tip', text: 'No **Baralho Curto** (36 cartas, 6–A), **Flush vence Full House**, Trinca vence Sequência e **A-6-7-8-9** vale como a menor sequência.'},
+          ],
+        },
+        {
+          id: 'variants',
+          title: 'As cinco variantes',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Texas Hold’em', value: 'Duas cartas fechadas e cinco comunitárias (Flop 3, Turn 1, River 1). Monte a melhor mão de cinco cartas.'},
+              {label: 'Baralho Curto (6+)', value: 'Baralho de 36 cartas (sem 2, 3, 4 e 5). Todos pagam ante e o botão do Dealer paga o blind. Flush vence Full House.'},
+              {label: 'Omaha', value: 'Quatro cartas fechadas e cinco comunitárias. Você **deve** usar exatamente **duas** da sua mão e **três** da mesa.'},
+              {label: '5 Cartas (Draw)', value: 'Sem cartas comunitárias. Cada jogador recebe cinco cartas fechadas, aposta e pode trocar de 0 a 5 cartas antes da rodada final.'},
+              {label: 'Seven Card Stud', value: 'Sem cartas comunitárias. Todos pagam ante; sete cartas são distribuídas da 3.ª à 7.ª rua (três fechadas, quatro abertas). A menor carta aberta paga o bring-in.'},
+            ]},
+          ],
+        },
+        {
+          id: 'betting',
+          title: 'Apostas, blinds e potes paralelos',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Sem limite', value: 'Aposte ou aumente qualquer valor legal até todas as suas fichas (all-in).'},
+              {label: 'Limite do pote', value: 'O máximo para apostar ou aumentar é o tamanho atual do pote. Padrão no Omaha.'},
+              {label: 'Limite fixo', value: 'Apostas fixas pequenas no início e grandes (2×) no fim, limitadas a quatro apostas por rua. Padrão no Seven Card Stud.'},
+            ]},
+            {kind: 'list', items: [
+              '**Eliminação:** os blinds e antes sobem a cada 1 ou 2 voltas até um jogador ficar com todas as fichas.',
+              '**Contagem de mãos:** 10, 20 ou 30 mãos com blinds fixos; quem terminar com mais fichas vence.',
+              '**Potes paralelos:** quando alguém vai all-in com menos fichas, a mesa separa o pote principal e os paralelos automaticamente.',
+              '**Abertura do all-in:** quando as apostas encerram com jogadores all-in, as cartas viram para cima e o restante da mesa abre carta por carta.',
+            ]},
+          ],
+        },
+        {
+          id: 'helper',
+          title: 'Ajudante de mão e Mostrar carta',
+          blocks: [
+            {kind: 'text', text: 'O **Ajudante de mão** fica discretamente abaixo das suas cartas mostrando sua jogada atual, seus outs e, no Omaha, marcando as duas cartas fechadas usadas. O anfitrião pode desligá-lo para toda a mesa, e cada jogador pode ocultá-lo pelo botão **Ajudante**.'},
+            {kind: 'text', text: '**Mostrar carta:** se você vencer porque todos correram, toque em qualquer carta na pausa para revelá-la ou aperte **Mostrar cartas**.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controles',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Toque / mouse', value: 'Toque em **Correr**, **Passar / Pagar** ou **Apostar / Aumentar**. Os atalhos do pote, controle deslizante e campo numérico abrem na barra reservada sem mover a mesa. No Draw, toque nas cartas para trocar.'},
+              {label: 'Teclado', value: '`F` Correr, `C` Passar/Pagar, `R` Apostar/Aumentar. No painel de aumento: `1`–`5` atalhos, `Esquerda`/`Direita` em passos de 1 BB (`Shift` 5 BB), `Enter` confirmar, `Esc` cancelar. No Draw: setas, `Espaço` marcar, `Enter` trocar.'},
+              {label: 'Controle', value: 'Direcional ou analógico entre botões, atalhos e cartas; `A` confirma; `B` cancela.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jogar sozinho',
+          blocks: [
+            {kind: 'text', text: '**Jogar sozinho** roda uma mesa completa de 2 a 6 lugares no navegador contra 1–5 NotSoBots (**Fácil**, **Normal** ou **Difícil**), sem relógio e sem pontos de jogo. Partidas em andamento ficam salvas no dispositivo para continuar depois.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes da sala',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Variante', value: 'Texas Hold’em (padrão), Baralho Curto, Omaha, 5 Cartas (Draw), Seven Card Stud.'},
+              {label: 'Apostas', value: 'Sem limite, Limite do pote ou Limite fixo.'},
+              {label: 'Formato', value: 'Eliminação (subida a cada 1 ou 2 voltas) ou Contagem de mãos (10, 20 ou 30).'},
+              {label: 'Ajudante de mão', value: 'Permitido (padrão) ou Desligado.'},
+              {label: 'Showdown', value: 'Mostrar tudo (padrão) ou Esconder perdedoras.'},
+              {label: 'Relógio do turno', value: '15 s, 30 s (padrão), 60 s ou Sem relógio (salas globais sempre usam relógio).'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas e pontos de jogo',
+          blocks: [
+            {kind: 'list', items: [
+              'Uma sala aceita de **2 a 6 jogadores**; outros visitantes assistem ao vivo sem ver cartas fechadas.',
+              'O anfitrião pode preencher assentos livres com NotSoBots (Fácil ou Normal). Partidas com apenas uma pessoa não somam pontos.',
+              'Os [pontos de jogo](guide:game-points) seguem sua colocação final (até **12** pelo 1.º lugar, **3** pelo último).',
+            ]},
+          ],
+        },
+      ],
+    },
     'hold-the-line': {
       title: 'Hold the Line',
       summary: 'Desenhe uma linha para proteger o Pip, o sapinho, de abelhas, bombas, pedras, pingentes de gelo, raios de sol e lava até o tempo acabar.',
@@ -2350,7 +2477,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Hold the Line é um quebra-cabeça para jogar sozinho. Não tem salas, e não soma nos seus [pontos de jogo](guide:game-points).'},
             {kind: 'list', items: [
-              '**No notsogames.com:** abra o **Hold the Line** na página inicial, ou vá para `notsogames.com/hold-the-line`.',
+              '**No notsogames.com:** abra o **Hold the Line** em Jogos, ou vá para `notsogames.com/games/hold-the-line`.',
               '**Na Atividade:** use `/games play` (ou toque em **Zoar** no NotSoBot no lançador de apps do Discord e escolha **Jogos**) e escolha **Hold the Line** na aba Jogos.',
             ]},
             {kind: 'text', text: 'Escolha uma fase. São 64, todas feitas à mão. Uma fase abre quando você tem uma estrela na anterior. Quando uma fase traz algo novo, uma dica acima do tabuleiro explica o que é.'},
@@ -2499,7 +2626,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Loose Ends é um quebra-cabeça para jogar sozinho. Não tem salas, e não soma nos seus [pontos de jogo](guide:game-points).'},
             {kind: 'list', items: [
-              '**No notsogames.com:** abra o **Loose Ends** na página inicial, ou vá para `notsogames.com/loose-ends`.',
+              '**No notsogames.com:** abra o **Loose Ends** em Jogos, ou vá para `notsogames.com/games/loose-ends`.',
               '**Na Atividade:** use `/games play` (ou toque em **Zoar** no NotSoBot no lançador de apps do Discord e escolha **Jogos**) e escolha **Loose Ends** na aba Jogos.',
             ]},
             {kind: 'text', text: 'Depois jogue o **Desafio do dia**, ou escolha um tamanho em **Tabuleiros** e aperte **Jogar** para a próxima fase dele.'},
@@ -2627,7 +2754,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Twin Stacks é Paciência Mahjong, um jogo de formar pares de peças para jogar sozinho. Não precisa saber jogar Mahjong: ele só usa as peças. Não tem salas, e não soma nos seus [pontos de jogo](guide:game-points).'},
             {kind: 'list', items: [
-              '**No notsogames.com:** abra o **Twin Stacks** na página inicial, ou vá para `notsogames.com/twin-stacks`.',
+              '**No notsogames.com:** abra o **Twin Stacks** em Jogos, ou vá para `notsogames.com/games/twin-stacks`.',
               '**Na Atividade:** use `/games play` (ou toque em **Zoar** no NotSoBot no lançador de apps do Discord e escolha **Jogos**) e escolha **Twin Stacks** na aba Jogos.',
             ]},
             {kind: 'text', text: 'Depois escolha um tabuleiro e um nível e aperte **Jogar**. Primeira vez? Comece pelo menor tabuleiro no **Tranquilo**.'},
@@ -2725,6 +2852,95 @@ export const GUIDES_PORTUGUESE: GuideBook = {
       ],
     },
 
+    'tower-of-power': {
+      title: 'Tower of Power',
+      summary: 'Salte da torre do Pip para as torres inimigas, derrote monstros mais fracos para absorver o poder deles e derrube cada andar.',
+      quick: [
+        'Toque em **qualquer sala desbloqueada** em qualquer andar de qualquer torre inimiga.',
+        'Derrote monstros estritamente **mais fracos** que o poder atual do Pip (números verdes) para absorver a força deles. Atacar um mais forte (vermelho) falha a fase.',
+        'Quando o Pip salta de uma sala inimiga conquistada, esse andar desaba e os andares de cima caem.',
+        'Pegue **poções (`+n`)**, **espadas (`×m`)** e **chaves** para abrir salas com grades, e evite **venenos (`−n`)** e **baús amaldiçoados (`÷d`)**.',
+        'Derrote todos os monstros (`💀 x0`) para concluir o nível.',
+        'Toque na **lâmpada** abaixo da ilha para ver a melhor próxima jogada.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começar um ataque',
+          blocks: [
+            {kind: 'text', text: 'Tower of Power é um quebra-cabeça solo de conquista de torres. Não tem salas e não soma aos seus [pontos de jogo](guide:game-points).'},
+            {kind: 'list', items: [
+              '**No notsogames.com:** abra **Tower of Power** em Jogos, ou acesse `notsogames.com/games/tower-of-power`.',
+              '**Na Atividade:** abra **Jogos** e escolha **Tower of Power** em **Sozinho**.',
+            ]},
+          ],
+        },
+        {
+          id: 'stalks',
+          title: 'Torres e andares que desabam',
+          blocks: [
+            {kind: 'text', text: 'O Pip começa na torre de um andar à esquerda (bandeira azul), com uma ou duas torres inimigas à direita (bandeiras vermelhas), três a partir do capítulo 4 e quatro no capítulo 6. Quando nem todas cabem, arraste a cena, role ou use as setas nas bordas para percorrê-las.'},
+            {kind: 'text', text: 'Você pode saltar direto para **qualquer sala desbloqueada em qualquer andar**. Ao sair de uma sala inimiga conquistada, esse andar desaba e os andares acima descem.'},
+          ],
+        },
+        {
+          id: 'stops',
+          title: 'Monstros, itens e grades',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Monstros', value: 'Números verdes são mais fracos que o Pip e somam o poder deles ao seu. Números vermelhos são fortes demais e bloqueiam o ataque.'},
+              {label: 'Poções (+n)', value: 'Somam `n` direto ao poder do Pip.'},
+              {label: 'Espadas (×m)', value: 'Multiplicam o poder do Pip por `m`. Guarde para depois de somar.'},
+              {label: 'Venenos (−n)', value: 'Subtraem `n` do poder do Pip.'},
+              {label: 'Baús amaldiçoados (÷d)', value: 'Dividem o poder do Pip por `d` (para baixo); alguns trazem uma chave dourada.'},
+              {label: 'Chaves e salas com grades', value: 'Pegue uma chave dourada para abrir uma sala fechada com cadeado.'},
+            ]},
+          ],
+        },
+        {
+          id: 'par',
+          title: 'Vitória e estrelas',
+          blocks: [
+            {kind: 'text', text: 'A fase termina no instante em que **todos os monstros são derrotados (`💀 x0`)**.'},
+            {kind: 'facts', items: [
+              {label: '3 estrelas', value: 'Conclua no poder máximo possível sem usar dica.'},
+              {label: '2 estrelas', value: 'Conclua sem dica (ou alcance o poder máximo usando dica).'},
+              {label: '1 estrela', value: 'Conclua abaixo do máximo usando dica.'},
+            ]},
+          ],
+        },
+        {
+          id: 'helpers',
+          title: 'Dica e Pausa',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Dica (lâmpada)', value: 'Destaca a próxima sala ideal com cantos amarelos.'},
+              {label: 'Pausa (||)', value: 'Reinicie a fase ou volte para qualquer fase já desbloqueada.'},
+            ]},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Teclado e controle',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Setas (D-pad)', value: 'Move o seletor entre torres e andares.'},
+              {label: 'Enter / Espaço (A)', value: 'Salta para a sala selecionada.'},
+              {label: 'H (Y)', value: 'Destaca a próxima sala ideal.'},
+              {label: 'R (Select) / Esc', value: 'Reinicia a fase ou abre a pausa.'},
+            ]},
+          ],
+        },
+        {
+          id: 'progress',
+          title: 'Seu progresso',
+          blocks: [
+            {kind: 'text', text: 'Sua fase mais alta e melhores estrelas ficam salvas neste navegador e sincronizam na sua conta quando você entra.'},
+          ],
+        },
+      ],
+    },
+
     'game-points': {
       title: 'Pontos de jogo',
       summary: 'Um total de pontos para todos os jogos do NotSoBot, com rankings do servidor e globais.',
@@ -2801,7 +3017,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'text', text: 'O Retro roda jogos a partir de arquivos que você já tem, direto no navegador. Jogue sozinho, ou junto em um dos seus servidores. Não soma nos seus pontos de jogo.'},
             {kind: 'list', items: [
-              '**No notsogames.com:** abra o **Retro** na página inicial, ou vá para `notsogames.com/retro`.',
+              '**No notsogames.com:** abra o **Retro** em Jogos, ou vá para `notsogames.com/games/retro`.',
               '**Na Atividade:** use `/games play` (ou toque em **Zoar** no NotSoBot no lançador de apps do Discord e escolha **Jogos**) e escolha **Retro** na aba Jogos.',
             ]},
             {kind: 'tip', text: 'O Retro não vem com nenhum jogo, quem traz é você. Jogue só jogos que você tenha o direito de usar.'},
@@ -2977,7 +3193,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'text', text: 'O Linux é um computador de verdade rodando no navegador: o Alpine Linux no unkernel, o kernel Linux compilado para WebAssembly. Ele roda no seu dispositivo, não nos nossos servidores, então o que você faz nele fica com você.'},
             {kind: 'list', items: [
-              '**No notsogames.com:** abra o **Linux** na página inicial, ou vá para `notsogames.com/linux`.',
+              '**No notsogames.com:** abra o **Linux** em Jogos, ou vá para `notsogames.com/apps/linux`.',
               '**Na Atividade:** use `/games play` (ou toque em **Zoar** no NotSoBot no lançador de apps do Discord e escolha **Jogos**) e escolha **Linux** na aba Jogos.',
             ]},
             {kind: 'text', text: 'A primeira inicialização baixa o kernel e os primeiros MB do sistema. Três barras mostram isso: o kernel, os arquivos do sistema e a inicialização. Depois disso, ele inicia num instante.'},

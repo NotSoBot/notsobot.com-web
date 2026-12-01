@@ -45,7 +45,7 @@ export function MemberAvatar({ member, className }: {member: Pick<RoomMember, 'u
     );
   }
   return (
-    <span aria-hidden className={cn('flex items-center justify-center rounded-full bg-brand text-xs font-bold text-white', className)}>
+    <span aria-hidden className={cn('flex items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-ink', className)}>
       {member.username.charAt(0).toUpperCase()}
     </span>
   );

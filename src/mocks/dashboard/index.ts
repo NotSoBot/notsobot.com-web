@@ -2550,7 +2550,7 @@ route('GET', '/jobs/([0-9a-f-]+)', ([ , jobId ]) => {
     return mockJobResponse(jobId, 'started');
   }
   mediaJobs.delete(jobId);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#5865f2"/>` +
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#a38546"/>` +
     `<text x="320" y="190" font-family="sans-serif" font-size="32" fill="#fff" text-anchor="middle">mock media #${job.flagId}</text></svg>`;
   // the api only extracts frames for multi-frame media
   const flag = state.contentFlags.find((other) => other.id === job.flagId);
@@ -4263,7 +4263,7 @@ route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/reports/(\\d+)', ([ , scope, gu
 function mockQuoteImage(report: GuildReport): Blob {
   const escape = (value: string) => value.replace(/[&<>]/g, (char) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'})[char]!);
   const lines = (report.message_content ?? '').split('\n').map((line, i) => `<text x="72" y="${58 + i * 22}" fill="#dbdee1" font-size="16">${escape(line)}</text>`).join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="${88 + (report.message_content ?? '').split('\n').length * 22}" font-family="sans-serif"><rect width="100%" height="100%" fill="#313338"/><circle cx="36" cy="38" r="20" fill="#5865f2"/><text x="72" y="34" fill="#f2f3f5" font-size="16" font-weight="600">hackedfriend</text><text x="190" y="34" fill="#949ba4" font-size="12">${escape(new Date(Date.parse(report.created)).toLocaleString())}</text>${lines}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="${88 + (report.message_content ?? '').split('\n').length * 22}" font-family="sans-serif"><rect width="100%" height="100%" fill="#313338"/><circle cx="36" cy="38" r="20" fill="#a38546"/><text x="72" y="34" fill="#f2f3f5" font-size="16" font-weight="600">hackedfriend</text><text x="190" y="34" fill="#949ba4" font-size="12">${escape(new Date(Date.parse(report.created)).toLocaleString())}</text>${lines}</svg>`;
   return new Blob([svg], {type: 'image/svg+xml'});
 }
 
@@ -4279,7 +4279,7 @@ route('GET', '/(users/@me|admin)/guilds/(\\d+)/reports/(\\d+)/quote', ([ , scope
 // like the quote's, an svg of the api's png: the member's avatar, then their nickname over their username
 function mockMemberImage(report: GuildReport): Blob {
   const suffix = report.target_id.slice(-2);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="88" font-family="sans-serif"><rect width="100%" height="100%" fill="#313338"/><circle cx="44" cy="44" r="28" fill="#5865f2"/><text x="84" y="40" fill="#f2f3f5" font-size="16" font-weight="600">Member ${suffix}</text><text x="84" y="60" fill="#949ba4" font-size="14">member${suffix}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="88" font-family="sans-serif"><rect width="100%" height="100%" fill="#313338"/><circle cx="44" cy="44" r="28" fill="#a38546"/><text x="84" y="40" fill="#f2f3f5" font-size="16" font-weight="600">Member ${suffix}</text><text x="84" y="60" fill="#949ba4" font-size="14">member${suffix}</text></svg>`;
   return new Blob([svg], {type: 'image/svg+xml'});
 }
 

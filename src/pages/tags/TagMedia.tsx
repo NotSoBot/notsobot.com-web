@@ -109,7 +109,7 @@ export function MediaSection({ assets, nsfw, tagName, manage, headingClassName =
                       <span className='absolute top-0.5 left-0.5 rounded bg-black/70 px-1 text-[10px] font-medium text-white'>{t('tag_media.cover')}</span>
                     ) : null}
                     {('is_new' in asset && asset.is_new) ? (
-                      <span className='absolute top-0.5 right-0.5 rounded bg-brand px-1 text-[10px] font-medium text-white'>{t('tag_media.new')}</span>
+                      <span className='absolute top-0.5 right-0.5 rounded bg-brand px-1 text-[10px] font-semibold text-brand-ink'>{t('tag_media.new')}</span>
                     ) : null}
                   </button>
                 </li>

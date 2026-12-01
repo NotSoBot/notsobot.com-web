@@ -284,7 +284,7 @@ export function PrefixesSection({ guild }: {guild: UserGuild}) {
   return (
     <Panel
       title={t('prefixes.title')}
-      accent='#5865f2'
+      accent='#a38546'
       description={t('prefixes.description')}
       readOnly={(editable) ? undefined : readOnlyMessage('prefixes')}
     >

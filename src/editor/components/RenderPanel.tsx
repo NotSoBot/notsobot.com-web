@@ -342,7 +342,7 @@ function RenderResult({ host, documentId, url, thumbnail, filename, shareName, m
       </div>
 
       {(host.share) ? (
-        <button type='button' disabled={sharing} onClick={() => void onShare()} className={cn(ACTION, 'w-full bg-brand text-white hover:bg-brand-hover')}>
+        <button type='button' disabled={sharing} onClick={() => void onShare()} className={cn(ACTION, 'w-full bg-cta text-cta-ink hover:bg-cta-hover')}>
           {(sharing) ? <Spinner className='size-4 border-white/40 border-t-white'/> : <Share2 aria-hidden className='size-4'/>}
           {(sharing) ? t('editor.render.sharing') : t('editor.render.share')}
         </button>
@@ -377,7 +377,7 @@ function RenderResult({ host, documentId, url, thumbnail, filename, shareName, m
           target='_blank'
           rel='noreferrer'
           onClick={onExternal(downloadUrl)}
-          className={cn(ACTION, (host.share) ? 'bg-surface-3 text-fg hover:bg-[#4f545c]' : 'bg-brand text-white hover:bg-brand-hover')}
+          className={cn(ACTION, (host.share) ? 'bg-surface-3 text-fg hover:bg-[#4f545c]' : 'bg-cta text-cta-ink hover:bg-cta-hover')}
         >
           <Download aria-hidden className='size-4'/>{t('editor.render.download')}
         </a>

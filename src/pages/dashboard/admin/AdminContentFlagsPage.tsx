@@ -254,7 +254,7 @@ const STATUS_BUTTON_CLASSES: Record<number, string> = {
   [ContentFlagStatuses.PENDING]: 'border border-warning/40 bg-warning/15 text-warning-text hover:bg-warning/25',
   [ContentFlagStatuses.CONFIRMED]: 'btn-danger',
   [ContentFlagStatuses.DISMISSED]: 'btn-secondary',
-  [ContentFlagStatuses.REPORTED]: 'border border-brand/50 bg-transparent text-[#aab2ff] hover:bg-brand/15',
+  [ContentFlagStatuses.REPORTED]: 'border border-brand/50 bg-transparent text-brand-text hover:bg-brand/15',
   [ContentFlagStatuses.UNSURE]: 'border border-[#eb459e]/50 bg-transparent text-[#f47fbf] hover:bg-[#eb459e]/15',
 };
 

@@ -640,7 +640,7 @@ function EditRequestDraft({ tag, request, onDirtyChange, onDiscard }: {
   return (
     <Panel
       title={t('ddir.change_request')}
-      accent='#5865f2'
+      accent='#a38546'
       description={t('ddir.draft_description')}
     >
       <div className='grid grid-cols-1 gap-y-5'>

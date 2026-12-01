@@ -338,7 +338,7 @@ export function AddTagButton({ tag, verified, size = 'sm', openFromUrl = false }
         aria-disabled={checking || undefined}
         title={t((isAuthenticated) ? 'tags.add_title' : 'tags.add_login')}
         className={cn(
-          'relative z-10 flex shrink-0 items-center gap-1 whitespace-nowrap rounded bg-brand text-sm font-medium text-white transition-colors',
+          'relative z-10 flex shrink-0 items-center gap-1 whitespace-nowrap rounded bg-brand text-sm font-semibold text-brand-ink transition-colors',
           (checking) ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:bg-brand-hover',
           (size === 'md') ? 'gap-2 rounded-lg px-4 py-2' : 'px-3 py-1.5',
         )}

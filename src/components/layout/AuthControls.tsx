@@ -1,8 +1,9 @@
-import { ChevronDown, Coins, LayoutDashboard, LogIn, LogOut, MessageSquareWarning, RefreshCw, Settings } from 'lucide-react';
+import { ChevronDown, Coins, LayoutDashboard, LogOut, MessageSquareWarning, RefreshCw, Settings } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { useAuth } from '@/auth';
+import { DiscordLogo } from '@/components/ui/DiscordLogo';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { Routes } from '@/config';
 import { useDismiss } from '@/hooks/useDismiss';
@@ -35,9 +36,9 @@ export function AuthControls({ compact = false }: {compact?: boolean}) {
   }
 
   return (
-    <button type='button' className='btn btn-outline-brand font-medium' onClick={() => login()}>
-      <LogIn className='size-4'/>
-      <span>{t(compact ? 'account.login' : 'account.login_discord')}</span>
+    <button type='button' className='btn btn-outline-discord shrink-0 font-medium whitespace-nowrap max-[28rem]:size-10 max-[28rem]:px-0' onClick={() => login()}>
+      <DiscordLogo className='size-4 shrink-0'/>
+      <span className={cn(compact && 'max-[28rem]:sr-only')}>{t('account.login_discord')}</span>
     </button>
   );
 }
@@ -132,7 +133,7 @@ function UserMenu({ compact }: {compact: boolean}) {
               >
                 <MessageSquareWarning className='size-4 text-muted'/>
                 {t('account.report_updates')}
-                <span className='ml-auto min-w-5 rounded-full bg-brand px-1.5 text-center text-xs leading-5 font-semibold text-white tabular-nums'>
+                <span className='ml-auto min-w-5 rounded-full bg-brand px-1.5 text-center text-xs leading-5 font-semibold text-brand-ink tabular-nums'>
                   {formatNumber(unreadReports)}
                 </span>
               </Link>

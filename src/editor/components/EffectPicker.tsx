@@ -163,7 +163,7 @@ export function EffectPicker({ effects, kind, hasAudio, onAdd, notes = true }: {
               }}
               className={cn(
                 'relative min-h-9 min-w-0 truncate rounded-md px-0.5 text-xs font-semibold transition-colors',
-                (selected) ? 'bg-brand text-white' : (enabled) ? 'text-muted hover:text-fg' : 'cursor-not-allowed text-[#72767d]',
+                (selected) ? 'bg-brand font-semibold text-brand-ink' : (enabled) ? 'text-muted hover:text-fg' : 'cursor-not-allowed text-[#72767d]',
               )}
             >
               {t(TAB_LABELS[group])}

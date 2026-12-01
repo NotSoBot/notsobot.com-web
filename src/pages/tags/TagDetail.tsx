@@ -230,7 +230,7 @@ export function TagDetail({ titleId, item, editing, onEditingChange, onDirtyChan
               <div className='min-w-0'>
                 <div className='flex items-center gap-2'>
                   <span className='truncate font-medium text-white'>{userDisplayTag(tag.user)}</span>
-                  {(tag.user.bot) ? <span className='rounded bg-brand px-1.5 py-0.5 text-[10px] font-medium text-white'>{t('tags.detail.bot')}</span> : null}
+                  {(tag.user.bot) ? <span className='rounded bg-brand px-1.5 py-0.5 text-[10px] font-semibold text-brand-ink'>{t('tags.detail.bot')}</span> : null}
                 </div>
                 <p className='truncate font-mono text-xs text-subtle'>{tag.user.id}</p>
               </div>

@@ -14,7 +14,7 @@ import type { Choice } from '../settings/botChoices';
 // the label on screen with Home first. A group's label is `server_tab.group.<id>`, a tab's `server_tab.<id>`
 export const SERVER_TAB_GROUPS = [
   {id: 'overview', tabs: [
-    {id: 'home', icon: LayoutDashboard, color: '#5865f2'},
+    {id: 'home', icon: LayoutDashboard, color: '#cfb172'},
     {id: 'commands', icon: ChartColumn, color: '#00b0f4'},
   ]},
   {id: 'features', tabs: [
@@ -27,7 +27,7 @@ export const SERVER_TAB_GROUPS = [
   ]},
   {id: 'moderation', tabs: [
     {id: 'reports', icon: MessageSquareWarning, color: '#ed4245'},
-    {id: 'rules', icon: ListChecks, color: '#5865f2'},
+    {id: 'rules', icon: ListChecks, color: '#cfb172'},
     {id: 'warnings', icon: TriangleAlert, color: '#fee75c'},
   ]},
   {id: 'server', tabs: [

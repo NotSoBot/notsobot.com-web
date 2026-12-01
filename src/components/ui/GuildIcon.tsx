@@ -12,7 +12,7 @@ export function GuildIcon({ guild, size = 64, className }: {guild: {id: string, 
     return <img src={url} alt='' loading='lazy' onError={() => setFailedUrl(url)} className={cn('shrink-0 rounded-2xl bg-surface-3 object-cover', className)}/>;
   }
   return (
-    <span aria-hidden className={cn('flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-brand font-semibold text-white', className)}>
+    <span aria-hidden className={cn('flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-brand font-semibold text-brand-ink', className)}>
       {guildInitials(guild.name)}
     </span>
   );
