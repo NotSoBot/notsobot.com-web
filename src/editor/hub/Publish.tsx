@@ -257,7 +257,7 @@ export function PublishDialog({ host, template, onChange, onClose }: {
           <button type='button' className='btn btn-secondary sm:ml-auto' onClick={onClose} disabled={Boolean(pending)}>{t('common.close')}</button>
           {(!template.locked) ? (
             <button type='submit' className='btn btn-primary' disabled={Boolean(pending) || unchanged}>
-              {(pending === 'publish' || pending === 'confirming') ? <Spinner className='size-4 border-white/40 border-t-white'/> : <Globe aria-hidden className='size-4'/>}
+              {(pending === 'publish' || pending === 'confirming') ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : <Globe aria-hidden className='size-4'/>}
               {submitLabel}
             </button>
           ) : null}

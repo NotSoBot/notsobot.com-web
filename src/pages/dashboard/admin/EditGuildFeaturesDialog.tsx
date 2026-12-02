@@ -101,7 +101,7 @@ export function EditGuildFeaturesDialog({ guild, onClose }: {guild: AdminGuild, 
         <div className='mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
           <button type='button' className='btn btn-secondary' onClick={onClose} disabled={mutation.isPending}>Cancel</button>
           <button type='submit' className='btn btn-primary' disabled={mutation.isPending || !changed}>
-            {(mutation.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+            {(mutation.isPending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
             Save
           </button>
         </div>

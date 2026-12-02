@@ -172,7 +172,7 @@ export function RoomSettingsDialog({ room, documentId, name: currentName, locked
         <div className='flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
           <button type='button' className='btn btn-secondary' onClick={onClose} disabled={pending}>{t('common.cancel')}</button>
           <button type='submit' className='btn btn-primary' disabled={!ready || pending}>
-            {(pending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+            {(pending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
             {t('editor.room.settings_save')}
           </button>
         </div>

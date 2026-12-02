@@ -232,7 +232,7 @@ export function ReportDialog({ subject, onClose }: {subject: ReportSubject, onCl
             <button type='button' className='btn btn-secondary' onClick={onClose} disabled={create.isPending}>{t('common.cancel')}</button>
             {/* red for reporting someone's tag, a bug report is an ordinary form */}
             <button type='submit' className={cn('btn', (isTag) ? 'btn-danger' : 'btn-primary')} disabled={!canSend} aria-describedby={hintId}>
-              {(create.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+              {(create.isPending) ? <Spinner className={cn('size-4', (isTag) ? 'border-white/40 border-t-white' : 'border-cta-ink/35 border-t-cta-ink')}/> : null}
               {t('report.send')}
             </button>
           </div>

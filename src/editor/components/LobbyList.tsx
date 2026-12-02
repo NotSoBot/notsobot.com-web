@@ -544,7 +544,7 @@ function LobbyCard({ lobby, editors, room, effectNames, joining, onJoin, onEngag
                 {t('common.cancel')}
               </button>
               <button type='submit' className='btn btn-primary min-w-0 flex-1' disabled={!password || busy}>
-                {(pending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : <LogIn aria-hidden className='size-4'/>}
+                {(pending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : <LogIn aria-hidden className='size-4'/>}
                 {t('editor.session.join_short')}
               </button>
             </div>

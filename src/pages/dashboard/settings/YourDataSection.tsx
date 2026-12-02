@@ -89,7 +89,7 @@ function ExportPanel() {
       </ul>
       <p className='mt-3 text-sm text-muted'>{t('data.export.format')}</p>
       <button type='button' className='btn btn-primary mt-4' disabled={exportData.isPending} onClick={runExport}>
-        {(exportData.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : <Download aria-hidden className='size-4'/>}
+        {(exportData.isPending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : <Download aria-hidden className='size-4'/>}
         {t((exportData.isPending) ? 'data.export.preparing' : 'data.export.download')}
       </button>
       {(filename) ? (

@@ -177,7 +177,7 @@ function AcceptSuggestionsBar({ flags }: {flags: Array<ContentFlag>}) {
                   ).finally(() => setConfirming(false));
                 }}
               >
-                {(accept.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+                {(accept.isPending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
                 Accept {countLabel(acceptable.length, 'flag')}
               </button>
             </div>
@@ -1153,7 +1153,7 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
             <div className='mt-2 flex justify-end gap-2'>
               <button type='button' className='btn btn-ghost btn-sm' disabled={mutation.isPending} onClick={() => setNotes(flag.notes ?? '')}>Discard</button>
               <button type='submit' className='btn btn-primary btn-sm' disabled={mutation.isPending}>
-                {(savingNotes) ? <Spinner className='size-3.5 border-white/40 border-t-white'/> : null}
+                {(savingNotes) ? <Spinner className='size-3.5 border-cta-ink/35 border-t-cta-ink'/> : null}
                 Save notes
               </button>
             </div>

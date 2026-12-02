@@ -377,7 +377,7 @@ export function ManageListingCard({ item, access, editing, onEdit }: {
               const action = VERIFY_ACTIONS[value];
               return (
                 <button key={slot} type='button' className={cn('btn btn-sm', action.className)} disabled={verify.isPending} onClick={() => setVerified(value)}>
-                  {(pendingTarget === value) ? <Spinner className='size-4 border-white/40 border-t-white'/> : <action.icon className='size-4'/>}
+                  {(pendingTarget === value) ? <Spinner className={cn('size-4', (action.className.includes('btn-primary')) ? 'border-cta-ink/35 border-t-cta-ink' : 'border-white/40 border-t-white')}/> : <action.icon className='size-4'/>}
                   {action.label}
                 </button>
               );
@@ -717,7 +717,7 @@ export function ListingEditForm({ item, access, media, onDone, onDirtyChange, on
         <div className='flex flex-wrap gap-2 sm:justify-end'>
           <button type='button' className='btn btn-ghost' disabled={saving} onClick={onDone}>{t('common.cancel')}</button>
           <button type='submit' className='btn btn-primary' disabled={!dirty || invalid || saving}>
-            {(saving) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+            {(saving) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
             {t((saving) ? 'common.saving' : 'tags.listing.save')}
           </button>
         </div>

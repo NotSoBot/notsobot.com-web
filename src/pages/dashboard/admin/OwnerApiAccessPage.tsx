@@ -203,7 +203,7 @@ function GrantAccessDialog({ onClose }: {onClose: () => void}) {
         <div className='mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
           <button type='button' className='btn btn-secondary' onClick={onClose} disabled={grant.isPending}>Cancel</button>
           <button type='submit' className='btn btn-primary' disabled={grant.isPending || !valid}>
-            {(grant.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+            {(grant.isPending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
             Grant access
           </button>
         </div>

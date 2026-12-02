@@ -907,7 +907,7 @@ function FooterButton({ label, short, icon: Icon, className, disabled, title, pe
 }) {
   return (
     <button type='button' className={cn('btn min-w-0 flex-1 px-2 sm:flex-none sm:px-3', className)} disabled={disabled} title={title} onClick={onClick}>
-      {(pending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : <Icon aria-hidden className='hidden size-4 shrink-0 sm:block'/>}
+      {(pending) ? <Spinner className={cn('size-4', (className.includes('btn-primary')) ? 'border-cta-ink/35 border-t-cta-ink' : 'border-white/40 border-t-white')}/> : <Icon aria-hidden className='hidden size-4 shrink-0 sm:block'/>}
       <span className='truncate sm:hidden'>{short}</span>
       <span className='hidden sm:inline'>{label}</span>
     </button>

@@ -150,7 +150,7 @@ function LaunchMediaDialog({ url, surface, uploading, error, blocked, settings, 
         <div className='flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
           <button type='button' className='btn btn-secondary' onClick={onDismiss} disabled={uploading}>{t('editor.launch.other')}</button>
           <button type='button' className='btn btn-primary' onClick={onStart} disabled={uploading || blocked} data-autofocus>
-            {(uploading) ? <Spinner className='size-4 border-white/40 border-t-white'/> : <Wand2 aria-hidden className='size-4'/>}
+            {(uploading) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : <Wand2 aria-hidden className='size-4'/>}
             {(uploading) ? t('editor.launch.starting') : t('editor.launch.start')}
           </button>
         </div>

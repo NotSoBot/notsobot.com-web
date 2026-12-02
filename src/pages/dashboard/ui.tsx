@@ -165,7 +165,7 @@ export function SaveBar({ dirty, pending, onDiscard, saveLabel, disabled = false
             <button type='button' className='btn btn-ghost' onClick={onDiscard} disabled={!dirty || pending}>{t('common.discard')}</button>
           ) : null}
           <button type='submit' className='btn btn-primary' disabled={!dirty || pending || disabled}>
-            {(pending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+            {(pending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
             {(pending) ? t('common.saving') : (saveLabel ?? t('common.save_changes'))}
           </button>
         </div>

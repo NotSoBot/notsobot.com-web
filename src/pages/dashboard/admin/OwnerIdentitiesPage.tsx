@@ -1208,7 +1208,7 @@ function LoginForm({ identity, initial, onDone }: {identity: Identity, initial: 
       <div className='mt-4 flex justify-end gap-2'>
         <button type='button' className='btn btn-secondary btn-sm' onClick={() => onDone(false)} disabled={save.isPending}>Cancel</button>
         <button type='submit' className='btn btn-primary btn-sm' disabled={save.isPending || !valid}>
-          {(save.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+          {(save.isPending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
           Save login
         </button>
       </div>
@@ -1309,7 +1309,7 @@ function ReplaceCookiesForm({ identity, patch, onDone }: {identity: Identity, pa
       <div className='mt-4 flex justify-end gap-2'>
         <button type='button' className='btn btn-secondary btn-sm' onClick={onDone} disabled={patch.isPending}>Cancel</button>
         <button type='submit' className='btn btn-primary btn-sm' disabled={patch.isPending || !cookies.trim()}>
-          {(patch.isPending && mine) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+          {(patch.isPending && mine) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
           Save cookies
         </button>
       </div>
@@ -1357,7 +1357,7 @@ function MoveIdentityForm({ identity, data, patch, onDone }: {identity: Identity
       <div className='mt-4 flex justify-end gap-2'>
         <button type='button' className='btn btn-secondary btn-sm' onClick={onDone} disabled={patch.isPending}>Cancel</button>
         <button type='submit' className='btn btn-primary btn-sm' disabled={patch.isPending || !valid}>
-          {(patch.isPending && mine) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+          {(patch.isPending && mine) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
           Move
         </button>
       </div>
@@ -1488,7 +1488,7 @@ function AddIdentityDialog({ data, onShowProxies, onClose, onAdded }: {
         <div className='mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
           <button type='button' className='btn btn-secondary' onClick={onClose} disabled={create.isPending}>Cancel</button>
           <button type='submit' className='btn btn-primary' disabled={create.isPending || !valid}>
-            {(create.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+            {(create.isPending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
             Add identity
           </button>
         </div>
@@ -1662,7 +1662,7 @@ function UploadCookiesDialog({ data, onClose }: {data: AdminIdentities, onClose:
             disabled={sending !== null || !pending.length}
             onClick={() => void send()}
           >
-            {(sending !== null) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+            {(sending !== null) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
             {(sending !== null) ? `Save ${sending.toLocaleString()}` : (run) ? `Retry ${pending.length.toLocaleString()}` : `Save ${pending.length.toLocaleString()}`}
           </button>
         </div>

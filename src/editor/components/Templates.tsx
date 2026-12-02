@@ -60,7 +60,7 @@ function UnlockForm({ host, template, onUnlocked }: {
           <PasswordInput id={id} value={password} onChange={setPassword} autoComplete='current-password' autoFocus/>
         </div>
         <button type='submit' className='btn btn-primary shrink-0' disabled={!password || pending}>
-          {(pending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : <LockOpen aria-hidden className='size-4'/>}
+          {(pending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : <LockOpen aria-hidden className='size-4'/>}
           {t('editor.template.unlock')}
         </button>
       </div>
@@ -198,7 +198,7 @@ function LockDialog({ host, template, onSaved, onClose }: {
           ) : null}
           <button type='button' className='btn btn-secondary sm:ml-auto' onClick={onClose} disabled={Boolean(pending)}>{t('common.cancel')}</button>
           <button type='submit' className='btn btn-primary' disabled={short || Boolean(pending)}>
-            {(pending === 'lock') ? <Spinner className='size-4 border-white/40 border-t-white'/> : <Lock aria-hidden className='size-4'/>}
+            {(pending === 'lock') ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : <Lock aria-hidden className='size-4'/>}
             {(template.locked) ? t('editor.template.lock_change') : t('editor.template.lock')}
           </button>
         </div>

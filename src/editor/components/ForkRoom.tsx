@@ -65,7 +65,7 @@ function ForkDialog({ host, state, onClose }: {host: EditorHost, state: ReturnTy
         <div className='flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
           <button type='button' className='btn btn-secondary' onClick={onClose} disabled={pending}>{t('common.cancel')}</button>
           <button type='submit' className='btn btn-primary' disabled={!ready || pending}>
-            {(pending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : <GitFork aria-hidden className='size-4'/>}
+            {(pending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : <GitFork aria-hidden className='size-4'/>}
             {t('editor.fork.create')}
           </button>
         </div>

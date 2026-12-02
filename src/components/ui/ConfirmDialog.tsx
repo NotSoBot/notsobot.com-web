@@ -97,7 +97,7 @@ export function ConfirmDialog({
             disabled={!ready || pending}
             className={cn('btn', (tone === 'danger') ? 'btn-danger' : 'btn-primary')}
           >
-            {(pending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+            {(pending) ? <Spinner className={cn('size-4', (tone === 'danger') ? 'border-white/40 border-t-white' : 'border-cta-ink/35 border-t-cta-ink')}/> : null}
             {confirmLabel}
           </button>
         </div>

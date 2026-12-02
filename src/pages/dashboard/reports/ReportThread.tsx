@@ -211,7 +211,7 @@ export function ReportThread({ viewer, reporter, messages, loading, error, onRet
             {(draft.length) ? <span className='mr-auto text-xs text-subtle'><CharCounter length={draft.length} max={maxLength}/></span> : null}
             {actions}
             <button type='submit' className='btn btn-primary btn-sm' disabled={!canSend}>
-              {(sending) ? <Spinner className='size-3.5 border-white/40 border-t-white'/> : <Send aria-hidden className='size-3.5'/>}
+              {(sending) ? <Spinner className='size-3.5 border-cta-ink/35 border-t-cta-ink'/> : <Send aria-hidden className='size-3.5'/>}
               {t('thread.send')}
             </button>
           </div>

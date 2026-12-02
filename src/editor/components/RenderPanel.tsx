@@ -195,7 +195,7 @@ export function RenderPanel({ host, documentId, documentFilename, formats, sourc
         </div>
       ) : null}
       <button type='button' className='btn btn-primary min-h-11 w-full' disabled={empty || running || locked} onClick={() => void start()}>
-        {(running) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+        {(running) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
         {(running) ? ((queued) ? t('editor.render.queued') : t('editor.render.rendering')) : t('editor.render')}
       </button>
       {(empty) ? <p className='text-xs text-subtle'>{t('editor.render.empty')}</p> : null}
@@ -343,7 +343,7 @@ function RenderResult({ host, documentId, url, thumbnail, filename, shareName, m
 
       {(host.share) ? (
         <button type='button' disabled={sharing} onClick={() => void onShare()} className={cn(ACTION, 'w-full bg-cta text-cta-ink hover:bg-cta-hover')}>
-          {(sharing) ? <Spinner className='size-4 border-white/40 border-t-white'/> : <Share2 aria-hidden className='size-4'/>}
+          {(sharing) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : <Share2 aria-hidden className='size-4'/>}
           {(sharing) ? t('editor.render.sharing') : t('editor.render.share')}
         </button>
       ) : null}

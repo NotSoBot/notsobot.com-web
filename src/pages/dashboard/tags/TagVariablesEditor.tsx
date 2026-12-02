@@ -345,7 +345,7 @@ function VariableEditor({ tagId, scope, storageType, storageId, initialName, ini
         <div className='flex gap-2'>
           <button type='button' className='btn btn-ghost btn-sm' onClick={onDone} disabled={put.isPending}>{t('common.cancel')}</button>
           <button type='submit' className='btn btn-primary btn-sm' disabled={!canSave}>
-            {(put.isPending) ? <Spinner className='size-3.5 border-white/40 border-t-white'/> : null}
+            {(put.isPending) ? <Spinner className='size-3.5 border-cta-ink/35 border-t-cta-ink'/> : null}
             {t((isNew) ? 'dtags.vars.add' : 'common.save')}
           </button>
         </div>

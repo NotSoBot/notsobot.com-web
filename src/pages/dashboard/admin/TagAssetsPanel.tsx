@@ -322,7 +322,7 @@ function TagAssetTextEditor({ tagId, asset, upload, onClose, onSaved }: {
       />
       <div className='mt-2 flex flex-wrap items-center gap-2'>
         <button type='button' className='btn btn-sm btn-primary' disabled={!changed || upload.isPending} onClick={save}>
-          {(upload.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : <Check className='size-4'/>}
+          {(upload.isPending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : <Check className='size-4'/>}
           Save as new file
         </button>
         <button

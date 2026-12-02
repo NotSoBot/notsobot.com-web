@@ -87,7 +87,7 @@ export function HubDetailDialog({ template, missing, failed, onRetry, effectName
           </button>
           <CopyLineButton template={template} labelled/>
           <button type='button' className='btn btn-primary' onClick={onTry} disabled={tryDisabled} data-autofocus>
-            {(trying) ? <Spinner className='size-4 border-white/40 border-t-white'/> : <Wand2 aria-hidden className='size-4'/>}
+            {(trying) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : <Wand2 aria-hidden className='size-4'/>}
             {t('hub.try')}
           </button>
         </div>

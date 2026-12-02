@@ -155,7 +155,7 @@ function ReplaceMediaDialog({ state, generators, onClose }: {state: EditorDocume
           )}
         >
           <button type='button' className='btn btn-primary' disabled={pending} onClick={() => fileRef.current?.click()} data-autofocus>
-            {(pending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : <FileUp aria-hidden className='size-4'/>}
+            {(pending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : <FileUp aria-hidden className='size-4'/>}
             {(pending) ? t('editor.replace.replacing') : t('editor.replace.choose')}
           </button>
           <p className='text-xs text-subtle'>{t('editor.replace.drop')}<span className='pointer-coarse:hidden'> {t('editor.start.paste')}</span></p>

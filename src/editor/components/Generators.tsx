@@ -309,7 +309,7 @@ export function GeneratorForm({ generator, onCancel, onMake, titleId, replacing 
       <div className='flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
         <button type='button' className='btn btn-secondary' onClick={onCancel} disabled={pending}>{cancelLabel ?? t('common.cancel')}</button>
         <button type='submit' className='btn btn-primary' disabled={pending || missingText}>
-          {(pending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+          {(pending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
           {(pending) ? t('editor.generate.making', {name: generator.name}) : submitLabel ?? ((replacing) ? t('editor.replace.make') : t('editor.generate.make'))}
         </button>
       </div>

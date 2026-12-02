@@ -252,7 +252,7 @@ function SaveTemplateDialog({ host, state, documentId, exampleUrl, onClose }: {
             <>
               <button type='button' className='btn btn-secondary' onClick={onClose} disabled={pending}>{t('common.cancel')}</button>
               <button type='submit' className='btn btn-primary' disabled={!name.trim() || passwordShort || emptyQuestion || Boolean(blocked) || pending}>
-                {(pending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+                {(pending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
                 {t('editor.template.create')}
               </button>
             </>

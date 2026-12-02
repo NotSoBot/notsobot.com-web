@@ -359,7 +359,7 @@ export function BulkAddIdentitiesDialog({ data, onClose }: {data: AdminIdentitie
           ) : null}
           <button type='button' className='btn btn-secondary' onClick={onClose} disabled={!!sending}>Cancel</button>
           <button type='button' className='btn btn-primary' disabled={!!sending || !ready.length} onClick={() => void submit()}>
-            {(sending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+            {(sending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
             Add {(addCount) ? addCount.toLocaleString() : ''} identit{(addCount === 1) ? 'y' : 'ies'}
           </button>
         </div>

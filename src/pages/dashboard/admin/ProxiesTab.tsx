@@ -426,12 +426,12 @@ function AddProxiesDialog({ data, onClose }: {data: AdminIdentities, onClose: ()
           <button type='button' className='btn btn-secondary' onClick={onClose} disabled={bulk.isPending}>{(phase === 'applied') ? 'Close' : 'Cancel'}</button>
           {(preview && phase === 'previewed' && changes) ? (
             <button type='submit' className='btn btn-primary' disabled={bulk.isPending}>
-              {(bulk.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+              {(bulk.isPending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
               {(preview.added) ? `Add ${preview.added.toLocaleString()}` : ''}{(preview.added && preview.updated) ? ', ' : ''}{(preview.updated) ? `update ${preview.updated.toLocaleString()}` : ''}
             </button>
           ) : (phase !== 'applied') ? (
             <button type='submit' className='btn btn-primary' disabled={bulk.isPending || !lineCount}>
-              {(bulk.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+              {(bulk.isPending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
               Preview {(lineCount) ? lineCount.toLocaleString() : ''}
             </button>
           ) : null}
@@ -576,7 +576,7 @@ function EditProxiesDialog({ data, proxyIds, onClose }: {data: AdminIdentities, 
         <div className='mt-6 flex justify-end gap-2'>
           <button type='button' className='btn btn-secondary' onClick={onClose} disabled={patch.isPending}>Cancel</button>
           <button type='submit' className='btn btn-primary' disabled={patch.isPending || !anything}>
-            {(patch.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+            {(patch.isPending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
             Save
           </button>
         </div>
@@ -671,7 +671,7 @@ function AssignDialog({ data, proxyIds, onClose }: {data: AdminIdentities, proxy
               });
             }}
           >
-            {(assign.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+            {(assign.isPending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
             Assign to {service}
           </button>
         </div>
@@ -968,7 +968,7 @@ function ProxyModal({ proxy, onClose }: {proxy: IdentityProxyItem, onClose: () =
             <div className='mt-4 flex justify-end gap-2'>
               <button type='button' className='btn btn-secondary btn-sm' onClick={stopEditing} disabled={patch.isPending}>Cancel</button>
               <button type='submit' className='btn btn-primary btn-sm' disabled={patch.isPending || !valid}>
-                {(patch.isPending) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+                {(patch.isPending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
                 Save
               </button>
             </div>

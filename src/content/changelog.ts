@@ -28,6 +28,21 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-12-02',
+    title: 'Offline Flag Guesser & Letter Trail, photoreal 3D Mancala, Star Cluster Ball rail placement, in-place game menus',
+    items: [
+      {kind: 'new', text: 'Offline solo modes for Flag Guesser (with a confirmation before downloading all 248 flags), Letter Trail and Lentil Sort so every game on notsogames.com/offline can be played without a connection.'},
+      {kind: 'improved', text: 'Mancala now defaults to a photoreal 3D carved acacia wood board with cat\'s-eye glass marbles, inlaid player-side bars and a 3D | 2D view switch.'},
+      {kind: 'improved', text: 'Star Cluster Ball replaces the floating lane slider with direct tap-or-drag placement along the launch rail and a pulled-back Top view.'},
+      {kind: 'improved', text: 'Flag Guesser\'s finished-screen world map has zoomable, numbered mini-flag pins linked to the cards below, highlights only the selected country instead of the whole continent, and keeps your zoom level when you click another flag.'},
+      {kind: 'improved', text: 'Game pages on notsogames.com now open Play solo, Start a room, Pass & play and Local Wi-Fi menus in place instead of redirecting you to the Rooms page.'},
+      {kind: 'improved', text: 'The notsogames.com home page is cleaner (linking straight to Games, Rooms, Your points and Leaderboard), the Guides pages show full-colour game app icons, and directory cards on /offline have direct pack download buttons alongside one-click Chromium app install and automatic persistent storage.'},
+      {kind: 'improved', text: 'Play solo screens in Star Cluster Ball, Darts, Hong Kong Mahjong, Riichi Mahjong, Rummage, Lentil Sort and Scratch Offs now show the game\'s title in the header and browser tab.'},
+      {kind: 'fixed', text: 'White-on-light button spinner contrast across primary buttons on notsobot.com and notsogames.com, plus muted Poker seat pill contrast.'},
+      {kind: 'fixed', text: 'Rummage clicks near the left and right edges landing off-target on wide screens, Flag Guesser\'s homepage demo clipping its stamp, and hero showcase transitions flashing static artwork between demos.'},
+    ],
+  },
+  {
     date: '2026-12-01',
     title: 'Star Cluster Ball, Scratch Offs, Offline & downloads, Riichi Mahjong, Rummage, Lentil Sort, Darts, Archery, Chess, Mahjong, Backwater',
     items: [

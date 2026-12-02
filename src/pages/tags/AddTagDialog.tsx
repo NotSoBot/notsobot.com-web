@@ -209,7 +209,7 @@ export function AddTagDialog({ tag, verified, onClose }: {tag: Pick<Tag, 'id' | 
           <div className='mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
             <button type='button' className='btn btn-secondary' onClick={onClose} disabled={add.isPending}>{t('common.cancel')}</button>
             <button type='submit' className='btn btn-primary' disabled={!trimmedName || add.isPending || awaitingServers}>
-              {(add.isPending || awaitingServers) ? <Spinner className='size-4 border-white/40 border-t-white'/> : null}
+              {(add.isPending || awaitingServers) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
               {t('tags.add.submit')}
             </button>
           </div>

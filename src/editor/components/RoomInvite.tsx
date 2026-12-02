@@ -131,7 +131,7 @@ export function RoomInviteDialog({ inviter, onClose }: {inviter: RoomInviter, on
           </button>
           {(bound.post) ? (
             <button type='button' className='btn btn-primary flex-1' disabled={busy} onClick={() => void run('post')}>
-              {(pending === 'post') ? <Spinner className='size-4 border-white/40 border-t-white'/> : <MessageSquarePlus aria-hidden className='size-4'/>}
+              {(pending === 'post') ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : <MessageSquarePlus aria-hidden className='size-4'/>}
               {t('editor.invite.post')}
             </button>
           ) : null}
