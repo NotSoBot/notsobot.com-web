@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { AuthStatus } from '@/auth/AuthContext';
 
-import { handoffScreen, handoffStep, type HandoffInput, type HandoffRequest } from './handoffScreen';
+import { handoffLoginOptions, handoffScreen, handoffStep, type HandoffInput, type HandoffRequest } from './handoffScreen';
 
 
 const AUTH: ReadonlyArray<AuthStatus> = ['anonymous', 'loading', 'authenticated', 'error'];
@@ -63,5 +63,10 @@ describe('the handoff page', () => {
   it('logs in again on Try again when the failed request had cleared the session', () => {
     // a 401 clears the token, Try again puts the request back to idle
     expect(handoffStep(input({auth: 'anonymous', request: 'idle'}))).toBe('login');
+  });
+
+  it('asks for guilds only when reauthenticating for the server list', () => {
+    expect(handoffLoginOptions(false)).toBeUndefined();
+    expect(handoffLoginOptions(true)).toEqual({scopes: ['guilds']});
   });
 });

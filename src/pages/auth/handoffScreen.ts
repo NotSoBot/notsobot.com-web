@@ -1,6 +1,6 @@
 // What the sign-in handoff page (HandoffPage.tsx) shows and does next, from the link, the site's login and the code
 // request. Pure, so every combination can be checked without a browser (handoffScreen.test.ts)
-import type { AuthStatus } from '@/auth/AuthContext';
+import type { AuthStatus, LoginOptions } from '@/auth/AuthContext';
 
 
 // the one-time code's request: not asked for yet, on its way, or it failed (the page offers to try again)
@@ -51,4 +51,10 @@ export function handoffStep({ authEnabled, validLink, auth, reauth, request }: H
     return 'login';
   }
   return (auth === 'authenticated') ? 'request' : 'wait';
+}
+
+
+// Only ask Discord for `guilds` when `reauth=guilds` explicitly requests the server list; initial handoff logins start with `identify` only.
+export function handoffLoginOptions(reauth: boolean): LoginOptions | undefined {
+  return (reauth) ? {scopes: ['guilds']} : undefined;
 }

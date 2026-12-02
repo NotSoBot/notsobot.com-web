@@ -9,7 +9,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { Toggle } from '@/components/ui/form';
 import { useActivityLanguage } from '@/editor/activityLanguage';
 import { LANGUAGE_NAMES, useI18n } from '@/i18n';
-import { setActivityPrefs, useActivityPrefs, type CupTossThrowPref, type DartsThrowPref, type LobbyRulesPref, type PoolShotPref } from '@/lib/activityPrefs';
+import { setActivityPrefs, useActivityPrefs, type CupTossThrowPref, type DartsThrowPref, type LobbyRulesPref, type PoolShotPref, type StarClusterBallRollPref } from '@/lib/activityPrefs';
 import { cn } from '@/lib/utils';
 
 import { forgetPlayedGames } from './howTo';
@@ -79,6 +79,10 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
   const dartsThrowOptions: Array<{value: DartsThrowPref, label: string}> = [
     {value: 'flick', label: t('games.settings.darts_flick')},
     {value: 'aim', label: t('games.settings.darts_aim')},
+  ];
+  const scbRollOptions: Array<{value: StarClusterBallRollPref, label: string}> = [
+    {value: 'sling', label: t('games.settings.scb_sling')},
+    {value: 'flick', label: t('games.settings.scb_flick')},
   ];
 
   return (
@@ -288,6 +292,22 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
             label={t('games.settings.darts_checkout_hint')}
             description={t('games.settings.darts_checkout_hint_desc')}
           />
+        </section>
+
+        {/* Star Cluster Ball's roll input */}
+        <section aria-labelledby={`${titleId}-scb`} className='flex flex-col gap-2'>
+          <h3 id={`${titleId}-scb`} className='section-label'>{t('games.settings.scb')}</h3>
+          <span aria-hidden className='text-sm font-medium text-fg'>{t('games.settings.scb_roll')}</span>
+          <Segmented
+            label={t('games.settings.scb_roll')}
+            value={prefs.starClusterBallRollStyle}
+            options={scbRollOptions}
+            onChange={(value) => {
+              setReset(false);
+              setActivityPrefs({starClusterBallRollStyle: value as StarClusterBallRollPref});
+            }}
+          />
+          <p className='text-xs text-subtle'>{t(`games.settings.scb_${prefs.starClusterBallRollStyle}_hint`)}</p>
         </section>
       </div>
     </Modal>

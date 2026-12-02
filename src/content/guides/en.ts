@@ -2439,6 +2439,126 @@ export const GUIDES_ENGLISH: GuideBook = {
         },
       ],
     },
+    'star-cluster-ball': {
+      title: 'Star Cluster Ball',
+      summary: 'Two players roll spheres uphill along a 5° tilted wooden slab into three seven-pocket cradles. Pot beside seated balls for 2× Adjacent or thread a single empty gap for 3× Gap.',
+      quick: [
+        'Roll uphill from your split launch lane with **Sling** (pull back behind your ball and release) or **Flick** (swipe upward). Press **Top** or `V` anytime to check pocket gaps from overhead.',
+        'Three cradles sit uphill worth **1**, **2**, and **3** base points (`7` pockets each). An empty cradle pays **1× Breaker**; landing right beside a seated ball pays **2× Adjacent**; filling a 1-slot gap between two balls pays **3× Gap**.',
+        'Score a **Breaker**, **2× Adjacent**, or **3× Gap** — or nudge a ball into a cradle — and you **keep rolling**. An **Isolated 1×** into a non-empty row or a miss ends your turn.',
+        'A ball resting on the wood without rolling back is **perched**: your own perched ball gives you another roll, while freeing an opponent’s perched ball awards them any pot it drops into.',
+        'In **2 halves** (default), both players swap launch lanes and ball colors at halftime. Ties trigger a alternating sudden-death **shootout**.',
+        'A win adds 12 to your [game points](guide:game-points), a tie 6, a loss 3 (at least 8 scored rolls against another person).',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Star Cluster Ball is played in rooms in NotSoBot’s Discord Activity and on notsogames.com, like [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Use `/games play` in a channel, or open NotSoBot from Discord’s app launcher and choose **Games**.',
+              'Select **Star Cluster Ball** on the Games tab.',
+              'Join an open seat, press **Quick play**, or start your own room with **New room**.',
+              'Once two seats are filled (with a person or a NotSoBot), the host presses **Start game**. Anyone else entering watches.',
+            ]},
+            {kind: 'text', text: 'Both players share one inclined 5° wooden table divided at the foul line into a **left** launch lane and a **right** launch lane.'},
+          ],
+        },
+        {
+          id: 'rolling',
+          title: 'Rolling & aiming',
+          blocks: [
+            {kind: 'text', text: 'Slide horizontally anywhere along your lane to choose your starting position, then release your ball uphill. Gravity pulls too-soft shots back down the ramp; hard bank shots ricochet off side cushions and metal dividers.'},
+            {kind: 'facts', items: [
+              {label: 'Sling (default)', value: 'Press behind the ball, pull downward to build power and angle your aim along the lane, then release to roll.'},
+              {label: 'Flick', value: 'Swipe upward toward the cradles; your swipe angle sets the path and swipe speed sets power.'},
+              {label: 'Top view (V)', value: 'Tap the view toggle under the score strip (or press V) to tilt down over the 21 pockets when eyeing tight gaps.'},
+            ]},
+            {kind: 'text', text: 'On a keyboard, `←` / `→` shift your lane position, `↑` / `↓` adjust angle or press **Space** to release. Switch between **Sling** and **Flick** anytime below the board or in Settings.'},
+            {kind: 'tip', text: 'Hosts can set the **Aim guide** to **Short line** (default), **Full arc** (previews the gravity curve), or **Off**.'},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Cradles & cluster bonuses',
+          blocks: [
+            {kind: 'text', text: 'All three arched cradles hold **7 pockets** stacked uphill at values **1**, **2**, and **3**. Both players share every ball seated on the table — opponents’ balls create 2× and 3× patterns for you too.'},
+            {kind: 'list', items: [
+              '**Breaker (1× base):** potting into a completely empty cradle scores 1× tier points and gives you **another roll**.',
+              '**Adjacent (2× base):** potting directly next to one seated ball scores **2×** tier points (`2`, `4`, or `6`) and **continues your turn**.',
+              '**Gap (3× base):** threading the open slot between two seated balls scores **3×** tier points (`3`, `6`, or `9`) and **continues your turn**.',
+              '**Isolated (1× base):** potting at least two empty pockets away in a cradle that already has a ball scores 1× tier points and **ends your turn**.',
+              '**Miss:** balls that roll off back down the table score nothing and **end your turn** (returning to the return box in Classic mode).',
+            ]},
+            {kind: 'tip', text: 'Openings that will trigger **2×** or **3×** glow in color inside their empty pockets as soon as it is your roll.'},
+          ],
+        },
+        {
+          id: 'perched',
+          title: 'Perched balls',
+          blocks: [
+            {kind: 'text', text: 'A ball that comes to rest stalled on the sloped wood outside a pocket becomes **perched**.'},
+            {kind: 'list', items: [
+              'If your newly rolled ball stops **perched** without dropping in, your **turn continues** so you can bank it home or nudge your setup.',
+              'Hitting an **opponent’s perched ball** into a pocket scores the pot for **the owner of that perched ball** — so be careful not to feed an opponent a free 2× or 3×!',
+              'Knocking your own perched ball cleanly into a pocket scores normally for you and keeps your streak alive.',
+            ]},
+          ],
+        },
+        {
+          id: 'economy',
+          title: 'Ball supply & the Bell',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: '12-ball rack (default)', value: 'Each player receives a fixed rack of 12 balls per half. Once all 24 balls are rolled (or all 21 pockets fill), the half ends.'},
+              {label: 'Classic + Bell', value: 'Both players share a 12-ball return pool at the bottom of the ramp. Missed rolls return to the supply, and potting the final ball rings the Bell to end the half immediately.'},
+            ]},
+          ],
+        },
+        {
+          id: 'halves',
+          title: 'Halves & tiebreaks',
+          blocks: [
+            {kind: 'text', text: 'A standard match runs **2 halves** (or **1 half** for a quick sprint). After Half 1 finishes, both cradles clear and players swap left/right launch lanes and ball colors so neither side keeps a bank-angle advantage.'},
+            {kind: 'text', text: 'If the match score is tied at the end of the final half, play enters a sudden-death **shootout** where players alternate single rolls until one outscores the other on a round.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'Turn clock',
+          blocks: [
+            {kind: 'text', text: 'Hosts can pick **None**, **15s**, **30s** (default), or **60s** per roll (global rooms enforce at least 30s). Letting the timer run out fires an automatic straight roll; timing out twice in a row forfeits the match.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing NotSoBot',
+          blocks: [
+            {kind: 'text', text: 'Tap **Play solo** on Star Cluster Ball to play offline in your browser against NotSoBot at **Easy**, **Normal**, or **Hard**. Rooms also let hosts fill the empty seat with an Easy or Normal NotSoBot.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Match length', value: '2 halves (default, with halftime lane swap) or 1 half.'},
+              {label: 'Ball supply', value: '12-ball rack (default) or Classic + Bell.'},
+              {label: 'Aim guide', value: 'Short line (default), Full arc, or Off.'},
+              {label: 'Turn clock', value: 'None, 15s, 30s (default), or 60s.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [
+            {kind: 'text', text: 'Win: **12**, tie: **6**, loss: **3** [game points](guide:game-points) when at least **8 rolls** have been played against another human player. Global rooms against NotSoBots adjust points by difficulty; server bot games and offline solo add none.'},
+          ],
+        },
+      ],
+    },
     'pool': {
       title: 'Pool',
       summary: 'Two players, or two teams of two, take turns at a pool table seen from above. Pot your group and then the 8 in the pocket you call, or play 9-ball and pot the 9.',
@@ -2971,6 +3091,135 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Scoring and points',
           blocks: [
             {kind: 'text', text: 'In Race, points reward clearing the scene, beating other players, and claiming first-finder bonuses. In Scramble, each claim adds points and finishing first overall adds a win bonus toward your [game points](guide:game-points).'},
+          ],
+        },
+      ],
+    },
+    'lentil-sort': {
+      title: 'Lentil Sort',
+      summary: 'Separate mixed orange lentils and white rice with twin bamboo chopsticks in Co-op shared boards, Versus races, or solo Zen and Timed runs.',
+      quick: [
+        'Push orange lentils into the left tray and white rice into the right tray without mixing either side.',
+        'On desktop, click and drag to sweep with the chopsticks, hold Shift or right-drag to switch between Scoop and Poke, and scroll to adjust stick gap.',
+        'On touchscreens, drag with one finger using Scoop/Poke or pinch with two fingers to grip and carry grains directly between trays.',
+        'Choose Co-op Shared Table to sort one pile together live, or Versus Race to sprint seeded piles against friends.',
+        'Purity tracks how clean each tray is; hit **100%** sorted at full purity to clear the board.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a game',
+          blocks: [
+            {kind: 'text', text: 'Open a Lentil Sort room on notsogames.com or in Discord with `/games play`, join an open room, or click **Play solo** to jump straight onto a mat.'},
+            {kind: 'steps', items: [
+              'Choose **Co-op** (one shared board for 1–4 players) or **Versus** (head-to-head race on identical seeded piles).',
+              'Pick a pile size (**Small**, **Classic**, **Large**, or **Giant**) in the lobby.',
+              'Sort every orange lentil left and every grain of white rice right.',
+            ]},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Chopstick controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Desktop drag', value: 'Drag with the mouse to sweep grains; hold **Right-click** or **Shift** for Precision Poke; use the mouse wheel to widen or narrow the chopsticks.'},
+              {label: 'One-finger touch', value: 'Drag anywhere on the mat in **Scoop** or **Poke** mode, or switch the gap preset (`Narrow`, `Mid`, `Wide`) on the bottom pill.'},
+              {label: 'Two-finger touch', value: 'Place two fingers on the mat to control both chopstick tips directly: pinch to grab clusters and release to drop them in a tray.'},
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Co-op & Versus rooms',
+          blocks: [
+            {kind: 'list', items: [
+              '**Co-op Shared Table:** Up to 4 players share a single mat live and see each other’s bamboo chopsticks pushing grains across the board.',
+              '**Versus Race:** Each player gets an identical seeded board. Reach **100%** sorted first with clean trays to win the race.',
+              '**Watching:** Anyone joining after seats fill or choosing Watch sees every chopstick and tray updating live.',
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Solo Zen & Timed',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Zen', value: 'Sort at your own pace with a rising stopwatch and shuffle anytime.'},
+              {label: 'Timed', value: 'Clear the pile before the countdown expires.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Points and invites',
+          blocks: [
+            {kind: 'text', text: 'Lentil Sort is relaxed table play with no game points staked. Send a room invite link or invite your server channel straight from the lobby.'},
+          ],
+        },
+      ],
+    },
+    'scratch-offs': {
+      title: 'Scratch Offs',
+      summary: 'Scratch holographic lottery and NotSoBot/Pip parody tickets on a cutting mat with coins, keys, and a metal scratcher stylus — solo or on a Live Scratch Table.',
+      quick: [
+        'Pick a tool from the dock (**Fingernail**, **Penny**, **Quarter**, **House Key**, **Metal Stylus**, **Squeegee**, **Brass Roller**, **Micro-Buffer**, or **Gold Medallion**) and drag to scratch.',
+        'Lighter tools need 2–3 passes on thick $20–$100 foil; the **Metal Stylus** and **Squeegee** slice cleanly in one pass.',
+        'Scratch the bottom barcode and press **Scan (S)** to validate your payout and bank your winnings.',
+        'Press **B** to brush curled foil shavings off the mat, or open the **Kiosk (K)** to switch between **Bankroll**, **Zen**, **Daily Ticket**, **Arcade** odds, and **Realistic** odds.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a scratch',
+          blocks: [
+            {kind: 'text', text: 'Open a Scratch Offs table on notsogames.com or in Discord with `/games play`, join an open table, or click **Play solo** to jump straight onto the cutting mat.'},
+            {kind: 'steps', items: [
+              'In **Bankroll** mode, start with **$30** play cash (with a free **Change Jar** refill if you ever hit $0) and unlock tools, mats, and higher-stakes rolls.',
+              'In **Zen Free Play**, all 8 cards, 9 tools, and 5 tabletop mats are unlocked right away.',
+              'Scratch the ticket and scan the bottom barcode to validate and bank any win.',
+            ]},
+          ],
+        },
+        {
+          id: 'tools',
+          title: 'Tools and barcode scanning',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Coins & Fingernail', value: 'Fingernail and Penny are unlocked from the start; Quarter and House Key unlock early.'},
+              {label: 'Metal Stylus & Squeegee', value: 'The angled stainless-steel scratcher pen slices thick $20–$100 foil in a single pass without scuffing the barcode.'},
+              {label: 'Dust & Barcode', value: 'Brush shavings off with **B** anytime. Rough tools scrubbed hard across the barcode trigger a playful scuff warning, never losing a real win.'},
+            ]},
+          ],
+        },
+        {
+          id: 'cards',
+          title: 'Ticket types & odds',
+          blocks: [
+            {kind: 'list', items: [
+              '**$1 Lucky Pennies:** Classic Match 3.',
+              '**$2 Pip’s Lily Luck:** Beat Pip’s roll across 6 rows or reveal a Crown.',
+              '**$5 Cashword Classic & Mega Bingo:** Full 9×9 crossword and dual 5×5 caller Bingo.',
+              '**$10–$100 Multipliers:** **NotSoBot 10X Glitch**, **Holiday Bonus 200X**, **Vault Breaker**, and **Black Diamond VIP**.',
+              '**Arcade vs. Realistic Odds:** Arcade (~46% hit rate) is default; toggle Realistic (~26% hit rate) anytime.',
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Live Scratch Table & Pack Battle',
+          blocks: [
+            {kind: 'list', items: [
+              '**Live Scratch Table (Co-op):** Up to 6 seated players (plus unlimited watchers) share one cutting mat live, with optional **Host Spotlight** and reactions.',
+              '**Pack Battle (5x):** Everyone scratches the same seeded 5-ticket pack and races total winnings.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Play cash & invites',
+          blocks: [
+            {kind: 'text', text: 'Scratch Offs uses pure in-game play money with zero real-money wagering and zero global game points. Invite friends to your table directly from the lobby or table sheet.'},
           ],
         },
       ],

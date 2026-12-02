@@ -8,12 +8,12 @@
 // Each language is a whole book (en.ts, es.ts, pt.ts), so a guide or section missing in one is a type error.
 
 
-export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'pool', 'poker', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'hold-the-line', 'loose-ends', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'game-points', 'retro', 'linux', 'media-editor'] as const;
+export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'pool', 'poker', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'lentil-sort', 'scratch-offs', 'hold-the-line', 'loose-ends', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'game-points', 'retro', 'linux', 'media-editor'] as const;
 export type GuideSlug = typeof GUIDE_SLUGS[number];
 
 // where each guide's page is (notsogames-plan.md): the games' on notsogames.com, the media editor's on notsobot.com. Both
 // sites put a guide at `/guides/<slug>`
-export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'pool', 'poker', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'hold-the-line', 'loose-ends', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
+export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'pool', 'poker', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'lentil-sort', 'scratch-offs', 'hold-the-line', 'loose-ends', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
 export type GameGuideSlug = typeof GAME_GUIDE_SLUGS[number];
 export const SITE_GUIDE_SLUGS = ['media-editor'] as const satisfies ReadonlyArray<GuideSlug>;
 export type SiteGuideSlug = typeof SITE_GUIDE_SLUGS[number];
@@ -53,6 +53,7 @@ export interface GuideSectionIds {
   'dots-and-boxes': 'starting' | 'playing' | 'boxes' | 'chains' | 'winning' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
   'sea-battle': 'starting' | 'placing' | 'firing' | 'sinking' | 'salvo' | 'winning' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
   'darts': 'starting' | 'throwing' | '501-and-301' | 'cricket' | 'clock' | 'legs' | 'checkout' | 'clock-timer' | 'solo' | 'settings' | 'rooms',
+  'star-cluster-ball': 'starting' | 'rolling' | 'scoring' | 'perched' | 'economy' | 'halves' | 'clock' | 'solo' | 'settings' | 'rooms',
   'pool': 'starting' | 'shooting' | 'spin' | 'eight-ball' | 'nine-ball' | 'fouls' | 'aim-guide' | 'doubles' | 'races' | 'clock' | 'solo' | 'settings' | 'rooms',
   'poker': 'starting' | 'hands' | 'variants' | 'betting' | 'helper' | 'controls' | 'solo' | 'settings' | 'rooms',
   'archery': 'starting' | 'shooting' | 'wind' | 'scoring' | 'shootoff' | 'controls' | 'solo' | 'settings' | 'rooms',
@@ -60,6 +61,8 @@ export interface GuideSectionIds {
   'mahjong': 'starting' | 'tiles' | 'playing' | 'claims' | 'winning' | 'faan' | 'flowers' | 'helper' | 'settings' | 'solo' | 'rooms',
   'riichi': 'starting' | 'tiles' | 'playing' | 'riichi' | 'yaku' | 'furiten' | 'dora' | 'scoring' | 'helper' | 'settings' | 'solo' | 'rooms',
   'rummage': 'starting' | 'modes' | 'clues' | 'controls' | 'hints' | 'solo' | 'settings' | 'rooms',
+  'lentil-sort': 'starting' | 'controls' | 'modes' | 'solo' | 'rooms',
+  'scratch-offs': 'starting' | 'tools' | 'cards' | 'modes' | 'rooms',
   'hold-the-line': 'starting' | 'slates' | 'drawing' | 'go' | 'bolts' | 'hearts' | 'dangers' | 'hazards' | 'stars' | 'progress',
   'loose-ends': 'starting' | 'threads' | 'crossing' | 'buttonholes' | 'keys' | 'stars' | 'hints' | 'boards' | 'daily' | 'progress',
   'twin-stacks': 'starting' | 'free' | 'matching' | 'tiles' | 'helpers' | 'keys' | 'levels' | 'progress',

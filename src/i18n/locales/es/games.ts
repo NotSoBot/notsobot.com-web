@@ -94,6 +94,12 @@ export const Games: Record<keyof typeof English, string> = {
   'games.settings.darts_aim_hint': 'Mantén pulsado sobre la diana para afirmar la mano, arrastra al objetivo y suelta.',
   'games.settings.darts_checkout_hint': 'Guía de cierre',
   'games.settings.darts_checkout_hint_desc': 'Muestra los dobles sugeridos para cerrar en 501 y 301.',
+  'games.settings.scb': 'Star Cluster Ball',
+  'games.settings.scb_roll': 'Tiro',
+  'games.settings.scb_sling': 'Tirachinas',
+  'games.settings.scb_flick': 'Deslizar',
+  'games.settings.scb_sling_hint': 'Arrastra hacia atrás desde la bola, apunta por el carril y suelta: cuanto más atrás, más fuerza.',
+  'games.settings.scb_flick_hint': 'Desliza hacia arriba hacia los arcos: el ángulo dirige el tiro y la velocidad marca la fuerza.',
   'games.settings.profile': 'Perfil de Discord',
   'games.settings.profile_status': 'Mostrar lo que hago en mi perfil de Discord',
   'games.settings.profile_status_hint': 'Le pide permiso a Discord para mostrar tu estado también en mensajes directos y canales de texto. Sin ese permiso, Discord solo lo muestra en algunos canales de voz.',
@@ -235,6 +241,9 @@ export const Games: Record<keyof typeof English, string> = {
   'games.mahjongHk.title': 'Mahjong',
   'games.riichi.title': 'Riichi Mahjong',
   'games.rummage.title': 'Rummage',
+  'games.lentilSort.title': 'Lentil Sort',
+  'games.scratchOffs.title': 'Scratch Offs',
+  'games.starClusterBall.title': 'Star Cluster Ball',
   'games.retro.title': 'Retro',
 
   // Letter Trail (src/activity-games/LetterTrail.tsx)

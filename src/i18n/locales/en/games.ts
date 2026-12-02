@@ -98,6 +98,12 @@ export const Games = {
   'games.settings.darts_aim_hint': 'Press anywhere on the board, hold to settle your hand, drag onto your target and release.',
   'games.settings.darts_checkout_hint': 'Checkout hint',
   'games.settings.darts_checkout_hint_desc': 'Show suggested doubles and finishes in 501 and 301.',
+  'games.settings.scb': 'Star Cluster Ball',
+  'games.settings.scb_roll': 'Roll',
+  'games.settings.scb_sling': 'Sling',
+  'games.settings.scb_flick': 'Flick',
+  'games.settings.scb_sling_hint': 'Drag down behind the ball, aim along the lane and release: pulling further back rolls harder.',
+  'games.settings.scb_flick_hint': 'Flick upward toward the cradles: swipe direction aims and swipe speed sets power.',
   // the Discord profile switch (ProfileStatusSection): the permission for the profile line, the shell's (src/activity/shell.ts `profileStatus`)
   'games.settings.profile': 'Discord profile',
   'games.settings.profile_status': 'Show what I’m doing on my Discord profile',
@@ -242,6 +248,9 @@ export const Games = {
   'games.mahjongHk.title': 'Mahjong',
   'games.riichi.title': 'Riichi Mahjong',
   'games.rummage.title': 'Rummage',
+  'games.lentilSort.title': 'Lentil Sort',
+  'games.scratchOffs.title': 'Scratch Offs',
+  'games.starClusterBall.title': 'Star Cluster Ball',
   'games.retro.title': 'Retro',
 
   // Letter Trail (src/activity-games/LetterTrail.tsx)

@@ -34,20 +34,24 @@ export interface ActivityPrefs {
   dartsThrowStyle: DartsThrowPref,
   // Darts' x01 checkout route helper pill (on by default)
   dartsCheckoutHint: boolean,
+  // Star Cluster Ball's roll: pull back sling or flick up (the default sling)
+  starClusterBallRollStyle: StarClusterBallRollPref,
 }
 
 export type CupTossThrowPref = 'pull' | 'flick';
 export type PoolShotPref = 'pull' | 'bar';
 export type DartsThrowPref = 'flick' | 'aim';
+export type StarClusterBallRollPref = 'sling' | 'flick';
 
 const STORAGE_KEY = 'nsb.activity.prefs';
 
-export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true};
+export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling'};
 
 const LOBBY_RULES: ReadonlyArray<LobbyRulesPref> = ['until_played', 'always', 'never'];
 const CUP_TOSS_THROWS: ReadonlyArray<CupTossThrowPref> = ['flick', 'pull'];
 const POOL_SHOTS: ReadonlyArray<PoolShotPref> = ['pull', 'bar'];
 const DARTS_THROWS: ReadonlyArray<DartsThrowPref> = ['flick', 'aim'];
+const SCB_ROLLS: ReadonlyArray<StarClusterBallRollPref> = ['sling', 'flick'];
 
 
 // what's saved, null when storage can't be read at all (a value that isn't ours reads as the defaults)
@@ -80,6 +84,7 @@ function readStored(): ActivityPrefs | null {
     poolShot: (POOL_SHOTS.includes(stored.poolShot as PoolShotPref)) ? stored.poolShot as PoolShotPref : DEFAULT_ACTIVITY_PREFS.poolShot,
     dartsThrowStyle: (DARTS_THROWS.includes(stored.dartsThrowStyle as DartsThrowPref)) ? stored.dartsThrowStyle as DartsThrowPref : DEFAULT_ACTIVITY_PREFS.dartsThrowStyle,
     dartsCheckoutHint: (typeof stored.dartsCheckoutHint === 'boolean') ? stored.dartsCheckoutHint : DEFAULT_ACTIVITY_PREFS.dartsCheckoutHint,
+    starClusterBallRollStyle: (SCB_ROLLS.includes(stored.starClusterBallRollStyle as StarClusterBallRollPref)) ? stored.starClusterBallRollStyle as StarClusterBallRollPref : DEFAULT_ACTIVITY_PREFS.starClusterBallRollStyle,
   };
 }
 

@@ -9,7 +9,7 @@ import { languagePath, useI18n } from '@/i18n';
 import { apiRequest } from '@/lib/api';
 import { SiteIds, siteOrigin } from '@/sites';
 
-import { handoffScreen, handoffStep, type HandoffRequest } from './handoffScreen';
+import { handoffLoginOptions, handoffScreen, handoffStep, type HandoffRequest } from './handoffScreen';
 import { LoginDisabledMessage } from './LoginPage';
 
 
@@ -41,7 +41,7 @@ export function HandoffPage() {
     }
     started.current = true;
     if (step === 'login') {
-      login(`${Routes.AUTH_HANDOFF}?state=${encodeURIComponent(state)}`, {scopes: ['guilds']});
+      login(`${Routes.AUTH_HANDOFF}?state=${encodeURIComponent(state)}`, handoffLoginOptions(reauth));
       return;
     }
     setRequest('sending');
@@ -54,7 +54,7 @@ export function HandoffPage() {
         setRequest('failed');
       }
     })();
-  }, [step, login, state, gamesOrigin, language]);
+  }, [step, login, state, reauth, gamesOrigin, language]);
 
   const tryAgain = () => {
     if (status === 'error') {

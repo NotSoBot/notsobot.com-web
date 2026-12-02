@@ -2423,6 +2423,126 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         },
       ],
     },
+    'star-cluster-ball': {
+      title: 'Star Cluster Ball',
+      summary: 'Dois jogadores rolam esferas ladeira acima numa mesa de madeira inclinada em 5° até três arcos de sete caçapas. Encaçape ao lado de uma bola para 2× ou feche um vão entre duas para 3×.',
+      quick: [
+        'Role ladeira acima da sua faixa com **Puxar** (puxe para trás da bola e solte) ou **Deslize** (deslize para cima). Toque em **Topo** ou `V` quando quiser olhar os vãos por cima.',
+        'Três arcos ficam na subida valendo **1**, **2** e **3** pontos base (`7` caçapas cada). Arco vazio paga **1× Abertura**; vizinho a uma bola paga **2× Vizinha**; no vão entre duas bolas paga **3× Vão**.',
+        'Faça **Abertura**, **2× Vizinha**, **3× Vão** ou empurre uma bola na caçapa e **continue rolando**. Uma bola **Isolada 1×** num arco já ocupado ou erro passa a vez.',
+        'Uma bola parada na rampa fora das caçapas fica **apoiada**: a sua bola apoiada mantém sua vez, e empurrar a bola apoiada do rival para dentro dá os pontos ao **dono dela**.',
+        'Em **2 tempos** (padrão), os jogadores trocam as faixas esquerda/direita e cores no intervalo. Empates vão para o **desempate** alternado em morte súbita.',
+        'Vencer soma 12 [pontos de jogo](guide:game-points), empatar 6 e perder 3 (ao menos 8 lances pontuados contra outra pessoa).',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começando uma partida',
+          blocks: [
+            {kind: 'text', text: 'Star Cluster Ball é jogado em salas na Atividade do Discord do NotSoBot e em notsogames.com, como [Flag Guesser](guide:flag-guesser).'},
+            {kind: 'steps', items: [
+              'Use `/games play` em um canal ou abra o NotSoBot pelo menu do Discord e escolha **Jogos**.',
+              'Selecione **Star Cluster Ball** na aba Jogos.',
+              'Entre num lugar livre, toque em **Jogo rápido** ou crie sua sala com **Nova sala**.',
+              'Com dois lugares preenchidos (com alguém ou um NotSoBot), quem criou a sala toca em **Iniciar jogo**. Quem entrar depois assiste.',
+            ]},
+            {kind: 'text', text: 'Os dois jogadores dividem a mesa inclinada de 5°, separada na linha de saída entre faixa **esquerda** e faixa **direita**.'},
+          ],
+        },
+        {
+          id: 'rolling',
+          title: 'Rolando e mirando',
+          blocks: [
+            {kind: 'text', text: 'Deslize lateralmente dentro da sua faixa para escolher o ponto de partida e solte a bola ladeira acima. A gravidade traz chutes fracos de volta pela rampa; tacadas anguladas quicam nas bordas laterais e pinos.'},
+            {kind: 'facts', items: [
+              {label: 'Puxar (padrão)', value: 'Pressione atrás da bola, puxe para baixo para regular força e ângulo pela faixa e solte.'},
+              {label: 'Deslize', value: 'Deslize para cima em direção aos arcos; o ângulo mira e a velocidade define a força.'},
+              {label: 'Vista superior (V)', value: 'Toque no botão de vista abaixo do placar (ou pressione V) para ver as 21 caçapas de cima.'},
+            ]},
+            {kind: 'text', text: 'No teclado, `←` / `→` deslocam sua bola na faixa, `↑` / `↓` ajustam a mira e **Espaço** lança. Alterne entre **Puxar** e **Deslize** embaixo da mesa ou em Configurações.'},
+            {kind: 'tip', text: 'O anfitrião pode definir a **Guia de mira** para **Linha curta** (padrão), **Arco completo** (mostra a curva da gravidade) ou **Desligada**.'},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Arcos e bônus de grupo',
+          blocks: [
+            {kind: 'text', text: 'Cada arco tem **7 caçapas** enfileiradas na subida valendo **1**, **2** e **3**. Todas as bolas encaçapadas na mesa são compartilhadas: bolas do adversário também abrem bônus 2× e 3× para você.'},
+            {kind: 'list', items: [
+              '**Abertura (1× base):** encaçapar num arco vazio rende 1× os pontos do arco e dá **outra jogada**.',
+              '**Vizinha (2× base):** cair logo ao lado de uma bola já encaixada multiplica por **2×** (`2`, `4` ou `6`) e **mantém a sua vez**.',
+              '**Vão (3× base):** acertar o espaço vago entre duas bolas encaixadas multiplica por **3×** (`3`, `6` ou `9`) e **mantém a sua vez**.',
+              '**Isolada (1× base):** cair a dois ou mais espaços de distância num arco já ocupado rende 1× e **encerra a sua vez**.',
+              '**Erro:** bolas que voltam até o pé da rampa não pontuam e **passam a vez** (voltando para a caixa de retorno no modo Clássico).',
+            ]},
+            {kind: 'tip', text: 'Na sua vez, caçapas vazias que pagam **2×** ou **3×** brilham em destaque colorido no tabuleiro.'},
+          ],
+        },
+        {
+          id: 'perched',
+          title: 'Bolas apoiadas',
+          blocks: [
+            {kind: 'text', text: 'Se uma bola parar equilibrada na madeira fora das caçapas, ela fica **apoiada**.'},
+            {kind: 'list', items: [
+              'Se a bola que você acabou de rolar ficar **apoiada**, você **ganha outra rolada** para empurrá-la ou aproveitar a posição.',
+              'Acertar uma **bola apoiada do adversário** para dentro dá os pontos ao **dono dela** — cuidado para não entregar um 2× ou 3× de graça!',
+              'Empurrar sua própria bola apoiada numa caçapa pontua normalmente para você e mantém sua sequência.',
+            ]},
+          ],
+        },
+        {
+          id: 'economy',
+          title: 'Suprimento e o Sino',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: '12 bolas fixas (padrão)', value: 'Cada jogador recebe 12 bolas por tempo. Quando as 24 são jogadas (ou as 21 caçapas enchem), o tempo termina.'},
+              {label: 'Clássico + Sino', value: 'Os dois dividem um estoque de 12 bolas na caixa inferior: erros voltam para a caixa e encaçapar a última bola toca o Sino que encerra o tempo na hora.'},
+            ]},
+          ],
+        },
+        {
+          id: 'halves',
+          title: 'Tempos e desempate',
+          blocks: [
+            {kind: 'text', text: 'A partida padrão tem **2 tempos** (ou **1 tempo** para jogos rápidos). No intervalo, os arcos são limpos e os jogadores trocam as faixas esquerda/direita e cores das bolas.'},
+            {kind: 'text', text: 'Se o placar terminar empatado ao fim do último tempo, começa um **desempate** em morte súbita alternando lances até alguém abrir vantagem na rodada.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'Relógio por lance',
+          blocks: [
+            {kind: 'text', text: 'O anfitrião escolhe **Nenhum**, **15 s**, **30 s** (padrão) ou **60 s** por lance (salas globais exigem no mínimo 30 s). Estourar o tempo faz um lance automático reto; dois seguidos perdem a partida.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jogando contra o NotSoBot',
+          blocks: [
+            {kind: 'text', text: 'Toque em **Jogar solo** em Star Cluster Ball para jogar offline no navegador contra o NotSoBot no nível **Fácil**, **Normal** ou **Difícil**. Em salas também dá para adicionar um NotSoBot.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Configurações',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Duração', value: '2 tempos (padrão, com troca no intervalo) ou 1 tempo.'},
+              {label: 'Suprimento', value: '12 bolas fixas (padrão) ou Clássico + Sino.'},
+              {label: 'Guia de mira', value: 'Linha curta (padrão), Arco completo ou Desligada.'},
+              {label: 'Relógio por lance', value: 'Nenhum, 15 s, 30 s (padrão) ou 60 s.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas e pontos',
+          blocks: [
+            {kind: 'text', text: 'Vitória: **12**, empate: **6**, derrota: **3** [pontos de jogo](guide:game-points) com pelo menos **8 roladas** jogadas contra outra pessoa. Salas globais contra NotSoBots ajustam pontos pela dificuldade; salas de servidor com bots e solo não somam.'},
+          ],
+        },
+      ],
+    },
     'pool': {
       title: 'Pool',
       summary: 'Dois jogadores, ou duas duplas, se revezam numa mesa de sinuca vista de cima. Encaçape o seu grupo e depois a 8 na caçapa que você cantar, ou jogue bola 9 e encaçape a 9.',
@@ -2954,6 +3074,135 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           title: 'Pontuação',
           blocks: [
             {kind: 'text', text: 'Corrida pontua conclusão, rivais superados e primeiros achados. Disputa soma cada coleta e um bônus ao primeiro lugar nos seus [pontos de jogo](guide:game-points).'},
+          ],
+        },
+      ],
+    },
+    'lentil-sort': {
+      title: 'Lentil Sort',
+      summary: 'Separe lentilhas laranjas e arroz branco misturados com hashis de bambu em mesas cooperativas, corridas Versus ou partidas solo.',
+      quick: [
+        'Empurre as lentilhas laranjas para a bandeja esquerda e o arroz branco para a direita sem misturar os lados.',
+        'No desktop, clique e arraste para varrer com os hashis, segure Shift ou clique direito para alternar entre Concha e Pinça, e role para ajustar a abertura.',
+        'Em telas de toque, arraste com um dedo em Concha ou Pinça, ou use dois dedos para pinçar e levar grãos direto entre as bandejas.',
+        'Escolha Cooperativo para organizar uma mesa compartilhada ao vivo, ou Versus para disputar montes idênticos.',
+        'A pureza mede o quão limpas estão as bandejas; chegue a **100%** organizado sem misturas para limpar o tabuleiro.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começando uma partida',
+          blocks: [
+            {kind: 'text', text: 'Abra uma sala de Lentil Sort no notsogames.com ou no Discord com `/games play`, entre em uma sala aberta ou clique em **Jogar sozinho**.'},
+            {kind: 'steps', items: [
+              'Escolha **Cooperativo** (mesa compartilhada para 1–4 jogadores) ou **Versus** (corrida em tabuleiros com a mesma semente).',
+              'Escolha o tamanho do monte (**Pequeno**, **Clássico**, **Grande** ou **Gigante**) no lobby.',
+              'Separe todas as lentilhas laranjas para a esquerda e o arroz branco para a direita.',
+            ]},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controles dos hashis',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Mouse', value: 'Arraste para varrer os grãos; segure **botão direito** ou **Shift** para Pinça precisa; use a roda do mouse para abrir ou fechar os hashis.'},
+              {label: 'Um dedo (toque)', value: 'Arraste pelo tapete no modo **Concha** ou **Pinça**, ou troque a abertura (`Estreito`, `Médio`, `Largo`) na barra inferior.'},
+              {label: 'Dois dedos (toque)', value: 'Coloque dois dedos no tapete para controlar as duas pontas direto: junte os dedos para pegar grãos e solte na bandeja.'},
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Salas Cooperativo e Versus',
+          blocks: [
+            {kind: 'list', items: [
+              '**Mesa Compartilhada (Cooperativo):** Até 4 jogadores dividem o mesmo tapete ao vivo e veem os hashis de todos em tempo real.',
+              '**Corrida (Versus):** Cada jogador recebe o mesmo monte inicial. Quem atingir **100%** com bandejas limpas primeiro vence.',
+              '**Assistir:** Quem entra para assistir acompanha todos os hashis e o progresso em tempo real.',
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Solo Zen e Contra o tempo',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Zen', value: 'Separe no seu ritmo com cronômetro crescente e reembaralhe quando quiser.'},
+              {label: 'Contra o tempo', value: 'Limpe o monte antes que o relógio zere.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Pontos e convites',
+          blocks: [
+            {kind: 'text', text: 'Lentil Sort é uma mesa relaxada sem aposta de pontos de jogo. Envie o link da sala ou convide seu canal direto do lobby.'},
+          ],
+        },
+      ],
+    },
+    'scratch-offs': {
+      title: 'Scratch Offs',
+      summary: 'Raspe bilhetes holográficos e paródias do NotSoBot/Pip em uma base de corte com moedas, chaves e estilete metálico — solo ou em mesas ao vivo.',
+      quick: [
+        'Escolha uma ferramenta (**Unha**, **Moeda 1c**, **Moeda 25c**, **Chave**, **Estilete metálico**, **Espátula**, **Rolo**, **Politriz** ou **Medalhão**) e arraste para raspar.',
+        'Ferramentas leves levam 2–3 passadas na folha grossa ($20–$100); o **Estilete metálico** corta em uma passada.',
+        'Raspe o código de barras inferior e aperte **Escanear (S)** para validar seu prêmio.',
+        'Aperte **B** para limpar as raspas, ou abra o **Quiosque (K)** para alternar **Banca**, **Zen**, **Bilhete diário** e chances **Arcade** ou **Realistas**.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começando a raspar',
+          blocks: [
+            {kind: 'text', text: 'Abra uma mesa de Scratch Offs no notsogames.com ou no Discord com `/games play`, entre em uma sala ou clique em **Jogar sozinho**.'},
+            {kind: 'steps', items: [
+              'No modo **Banca**, comece com **$30** fictícios (com recarga grátis se zerar) para liberar ferramentas, bases e bilhetes maiores.',
+              'Em **Zen livre**, os 8 bilhetes, 9 ferramentas e 5 bases já começam liberados.',
+              'Raspe o bilhete e escaneie o código de barras para receber qualquer prêmio.',
+            ]},
+          ],
+        },
+        {
+          id: 'tools',
+          title: 'Ferramentas e leitor',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Moedas e Unha', value: 'Unha e Moeda 1c começam liberadas; Moeda 25c e Chave desbloqueiam cedo.'},
+              {label: 'Estilete e Espátula', value: 'O estilete metálico corta folha grossa em uma passada sem arranhar o código de barras.'},
+              {label: 'Raspas e Código', value: 'Varra as raspas com **B**. Esfregar chave forte no código só exibe um aviso bem-humorado.'},
+            ]},
+          ],
+        },
+        {
+          id: 'cards',
+          title: 'Tipos de bilhetes',
+          blocks: [
+            {kind: 'list', items: [
+              '**$1 Moedas da Sorte:** Clássico de 3 iguais.',
+              '**$2 Sorte do Pip:** Vença o Pip em 6 linhas ou ache uma Coroa.',
+              '**$5 Palavras Cashword e Mega Bingo:** Cruzadinha 9×9 e Bingo duplo 5×5.',
+              '**$10–$100 Multiplicadores:** **NotSoBot 10X Glitch**, **Bônus Festivo 200X**, **Quebra-Cofre** e **Diamante Negro VIP**.',
+              '**Arcade vs. Realista:** Arcade (~46% acerto) por padrão; alterne para Realista (~26%) quando quiser.',
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Mesa ao vivo e Duelo de pacote',
+          blocks: [
+            {kind: 'list', items: [
+              '**Mesa ao vivo:** Até 6 jogadores (e espectadores ilimitados) dividem o mesmo bilhete ao vivo, com **Holofote** opcional e reações.',
+              '**Duelo de pacote (5x):** Todos raspam o mesmo pacote de 5 bilhetes e comparam os ganhos totais.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Dinheiro fictício e convites',
+          blocks: [
+            {kind: 'text', text: 'Scratch Offs usa apenas dinheiro fictício do jogo, sem apostas reais e sem pontos globais. Convide amigos direto da mesa.'},
           ],
         },
       ],

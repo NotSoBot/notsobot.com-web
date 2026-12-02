@@ -29,7 +29,7 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: Array<ChangelogDay> = [
   {
     date: '2026-12-01',
-    title: 'Riichi Mahjong, Rummage, Lentil Sort, offline & local play, Darts, Archery, Chess, Hong Kong Mahjong, Backwater',
+    title: 'Star Cluster Ball, Scratch Offs, Offline & downloads, Riichi Mahjong, Rummage, Lentil Sort, Darts, Archery, Chess, Mahjong, Backwater',
     items: [
       {kind: 'new', text: 'Darts, for two, in the Activity and on notsogames.com: trade three-dart visits in 501, 301, Cricket or Around the Clock on a 3D board, with Flick or Aim throws and a checkout hint. Fill the other seat with NotSoBot, or play solo against Easy, Normal or Hard.'},
       {kind: 'new', text: 'Archery, for two, in the Activity and on notsogames.com: shoot three-arrow ends at the same time across an 18 m to 50 m range with shared wind, figure-eight sway and closest-to-centre shoot-offs. Fill the other seat with NotSoBot, or play solo against Easy, Normal or Hard.'},
@@ -46,6 +46,9 @@ export const CHANGELOG: Array<ChangelogDay> = [
       {kind: 'new', text: 'Vibration feedback across the games on supported devices, with a Vibration switch in the Activity\'s settings and game menus.'},
       {kind: 'new', text: 'Manual Pause in solo games, Pass & play, and online rooms where you\'re playing only against NotSoBots, plus automatic pausing when you open a game\'s guide.'},
       {kind: 'new', text: 'A Copy link button in each game\'s modal and on each game\'s page on notsogames.com to share its notso.games link.'},
+      {kind: 'new', text: 'Star Cluster Ball, for two, in the Activity and on notsogames.com: roll balls uphill into colour-coded cradles on a 3D lane with Sling or Flick controls, cluster bonuses, Classic return pool or Fixed 12-ball rack, halftime swap and sudden-death shootouts. Fill the other seat with NotSoBot, or play solo against Easy, Normal or Hard.'},
+      {kind: 'new', text: 'Scratch Offs, on notsogames.com and in the Activity: scratch virtual tickets solo or together in rooms using nine unlockable tools, a tabletop dock with a 3×3 Tool Kit, card binder, mats and Daily tickets.'},
+      {kind: 'new', text: 'Offline & downloads page at notsogames.com/offline: see which games and browser apps work offline and pre-download packs for Solo & Local Games, Retro Emulator, Local AI Engine and Linux Terminal (Alpine Base) before a flight.'},
       {kind: 'improved', text: 'Show what I\'m doing on my Discord profile now saves to your NotSoBot account settings so your choice follows you across devices.'},
       {kind: 'improved', text: 'Cup Toss touch flicks on phones are calmer so quick thumb flicks don\'t overshoot the cups.'},
       {kind: 'improved', text: 'Playing alone against NotSoBots in a global room now awards global points scaled by bot difficulty, while offline solo matches keep their own solo score and win/loss record. Each game tile shows a crown badge with your total wins.'},
@@ -54,10 +57,17 @@ export const CHANGELOG: Array<ChangelogDay> = [
       {kind: 'improved', text: 'Archery has a bright daytime outdoor range and a floating wind compass above the target.'},
       {kind: 'improved', text: 'Minesweeper supports two-finger pinch-to-zoom and drag-to-pan on mobile, and refuses to open tiles around a number when nearby flags contradict it.'},
       {kind: 'improved', text: 'Okey lets you double-tap or double-click a tile to throw it, and its guide now includes four illustrated winning hand examples.'},
-      {kind: 'improved', text: '`/games points` shows your Riichi Mahjong and Rummage records and stats.'},
+      {kind: 'improved', text: '`/games points` shows your Riichi Mahjong, Rummage and Star Cluster Ball records and stats.'},
+      {kind: 'improved', text: 'Games on mobile now play in an app-style shell with a compact top bar, locked viewport scrolling, Wake Lock and fullscreen support so you don\'t accidentally scroll down to the page footer.'},
+      {kind: 'improved', text: 'Lentil Sort now runs through the shared room system alongside the other games so you can browse, join and host co-op or versus rooms from the same lobby.'},
+      {kind: 'improved', text: 'Two-finger pinch-to-zoom and drag-to-pan on mobile now work in Backwater, Twin Stacks, Lily Pads, Dominoes, Sea Battle and Dots & Boxes, with a reset-zoom button.'},
+      {kind: 'improved', text: 'Game audio across the shared table engine, Scratch Offs, Archery, Backwater, Darts, Poker and Wrecking Day uses warmer, click-free foley and softer reward chimes.'},
+      {kind: 'improved', text: 'Signing in with Discord on notsogames.com now only asks for basic account info (`identify`) until you choose to show your server list.'},
       {kind: 'fixed', text: 'Extra top and bottom margins on iPhone inside Discord\'s Activity, and scrolling on Local AI\'s setup screen.'},
       {kind: 'fixed', text: 'Clicking, double-clicking or dragging tiles, cards or numbers across the games accidentally highlighting text.'},
       {kind: 'fixed', text: 'Audio-only media conversions and MediaScript audio tools failing on files with more than one audio track.'},
+      {kind: 'fixed', text: 'Dropped touches, stuck virtual thumbsticks and accidental touch text selection across multi-touch and hold-to-aim games.'},
+      {kind: 'fixed', text: 'The `/ai` slash command suggesting `/NotSoAI` instead of `/ai` in command hints.'},
     ],
   },
   {
