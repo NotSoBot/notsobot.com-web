@@ -1276,7 +1276,7 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'steps', items: [
               'Robar: pulsa **Robar** o toca el montón para coger la de arriba del centro, o pulsa **Coger** o toca la pila de la izquierda para coger la ficha que te acaban de tirar. La ficha robada espera en el hueco de **Ficha nueva** encima de tu atril.',
               'Ordenar: mueve fichas por tu atril todo lo que quieras, la nueva incluida. Puedes hacerlo en el turno de cualquiera.',
-              'Tirar: levanta una ficha y pulsa **Tirar**, arrástrala a tu pila o toca tu pila mientras está levantada. Tocar una ficha del atril nunca la tira, así que puedes reordenar sin miedo.',
+              'Tirar: toca dos veces una ficha, arrástrala a tu pila o levántala y pulsa **Tirar** (o toca tu pila). Un solo toque en el atril solo levanta o mueve una ficha, así que puedes reordenar sin miedo.',
             ]},
             {kind: 'tip', text: 'Con teclado: Tab hasta tu atril, las flechas recorren sus filas y Enter o Espacio levanta una ficha y la deja en el hueco al que te muevas. Escape devuelve la ficha levantada. **D** roba del centro, **L** coge la ficha de la izquierda, **T** tira la ficha levantada, **F** cierra con ella y **S** muestra el indicador. También funciona un mando: la cruceta o el stick mueven, **A** pulsa y **B** devuelve la ficha. **Start** es **Rendirse**, que antes pregunta.'},
           ],
@@ -1291,6 +1291,48 @@ export const GUIDES_SPANISH: GuideBook = {
               'Con **Siete parejas** activado (por defecto), siete parejas de fichas iguales también cierran. Un okey hace pareja con cualquiera.',
             ]},
             {kind: 'text', text: 'Cuando has robado y las otras catorce forman escaleras y grupos (o siete parejas), tira la decimoquinta al centro: arrástrala al montón, o levántala y pulsa **Cerrar**. La mesa revisa tu atril; si las catorce aún no forman grupos te lo dice sin más, y sigues sin perder nada. Cerrar tirando un okey es un **cierre con okey**.'},
+            {kind: 'okey-hands', items: [
+              {
+                title: 'Escaleras y grupos',
+                caption: 'Dos escaleras (3–4–5 azul y 5–6–7–8 negro), una escalera 12–13–1 roja y un grupo de cuatro 9. Las catorce fichas se agrupan y el 2 amarillo sobra para cerrar.',
+                indicator: 'R7a',
+                rows: [
+                  [['B3a', 'B4a', 'B5a'], ['Y9a', 'R9a', 'K9a', 'B9a']],
+                  [['R12a', 'R13a', 'R1a'], ['K5a', 'K6a', 'K7a', 'K8a']],
+                ],
+                finish: 'Y2a',
+              },
+              {
+                title: 'Okey comodín y falso comodín',
+                caption: 'Con el 7 rojo como indicador, el 8 rojo es el okey comodín: aquí el **8 rojo** hace de 5 negro, mientras que el **falso comodín** ocupa el sitio del 8 rojo en 6–7–8–9 rojo.',
+                indicator: 'R7a',
+                rows: [
+                  [['R6a', 'R7b', 'Xa', 'R9b'], ['K4a', 'R8a', 'K6a']],
+                  [['B11a', 'Y11a', 'K11a'], ['Y1a', 'Y2a', 'Y3a', 'Y4a']],
+                ],
+                finish: 'B10a',
+              },
+              {
+                title: 'Siete parejas',
+                caption: 'Siete parejas iguales también cierran (el 1 azul es el okey tras un 13 azul de indicador, así que empareja con el 9 amarillo). Vale el doble en Cuenta atrás.',
+                indicator: 'B13a',
+                rows: [
+                  [['R4a', 'R4b'], ['Y7a', 'Y7b'], ['K10a', 'K10b'], ['B6a', 'B6b']],
+                  [['R12a', 'R12b'], ['K2a', 'K2b'], ['Y9a', 'B1a']],
+                ],
+                finish: 'K8a',
+              },
+              {
+                title: 'Cierre con okey',
+                caption: 'Cuando las catorce fichas ya se agrupan solas, tirar el **okey** (13 negro) al centro logra un cierre con okey: cuesta el doble en Cuenta atrás.',
+                indicator: 'K12a',
+                rows: [
+                  [['R1a', 'R2a', 'R3a', 'R4a'], ['B8a', 'Y8a', 'K8a']],
+                  [['Y10a', 'Y11a', 'Y12a', 'Y13a'], ['B5a', 'R5a', 'K5a']],
+                ],
+                finish: 'K13a',
+              },
+            ]},
             {kind: 'text', text: 'Si el montón se acaba y nadie ha cerrado, la mano termina en empate.'},
           ],
         },
@@ -2695,6 +2737,223 @@ export const GUIDES_SPANISH: GuideBook = {
           title: 'Salas y puntos de juego',
           blocks: [
             {kind: 'text', text: 'Todas las salas sientan 4 jugadores. Los puntos de juego reparten **12 / 9 / 6 / 3** según la posición final cuando hay al menos dos personas.'},
+          ],
+        },
+      ],
+    },
+    'riichi': {
+      title: 'Riichi Mahjong',
+      summary: 'Auténtico Mahjong Riichi japonés para 4 jugadores con cincos rojos, seguimiento de furiten, dora/ura-dora, puntuación han/fu y modo Entrenador.',
+      quick: [
+        'Cuatro asientos empiezan con **25,000 puntos** en partida **Este (`Tonpuusen`)** o **Sur (`Hanchan`)**. Usa **136 fichas** (sin flores ni estaciones).',
+        'Toda mano ganadora necesita al menos **1 Yaku** (Dora y Cincos rojos suman han solo si ya tienes Yaku). Cantar **Chi**/**Pon**/**Kan abierto** abre tu mano.',
+        'Declara **Riichi** con mano cerrada en tenpai apostando **1,000 puntos**: suma **+1 han**, desbloquea **Ura-dora** y fija tu mano hasta ganar o empatar.',
+        'Cuidado con **Furiten**: no puedes ganar por **Ron** si alguna espera está en tus descartes o si dejaste pasar una ficha ganadora.',
+        'Usa **Reglas y esperas** (o **Entrenador** en salas privadas/solo) y la tabla de **Yaku** integrada para aprender esperas y descartes seguros.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una mesa',
+          blocks: [
+            {kind: 'text', text: 'Riichi Mahjong sienta **4 jugadores** (personas o NotSoBots), cada uno con **25,000 puntos**. Llena asientos libres con NotSoBots o invita amigos y pulsa **Empezar**.'},
+          ],
+        },
+        {
+          id: 'tiles',
+          title: 'Las 136 fichas y Cincos rojos',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Palos (108)', value: 'Caracteres (`1m`–`9m`), Círculos (`1p`–`9p`) y Bambú (`1s`–`9s`), cuatro copias de cada.'},
+              {label: 'Cincos rojos (Aka Dora)', value: 'Por defecto hay un `5m`, `5p` y `5s` rojo (`+1 han` dora al usarlo). Se puede desactivar.'},
+              {label: 'Vientos y Dragones (28)', value: 'Este, Sur, Oeste, Norte (`1z`–`4z`) y Dragón Blanco, Verde, Rojo (`5z`–`7z`), cuatro de cada.'},
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Turnos, cantos y Kuikae',
+          blocks: [
+            {kind: 'steps', items: [
+              'Robas del muro vivo automáticamente (las últimas **14 fichas** forman el muro muerto de Dora y reposición de Kan).',
+              'Arma 4 grupos + 1 pareja, **Siete parejas** (`Chiitoitsu`) o **Trece huérfanos** (`Kokushi Musou`).',
+              'Canta **Ron** (`R`), **Pon** (`P`) o **Kan abierto** (`K`) a cualquiera; canta **Chi** (`C`) solo al jugador a tu izquierda.',
+              'Regla **Kuikae**: tras cantar **Chi** o **Pon**, no puedes descartar enseguida la misma ficha ni el extremo contrario.',
+            ]},
+          ],
+        },
+        {
+          id: 'riichi',
+          title: 'Declarar Riichi e Ippatsu',
+          blocks: [
+            {kind: 'text', text: 'Con **mano cerrada**, al menos **1,000 puntos** y **4+ fichas** en el muro vivo, activa **Riichi** antes de descartar en **tenpai**. La ficha de 1,000 pts va al centro para el próximo ganador.'},
+            {kind: 'list', items: [
+              '**Ippatsu (`+1 han`):** Gana antes de tu siguiente descarte sin cantos intermedios.',
+              '**Doble Riichi (`2 han`):** Declara Riichi en tu primer descarte sin cantos previos.',
+            ]},
+          ],
+        },
+        {
+          id: 'yaku',
+          title: 'Requisito de Yaku',
+          blocks: [
+            {kind: 'text', text: 'Toda mano en Riichi necesita **al menos 1 Yaku** para ganar. Pulsa **Yaku** sobre la mesa en cualquier momento para ver los 42 Yaku y sus han cerrada/abierta.'},
+          ],
+        },
+        {
+          id: 'furiten',
+          title: 'Reglas de Furiten',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Furiten de descarte', value: 'Una de tus esperas está en tus propios descartes — **solo Tsumo**.'},
+              {label: 'Furiten temporal', value: 'Dejaste pasar un descarte ganador — Ron queda bloqueado hasta tu próximo descarte.'},
+              {label: 'Furiten de Riichi', value: 'Dejar pasar una ficha ganadora bajo Riichi te deja en furiten permanente esa mano (**solo Tsumo**).'},
+            ]},
+          ],
+        },
+        {
+          id: 'dora',
+          title: 'Dora y Ura-dora',
+          blocks: [
+            {kind: 'text', text: 'La ficha siguiente tras cada indicador Dora revelado suma **+1 han** cada una (se revelan más tras cada Kan). Ganar bajo Riichi destapa **Ura-dora**.'},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Han, Fu, Límites y empates especiales',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Límites', value: 'Mangan (`2,000` base), Haneman (`3,000`), Baiman (`4,000`), Sanbaiman (`6,000`), Kazoe/Yakuman (`8,000`).'},
+              {label: 'Honba', value: 'Victorias del repartidor o empates añaden contadores Honba de **+300 pts** por ficha.'},
+              {label: 'Nagashi Mangan', value: 'Si al agotarse el muro solo descartaste extremos/honores no cantados, ganas Mangan (si está activo).'},
+              {label: 'Empates abortivos', value: 'Incluye **Nueve Extremos**, **Cuatro Vientos**, **Cuatro Riichis**, **Cuatro Kans** y **Triple Ron**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'helper',
+          title: 'Ayuda de reglas y Entrenador',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Reglas y esperas', value: 'Resalta descartes en tenpai, conteo de esperas, avisos sin yaku, furiten y glosario interactivo (salas globales).'},
+              {label: 'Entrenador', value: 'Añade descartes óptimos (shanten/ukeire), peligro (`Segura`, `Suji`, `Una oportunidad`, `Riesgo`) y resumen tras entregar puntos (salas privadas y solo).'},
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes de la sala',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Duración y Cincos rojos', value: '**Este** (por defecto) o **Sur** (`Hanchan`); **3 cincos rojos** o Ninguno.'},
+              {label: 'Reglas de casa', value: '**Tanyao abierto** (Sí), **Doble Yakuman** (No) y **Nagashi Mangan** (Sí).'},
+              {label: 'Ritmo y Ayuda', value: 'Rápido (`5s+20s`), Normal (`10s+40s`), Relajado (`20s+90s`) o Sin reloj (privadas). Salas globales limitan ayuda a **Reglas y esperas**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jugar solo',
+          blocks: [
+            {kind: 'text', text: 'Juega una mesa de 4 asientos en tu navegador contra tres NotSoBots (**Fácil**, **Normal** o **Difícil**) con modo Entrenador y guardado automático.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas y puntos de juego',
+          blocks: [
+            {kind: 'text', text: 'Todas las salas sientan 4 jugadores. Los puntos de juego reparten **12 / 9 / 6 / 3** según la posición final cuando hay al menos dos personas.'},
+          ],
+        },
+      ],
+    },
+    'rummage': {
+      title: 'Rummage',
+      summary: 'Encuentra objetos ocultos en dioramas ilustrados antes que nadie. Juega Carrera, Revuelta, Juego libre o el reto diario UTC.',
+      quick: [
+        'Cada ronda esconde entre **6 y 14 objetivos** entre señuelos en cinco escenarios (**Escritorio**, **Ático**, **Cocina**, **Playa** o **Espacio**).',
+        'En **Carrera**, todos buscan en el mismo diorama a la vez; gana quien termine antes con bonos por primer hallazgo.',
+        'En **Revuelta**, el tablero es compartido: el primer toque reclama cada objeto y fallar bloquea **1,5 segundos**.',
+        'Haz zoom (`1×–2.6×`) con pellizco, rueda o `+/-` y arrastra para revisar detrás de muebles y accesorios.',
+        'En Carrera, fallar suma **3 segundos** y tu única **Pista** suma **15 segundos**. Completar salas suma [puntos de juego](guide:game-points).',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar',
+          blocks: [
+            {kind: 'text', text: 'Rummage se juega en la Actividad de Discord y en notsogames.com — solo contra el reloj, en el **Diario UTC** o en salas.'},
+            {kind: 'steps', items: [
+              'Elige **Rummage** en el catálogo.',
+              'Pulsa **Jugar solo** para el Diario UTC o juego libre, o abre una sala para competir en **Carrera** o **Revuelta**.',
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Carrera y Revuelta',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Carrera (por defecto)', value: 'Todos buscan a la vez en su propia copia del diorama. Quien encuentre antes cada objeto gana un bono.'},
+              {label: 'Revuelta', value: 'Un único tablero compartido: el primer toque reclama el objeto y da puntos (más racha). Un fallo bloquea 1,5 s.'},
+            ]},
+          ],
+        },
+        {
+          id: 'clues',
+          title: 'Estilos de pistas',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Siluetas', value: 'Muestra la silueta de cada objeto buscado en la barra inferior.'},
+              {label: 'Nombres', value: 'Lista los nombres exactos de los objetivos.'},
+              {label: 'Temático', value: 'Agrupa objetivos por color, categoría o el intruso sin ambigüedades.'},
+            ]},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Zoom y controles',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Táctil y ratón', value: 'Toca o haz clic para reclamar. Pellizca o usa la rueda para acercar hasta `2.6×` y arrastra para moverte.'},
+              {label: 'Teclado y mando', value: 'Flechas o stick izquierdo mueven la mira, `Enter`/`A` toca, `H`/`Y` pide pista, `+`/`-`/`0` ajusta el zoom.'},
+            ]},
+          ],
+        },
+        {
+          id: 'hints',
+          title: 'Pistas y penalizaciones',
+          blocks: [
+            {kind: 'list', items: [
+              'En **Carrera** y **Solo**, cada toque fallido añade **3 segundos**.',
+              'Puedes usar **1 Pista** por ronda (+**15 segundos**) para iluminar la zona de un objetivo.',
+              'En **Revuelta** no hay pistas y fallar bloquea tus toques durante **1,5 segundos**.',
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Solo y Diario UTC',
+          blocks: [
+            {kind: 'text', text: 'El **Diario UTC** cambia cada medianoche UTC con el mismo escenario, pistas y semilla para todos. Tus récords y rachas se guardan en tu cuenta.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes de la sala',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Modo y Pistas', value: '**Carrera** o **Revuelta**; **Siluetas**, **Nombres** o **Temático**.'},
+              {label: 'Escenario y Tamaño', value: '**Aleatorio** o fijo; **Rápido** (6), **Estándar** (10) o **Repleto** (14) objetivos.'},
+              {label: 'Rondas y Bots', value: '**1**, **3** o **5** rondas. Hasta 3 NotSoBots (**Fácil** o **Normal**) pueden unirse sin sumar puntos.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Puntuación',
+          blocks: [
+            {kind: 'text', text: 'Carrera premia completar el tablero, superar rivales y hallazgos iniciales. Revuelta suma puntos por cada captura y un bono al ganador hacia tus [puntos de juego](guide:game-points).'},
           ],
         },
       ],

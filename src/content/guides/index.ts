@@ -21,6 +21,7 @@ export {
   type GuideSection,
   type GuideSectionIds,
   type GuideSlug,
+  type OkeyHandExample,
   type UpcomingGuide,
   type UpcomingGuideSlug,
 } from './types';

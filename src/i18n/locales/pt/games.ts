@@ -66,6 +66,9 @@ export const Games: Record<keyof typeof English, string> = {
   'games.settings.volume_hint': 'Para todos os jogos, incluindo o Retro.',
   'games.settings.sound_on': 'Som ligado',
   'games.settings.sound_off': 'Som desligado',
+  'games.settings.vibration': 'Vibração',
+  'games.settings.game_vibration': 'Vibração tátil',
+  'games.settings.game_vibration_hint': 'Toques suaves para jogadas, impactos e quando é a sua vez em dispositivos compatíveis com vibração.',
   'games.settings.cards': 'Cartas',
   'games.settings.four_colour': 'Naipes de quatro cores',
   'games.settings.four_colour_hint': 'Os ouros ficam azuis e os paus verdes, assim cada naipe tem a sua própria cor. Os naipes mantêm a forma de qualquer jeito.',
@@ -230,6 +233,8 @@ export const Games: Record<keyof typeof English, string> = {
   'games.archery.title': 'Arco e flecha',
   'games.backwater.title': 'Backwater',
   'games.mahjongHk.title': 'Mahjong',
+  'games.riichi.title': 'Riichi Mahjong',
+  'games.rummage.title': 'Rummage',
   'games.retro.title': 'Retro',
 
   // Letter Trail (src/activity-games/LetterTrail.tsx)

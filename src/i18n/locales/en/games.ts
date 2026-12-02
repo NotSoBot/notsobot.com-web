@@ -70,6 +70,9 @@ export const Games = {
   'games.settings.volume_hint': 'For every game, Retro included.',
   'games.settings.sound_on': 'Sound on',
   'games.settings.sound_off': 'Sound off',
+  'games.settings.vibration': 'Vibration',
+  'games.settings.game_vibration': 'Haptic vibration',
+  'games.settings.game_vibration_hint': 'Gentle taps for moves, hits and your turn on devices that support vibration.',
   'games.settings.cards': 'Cards',
   'games.settings.four_colour': 'Four-colour suits',
   'games.settings.four_colour_hint': 'Diamonds turn blue and clubs green, so every suit has its own colour. Suits keep their shapes either way.',
@@ -237,6 +240,8 @@ export const Games = {
   'games.archery.title': 'Archery',
   'games.backwater.title': 'Backwater',
   'games.mahjongHk.title': 'Mahjong',
+  'games.riichi.title': 'Riichi Mahjong',
+  'games.rummage.title': 'Rummage',
   'games.retro.title': 'Retro',
 
   // Letter Trail (src/activity-games/LetterTrail.tsx)

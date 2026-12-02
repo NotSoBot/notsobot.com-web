@@ -1292,7 +1292,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'steps', items: [
               'Draw: press **Draw** or tap the stock to take the top of the centre, or press **Take** or tap the left pile to take the tile just thrown to you. The tile you drew waits in the **New tile** slot above your rack.',
               'Arrange: move tiles around your rack as much as you like, the new one included. You can do this on anyone’s turn.',
-              'Throw: lift a tile and press **Throw**, drag it onto your pile, or tap your pile while it’s lifted. Tapping a tile on the rack never throws it, so you can rearrange freely.',
+              'Throw: double-tap a tile, drag it onto your pile, or lift it and press **Throw** (or tap your pile). A single tap on the rack only lifts or moves a tile, so you can rearrange freely.',
             ]},
             {kind: 'tip', text: 'With a keyboard: Tab to your rack, the arrow keys move along its shelves, and Enter or Space lifts a tile and drops it in the slot you move to. Escape puts a lifted tile back. **D** draws from the centre, **L** takes the left tile, **T** throws the lifted tile, **F** finishes with it and **S** shows the indicator. A gamepad works too: the d-pad or stick moves, **A** presses and **B** puts a tile back. **Start** is **Give up**, which asks first.'},
           ],
@@ -1307,6 +1307,48 @@ export const GUIDES_ENGLISH: GuideBook = {
               'With **Seven pairs** on (the default), seven pairs of identical tiles also finish. An okey pairs with anything.',
             ]},
             {kind: 'text', text: 'Once you’ve drawn and the other fourteen all fit into runs and sets (or seven pairs), throw the fifteenth onto the centre: drag it onto the stock, or lift it and press **Finish**. The table checks your rack; if the fourteen don’t all group yet it simply says so, and you carry on with nothing lost. Finishing by throwing an okey is an **okey finish**.'},
+            {kind: 'okey-hands', items: [
+              {
+                title: 'Runs and sets',
+                caption: 'Two runs (blue 3–4–5 and black 5–6–7–8), a 12–13–1 wrap run in red, and a set of four 9s. All fourteen tiles group, with yellow 2 left over to finish.',
+                indicator: 'R7a',
+                rows: [
+                  [['B3a', 'B4a', 'B5a'], ['Y9a', 'R9a', 'K9a', 'B9a']],
+                  [['R12a', 'R13a', 'R1a'], ['K5a', 'K6a', 'K7a', 'K8a']],
+                ],
+                finish: 'Y2a',
+              },
+              {
+                title: 'Wild okey and false joker',
+                caption: 'With red 7 as the indicator, red 8 is the wild okey: here **red 8** stands in for black 5, while the **false joker** fills red 8’s own spot in red 6–7–8–9.',
+                indicator: 'R7a',
+                rows: [
+                  [['R6a', 'R7b', 'Xa', 'R9b'], ['K4a', 'R8a', 'K6a']],
+                  [['B11a', 'Y11a', 'K11a'], ['Y1a', 'Y2a', 'Y3a', 'Y4a']],
+                ],
+                finish: 'B10a',
+              },
+              {
+                title: 'Seven pairs',
+                caption: 'Seven matching pairs also finish (blue 1 is the okey after a blue 13 indicator, so it pairs with yellow 9). Worth double in Countdown.',
+                indicator: 'B13a',
+                rows: [
+                  [['R4a', 'R4b'], ['Y7a', 'Y7b'], ['K10a', 'K10b'], ['B6a', 'B6b']],
+                  [['R12a', 'R12b'], ['K2a', 'K2b'], ['Y9a', 'B1a']],
+                ],
+                finish: 'K8a',
+              },
+              {
+                title: 'Okey finish',
+                caption: 'When the fourteen tiles already group on their own, throwing the wild **okey** (black 13) onto the centre scores an okey finish — double in Countdown.',
+                indicator: 'K12a',
+                rows: [
+                  [['R1a', 'R2a', 'R3a', 'R4a'], ['B8a', 'Y8a', 'K8a']],
+                  [['Y10a', 'Y11a', 'Y12a', 'Y13a'], ['B5a', 'R5a', 'K5a']],
+                ],
+                finish: 'K13a',
+              },
+            ]},
             {kind: 'text', text: 'If the stock runs out and nobody has finished, the hand ends in a draw.'},
           ],
         },
@@ -2711,6 +2753,224 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Rooms and game points',
           blocks: [
             {kind: 'text', text: 'All rooms seat 4 players (bots can fill open seats). Game points award **12 / 9 / 6 / 3** by finishing place when at least two human players sit at the table.'},
+          ],
+        },
+      ],
+    },
+    'riichi': {
+      title: 'Riichi Mahjong',
+      summary: 'Authentic 4-player Japanese Riichi Mahjong with Red Fives, furiten tracking, dora/ura-dora, han/fu scoring, and Coach mode.',
+      quick: [
+        'Four seats start at **25,000 points** and play across an **East (`Tonpuusen`)** or **South (`Hanchan`)** match. Uses **136 tiles** (no flowers or seasons).',
+        'Every winning hand needs at least **1 Yaku** (Dora and Red Fives add han once you have a Yaku). Calling **Chi**/**Pon**/**open Kan** opens your hand and locks you out of closed-only Yaku.',
+        'Declare **Riichi** when closed and in tenpai by betting **1,000 points**: it grants **+1 han**, unlocks **Ura-dora**, and locks your hand until you win or draw.',
+        'Watch out for **Furiten**: you cannot win by **Ron** if any of your waits sits in your own discards or if you skipped a winning discard.',
+        'Use **Rules & waits** (or **Coach** in friend/solo rooms) and the in-game **Yaku** reference sheet to learn waits, yaku, and safe discards.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a table',
+          blocks: [
+            {kind: 'text', text: 'Riichi Mahjong seats **4 players** (humans and/or NotSoBots), each starting with **25,000 points**. Fill open seats with NotSoBots or invite friends, then press **Start**.'},
+          ],
+        },
+        {
+          id: 'tiles',
+          title: 'The 136 tiles and Red Fives',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Suits (108)', value: 'Characters (`1m`–`9m`), Dots (`1p`–`9p`), and Bamboo (`1s`–`9s`), four copies each.'},
+              {label: 'Red Fives (Aka Dora)', value: 'By default one `5m`, `5p`, and `5s` is a Red Five (`+1 han` dora when used). Can be disabled in settings.'},
+              {label: 'Winds & Dragons (28)', value: 'East, South, West, North (`1z`–`4z`) and White, Green, Red Dragons (`5z`–`7z`), four copies each.'},
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Turns, calls, and Kuikae',
+          blocks: [
+            {kind: 'steps', items: [
+              'Draw automatically from the live wall (the last **14 tiles** form the dead wall for Dora and Kan replacements).',
+              'Build 4 melds + 1 pair, **Seven Pairs** (`Chiitoitsu`), or **Thirteen Orphans** (`Kokushi Musou`).',
+              'Claim **Ron** (`R`), **Pon** (`P`), or **open Kan** (`K`) from anyone; call **Chi** (`C`) only from the player to your left.',
+              'Swap-calling (**Kuikae**) is disallowed: after calling **Chi** or **Pon**, you cannot immediately discard that exact tile or the opposite sequence end.',
+            ]},
+          ],
+        },
+        {
+          id: 'riichi',
+          title: 'Declaring Riichi and Ippatsu',
+          blocks: [
+            {kind: 'text', text: 'With a **closed hand** (`Kan_closed` stays closed), at least **1,000 points**, and **4+ live wall tiles** remaining, arm **Riichi** before discarding into **tenpai**. Your Riichi stick sits in the center pot until the next winner collects it.'},
+            {kind: 'list', items: [
+              '**Ippatsu (`+1 han`):** Win before your next discard without any player making a call in between.',
+              '**Double Riichi (`2 han`):** Declare Riichi on your very first uninterrupted discard.',
+            ]},
+          ],
+        },
+        {
+          id: 'yaku',
+          title: 'Yaku requirement',
+          blocks: [
+            {kind: 'text', text: 'Unlike some casual rulesets, a Riichi hand **must contain at least 1 Yaku** to win by Ron or Tsumo. Open the **Yaku** sheet button above the table any time to browse all 42 Yaku and their closed/open han values.'},
+          ],
+        },
+        {
+          id: 'furiten',
+          title: 'Furiten rules',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Discard Furiten', value: 'Any of your current waits is already in your own discard pond — **Tsumo only**.'},
+              {label: 'Temporary Furiten', value: 'You passed a winning discard (or a tile went unclaimed) — Ron stays blocked until your next discard.'},
+              {label: 'Riichi Furiten', value: 'Passing a winning tile after declaring Riichi puts you in permanent furiten for the rest of that hand (**Tsumo only**).'},
+            ]},
+          ],
+        },
+        {
+          id: 'dora',
+          title: 'Dora and Ura-dora',
+          blocks: [
+            {kind: 'text', text: 'The tile next in cycle after each revealed Dora indicator in the center awards **+1 han** each (new indicators flip on Kans). Winning under Riichi reveals matching **Ura-dora** indicators underneath.'},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Han, Fu, Limits, and special draws',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Limits', value: 'Mangan (`2,000` base), Haneman (`3,000`), Baiman (`4,000`), Sanbaiman (`6,000`), Kazoe / Yakuman (`8,000`).'},
+              {label: 'Honba counters', value: 'Dealer wins or draws add Honba sticks worth **+300 pts** per counter to the next win.'},
+              {label: 'Nagashi Mangan', value: 'At exhaustive draw, if all your discards were terminals/honours and none were called, you score Mangan (when enabled).'},
+              {label: 'Abortive draws', value: 'Supports **Nine Terminals** (`Kyuushu Kyuuhai`), **Four Winds**, **Four Riichis**, **Four Kans**, and **Triple Ron**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'helper',
+          title: 'Rules helper and Coach mode',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Rules & waits', value: 'Highlights tenpai discards, live unseen wait counts, Yaku warnings, furiten banners, and clickable glossary chips (allowed in global rooms).'},
+              {label: 'Coach mode', value: 'Adds shanten/ukeire efficiency picks, discard danger badges (`Safe`, `Suji`, `One-chance`, `Risky`), and deal-in recaps (private rooms & solo).'},
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Room settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Length & Red Fives', value: '**East** (default) or **South** (`Hanchan`); **3 Red Fives** (default) or None.'},
+              {label: 'House toggles', value: '**Open Tanyao** (On), **Double Yakuman** (Off), and **Nagashi Mangan** (On).'},
+              {label: 'Pace & Help', value: 'Quick (`5s+20s`), Normal (`10s+40s`), Relaxed (`20s+90s`), or No timer (private only). Global rooms cap help at **Rules & waits**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {kind: 'text', text: 'Play a full 4-seat Riichi Mahjong table in your browser against three NotSoBots (**Easy**, **Normal**, or **Hard**) with Coach mode available and automatic local save and resume.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms and game points',
+          blocks: [
+            {kind: 'text', text: 'All rooms seat 4 players (bots can fill empty seats). Game points award **12 / 9 / 6 / 3** by finishing place when at least two human players sit at the table.'},
+          ],
+        },
+      ],
+    },
+    'rummage': {
+      title: 'Rummage',
+      summary: 'Spot hidden objects tucked across cluttered illustrated dioramas before everyone else. Play Race, Scramble, Free Play, or today’s UTC Daily.',
+      quick: [
+        'Each round hides **6 to 14 target objects** among decoys across one of five illustrated scenes (**Desk**, **Attic**, **Kitchen**, **Beach**, or **Space**).',
+        'In **Race** mode, everyone searches the same seeded layout on their own clock; fastest clear and first-finder bonuses win.',
+        'In **Scramble** mode, everyone shares one board: the first player to tap each object claims its points, and a wrong tap locks you out for **1.5 seconds**.',
+        'Zoom in (`1×–2.6×`) with pinch, scroll wheel, or `+/-`, and drag around furniture props to check corners.',
+        'Misses in Race add **3 seconds**, and your single **Hint** adds **15 seconds**. Clearing rooms adds to your [game points](guide:game-points).',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting',
+          blocks: [
+            {kind: 'text', text: 'Rummage runs in NotSoBot’s Discord Activity and on notsogames.com — solo against the clock, in today’s shared **UTC Daily**, or in multiplayer rooms.'},
+            {kind: 'steps', items: [
+              'Pick **Rummage** from the Games catalog.',
+              'Choose **Play solo** for today’s UTC Daily or a custom diorama, or start a room to play **Race** or **Scramble** with others.',
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Race vs Scramble',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Race (default)', value: 'Everyone searches an identical seeded diorama independently. First to tap a target earns a first-finder bonus; final places rank by clear time + penalties.'},
+              {label: 'Scramble', value: 'One shared board with live claims: tapping an item claims it for everyone and awards points (plus streak bonus). Wrong taps lock you out for 1.5 s.'},
+            ]},
+          ],
+        },
+        {
+          id: 'clues',
+          title: 'Clue styles',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Silhouettes', value: 'The clue bar displays clean dark outlines of each object to spot.'},
+              {label: 'Names', value: 'Shows the written name of every target object.'},
+              {label: 'Themed prompts', value: 'Every target satisfies an unambiguous prompt such as color groups, categories, or the odd one out.'},
+            ]},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Zoom, pan, and controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Pointer & touch', value: 'Tap or click to claim an object. Pinch or scroll wheel to zoom in up to `2.6×`, and drag when zoomed to pan around furniture.'},
+              {label: 'Keyboard', value: 'Arrow keys move the brass loupe reticle, `Enter`/`Space` taps, `H` triggers a hint, `+`/`-`/`0` zoom.'},
+              {label: 'Gamepad', value: 'Left stick steers the reticle, **A** taps, **Y** requests a hint, **LB/RB** zooms.'},
+            ]},
+          ],
+        },
+        {
+          id: 'hints',
+          title: 'Hints and penalties',
+          blocks: [
+            {kind: 'list', items: [
+              'In **Race** and **Solo**, each wrong tap adds **3 seconds** to your time.',
+              'Each round allows **1 Hint**, glowing a warm search ring around an unfound target at a cost of **15 seconds**.',
+              'In **Scramble**, hints are disabled and a wrong tap triggers a **1.5-second** miss lockout instead.',
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Solo and UTC Daily',
+          blocks: [
+            {kind: 'text', text: '**UTC Daily** rotates scene, clue style, and size every midnight UTC on the same seed for everyone. Best clear times and Daily streaks save to your account when signed in.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Room settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Mode & Clues', value: '**Race** or **Scramble**; **Silhouettes**, **Names**, or **Themed**.'},
+              {label: 'Scene & Size', value: '**Random** or fixed diorama; **Quick** (6), **Standard** (10), or **Crowded** (14) targets.'},
+              {label: 'Rounds & Bots', value: '**1**, **3**, or **5** scenes per match. Up to 3 NotSoBots (**Easy** or **Normal**) can fill seats cleanly without taking points.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Scoring and points',
+          blocks: [
+            {kind: 'text', text: 'In Race, points reward clearing the scene, beating other players, and claiming first-finder bonuses. In Scramble, each claim adds points and finishing first overall adds a win bonus toward your [game points](guide:game-points).'},
           ],
         },
       ],

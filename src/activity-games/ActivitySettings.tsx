@@ -191,6 +191,26 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
           </div>
         </section>
 
+        <section aria-labelledby={`${titleId}-vibration`} className='flex flex-col gap-4'>
+          <h3 id={`${titleId}-vibration`} className='section-label'>{t('games.settings.vibration')}</h3>
+          <Toggle
+            checked={prefs.vibration}
+            onChange={(vibration) => {
+              setReset(false);
+              setActivityPrefs({vibration});
+              try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                  navigator.vibrate(vibration ? 12 : 0);
+                }
+              } catch {
+                // ignore host/browser refusals
+              }
+            }}
+            label={t('games.settings.game_vibration')}
+            description={t('games.settings.game_vibration_hint')}
+          />
+        </section>
+
         <section aria-labelledby={`${titleId}-cards`} className='flex flex-col gap-4'>
           <h3 id={`${titleId}-cards`} className='section-label'>{t('games.settings.cards')}</h3>
           <Toggle

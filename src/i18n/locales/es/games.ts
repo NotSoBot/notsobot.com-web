@@ -66,6 +66,9 @@ export const Games: Record<keyof typeof English, string> = {
   'games.settings.volume_hint': 'Para todos los juegos, Retro incluido.',
   'games.settings.sound_on': 'Sonido activado',
   'games.settings.sound_off': 'Sonido desactivado',
+  'games.settings.vibration': 'Vibración',
+  'games.settings.game_vibration': 'Vibración háptica',
+  'games.settings.game_vibration_hint': 'Toques suaves para jugadas, golpes y cuando te toca en dispositivos compatibles con vibración.',
   'games.settings.cards': 'Cartas',
   'games.settings.four_colour': 'Palos de cuatro colores',
   'games.settings.four_colour_hint': 'Los diamantes se vuelven azules y los tréboles verdes, así cada palo tiene su propio color. Los palos mantienen su forma igualmente.',
@@ -230,6 +233,8 @@ export const Games: Record<keyof typeof English, string> = {
   'games.archery.title': 'Tiro con arco',
   'games.backwater.title': 'Backwater',
   'games.mahjongHk.title': 'Mahjong',
+  'games.riichi.title': 'Riichi Mahjong',
+  'games.rummage.title': 'Rummage',
   'games.retro.title': 'Retro',
 
   // Letter Trail (src/activity-games/LetterTrail.tsx)

@@ -112,6 +112,8 @@ export function GuideBlocks({ blocks, renderLink }: {blocks: ReadonlyArray<Guide
                 ))}
               </dl>
             );
+          case 'okey-hands':
+            return null;
           case 'tip':
             return (
               <aside key={i} className='flex gap-3 rounded-lg bg-warning/10 p-4 text-sm'>
