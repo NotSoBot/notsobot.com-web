@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity="0.3"/></filter><filter id="c" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.5"/></filter><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#3a6c84"/>
+    <circle cx="84" cy="440" r="190" fill="#336078"/>
+    <g filter="url(#s)"><rect x="56" y="64" width="400" height="384" rx="44" fill="#1b1c20"/></g>
+    <rect x="56" y="64" width="400" height="384" rx="44" fill="none" stroke="#2b2d33" stroke-width="4"/>
+    <!-- the rack seen from above, apex toward you: each cup its red side under a white rolled rim, water inside -->
+    <g filter="url(#c)">
+      <circle cx="160" cy="170" r="44" fill="#9e1b22"/><circle cx="256" cy="170" r="44" fill="#9e1b22"/><circle cx="352" cy="170" r="44" fill="#9e1b22"/>
+      <circle cx="208" cy="253" r="44" fill="#9e1b22"/><circle cx="304" cy="253" r="44" fill="#9e1b22"/>
+      <circle cx="256" cy="336" r="44" fill="#9e1b22"/>
+    </g>
+    <g fill="#f4efe6"><circle cx="160" cy="162" r="44"/><circle cx="256" cy="162" r="44"/><circle cx="352" cy="162" r="44"/><circle cx="208" cy="245" r="44"/><circle cx="304" cy="245" r="44"/><circle cx="256" cy="328" r="44"/></g>
+    <g fill="#d63a3a"><circle cx="160" cy="162" r="36"/><circle cx="256" cy="162" r="36"/><circle cx="352" cy="162" r="36"/><circle cx="208" cy="245" r="36"/><circle cx="304" cy="245" r="36"/><circle cx="256" cy="328" r="36"/></g>
+    <g fill="#6aa3bd"><circle cx="160" cy="167" r="24"/><circle cx="256" cy="167" r="24"/><circle cx="352" cy="167" r="24"/><circle cx="208" cy="250" r="24"/><circle cx="304" cy="250" r="24"/><circle cx="256" cy="333" r="24"/></g>
+    <g fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round"><path d="M146 160a16 16 0 0 1 14-8"/><path d="M242 160a16 16 0 0 1 14-8"/><path d="M338 160a16 16 0 0 1 14-8"/><path d="M194 243a16 16 0 0 1 14-8"/><path d="M290 243a16 16 0 0 1 14-8"/></g>
+    <!-- the ball's landing: a ripple in the front cup, the ball going in, its flight dotted from your end -->
+    <circle cx="256" cy="333" r="17" fill="none" stroke="#fff" stroke-opacity="0.7" stroke-width="4"/>
+    <path d="M112 420Q120 290 236 316" fill="none" stroke="#fff" stroke-opacity="0.85" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 22"/>
+    <circle cx="258" cy="324" r="19" fill="#d8d0bf"/><circle cx="256" cy="321" r="18" fill="#fbf7ee"/><circle cx="250" cy="315" r="6" fill="#fff"/>
+  </g>
+</svg>

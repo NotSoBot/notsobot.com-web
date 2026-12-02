@@ -1,5 +1,5 @@
 import { ArrowLeft, Eye, MessageCircleQuestion, Plus, Redo2, Undo2, X } from 'lucide-react';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { FullPageMessage } from '@/components/ui/FullPageMessage';
 import { Modal, openModalCount } from '@/components/ui/Modal';
@@ -125,7 +125,7 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
   }, [onKeyDown]);
   // the Activity's small window when they tab out (hosts/pip.tsx): this edit's name and latest preview
   const pipPreview = state.preview;
-  usePublishPipStatus((state.document) ? {
+  usePublishPipStatus((state.document && host.fullscreen) ? {
     kind: 'editor',
     title: state.document.lobby_name || state.document.source.filename,
     // (a sound has no picture: the small window keeps its icon, an <img> of an mp3 was a blank)
@@ -138,6 +138,11 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
     // a solo edit has no room
     room: {name: state.document.lobby_name ?? null, locked: Boolean(state.document.locked), solo: !state.room},
   } : null);
+  // the values the selected step's formulas can use, and a Value step's own range for its number
+  const formulaContext = useMemo<FormulaContextValue>(() => ({
+    values: valuesBefore(state.steps, selectedStep?.id ?? null),
+    range: (selectedStep?.effect === VALUE_EFFECT_ID) ? {minimum: Number(selectedStep.params.minimum ?? 0), maximum: Number(selectedStep.params.maximum ?? 100)} : undefined,
+  }), [selectedStep, state.steps]);
 
   if (loadError) {
     // gone (deleted, expired, never there) has nothing to try again. Anything else (the network, a timeout, the api
@@ -186,11 +191,6 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
     current: (scrubbed !== null && 0 <= scrubbed && scrubbed < timeline.duration) ? Math.round(scrubbed * 1000) / 1000 : null,
   } : null;
   const selectedEffect = (selectedStep) ? effectsById.get(selectedStep.effect) : undefined;
-  // the values the selected step's formulas can use, and a Value step's own range for its number
-  const formulaContext: FormulaContextValue = {
-    values: valuesBefore(state.steps, selectedStep?.id ?? null),
-    range: (selectedStep?.effect === VALUE_EFFECT_ID) ? {minimum: Number(selectedStep.params.minimum ?? 0), maximum: Number(selectedStep.params.maximum ?? 100)} : undefined,
-  };
   const addEffect = (effect: EditorEffect) => state.addStep(newStep(effect));
   // why nothing can be changed right now, if anything: a watch-only room they didn't make, or someone else's render
   const editLock = state.editLock;

@@ -393,10 +393,18 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
     try {
       saved = await api.saveSteps(current.id, sent, version);
     } catch (error) {
+      if (disposedRef.current) {
+        savingRef.current = false;
+        return;
+      }
       const apiError = host.errorOf(error);
       // refused as out of date: the stack as the api has it now (null when that can't be fetched either)
       const outdated = apiError?.code === EditorErrorCodes.EDITOR_DOCUMENT_VERSION_MISMATCH;
       const latest = (outdated) ? await api.document(current.id).catch(() => null) : null;
+      if (disposedRef.current) {
+        savingRef.current = false;
+        return;
+      }
       if (latest && !sameSteps(latest.steps, sent)) {
         const ahead = latest.version - version;
         const doubt = inDoubtRef.current;
@@ -450,12 +458,14 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
           void save();
           return;
         }
-        if (passing && saveRetriesRef.current < SAVE_RETRY_DELAYS.length) {
+        if (passing && saveRetriesRef.current < SAVE_RETRY_DELAYS.length && !disposedRef.current) {
           const delay = SAVE_RETRY_DELAYS[saveRetriesRef.current];
           saveRetriesRef.current += 1;
           saveRetryTimerRef.current = window.setTimeout(() => {
             saveRetryTimerRef.current = null;
-            void save();
+            if (!disposedRef.current) {
+              void save();
+            }
           }, delay);
         }
         return;
@@ -464,6 +474,10 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
       // were lost with the socket. Nothing changed elsewhere and nothing is reloaded, it's as good as saved (it used to
       // show "changed somewhere else" for this)
       saved = latest;
+    }
+    if (disposedRef.current) {
+      savingRef.current = false;
+      return;
     }
     saveRetriesRef.current = 0;
     savingRef.current = false;
@@ -1199,19 +1213,31 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
     if (!await whenSaved()) {
       throw new Error('unsaved');
     }
+    if (disposedRef.current) {
+      return;
+    }
+    const stepsBefore = stepsRef.current;
     const next = ('generator' in input)
       ? await api.replaceSourceGenerated(current.id, input, documentRef.current!.version)
       : await api.replaceSource(current.id, input, documentRef.current!.version);
+    if (disposedRef.current) {
+      return;
+    }
     resetForSource();
     documentRef.current = next;
-    stepsRef.current = next.steps;
-    // (a save scheduled while the file was on its way goes by this document's version, not the one before it)
-    baseVersionRef.current = null;
     setDocument(next);
-    setSteps(next.steps);
     setStepError(null);
+    if (stepsRef.current !== stepsBefore) {
+      // concurrent edits were made while Replace media was uploading: keep them and save against the new version
+      baseVersionRef.current = next.version;
+      scheduleSave();
+    } else {
+      stepsRef.current = next.steps;
+      baseVersionRef.current = null;
+      setSteps(next.steps);
+    }
     void runPreview();
-  }, [api, resetForSource, runPreview, whenSaved]);
+  }, [api, resetForSource, runPreview, scheduleSave, whenSaved]);
 
 
   const lockedBy = useCallback((stepId: string): RoomMember | null => {

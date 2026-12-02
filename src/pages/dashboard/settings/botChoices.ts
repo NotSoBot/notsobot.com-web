@@ -494,6 +494,7 @@ export const LLM_MODEL_CHOICES: ReadonlyArray<Choice> = [
   {value: 'DEEPSEEK_FLASH', label: 'DeepSeek Flash'},
   {value: 'DEEPSEEK_PRO', label: 'DeepSeek Pro'},
   {value: 'GOOGLE_GEMINI_3_8_FLASH', label: 'Google Gemini 3.8 Flash'},
+  {value: 'GOOGLE_GEMINI_4_HYDROGEN', label: 'Google Gemini 4 Hydrogen'},
   {value: 'GOOGLE_GEMMA_4', label: 'Google Gemma 4'},
   {value: 'META_MUSE_SPARK_1_3', label: 'Meta Muse Spark 1.3'},
   {value: 'META_MUSE_SPARK_1_3_CONTRIBUTOR', label: 'Meta Muse Spark 1.3 Contributor'},

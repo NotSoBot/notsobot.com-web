@@ -28,6 +28,7 @@ import { Layout as SpanishLayout } from '../src/i18n/locales/es/layout';
 import { Layout as PortugueseLayout } from '../src/i18n/locales/pt/layout';
 import { Tags as SpanishTags } from '../src/i18n/locales/es/tags';
 import { Tags as PortugueseTags } from '../src/i18n/locales/pt/tags';
+import type { HubTemplate } from '../src/editor/hub/types';
 import type { EditorCatalogue, EditorTemplate } from '../src/editor/types';
 import { Routes, TAG_ADD_PARAM, TAG_ADD_VALUE } from '../src/routes';
 import { PAGES, pageTitle, SITE_NAME, type PageKey, type PageMeta } from '../src/seo';
@@ -396,6 +397,40 @@ async function fetchEditorTemplate(env: Env, code: string): Promise<EditorTempla
 }
 
 
+async function fetchHubTemplate(env: Env, code: string): Promise<HubTemplate | null> {
+  if (!EDITOR_TEMPLATE_CODE.test(code)) {
+    return null;
+  }
+  return fetchApi<HubTemplate>(env, `/editor/hub/${code}`, {}, 60);
+}
+
+
+const EDITOR_CATALOGUE_CACHE_TTL = 5 * 60;
+const EDITOR_CATALOGUE_REFRESH_HOLD = 10;
+let cachedCatalogue: {catalogue: EditorCatalogue, expires: number} | null = null;
+
+async function loadEditorCatalogue(env: Env): Promise<EditorCatalogue | null> {
+  const catalogue = await fetchApi<EditorCatalogue>(env, '/editor/effects', {}, EDITOR_CATALOGUE_CACHE_TTL);
+  if (!catalogue || !Array.isArray(catalogue.effects)) {
+    return null;
+  }
+  cachedCatalogue = {catalogue, expires: Date.now() + EDITOR_CATALOGUE_CACHE_TTL * 1000};
+  return catalogue;
+}
+
+async function fetchEditorCatalogue(env: Env, context: ExecutionContext | null): Promise<EditorCatalogue | null> {
+  if (cachedCatalogue && Date.now() < cachedCatalogue.expires) {
+    return cachedCatalogue.catalogue;
+  }
+  if (!cachedCatalogue || !context) {
+    return loadEditorCatalogue(env);
+  }
+  cachedCatalogue.expires = Date.now() + EDITOR_CATALOGUE_REFRESH_HOLD * 1000;
+  context.waitUntil(loadEditorCatalogue(env));
+  return cachedCatalogue.catalogue;
+}
+
+
 // a template's effects in order, by their names in the catalogue (english, it has no translations). its id when the
 // catalogue didn't load or no longer has it
 function templateEffectNames(template: EditorTemplate, catalogue: EditorCatalogue | null): Array<string> {
@@ -416,7 +451,11 @@ function templateEmbed(
   const words = EMBED_TEXT[language];
   const name = template.name.trim();
   const effects = templateEffectNames(template, catalogue);
-  const stats = [ words.effects(effects.length), words.uses(template.uses), words.by(template.user.username) ];
+  const stats = [
+    ...(template.locked && template.steps.length === 0 ? [] : [words.effects(effects.length)]),
+    words.uses(template.uses),
+    words.by(template.user.username),
+  ];
   const effectList = truncate(effects.join(' → '), EMBED_DESCRIPTION_MAX_LENGTH);
 
   const firstVisible = template.steps.find((step) => !step.hidden);
@@ -447,6 +486,53 @@ function templateEmbed(
         {
           type: 9,
           components: [{type: 10, content: words.templateHowTo(editorMention ?? '`/editor`', template.code)}],
+          accessory: {type: 2, style: 5, label: words.openEditor, url: openUrl.toString()},
+        },
+      ],
+    },
+  };
+}
+
+
+function hubTemplateEmbed(
+  env: Env,
+  language: Language,
+  item: HubTemplate,
+  catalogue: EditorCatalogue | null,
+  editorMention: string | null,
+): Embed {
+  const words = EMBED_TEXT[language];
+  const name = item.name.trim();
+  const names = new Map((catalogue?.effects ?? []).map((effect) => [ effect.id, effect.name ]));
+  const effectList = truncate(item.effects.map((id) => names.get(id) ?? id).join(' → '), EMBED_DESCRIPTION_MAX_LENGTH);
+  const summary = item.description?.trim() ? truncate(item.description.trim(), EMBED_DESCRIPTION_MAX_LENGTH) : effectList;
+  const stats = [ words.effects(item.step_count), words.uses(item.uses), words.by(item.user.username) ];
+  const image = (item.preview?.mimetype.startsWith('image/')) ? item.preview.url : null;
+
+  const text: Array<DiscordTextDisplay> = [{type: 10, content: `## ${escapeMarkdown(name)}`}];
+  if (summary) {
+    text.push({type: 10, content: escapeMarkdown(summary)});
+  }
+  text.push({type: 10, content: `-# ${escapeMarkdown(stats.join(' • '))}`});
+
+  const openUrl = new URL(languagePath(language, Routes.EDITOR_HUB_ITEM.replace(':templateCode', item.code)), `https://${env.SITE_DOMAIN}`);
+  openUrl.searchParams.set(SOURCE_CODE_PARAM, encodeSource('embed-template'));
+
+  return {
+    meta: {
+      title: name,
+      description: [ summary || null, stats.join(' • ') ].filter(Boolean).join('\n\n'),
+    },
+    siteName: words.templateSiteName,
+    image,
+    components: {
+      type: 17,
+      accent_color: EMBED_ACCENT_COLOR,
+      components: [
+        ...((image) ? [{type: 9, components: text, accessory: {type: 11, media: {url: image}}} as const] : text),
+        {
+          type: 9,
+          components: [{type: 10, content: words.templateHowTo(editorMention ?? '`/editor`', item.code)}],
           accessory: {type: 2, style: 5, label: words.openEditor, url: openUrl.toString()},
         },
       ],
@@ -633,7 +719,8 @@ const CONTENT_POLICY = [
   `script-src 'self' ${new URL(UMAMI_SCRIPT_URL).origin} ${TURNSTILE_ORIGIN}`,
   'style-src \'self\'',
   'font-src \'self\'',
-  'img-src \'self\' data: https://cdn.discordapp.com https://media.discordapp.net https://cdn.nsb.gg',
+  'img-src \'self\' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://cdn.nsb.gg',
+  'media-src \'self\' blob: https://cdn.nsb.gg',
   `connect-src 'self' ${new URL(UMAMI_SCRIPT_URL).origin}`,
   `frame-src ${TURNSTILE_ORIGIN}`,
   'form-action \'self\'',
@@ -780,10 +867,11 @@ async function serveActivity(request: Request, env: Env): Promise<Response> {
   if (rest.startsWith('/assets/') || rest === '/favicon.svg') {
     return env.ASSETS.fetch(new Request(new URL(rest + url.search, url), request));
   }
-  // vite's dev server has it as /activity.html, static assets serves it as /activity (and redirects the .html)
-  let page = await env.ASSETS.fetch(new Request(new URL('/activity.html', url)));
-  if (page.status !== 200) {
-    page = await env.ASSETS.fetch(new Request(new URL('/activity', url)));
+  // static assets serves it as /activity; vite's dev server has it as /activity.html on 404
+  let page = await env.ASSETS.fetch(new Request(new URL('/activity', url)));
+  if (page.status === 404) {
+    await page.body?.cancel();
+    page = await env.ASSETS.fetch(new Request(new URL('/activity.html', url)));
   }
   if (!page.ok) {
     return page;
@@ -794,6 +882,7 @@ async function serveActivity(request: Request, env: Env): Promise<Response> {
   headers.delete('x-frame-options');
   headers.set('x-content-type-options', 'nosniff');
   headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+  headers.set('permissions-policy', PERMISSIONS_POLICY);
   headers.set('strict-transport-security', STRICT_TRANSPORT_SECURITY);
   return new Response((request.method === 'HEAD') ? null : page.body, {headers, status: 200});
 }
@@ -845,11 +934,20 @@ async function renderPage(request: Request, env: Env, context: ExecutionContext 
     } else if (page?.meta === PAGES.EDITOR_TEMPLATE) {
       const [ template, catalogue, commands ] = await Promise.all([
         fetchEditorTemplate(env, segments[3] ?? ''),
-        fetchApi<EditorCatalogue>(env, '/editor/effects', {}, 300),
+        fetchEditorCatalogue(env, context),
         fetchCommands(env, context, language),
       ]);
       if (template) {
         embed = templateEmbed(env, language, template, catalogue, slashCommandMention(commands?.find((command) => command.id === EDITOR_COMMAND_ID)));
+      }
+    } else if (page?.meta === PAGES.EDITOR_HUB_ITEM) {
+      const [ hubItem, catalogue, commands ] = await Promise.all([
+        fetchHubTemplate(env, segments[3] ?? ''),
+        fetchEditorCatalogue(env, context),
+        fetchCommands(env, context, language),
+      ]);
+      if (hubItem) {
+        embed = hubTemplateEmbed(env, language, hubItem, catalogue, slashCommandMention(commands?.find((command) => command.id === EDITOR_COMMAND_ID)));
       }
     } else if (page?.meta === PAGES.COMMAND || page?.meta === PAGES.COMMAND_TYPE) {
       let commandId = segments[2] ?? '';

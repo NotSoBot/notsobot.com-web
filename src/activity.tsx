@@ -61,9 +61,21 @@ async function start(): Promise<void> {
   // a phone's keyboard: the page fits what's left above it
   fitToKeyboard();
   // Discord's own language (its client sets the iframe's), there's no url prefix or saved choice in here
-  const language = languageFromLocale(navigator.language) ?? DEFAULT_LANGUAGE;
+  const params = new URLSearchParams(window.location.search);
+  const langParam = (import.meta.env.DEV) ? params.get('lang') : null;
+  const language = languageFromLocale(langParam ?? navigator.language) ?? DEFAULT_LANGUAGE;
   setActiveLanguage(language, await loadDictionary(language));
   await loadDashboardText();
+  // dev mocks only: `/activity?mockChoice=1` renders the Activity home choice screen without Discord
+  if (import.meta.env.DEV && import.meta.env.VITE_DASHBOARD_MOCKS === 'true' && params.has('mockChoice')) {
+    const { ActivityChoiceMockApp } = await import('@/mocks/activityChoice');
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <ActivityChoiceMockApp/>
+      </StrictMode>,
+    );
+    return;
+  }
   // dev mocks only: `/activity?mockSettings=1` is the server settings for the dashboard mocks' editable server, without
   // Discord. The mocks answer on the proxy path set above, links open in a new tab
   if (import.meta.env.DEV && import.meta.env.VITE_DASHBOARD_MOCKS === 'true' && new URLSearchParams(window.location.search).has('mockSettings')) {

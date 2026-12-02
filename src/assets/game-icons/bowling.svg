@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <filter id="s" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.38"/>
+    </filter>
+    <clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#23252c"/>
+    <circle cx="385" cy="95" r="175" fill="#2d303a"/>
+    <!-- Recessed slate gutters & maple lane -->
+    <polygon points="104,72 408,72 456,448 56,448" fill="#1b1d23" filter="url(#s)"/>
+    <polygon points="134,84 378,84 416,436 96,436" fill="#c89b63"/>
+    <!-- Subtle board seams -->
+    <path d="M196 84 L172 436 M256 84 L256 436 M316 84 L340 436" stroke="#a57743" stroke-width="4" opacity="0.55"/>
+    <!-- Range arrows -->
+    <polygon points="204,296 216,320 204,313 192,320" fill="#3f2b1c"/>
+    <polygon points="256,282 269,308 256,300 243,308" fill="#3f2b1c"/>
+    <polygon points="308,296 320,320 308,313 296,320" fill="#3f2b1c"/>
+    <!-- Bone pins with crimson neck collars -->
+    <g filter="url(#s)">
+      <g transform="translate(216 140)">
+        <ellipse cx="0" cy="48" rx="16" ry="28" fill="#f2ead8"/>
+        <circle cx="0" cy="14" r="12" fill="#f2ead8"/>
+        <rect x="-11" y="21" width="22" height="7" rx="3" fill="#b84239"/>
+      </g>
+      <g transform="translate(296 140)">
+        <ellipse cx="0" cy="48" rx="16" ry="28" fill="#f2ead8"/>
+        <circle cx="0" cy="14" r="12" fill="#f2ead8"/>
+        <rect x="-11" y="21" width="22" height="7" rx="3" fill="#b84239"/>
+      </g>
+      <g transform="translate(256 156)">
+        <ellipse cx="0" cy="50" rx="17" ry="30" fill="#f2ead8"/>
+        <circle cx="0" cy="14" r="13" fill="#f2ead8"/>
+        <rect x="-12" y="22" width="24" height="7.5" rx="3" fill="#b84239"/>
+      </g>
+    </g>
+    <!-- Seat-inked bowling ball with drilled finger grips & Mark Beside the Ink ring -->
+    <g transform="translate(186 356)" filter="url(#s)">
+      <circle cx="0" cy="0" r="64" fill="#c95443"/>
+      <path d="M-62 4 A62 62 0 0 0 62 4" fill="none" stroke="#f4ede0" stroke-width="10" stroke-linecap="round" opacity="0.9"/>
+      <circle cx="-18" cy="-26" r="8" fill="#181920"/>
+      <circle cx="6" cy="-32" r="8" fill="#181920"/>
+      <circle cx="-10" cy="-6" r="10" fill="#181920"/>
+    </g>
+  </g>
+</svg>

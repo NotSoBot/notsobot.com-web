@@ -2543,6 +2543,127 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         },
       ],
     },
+    'bowling': {
+      title: 'Boliche',
+      summary: 'Role por 39 tábuas de bordo sobre padrões reais de óleo. Jogue de 2 a 4 pessoas por turnos ou rodadas simultâneas com proteção opcional, ou treine solo até 300.',
+      quick: [
+        'Escolha **Deslize** (deslize para cima para jogar) ou **Barra** (ajuste linha, efeito e solte na barra de força). Pressione `V` ou toque em **Pinos** para ver os pinos restantes de perto.',
+        'Leia o **padrão de óleo**: **Casa** ajuda bolas anguladas a voltarem para o pocket, **Plano** exige precisão limpa e **Seco** faz a bola curvar bem cedo.',
+        'Derrube os 10 pinos na bola 1 para um **Strike (`X`)** (soma as próximas 2 bolas) ou limpe na bola 2 para **Spare (`/`)** (soma a próxima bola). A 10ª rodada dá até **3 bolas**.',
+        'O anfitrião escolhe **Turnos** ou ritmo **Simultâneo** em que todos jogam cada rodada juntos, além de **Proteção** de canaleta opcional (`0` pontos online com proteção).',
+        'Empates seguem para um **desempate de 1 bola** em morte súbita. Treine em **Solo (0)** rumo aos 300 ou enfrente 1–3 NotSoBots.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começando uma partida',
+          blocks: [
+            {kind: 'text', text: 'Boliche é jogado em salas de 2 a 4 lugares (jogadores ou NotSoBots) na Atividade do Discord e em notsogames.com.'},
+            {kind: 'steps', items: [
+              'Abra **Jogos** no NotSoBot ou acesse **Salas** em notsogames.com e escolha **Boliche**.',
+              'Entre numa vaga aberta, toque em **Jogo rápido** ou crie sua mesa com **Nova sala**.',
+              'Com 2–4 lugares ocupados, o anfitrião clica em **Iniciar jogo**.',
+            ]},
+            {kind: 'text', text: 'Toque em **Jogar solo** para entrar no treino solo (0 rivais, busca aos 300) ou enfrentar de 1 a 3 NotSoBots.'},
+          ],
+        },
+        {
+          id: 'rolling',
+          title: 'Controles e mira',
+          blocks: [
+            {kind: 'text', text: 'Escolha sua tábua inicial atrás da linha de falta e lance pelas 39 tábuas rumo às setas e aos pinos.'},
+            {kind: 'facts', items: [
+              {label: 'Deslize (padrão)', value: 'Alinhe na linha de falta e deslize para cima: a velocidade define a força e o desvio lateral gera efeito.'},
+              {label: 'Barra', value: 'Ajuste linha e efeito com os controles ou setas do teclado e segure **Segurar** (ou Espaço) para soltar na força desejada.'},
+              {label: 'Vista dos pinos (V)', value: 'Toque em **Pinos** (ou pressione V) para aproximar a câmera antes de matar um spare difícil.'},
+            ]},
+            {kind: 'text', text: 'Troque entre **Deslize** e **Barra** abaixo dos controles ou em Configurações.'},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Pontuação e splits',
+          blocks: [
+            {kind: 'list', items: [
+              '**Strike (`X`):** Todos os 10 pinos na primeira bola. Vale 10 mais as duas bolas seguintes.',
+              '**Spare (`/`):** Limpar os pinos restantes na segunda bola. Vale 10 mais a próxima bola.',
+              '**Split (`○`):** Deixar pinos separados de pé sem o pino 1 (ex.: `7–10`). Converter registra split convertido.',
+              '**10ª rodada (ou 5ª):** Strike rende 2 bolas bônus e spare rende 1 bola bônus, até o máximo de **300** (ou **150** em 5 rodadas).',
+            ]},
+          ],
+        },
+        {
+          id: 'oil',
+          title: 'Padrões de óleo',
+          blocks: [
+            {kind: 'text', text: 'Cada padrão muda onde a bola desliza antes de encontrar o bordo seco perto dos pinos:'},
+            {kind: 'facts', items: [
+              {label: 'Casa (padrão)', value: 'Mais óleo no centro e bordas secas ajudam a bola com efeito a voltar para o pocket 1–3.'},
+              {label: 'Plano', value: 'Óleo uniforme por toda a pista — premia controle de velocidade e leitura limpa.'},
+              {label: 'Seco', value: 'Camada fina de óleo: a bola ganha atrito e curva bem mais cedo.'},
+            ]},
+          ],
+        },
+        {
+          id: 'bumpers',
+          title: 'Proteção de canaleta',
+          blocks: [
+            {kind: 'text', text: 'Ativar **Proteção** levanta grades nas duas canaletas para rebater bolas tortas de volta à pista. Partidas com proteção rendem **0 pontos de jogo online**.'},
+          ],
+        },
+        {
+          id: 'pace',
+          title: 'Turnos vs Simultâneo',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Turnos (padrão)', value: 'Ordem clássica: cada jogador conclui sua rodada antes do próximo.'},
+              {label: 'Simultâneo', value: 'Todos jogam a rodada atual ao mesmo tempo e a partida avança quando todos terminam ou o relógio zera.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rolloff',
+          title: 'Desempate em morte súbita',
+          blocks: [
+            {kind: 'text', text: 'Em caso de empate no 1º lugar ao fim da partida, os empatados fazem um **desempate de 1 bola** (até 5 rodadas) num rack cheio.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'Relógio',
+          blocks: [
+            {kind: 'text', text: 'O anfitrião escolhe **Nenhum**, **20 s**, **30 s** (padrão) ou **45 s**. Esgotar o relógio registra uma jogada automática na canaleta (0 pinos).'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Treino solo e NotSoBots',
+          blocks: [
+            {kind: 'text', text: 'Escolha **Solo (0)** para treinar sozinho e bater seu recorde rumo aos 300, ou enfrente **1 a 3 NotSoBots** no nível **Fácil** (~100), **Normal** (~155) ou **Difícil** (~205).'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Configurações',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Duração', value: '10 rodadas (padrão, máx. 300) ou 5 rodadas (máx. 150).'},
+              {label: 'Ritmo', value: 'Turnos (padrão) ou Simultâneo.'},
+              {label: 'Padrão de óleo', value: 'Casa (padrão), Plano ou Seco.'},
+              {label: 'Canaleta', value: 'Livre (padrão) ou Proteção ativa (0 pontos).'},
+              {label: 'Guia de mira', value: 'Curto (padrão), Curva ou Desligado.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas e pontos',
+          blocks: [
+            {kind: 'text', text: 'Partidas em salas sem proteção dão [pontos de jogo](guide:game-points) pela colocação final a partir de **4 jogadas**. Com **Proteção** ativa ou no modo solo offline rendem `0` pontos.'},
+          ],
+        },
+      ],
+    },
     'pool': {
       title: 'Pool',
       summary: 'Dois jogadores, ou duas duplas, se revezam numa mesa de sinuca vista de cima. Encaçape o seu grupo e depois a 8 na caçapa que você cantar, ou jogue bola 9 e encaçape a 9.',
@@ -3078,6 +3199,180 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         },
       ],
     },
+    'word-duel': {
+      title: 'Word Duel',
+      summary: 'Corra para decifrar a palavra de 5 letras em 6 tentativas. Jogue em Duelo compartilhado, Sprint ou no Diário UTC.',
+      quick: [
+        'Cada palpite destaca letras no lugar exato em **verde** (com losango no canto) e em outra posição em **âmbar** (com anel).',
+        'No **Duelo**, todos enfrentam a mesma palavra em **1, 3 ou 5 rodadas**; menos tentativas e velocidade rendem bônus.',
+        'No **Sprint**, resolva palavras em sequência antes de o relógio de **90–180 s** zerar.',
+        'Os oponentes veem apenas o seu padrão de cores, nunca as letras digitadas.',
+        'Ative o **Modo difícil** para fixar letras verdes exatas e reutilizar as pistas amarelas.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começando',
+          blocks: [
+            {kind: 'text', text: 'Word Duel roda na Atividade do Discord e no notsogames.com — sozinho no **Diário UTC**, contra o NotSoBot ou em salas para até 32 jogadores.'},
+            {kind: 'steps', items: [
+              'Escolha **Word Duel** no catálogo de jogos.',
+              'Selecione **Jogar sozinho** para o Diário UTC, **vs NotSoBot** ou **Sprint**, ou crie uma sala.',
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Duelo vs Sprint',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Duelo (padrão)', value: 'Todos buscam a mesma palavra de 5 letras em até 6 palpites. Tentativas extras rendem pontos e 1.º/2.º ganham bônus de velocidade.'},
+              {label: 'Sprint', value: 'Rodada contínua em uma fila compartilhada. Cada palavra certa soma pontos na hora e abre a próxima até o tempo acabar.'},
+            ]},
+          ],
+        },
+        {
+          id: 'clues',
+          title: 'Lendo as pistas',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Verde + losango', value: 'Letra certa na posição exata.'},
+              {label: 'Âmbar + anel', value: 'Letra está na palavra, mas em outra coluna.'},
+              {label: 'Ardósia neutro', value: 'A letra não aparece na palavra (ou não há mais cópias dela).'},
+            ]},
+            {kind: 'tip', text: 'Os cards dos rivais exibem apenas cores e marcas, mantendo seus palpites privados até o fim da rodada.'},
+          ],
+        },
+        {
+          id: 'hard-mode',
+          title: 'Modo difícil',
+          blocks: [
+            {kind: 'text', text: 'Com o **Modo difícil** ligado, toda letra **verde** precisa permanecer na mesma coluna e toda letra **âmbar** deve ser reutilizada.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Teclado e controles',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Teclado e toque', value: 'Digite `A–Z`, aperte `Enter` para enviar e `Backspace` para apagar, ou toque no teclado na tela.'},
+              {label: 'Controle', value: 'Analógico esquerdo ou direcional navegam no teclado, **A** digita, **X** apaga e **Y** envia.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Solo, bots e Diário UTC',
+          blocks: [
+            {kind: 'text', text: 'No modo solo você pode resolver o **Diário UTC** (com grade compartilhável e sequência salva), encarar **1 a 3 bots NotSoBot** (**Fácil**, **Normal** ou **Difícil**) ou jogar **Sprint**.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Configurações da sala',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Modo', value: '**Duelo** (1, 3 ou 5 rodadas) ou **Sprint** (1 rodada contínua).'},
+              {label: 'Relógio e Modo difícil', value: '**90 s**, **120 s** ou **180 s** por rodada; **Modo difícil** Não ou Sim.'},
+              {label: 'Bots', value: 'Até 3 NotSoBots (**Fácil** ou **Normal**) ocupam vagas sem tirar pontos.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Pontuação',
+          blocks: [
+            {kind: 'text', text: 'Duelo premia acertos com menos tentativas e rapidez (`8 − tentativas` mais bônus). Sprint soma por palavra resolvida. Partidas em sala rendem [pontos de jogo](guide:game-points).'},
+          ],
+        },
+      ],
+    },
+    'hangman': {
+      title: 'Hangman',
+      summary: 'Descubra a palavra oculta antes que o boneco de giz seja completado. Disputa simultânea, mestre rotativo com palavra própria ou turnos no mesmo quadro.',
+      quick: [
+        'Cada letra errada desenha um traço (**cabeça, tronco, braço esq., braço dir., perna esq., perna dir.** — ou chapéu e cachecol com **8 erros**).',
+        'Letras certas preenchem todas as posições na hora; **Chutar palavra** envia a resposta inteira de uma vez.',
+        'Acertar faltando **2 ou mais letras únicas** rende o bônus **+15 Palpite direto**; errar a palavra custa **1 erro**.',
+        'Jogue **Corrida** simultânea, **Mestre rotativo** (palavra secreta + dica opcional) ou **Turnos compartilhados**.',
+        'A categoria aparece quando ativada pela sala, com bots NotSoBot e modos solo no navegador.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começando',
+          blocks: [
+            {kind: 'text', text: 'Hangman roda na Atividade do Discord e no notsogames.com — solo em **Sequência infinita**, **Diário UTC**, **vs NotSoBot** ou **Passe e jogue**, ou em salas de **1 a 16 jogadores**.'},
+            {kind: 'steps', items: [
+              'Escolha **Hangman** no catálogo de jogos.',
+              'Selecione **Jogar sozinho** ou crie/entre em uma sala multijogador.',
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Modos de jogo',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Corrida simultânea (padrão)', value: 'Todos tentam a mesma palavra juntos no relógio (**60–120 s**). Menos erros e mais velocidade rendem mais pontos.'},
+              {label: 'Mestre rotativo', value: 'A cada rodada outro jogador tem **25 s** para definir uma palavra (**3–24 caracteres**, pelo menos **3 letras**, espaços ou hífens opcionais) e uma dica opcional de **32 caracteres** para os outros decifrarem.'},
+              {label: 'Turnos compartilhados', value: 'Os jogadores se revezam em turnos de **15 s** no mesmo quadro. Cada letra revelada vale **+10**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'guessing',
+          title: 'Letras e Palpite direto',
+          blocks: [
+            {kind: 'text', text: 'Digite ou toque em `A–Z` para testar uma letra. Quando restarem **2 ou mais letras únicas**, use **Chutar palavra** pelo bônus **+15 Palpite direto** — se errar, conta **1 erro**.'},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Pontuação',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Corrida e Mestre', value: '**100 pts** base ao resolver, **+15** por erro não usado, **+15** Palpite direto e **+25/+10** para 1.º/2.º (ou **+5** por letra única revelada, até **30**, se não resolver). O mestre ganha **+25** por jogador eliminado mais **+5** por erro causado (máx. **160**).'},
+              {label: 'Turnos compartilhados', value: '**+10** por letra revelada e **+50** de bônus para quem fecha (**+15** extras se restavam **>= 2** letras únicas).'},
+            ]},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Teclado e controles',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Teclado e toque', value: 'Pressione `A–Z` para chutar uma letra, clique em **Chutar palavra** para digitar tudo (`Enter` envia, `Esc` cancela) ou toque no teclado na tela.'},
+              {label: 'Controle', value: 'Direcional / analógico navega nas teclas, **A** chuta letra, **Y** alterna Chutar palavra.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Modos solo e Diário UTC',
+          blocks: [
+            {kind: 'text', text: 'No navegador você pode jogar **Sequência infinita**, **Diário UTC** (um por dia com resumo copiável), **vs NotSoBot** (1–3 bots) e **Passe e jogue 2P** local.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Configurações da sala',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Modo, rodadas e relógio', value: '**Corrida**, **Mestre** ou **Turnos** em **3, 5 ou 7 rodadas** (**60, 90 ou 120 s**).'},
+              {label: 'Banco e erros', value: 'Escolha entre **9 categorias** (ou `Todas`), **Fácil / Médio / Difícil**, **6 ou 8 erros máx.** e mostrar ou ocultar categoria.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Pontos e convites',
+          blocks: [
+            {kind: 'text', text: 'Partidas em sala convertem pontuação em [pontos de jogo](guide:game-points). Você pode completar vagas com NotSoBot em Corrida ou Turnos.'},
+          ],
+        },
+      ],
+    },
     'lentil-sort': {
       title: 'Lentil Sort',
       summary: 'Separe lentilhas laranjas e arroz branco misturados com hashis de bambu em mesas cooperativas, corridas Versus ou partidas solo.',
@@ -3207,6 +3502,77 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         },
       ],
     },
+    'squish-stack': {
+      title: 'Squish Stack',
+      summary: 'Lance e funda gotas de gel pressurizadas em um poço de vidro — solo no Clássico ou Diário, ou ao vivo contra até 8 jogadores.',
+      quick: [
+        'Três **espaços de lançamento** guardam as próximas gotas (`1`, `2`, `4`, `8`). Arraste para baixo para mirar e soltar, ou use **1–3** e **Espaço**.',
+        'Gotas do **mesmo nível** que se tocam se fundem na próxima potência de dois e disparam reações em cadeia.',
+        '**Regra Firme:** gotas recém-lançadas têm números vazados e contam `0` pontos até a primeira fusão fixá-las em cor sólida.',
+        'Escolha entre **Clássico**, **Tranco** (carrega um pulso vertical) e **Giro de gravidade** (inverte a gravidade brevemente a cada 12 tiros).',
+        'Mantenha a pilha abaixo da **linha vermelha de perigo** — passar dela por 3 segundos faz o poço transbordar.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Como começar',
+          blocks: [
+            {kind: 'text', text: 'Escolha **Jogar solo** para o modo **Clássico** ou o **Desafio diário**, ou abra uma sala para até 8 jogadores em **Blitz**, **Sobrevivência** ou **Corrida ao alvo**.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controles e trilho de três espaços',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Arrastar e soltar', value: 'Puxe para baixo em qualquer espaço ativo do trilho superior para ajustar ângulo e força.'},
+              {label: 'Teclado', value: 'Use **1**, **2** ou **3** para selecionar o espaço, **Setas** para mirar e ajustar força, e **Espaço** para lançar.'},
+              {label: 'Três opções prontas', value: 'Cada espaço tem uma recarga curta após o tiro, deixando você escolher a gota ideal.'},
+            ]},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Fusões e Regra Firme',
+          blocks: [
+            {kind: 'list', items: [
+              '**Fusões macias:** Duas gotas iguais se juntam no próximo nível (`1 → 2 → 4 → 8 → …`) e empurram as vizinhas.',
+              '**Combos:** Fusões consecutivas sobem o multiplicador (`×2`, `×3`, …) e rendem bônus extra.',
+              '**Regra Firme:** Gotas ainda não fundidas ficam vazadas e somam `0` até se tornarem cor sólida.',
+            ]},
+          ],
+        },
+        {
+          id: 'twists',
+          title: 'Modificadores físicos',
+          blocks: [
+            {kind: 'list', items: [
+              '**Clássico:** Gravidade constante para baixo e empilhamento macio puro.',
+              '**Tranco:** Cada fusão carrega a barra de **Tranco**; dispare para sacudir o fundo do poço para cima.',
+              '**Giro de gravidade:** A cada 12 tiros, um aviso aparece e a gravidade inverte por um instante para misturar gotas presas.',
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Modos solo e em sala',
+          blocks: [
+            {kind: 'list', items: [
+              '**Clássico (Solo):** Salva automaticamente no navegador e registra recordes por modificador.',
+              '**Desafio diário (Solo):** Semente UTC fixa do dia com cartão compartilhável sem spoilers.',
+              '**Blitz / Sobrevivência / Alvo (1–8p):** Disputas ao vivo com a mesma semente e minipoços rivais.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas e convites',
+          blocks: [
+            {kind: 'text', text: 'Squish Stack foca em corridas rápidas com a mesma semente, sem aposta de pontos globais. Convide amigos diretamente pela sala.'},
+          ],
+        },
+      ],
+    },
     'poker': {
       title: 'Pôquer',
       summary: 'Cinco variantes clássicas — Texas Hold’em, Baralho Curto, Omaha, 5 Cartas (Draw) e Seven Card Stud — para 2 a 6 jogadores numa mesa.',
@@ -3329,6 +3695,108 @@ export const GUIDES_PORTUGUESE: GuideBook = {
               'Uma sala aceita de **2 a 6 jogadores**; outros visitantes assistem ao vivo sem ver cartas fechadas.',
               'O anfitrião pode preencher assentos livres com NotSoBots (Fácil ou Normal). Partidas com apenas uma pessoa não somam pontos.',
               'Os [pontos de jogo](guide:game-points) seguem sua colocação final (até **12** pelo 1.º lugar, **3** pelo último).',
+            ]},
+          ],
+        },
+      ],
+    },
+    'blackjack': {
+      title: 'Blackjack',
+      summary: 'Seis mesas ao estilo Las Vegas — Classic Vegas 21, Free House 21, Twin Swap 21, No-Tens 21, Face-Up 21 e Raise-Up 21 — com apostas paralelas para 1–6 assentos.',
+      quick: [
+        'Todos começam com **1.000 fichas de mesa** (mín. **10**, máx. **500**, passos de **10**). As fichas valem somente para essa partida.',
+        'Escolha entre **seis modos de cassino**: Classic Vegas 21, Free House 21 (dobras/divisões grátis e 22 empata), Twin Swap 21, No-Tens 21 (baralho de 48 cartas), Face-Up 21 e Raise-Up 21.',
+        'Abra **Paralelas** nas apostas para adicionar **Pares Perfeitos**, **21+3**, **Royal 20**, **Estouro da Mesa** ou o bônus da variante.',
+        'Use **Pedir**, **Parar**, **Dobrar**, **Dividir** ou **Render-se / Resgatar** conforme as regras; ative **Dica** no HUD para sugestões da estratégia básica.',
+        'Jogue sozinho contra a casa (**Sapato infinito** de 1–3 caixas com contador Hi-Lo) ou em mesas de **Corrida de fichas**, **Torneio Knockout** ou **Banca rotativa**.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começando uma mesa',
+          blocks: [
+            {kind: 'text', text: 'Blackjack acomoda de **1 a 6 jogadores** por mesa (ou offline em **Jogar sozinho**). Todos começam com **1.000 fichas** e apostam de **10 a 500** por mão.'},
+            {kind: 'steps', items: [
+              'Abra uma sala ou escolha **Jogar sozinho** contra a casa (1–3 caixas) ou 1–5 NotSoBots.',
+              'Escolha um dos **seis tipos de jogo**, o **formato**, os baralhos (`1`, `2` ou `6`), regra `S17` ou `H17` e **Apostas paralelas**.',
+              'Defina sua aposta (e paralelas opcionais) e clique em **Dar cartas**.',
+            ]},
+          ],
+        },
+        {
+          id: 'variants',
+          title: 'Seis tipos de jogo de Las Vegas',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Classic Vegas 21', value: 'Blackjack paga 3:2, dobre em 2 cartas, dobre após dividir, divida até 4 mãos, seguro 2:1 e rendição tardia.'},
+              {label: 'Free House 21', value: 'Dobra grátis em 9/10/11 duro e divisão grátis em qualquer par exceto dez (fichas douradas `FREE`). Se a mesa fizer **22**, todas as mãos vivas empatam.'},
+              {label: 'Twin Swap 21', value: 'Cada assento joga **duas mãos iguais** e pode trocar uma vez as cartas do topo após as cartas iniciais. Blackjack 1:1; 22 da mesa empata.'},
+              {label: 'No-Tens 21', value: 'Baralhos de 48 cartas sem dez (J/Q/K permanecem). 21 do jogador **sempre vence** 21 da mesa, dobre com qualquer número de cartas, use **Resgate** para desistir de metade após dobrar, redivida Ases e ganhe bônus em **21 de 5/6/7 cartas**, **6-7-8** e **7-7-7**.'},
+              {label: 'Face-Up 21', value: 'Ambas as cartas da mesa começam **viradas para cima**. Blackjack 1:1, a mesa vence empates sem blackjack e permite dividir uma vez.'},
+              {label: 'Raise-Up 21', value: 'Baralhos de 48 cartas. Veja a carta da mesa primeiro e **aumente** até 100% da aposta antes de receber suas cartas; dobre/renda-se em qualquer momento e **seguro 5:2**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'formats',
+          title: 'Três formatos multijogador',
+          blocks: [
+            {kind: 'list', items: [
+              '**Corrida de fichas:** série fixa (`10`, `15` ou `20` mãos) contra a casa. Quem tiver mais fichas vence.',
+              '**Torneio Knockout:** exige 2–6 assentos. A cada 4 mãos a menor pilha é eliminada, com apostas em ordem a partir do botão e 1 **Aposta secreta** por partida.',
+              '**Banca rotativa:** exige 2–6 assentos. Os assentos revezam como **Banca/Crupiê** a cada mão com pagamentos limitados à pilha da banca.',
+            ]},
+          ],
+        },
+        {
+          id: 'side-bets',
+          title: 'Apostas paralelas',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Pares Perfeitos', value: 'Pontua nas duas cartas iniciais: Par misto **5:1**, Mesmo naipe/cor **10:1**, Par perfeito **25:1**.'},
+              {label: '21 + 3', value: 'Suas duas cartas mais a carta aberta da mesa: Flush **5:1**, Sequência **10:1**, Trinca **30:1**, Straight Flush **40:1**, Trinca do mesmo naipe **100:1**.'},
+              {label: 'Royal 20', value: 'Paga ao somar 20 iniciais de **4:1** até **200:1** (Duas Q♥) e **1000:1** se a mesa tiver Blackjack.'},
+              {label: 'Estouro da Mesa', value: 'Paga conforme a quantidade de cartas para a mesa estourar: de **2:1** (3 cartas) até **250:1** (8+ cartas).'},
+              {label: 'Bônus da variante', value: '**Free House 21** conta fichas `FREE` ganhas; **Twin Swap 21** paga pares/trincas/quadras nas suas 4 cartas iniciais; **No-Tens / Raise-Up 21** paga Match the Dealer (4:1 naipe diferente / 9:1 mesmo naipe).'},
+            ]},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controles',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Mouse / toque', value: 'Toque nas fichas (`+10`, `+50`, `+100`, `+500`), abra **Paralelas** ou aperte **Dar cartas**. Na vez, toque em **Pedir**, **Parar**, **Dobrar**, **Dividir** ou **Render-se / Resgatar**.'},
+              {label: 'Teclado', value: 'Nas apostas: `Enter` dá as cartas, `R` repete aposta, `C` volta ao mínimo. Jogando: `H` Pedir, `S` Parar, `D` Dobrar, `P` Dividir, `U` Render-se / Resgatar.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jogar sozinho',
+          blocks: [
+            {kind: 'text', text: '**Jogar sozinho** oferece **Sapato infinito** contra a casa (1–3 caixas, recarga grátis abaixo de 10 fichas e contador **Hi-Lo** opcional) além de mesas completas de **Corrida de fichas**, **Torneio Knockout** e **Banca rotativa** contra 1–5 NotSoBots.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes da sala',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Tipo de jogo', value: 'Classic Vegas 21, Free House 21, Twin Swap 21, No-Tens 21, Face-Up 21 e Raise-Up 21.'},
+              {label: 'Formato', value: 'Corrida de fichas (`10`/`15`/`20` mãos), Torneio Knockout ou Banca rotativa.'},
+              {label: 'Baralhos e S17/H17', value: '`1`, `2` ou `6` baralhos em Classic e regra da mesa no 17 mole.'},
+              {label: 'Paralelas e Dica', value: 'Ligue ou desligue apostas paralelas e o assistente de estratégia.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas e pontos de jogo',
+          blocks: [
+            {kind: 'list', items: [
+              'As salas acomodam **1 a 6 jogadores** em Corrida de fichas, ou **2 a 6** em Knockout e Banca rotativa.',
+              'Somente mesas com **2–6 jogadores humanos** dão [pontos de jogo](guide:game-points) pela colocação final (até **12** no 1.º e **3** no último).',
             ]},
           ],
         },
@@ -3815,6 +4283,77 @@ export const GUIDES_PORTUGUESE: GuideBook = {
       ],
     },
 
+    'zen-fabric-lab': {
+      title: 'Zen Fabric Lab',
+      summary: 'Estique, desfie, prenda com alfinetes, costure e rasgue seis tecidos realistas montados em um tear arquitetônico 3D.',
+      quick: [
+        'Puxe qualquer ponto do tecido 3D para erguer um cone catenário suave enquanto o medidor de Tensão sobe até 100%.',
+        'Solte antes de 100% para o tecido voltar intacto; puxe além de 100% para abrir um rasgo curvo com fios puxados verticais.',
+        'Arraste o fundo escuro para girar suavemente em volta do tear, ou role para dar zoom.',
+        'Use **Desfiar** para iniciar um fio puxado, **Cortador** para cortes orientados, **Alfinete** para prender dobras em 3D e **Costurar** para alinhavar rasgos.',
+        'Abra **Ajustar** (`L`) para alternar entre Tear tensionado, Bastidor redondo e Cortina plissada, placas de fundo neutras, cores, brisa, luz e física.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Abrindo o ateliê',
+          blocks: [
+            {kind: 'text', text: 'Zen Fabric Lab é um estúdio têxtil 3D livre para explorar no seu ritmo, sem cronômetros nem pontuação.'},
+            {kind: 'list', items: [
+              '**No notsogames.com:** abra **Zen Fabric Lab** em Jogos ou acesse `notsogames.com/games/zen-fabric-lab`.',
+              '**Na Atividade:** escolha **Zen Fabric Lab** na seção **Por sua conta** da aba Jogos.',
+            ]},
+          ],
+        },
+        {
+          id: 'materials',
+          title: 'Tramas disponíveis',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Organza de Seda', value: 'Trama translúcida fina que corre em longos fios puxados verticais.'},
+              {label: 'Cetim Duquesa', value: 'Brilho perolado diagonal com dobras macias e rasgos limpos no sentido do fio.'},
+              {label: 'Malha Canelada', value: 'Malha canelada elástica com cones amplos e retorno firme.'},
+              {label: 'Sarja Espinha de Peixe', value: 'Sarja em zigue-zague com alta estabilidade estrutural.'},
+              {label: 'Linho Rústico', value: 'Trama orgânica de linho com fios texturizados irregulares.'},
+              {label: 'Ripstop Técnico', value: 'Grade reforçada 8×8 com costura dupla que trava rasgos longos nas emendas.'},
+            ]},
+          ],
+        },
+        {
+          id: 'tools',
+          title: 'Ferramentas',
+          blocks: [
+            {kind: 'list', items: [
+              '**Puxar (`1`):** Puxe para fora para erguer um cone suave e levar a Tensão de 0% a 100%. Solte antes para voltar intacto ou passe de 100% para rasgar.',
+              '**Desfiar (`2`):** Inicia um fio puxado vertical limpo em qualquer ponto.',
+              '**Cortador (`3`):** Deslize para fazer cortes orientados contínuos.',
+              '**Alfinete (`4`):** Prende ou remove alfinetes de latão em 3D.',
+              '**Costurar (`5`):** Passe sobre um rasgo para fechá-lo com pontos dourados.',
+              '**Desfazer (`Z`) e Reiniciar (`R`):** Volta até doze ações ou monta um tecido novo.',
+            ]},
+          ],
+        },
+        {
+          id: 'lab',
+          title: 'Ajustes do ateliê',
+          blocks: [
+            {kind: 'text', text: 'Abra **Ajustar** (`L`) para regular **Gramatura**, **Elasticidade**, **Tendência a correr**, **Pré-tensão**, **Gravidade**, **Brisa suave** e **Luz lateral** em tempo real.'},
+            {kind: 'text', text: 'Troque o suporte 3D entre **Tear tensionado**, **Bastidor redondo** e **Cortina plissada**, ou a placa base entre **Linho Alabastro**, **Ardósia Petróleo**, **Base de corte** e **Nogueira Defumada**.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controles e atalhos',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Teclado', value: '`1–5` ferramentas · `Z` / `Ctrl+Z` desfazer · `R` novo tecido · `L` ajustes · `Esc` fechar.'},
+              {label: 'Câmera 3D', value: 'Arraste o fundo escuro para girar suavemente e role para aproximar.'},
+            ]},
+          ],
+        },
+      ],
+    },
+
     'twin-stacks': {
       title: 'Twin Stacks',
       summary: 'Paciência Mahjong: tire das pilhas pares de peças livres iguais até esvaziar o tabuleiro. Toda partida tem solução.',
@@ -4171,6 +4710,66 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           title: 'Seu progresso',
           blocks: [
             {kind: 'text', text: 'Sua fase mais alta, melhores estrelas, conchas totais e melhorias ficam salvas neste navegador e sincronizam na sua conta quando você entra.'},
+          ],
+        },
+      ],
+    },
+
+    'tide-clash': {
+      title: 'Tide Clash',
+      summary: 'Duelos abissais de 2–4 jogadores: alterne entre espécies assimétricas no recife, rebata tiros com Sifão, esmague rivais nas rochas e devore espécimes vivos na água.',
+      quick: [
+        'Jogue **Duelo 1v1**, **Frenesi 3–4p**, **Cardumes 2v2** ou **Fossa Sem Fim** contra bots ou amigos.',
+        'Ative o **Sifão** (`Botão dir.`, `Shift` ou `E`) para disparar um cone hidráulico que devolve tiros e lança rivais contra paredes.',
+        'Entre lutas, fontes liberam **4 bio-espécimes flutuantes** na arena: nade até a cápsula e abocanhe o órgão.',
+        'Cada choque desce mais fundo por 4 zonas até a **Fervura Termal** subir do fundo após 22 segundos.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Como começar',
+          blocks: [
+            {kind: 'text', text: 'Tide Clash roda localmente para 1–4 jogadores (com até 3 bots) e não soma aos seus [pontos de jogo](guide:game-points). Você começa no recife jogável: nade para uma **Alcovas de espécie** para mudar ao vivo ou fique no **Vórtice central** para mergulhar.'},
+            {kind: 'list', items: [
+              '**No notsogames.com:** abra **Tide Clash** em **Somente donos**, ou acesse `notsogames.com/games/tide-clash`.',
+              '**Na Atividade:** abra **Jogos** e escolha **Tide Clash** em **Somente donos**.',
+            ]},
+          ],
+        },
+        {
+          id: 'combat',
+          title: 'Espécies, Sifão e Impacto em Rocha',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Espécies assimétricas', value: '**Peixe-Lanterna** puxa alvos no impacto; **Camarão Mantis** dispara cavitação sônica e causa dano em investida; **Água-Viva Fantasma** tem 2 impulsos Fin-Kick; **Ouriço Coroa** lança leque de 3 espinhos e fere no contato.'},
+              {label: 'Sifão direcional', value: 'Cone hidráulico de `75°` (`Dir.` / `Shift` / `E` / `LT`) que rebate projéteis (`1.3×` vel.), empurra inimigos e ativa órgãos do sifão.'},
+              {label: 'Impacto na parede', value: 'Arremessar um rival em alta velocidade contra rochas ou amêijoas causa dano bônus.'},
+            ]},
+          ],
+        },
+        {
+          id: 'drafting',
+          title: 'Frenesi Alimentar & Bio-Códice',
+          blocks: [
+            {kind: 'text', text: 'Entre lutas, a bacia de alimentação revela **4 bio-espécimes flutuantes** (`Mandíbula`, `Sifão`, `Casco`, `Nervo`) com leitura instantânea de atributos (`1–4` ou clique) e ícones bioluminescentes —incluindo arcos elétricos, rêmoras piloto, nuvens de tinta, minas marinhas e iscas sereia. Quem ficou atrás nada sobre a cápsula (`Impulso`/`Tiro`), clica no cartão ou aperta `1–4` para enxertar esse órgão, ou aciona a **Válvula** (`R` / tiro) para renovar. Abra o **Bio-Códice** ou aperte `Tab` para explorar todos os 36 espécimes e a anatomia ao vivo.'},
+          ],
+        },
+        {
+          id: 'arenas',
+          title: 'Descida e Fervura Termal',
+          blocks: [
+            {kind: 'text', text: 'Os combates descem por 12 arenas dos corais vivos do **Recife Ensolarado**, algas da **Zona Crepuscular** e basalto das **Fontes Termais** até costelas de leviatã no **Abismo Hadal**, com amêijoas-pérola, náutilos, geodos, vigas naufragadas, âncoras, gêiseres e colunas de coral. Após 22 segundos, uma **Fervura Termal** sobe do fundo.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controles',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Teclado + Mouse', value: '`WASD` nadar 360°, `Espaço` impulso Fin-Kick, Mouse mirar, `Clique` atirar, `Dir. / Shift / E` Sifão.'},
+              {label: 'Teclado Div. (J2)', value: '`Setas` nadar 360°, `M` impulso, `K` atirar, `L` Sifão.'},
+              {label: 'Controles (1–4)', value: 'Analógico esq. nadar 360°, `A` impulso, Analógico dir. mirar, `RT/X` atirar, `LT/B` Sifão.'},
+            ]},
           ],
         },
       ],

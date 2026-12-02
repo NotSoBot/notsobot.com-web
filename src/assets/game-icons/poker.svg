@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <filter id="s" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity="0.32"/>
+    </filter>
+    <filter id="c" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+    <clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#245946"/>
+    <circle cx="430" cy="70" r="180" fill="#2e6b54"/>
+    <!-- carved stone slab -->
+    <g filter="url(#s)"><rect x="56" y="88" width="400" height="336" rx="44" fill="#1b1c20"/></g>
+    <rect x="56" y="88" width="400" height="336" rx="44" fill="none" stroke="#2b2d33" stroke-width="4"/>
+    <!-- left card: Ace of Spades -->
+    <g filter="url(#c)" transform="translate(88 128) rotate(-8 78 108)">
+      <rect y="6" width="156" height="218" rx="14" fill="#bdb4a2"/>
+      <rect width="156" height="218" rx="14" fill="#f6f2e8"/>
+      <path transform="translate(18 22) scale(1.75)" d="M12 2.6 19.9 11.65A4.5 4.5 0 1 1 12 15.96a4.5 4.5 0 1 1-7.9-4.31ZM11.1 14.2h1.8l3 7.1H8.1Z" fill="#1d1f24"/>
+      <path transform="translate(36 74) scale(3.5)" d="M12 2.6 19.9 11.65A4.5 4.5 0 1 1 12 15.96a4.5 4.5 0 1 1-7.9-4.31ZM11.1 14.2h1.8l3 7.1H8.1Z" fill="#1d1f24"/>
+    </g>
+    <!-- right card: Ace of Hearts -->
+    <g filter="url(#c)" transform="translate(206 116) rotate(7 78 108)">
+      <rect y="6" width="156" height="218" rx="14" fill="#bdb4a2"/>
+      <rect width="156" height="218" rx="14" fill="#f6f2e8"/>
+      <path transform="translate(18 22) scale(1.75)" d="M12 20.8 4.1 11.75A4.5 4.5 0 1 1 12 7.44a4.5 4.5 0 1 1 7.9 4.31Z" fill="#c42a38"/>
+      <path transform="translate(36 76) scale(3.5)" d="M12 20.8 4.1 11.75A4.5 4.5 0 1 1 12 7.44a4.5 4.5 0 1 1 7.9 4.31Z" fill="#c42a38"/>
+    </g>
+    <!-- carved matte chip stack (brick-red 5s + slate-ivory 1 top) -->
+    <g filter="url(#c)" transform="translate(284 268)">
+      <!-- bottom red chip -->
+      <path d="M16 74v20a74 44 0 0 0 148 0V74Z" fill="#78221e"/>
+      <ellipse cx="90" cy="74" rx="74" ry="44" fill="#b83b36" stroke="#78221e" stroke-width="3"/>
+      <!-- middle red chip -->
+      <path d="M16 50v20a74 44 0 0 0 148 0V50Z" fill="#78221e"/>
+      <ellipse cx="90" cy="50" rx="74" ry="44" fill="#b83b36" stroke="#78221e" stroke-width="3"/>
+      <!-- top ivory chip with 4 carved rim notches -->
+      <path d="M16 26v20a74 44 0 0 0 148 0V26Z" fill="#9d9687"/>
+      <ellipse cx="90" cy="26" rx="74" ry="44" fill="#dfd9cc" stroke="#9d9687" stroke-width="3"/>
+      <ellipse cx="90" cy="26" rx="34" ry="20" fill="none" stroke="#2b2924" stroke-width="4" opacity="0.65"/>
+      <line x1="90" y1="-15" x2="90" y2="2" stroke="#2b2924" stroke-width="8" stroke-linecap="round"/>
+      <line x1="90" y1="50" x2="90" y2="67" stroke="#2b2924" stroke-width="8" stroke-linecap="round"/>
+      <line x1="20" y1="26" x2="44" y2="26" stroke="#2b2924" stroke-width="8" stroke-linecap="round"/>
+      <line x1="136" y1="26" x2="160" y2="26" stroke="#2b2924" stroke-width="8" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

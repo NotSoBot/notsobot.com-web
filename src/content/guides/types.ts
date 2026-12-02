@@ -8,12 +8,12 @@
 // Each language is a whole book (en.ts, es.ts, pt.ts), so a guide or section missing in one is a type error.
 
 
-export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'pool', 'poker', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'lentil-sort', 'scratch-offs', 'hold-the-line', 'loose-ends', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'game-points', 'retro', 'linux', 'media-editor'] as const;
+export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'game-points', 'retro', 'linux', 'media-editor'] as const;
 export type GuideSlug = typeof GUIDE_SLUGS[number];
 
 // where each guide's page is (notsogames-plan.md): the games' on notsogames.com, the media editor's on notsobot.com. Both
 // sites put a guide at `/guides/<slug>`
-export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'pool', 'poker', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'lentil-sort', 'scratch-offs', 'hold-the-line', 'loose-ends', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
+export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
 export type GameGuideSlug = typeof GAME_GUIDE_SLUGS[number];
 export const SITE_GUIDE_SLUGS = ['media-editor'] as const satisfies ReadonlyArray<GuideSlug>;
 export type SiteGuideSlug = typeof SITE_GUIDE_SLUGS[number];
@@ -22,8 +22,8 @@ export function isGameGuide(slug: GuideSlug): slug is GameGuideSlug {
   return (GAME_GUIDE_SLUGS as ReadonlyArray<string>).includes(slug);
 }
 
-// Guides for a game behind a switch (none right now)
-export const PRERELEASE_GUIDE_SLUGS = [] as const satisfies ReadonlyArray<GuideSlug>;
+// Guides for a game behind an owners-only switch while playtested
+export const PRERELEASE_GUIDE_SLUGS = ['tide-clash'] as const satisfies ReadonlyArray<GuideSlug>;
 
 // `slugs` as a list shows them: without the prerelease guides unless `open`
 export function listedGuides<Slug extends GuideSlug>(slugs: ReadonlyArray<Slug>, open: boolean): Array<Slug> {
@@ -54,22 +54,29 @@ export interface GuideSectionIds {
   'sea-battle': 'starting' | 'placing' | 'firing' | 'sinking' | 'salvo' | 'winning' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
   'darts': 'starting' | 'throwing' | '501-and-301' | 'cricket' | 'clock' | 'legs' | 'checkout' | 'clock-timer' | 'solo' | 'settings' | 'rooms',
   'star-cluster-ball': 'starting' | 'rolling' | 'scoring' | 'perched' | 'economy' | 'halves' | 'clock' | 'solo' | 'settings' | 'rooms',
+  'bowling': 'starting' | 'rolling' | 'scoring' | 'oil' | 'bumpers' | 'pace' | 'rolloff' | 'clock' | 'solo' | 'settings' | 'rooms',
   'pool': 'starting' | 'shooting' | 'spin' | 'eight-ball' | 'nine-ball' | 'fouls' | 'aim-guide' | 'doubles' | 'races' | 'clock' | 'solo' | 'settings' | 'rooms',
   'poker': 'starting' | 'hands' | 'variants' | 'betting' | 'helper' | 'controls' | 'solo' | 'settings' | 'rooms',
+  'blackjack': 'starting' | 'variants' | 'formats' | 'side-bets' | 'controls' | 'solo' | 'settings' | 'rooms',
   'archery': 'starting' | 'shooting' | 'wind' | 'scoring' | 'shootoff' | 'controls' | 'solo' | 'settings' | 'rooms',
   'backwater': 'starting' | 'valley' | 'window' | 'building' | 'high-water' | 'crews' | 'settings' | 'rooms',
   'mahjong': 'starting' | 'tiles' | 'playing' | 'claims' | 'winning' | 'faan' | 'flowers' | 'helper' | 'settings' | 'solo' | 'rooms',
   'riichi': 'starting' | 'tiles' | 'playing' | 'riichi' | 'yaku' | 'furiten' | 'dora' | 'scoring' | 'helper' | 'settings' | 'solo' | 'rooms',
   'rummage': 'starting' | 'modes' | 'clues' | 'controls' | 'hints' | 'solo' | 'settings' | 'rooms',
+  'word-duel': 'starting' | 'modes' | 'clues' | 'hard-mode' | 'controls' | 'solo' | 'settings' | 'rooms',
+  'hangman': 'starting' | 'modes' | 'guessing' | 'scoring' | 'controls' | 'solo' | 'settings' | 'rooms',
   'lentil-sort': 'starting' | 'controls' | 'modes' | 'solo' | 'rooms',
   'scratch-offs': 'starting' | 'tools' | 'cards' | 'modes' | 'rooms',
+  'squish-stack': 'starting' | 'controls' | 'scoring' | 'twists' | 'modes' | 'rooms',
   'hold-the-line': 'starting' | 'slates' | 'drawing' | 'go' | 'bolts' | 'hearts' | 'dangers' | 'hazards' | 'stars' | 'progress',
   'loose-ends': 'starting' | 'threads' | 'crossing' | 'buttonholes' | 'keys' | 'stars' | 'hints' | 'boards' | 'daily' | 'progress',
+  'zen-fabric-lab': 'starting' | 'materials' | 'tools' | 'lab' | 'controls',
   'twin-stacks': 'starting' | 'free' | 'matching' | 'tiles' | 'helpers' | 'keys' | 'levels' | 'progress',
   'tower-of-power': 'starting' | 'stalks' | 'stops' | 'par' | 'helpers' | 'keys' | 'progress',
   'pull-through': 'starting' | 'pins' | 'elements' | 'sliders' | 'stars' | 'keys' | 'progress',
   'head-count': 'starting' | 'steering' | 'gates' | 'hazards' | 'finish' | 'stars' | 'progress',
   'pond-patrol': 'starting' | 'shooting' | 'gates' | 'waves' | 'shop' | 'stars' | 'progress',
+  'tide-clash': 'starting' | 'combat' | 'drafting' | 'arenas' | 'controls',
   'game-points': 'earning' | 'daily-limit' | 'commands' | 'activity',
   'retro': 'starting' | 'loading' | 'your-games' | 'controls' | 'touch' | 'menu' | 'saves' | 'together' | 'storage' | 'sound' | 'source',
   'linux': 'starting' | 'desktop' | 'apps' | 'terminals' | 'files' | 'screen' | 'saving' | 'network' | 'sharing' | 'settings' | 'requirements' | 'source',

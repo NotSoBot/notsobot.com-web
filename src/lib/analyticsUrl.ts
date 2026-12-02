@@ -94,6 +94,15 @@ export function cleanPath(pathname: string): {language: Language, path: string} 
   if (isUnder(path, Routes.DASHBOARD)) {
     const route = dashboardRoute(segments);
     path = `/${(route ?? segments.map((part) => (ID_SEGMENT_PATTERN.test(part)) ? ID_PLACEHOLDER : part.toLowerCase())).join('/')}`;
+  } else if (isUnder(path, Routes.EDITOR)) {
+    const second = segments[1]?.toLowerCase();
+    if (segments.length === 1) {
+      path = Routes.EDITOR;
+    } else if (second === 'hub' || second === 'template') {
+      path = segments.length >= 3 ? `${Routes.EDITOR}/${second}/${ID_PLACEHOLDER}` : `${Routes.EDITOR}/${second}`;
+    } else {
+      path = `${Routes.EDITOR}/${ID_PLACEHOLDER}`;
+    }
   }
   return {language, path};
 }

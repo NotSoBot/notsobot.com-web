@@ -38,7 +38,7 @@ describe('activityPrefs', () => {
   it('reads what was saved, and the defaults for what is missing or not ours', async () => {
     window.localStorage.setItem(KEY, JSON.stringify({lobbyRules: 'never', guideDots: 'yes'}));
     const { activityPrefs } = await load();
-    expect(activityPrefs()).toEqual({lobbyRules: 'never', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling'});
+    expect(activityPrefs()).toEqual({lobbyRules: 'never', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: 150});
   });
 
   it('keeps vibration off when saved false, and defaults to true for non-booleans', async () => {
@@ -73,6 +73,22 @@ describe('activityPrefs', () => {
     expect((await load()).activityPrefs().poolShot).toBe('pull');
   });
 
+  it('keeps connectionStats, high unless always or off, and clamps connectionPingThreshold to 50-500', async () => {
+    expect((await load()).activityPrefs().connectionStats).toBe('high');
+    expect((await load()).activityPrefs().connectionPingThreshold).toBe(150);
+    window.localStorage.setItem(KEY, JSON.stringify({connectionStats: 'always', connectionPingThreshold: 25}));
+    expect((await load()).activityPrefs().connectionStats).toBe('always');
+    expect((await load()).activityPrefs().connectionPingThreshold).toBe(50);
+    window.localStorage.setItem(KEY, JSON.stringify({connectionStats: 'off', connectionPingThreshold: 999}));
+    expect((await load()).activityPrefs().connectionStats).toBe('off');
+    expect((await load()).activityPrefs().connectionPingThreshold).toBe(500);
+    window.localStorage.setItem(KEY, JSON.stringify({connectionStats: 'invalid', connectionPingThreshold: 123.6}));
+    expect((await load()).activityPrefs().connectionStats).toBe('high');
+    expect((await load()).activityPrefs().connectionPingThreshold).toBe(124);
+    window.localStorage.setItem(KEY, JSON.stringify({connectionPingThreshold: 'fast'}));
+    expect((await load()).activityPrefs().connectionPingThreshold).toBe(150);
+  });
+
   it('a value that is not json reads as the defaults', async () => {
     window.localStorage.setItem(KEY, '{nope');
     const { activityPrefs, DEFAULT_ACTIVITY_PREFS } = await load();
@@ -85,7 +101,7 @@ describe('activityPrefs', () => {
     // the games half turned on Less motion without this page hearing of it
     window.localStorage.setItem(KEY, JSON.stringify({lobbyRules: 'until_played', guideDots: true, lessMotion: true}));
     setActivityPrefs({guideDots: false});
-    expect(JSON.parse(window.localStorage.getItem(KEY)!)).toEqual({lobbyRules: 'until_played', guideDots: false, lessMotion: true, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling'});
+    expect(JSON.parse(window.localStorage.getItem(KEY)!)).toEqual({lobbyRules: 'until_played', guideDots: false, lessMotion: true, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: 150});
   });
 
   it('the other page saving is read again, re-renders what shows them and applies its Less motion', async () => {
@@ -93,7 +109,7 @@ describe('activityPrefs', () => {
     const { result } = renderHook(() => useActivityPrefs());
     expect(result.current.lessMotion).toBe(false);
     act(() => saveFromOtherPage(JSON.stringify({lobbyRules: 'always', guideDots: true, lessMotion: true})));
-    expect(result.current).toEqual({lobbyRules: 'always', guideDots: true, lessMotion: true, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling'});
+    expect(result.current).toEqual({lobbyRules: 'always', guideDots: true, lessMotion: true, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: 150});
     expect(document.documentElement.dataset.motion).toBe('reduce');
   });
 
@@ -111,7 +127,7 @@ describe('activityPrefs', () => {
     });
     setActivityPrefs({lessMotion: true});
     setActivityPrefs({guideDots: false});
-    expect(activityPrefs()).toEqual({lobbyRules: 'until_played', guideDots: false, lessMotion: true, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling'});
+    expect(activityPrefs()).toEqual({lobbyRules: 'until_played', guideDots: false, lessMotion: true, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: 150});
   });
 
   it('storage that cannot be read at all keeps the defaults and the visit\'s changes', async () => {
@@ -122,6 +138,6 @@ describe('activityPrefs', () => {
     expect(activityPrefs()).toEqual(DEFAULT_ACTIVITY_PREFS);
     setActivityPrefs({lobbyRules: 'never'});
     setActivityPrefs({lessMotion: true});
-    expect(activityPrefs()).toEqual({lobbyRules: 'never', guideDots: true, lessMotion: true, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling'});
+    expect(activityPrefs()).toEqual({lobbyRules: 'never', guideDots: true, lessMotion: true, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: 150});
   });
 });

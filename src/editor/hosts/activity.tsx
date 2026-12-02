@@ -26,7 +26,6 @@ import { LobbyList } from '../components/LobbyList';
 import { StartScreen } from '../components/StartScreen';
 import { EditorRoom, type EditingResult, type RoomMember } from '../room';
 import { localizedSiteUrl } from '../siteLinks';
-import { remapAssets, usedAssets } from '../stack';
 import { PipView, useCompactLayout, usePipStatus, type LayoutSubscriber } from './pip';
 import { PresenceSender, presenceOf, presenceSession, type PresenceActivity } from './presence';
 import { ActivityToken } from './activityToken';
@@ -861,35 +860,12 @@ function ActivityScreens() {
           // the edit that asked for it
           const from = phaseRef.current;
           const solo = settings.mode === 'solo';
-          const copy = await api.createDocument({
-            url: document.source.urls.cdn,
+          const saved = await api.forkDocument(document.id, {
             activityInstanceId: (solo) ? undefined : instanceId,
             lobbyPassword: (settings.mode === 'password') ? settings.password : undefined,
             lobbyName: (!solo && settings.name.trim()) ? settings.name.trim() : undefined,
             lobbyWatchOnly: !solo && Boolean(settings.watchOnly),
           });
-          let saved = copy;
-          try {
-            // the files its steps use (an overlay's picture, a sound) belong to the document forked from: the copy
-            // gets its own and the steps point at those. Saved as they were, the api refused the steps ("That file is
-            // gone") after the new room already existed
-            let steps = document.steps;
-            const files = usedAssets(steps, document.assets ?? []);
-            if (files.length) {
-              const ids = new Map<string, string>();
-              for (const file of files) {
-                ids.set(file.id, (await api.uploadAsset(copy.id, {url: file.url})).id);
-              }
-              steps = remapAssets(steps, ids);
-            }
-            if (steps.length) {
-              saved = await api.saveSteps(copy.id, steps, copy.version);
-            }
-          } catch (failure) {
-            // an empty room nobody asked for would stay in the list, one more for every try
-            await api.deleteDocument(copy.id).catch(() => undefined);
-            throw failure;
-          }
           // out of that edit by the time the copy's ready (removed from it, it was closed): it's made, and they stay
           // where they are. Nothing of the socket's is touched, they may be in another room by now
           if (!isSamePhase(from, phaseRef.current)) {
@@ -1187,6 +1163,7 @@ function ActivityScreens() {
               games: () => setPhase({kind: 'games_frame', launch: {screen: 'rooms'}}),
             }}
             first={setup.joinedUserId}
+            lobbyCount={setup.lobbies.length}
             // someone's room here: a game room opens like it does from its list (a password one closes back to that
             // game's rooms saying so), a lobby is joined like from the lobby list and lands on it when that's refused
             onJoin={async (target) => {

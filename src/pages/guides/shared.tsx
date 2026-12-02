@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { CircleDot, Club, Crosshair, Crown, Diamond, Disc, Ellipsis, Flag, Gamepad2, Grid2x2Check, GripVertical, Layers2, LetterText, PaintBucket, PenLine, Pin, Rows3, Search, Spade, Spool, Target, Terminal, Ticket, TrendingUp, Trophy, Users, Wand2, Waves, type LucideIcon } from 'lucide-react';
+import { CircleDot, Club, Crosshair, Crown, Diamond, Disc, Ellipsis, Flag, Gamepad2, Grid2x2Check, GripVertical, Layers2, LetterText, PaintBucket, PenLine, Pin, Rows3, Scissors, Search, Spade, Spool, Swords, Target, Terminal, Ticket, TrendingUp, Trophy, Users, Wand2, Waves, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
@@ -30,22 +30,29 @@ export const GUIDE_ICONS: Readonly<Record<GuideSlug | UpcomingGuideSlug, LucideI
   'sea-battle': Crosshair,
   'darts': Target,
   'star-cluster-ball': CircleDot,
+  'bowling': CircleDot,
   'pool': Disc,
   'poker': Diamond,
+  'blackjack': Spade,
   'archery': Target,
   'backwater': Waves,
   'mahjong': Layers2,
   'riichi': Layers2,
   'rummage': Search,
+  'word-duel': LetterText,
+  'hangman': PenLine,
   'lentil-sort': CircleDot,
   'scratch-offs': Ticket,
+  'squish-stack': CircleDot,
   'hold-the-line': PenLine,
   'loose-ends': Spool,
+  'zen-fabric-lab': Scissors,
   'twin-stacks': Layers2,
   'tower-of-power': TrendingUp,
   'pull-through': Pin,
   'head-count': Users,
   'pond-patrol': Crosshair,
+  'tide-clash': Swords,
   'retro': Gamepad2,
   'linux': Terminal,
 });

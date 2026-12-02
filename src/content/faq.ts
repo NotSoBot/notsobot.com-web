@@ -67,7 +67,7 @@ export const FAQ_QUESTIONS: Array<FaqQuestion> = [
     id: 'image-input',
     section: 'commands',
     question: 'How do I use an image command on a specific picture?',
-    answer: 'Image and video commands take their input from, in order of preference:\n\n- A file attached to your message\n- A message you\'re replying to\n- A URL, a custom emoji, or a user (for their avatar), like `.magik @someone`\n\nSlash commands can\'t reply to a message, so for those right-click (or long-press) it and choose **Apps → Select Media**. For 5 minutes, commands you run without media use that message\'s media, in any server or DM, even ones without NotSoBot. Choose it again on the same message to clear it.\n\nIf you don\'t give it anything, NotSoBot uses the most recent image or video in the channel.',
+    answer: 'Image and video commands take their input from, in order of preference:\n\n- A file attached to your message\n- A message you\'re replying to\n- A URL, a custom emoji, or a user (for their avatar), like `.magik @someone`\n\nSlash commands can\'t reply to a message, so for those right-click (or long-press) it and choose **Apps → Select Message**. For 5 minutes, commands you run without media, and `/fake` or `/fake-post` commands without input, use that message, in any server or DM, even ones without NotSoBot. Use `^` in text commands (or `message: ^`) to pull its text or quote it alongside new text. Choose it again on the same message to clear it.\n\nIf you don\'t give it anything, NotSoBot uses the most recent image or video in the channel.',
   },
   {
     id: 'chain-effects',

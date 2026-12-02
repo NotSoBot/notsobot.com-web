@@ -760,27 +760,32 @@ function StrokesTool({ step, param, onChange, pen, aspect, maxStrokes, maxPoints
       onLostPointerCapture={onPointerUp}
       className={cn('absolute inset-0 size-full touch-none select-none [-webkit-touch-callout:none]', (full) ? 'cursor-not-allowed' : 'cursor-crosshair')}
     >
-      {all.map((stroke, index) => (
-        (stroke.points.length === 1) ? (
-          <circle
-            key={index}
-            cx={stroke.points[0][0] * 1000}
-            cy={stroke.points[0][1] * height}
-            r={stroke.width * 500}
-            fill={stroke.color.slice(0, 7)}
-          />
-        ) : (
-          <path
-            key={index}
-            d={strokePath(stroke.points, aspect)}
-            fill='none'
-            stroke={stroke.color.slice(0, 7)}
-            strokeWidth={stroke.width * 1000}
-            strokeLinecap='round'
-            strokeLinejoin='round'
-          />
-        )
-      ))}
+      {all.map((stroke, index) => {
+        const alpha = (stroke.color.length === 9) ? parseInt(stroke.color.slice(7, 9), 16) / 255 : 1;
+        return (
+          (stroke.points.length === 1) ? (
+            <circle
+              key={index}
+              cx={stroke.points[0][0] * 1000}
+              cy={stroke.points[0][1] * height}
+              r={stroke.width * 500}
+              fill={stroke.color.slice(0, 7)}
+              fillOpacity={alpha}
+            />
+          ) : (
+            <path
+              key={index}
+              d={strokePath(stroke.points, aspect)}
+              fill='none'
+              stroke={stroke.color.slice(0, 7)}
+              strokeOpacity={alpha}
+              strokeWidth={stroke.width * 1000}
+              strokeLinecap='round'
+              strokeLinejoin='round'
+            />
+          )
+        );
+      })}
     </svg>
   );
 }

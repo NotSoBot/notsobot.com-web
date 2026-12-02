@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 
 import { defaultParams, paramLabel } from '../stack';
 import type { EditorGenerator, EditorParam } from '../types';
+import { isSafePreviewUrl } from './StartScreen';
 
 
 const INPUT = 'w-full rounded-lg border border-line-strong bg-deep px-2.5 text-sm text-fg outline-none focus:border-brand';
@@ -151,19 +152,20 @@ function PortraitField({ value, onChange }: {value: GeneratorPortrait | null, on
     return () => URL.revokeObjectURL(url);
   }, [file]);
   const preview = (value && 'url' in value) ? value.url : (fileUrl && fileUrl.file === file) ? fileUrl.url : null;
+  const safePreview = (preview && isSafePreviewUrl(preview)) ? preview : null;
   const isVideo = Boolean(value && 'file' in value && value.file.type.startsWith('video/'));
   return (
     <div className='flex flex-col gap-2 rounded-lg border border-line-strong p-2.5'>
       <span className='text-sm text-muted'>{t('editor.generate.portrait')}</span>
       {(value) ? (
         <div className='flex items-center gap-2.5'>
-          {(!preview) ? (
+          {(!safePreview) ? (
             // (a picked file's url is there a moment after the file is)
             <span aria-hidden className='size-14 shrink-0 rounded-md bg-deep'/>
           ) : (isVideo) ? (
-            <video src={preview} muted autoPlay loop playsInline className='size-14 shrink-0 rounded-md bg-deep object-cover'/>
+            <video src={safePreview} muted autoPlay loop playsInline className='size-14 shrink-0 rounded-md bg-deep object-cover'/>
           ) : (
-            <img src={preview} alt='' className='size-14 shrink-0 rounded-md bg-deep object-cover'/>
+            <img src={safePreview} alt='' className='size-14 shrink-0 rounded-md bg-deep object-cover'/>
           )}
           <span className='min-w-0 flex-1 truncate text-sm text-fg'>{('file' in value) ? value.file.name : value.url}</span>
           <button type='button' aria-label={t('editor.generate.portrait_remove')} title={t('editor.generate.portrait_remove')} onClick={() => onChange(null)} className='flex size-9 items-center justify-center rounded-md text-muted hover:text-fg'>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" fill="#163d2d"/>
+  <g transform="scale(8)">
+    <rect x="2" y="2" width="60" height="60" rx="12" stroke="#3b2a29" stroke-width="4"/>
+    <g transform="translate(14 14) rotate(-8 14 20)">
+      <rect width="26" height="36" rx="4" fill="#f6f2e8" stroke="#bdb4a2" stroke-width="1.5"/>
+      <text x="5" y="13" fill="#1d1f24" font-family="sans-serif" font-size="11" font-weight="800">A</text>
+      <path d="M13 17c2.4 2.7 5 5.2 5 7.5a3.2 3.2 0 0 1-5 2.6 3.2 3.2 0 0 1-5-2.6c0-2.3 2.6-4.8 5-7.5Zm-.8 9.2h1.6l1.7 4h-5l1.7-4Z" fill="#1d1f24"/>
+    </g>
+    <g transform="translate(26 15) rotate(10 13 18)">
+      <rect width="26" height="36" rx="4" fill="#f6f2e8" stroke="#bdb4a2" stroke-width="1.5"/>
+      <text x="5" y="13" fill="#c42a38" font-family="sans-serif" font-size="11" font-weight="800">J</text>
+      <path d="M13 17.5 18 24l-5 6.5L8 24l5-6.5Z" fill="#c42a38"/>
+    </g>
+    <circle cx="48" cy="48" r="9.5" fill="#e6b84c" stroke="#2b1f05" stroke-width="2"/>
+    <text x="48" y="51.5" text-anchor="middle" fill="#2b1f05" font-family="sans-serif" font-size="8.5" font-weight="900">21</text>
+  </g>
+</svg>

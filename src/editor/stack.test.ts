@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { overlaysVideo, stackKind } from './stack';
-import type { EditorAsset, EditorStep } from './types';
+import { fileStepAllowed, overlaysVideo, stackKind } from './stack';
+import type { EditorAsset, EditorEffect, EditorStep } from './types';
 
 
 function step(effect: string, media?: string, hidden = false): EditorStep {
@@ -57,5 +57,15 @@ describe('stackKind', () => {
   it.each(['join', 'overlayface'])('a picture with a %s video becomes a video, a Still Frame before it keeps a picture', (effect) => {
     expect(stackKind('image', [step(effect, 'clip')], [VIDEO])).toBe('video');
     expect(stackKind('video', [step('still'), step(effect, 'clip')], [VIDEO])).toBe('image');
+  });
+});
+
+
+describe('fileStepAllowed', () => {
+  it('excludes value and overlay/still/trim/ffmpeg effects from file sub-steps', () => {
+    for (const id of ['value', 'overlay', 'addaudio', 'still', 'trim', 'ffmpeg']) {
+      expect(fileStepAllowed({id, group: 'basic', params: []} as unknown as EditorEffect, false)).toBe(false);
+    }
+    expect(fileStepAllowed({id: 'blur', group: 'filter', params: [{name: 'sigma', kind: 'number'}]} as unknown as EditorEffect, false)).toBe(true);
   });
 });

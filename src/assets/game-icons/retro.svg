@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.28"/></filter><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#faa81a"/>
+    <g filter="url(#s)">
+      <path d="M150 92h212a24 24 0 0 1 24 24v262l-34 34v32H160v-32l-34-34V116a24 24 0 0 1 24-24Z" fill="#2c2f3b"/>
+    </g>
+    <path d="M174 92v34M208 92v34M242 92v34M270 92v34M304 92v34M338 92v34" stroke="#3b3f4e" stroke-width="10" stroke-linecap="round"/>
+    <rect x="172" y="150" width="168" height="144" rx="16" fill="#f4f1ea"/>
+    <rect x="172" y="150" width="168" height="44" rx="16" fill="#a38546"/>
+    <rect x="172" y="176" width="168" height="18" fill="#a38546"/>
+    <path d="M196 236h120M196 264h76" stroke="#2c2f3b" stroke-width="14" stroke-linecap="round" opacity="0.8"/>
+    <path d="M206 444v-28M236 444v-28M266 444v-28M296 444v-28" stroke="#fcbd52" stroke-width="10" stroke-linecap="round"/>
+  </g>
+</svg>

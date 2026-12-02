@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.28"/></filter><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#248046"/>
+    <ellipse cx="139" cy="438" rx="70" ry="14" fill="#000" opacity="0.18"/>
+    <g filter="url(#s)">
+      <rect x="128" y="104" width="22" height="334" rx="11" fill="#f4f1ea"/>
+      <circle cx="139" cy="98" r="20" fill="#fcbd52"/>
+      <path d="M150 122c45-30 90-30 135 0s90 30 135 0v186c-45 30-90 30-135 0s-90-30-135 0Z" fill="#cf142b"/>
+    </g>
+    <!-- the Isle of Man's three legs, running: one leg drawn, turned a third each time -->
+    <defs>
+      <g id="leg">
+        <path d="M0 -21L50 -17Q71 -17 73 4L100 48Q94 63 78 61Q59 45 50 21Q45 18 38 19L0 21Z" fill="#ffffff"/>
+        <path d="M78 46L98 41Q116 48 121 58Q122 67 112 68L80 66Q71 57 78 46Z" fill="#f5c542"/>
+        <ellipse cx="58" cy="1" rx="10" ry="13" fill="#f5c542"/>
+      </g>
+    </defs>
+    <g transform="translate(280 235) scale(0.66)">
+      <use href="#leg" transform="rotate(-90)"/>
+      <use href="#leg" transform="rotate(30)"/>
+      <use href="#leg" transform="rotate(150)"/>
+      <circle r="17" fill="#f5c542"/>
+    </g>
+  </g>
+</svg>

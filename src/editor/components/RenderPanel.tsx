@@ -75,6 +75,8 @@ export function RenderPanel({ host, documentId, documentFilename, formats, sourc
   // '' is automatic: whatever the stack makes, no `convert`
   const [ format, setFormat ] = useState('');
   const runRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const renderInFlightRef = useRef(false);
   // a render the room was told started and not yet that it ended
   const announcedRef = useRef(false);
   const roomRef = useRef(host.room);
@@ -88,8 +90,11 @@ export function RenderPanel({ host, documentId, documentFilename, formats, sourc
       // leaving the document (or the editor): the poll stops, and the room's lock on everyone else's stack goes with
       // it. The loop used to run on and say `done` to whatever room the socket was in by then
       runRef.current += 1;
-      if (announcedRef.current) {
+      abortRef.current?.abort();
+      abortRef.current = null;
+      if (announcedRef.current || renderInFlightRef.current) {
         announcedRef.current = false;
+        renderInFlightRef.current = false;
         roomRef.current?.render('failed');
       }
     };
@@ -104,6 +109,9 @@ export function RenderPanel({ host, documentId, documentFilename, formats, sourc
 
   const start = async () => {
     const run = ++runRef.current;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     setState({status: 'running', job: null});
     if (!(await waitForSave())) {
       if (run === runRef.current) {
@@ -111,19 +119,27 @@ export function RenderPanel({ host, documentId, documentFilename, formats, sourc
       }
       return;
     }
-    if (run !== runRef.current) {
+    if (run !== runRef.current || controller.signal.aborted) {
       return;
     }
     try {
       // in a room, the socket it's asked from: the api tells the room, and only that socket's word ends it
       const socketId = host.room?.socketId ?? null;
-      let job = await host.api.render(documentId, (formats.includes(format)) ? format : undefined, socketId);
+      renderInFlightRef.current = Boolean(host.room && socketId);
+      let job = await host.api.render(documentId, (formats.includes(format)) ? format : undefined, socketId, controller.signal);
+      renderInFlightRef.current = false;
+      if (run !== runRef.current || controller.signal.aborted) {
+        if (host.room && socketId) {
+          roomRef.current?.render('failed');
+        }
+        return;
+      }
       // the room was told by the api just now, its end is this panel's to say (also when it's left mid-render). A
       // socket that reconnected since is another one, the api ends it itself when the old one goes
       announcedRef.current = Boolean(host.room && socketId);
       let failures = 0;
       while (!JOB_DONE.has(job.status)) {
-        if (run !== runRef.current) {
+        if (run !== runRef.current || controller.signal.aborted) {
           return;
         }
         setState({status: 'running', job});
@@ -131,9 +147,12 @@ export function RenderPanel({ host, documentId, documentFilename, formats, sourc
         // Only an answer that came straight back (or failed) waits out the rest of JOB_POLL before the next one
         const asked = Date.now();
         try {
-          job = await host.api.job(job.id);
+          job = await host.api.job(job.id, controller.signal);
           failures = 0;
         } catch (error) {
+          if (run !== runRef.current || controller.signal.aborted) {
+            return;
+          }
           // one timed-out poll isn't the render failing, it's asked again
           failures += 1;
           if (JOB_POLL_FAILURES <= failures) {
@@ -145,7 +164,7 @@ export function RenderPanel({ host, documentId, documentFilename, formats, sourc
           await new Promise((resolve) => window.setTimeout(resolve, left));
         }
       }
-      if (run !== runRef.current) {
+      if (run !== runRef.current || controller.signal.aborted) {
         return;
       }
       const result = resultOf(job);
@@ -156,7 +175,8 @@ export function RenderPanel({ host, documentId, documentFilename, formats, sourc
       const still = shown && !isVideoMimetype(shown.mimetype) && !isAudioMimetype(shown.mimetype);
       setState((result.status === 'done' && still) ? {...result, thumbnail: shown.url} : result);
     } catch (error) {
-      if (run !== runRef.current) {
+      renderInFlightRef.current = false;
+      if (run !== runRef.current || controller.signal.aborted) {
         return;
       }
       announce('failed');

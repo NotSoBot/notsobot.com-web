@@ -39,6 +39,9 @@ function sliderStep(param: EditorParam): number {
     return 1;
   }
   const range = (param.maximum ?? 1) - (param.minimum ?? 0);
+  if (!Number.isFinite(range) || range <= 0) {
+    return 1;
+  }
   const raw = range / 100;
   const magnitude = 10 ** Math.floor(Math.log10(raw));
   return Math.max(magnitude, 0.0001);

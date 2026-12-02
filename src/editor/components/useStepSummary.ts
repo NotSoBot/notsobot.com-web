@@ -44,7 +44,8 @@ export function useStepSummary() {
             break;
           }
           if (typeof value === 'number' && value !== param.default) {
-            parts.push((param.unit === 'width') ? `${name} ${formatValue(Math.round(value * 1000) / 10)}%` : `${name} ${formatValue(value)}`);
+            const pct = (param.unit === 'width') ? `${formatValue(Math.round(value * 1000) / 10)}%` : (param.unit === 'percent') ? `${Math.round(value * 100)}%` : formatValue(value);
+            parts.push(`${name} ${pct}`);
           }
           break;
         }

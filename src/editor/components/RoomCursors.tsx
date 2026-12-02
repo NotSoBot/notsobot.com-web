@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type PointerEvent, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore, type PointerEvent, type ReactNode } from 'react';
 
 import type { EditorRoom, RoomCursor, RoomMember } from '../room';
 
@@ -30,12 +30,149 @@ interface PlacedCursor {
 
 export type CursorSend = (cursor: RoomCursor | null) => void;
 
-// Two contexts on purpose. Everyone else's pointers change with every `cursor` message (dozens a second with a few
-// people moving), and only the small parts that draw them read those. Sending your own never changes, so the picker,
-// its tiles, the step list and the preview (which only send) don't re-render when someone else's pointer moves
+const EMPTY_CURSORS: ReadonlyArray<PlacedCursor> = [];
+
+function bucketsFor(cursor: RoomCursor): Array<string> {
+  if (cursor.at === 'preview') {
+    return ['preview'];
+  }
+  if (cursor.at === 'picker') {
+    return [`tab:${cursor.tab}`, `tile:${cursor.tab}\0${cursor.effect}`];
+  }
+  return [`step:${cursor.step_id}`];
+}
+
+function samePlacedList(a: ReadonlyArray<PlacedCursor>, b: ReadonlyArray<PlacedCursor>): boolean {
+  if (a === b) {
+    return true;
+  }
+  if (a.length !== b.length) {
+    return false;
+  }
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i].member !== b[i].member || a[i].cursor !== b[i].cursor || a[i].color !== b[i].color) {
+      return false;
+    }
+  }
+  return true;
+}
+
+class CursorStore {
+  private raw = new Map<string, {cursor: RoomCursor, at: number}>();
+  private editorsById = new Map<string, RoomMember>();
+  private snapshots = new Map<string, ReadonlyArray<PlacedCursor>>();
+  private listeners = new Map<string, Set<() => void>>();
+
+  subscribe(bucket: string, listener: () => void): () => void {
+    let set = this.listeners.get(bucket);
+    if (!set) {
+      set = new Set();
+      this.listeners.set(bucket, set);
+    }
+    set.add(listener);
+    return () => {
+      set.delete(listener);
+      if (set.size === 0) {
+        this.listeners.delete(bucket);
+      }
+    };
+  }
+
+  getSnapshot(bucket: string): ReadonlyArray<PlacedCursor> {
+    return this.snapshots.get(bucket) ?? EMPTY_CURSORS;
+  }
+
+  private buildBucket(bucket: string): ReadonlyArray<PlacedCursor> {
+    const placed: Array<PlacedCursor> = [];
+    for (const [userId, { cursor }] of this.raw) {
+      if (!bucketsFor(cursor).includes(bucket)) {
+        continue;
+      }
+      const member = this.editorsById.get(userId);
+      if (member) {
+        placed.push({member, cursor, color: cursorColor(userId)});
+      }
+    }
+    return placed.length ? placed : EMPTY_CURSORS;
+  }
+
+  private notify(buckets: Iterable<string>): void {
+    for (const bucket of buckets) {
+      const next = this.buildBucket(bucket);
+      const prev = this.snapshots.get(bucket) ?? EMPTY_CURSORS;
+      if (samePlacedList(prev, next)) {
+        continue;
+      }
+      if (next.length) {
+        this.snapshots.set(bucket, next);
+      } else {
+        this.snapshots.delete(bucket);
+      }
+      const subs = this.listeners.get(bucket);
+      if (subs) {
+        for (const fn of [...subs]) {
+          fn();
+        }
+      }
+    }
+  }
+
+  setEditors(editors: Array<RoomMember>): void {
+    this.editorsById = new Map(editors.map((member) => [member.user_id, member]));
+    const active = new Set<string>(this.snapshots.keys());
+    for (const { cursor } of this.raw.values()) {
+      for (const bucket of bucketsFor(cursor)) {
+        active.add(bucket);
+      }
+    }
+    this.notify(active);
+  }
+
+  setCursor(userId: string, cursor: RoomCursor | null): void {
+    const affected = new Set<string>();
+    const existing = this.raw.get(userId);
+    if (existing) {
+      for (const bucket of bucketsFor(existing.cursor)) {
+        affected.add(bucket);
+      }
+    }
+    this.raw.delete(userId);
+    if (cursor) {
+      this.raw.set(userId, {cursor, at: Date.now()});
+      for (const bucket of bucketsFor(cursor)) {
+        affected.add(bucket);
+      }
+    }
+    this.notify(affected);
+  }
+
+  clear(): void {
+    if (!this.raw.size && !this.snapshots.size) {
+      return;
+    }
+    const affected = [...this.snapshots.keys()];
+    this.raw.clear();
+    this.notify(affected);
+  }
+
+  sweep(now: number): void {
+    const affected = new Set<string>();
+    for (const [userId, value] of [...this.raw]) {
+      if (now - value.at >= CURSOR_STALE) {
+        this.raw.delete(userId);
+        for (const bucket of bucketsFor(value.cursor)) {
+          affected.add(bucket);
+        }
+      }
+    }
+    if (affected.size) {
+      this.notify(affected);
+    }
+  }
+}
+
 const CursorSendContext = createContext<CursorSend | null>(null);
-// everyone else's, newest move last
-const CursorListContext = createContext<Array<PlacedCursor> | null>(null);
+const CursorStoreContext = createContext<CursorStore | null>(null);
 
 
 // your own pointer, for the others. null outside a group edit (the web, a solo edit in the Activity)
@@ -43,9 +180,18 @@ export function useCursorSend(): CursorSend | null {
   return useContext(CursorSendContext);
 }
 
-// the others' pointers, only for what draws them
-function useCursorList(): Array<PlacedCursor> | null {
-  return useContext(CursorListContext);
+// only subscribers to this specific cursor bucket re-render when pointers in it change
+function useCursorBucket(bucket: string): ReadonlyArray<PlacedCursor> {
+  const store = useContext(CursorStoreContext);
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => (store ? store.subscribe(bucket, onStoreChange) : () => undefined),
+    [store, bucket],
+  );
+  const getSnapshot = useCallback(
+    () => (store ? store.getSnapshot(bucket) : EMPTY_CURSORS),
+    [store, bucket],
+  );
+  return useSyncExternalStore(subscribe, getSnapshot, () => EMPTY_CURSORS);
 }
 
 
@@ -56,61 +202,40 @@ export function CursorProvider({ room, documentId, editors, children }: {
   editors: Array<RoomMember>,
   children: ReactNode,
 }) {
-  const [ raw, setRaw ] = useState<Map<string, {cursor: RoomCursor, at: number}>>(() => new Map());
+  const store = useMemo(() => new CursorStore(), []);
 
   useEffect(() => {
+    store.setEditors(editors);
+  }, [editors, store]);
+
+  useEffect(() => {
+    store.clear();
     if (!room) {
       return;
     }
-    setRaw(new Map());
     const unsubscribe = room.subscribe((event) => {
       if (event.t !== 'cursor' || event.document_id !== documentId || event.user_id === room.you) {
         return;
       }
-      setRaw((current) => {
-        const next = new Map(current);
-        // re-added, so the latest mover draws on top
-        next.delete(event.user_id);
-        if (event.cursor) {
-          next.set(event.user_id, {cursor: event.cursor, at: Date.now()});
-        }
-        return next;
-      });
+      store.setCursor(event.user_id, event.cursor);
     });
     const sweep = window.setInterval(() => {
-      const now = Date.now();
-      setRaw((current) => {
-        const kept = [...current].filter(([ , value ]) => now - value.at < CURSOR_STALE);
-        return (kept.length === current.size) ? current : new Map(kept);
-      });
+      store.sweep(Date.now());
     }, 5000);
     return () => {
       unsubscribe();
       window.clearInterval(sweep);
+      store.clear();
       // theirs, for the others: gone with this editor
       room.sendCursor(null);
     };
-  }, [documentId, room]);
+  }, [documentId, room, store]);
 
   const send = useMemo<CursorSend | null>(() => (room) ? (cursor) => room.sendCursor(cursor) : null, [room]);
-  const cursors = useMemo<Array<PlacedCursor> | null>(() => {
-    if (!room) {
-      return null;
-    }
-    const byId = new Map(editors.map((member) => [member.user_id, member]));
-    const placed: Array<PlacedCursor> = [];
-    for (const [ userId, { cursor } ] of raw) {
-      const member = byId.get(userId);
-      if (member) {
-        placed.push({member, cursor, color: cursorColor(userId)});
-      }
-    }
-    return placed;
-  }, [editors, raw, room]);
 
   return (
     <CursorSendContext.Provider value={send}>
-      <CursorListContext.Provider value={cursors}>{children}</CursorListContext.Provider>
+      <CursorStoreContext.Provider value={store}>{children}</CursorStoreContext.Provider>
     </CursorSendContext.Provider>
   );
 }
@@ -176,8 +301,8 @@ function Arrow({ color, name, x, y }: {color: string, name: string, x: number, y
 
 // everyone's pointer over the preview, inside its (relative) media box
 export function PreviewCursors() {
-  const cursors = useCursorList();
-  if (!cursors) {
+  const cursors = useCursorBucket('preview');
+  if (!cursors.length) {
     return null;
   }
   return (
@@ -192,8 +317,8 @@ export function PreviewCursors() {
 
 // pointers over this tile, from people on the same tab (another tab's tiles aren't where they look on yours)
 export function TileCursors({ tab, effect }: {tab: string, effect: string}) {
-  const cursors = useCursorList();
-  if (!cursors) {
+  const cursors = useCursorBucket(`tile:${tab}\0${effect}`);
+  if (!cursors.length) {
     return null;
   }
   return (
@@ -208,14 +333,13 @@ export function TileCursors({ tab, effect }: {tab: string, effect: string}) {
 
 // a dot per person looking at this tab, so you can see where everyone is in the picker
 export function TabDots({ tab }: {tab: string}) {
-  const cursors = useCursorList();
-  const here = cursors?.filter(({ cursor }) => cursor.at === 'picker' && cursor.tab === tab) ?? [];
-  if (!here.length) {
+  const cursors = useCursorBucket(`tab:${tab}`);
+  if (!cursors.length) {
     return null;
   }
   return (
     <span aria-hidden className='pointer-events-none absolute top-0.5 right-0.5 flex -space-x-1'>
-      {here.slice(0, 3).map(({ member, color }) => (
+      {cursors.slice(0, 3).map(({ member, color }) => (
         <span key={member.user_id} title={member.username} className='size-2.5 rounded-full border border-deep' style={{backgroundColor: color}}/>
       ))}
     </span>
@@ -225,14 +349,13 @@ export function TabDots({ tab }: {tab: string}) {
 
 // who's pointing at this step, faces in their color
 export function StepCursors({ stepId }: {stepId: string}) {
-  const cursors = useCursorList();
-  const here = cursors?.filter(({ cursor }) => cursor.at === 'step' && cursor.step_id === stepId) ?? [];
-  if (!here.length) {
+  const cursors = useCursorBucket(`step:${stepId}`);
+  if (!cursors.length) {
     return null;
   }
   return (
-    <span className='flex shrink-0 -space-x-1.5' title={here.map(({ member }) => member.username).join(', ')}>
-      {here.slice(0, 3).map(({ member, color }) => (
+    <span className='flex shrink-0 -space-x-1.5' title={cursors.map(({ member }) => member.username).join(', ')}>
+      {cursors.slice(0, 3).map(({ member, color }) => (
         (member.avatar_url) ? (
           <img key={member.user_id} src={member.avatar_url} alt='' className='size-5 rounded-full border-2 object-cover' style={{borderColor: color}}/>
         ) : (

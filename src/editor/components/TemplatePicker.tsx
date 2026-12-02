@@ -8,7 +8,8 @@ import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 import type { EditorHost } from '../api';
-import { defaultParams, newStepId } from '../stack';
+import { evaluateFormula, isFormula, VALUE_EFFECT_ID } from '../formulas';
+import { defaultParams, fileForAudio, fileStepAllowed, MAX_FILE_STEPS, newStepId, STILL_EFFECT_ID } from '../stack';
 import type { EditorEffect, EditorStep, EditorTemplate } from '../types';
 import type { useEditorDocument } from '../useEditorDocument';
 import { HubStatusBadge, hubStatusOf, PublishButton } from '../hub/Publish';
@@ -17,29 +18,104 @@ import { HubStatusBadge, hubStatusOf, PublishButton } from '../hub/Publish';
 type EditorState = ReturnType<typeof useEditorDocument>;
 
 
+function adaptStepParams(
+  rawParams: Record<string, unknown>,
+  effect: EditorEffect,
+  definedValues: Map<string, number>,
+  effectsById: Map<string, EditorEffect>,
+  makeId: () => string,
+): Record<string, unknown> {
+  const paramsByName = new Map(effect.params.map((param) => [param.name, param]));
+  const adapted: Record<string, unknown> = {...defaultParams(effect)};
+  for (const [name, value] of Object.entries(rawParams)) {
+    if (!paramsByName.has(name)) {
+      continue;
+    }
+    if (name === 'file_steps' && Array.isArray(value)) {
+      const forAudio = fileForAudio(effect);
+      const subSteps: Array<EditorStep> = [];
+      for (const rawSub of value) {
+        if (!rawSub || typeof rawSub !== 'object') {
+          continue;
+        }
+        const sub = rawSub as Partial<EditorStep>;
+        const subEffect = typeof sub.effect === 'string' ? effectsById.get(sub.effect) : undefined;
+        if (!subEffect || subEffect.template_blocked || !fileStepAllowed(subEffect, forAudio)) {
+          continue;
+        }
+        subSteps.push({
+          id: makeId(),
+          effect: subEffect.id,
+          hidden: Boolean(sub.hidden),
+          params: adaptStepParams((sub.params ?? {}) as Record<string, unknown>, subEffect, new Map(), effectsById, makeId),
+        });
+        if (MAX_FILE_STEPS <= subSteps.length) {
+          break;
+        }
+      }
+      adapted.file_steps = subSteps;
+      continue;
+    }
+    if (isFormula(value)) {
+      if (evaluateFormula(value.expr, definedValues) === null) {
+        continue;
+      }
+    }
+    adapted[name] = value;
+  }
+  return adapted;
+}
+
 // a template's steps for this catalogue: effects it doesn't have are left out, params it doesn't have dropped and new
 // ones at their defaults, every step a new id (the api checks them again when they're saved)
-function templateSteps(template: EditorTemplate, effectsById: Map<string, EditorEffect>): Array<EditorStep> {
+function templateSteps(template: EditorTemplate, effectsById: Map<string, EditorEffect>, makeId: () => string = newStepId): Array<EditorStep> {
   const steps: Array<EditorStep> = [];
+  const definedValues = new Map<string, number>();
+  let seenStill = false;
   for (const step of template.steps) {
     const effect = effectsById.get(step.effect);
     // heavy AI effects stay out of templates (an old one saved before that rule loads without them)
     if (!effect || effect.template_blocked) {
       continue;
     }
+    if (seenStill && effect.temporal) {
+      continue;
+    }
     const known = new Set(effect.params.map((param) => param.name));
-    const params = Object.fromEntries(Object.entries(step.params ?? {}).filter(([ name ]) => known.has(name)));
+    const params = adaptStepParams(step.params ?? {}, effect, definedValues, effectsById, makeId);
     // its questions, for params it still has
     const inputs = Object.fromEntries(Object.entries(step.inputs ?? {}).filter(([ name ]) => known.has(name)));
+    const hidden = Boolean(step.hidden);
     steps.push({
-      id: newStepId(),
+      id: makeId(),
       effect: effect.id,
-      hidden: Boolean(step.hidden),
-      params: {...defaultParams(effect), ...params},
+      hidden,
+      params,
       ...((Object.keys(inputs).length) ? {inputs} : {}),
     });
+    if (!hidden && effect.id === STILL_EFFECT_ID) {
+      seenStill = true;
+    }
+    if (!hidden && effect.id === VALUE_EFFECT_ID) {
+      const name = String(params.name ?? '').trim().toLowerCase();
+      const minimum = Number(params.minimum ?? 0);
+      const maximum = Number(params.maximum ?? 100);
+      const raw = params.number;
+      const number = (isFormula(raw)) ? evaluateFormula(raw.expr, definedValues) : Number(raw);
+      if (name && number !== null && Number.isFinite(number)) {
+        definedValues.set(name, Math.min(Math.max(number, minimum), maximum));
+      }
+    }
   }
   return steps;
+}
+
+function summarizeApplicableTemplate(template: EditorTemplate, effectsById: Map<string, EditorEffect>): {count: number, names: Array<string>} {
+  const applicable = templateSteps(template, effectsById, () => '');
+  return {
+    count: applicable.length,
+    names: applicable.filter((step) => !step.hidden).map((step) => effectsById.get(step.effect)?.name ?? step.effect),
+  };
 }
 
 
@@ -93,17 +169,17 @@ function TemplatePickerDialog({ host, state, onLoad, onClose }: {
         ) : (templates.length) ? (
           <ul className='flex max-h-[50vh] flex-col gap-1.5 overflow-y-auto'>
             {templates.map((template) => {
-              const usable = templateSteps(template, state.effectsById);
-              const names = usable.filter((step) => !step.hidden).map((step) => state.effectsById.get(step.effect)?.name ?? step.effect);
+              const { count, names } = summarizeApplicableTemplate(template, state.effectsById);
               return (
                 <li key={template.code} className='flex items-center gap-1.5'>
                   <button
                     type='button'
-                    disabled={!usable.length || Boolean(loading)}
+                    disabled={!count || Boolean(loading)}
                     onClick={async () => {
                       if (loading) {
                         return;
                       }
+                      const usable = templateSteps(template, state.effectsById);
                       if (template.assets?.length && state.document) {
                         // its overlays' files become this edit's first, the steps can use them then
                         setLoading(template.code);
@@ -140,7 +216,7 @@ function TemplatePickerDialog({ host, state, onLoad, onClose }: {
                         <HubStatusBadge template={template} className='shrink-0'/>
                       </span>
                       <span className='truncate text-xs text-subtle'>
-                        {plural('editor.templates.effects', usable.length)}{(names.length) ? ` · ${names.slice(0, 4).join(' → ')}` : ''}
+                        {plural('editor.templates.effects', count)}{(names.length) ? ` · ${names.slice(0, 4).join(' → ')}` : ''}
                       </span>
                     </span>
                   </button>

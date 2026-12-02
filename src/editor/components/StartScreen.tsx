@@ -54,13 +54,26 @@ function mediaKindOfUrl(url: string): 'image' | 'video' | 'audio' {
 }
 
 
-// where a link's media may be shown before they say start: Discord's cdn and our own. A site link's `?url=` can be
-// anyone's (someone else made the link), that file isn't loaded just by opening the page
-const PREVIEW_HOSTS = new Set(['cdn.discordapp.com', 'media.discordapp.net', 'cdn.nsb.gg']);
+// where a link's media may be shown before they say start: Discord's cdn and our own (or local `blob:` URLs from
+// picked files). A site link's `?url=` can be anyone's, that file isn't loaded just by opening the page
+export const PREVIEW_HOSTS = new Set(['cdn.discordapp.com', 'media.discordapp.net', 'cdn.nsb.gg']);
+
+export function isSafePreviewUrl(url: string): boolean {
+  if (url.startsWith('blob:')) {
+    return true;
+  }
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' && PREVIEW_HOSTS.has(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
 
 function previewsBeforeStart(url: string): boolean {
   try {
-    return PREVIEW_HOSTS.has(new URL(url).hostname);
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' && PREVIEW_HOSTS.has(parsed.hostname);
   } catch {
     return false;
   }
@@ -577,6 +590,10 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
             if (blocked) {
               return blocked;
             }
+            if (openingRef.current) {
+              return null;
+            }
+            openingRef.current = true;
             try {
               const shared = {activityInstanceId, templateCode: template?.code, templatePassword, lobbyPassword: lobbyPasswordSent, lobbyName: lobbyNameSent, lobbyWatchOnly: lobbyWatchOnlySent};
               const effect = (portrait && generating.portrait_effect) ? catalogue?.effects.find((item) => item.id === generating.portrait_effect) : undefined;
@@ -585,6 +602,10 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
                 // the portrait is the source (an upload, scanned like one), the card is its first step: effects can go
                 // on the picture before it or on the whole card after it
                 const created = await host.api.createDocument({...portrait, ...shared});
+                if (!aliveRef.current) {
+                  await host.api.deleteDocument(created.id).catch(() => undefined);
+                  return null;
+                }
                 const card = {...newStep(effect), params: {...defaultParams(effect), ...params}};
                 try {
                   document = await host.api.saveSteps(created.id, [card, ...created.steps], created.version);
@@ -597,11 +618,21 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
               } else {
                 document = await host.api.generateDocument({generator: generating.id, params, ...shared});
               }
+              if (!aliveRef.current) {
+                if (document.activity_instance_id) {
+                  await host.api.deleteDocument(document.id).catch(() => undefined);
+                }
+                return null;
+              }
               setGenerating(null);
               onOpen(document, {template: Boolean(template)});
               return null;
             } catch (failure) {
               return host.errorOf(failure)?.message || t('editor.generate.error');
+            } finally {
+              if (aliveRef.current) {
+                openingRef.current = false;
+              }
             }
           }}
         />

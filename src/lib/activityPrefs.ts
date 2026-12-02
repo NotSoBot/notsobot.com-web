@@ -36,22 +36,37 @@ export interface ActivityPrefs {
   dartsCheckoutHint: boolean,
   // Star Cluster Ball's roll: pull back sling or flick up (the default sling)
   starClusterBallRollStyle: StarClusterBallRollPref,
+  // Bowling's roll: flick up or aim & meter (the default flick)
+  bowlingRollStyle: BowlingRollPref,
+  // When to show connection stats (ping) in games: only when slow, always, or off (the default high)
+  connectionStats: ConnectionStatsPref,
+  // Ping threshold (ms) for `connectionStats: 'high'`, 50-500 (default 150)
+  connectionPingThreshold: number,
 }
 
 export type CupTossThrowPref = 'pull' | 'flick';
 export type PoolShotPref = 'pull' | 'bar';
 export type DartsThrowPref = 'flick' | 'aim';
 export type StarClusterBallRollPref = 'sling' | 'flick';
+export type BowlingRollPref = 'flick' | 'meter';
+export type ConnectionStatsPref = 'high' | 'always' | 'off';
+
+export const CONNECTION_PING_THRESHOLD_MIN = 50;
+export const CONNECTION_PING_THRESHOLD_MAX = 500;
+export const CONNECTION_PING_THRESHOLD_STEP = 25;
+export const CONNECTION_PING_THRESHOLD_DEFAULT = 150;
 
 const STORAGE_KEY = 'nsb.activity.prefs';
 
-export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling'};
+export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: CONNECTION_PING_THRESHOLD_DEFAULT};
 
 const LOBBY_RULES: ReadonlyArray<LobbyRulesPref> = ['until_played', 'always', 'never'];
 const CUP_TOSS_THROWS: ReadonlyArray<CupTossThrowPref> = ['flick', 'pull'];
 const POOL_SHOTS: ReadonlyArray<PoolShotPref> = ['pull', 'bar'];
 const DARTS_THROWS: ReadonlyArray<DartsThrowPref> = ['flick', 'aim'];
 const SCB_ROLLS: ReadonlyArray<StarClusterBallRollPref> = ['sling', 'flick'];
+const BOWLING_ROLLS: ReadonlyArray<BowlingRollPref> = ['flick', 'meter'];
+const CONNECTION_STATS: ReadonlyArray<ConnectionStatsPref> = ['high', 'always', 'off'];
 
 
 // what's saved, null when storage can't be read at all (a value that isn't ours reads as the defaults)
@@ -85,6 +100,11 @@ function readStored(): ActivityPrefs | null {
     dartsThrowStyle: (DARTS_THROWS.includes(stored.dartsThrowStyle as DartsThrowPref)) ? stored.dartsThrowStyle as DartsThrowPref : DEFAULT_ACTIVITY_PREFS.dartsThrowStyle,
     dartsCheckoutHint: (typeof stored.dartsCheckoutHint === 'boolean') ? stored.dartsCheckoutHint : DEFAULT_ACTIVITY_PREFS.dartsCheckoutHint,
     starClusterBallRollStyle: (SCB_ROLLS.includes(stored.starClusterBallRollStyle as StarClusterBallRollPref)) ? stored.starClusterBallRollStyle as StarClusterBallRollPref : DEFAULT_ACTIVITY_PREFS.starClusterBallRollStyle,
+    bowlingRollStyle: (BOWLING_ROLLS.includes(stored.bowlingRollStyle as BowlingRollPref)) ? stored.bowlingRollStyle as BowlingRollPref : DEFAULT_ACTIVITY_PREFS.bowlingRollStyle,
+    connectionStats: (CONNECTION_STATS.includes(stored.connectionStats as ConnectionStatsPref)) ? stored.connectionStats as ConnectionStatsPref : DEFAULT_ACTIVITY_PREFS.connectionStats,
+    connectionPingThreshold: (typeof stored.connectionPingThreshold === 'number' && Number.isFinite(stored.connectionPingThreshold))
+      ? Math.max(CONNECTION_PING_THRESHOLD_MIN, Math.min(CONNECTION_PING_THRESHOLD_MAX, Math.round(stored.connectionPingThreshold)))
+      : DEFAULT_ACTIVITY_PREFS.connectionPingThreshold,
   };
 }
 

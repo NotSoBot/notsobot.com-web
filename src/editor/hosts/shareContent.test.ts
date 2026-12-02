@@ -4,8 +4,8 @@ import { nsbPageUrl } from '../nsbLinks';
 import { renderAttachment, SHARE_CONTENT_MAX_DATA, shareContent, shareContentAnswer, ShareContentError, shareContentFilename } from './shareContent';
 
 
-function answer(frame: Record<string, unknown>, origin: string = 'https://discord.com') {
-  window.dispatchEvent(new MessageEvent('message', {data: [1, frame], origin}));
+function answer(frame: Record<string, unknown>, origin: string = 'https://discord.com', source: Window | null = window.parent) {
+  window.dispatchEvent(new MessageEvent('message', {data: [1, frame], origin, source}));
 }
 
 function fakeSdk() {
@@ -72,6 +72,25 @@ describe('shareContent', () => {
     vi.advanceTimersByTime(1000);
     await expect(shared).resolves.toMatchObject({didSendMessage: false});
   });
+
+  it('rejects null origin on non-localhost and messages from non-parent windows', async () => {
+    vi.useFakeTimers();
+    const origLocation = window.location;
+    try {
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: {...origLocation, hostname: 'notsobot.com', origin: 'https://notsobot.com'},
+      });
+      const { sdk } = fakeSdk();
+      const shared = shareContent(sdk, {content: 'x'}, 1000);
+      answer({cmd: 'SHARE_CONTENT', evt: null, data: {success: true}}, 'null', window.parent);
+      answer({cmd: 'SHARE_CONTENT', evt: null, data: {success: true}}, 'https://discord.com', null);
+      vi.advanceTimersByTime(1000);
+      await expect(shared).resolves.toEqual({success: false, didCopyLink: false, didSendMessage: false});
+    } finally {
+      Object.defineProperty(window, 'location', {configurable: true, value: origLocation});
+    }
+  });
 });
 
 
@@ -104,6 +123,20 @@ describe('renderAttachment', () => {
     const tooBig = new Uint8Array(SHARE_CONTENT_MAX_DATA / 4 * 3 + 3);
     vi.stubGlobal('fetch', vi.fn(async () => new Response(tooBig)));
     await expect(renderAttachment('https://cdn.nsb.gg/a.png', 'a.png', 'image/png')).resolves.toBeNull();
+  });
+
+  it('aborts oversize downloads upfront using Content-Length without buffering body', async () => {
+    const cancel = vi.fn(async () => undefined);
+    const arrayBuffer = vi.fn();
+    vi.stubGlobal('fetch', vi.fn(async () => ({
+      ok: true,
+      headers: new Headers({'content-length': String(SHARE_CONTENT_MAX_DATA)}),
+      body: {cancel},
+      arrayBuffer,
+    })));
+    await expect(renderAttachment('https://cdn.nsb.gg/big.png', 'big.png', 'image/png')).resolves.toBeNull();
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(arrayBuffer).not.toHaveBeenCalled();
   });
 });
 

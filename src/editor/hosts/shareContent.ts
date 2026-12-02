@@ -33,8 +33,19 @@ const ALLOWED_ORIGINS: ReadonlySet<string> = new Set([
   'https://canary.discordapp.com',
   'https://staging.discord.co',
   'https://pax.discord.com',
-  'null',
 ]);
+
+function isLocalhost(): boolean {
+  const host = window.location.hostname;
+  return host === 'localhost' || host.endsWith('.localhost');
+}
+
+function isAllowedOrigin(origin: string): boolean {
+  if (origin === 'null') {
+    return isLocalhost();
+  }
+  return origin === window.location.origin || ALLOWED_ORIGINS.has(origin);
+}
 
 export interface ShareContentAttachment {
   // base64, without a `data:` prefix
@@ -71,10 +82,6 @@ interface CommandSender {
   sendCommand: (payload: {cmd: string, args: unknown}) => Promise<unknown>,
 }
 
-function isAllowedOrigin(origin: string): boolean {
-  return origin === window.location.origin || ALLOWED_ORIGINS.has(origin);
-}
-
 // `[1, {cmd: 'SHARE_CONTENT', evt, data}]` from Discord, null for anything else
 export function shareContentAnswer(message: unknown): {error: boolean, data: Record<string, unknown>} | null {
   if (!Array.isArray(message) || message[0] !== FRAME_OPCODE) {
@@ -98,7 +105,7 @@ export function shareContent(sdk: unknown, args: ShareContentArgs, wait: number 
       window.clearTimeout(timer);
     };
     const onMessage = (event: MessageEvent) => {
-      if (!isAllowedOrigin(event.origin)) {
+      if (event.source !== window.parent || !isAllowedOrigin(event.origin)) {
         return;
       }
       const answer = shareContentAnswer(event.data);
@@ -152,6 +159,8 @@ export function shareContentFilename(filename: string): string {
 
 // The render as a `SHARE_CONTENT` attachment, null when Discord wouldn't take it (its type, or past the data limit) so
 // the share goes straight to the next way. `url` is fetched through the Activity's `/cdn` mapping (patchUrlMappings)
+const SHARE_CONTENT_MAX_BYTES = Math.floor(SHARE_CONTENT_MAX_DATA / 4) * 3;
+
 export async function renderAttachment(url: string, filename: string, mimetype: string): Promise<ShareContentAttachment | null> {
   if (!SHARE_CONTENT_TYPES.has(mimetype)) {
     return null;
@@ -159,6 +168,12 @@ export async function renderAttachment(url: string, filename: string, mimetype: 
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(`cdn answered ${response.status}`);
+  }
+  const rawLength = response.headers.get('content-length');
+  const contentLength = rawLength !== null ? Number(rawLength) : NaN;
+  if (Number.isFinite(contentLength) && SHARE_CONTENT_MAX_BYTES < contentLength) {
+    await response.body?.cancel();
+    return null;
   }
   const bytes = new Uint8Array(await response.arrayBuffer());
   // base64 is 4 characters for every 3 bytes

@@ -60,9 +60,15 @@ export function traceIncoming(): () => void {
   return () => window.removeEventListener('message', listener);
 }
 
+const tracedSdks = new WeakSet<object>();
+
 // what the SDK sends from now on (its constructor's handshake already went: logged from its fields here). Swaps the
 // SDK's `source` (private in its types, a plain field at run time) for a stand-in that logs and passes every message on
 export function traceOutgoing(sdk: DiscordSDK): void {
+  if (tracedSdks.has(sdk)) {
+    return;
+  }
+  tracedSdks.add(sdk);
   const fields = sdk as unknown as {source: Window | null, sourceOrigin: string, frameId: string, platform: string};
   const parent = fields.source;
   activityLog.add('sdk', `→ HANDSHAKE (constructor) to ${fields.sourceOrigin || '(empty)'}, frame_id=${fields.frameId}, platform=${fields.platform}, parent ${(parent === window.parent) ? 'window.parent' : (parent) ? 'opener' : 'none'}`);

@@ -86,7 +86,7 @@ export const ADD_AUDIO_EFFECT_ID = 'addaudio';
 // the api's `MAX_FILE_STEPS` and `file_step_allowed`: what can run on an uploaded file. A sound takes the audio effects,
 // an overlay every other one, never one placed on the preview, another file's, or a cut of its own
 export const MAX_FILE_STEPS = 10;
-const FILE_STEP_EXCLUDED = new Set(['overlay', 'addaudio', 'still', 'trim', 'ffmpeg']);
+const FILE_STEP_EXCLUDED = new Set(['overlay', 'addaudio', 'still', 'trim', 'ffmpeg', 'value']);
 const FILE_STEP_EXCLUDED_KINDS = new Set(['point', 'box', 'strokes', 'media', 'steps']);
 
 export function fileStepAllowed(effect: EditorEffect, forAudio: boolean): boolean {

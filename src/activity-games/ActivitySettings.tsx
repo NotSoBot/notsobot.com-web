@@ -9,7 +9,20 @@ import { Segmented } from '@/components/ui/Segmented';
 import { Toggle } from '@/components/ui/form';
 import { useActivityLanguage } from '@/editor/activityLanguage';
 import { LANGUAGE_NAMES, useI18n } from '@/i18n';
-import { setActivityPrefs, useActivityPrefs, type CupTossThrowPref, type DartsThrowPref, type LobbyRulesPref, type PoolShotPref, type StarClusterBallRollPref } from '@/lib/activityPrefs';
+import {
+  CONNECTION_PING_THRESHOLD_MAX,
+  CONNECTION_PING_THRESHOLD_MIN,
+  CONNECTION_PING_THRESHOLD_STEP,
+  setActivityPrefs,
+  useActivityPrefs,
+  type BowlingRollPref,
+  type ConnectionStatsPref,
+  type CupTossThrowPref,
+  type DartsThrowPref,
+  type LobbyRulesPref,
+  type PoolShotPref,
+  type StarClusterBallRollPref,
+} from '@/lib/activityPrefs';
 import { cn } from '@/lib/utils';
 
 import { forgetPlayedGames } from './howTo';
@@ -61,12 +74,18 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
   // "Show tips again" says it worked until something else changes
   const [ reset, setReset ] = useState(false);
   // the shell's, inside Discord only
-  const [ profileStatus ] = useState(() => currentShell()?.profileStatus ?? null);
+  const [ shell ] = useState(() => currentShell());
+  const profileStatus = shell?.profileStatus ?? null;
 
   const rulesOptions: Array<{value: LobbyRulesPref, label: string}> = [
     {value: 'until_played', label: t('games.settings.rules_until_played')},
     {value: 'always', label: t('games.settings.rules_always')},
     {value: 'never', label: t('games.settings.rules_never')},
+  ];
+  const connectionOptions: Array<{value: ConnectionStatsPref, label: string}> = [
+    {value: 'high', label: t('games.settings.connection_high')},
+    {value: 'always', label: t('games.settings.connection_always')},
+    {value: 'off', label: t('games.settings.connection_off')},
   ];
   const throwOptions: Array<{value: CupTossThrowPref, label: string}> = [
     {value: 'flick', label: t('games.settings.cup_toss_flick')},
@@ -84,6 +103,10 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
     {value: 'sling', label: t('games.settings.scb_sling')},
     {value: 'flick', label: t('games.settings.scb_flick')},
   ];
+  const bowlingRollOptions: Array<{value: BowlingRollPref, label: string}> = [
+    {value: 'flick', label: t('games.settings.bowling_flick')},
+    {value: 'meter', label: t('games.settings.bowling_meter')},
+  ];
 
   return (
     <Modal anchor='top' labelledBy={titleId} onClose={onClose} className='max-w-lg'>
@@ -93,13 +116,15 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
           <p className='text-sm text-muted'>{t('games.settings.description')}</p>
         </header>
 
-        <section aria-labelledby={`${titleId}-language`} className='flex flex-col gap-2'>
-          <h3 id={`${titleId}-language`} className='section-label'>{t('games.settings.language')}</h3>
-          <div className='flex flex-col gap-1 rounded-lg border border-line bg-surface px-4 py-3'>
-            <span className='text-sm font-semibold text-white'>{LANGUAGE_NAMES[language]}</span>
-            <p className='text-xs leading-relaxed text-subtle'><GuideInline text={t(LANGUAGE_SOURCES[source])}/></p>
-          </div>
-        </section>
+        {(shell) ? (
+          <section aria-labelledby={`${titleId}-language`} className='flex flex-col gap-2'>
+            <h3 id={`${titleId}-language`} className='section-label'>{t('games.settings.language')}</h3>
+            <div className='flex flex-col gap-1 rounded-lg border border-line bg-surface px-4 py-3'>
+              <span className='text-sm font-semibold text-white'>{LANGUAGE_NAMES[language]}</span>
+              <p className='text-xs leading-relaxed text-subtle'><GuideInline text={t(LANGUAGE_SOURCES[source])}/></p>
+            </div>
+          </section>
+        ) : null}
 
         <section aria-labelledby={`${titleId}-guides`} className='flex flex-col gap-4'>
           <h3 id={`${titleId}-guides`} className='section-label'>{t('games.settings.guides')}</h3>
@@ -215,6 +240,45 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
           />
         </section>
 
+        <section aria-labelledby={`${titleId}-connection`} className='flex flex-col gap-4'>
+          <h3 id={`${titleId}-connection`} className='section-label'>{t('games.settings.connection')}</h3>
+          <div className='flex flex-col gap-2'>
+            <span aria-hidden className='text-sm font-medium text-fg'>{t('games.settings.connection_stats')}</span>
+            <Segmented
+              label={t('games.settings.connection_stats')}
+              value={prefs.connectionStats}
+              options={connectionOptions}
+              onChange={(value) => {
+                setReset(false);
+                setActivityPrefs({connectionStats: value as ConnectionStatsPref});
+              }}
+            />
+            <p className='text-xs text-subtle'>{t(`games.settings.connection_${prefs.connectionStats}_hint`, {ms: prefs.connectionPingThreshold})}</p>
+          </div>
+          <div className='flex flex-col gap-2'>
+            <div className='flex items-baseline justify-between gap-4'>
+              <label htmlFor={`${titleId}-connection-threshold`} className={cn('text-sm font-medium text-fg', prefs.connectionStats !== 'high' && 'opacity-60')}>{t('games.settings.connection_threshold')}</label>
+              <span aria-hidden className={cn('text-sm tabular-nums text-subtle', prefs.connectionStats !== 'high' && 'opacity-60')}>{t('games.settings.connection_threshold_value', {ms: prefs.connectionPingThreshold})}</span>
+            </div>
+            <input
+              id={`${titleId}-connection-threshold`}
+              type='range'
+              min={CONNECTION_PING_THRESHOLD_MIN}
+              max={CONNECTION_PING_THRESHOLD_MAX}
+              step={CONNECTION_PING_THRESHOLD_STEP}
+              value={prefs.connectionPingThreshold}
+              disabled={prefs.connectionStats !== 'high'}
+              aria-valuetext={t('games.settings.connection_threshold_value', {ms: prefs.connectionPingThreshold})}
+              onChange={(event) => {
+                setReset(false);
+                setActivityPrefs({connectionPingThreshold: Number(event.target.value)});
+              }}
+              className='min-h-11 w-full cursor-pointer accent-[var(--color-brand,#a38546)] disabled:cursor-not-allowed disabled:opacity-60'
+            />
+            <p className='text-xs text-subtle'>{t('games.settings.connection_threshold_hint')}</p>
+          </div>
+        </section>
+
         <section aria-labelledby={`${titleId}-cards`} className='flex flex-col gap-4'>
           <h3 id={`${titleId}-cards`} className='section-label'>{t('games.settings.cards')}</h3>
           <Toggle
@@ -308,6 +372,22 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
             }}
           />
           <p className='text-xs text-subtle'>{t(`games.settings.scb_${prefs.starClusterBallRollStyle}_hint`)}</p>
+        </section>
+
+        {/* Bowling's roll input */}
+        <section aria-labelledby={`${titleId}-bowling`} className='flex flex-col gap-2'>
+          <h3 id={`${titleId}-bowling`} className='section-label'>{t('games.settings.bowling')}</h3>
+          <span aria-hidden className='text-sm font-medium text-fg'>{t('games.settings.bowling_roll')}</span>
+          <Segmented
+            label={t('games.settings.bowling_roll')}
+            value={prefs.bowlingRollStyle}
+            options={bowlingRollOptions}
+            onChange={(value) => {
+              setReset(false);
+              setActivityPrefs({bowlingRollStyle: value as BowlingRollPref});
+            }}
+          />
+          <p className='text-xs text-subtle'>{t(`games.settings.bowling_${prefs.bowlingRollStyle}_hint`)}</p>
         </section>
       </div>
     </Modal>

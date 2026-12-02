@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.28"/></filter><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#46566e"/>
+    <g filter="url(#s)"><rect x="64" y="64" width="384" height="384" rx="40" fill="#1b1c20"/></g>
+    <rect x="64" y="64" width="384" height="384" rx="40" fill="none" stroke="#2b2d33" stroke-width="4"/>
+    <!-- a corner of the waters: 5x5 wells -->
+    <g fill="#111215">
+      <rect x="92" y="92" width="56" height="56" rx="10"/><rect x="160" y="92" width="56" height="56" rx="10"/><rect x="228" y="92" width="56" height="56" rx="10"/><rect x="296" y="92" width="56" height="56" rx="10"/><rect x="364" y="92" width="56" height="56" rx="10"/>
+      <rect x="92" y="160" width="56" height="56" rx="10"/><rect x="160" y="160" width="56" height="56" rx="10"/><rect x="228" y="160" width="56" height="56" rx="10"/><rect x="296" y="160" width="56" height="56" rx="10"/><rect x="364" y="160" width="56" height="56" rx="10"/>
+      <rect x="92" y="228" width="56" height="56" rx="10"/><rect x="160" y="228" width="56" height="56" rx="10"/><rect x="228" y="228" width="56" height="56" rx="10"/><rect x="296" y="228" width="56" height="56" rx="10"/><rect x="364" y="228" width="56" height="56" rx="10"/>
+      <rect x="92" y="296" width="56" height="56" rx="10"/><rect x="160" y="296" width="56" height="56" rx="10"/><rect x="228" y="296" width="56" height="56" rx="10"/><rect x="296" y="296" width="56" height="56" rx="10"/><rect x="364" y="296" width="56" height="56" rx="10"/>
+      <rect x="92" y="364" width="56" height="56" rx="10"/><rect x="160" y="364" width="56" height="56" rx="10"/><rect x="228" y="364" width="56" height="56" rx="10"/><rect x="296" y="364" width="56" height="56" rx="10"/><rect x="364" y="364" width="56" height="56" rx="10"/>
+    </g>
+    <!-- a bone ship of three, its rounded bow to the right, the last shot's white outline on its hit well -->
+    <rect x="226" y="158" width="60" height="60" rx="12" fill="none" stroke="#fff" stroke-opacity="0.95" stroke-width="5"/>
+    <path d="M108 168h146a22 22 0 0 1 0 44H108a8 8 0 0 1-8-8v-28a8 8 0 0 1 8-8Z" fill="#b5a582"/>
+    <path d="M108 166h146a22 22 0 0 1 0 44H108a8 8 0 0 1-8-8v-28a8 8 0 0 1 8-8Z" fill="#ede3cc"/>
+    <path d="M112 186h132" stroke="#b5a582" stroke-width="4" stroke-linecap="round"/>
+    <path d="M112 190h132" stroke="#fff" stroke-opacity="0.3" stroke-width="3" stroke-linecap="round"/>
+    <!-- the hit: the warning disc with its dark cross -->
+    <circle cx="256" cy="188" r="20" fill="#faa81a" stroke="#000" stroke-opacity="0.45" stroke-width="3"/>
+    <path d="M248 180l16 16M264 180l-16 16" stroke="#3b2300" stroke-width="5" stroke-linecap="round"/>
+    <!-- a sunk two: one scorched bar with muted crosses, open water dotted round it -->
+    <rect x="98" y="302" width="44" height="112" rx="10" fill="#5a4638" stroke="#2a1f18" stroke-width="3"/>
+    <path d="M112 316l16 16M128 316l-16 16M112 384l16 16M128 384l-16 16" stroke="#b8a497" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#fff" fill-opacity="0.3"><circle cx="120" cy="256" r="6"/><circle cx="188" cy="256" r="6"/><circle cx="188" cy="324" r="6"/><circle cx="188" cy="392" r="6"/></g>
+    <!-- a miss: an open white ring -->
+    <circle cx="324" cy="324" r="13" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="6"/>
+    <circle cx="392" cy="256" r="13" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="6"/>
+  </g>
+</svg>

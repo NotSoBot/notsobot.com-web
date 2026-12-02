@@ -2559,6 +2559,127 @@ export const GUIDES_ENGLISH: GuideBook = {
         },
       ],
     },
+    'bowling': {
+      title: 'Bowling',
+      summary: 'Roll down 39 maple boards through real oil patterns. Play 2 to 4 players in turns or simultaneous frames with optional bumpers, or bowl solo practice to 300.',
+      quick: [
+        'Choose **Flick** (swipe up to bowl) or **Aim & Meter** (line up your board, set hook, and hold & release the power swing). Press `V` or tap **Pin deck** anytime to inspect tough leaves up close.',
+        'Read the **oil pattern**: **House** helps pull wide shots back into the pocket, **Flat** demands steady accuracy, and **Dry** makes your ball hook sharply across the boards.',
+        'Knock all 10 pins on ball 1 for a **Strike (`X`)** (adds your next two rolls as bonus) or clear the rack on ball 2 for a **Spare (`/`)** (adds your next roll). Frame 10 grants up to **3 balls** on a strike or spare.',
+        'Hosts can play classic **Turns** or **Simultaneous** pace where everyone bowls each frame concurrently, plus optional **Bumpers** (great for relaxed games — bumpers award `0` online points).',
+        'Ties after the final frame go straight to a 1-ball **sudden-death roll-off**. Play offline **Solo Practice** (300 chase) or vs 1–3 NotSoBots.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Bowling is played in rooms for 2 to 4 seats (human players or NotSoBots) in NotSoBot’s Discord Activity and on notsogames.com.'},
+            {kind: 'steps', items: [
+              'Open **Games** in NotSoBot or visit **Rooms** on notsogames.com and pick **Bowling**.',
+              'Join an open seat, press **Quick play**, or create a table with **New room**.',
+              'With 2–4 seats filled, the host clicks **Start game**. Additional visitors join as spectators.',
+            ]},
+            {kind: 'text', text: 'Tap **Play solo** to enter Solo Practice on a private lane (0 opponents, chase 300) or bowl offline against 1 to 3 NotSoBots.'},
+          ],
+        },
+        {
+          id: 'rolling',
+          title: 'Rolling & aiming controls',
+          blocks: [
+            {kind: 'text', text: 'Adjust your starting board along the foul line and roll across the 39 maple boards toward the range arrows and pins.'},
+            {kind: 'facts', items: [
+              {label: 'Flick (default)', value: 'Drag horizontally to line up on the foul line, then swipe upward cleanly toward the pocket; your swipe speed sets throw speed and lateral flick imparts hook.'},
+              {label: 'Aim & Meter', value: 'Fine-tune your starting line and hook with sliders or arrow keys, then hold **Hold & Roll** (or Space) and release near the peak of the swing meter.'},
+              {label: 'Pin deck view (V)', value: 'Tap **Pin deck** (or press V) to jump closer to the remaining pins before shooting a split or corner spare.'},
+            ]},
+            {kind: 'text', text: 'Switch between **Flick** and **Aim & Meter** anytime below the lane controls or in Settings.'},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Scoring & splits',
+          blocks: [
+            {kind: 'list', items: [
+              '**Strike (`X`):** All 10 pins on the first ball of a frame. Scores 10 plus your next two balls.',
+              '**Spare (`/`):** Clearing all remaining pins on the second ball. Scores 10 plus your next single ball.',
+              '**Split (`○`):** Leaving non-adjacent pins standing with the headpin down (e.g. `7–10` or `4–10`). Picking it up tracks as a split conversion.',
+              '**10th Frame (or 5th):** Getting a strike earns two bonus balls; getting a spare earns one bonus ball, up to a max score of **300** (or **150** in 5-frame matches).',
+            ]},
+          ],
+        },
+        {
+          id: 'oil',
+          title: 'Oil patterns',
+          blocks: [
+            {kind: 'text', text: 'Lanes hold a distinct coat of oil over the front 40 boards and transition toward bare dry maple near the deck:'},
+            {kind: 'facts', items: [
+              {label: 'House (default)', value: 'Heavier oil down the middle and dry outside boards create natural bounce-back toward the 1–3 (or 1–2) pocket.'},
+              {label: 'Flat', value: 'Uniform oil across the lane — misses outside won’t hook back automatically, rewarding clean releases.'},
+              {label: 'Dry', value: 'Minimal oil layer all the way down, giving early high-friction hook even on moderate spin.'},
+            ]},
+          ],
+        },
+        {
+          id: 'bumpers',
+          title: 'Bumpers',
+          blocks: [
+            {kind: 'text', text: 'Turning **Bumpers** on raises brass rails down both gutters so stray rolls rebound back into play instead of dropping into the gutter. Because bumpers prevent zero-pin gutter misses, matches with bumpers enabled award **0 online game points**.'},
+          ],
+        },
+        {
+          id: 'pace',
+          title: 'Turns vs Simultaneous pace',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Turns (default)', value: 'Classic order: Seat 1 completes a frame on the shared lane, then Seat 2, and so on.'},
+              {label: 'Simultaneous', value: 'Every bowler plays the active frame concurrently without waiting for others between shots; the match advances when everyone finishes the frame (or the frame timer expires).'},
+            ]},
+          ],
+        },
+        {
+          id: 'rolloff',
+          title: 'Sudden-death roll-off',
+          blocks: [
+            {kind: 'text', text: 'If top seats finish tied after regulation frames in a multiplayer or vs-bot match, tied players enter a **1-ball roll-off** on a fresh full rack (up to 5 rounds). Highest single roll wins.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'Turn clock',
+          blocks: [
+            {kind: 'text', text: 'Hosts choose **None**, **20s**, **30s** (default), or **45s** (global rooms enforce a timer). Letting the clock expire submits an automatic zero-pin gutter roll.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Solo Practice & NotSoBots',
+          blocks: [
+            {kind: 'text', text: 'Tap **Play solo** and choose **Solo (0)** opponents to bowl alone on a private lane and track your personal best game, or add **1 to 3 NotSoBots** at **Easy** (~100 avg), **Normal** (~155 avg), or **Hard** (~205 avg).'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Match length', value: '10 frames (default, max 300) or 5 frames (max 150).'},
+              {label: 'Frame pace', value: 'Turns (default) or Simultaneous.'},
+              {label: 'Oil pattern', value: 'House (default), Flat, or Dry.'},
+              {label: 'Bumpers', value: 'Off (default) or Bumpers on (0 game points).'},
+              {label: 'Aim guide', value: 'Short (default), Curve (shows predicted oil hook path), or Off.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [
+            {kind: 'text', text: 'Standard room matches without bumpers award [game points](guide:game-points) by finishing place once at least **4 scored rolls** are played. Matches with **Bumpers** enabled or played offline solo award `0` points.'},
+          ],
+        },
+      ],
+    },
     'pool': {
       title: 'Pool',
       summary: 'Two players, or two teams of two, take turns at a pool table seen from above. Pot your group and then the 8 in the pocket you call, or play 9-ball and pot the 9.',
@@ -3095,6 +3216,180 @@ export const GUIDES_ENGLISH: GuideBook = {
         },
       ],
     },
+    'word-duel': {
+      title: 'Word Duel',
+      summary: 'Race to crack the 5-letter word in 6 guesses. Compete on one shared word in Duel, chain words in Sprint, or play today’s UTC Daily.',
+      quick: [
+        'Each 5-letter guess highlights exact matches in **green** (with a corner diamond) and misplaced letters in **amber** (with a hollow ring).',
+        'In **Duel**, everyone plays the same hidden 5-letter word at once across **1, 3, or 5 rounds**; fewer guesses and faster solves win bonus points.',
+        'In **Sprint**, race through a shared sequence of words before the **90–180 s** clock reaches zero.',
+        'Opponents see only your live colored mark pattern — never your guessed letters.',
+        'Turn on **Hard mode** to lock green letters in place and require reusing revealed amber letters.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting',
+          blocks: [
+            {kind: 'text', text: 'Word Duel runs in NotSoBot’s Discord Activity and on notsogames.com — solo in the **UTC Daily**, against NotSoBot, or in rooms of up to 32 players.'},
+            {kind: 'steps', items: [
+              'Pick **Word Duel** from the Games catalog.',
+              'Choose **Play solo** for today’s UTC Daily, a match **vs NotSoBot**, or **Sprint**, or create a multiplayer room.',
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Duel vs Sprint',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Duel (default)', value: 'Everyone guesses the same hidden 5-letter word in up to 6 tries. Unused guesses earn extra points, and 1st/2nd fastest solves receive speed bonuses.'},
+              {label: 'Sprint', value: 'One nonstop round against a shared word queue. Solving a word scores points immediately and advances you to the next word until the clock runs out.'},
+            ]},
+          ],
+        },
+        {
+          id: 'clues',
+          title: 'Reading the clues',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Green tile + corner diamond', value: 'Right letter in the exact spot.'},
+              {label: 'Amber tile + corner ring', value: 'Letter is in the word, but in a different column.'},
+              {label: 'Muted slate tile', value: 'Letter does not appear in the target word (or no extra copies remain).'},
+            ]},
+            {kind: 'tip', text: 'Live opponent cards display only their tile colors and corner marks so nobody can copy letters mid-round.'},
+          ],
+        },
+        {
+          id: 'hard-mode',
+          title: 'Hard mode',
+          blocks: [
+            {kind: 'text', text: 'With **Hard mode** enabled, every revealed **green** letter must stay in that exact column and any **amber** letter must appear in at least its revealed count in all subsequent guesses.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Keyboard & controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard & touch', value: 'Type `A–Z`, press `Enter` to submit, and press `Backspace` to erase — or tap keys on the on-screen keyboard.'},
+              {label: 'Controller', value: 'Left stick / D-pad moves across the on-screen keyboard, **A** presses a key, **X** deletes, and **Y** submits.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Solo, bots & UTC Daily',
+          blocks: [
+            {kind: 'text', text: 'Solo lets you solve today’s seeded **UTC Daily** puzzle (with a shareable emoji grid and tracked streak), race **1 to 3 NotSoBot** opponents (**Easy**, **Normal**, or **Hard**), or run **Sprint** solo in your browser.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Room settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Mode', value: '**Duel** (1, 3, or 5 rounds) or **Sprint** (1 nonstop round).'},
+              {label: 'Round clock & Hard mode', value: '**90 s**, **120 s**, or **180 s** per round; **Hard mode** Off or On.'},
+              {label: 'Bots', value: 'Up to 3 NotSoBots (**Easy** or **Normal**) can fill seats cleanly without taking points.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Scoring and points',
+          blocks: [
+            {kind: 'text', text: 'Duel rewards solving cleanly with fewer guesses (`8 − guesses` plus first/second speed bonuses). Sprint awards points per solved word. Finishing matches in rooms awards [game points](guide:game-points).'},
+          ],
+        },
+      ],
+    },
+    'hangman': {
+      title: 'Hangman',
+      summary: 'Crack the hidden word before the classic chalk figure is drawn. Race simultaneously, take turns setting custom words, or share one chalkboard in turns.',
+      quick: [
+        'Each wrong letter adds one stroke to the chalk figure (**head, torso, left arm, right arm, left leg, right leg** — or hat and scarf with **8 tries**).',
+        'Correct letters fill every matching slot automatically; **Solve full word** lets you submit the whole answer at once.',
+        'Solving cleanly when **2 or more unique letters** are still hidden earns the **+15 Bold Solve** bonus; a wrong full-word guess costs **1 mistake**.',
+        'Play **Race** simultaneously, **Rotating Setter** (enter a custom word + optional clue), or **Shared Turns** with your room.',
+        'Category chips appear when enabled by the room, with optional NotSoBot players and browser solo modes.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting',
+          blocks: [
+            {kind: 'text', text: 'Hangman runs in NotSoBot’s Discord Activity and on notsogames.com — solo in **Endless Streak**, **UTC Daily**, **vs NotSoBot**, or **Pass & Play**, or in rooms of **1 to 16 players**.'},
+            {kind: 'steps', items: [
+              'Pick **Hangman** from the Games catalog.',
+              'Choose **Play solo** for browser modes or create/join a multiplayer room.',
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Game modes',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Simultaneous Race (default)', value: 'Everyone guesses the same hidden word independently on a shared clock (**60–120 s**). Fewer mistakes and faster solves earn higher scores.'},
+              {label: 'Rotating Setter', value: 'A different player each round has **25 s** to enter a custom word (**3–24 characters**, at least **3 letters**, optional spaces or hyphens) and an optional **32-char clue**. Everyone else races to crack it!'},
+              {label: 'Shared Chalkboard Turns', value: 'Players take **15 s turns** guessing one letter at a time on a single shared board. Correct hits score **+10** per newly revealed tile.'},
+            ]},
+          ],
+        },
+        {
+          id: 'guessing',
+          title: 'Letter guesses & Bold Solve',
+          blocks: [
+            {kind: 'text', text: 'Tap or type `A–Z` to test a single letter. When **2 or more unique letters** are still hidden, use **Solve word** to guess the full answer in one shot for a **+15 Bold Solve** bonus — if wrong, it costs **1 mistake**.'},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Scoring',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Race & Setter', value: 'Base **100 pts** for solving, **+15** per unused mistake, **+15** Bold Solve, and **+25/+10** for 1st/2nd fastest finish (or **+5** per revealed unique letter, up to **30**, if unsolved). Setters earn **+25** per stumped player plus **+5** per wrong guess caused (capped at **160**).'},
+              {label: 'Shared Turns', value: '**+10** per newly revealed tile plus a **+50** finisher bonus (**+15** extra if **>= 2** unique hidden letters remained).'},
+            ]},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Keyboard & controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard & touch', value: 'Press `A–Z` to guess a letter immediately, click **Solve word** to type the whole answer (`Enter` submits, `Esc` cancels), or tap keys on the QWERTY board.'},
+              {label: 'Controller', value: 'D-pad / stick moves across keys, **A** guesses, **Y** toggles Solve word.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Solo modes & UTC Daily',
+          blocks: [
+            {kind: 'text', text: 'Browser solo includes **Endless Streak** (with a tracked personal best), **UTC Daily Word** (once per UTC day with shareable chalk summary), **vs NotSoBot** (1–3 bots), and local **2P Pass & Play** where one player sets a secret word for another.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Room settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Mode, rounds & clock', value: '**Race**, **Setter**, or **Turns** across **3, 5, or 7 rounds** (**60, 90, or 120 s** per round).'},
+              {label: 'Word pool & tries', value: 'Pick any of **9 categories** (`Animals` through `Phrases` or `Any`), **Easy / Medium / Hard**, **6 or 8 max mistakes**, and optional category chip.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Points & invites',
+          blocks: [
+            {kind: 'text', text: 'Finishing public or server rooms converts match scores into [game points](guide:game-points). You can also fill open Race or Turns seats with NotSoBot bots.'},
+          ],
+        },
+      ],
+    },
     'lentil-sort': {
       title: 'Lentil Sort',
       summary: 'Separate mixed orange lentils and white rice with twin bamboo chopsticks in Co-op shared boards, Versus races, or solo Zen and Timed runs.',
@@ -3224,6 +3519,77 @@ export const GUIDES_ENGLISH: GuideBook = {
         },
       ],
     },
+    'squish-stack': {
+      title: 'Squish Stack',
+      summary: 'Fling and merge squishy pressurized gel blobs inside a glass pit — solo in Classic or Daily, or live against up to 8 players.',
+      quick: [
+        'Three **launch slots** hold upcoming gel blobs (`1`, `2`, `4`, `8`). Drag downward from a slot to stretch the brass sling and fling into the pit, or press **1–3** and **Space** on keyboard.',
+        'Touching blobs of the **same tier** squish together and merge into the next power of two, freeing space and triggering chain reactions.',
+        '**Bold Rule scoring:** newly dropped blobs wear hollow numerals and add `0` to your score until their first merge snaps them to bold solid ink.',
+        'Choose between **Classic**, **Jolt** (charges an upward bounce pulse), and **Gravity Flip** (briefly flips gravity every 12 shots).',
+        'Keep stacked gel below the red **danger line** — holding above it for 3 seconds overflows the pit.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Getting started',
+          blocks: [
+            {kind: 'text', text: 'Pick **Play solo** for endless **Classic** or today’s **Daily Challenge**, or host a room for up to 8 players in **Blitz**, **Survival**, or **Target Race**.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controls & three-slot rail',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Drag & release', value: 'Pull back from any active slot on the top brass rail to aim trajectory and launch speed.'},
+              {label: 'Keyboard aim', value: 'Press **1**, **2**, or **3** to pick a slot, **Left/Right** or **Up/Down** arrows to steer and adjust power, and **Space** to release.'},
+              {label: 'Three-slot choices', value: 'Each slot has its own short cooldown after launching, letting you pick whichever tier best fits the gap below.'},
+            ]},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Merging & the Bold Rule',
+          blocks: [
+            {kind: 'list', items: [
+              '**Soft-body merges:** When two equal-tier blobs press together, they weld into the next tier (`1 → 2 → 4 → 8 → …`) and launch nearby neighbors.',
+              '**Chain multiplier:** Rapid consecutive merges increment the active chain badge (`×2`, `×3`, …) and award chain bonus points.',
+              '**Bold Rule:** Raw spawned blobs stay hollow-outlined (`0` points) until merged into solid bold ink, so dumping unmerged filler never pads a score.',
+            ]},
+          ],
+        },
+        {
+          id: 'twists',
+          title: 'Physics twists',
+          blocks: [
+            {kind: 'list', items: [
+              '**Classic:** Steady downward gravity and clean soft-body packing.',
+              '**Jolt:** Every merge charges the **Jolt** gauge; trigger it to pulse the pit floor upward and rescue stalled pairs.',
+              '**Gravity Flip:** Every 12 shots a warning timer counts down, then briefly inverts gravity to lift heavy bottom blobs and spark cascades.',
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Solo & room modes',
+          blocks: [
+            {kind: 'list', items: [
+              '**Classic (Solo):** Auto-saves mid-run locally and syncs personal bests per twist.',
+              '**Daily Challenge (Solo):** Fixed UTC seeded bag with a spoiler-free share summary card.',
+              '**Blitz / Survival / Target Race (1–8p):** Shared-seed multiplayer matches with live rival mini-pits.',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & invites',
+          blocks: [
+            {kind: 'text', text: 'Squish Stack focuses on fast shared-seed races and personal bests with zero global Game Points wagering. Host a table and send a room invite straight from the lobby.'},
+          ],
+        },
+      ],
+    },
     'poker': {
       title: 'Poker',
       summary: 'Five classic variants — Texas Hold’em, Short Deck, Omaha, Five Card Draw, and Seven Card Stud — for 2 to 6 players on one table.',
@@ -3346,6 +3712,108 @@ export const GUIDES_ENGLISH: GuideBook = {
               'A Poker room seats **2 to 6 players**; extra visitors watch live without seeing hidden hole cards.',
               'The host can fill open seats with NotSoBots (Easy or Normal). Matches with only one human player earn no game points.',
               'Game points follow your finishing place (up to **12** for 1st, **3** for last, scaled between for 3–6 seats). Leaving for more than 15 seconds or timing out twice in a row folds/forfeits your seat.',
+            ]},
+          ],
+        },
+      ],
+    },
+    'blackjack': {
+      title: 'Blackjack',
+      summary: 'Six Las Vegas floor game types — Classic Vegas 21, Free House 21, Twin Swap 21, No-Tens 21, Face-Up 21, and Raise-Up 21 — with optional side bets for 1–6 seats.',
+      quick: [
+        'Everyone starts with **1,000 table chips** (min bet **10**, max **500**, step **10**). Chips stay at the table for that match only.',
+        'Pick from **six Las Vegas game types**: Classic Vegas 21, Free House 21 (free doubles/splits + Dealer 22 push), Twin Swap 21, No-Tens 21 (48-card Spanish deck), Face-Up 21, or Raise-Up 21.',
+        'Open the **Side** tray during betting to add **Perfect Pairs**, **21+3**, **Royal 20**, **Dealer Bust**, or the table’s variant bonus.',
+        'Use **Hit**, **Stand**, **Double**, **Split**, or **Surrender / Rescue** depending on the table rules; toggle the **Coach** pill for live basic strategy suggestions.',
+        'Play solo against the House (**Endless Shoe** with 1–3 boxes and Hi-Lo counter) or share **Chip Race**, **Tournament Knockout**, or **Rotating Banker** tables.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a table',
+          blocks: [
+            {kind: 'text', text: 'Blackjack seats **1 to 6 players** per table (or play offline in **Play solo**). Everyone starts with **1,000 table chips** and wagers **10–500** per hand in steps of 10.'},
+            {kind: 'steps', items: [
+              'Open a Blackjack room or pick **Play solo** to play vs the House (1–3 boxes) or 1–5 NotSoBots.',
+              'Pick one of the **six game types**, the **table format**, shoe deck count (`1`, `2`, or `6`), `S17` or `H17` dealer rule, and **Side bets**.',
+              'Place your wager (and optional side bets) before pressing **Deal**.',
+            ]},
+          ],
+        },
+        {
+          id: 'variants',
+          title: 'Six Las Vegas game types',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Classic Vegas 21', value: '3:2 Blackjack payout, double any 2 cards, double after split (DAS), split up to 4 hands, 2:1 insurance vs Ace, and late surrender.'},
+              {label: 'Free House 21', value: 'Free Double on hard 9/10/11 and Free Split on any pair except 10s (marked with gold `FREE` lammers). Dealer busting on **22** pushes all live non-blackjack hands; natural Blackjack pays 3:2.'},
+              {label: 'Twin Swap 21', value: 'Every seat plays **two equal-bet boxes** and can swap the top card between hands once after the deal before playing. 1:1 Blackjack; Dealer 22 pushes.'},
+              {label: 'No-Tens 21', value: 'Played with 48-card Spanish decks (10-spot cards removed; J/Q/K stay). Player 21 **always beats** dealer 21, double on any number of cards, use **Double Rescue** to surrender a doubled hand, resplit Aces, and score **5/6/7-card 21**, **6-7-8**, and **7-7-7** bonus payouts.'},
+              {label: 'Face-Up 21', value: 'Both dealer cards start **face up**. Blackjack pays 1:1, dealer wins non-blackjack ties, split once (2 hands max), no insurance or surrender.'},
+              {label: 'Raise-Up 21', value: '48-card decks. Dealer’s upcard is dealt first so you can **Raise** up to 100% of your base bet before player cards arrive. Double or surrender on any number of cards, and **5:2 insurance**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'formats',
+          title: 'Three multiplayer formats',
+          blocks: [
+            {kind: 'list', items: [
+              '**Chip Race:** fixed shoe length (`10`, `15`, or `20` hands) against the House. Most chips at the end wins.',
+              '**Tournament Knockout:** requires 2–6 seats. Every 4th hand is a knockout checkpoint eliminating the shortest stack, with sequential clockwise betting from the button and 1× **Secret Bet** per match.',
+              '**Rotating Banker:** requires 2–6 seats. Seats rotate acting as **Banker/Dealer** each hand, settling against other players up to the Banker’s chip stack.',
+            ]},
+          ],
+        },
+        {
+          id: 'side-bets',
+          title: 'Side bets',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Perfect Pairs', value: 'Scores on your first two cards: Mixed Pair **5:1**, Colored Pair **10:1**, Perfect Pair **25:1**.'},
+              {label: '21 + 3', value: 'Your first two cards plus dealer’s upcard form Flush (**5:1**), Straight (**10:1**), Three of a Kind (**30:1**), Straight Flush (**40:1**), or Suited Trips (**100:1**).'},
+              {label: 'Royal 20', value: 'Scores 20 on the first two cards from **4:1** (unsuited 20) up to **200:1** (Suited Q♥+Q♥) and **1000:1** with dealer Blackjack.'},
+              {label: 'Dealer Bust', value: 'Pays based on how many cards it takes the dealer to bust: **2:1** (3 cards) up to **250:1** (8+ cards).'},
+              {label: 'Variant Bonus', value: '**Free House 21** Pot of Gold counts earned `FREE` lammers (3:1 to 1000:1); **Twin Swap 21** Super Match pays on pairs/trips/quads across your four starting cards; **No-Tens / Raise-Up 21** pays Match the Dealer (4:1 unsuited / 9:1 suited per match).'},
+            ]},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Mouse / touch', value: 'Tap chips (`+10`, `+50`, `+100`, `+500`), open **Side** for optional bets, or press **Deal**. During play, tap **Hit**, **Stand**, **Double**, **Split**, or **Surrender / Rescue**.'},
+              {label: 'Keyboard', value: 'In betting: `Enter` deals, `R` repeats last wager, `C` resets to minimum. During play: `H` Hit, `S` Stand, `D` Double, `P` Split, `U` Surrender / Rescue.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {kind: 'text', text: '**Play solo** lets you play **Endless Shoe** against the House (1–3 boxes, free chip refill below 10 chips, and an optional **Hi-Lo Running / True Count** pill in the HUD) or run full **Chip Race**, **Tournament Knockout**, or **Rotating Banker** matches against 1–5 NotSoBots (**Easy**, **Normal**, **Hard**).'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Room settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Game type', value: 'Classic Vegas 21, Free House 21, Twin Swap 21, No-Tens 21, Face-Up 21, Raise-Up 21.'},
+              {label: 'Format', value: 'Chip Race (`10`/`15`/`20` hands), Tournament Knockout, or Rotating Banker.'},
+              {label: 'Decks & S17/H17', value: '`1`, `2`, or `6` decks (Classic) and Dealer Stand or Hit on soft 17.'},
+              {label: 'Side bets & Coach', value: 'Toggle casino side bets and per-player Strategy Coach independently.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms and game points',
+          blocks: [
+            {kind: 'list', items: [
+              'Rooms seat **1 to 6 players** in Chip Race, or **2 to 6** in Knockout and Rotating Banker. Visitors can watch live.',
+              'Only **2–6 human** tables award [Game points](guide:game-points) based on finishing place (up to **12** for 1st, **3** for last). Solo tables, guest rooms, and 1-human tables award 0 points.',
             ]},
           ],
         },
@@ -3835,6 +4303,77 @@ export const GUIDES_ENGLISH: GuideBook = {
       ],
     },
 
+    'zen-fabric-lab': {
+      title: 'Zen Fabric Lab',
+      summary: 'Stretch, snag, pin, stitch, and tear six realistic woven textiles mounted on an architectural 3D studio loom.',
+      quick: [
+        'Pinch and pull anywhere on the 3D fabric drape to lift a smooth catenary cone and watch the Tension meter climb toward 100%.',
+        'Release before 100% and the elastic fabric snaps smoothly back intact; pull past 100% to pop a curved tear with feathery vertical ladders.',
+        'Drag the studio background to orbit gently around the loom, or scroll to zoom.',
+        'Use **Snag** to seed a starter run, **Ripper** for oriented slits, **Pin** to lock folds in 3D, and **Stitch** to baste tears with gold thread.',
+        'Open **Tune** (`L`) to swap between Tension Loom, Tambour Hoop, and Pleated Drape mounts, neutral backing plates, six dyes, wind, grazing light, and physics sliders.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Opening the studio',
+          blocks: [
+            {kind: 'text', text: 'Zen Fabric Lab is a free-play 3D textile studio you open on your own with zero timers or point pressure.'},
+            {kind: 'list', items: [
+              '**On notsogames.com:** open **Zen Fabric Lab** from Games, or visit `notsogames.com/games/zen-fabric-lab`.',
+              '**In the Activity:** pick **Zen Fabric Lab** from the **On your own** shelf on the Games tab.',
+            ]},
+          ],
+        },
+        {
+          id: 'materials',
+          title: 'Fabric weaves',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Silk Organza', value: 'Gossamer sheer plain-weave with delicate grazing sheen that thins smoothly when pulled and zips into tapered vertical runs.'},
+              {label: 'Duchesse Satin', value: 'Luminous 4-harness diagonal satin lustre with soft drapes and clean straight-grain splits.'},
+              {label: 'Ribbed Jersey Knit', value: 'Interlocking ribbed knit wales that lift into deep elastic cones with punchy snap-back.'},
+              {label: 'Herringbone Twill', value: 'Tailored alternating chevron twill with high structural bias hold.'},
+              {label: 'Slubbed Linen', value: 'Organic flax cross-weave featuring irregular natural warp and weft slub yarns.'},
+              {label: 'Technical Ripstop', value: 'Translucent nylon taffeta with reinforced 8×8 double-stitched grid seams that arrest ladders cleanly.'},
+            ]},
+          ],
+        },
+        {
+          id: 'tools',
+          title: 'Tools',
+          blocks: [
+            {kind: 'list', items: [
+              '**Pinch (`1`):** Drag outward to lift a smooth 3D cone and ramp Tension from 0% to 100%. Release early to snap back intact, or pull past 100% to tear.',
+              '**Snag (`2`):** Seed a delicate vertical run cleanly anywhere on the surface.',
+              '**Ripper (`3`):** Drag across the fabric for continuous oriented slits.',
+              '**Pin (`4`):** Place or remove brass push-pins anywhere in 3D to hold pulled folds or tack fabric.',
+              '**Stitch (`5`):** Drag across an open tear to cinch it closed with gold cross-stitches.',
+              '**Undo (`Z`) & Fresh (`R`):** Step back up to twelve actions or mount a fresh swatch at any time.',
+            ]},
+          ],
+        },
+        {
+          id: 'lab',
+          title: 'Atelier tuning',
+          blocks: [
+            {kind: 'text', text: 'Press **Tune** (`L`) to open the tuning drawer and adjust **Yarn Weight**, **Elasticity**, **Ladder Tendency**, **Pre-Tension**, **Gravity**, **Studio Breeze**, and **Grazing Light** in real time.'},
+            {kind: 'text', text: 'Switch 3D mounts between **Tension Loom**, **Tambour Hoop**, and **Pleated Drape**, or swap backing plates between **Alabaster Linen**, **Petrol Slate**, **Drafting Mat**, and **Smoked Walnut**.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controls & shortcuts',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Tools & actions', value: '`1–5` switch tools · `Z` / `Ctrl+Z` undo · `R` fresh swatch · `L` tuning drawer · `Esc` close drawer or menu.'},
+              {label: '3D Camera', value: 'Drag the dark studio background to orbit gently, and scroll/pinch to zoom.'},
+            ]},
+          ],
+        },
+      ],
+    },
+
     'twin-stacks': {
       title: 'Twin Stacks',
       summary: 'Mahjong solitaire: take matching pairs of free tiles off the stacks until the board is empty. Every deal can be cleared.',
@@ -4191,6 +4730,66 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Your progress',
           blocks: [
             {kind: 'text', text: 'Your highest stage, best stars, lifetime shells, and Shell Shop upgrades save in this browser and sync to your account whenever you’re signed in.'},
+          ],
+        },
+      ],
+    },
+
+    'tide-clash': {
+      title: 'Tide Clash',
+      summary: '2–4 player descending abyssal arena battle: morph across asymmetric deep-sea species, deflect shots with Siphon Surge, slam rivals into trench walls, and swim into live Feeding Frenzy pods.',
+      quick: [
+        'Battle in **1v1 Dive**, **3–4p Frenzy**, **2v2 Pods**, or **Abyss Gauntlet** against bots or local friends.',
+        'Trigger **Siphon Surge** (`Right-Click`, `Shift`, or `E`) to fire a directional hydro-jet shockcone that whips shots back, blasts foes into walls, and activates siphon organs.',
+        'Between clashes, vents release **4 floating Bio-Specimens** right in the arena—trailing swimmers swim up and chomp the living organ to graft onto their critter.',
+        'Every clash sinks deeper through four ocean zones until superheated **Trench Boil** plumes rise from the abyssal floor after 22 seconds.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a dive',
+          blocks: [
+            {kind: 'text', text: 'Tide Clash runs locally for 1–4 players (with up to 3 AI bots) and does not add to your [game points](guide:game-points). You spawn inside the playable **Sunlit Shallows** reef: swim into any **Species Alcove** to morph critter live, then hold in the central **Dive Trench Vortex** or click **Dive Trench**.'},
+            {kind: 'list', items: [
+              '**On notsogames.com:** open **Tide Clash** from **Owners only**, or go to `notsogames.com/games/tide-clash`.',
+              '**In the Activity:** open **Games** and pick **Tide Clash** under **Owners only**.',
+            ]},
+          ],
+        },
+        {
+          id: 'combat',
+          title: 'Species, Siphon Surge & Wall-Slams',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Four Asymmetric Species', value: '**Lantern Angler** tugs hit prey toward close-range jaws; **Mantis Snapper** fires sonic Cavitation Punches and deals dash-ram damage; **Phantom Jelly** glides fastest with 2 Fin-Kick Dashes and chilling twin orbs; **Crown Urchin** sprays 3-spine fans and deals contact thorns.'},
+              {label: 'Siphon Surge', value: 'A `75°` hydro-jet shockcone along your aim (`Right-Click` / `Shift` / `E` / `LT`) that whips enemy shots back (`1.3×` speed), shoves swimmers & reef relics, and fires any grafted siphon organs.'},
+              {label: 'Wall-Slams', value: 'Knocking an enemy at high speed into solid reef rock or a Giant Clam slams them for heavy bonus impact damage.'},
+            ]},
+          ],
+        },
+        {
+          id: 'drafting',
+          title: 'Live Feeding Frenzy & Bio-Codex',
+          blocks: [
+            {kind: 'text', text: 'Between clashes, the open feeding basin releases **4 floating Bio-Specimens** (`Jaws`, `Siphon`, `Shell`, `Nerve`), each paired with instant-read stat cards (`1–4` or click) and bioluminescent capsule plaques—including electric arcs, pilot remoras, ink clouds, urchin sea-mines, and siren lures. Trailing swimmers swim onto a pod (`Dash`/`Fire`), click its card, or press `1–4` to graft that organ onto their critter, or trigger the **Vent Valve** (`R` / shoot) to flush for fresh specimens. Open **Bio-Codex** or press `Tab` anytime to browse all 36 specimens and inspect live organ anatomy.'},
+          ],
+        },
+        {
+          id: 'arenas',
+          title: 'Descending Trench & Thermal Boil',
+          blocks: [
+            {kind: 'text', text: 'Matches descend across 12 physics arenas spanning **Sunlit Shallows** living coral reefs, **Twilight Kelp** canopies, **Thermal Vents** pillow-basalt shelves, and **Hadal Abyss** leviathan ribs, featuring buoyant pearl clams, nautilus shells, vent geodes, driftwood balance beams, ship anchors, hydro geysers, clam crushers, coral columns, and Abyss Drop undertow. After 22 seconds, superheated **Trench Boil** vents surge up from the floor.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'KB + Mouse', value: '`WASD` 360° swim, `Space` Fin-Kick Dash, Mouse aim, `Left-Click` fire, `Right-Click / Shift / E` Siphon Surge.'},
+              {label: 'Split KB (P2)', value: '`Arrows` 360° swim, `M` Fin-Kick Dash, `K` fire, `L` Siphon Surge.'},
+              {label: 'Gamepads (1–4)', value: 'Left stick 360° swim, `A` Fin-Kick Dash, Right stick aim, `RT/X` fire, `LT/B` Siphon Surge.'},
+            ]},
           ],
         },
       ],

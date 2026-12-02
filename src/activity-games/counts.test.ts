@@ -5,7 +5,7 @@ import type { RoomEvent, RoomMember } from '@/editor/room';
 import { renderHook, unmountAll } from '@/test/renderHook';
 
 import { gameInfo } from './catalog';
-import { countEditing, countPlaying, joinTargetKey, joinTargets, usePlayingCount, type ActivityFeed } from './counts';
+import { countEditing, countPlaying, editingMembers, joinTargetKey, joinTargets, otherMembers, playingMembers, useActivityPresence, usePlayingCount, type ActivityFeed } from './counts';
 import { ROOM_GAMES } from './roomGames';
 
 
@@ -106,6 +106,40 @@ describe('countEditing and countPlaying', () => {
 
   it('counts whoever is anywhere in the games, solo games and the Games tab too', () => {
     expect(countPlaying(members)).toBe(2);
+  });
+
+  it('splits editing, playing, and other Activity members cleanly', () => {
+    expect(editingMembers(members).map((m) => m.user_id)).toEqual(['1', '2']);
+    expect(playingMembers(members).map((m) => m.user_id)).toEqual(['3', '4']);
+    expect(otherMembers(members, '3').map((m) => m.user_id)).toEqual(['1', '2', '4', '5', '6']);
+  });
+});
+
+describe('useActivityPresence', () => {
+  afterEach(() => {
+    unmountAll();
+  });
+
+  it('starts unready when empty and tracks editing, playing, and others over socket events', () => {
+    const feed = new FakeFeed();
+    feed.you = '9';
+    const { result } = renderHook(() => useActivityPresence(feed));
+    expect(result.current).toEqual({ready: false, editing: [], playing: [], others: []});
+    feed.emit({
+      t: 'ready',
+      user_id: '9',
+      socket_id: 's',
+      lobbies: [],
+      members: [
+        member('1', {editing: 'lobby1'}),
+        member('2', {playing: {room_id: 'room1', game: 'chess'}}),
+        member('9', {screen: null}),
+      ],
+    });
+    expect(result.current.ready).toBe(true);
+    expect(result.current.editing.map((m) => m.user_id)).toEqual(['1']);
+    expect(result.current.playing.map((m) => m.user_id)).toEqual(['2']);
+    expect(result.current.others.map((m) => m.user_id)).toEqual(['1', '2']);
   });
 });
 

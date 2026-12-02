@@ -19,13 +19,62 @@ export type JoinTarget =
   | {kind: 'room', member: RoomMember, roomId: string, game: GameKind};
 
 // people editing media: starting an edit or in one (a lobby they're in counts too)
+export function editingMembers(members: Array<RoomMember>): Array<RoomMember> {
+  return members.filter((member) => member.screen === 'editor' || Boolean(member.editing));
+}
+
 export function countEditing(members: Array<RoomMember>): number {
-  return members.filter((member) => member.screen === 'editor' || Boolean(member.editing)).length;
+  return editingMembers(members).length;
 }
 
 // people in the games: anywhere in the games half (the Games tab, a solo game, a room list) or in a game room
+export function playingMembers(members: Array<RoomMember>): Array<RoomMember> {
+  return members.filter((member) => member.screen === 'games' || Boolean(member.playing));
+}
+
 export function countPlaying(members: Array<RoomMember>): number {
-  return members.filter((member) => member.screen === 'games' || Boolean(member.playing)).length;
+  return playingMembers(members).length;
+}
+
+// everyone else currently in this Activity instance
+export function otherMembers(members: Array<RoomMember>, you: string | null): Array<RoomMember> {
+  return members.filter((member) => member.user_id !== you);
+}
+
+export interface ActivityPresence {
+  ready: boolean,
+  editing: Array<RoomMember>,
+  playing: Array<RoomMember>,
+  others: Array<RoomMember>,
+}
+
+function presenceSnapshot(room: ActivityFeed): ActivityPresence {
+  return {
+    ready: room.members.length > 0,
+    editing: editingMembers(room.members),
+    playing: playingMembers(room.members),
+    others: otherMembers(room.members, room.you),
+  };
+}
+
+// live presence across the Activity, ready once the socket's delivered its first member roster
+export function useActivityPresence(room: ActivityFeed): ActivityPresence {
+  const [ presence, setPresence ] = useState<ActivityPresence>(() => presenceSnapshot(room));
+  useEffect(() => {
+    setPresence(presenceSnapshot(room));
+    return room.subscribe((event) => {
+      if (event.t === 'ready' || event.t === 'members') {
+        const you = (event.t === 'ready') ? (room.you ?? event.user_id) : room.you;
+        setPresence({
+          ready: true,
+          editing: editingMembers(event.members),
+          playing: playingMembers(event.members),
+          others: otherMembers(event.members, you),
+        });
+      }
+    });
+  }, [room]);
+  return presence;
 }
 
 

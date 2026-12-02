@@ -149,10 +149,25 @@ export function createEditorApi(request: EditorRequest) {
       `/editor/documents/${pathId(documentId)}/previews/${pathId(previewId)}`,
       {signal, timeout: 25 * 1000},
     ),
+    forkDocument: (documentId: string, options: {
+      activityInstanceId?: string,
+      lobbyPassword?: string,
+      lobbyName?: string,
+      lobbyWatchOnly?: boolean,
+    } = {}) => request<EditorDocument>(`/editor/documents/${pathId(documentId)}/fork`, {
+      method: 'POST',
+      body: {
+        activity_instance_id: options.activityInstanceId,
+        lobby_password: options.lobbyPassword,
+        lobby_name: options.lobbyName,
+        lobby_watch_only: options.lobbyWatchOnly || undefined,
+      },
+      timeout: 60 * 1000,
+    }),
     // `mimetype`: one of the document's `render_formats`, none keeps whatever the stack makes. `socketId`: in a room,
     // the Activity socket it's asked from (`EditorRoom.socketId`), the room is paused for it and only that socket may
     // say how it ended. Without one the room isn't told
-    render: (documentId: string, mimetype?: string, socketId?: string | null) => {
+    render: (documentId: string, mimetype?: string, socketId?: string | null, signal?: AbortSignal) => {
       const body: Record<string, string> = {};
       if (mimetype) {
         body.mimetype = mimetype;
@@ -162,11 +177,11 @@ export function createEditorApi(request: EditorRequest) {
       }
       return request<EditorJob>(
         `/editor/documents/${pathId(documentId)}/render`,
-        {method: 'POST', body: (Object.keys(body).length) ? body : undefined, timeout: 30 * 1000},
+        {method: 'POST', body: (Object.keys(body).length) ? body : undefined, timeout: 30 * 1000, signal},
       );
     },
     // the api holds an unfinished job's answer up to JOB_POLL_WAIT seconds, so the next poll goes out as this one comes back
-    job: (jobId: string) => request<EditorJob>(`/jobs/${pathId(jobId)}`, {query: {wait: JOB_POLL_WAIT}, timeout: 25 * 1000}),
+    job: (jobId: string, signal?: AbortSignal) => request<EditorJob>(`/jobs/${pathId(jobId)}`, {query: {wait: JOB_POLL_WAIT}, timeout: 25 * 1000, signal}),
     // a render put on Discord's cdn with the user's own Discord token (the Activity's share dialog only takes those)
     shareAttachment: (url: string, accessToken: string, filename?: string) => request<{url: string}>('/editor/share', {
       method: 'POST',
