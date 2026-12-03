@@ -1,4 +1,5 @@
 import type { GamesLaunch } from '@/activity/shell';
+import type { ServerTab } from '@/pages/dashboard/servers/guildMeta';
 
 import type { LobbyMode } from '../components/StartScreen';
 import type { RoomScreen } from '../room';
@@ -35,7 +36,7 @@ export type Phase =
   | {kind: 'start', mode: LobbyMode}
   | {kind: 'editor', documentId: string, solo: boolean, fill?: boolean}
   // the server's dashboard pages and your own, from the mode choice (src/activity-games/server and user)
-  | {kind: 'server_settings', guildId: string}
+  | {kind: 'server_settings', guildId: string, initialTab?: ServerTab, initialMusicView?: 'queue' | 'tabletop' | 'library'}
   | {kind: 'user_settings'};
 
 // where each phase is, said over the socket for everyone's start screen counts (src/activity-games/counts.ts): starting

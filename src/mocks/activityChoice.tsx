@@ -1,18 +1,133 @@
 import { useMemo, useState } from 'react';
 
-import { ModeChoice } from '@/activity-games/ModeChoice';
+import { ModeChoice, type VoiceMusicProps } from '@/activity-games/ModeChoice';
 import type { ActivityFeed } from '@/activity-games/counts';
+import type { VoiceMusicQuickAction } from '@/activity-games/voiceMusic';
 import type { RoomMember } from '@/editor/room';
+import type { GuildMusic, GuildMusicQueueItem } from '@/lib/api/types';
 
 
-// Dev-only interactive mock host for `/activity?mockChoice=1` (`&empty=1`, `&dm=1`, `&notice=1`, `&count=1|2|3`).
+const MOCK_TRACKS: Array<GuildMusicQueueItem> = [
+  {
+    batch_id: null,
+    batch_name: null,
+    created: Date.now() - 120_000,
+    guild_id: '1100000000000000001',
+    id: '1400000000000000001',
+    position: 0,
+    source: 'opus',
+    status: 'playing',
+    track: {
+      album: 'Melodrama',
+      artist: 'Lorde',
+      duration: 228_000,
+      isrc: null,
+      thumbnail: null,
+      title: 'Green Light',
+      url: null,
+    },
+    url: 'https://open.spotify.com/track/6ie2Bw3xLj2JcGowOlcMhb',
+    user_id: 'mock-201',
+  },
+  {
+    batch_id: null,
+    batch_name: null,
+    created: Date.now() - 90_000,
+    guild_id: '1100000000000000001',
+    id: '1400000000000000002',
+    position: 1,
+    source: 'opus',
+    status: 'queued',
+    track: {
+      album: 'Pure Heroine',
+      artist: 'Lorde',
+      duration: 190_000,
+      isrc: null,
+      thumbnail: null,
+      title: 'Royals',
+      url: null,
+    },
+    url: 'https://open.spotify.com/track/2dLLR6qlu5UJ5gk0dKz0h3',
+    user_id: 'mock-202',
+  },
+  {
+    batch_id: null,
+    batch_name: null,
+    created: Date.now() - 60_000,
+    guild_id: '1100000000000000001',
+    id: '1400000000000000003',
+    position: 2,
+    source: 'opus',
+    status: 'queued',
+    track: {
+      album: null,
+      artist: 'Lorde',
+      duration: 211_000,
+      isrc: null,
+      thumbnail: null,
+      title: 'Ribs',
+      url: null,
+    },
+    url: 'https://open.spotify.com/track/2MvvoeRt8NcOXWESkxWn3g',
+    user_id: 'mock-203',
+  },
+];
+
+function createMockGuildMusic(mode: string): GuildMusic {
+  const idle = mode === 'idle';
+  const paused = mode === 'paused' || mode === 'tabletop';
+  const tabletop = mode === 'tabletop';
+  return {
+    crossfade: 0,
+    current: (idle) ? null : MOCK_TRACKS[0],
+    dj_only: true,
+    dj_role_id: null,
+    fair_queue: false,
+    held_position: null,
+    loop: 'off',
+    max_duration: null,
+    no_duplicates: false,
+    pause_alone: true,
+    pause_timeout: 180,
+    premium: true,
+    queue: (idle) ? [] : MOCK_TRACKS.slice(1),
+    queue_limit: 1000,
+    sound: {effects: (tabletop) ? [] : ['bassboost', 'nightcore'], tempo: 100, volume: 100},
+    session: (idle) ? null : {
+      channel_id: '1100000000000000001',
+      effects: (tabletop) ? [] : ['bassboost', 'nightcore'],
+      finished: false,
+      guild_id: '1100000000000000001',
+      mode: (tabletop) ? 'tabletop' : 'music',
+      node_id: null,
+      paused,
+      paused_alone: false,
+      position: 64_000,
+      speed: (tabletop) ? 1 : 1.25,
+      stay: true,
+      tempo: 100,
+      volume: 100,
+    },
+    stay: true,
+    vote_pause: true,
+    vote_resume: true,
+    vote_skip: true,
+  };
+}
+
+// Dev-only interactive mock host for `/activity?mockChoice=1`
+// (`&empty=1`, `&dm=1`, `&notice=1`, `&count=1|2|3`, `&voice=1|idle|paused|readonly|loading`).
 export function ActivityChoiceMockApp() {
   const params = new URLSearchParams(window.location.search);
   const empty = params.get('empty') === '1';
   const dm = params.get('dm') === '1';
   const hasNotice = params.get('notice') === '1';
+  const voiceMode = (!dm) ? params.get('voice') : null;
   const count = Number(params.get('count') ?? (empty ? 0 : 2));
   const [ clicked, setClicked ] = useState<string | null>(null);
+  const [ mockMusic, setMockMusic ] = useState<GuildMusic>(() => createMockGuildMusic(voiceMode ?? '1'));
+  const [ fetchedAt, setFetchedAt ] = useState(() => Date.now());
+  const [ busyAction, setBusyAction ] = useState<VoiceMusicQuickAction | null>(null);
 
   const feed = useMemo<ActivityFeed>(() => {
     const baseMembers: Array<RoomMember> = [
@@ -36,6 +151,44 @@ export function ActivityChoiceMockApp() {
     };
   }, [empty, count]);
 
+  const voiceMusic: VoiceMusicProps | null = (voiceMode) ? {
+    channelName: 'Tavern Voice',
+    guildName: 'NotSoServer',
+    music: (voiceMode === 'loading') ? null : mockMusic,
+    loading: voiceMode === 'loading',
+    fetchedAt,
+    busyAction,
+    error: null,
+    editable: voiceMode !== 'readonly',
+    onControl: async (action) => {
+      setBusyAction(action);
+      await new Promise((resolve) => window.setTimeout(resolve, 250));
+      setMockMusic((prev) => {
+        if (!prev.session) {
+          return prev;
+        }
+        if (action === 'pause' || action === 'resume') {
+          return {
+            ...prev,
+            session: {...prev.session, paused: action === 'pause'},
+          };
+        }
+        const [ next, ...rest ] = prev.queue;
+        return {
+          ...prev,
+          current: next ?? null,
+          queue: rest.map((item, idx) => ({...item, position: idx + 1})),
+          session: (next) ? {...prev.session, paused: false, position: 0} : null,
+        };
+      });
+      setFetchedAt(Date.now());
+      setBusyAction(null);
+      setClicked(`music:${action}`);
+    },
+    onOpen: () => setClicked('voice-music-open'),
+    onOpenTabletop: () => setClicked('voice-tabletop-open'),
+  } : null;
+
   return (
     <div className='contents'>
       <ModeChoice
@@ -54,6 +207,7 @@ export function ActivityChoiceMockApp() {
         }}
         onYourSettings={() => setClicked('your-settings')}
         server={(dm) ? null : {guild: {id: '1100000000000000001', name: 'NotSoServer', icon: null}, onOpen: () => setClicked('server-settings')}}
+        voiceMusic={voiceMusic}
       />
       {(clicked) ? (
         <div role='status' className='fixed right-3 bottom-3 rounded-lg border border-line-strong bg-surface-2 px-3 py-1.5 text-xs text-fg shadow-lg'>

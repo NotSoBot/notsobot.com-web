@@ -1,4 +1,4 @@
-import { ArrowRight, DoorOpen, Gamepad2, UserCog, Wand2 } from 'lucide-react';
+import { ArrowRight, Dices, DoorOpen, Gamepad2, ListMusic, Music, Pause, Play, SkipForward, UserCog, Volume2, Wand2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import notSoLogo from '@/assets/logos/NotSoLogo.svg';
@@ -12,8 +12,10 @@ import { Spinner } from '@/components/ui/Spinner';
 import { MemberAvatar, MemberFaces } from '@/editor/components/LobbyPeople';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useI18n } from '@/i18n';
+import type { GuildMusic } from '@/lib/api/types';
 import { useActivityPrefs } from '@/lib/activityPrefs';
-import { cn } from '@/lib/utils';
+import { cn, formatClock, formatNumber } from '@/lib/utils';
+import { musicEffectName } from '@/pages/dashboard/servers/musicEffects';
 
 import { SettingsButton } from './ActivitySettings';
 import { gameInfo } from './catalog';
@@ -26,6 +28,22 @@ import {
   type JoinTarget,
 } from './counts';
 import { gameIconOf, MORE_ROOM_GAMES_COUNT, SHOWCASE_GAMES } from './gameIcons';
+import { formatVoiceTrackTitle, voiceTrackElapsed, type VoiceMusicQuickAction } from './voiceMusic';
+
+
+export interface VoiceMusicProps {
+  channelName: string,
+  guildName: string,
+  music: GuildMusic | null,
+  loading: boolean,
+  fetchedAt: number,
+  busyAction: VoiceMusicQuickAction | null,
+  error: string | null,
+  editable: boolean,
+  onControl: (action: VoiceMusicQuickAction) => Promise<void> | void,
+  onOpen: () => void,
+  onOpenTabletop?: () => void,
+}
 
 
 interface EffectSample {
@@ -46,7 +64,7 @@ const EFFECT_SAMPLES: ReadonlyArray<EffectSample> = [
 // Activity home screen after sign-in from Discord's app launcher: directs people to edit media or play games,
 // elevates live friends in rooms (`Jump in with someone`) and call presence, folds Editor/Game rooms into each mode
 // portal, and tucks personal/server settings into a compact utility bar at the bottom.
-export function ModeChoice({ room, onEdit, onGame, onRooms, onJoin, first, lobbyCount = 0, onYourSettings, server, notice }: {
+export function ModeChoice({ room, onEdit, onGame, onRooms, onJoin, first, lobbyCount = 0, onYourSettings, server, voiceMusic, notice }: {
   room: ActivityFeed,
   onEdit: () => void,
   onGame: () => void,
@@ -56,6 +74,7 @@ export function ModeChoice({ room, onEdit, onGame, onRooms, onJoin, first, lobby
   lobbyCount?: number,
   onYourSettings?: (() => void) | null,
   server?: {guild: {id: string, name: string, icon: string | null}, onOpen: () => void} | null,
+  voiceMusic?: VoiceMusicProps | null,
   notice?: string | null,
 }) {
   const { t, plural } = useI18n();
@@ -103,6 +122,8 @@ export function ModeChoice({ room, onEdit, onGame, onRooms, onJoin, first, lobby
       ) : null}
 
       {(onJoin && targets.length > 0) ? <JoinRows targets={targets} onJoin={onJoin}/> : null}
+
+      {(voiceMusic) ? <VoiceMusicDeck voiceMusic={voiceMusic}/> : null}
 
       <main className='grid items-stretch gap-3.5 sm:gap-4 md:grid-cols-2'>
         <article
@@ -364,6 +385,267 @@ function JoinRows({ targets, onJoin }: {targets: Array<JoinTarget>, onJoin: (tar
           );
         })}
       </ul>
+    </section>
+  );
+}
+
+
+type VoiceDeckState = 'loading' | 'playing' | 'paused' | 'paused_alone' | 'not_in_voice' | 'idle';
+
+// Prominent voice-channel music strip shown on the Activity home whenever the user is in a voice channel:
+// displays live now-playing progress, active effects, stationary Pause/Resume & Skip controls for DJs/admins,
+// and a one-tap button directly into the server's Music manager.
+function VoiceMusicDeck({ voiceMusic }: {voiceMusic: VoiceMusicProps}) {
+  const { t } = useI18n();
+  const headingId = useId();
+  const { channelName, music, loading, fetchedAt, busyAction, error, editable, onControl, onOpen, onOpenTabletop } = voiceMusic;
+  const current = music?.current ?? null;
+  const session = music?.session ?? null;
+  const isTabletop = session?.mode === 'tabletop';
+  const paused = Boolean(session?.paused);
+  const pausedAlone = paused && Boolean(session?.paused_alone);
+
+  const [ now, setNow ] = useState(() => Date.now());
+  useEffect(() => {
+    if (!current || !session || paused) {
+      return;
+    }
+    setNow(Date.now());
+    const interval = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(interval);
+  }, [current, session, paused]);
+
+  const channelLabel = channelName.trim() || t('games.choice.music_channel_fallback');
+  const openLabel = t((editable) ? 'games.choice.music_manage' : 'games.choice.music_view');
+  const tabletopButton = (onOpenTabletop) ? (
+    <button
+      type='button'
+      onClick={onOpenTabletop}
+      className={cn(
+        'btn min-h-10 shrink-0 whitespace-nowrap max-sm:flex-1',
+        (isTabletop)
+          ? 'border border-brand/45 bg-brand/18 text-brand-text hover:bg-brand/25'
+          : 'btn-secondary',
+      )}
+    >
+      <Dices aria-hidden className='size-4'/>
+      <span>{t('games.choice.music_tabletop')}</span>
+    </button>
+  ) : null;
+
+  if (loading && !music) {
+    return (
+      <section
+        aria-labelledby={headingId}
+        aria-busy='true'
+        data-voice-music='loading'
+        className='flex min-h-[5.5rem] flex-col justify-center gap-3 rounded-2xl border border-line-strong bg-surface p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4'
+      >
+        <h2 id={headingId} className='sr-only'>{t('games.choice.music_title')}</h2>
+        <div className='flex min-w-0 flex-1 items-center gap-3'>
+          <div className='size-12 shrink-0 rounded-xl border border-board-edge bg-board-well'/>
+          <div className='min-w-0 flex-1 space-y-2'>
+            <div className='h-4 w-36 rounded bg-surface-2'/>
+            <div className='h-3 w-56 max-w-full rounded bg-surface-2'/>
+          </div>
+        </div>
+        <div className='flex shrink-0 flex-wrap items-center gap-2'>
+          {tabletopButton}
+          <button type='button' onClick={onOpen} className='btn btn-primary min-h-10 shrink-0 whitespace-nowrap max-sm:flex-1'>
+            <ListMusic aria-hidden className='size-4'/>
+            <span>{openLabel}</span>
+            <ArrowRight aria-hidden className='size-4'/>
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  if (!current) {
+    return (
+      <section
+        aria-labelledby={headingId}
+        data-voice-music={(isTabletop) ? 'tabletop' : 'idle'}
+        className='flex min-h-[5.5rem] flex-col gap-3 rounded-2xl border border-line-strong bg-surface p-3.5 sm:p-4'
+      >
+        <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+          <div className='flex min-w-0 flex-1 items-center gap-3'>
+            <div
+              aria-hidden
+              className={cn(
+                'flex size-12 shrink-0 items-center justify-center rounded-xl border border-board-edge bg-board-well shadow-[inset_0_2px_6px_rgb(0_0_0_/_0.6)]',
+                (isTabletop) ? 'text-brand-text' : 'text-success-text',
+              )}
+            >
+              {(isTabletop) ? <Dices className='size-5'/> : <Music className='size-5'/>}
+            </div>
+            <div className='min-w-0 flex-1'>
+              <div className='flex flex-wrap items-center gap-2'>
+                <h2 id={headingId} className='font-display text-base font-semibold text-white sm:text-lg'>{t('games.choice.music_title')}</h2>
+                <span className='inline-flex max-w-44 items-center gap-1 rounded-full border border-line-strong bg-surface-2 px-2 py-0.5 text-xs font-medium text-fg'>
+                  <Volume2 aria-hidden className='size-3.5 shrink-0 text-success-text'/>
+                  <span className='truncate'>{channelLabel}</span>
+                </span>
+                {(isTabletop) ? (
+                  <span className='inline-flex items-center gap-1 rounded-full border border-brand/40 bg-brand/15 px-2 py-0.5 text-xs font-medium text-brand-text'>
+                    <Dices aria-hidden className='size-3.5 shrink-0'/>
+                    <span>{t('games.choice.music_tabletop_badge')}</span>
+                  </span>
+                ) : null}
+              </div>
+              <p className='mt-0.5 text-xs leading-relaxed text-muted sm:text-sm'>
+                {t((isTabletop) ? 'games.choice.music_tabletop_active_description' : 'games.choice.music_idle_description')}
+              </p>
+            </div>
+          </div>
+          <div className='flex shrink-0 flex-wrap items-center gap-2'>
+            {tabletopButton}
+            <button type='button' onClick={onOpen} className='btn btn-primary min-h-10 shrink-0 whitespace-nowrap max-sm:flex-1'>
+              <ListMusic aria-hidden className='size-4'/>
+              <span>{openLabel}</span>
+              <ArrowRight aria-hidden className='size-4'/>
+            </button>
+          </div>
+        </div>
+        {(error) ? <p role='alert' className='text-xs text-danger-text'>{error}</p> : null}
+      </section>
+    );
+  }
+
+  const state: VoiceDeckState = (!session) ? 'not_in_voice' : (pausedAlone) ? 'paused_alone' : (paused) ? 'paused' : 'playing';
+  const statusKey = (state === 'not_in_voice')
+    ? 'games.choice.music_not_in_voice'
+    : (state === 'paused_alone')
+      ? 'games.choice.music_paused_alone'
+      : (state === 'paused')
+        ? 'games.choice.music_paused'
+        : 'games.choice.music_playing';
+  const queuedCount = music?.queue.length ?? 0;
+  const effects = session?.effects ?? [];
+  const shownEffects = effects.slice(0, 2);
+  const extraEffects = effects.length - shownEffects.length;
+  const { duration, position, ratio, speed } = voiceTrackElapsed(music!, fetchedAt, now);
+  const title = formatVoiceTrackTitle(current);
+  const busy = busyAction !== null;
+
+  return (
+    <section
+      aria-labelledby={headingId}
+      data-voice-music={(isTabletop) ? 'tabletop' : state}
+      className='flex flex-col gap-3 rounded-2xl border border-line-strong bg-surface p-3.5 sm:p-4'
+    >
+      <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+        <div className='flex min-w-0 flex-1 items-center gap-3'>
+          {(current.track?.thumbnail) ? (
+            <img
+              src={current.track.thumbnail}
+              alt=''
+              width={56}
+              height={56}
+              draggable={false}
+              className='size-12 shrink-0 rounded-xl border border-board-edge object-cover sm:size-14'
+            />
+          ) : (
+            <div aria-hidden className='flex size-12 shrink-0 items-center justify-center rounded-xl border border-board-edge bg-board-well text-success-text shadow-[inset_0_2px_6px_rgb(0_0_0_/_0.6)] sm:size-14'>
+              <Music className='size-5'/>
+            </div>
+          )}
+          <div className='min-w-0 flex-1'>
+            <div className='flex flex-wrap items-center gap-1.5'>
+              <span className='inline-flex max-w-44 items-center gap-1 rounded-full border border-line-strong bg-surface-2 px-2 py-0.5 text-xs font-medium text-fg'>
+                <Volume2 aria-hidden className='size-3.5 shrink-0 text-success-text'/>
+                <span className='truncate'>{channelLabel}</span>
+              </span>
+              {(isTabletop) ? (
+                <span className='inline-flex items-center gap-1 rounded-full border border-brand/40 bg-brand/15 px-2 py-0.5 text-xs font-medium text-brand-text'>
+                  <Dices aria-hidden className='size-3.5 shrink-0'/>
+                  <span>{t('games.choice.music_tabletop_badge')}</span>
+                </span>
+              ) : (
+                <span className={cn('inline-flex items-center gap-1.5 text-xs font-medium', (state === 'playing') ? 'text-success-text' : 'text-muted')}>
+                  <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', (state === 'playing') ? 'bg-success' : 'bg-subtle')}/>
+                  <span>{t(statusKey)}</span>
+                </span>
+              )}
+              {(queuedCount > 0) ? (
+                <span className='rounded-full bg-deep px-2 py-0.5 font-mono text-[11px] font-medium text-fg tabular-nums'>
+                  {t('games.choice.music_up_next', {count: formatNumber(queuedCount)})}
+                </span>
+              ) : null}
+              {shownEffects.map((effect, index) => (
+                <span key={`${effect}-${index}`} className='hidden rounded-full border border-brand/40 bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand-text sm:inline-flex'>
+                  {musicEffectName(effect)}
+                </span>
+              ))}
+              {(extraEffects > 0) ? (
+                <span className='hidden rounded-full border border-brand/40 bg-brand/10 px-1.5 py-0.5 font-mono text-[11px] font-medium text-brand-text tabular-nums sm:inline-flex'>
+                  {t('games.choice.music_more_effects', {count: extraEffects})}
+                </span>
+              ) : null}
+            </div>
+            <h2 id={headingId} className='mt-1 truncate font-display text-base font-semibold text-white sm:text-lg' title={title}>
+              {title}
+            </h2>
+            {(duration > 0) ? (
+              <div className='mt-1.5 flex items-center gap-2 text-[11px] text-subtle tabular-nums'>
+                <span className='w-9 shrink-0'>{formatClock(position / speed)}</span>
+                <div
+                  role='progressbar'
+                  aria-label={t('games.choice.music_progress')}
+                  aria-valuemin={0}
+                  aria-valuemax={Math.round(duration / speed / 1000)}
+                  aria-valuenow={Math.round(position / speed / 1000)}
+                  aria-valuetext={`${formatClock(position / speed)} / ${formatClock(duration / speed)}`}
+                  className='h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3'
+                >
+                  <div className={cn('h-full rounded-full', (state === 'playing' && !isTabletop) ? 'bg-success' : 'bg-subtle')} style={{width: `${ratio * 100}%`}}/>
+                </div>
+                <span className='w-9 shrink-0 text-right'>{formatClock(duration / speed)}</span>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <div className='flex shrink-0 flex-wrap items-center gap-2'>
+          {(editable && session && !isTabletop) ? (
+            <>
+              <button
+                type='button'
+                aria-label={t((pausedAlone) ? 'games.choice.music_resume_alone' : (paused) ? 'games.choice.music_resume' : 'games.choice.music_pause')}
+                title={t((pausedAlone) ? 'games.choice.music_resume_alone' : (paused) ? 'games.choice.music_resume' : 'games.choice.music_pause')}
+                disabled={busy || pausedAlone}
+                onClick={() => void onControl((paused) ? 'resume' : 'pause')}
+                className='btn btn-secondary size-10 shrink-0 p-0'
+              >
+                {(busyAction === 'pause' || busyAction === 'resume') ? (
+                  <Spinner className='size-4'/>
+                ) : (paused) ? (
+                  <Play aria-hidden className='size-4'/>
+                ) : (
+                  <Pause aria-hidden className='size-4'/>
+                )}
+              </button>
+              <button
+                type='button'
+                aria-label={t('games.choice.music_skip')}
+                title={t('games.choice.music_skip')}
+                disabled={busy}
+                onClick={() => void onControl('skip')}
+                className='btn btn-secondary size-10 shrink-0 p-0'
+              >
+                {(busyAction === 'skip') ? <Spinner className='size-4'/> : <SkipForward aria-hidden className='size-4'/>}
+              </button>
+            </>
+          ) : null}
+          {tabletopButton}
+          <button type='button' onClick={onOpen} className='btn btn-primary min-h-10 shrink-0 whitespace-nowrap max-sm:flex-1'>
+            <ListMusic aria-hidden className='size-4'/>
+            <span>{openLabel}</span>
+            <ArrowRight aria-hidden className='size-4'/>
+          </button>
+        </div>
+      </div>
+      {(error) ? <p role='alert' className='text-xs text-danger-text'>{error}</p> : null}
     </section>
   );
 }

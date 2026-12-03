@@ -75,7 +75,7 @@ function ForkDialog({ host, state, onClose }: {host: EditorHost, state: ReturnTy
 }
 
 
-export function ForkButton({ host, state }: {host: EditorHost, state: ReturnType<typeof useEditorDocument>}) {
+export function ForkButton({ host, state, prominent = false }: {host: EditorHost, state: ReturnType<typeof useEditorDocument>, prominent?: boolean}) {
   const { t } = useI18n();
   const [ open, setOpen ] = useState(false);
   return (
@@ -86,10 +86,12 @@ export function ForkButton({ host, state }: {host: EditorHost, state: ReturnType
         aria-label={t('editor.fork.button')}
         title={t('editor.fork.button')}
         onClick={() => setOpen(true)}
-        className='inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-muted hover:bg-surface hover:text-fg disabled:cursor-not-allowed disabled:opacity-40'
+        className={(prominent)
+          ? 'btn btn-primary btn-sm shrink-0 whitespace-nowrap'
+          : 'inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-muted hover:bg-surface hover:text-fg disabled:cursor-not-allowed disabled:opacity-40'}
       >
         <GitFork aria-hidden className='size-4'/>
-        <span className='hidden sm:inline'>{t('editor.fork.button')}</span>
+        <span className={(prominent) ? undefined : 'hidden sm:inline'}>{t('editor.fork.button')}</span>
       </button>
       {(open && state.document) ? <ForkDialog host={host} state={state} onClose={() => setOpen(false)}/> : null}
     </>

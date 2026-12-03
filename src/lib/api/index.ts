@@ -76,6 +76,7 @@ import type {
   MeCredits,
   GuildLLMKnowledge,
   GuildMusic,
+  GuildMusicJoinResponse,
   GuildMusicStats,
   GuildMusicStatsPeriod,
   GuildMusicStatsSort,
@@ -83,6 +84,16 @@ import type {
   GuildMusicEffectControl,
   GuildMusicSoundControl,
   GuildMusicSettings,
+  GuildTabletop,
+  AudioAsset,
+  AudioAssetRef,
+  AudioScene,
+  CreateAudioAssetBody,
+  CreateAudioSceneBody,
+  GenerateAudioAssetBody,
+  PatchAudioAssetBody,
+  MusicSearchResponse,
+  MusicSearchTrack,
   GuildCommandStats,
   GuildCredits,
   LimitsSummary,
@@ -950,6 +961,98 @@ export const api = {
 
   clearGuildMusicQueue: (scope: GuildScope, guildId: string) => {
     return apiRequest<GuildMusic>(guildEndpoints(scope, guildId).MUSIC_QUEUE_DELETE, {method: 'POST', body: {}});
+  },
+
+  joinGuildMusic: (scope: GuildScope, guildId: string) => {
+    return apiRequest<GuildMusicJoinResponse>(guildEndpoints(scope, guildId).MUSIC_JOIN, {method: 'POST', body: {}});
+  },
+
+  searchGuildMusic: (scope: GuildScope, guildId: string, query: string, signal?: AbortSignal) => {
+    return apiRequest<MusicSearchResponse>(guildEndpoints(scope, guildId).MUSIC_SEARCH, {query: {query}, signal});
+  },
+
+  queueGuildMusic: (scope: GuildScope, guildId: string, body: {track?: MusicSearchTrack, url?: string, position?: 'top' | 'bottom'}) => {
+    return apiRequest<{added: unknown, music: GuildMusic}>(guildEndpoints(scope, guildId).MUSIC_QUEUE, {method: 'POST', body});
+  },
+
+  fetchGuildTabletop: (scope: GuildScope, guildId: string, signal?: AbortSignal) => {
+    return apiRequest<GuildTabletop>(guildEndpoints(scope, guildId).MUSIC_TABLETOP, {signal});
+  },
+
+  setGuildMusicMode: (scope: GuildScope, guildId: string, body: {mode: 'music' | 'tabletop', locked?: boolean, master_volume?: number}) => {
+    return apiRequest<GuildTabletop>(guildEndpoints(scope, guildId).MUSIC_MODE, {method: 'POST', body});
+  },
+
+  controlTabletopMusic: (scope: GuildScope, guildId: string, body: {action: 'set' | 'pause' | 'resume' | 'stop' | 'volume', asset?: AudioAssetRef, volume?: number, loop?: boolean}) => {
+    return apiRequest<GuildTabletop>(guildEndpoints(scope, guildId).MUSIC_TABLETOP_MUSIC, {method: 'POST', body});
+  },
+
+  controlTabletopAmbience: (scope: GuildScope, guildId: string, body: {action: 'set' | 'remove' | 'volume' | 'clear', layer_id?: string, asset?: AudioAssetRef, volume?: number}) => {
+    return apiRequest<GuildTabletop>(guildEndpoints(scope, guildId).MUSIC_TABLETOP_AMBIENCE, {method: 'POST', body});
+  },
+
+  triggerTabletopSfx: (scope: GuildScope, guildId: string, body: {action?: 'trigger' | 'stop_all', asset?: AudioAssetRef, volume?: number}) => {
+    return apiRequest<{asset_id?: string, ok?: boolean, trigger_id?: string}>(guildEndpoints(scope, guildId).MUSIC_TABLETOP_SFX, {method: 'POST', body});
+  },
+
+  activateTabletopScene: (scope: GuildScope, guildId: string, sceneId: string, source: 'starter' | 'guild' | 'user') => {
+    return apiRequest<GuildTabletop>(guildEndpoints(scope, guildId).MUSIC_TABLETOP_SCENE_ACTIVATE(sceneId), {method: 'POST', body: {source}});
+  },
+
+  createGuildAudioAsset: (scope: GuildScope, guildId: string, body: CreateAudioAssetBody) => {
+    return apiRequest<AudioAsset>(guildEndpoints(scope, guildId).AUDIO_ASSETS, {method: 'POST', body});
+  },
+
+  uploadGuildAudioAsset: (scope: GuildScope, guildId: string, form: FormData) => {
+    return apiRequest<AudioAsset>(guildEndpoints(scope, guildId).AUDIO_ASSETS_UPLOAD, {method: 'POST', body: form, timeout: 60_000});
+  },
+
+  generateGuildAudioAsset: (scope: GuildScope, guildId: string, body: GenerateAudioAssetBody) => {
+    return apiRequest<AudioAsset>(guildEndpoints(scope, guildId).AUDIO_ASSETS_GENERATE, {method: 'POST', body, timeout: 120_000});
+  },
+
+  patchGuildAudioAsset: (scope: GuildScope, guildId: string, assetId: string, body: PatchAudioAssetBody) => {
+    return apiRequest<AudioAsset>(guildEndpoints(scope, guildId).AUDIO_ASSET(assetId), {method: 'PATCH', body});
+  },
+
+  deleteGuildAudioAsset: (scope: GuildScope, guildId: string, assetId: string) => {
+    return apiRequest<void>(guildEndpoints(scope, guildId).AUDIO_ASSET(assetId), {method: 'DELETE'});
+  },
+
+  createGuildAudioScene: (scope: GuildScope, guildId: string, body: CreateAudioSceneBody) => {
+    return apiRequest<AudioScene>(guildEndpoints(scope, guildId).AUDIO_SCENES, {method: 'POST', body});
+  },
+
+  deleteGuildAudioScene: (scope: GuildScope, guildId: string, sceneId: string) => {
+    return apiRequest<void>(guildEndpoints(scope, guildId).AUDIO_SCENE(sceneId), {method: 'DELETE'});
+  },
+
+  createUserAudioAsset: (body: CreateAudioAssetBody) => {
+    return apiRequest<AudioAsset>(ApiEndpoints.USER_ME_AUDIO_ASSETS, {method: 'POST', body});
+  },
+
+  uploadUserAudioAsset: (form: FormData) => {
+    return apiRequest<AudioAsset>(ApiEndpoints.USER_ME_AUDIO_ASSETS_UPLOAD, {method: 'POST', body: form, timeout: 60_000});
+  },
+
+  generateUserAudioAsset: (body: GenerateAudioAssetBody) => {
+    return apiRequest<AudioAsset>(ApiEndpoints.USER_ME_AUDIO_ASSETS_GENERATE, {method: 'POST', body, timeout: 120_000});
+  },
+
+  patchUserAudioAsset: (assetId: string, body: PatchAudioAssetBody) => {
+    return apiRequest<AudioAsset>(ApiEndpoints.USER_ME_AUDIO_ASSET(assetId), {method: 'PATCH', body});
+  },
+
+  deleteUserAudioAsset: (assetId: string) => {
+    return apiRequest<void>(ApiEndpoints.USER_ME_AUDIO_ASSET(assetId), {method: 'DELETE'});
+  },
+
+  createUserAudioScene: (body: CreateAudioSceneBody) => {
+    return apiRequest<AudioScene>(ApiEndpoints.USER_ME_AUDIO_SCENES, {method: 'POST', body});
+  },
+
+  deleteUserAudioScene: (sceneId: string) => {
+    return apiRequest<void>(ApiEndpoints.USER_ME_AUDIO_SCENE(sceneId), {method: 'DELETE'});
   },
 
   // the server edits below go through `/users/@me/guilds` (`scope: 'me'`) or `/admin/guilds` (`'admin'`), same bodies

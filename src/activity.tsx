@@ -76,9 +76,21 @@ async function start(): Promise<void> {
     );
     return;
   }
+  // dev mocks only: `/activity?mockRooms=1` renders the Editor room browser & room controls without Discord
+  if (import.meta.env.DEV && import.meta.env.VITE_DASHBOARD_MOCKS === 'true' && params.has('mockRooms')) {
+    const { ActivityRoomsMockApp } = await import('@/mocks/activityRooms');
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <ActivityRoomsMockApp/>
+      </StrictMode>,
+    );
+    return;
+  }
   // dev mocks only: `/activity?mockSettings=1` is the server settings for the dashboard mocks' editable server, without
   // Discord. The mocks answer on the proxy path set above, links open in a new tab
   if (import.meta.env.DEV && import.meta.env.VITE_DASHBOARD_MOCKS === 'true' && new URLSearchParams(window.location.search).has('mockSettings')) {
+    const viewParam = params.get('view');
+    const initialMusicView = (viewParam === 'tabletop' || viewParam === 'library') ? viewParam : undefined;
     const [ { installDashboardMocks }, { ServerSettingsScreen } ] = await Promise.all([
       import('@/mocks/dashboard'),
       import('@/activity-games/server/ServerSettingsScreen'),
@@ -88,6 +100,8 @@ async function start(): Promise<void> {
       <StrictMode>
         <ServerSettingsScreen
           guildId='1100000000000000001'
+          initialTab='music'
+          initialMusicView={initialMusicView}
           siteUrl='https://notsobot.com'
           openExternal={(url) => window.open(url, '_blank', 'noopener')}
           // there's no mode choice here, Back starts it over

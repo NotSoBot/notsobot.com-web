@@ -19,6 +19,17 @@ const editor = (changes: Partial<Extract<PipStatus, {kind: 'editor'}>> = {}): Pi
   ...changes,
 });
 
+const music = (changes: Partial<Extract<PipStatus, {kind: 'music'}>> = {}): PipStatus => ({
+  kind: 'music',
+  view: 'queue',
+  mode: 'music',
+  title: null,
+  artist: null,
+  thumbnail: null,
+  paused: false,
+  ...changes,
+});
+
 
 // one phase of every kind, the way the Activity has them
 const PHASES: {[K in Phase['kind']]: Extract<Phase, {kind: K}>} = {
@@ -54,7 +65,12 @@ describe('presenceOf', () => {
   it('says editing or watching an edit and the lobby’s name, never the file name', () => {
     expect(presenceOf(PHASES.editor, editor({people: 3}), translate)).toEqual({type: 0, details: 'Media Editor', state: 'Editing', party: {size: [3, 10]}});
     expect(presenceOf(PHASES.editor, editor({room: {name: 'Meme lab', locked: false, solo: false}}), translate)?.details).toBe('Media Editor • Meme lab');
-    expect(presenceOf(PHASES.editor, editor({watching: true}), translate)?.state).toBe('Watching an edit');
+    expect(presenceOf(PHASES.editor, editor({watching: true}), translate)).toEqual({
+      type: 3,
+      status_display_type: 2,
+      details: 'Media Editor',
+      state: 'Watching an edit',
+    });
     expect(JSON.stringify(presenceOf(PHASES.editor, editor(), translate))).not.toContain('private');
   });
 
@@ -72,6 +88,74 @@ describe('presenceOf', () => {
     expect(presenceOf(PHASES.choice, null, translate)).toEqual({type: 0, details: 'Main menu', state: 'Choosing what to do'});
     expect(presenceOf(PHASES.server_settings, null, translate)).toEqual({type: 0, details: 'Settings', state: 'Server settings'});
     expect(presenceOf(PHASES.user_settings, null, translate)).toEqual({type: 0, details: 'Settings', state: 'Personal settings'});
+  });
+
+  it('uses Listening to (type 2) on the Music Player and Tabletop Mixer pages', () => {
+    expect(presenceOf(PHASES.server_settings, music(), translate)).toEqual({
+      type: 2,
+      details: 'Music Player',
+      state: 'Browsing the queue',
+    });
+    expect(presenceOf(PHASES.server_settings, music({
+      title: 'Tavern Theme',
+      artist: 'Bardcore Band',
+      thumbnail: 'https://cdn.example/cover.jpg',
+      timestamps: {start: 1000, end: 61000},
+    }), translate)).toEqual({
+      type: 2,
+      status_display_type: 2,
+      details: 'Tavern Theme',
+      state: 'Bardcore Band',
+      assets: {large_image: 'https://cdn.example/cover.jpg', large_text: 'Tavern Theme'},
+      timestamps: {start: 1000, end: 61000},
+    });
+    expect(presenceOf(PHASES.server_settings, music({
+      title: 'Tavern Theme',
+      thumbnail: `https://cdn.example/${'a'.repeat(300)}.jpg`,
+    }), translate)?.assets).toBeUndefined();
+    expect(presenceOf(PHASES.server_settings, music({
+      title: 'Tavern Theme',
+      thumbnail: '/relative/cover.jpg',
+    }), translate)?.assets).toBeUndefined();
+    expect(presenceOf(PHASES.server_settings, music({
+      title: 'Tavern Theme',
+      artist: 'Bardcore Band',
+      paused: true,
+      timestamps: {start: 1000, end: 61000},
+    }), translate)).toEqual({
+      type: 2,
+      status_display_type: 2,
+      details: 'Tavern Theme',
+      state: 'Bardcore Band • Paused',
+    });
+    expect(presenceOf(PHASES.server_settings, music({
+      title: 'Tavern Theme',
+      paused: true,
+    }), translate)).toEqual({
+      type: 2,
+      status_display_type: 2,
+      details: 'Tavern Theme',
+      state: 'Paused',
+    });
+    expect(presenceOf(PHASES.server_settings, music({
+      mode: 'tabletop',
+      view: 'tabletop',
+      title: null,
+    }), translate)).toEqual({
+      type: 2,
+      details: 'Tabletop Mixer',
+      state: 'Mixing tabletop audio',
+    });
+    expect(presenceOf(PHASES.server_settings, music({
+      mode: 'tabletop',
+      view: 'tabletop',
+      title: 'Rainy Tavern Ambience',
+    }), translate)).toEqual({
+      type: 2,
+      status_display_type: 2,
+      details: 'Rainy Tavern Ambience',
+      state: 'Tabletop Mixer',
+    });
   });
 
   it('keeps an edit’s timer through a rename', () => {
@@ -209,5 +293,51 @@ describe('PresenceSender', () => {
     advance(PRESENCE_MIN_GAP);
     sender.resend();
     expect(sent).toHaveLength(1);
+  });
+
+  it('preserves explicit track timestamps on Listening updates and falls back to startedAt when omitted', () => {
+    sender.update({type: 2, details: 'Tavern Theme', state: 'Bardcore Band', timestamps: {start: 500_000, end: 620_000}}, 'music:Tavern Theme');
+    advance(PRESENCE_MIN_GAP);
+    sender.update({type: 2, details: 'Music Player', state: 'Browsing the queue'}, 'music:Music Player');
+    expect(sent).toEqual([
+      {type: 2, details: 'Tavern Theme', state: 'Bardcore Band', timestamps: {start: 500_000, end: 620_000}},
+      {type: 2, details: 'Music Player', state: 'Browsing the queue', timestamps: {start: 1_000_000 + PRESENCE_MIN_GAP}},
+    ]);
+  });
+
+  it('passes through Watching (type 3), Competing in (type 5), status_display_type, and assets unchanged', () => {
+    sender.update({
+      type: 3,
+      status_display_type: 2,
+      details: 'Flag Guesser',
+      state: 'Watching • Flag 3 of 10',
+      assets: {large_image: 'https://notsogames.com/og/games/flag_guesser.png', large_text: 'Flag Guesser'},
+    }, 'room:1');
+    advance(PRESENCE_MIN_GAP);
+    sender.update({
+      type: 5,
+      status_display_type: 2,
+      details: 'Chess',
+      state: 'Playing a match',
+      assets: {large_image: 'https://notsogames.com/og/games/chess.png', large_text: 'Chess'},
+    }, 'room:2');
+    expect(sent).toEqual([
+      {
+        type: 3,
+        status_display_type: 2,
+        details: 'Flag Guesser',
+        state: 'Watching • Flag 3 of 10',
+        assets: {large_image: 'https://notsogames.com/og/games/flag_guesser.png', large_text: 'Flag Guesser'},
+        timestamps: {start: 1_000_000},
+      },
+      {
+        type: 5,
+        status_display_type: 2,
+        details: 'Chess',
+        state: 'Playing a match',
+        assets: {large_image: 'https://notsogames.com/og/games/chess.png', large_text: 'Chess'},
+        timestamps: {start: 1_000_000 + PRESENCE_MIN_GAP},
+      },
+    ]);
   });
 });

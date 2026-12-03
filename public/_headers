@@ -2,6 +2,10 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Discord App Discovery media carousel images: cached a day, then revalidated
+/discovery/*
+  Cache-Control: public, max-age=86400
+
 # files served straight from static assets (the worker sets these itself on pages)
 /*
   X-Content-Type-Options: nosniff

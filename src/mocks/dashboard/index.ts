@@ -38,9 +38,12 @@ import {
   type LimitsSummary,
   type SavedFontsPage,
   type AdminVoice,
+  type AudioAsset,
+  type AudioScene,
   type GuildContentUser,
   type GuildReport,
   type GuildReportMessage,
+  type GuildTabletop,
   type GuildWarning,
   type GuildWarningAutoExempt,
   type GuildMusic,
@@ -48,6 +51,7 @@ import {
   type GuildMusicQueueItem,
   type GuildRule,
   type GuildRuleInput,
+  type TabletopState,
   type Identity,
   type IdentityLogin,
   type IdentityLoginReveal,
@@ -181,6 +185,23 @@ const state = {
   ]),
   // each server's music, made when it's first asked for (`guildMusic`)
   guildMusic: new Map<string, GuildMusic>(),
+  guildTabletop: new Map<string, {mode: 'music' | 'tabletop', state: TabletopState}>(),
+  guildAudioAssets: new Map<string, Array<AudioAsset>>([
+    [guilds[0].summary.id, [
+      {id: '20001', kind: 'music', name: 'Waterdeep Strings', url: 'https://cdn.nsb.gg/audio/tabletop/waterdeep-strings.ogg', source: 'guild', emoji: '🎻', owner_type: 'guild', owner_id: guilds[0].summary.id, created_by: mockUser.id, default_volume: 75, loop: true},
+      {id: '20002', kind: 'sfx', name: 'Critical Miss Groan', url: 'https://cdn.nsb.gg/audio/tabletop/crit-miss.ogg', source: 'guild', emoji: '💀', owner_type: 'guild', owner_id: guilds[0].summary.id, created_by: mockUser.id, default_volume: 95, overlap: 'polyphonic', duck: false},
+    ]],
+  ]),
+  guildAudioScenes: new Map<string, Array<AudioScene>>([
+    [guilds[0].summary.id, [
+      {id: '30001', name: 'Red Dragon Inn', source: 'guild', owner_type: 'guild', owner_id: guilds[0].summary.id, created_by: mockUser.id, icon: '🍺', crossfade_ms: 2000, music: {source: 'starter', id: 'starter-tavern-lute', volume: 75}, ambience: [{source: 'starter', id: 'starter-tavern-crowd', volume: 65}, {source: 'starter', id: 'starter-fireplace', volume: 60}], pinned_sfx: []},
+    ]],
+  ]),
+  userAudioAssets: [
+    {id: '10001', kind: 'sfx', name: 'Nat 20 Fanfare', url: 'https://cdn.nsb.gg/audio/tabletop/nat20.ogg', source: 'user', emoji: '🎲', owner_type: 'user', owner_id: mockUser.id, created_by: mockUser.id, default_volume: 100, overlap: 'polyphonic', duck: true},
+    {id: '10002', kind: 'ambience', name: 'Misty Swamp Frogs', url: 'https://cdn.nsb.gg/audio/tabletop/swamp-frogs.ogg', source: 'user', emoji: '🐸', owner_type: 'user', owner_id: mockUser.id, created_by: mockUser.id, default_volume: 65, loop: true},
+  ] as Array<AudioAsset>,
+  userAudioScenes: [] as Array<AudioScene>,
   reminders: createReminders(),
   reports: createReports(adminUsers),
   reportMessages: new Map<string, Array<ReportMessage>>(),
@@ -4688,6 +4709,568 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/queue/delete', ([ , scope,
   return music;
 });
 
+const MOCK_STARTER_ASSETS: Array<AudioAsset> = [
+  {id: 'starter-tavern-lute', kind: 'music', name: 'Tavern Lute & Fiddle', url: 'https://cdn.nsb.gg/audio/tabletop/tavern-lute.ogg', source: 'starter', emoji: '🪕', default_volume: 75, loop: true, category: 'tavern'},
+  {id: 'starter-combat-drums', kind: 'music', name: 'Dragon Boss Encounter', url: 'https://cdn.nsb.gg/audio/tabletop/combat-drums.ogg', source: 'starter', emoji: '⚔️', default_volume: 85, loop: true, category: 'combat'},
+  {id: 'starter-dungeon-drone', kind: 'music', name: 'Underdark Exploration', url: 'https://cdn.nsb.gg/audio/tabletop/dungeon-drone.ogg', source: 'starter', emoji: '🕯️', default_volume: 70, loop: true, category: 'dungeon'},
+  {id: 'starter-tavern-crowd', kind: 'ambience', name: 'Tavern Crowd Chatter', url: 'https://cdn.nsb.gg/audio/tabletop/tavern-crowd.ogg', source: 'starter', emoji: '🍺', default_volume: 65, loop: true, category: 'tavern'},
+  {id: 'starter-fireplace', kind: 'ambience', name: 'Hearth Fireplace', url: 'https://cdn.nsb.gg/audio/tabletop/fireplace.ogg', source: 'starter', emoji: '🔥', default_volume: 60, loop: true, category: 'tavern'},
+  {id: 'starter-rain-thunder', kind: 'ambience', name: 'Storm & Distant Thunder', url: 'https://cdn.nsb.gg/audio/tabletop/rain-thunder.ogg', source: 'starter', emoji: '⛈️', default_volume: 65, loop: true, category: 'weather'},
+  {id: 'starter-dungeon-drips', kind: 'ambience', name: 'Cavern Water Drips', url: 'https://cdn.nsb.gg/audio/tabletop/dungeon-drips.ogg', source: 'starter', emoji: '💧', default_volume: 60, loop: true, category: 'dungeon'},
+  {id: 'starter-sword-clash', kind: 'sfx', name: 'Steel Sword Clash', url: 'https://cdn.nsb.gg/audio/tabletop/sword-clash.ogg', source: 'starter', emoji: '🗡️', default_volume: 95, overlap: 'polyphonic', duck: false},
+  {id: 'starter-dragon-roar', kind: 'sfx', name: 'Dragon Roar', url: 'https://cdn.nsb.gg/audio/tabletop/dragon-roar.ogg', source: 'starter', emoji: '🐉', default_volume: 100, overlap: 'polyphonic', duck: true},
+  {id: 'starter-dice-roll', kind: 'sfx', name: 'D20 Dice Tray', url: 'https://cdn.nsb.gg/audio/tabletop/dice-roll.ogg', source: 'starter', emoji: '🎲', default_volume: 90, overlap: 'retrigger', duck: false},
+  {id: 'starter-door-creak', kind: 'sfx', name: 'Heavy Oak Door', url: 'https://cdn.nsb.gg/audio/tabletop/door-creak.ogg', source: 'starter', emoji: '🚪', default_volume: 90, overlap: 'polyphonic', duck: false},
+];
+
+const MOCK_STARTER_SCENES: Array<AudioScene> = [
+  {id: 'scene-tavern', name: 'Cosy Tavern', source: 'starter', icon: '🍺', crossfade_ms: 2000, music: {source: 'starter', id: 'starter-tavern-lute', volume: 75}, ambience: [{source: 'starter', id: 'starter-tavern-crowd', volume: 65}, {source: 'starter', id: 'starter-fireplace', volume: 60}], pinned_sfx: [{source: 'starter', id: 'starter-dice-roll'}, {source: 'starter', id: 'starter-door-creak'}, {source: 'user', id: '10001'}]},
+  {id: 'scene-combat', name: 'Boss Encounter', source: 'starter', icon: '⚔️', crossfade_ms: 1500, music: {source: 'starter', id: 'starter-combat-drums', volume: 85}, ambience: [{source: 'starter', id: 'starter-rain-thunder', volume: 55}], pinned_sfx: [{source: 'starter', id: 'starter-sword-clash'}, {source: 'starter', id: 'starter-dragon-roar'}]},
+  {id: 'scene-dungeon', name: 'Echoing Dungeon', source: 'starter', icon: '🕯️', crossfade_ms: 2000, music: {source: 'starter', id: 'starter-dungeon-drone', volume: 70}, ambience: [{source: 'starter', id: 'starter-dungeon-drips', volume: 65}], pinned_sfx: [{source: 'starter', id: 'starter-door-creak'}]},
+];
+
+function mockSoundboard(guildId: string) {
+  return {
+    guild_sounds: [
+      {sound_id: '900000000000000001', name: 'Goblin Cackle', volume: 1.0, emoji_id: null, emoji_name: '👺', guild_id: guildId, available: true, url: 'https://cdn.discordapp.com/soundboard-sounds/900000000000000001', default_sound: false},
+      {sound_id: '900000000000000002', name: 'Roll for Initiative', volume: 1.0, emoji_id: null, emoji_name: '🛡️', guild_id: guildId, available: true, url: 'https://cdn.discordapp.com/soundboard-sounds/900000000000000002', default_sound: false},
+    ],
+    default_sounds: [
+      {sound_id: '100000000000000001', name: 'Quack', volume: 0.9, emoji_id: null, emoji_name: '🦆', guild_id: null, available: true, url: 'https://cdn.discordapp.com/soundboard-sounds/100000000000000001', default_sound: true},
+      {sound_id: '100000000000000002', name: 'Crickets', volume: 0.9, emoji_id: null, emoji_name: '🦗', guild_id: null, available: true, url: 'https://cdn.discordapp.com/soundboard-sounds/100000000000000002', default_sound: true},
+      {sound_id: '100000000000000003', name: 'Airhorn', volume: 0.9, emoji_id: null, emoji_name: '📣', guild_id: null, available: true, url: 'https://cdn.discordapp.com/soundboard-sounds/100000000000000003', default_sound: true},
+      {sound_id: '100000000000000004', name: 'Ba Dum Tss', volume: 0.9, emoji_id: null, emoji_name: '🥁', guild_id: null, available: true, url: 'https://cdn.discordapp.com/soundboard-sounds/100000000000000004', default_sound: true},
+    ],
+  };
+}
+
+function getGuildTabletopEntry(guildId: string): {mode: 'music' | 'tabletop', state: TabletopState} {
+  let entry = state.guildTabletop.get(guildId);
+  if (!entry) {
+    entry = {
+      mode: (guildId === guilds[0].summary.id) ? 'tabletop' : 'music',
+      state: {
+        active_scene_id: (guildId === guilds[0].summary.id) ? 'scene-tavern' : null,
+        ambience: (guildId === guilds[0].summary.id) ? [
+          {id: 'starter:starter-tavern-crowd', asset_id: 'starter-tavern-crowd', source: 'starter', title: 'Tavern Crowd Chatter', url: 'https://cdn.nsb.gg/audio/tabletop/tavern-crowd.ogg', volume: 65, emoji: '🍺'},
+          {id: 'starter:starter-fireplace', asset_id: 'starter-fireplace', source: 'starter', title: 'Hearth Fireplace', url: 'https://cdn.nsb.gg/audio/tabletop/fireplace.ogg', volume: 60, emoji: '🔥'},
+        ] : [],
+        host_user_id: mockUser.id,
+        locked: false,
+        master_volume: 100,
+        music: (guildId === guilds[0].summary.id) ? {
+          id: 'starter-tavern-lute',
+          source: 'starter',
+          title: 'Tavern Lute & Fiddle',
+          url: 'https://cdn.nsb.gg/audio/tabletop/tavern-lute.ogg',
+          volume: 75,
+          loop: true,
+          paused: false,
+        } : null,
+      },
+    };
+    state.guildTabletop.set(guildId, entry);
+  }
+  return entry;
+}
+
+function buildTabletopPayload(guildId: string): GuildTabletop {
+  const premium = guildMusicPremium(guildId);
+  const entry = getGuildTabletopEntry(guildId);
+  const guildAssets = state.guildAudioAssets.get(guildId) ?? [];
+  const guildScenes = state.guildAudioScenes.get(guildId) ?? [];
+  const canLock = state.owner || state.moderator;
+  const music = guildMusic(guildId);
+  const queueTracks = [
+    ...((music.current) ? [{
+      artist: music.current.track?.artist ?? null,
+      duration: music.current.track?.duration ?? null,
+      id: music.current.id,
+      playing: true,
+      ready: true,
+      thumbnail: music.current.track?.thumbnail ?? null,
+      title: music.current.track?.title || music.current.url,
+    }] : []),
+    ...music.queue.map((item) => ({
+      artist: item.track?.artist ?? null,
+      duration: item.track?.duration ?? null,
+      id: item.id,
+      playing: false,
+      ready: true,
+      thumbnail: item.track?.thumbnail ?? null,
+      title: item.track?.title || item.url,
+    })),
+  ];
+  return {
+    can_edit: !entry.state.locked || canLock,
+    can_lock: canLock,
+    channel_id: '1100000000000000001',
+    discord_soundboard: mockSoundboard(guildId),
+    guild_assets: guildAssets,
+    guild_id: guildId,
+    guild_scenes: guildScenes,
+    in_bot_voice: true,
+    limits: {
+      ambience_max: (premium) ? 4 : 2,
+      audio_generator: true,
+      guild_assets_max: (premium) ? 250 : 30,
+      guild_premium: premium,
+      scene_crossfade: premium,
+      scenes_max: (premium) ? 25 : 3,
+      sfx_generator: true,
+      user_assets_max: 150,
+      user_premium: true,
+    },
+    locked: entry.state.locked,
+    mode: entry.mode,
+    queue_tracks: queueTracks,
+    starter_pack: {assets: MOCK_STARTER_ASSETS, scenes: MOCK_STARTER_SCENES},
+    state: entry.state,
+    user_assets: state.userAudioAssets,
+    user_scenes: state.userAudioScenes,
+  };
+}
+
+function resolveMockAsset(guildId: string, source: string, id: string): AudioAsset {
+  if (source === 'queue') {
+    const music = guildMusic(guildId);
+    const hit = (music.current?.id === id) ? music.current : music.queue.find((q) => q.id === id);
+    if (!hit) {
+      throw new MockError(404, ApiErrorCodes.UNKNOWN_MUSIC_QUEUE_ITEM, 'Unknown queue track');
+    }
+    const label = (hit.track?.artist && hit.track?.title)
+      ? `${hit.track.artist} - ${hit.track.title}`
+      : (hit.track?.title || hit.url);
+    return {
+      default_volume: 75,
+      emoji: '🎵',
+      id: hit.id,
+      kind: 'music',
+      loop: true,
+      name: label,
+      source: 'queue',
+      url: 'https://cdn.nsb.gg/audio/tabletop/tavern-lute.ogg',
+    };
+  }
+  if (source === 'discord_soundboard') {
+    const sb = mockSoundboard(guildId);
+    const hit = [...sb.guild_sounds, ...sb.default_sounds].find((s) => s.sound_id === id);
+    if (!hit) {
+      throw new MockError(404, ApiErrorCodes.UNKNOWN_MUSIC_QUEUE_ITEM, 'Unknown sound');
+    }
+    return {id: hit.sound_id, kind: 'sfx', name: hit.name, url: hit.url, source: 'discord_soundboard', emoji: hit.emoji_name, default_volume: Math.round(hit.volume * 100)};
+  }
+  const pool = (source === 'starter')
+    ? MOCK_STARTER_ASSETS
+    : (source === 'guild')
+      ? (state.guildAudioAssets.get(guildId) ?? [])
+      : state.userAudioAssets;
+  const hit = pool.find((a) => a.id === id);
+  if (!hit) {
+    throw new MockError(404, ApiErrorCodes.UNKNOWN_MUSIC_QUEUE_ITEM, 'Unknown sound');
+  }
+  return hit;
+}
+
+route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/join', ([ , scope, guildId ]) => {
+  scopedGuildRead(scope, guildId);
+  const music = guildMusic(guildId);
+  if (!music.session) {
+    music.session = {channel_id: '1100000000000000001', effects: [], finished: false, guild_id: guildId, mode: 'music', node_id: null, paused: true, paused_alone: false, position: 0, speed: 1, stay: false, tempo: 100, volume: 100};
+  }
+  return {channel_id: '1100000000000000001', joined: true};
+});
+
+route('GET', '/(users/@me|admin)/guilds/(\\d+)/music/search', ([ , scope, guildId ], { query }) => {
+  scopedGuildRead(scope, guildId);
+  const q = (query.get('query') || '').trim() || 'Adventure';
+  return {
+    type: 'search',
+    results: [
+      {track: {album: 'Critical Role', artist: 'Vox Machina', duration: 215000, isrc: null, thumbnail: null, title: `${q} (Tavern Acoustic)`, url: null}, url: 'https://open.spotify.com/track/mocksearch1'},
+      {track: {album: 'Baldur Score', artist: 'Borislav Slavov', duration: 248000, isrc: null, thumbnail: null, title: `Down By The River - ${q}`, url: null}, url: 'https://open.spotify.com/track/mocksearch2'},
+    ],
+  };
+});
+
+route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/queue', ([ , scope, guildId ], { body }) => {
+  scopedGuildRead(scope, guildId);
+  const music = guildMusic(guildId);
+  const track = (body.track && typeof body.track === 'object') ? body.track as GuildMusicQueueItem['track'] : {album: null, artist: null, duration: 180000, isrc: null, thumbnail: null, title: String(body.url || 'Queued track'), url: null};
+  const item = mockMusicItem(guildId, String(Date.now()), music.queue.length + 1, track, String(body.url || 'https://cdn.nsb.gg/track.ogg'));
+  if (!music.current) {
+    item.position = 0;
+    item.status = 'playing';
+    music.current = item;
+  } else {
+    music.queue.push(item);
+  }
+  renumberMusicQueue(music);
+  return {added: item, music};
+});
+
+route('GET', '/(users/@me|admin)/guilds/(\\d+)/music/tabletop', ([ , scope, guildId ]) => {
+  scopedGuildRead(scope, guildId);
+  return buildTabletopPayload(guildId);
+});
+
+route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/mode', ([ , scope, guildId ], { body }) => {
+  scopedGuildRead(scope, guildId);
+  const entry = getGuildTabletopEntry(guildId);
+  const mode = (body.mode === 'tabletop') ? 'tabletop' : 'music';
+  entry.mode = mode;
+  if (typeof body.locked === 'boolean') {
+    entry.state.locked = body.locked;
+  }
+  if (typeof body.master_volume === 'number') {
+    entry.state.master_volume = body.master_volume;
+  }
+  const music = guildMusic(guildId);
+  if (music.session) {
+    music.session.mode = mode;
+    if (mode === 'tabletop') {
+      music.session.paused = true;
+    }
+  }
+  return buildTabletopPayload(guildId);
+});
+
+route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/tabletop/music', ([ , scope, guildId ], { body }) => {
+  scopedGuildRead(scope, guildId);
+  const entry = getGuildTabletopEntry(guildId);
+  entry.mode = 'tabletop';
+  entry.state.active_scene_id = null;
+  if (body.action === 'stop') {
+    entry.state.music = null;
+  } else if (body.action === 'set' && body.asset && typeof body.asset === 'object') {
+    const ref = body.asset as {source: string, id: string};
+    const asset = resolveMockAsset(guildId, ref.source, ref.id);
+    entry.state.music = {id: asset.id, source: asset.source, title: asset.name, url: asset.url, volume: Number(body.volume ?? asset.default_volume), loop: true, paused: false};
+  } else if (entry.state.music) {
+    if (body.action === 'pause') {
+      entry.state.music.paused = true;
+    }
+    if (body.action === 'resume') {
+      entry.state.music.paused = false;
+    }
+    if (typeof body.volume === 'number') {
+      entry.state.music.volume = body.volume;
+    }
+  }
+  return buildTabletopPayload(guildId);
+});
+
+route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/tabletop/ambience', ([ , scope, guildId ], { body }) => {
+  scopedGuildRead(scope, guildId);
+  const entry = getGuildTabletopEntry(guildId);
+  entry.mode = 'tabletop';
+  entry.state.active_scene_id = null;
+  if (body.action === 'clear') {
+    entry.state.ambience = [];
+  } else if (body.action === 'remove') {
+    entry.state.ambience = entry.state.ambience.filter((x) => x.id !== body.layer_id);
+  } else if (body.action === 'volume') {
+    const layer = entry.state.ambience.find((x) => x.id === body.layer_id);
+    if (layer && typeof body.volume === 'number') {
+      layer.volume = body.volume;
+    }
+  } else if (body.action === 'set' && body.asset && typeof body.asset === 'object') {
+    const ref = body.asset as {source: string, id: string};
+    const asset = resolveMockAsset(guildId, ref.source, ref.id);
+    const id = `${asset.source}:${asset.id}`;
+    const existing = entry.state.ambience.find((x) => x.id === id);
+    if (existing) {
+      existing.volume = Number(body.volume ?? existing.volume);
+    } else {
+      entry.state.ambience.push({id, asset_id: asset.id, source: asset.source, title: asset.name, url: asset.url, volume: Number(body.volume ?? asset.default_volume), emoji: asset.emoji});
+    }
+  }
+  return buildTabletopPayload(guildId);
+});
+
+route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/tabletop/sfx', ([ , scope, guildId ], { body }) => {
+  scopedGuildRead(scope, guildId);
+  if (body.action === 'stop_all') {
+    return {ok: true};
+  }
+  const ref = (body.asset || {}) as {source?: string, id?: string};
+  return {asset_id: `${ref.source}:${ref.id}`, trigger_id: String(Date.now())};
+});
+
+route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/tabletop/scenes/([^/]+)/activate', ([ , scope, guildId, sceneId ], { body }) => {
+  scopedGuildRead(scope, guildId);
+  const source = String(body.source || 'starter');
+  const pool = (source === 'starter') ? MOCK_STARTER_SCENES : (source === 'guild') ? (state.guildAudioScenes.get(guildId) ?? []) : state.userAudioScenes;
+  const scene = pool.find((s) => s.id === sceneId);
+  if (!scene) {
+    throw new MockError(404, ApiErrorCodes.UNKNOWN_MUSIC_QUEUE_ITEM, 'Unknown scene');
+  }
+  const entry = getGuildTabletopEntry(guildId);
+  entry.mode = 'tabletop';
+  entry.state.active_scene_id = scene.id;
+  if (scene.music) {
+    const asset = resolveMockAsset(guildId, scene.music.source, scene.music.id);
+    entry.state.music = {id: asset.id, source: asset.source, title: asset.name, url: asset.url, volume: scene.music.volume ?? asset.default_volume, loop: true, paused: false};
+  } else {
+    entry.state.music = null;
+  }
+  entry.state.ambience = scene.ambience.map((ref) => {
+    const asset = resolveMockAsset(guildId, ref.source, ref.id);
+    return {id: `${asset.source}:${asset.id}`, asset_id: asset.id, source: asset.source, title: asset.name, url: asset.url, volume: ref.volume ?? asset.default_volume, emoji: asset.emoji};
+  });
+  return buildTabletopPayload(guildId);
+});
+
+route('POST', '/users/@me/audio/assets', (_, { body }) => {
+  const asset: AudioAsset = {
+    id: String(Date.now()),
+    kind: body.kind as AudioAsset['kind'],
+    name: String(body.name),
+    url: String(body.url),
+    source: 'user',
+    emoji: (body.emoji as string | null) ?? null,
+    owner_type: 'user',
+    owner_id: mockUser.id,
+    created_by: mockUser.id,
+    default_volume: Number(body.default_volume ?? 90),
+    loop: Boolean(body.loop),
+    overlap: (body.overlap as AudioAsset['overlap']) ?? 'polyphonic',
+    duck: Boolean(body.duck),
+  };
+  state.userAudioAssets.unshift(asset);
+  return asset;
+});
+
+route('POST', '/users/@me/audio/assets/upload', (_, { body }) => {
+  const id = String(Date.now());
+  const kind = (body.kind as AudioAsset['kind']) ?? 'sfx';
+  const asset: AudioAsset = {
+    id,
+    kind,
+    name: String(body.name || 'Uploaded sound'),
+    url: `https://cdn.nsb.gg/assets/tabletop/user/${mockUser.id}/${id}.ogg`,
+    source: 'user',
+    emoji: (body.emoji as string | null) ?? null,
+    owner_type: 'user',
+    owner_id: mockUser.id,
+    created_by: mockUser.id,
+    default_volume: Number(body.default_volume ?? 90),
+    loop: kind !== 'sfx',
+    overlap: (body.overlap as AudioAsset['overlap']) ?? 'polyphonic',
+    duck: String(body.duck) === 'true',
+  };
+  state.userAudioAssets.unshift(asset);
+  return asset;
+});
+
+route('POST', '/users/@me/audio/assets/generate', (_, { body }) => {
+  const id = String(Date.now());
+  const kind = (body.kind === 'music' || body.kind === 'ambience') ? body.kind : 'sfx';
+  const prompt = String(body.prompt || 'Generated sound').trim();
+  const asset: AudioAsset = {
+    id,
+    kind,
+    name: String(body.name || prompt.slice(0, 48)),
+    url: `https://cdn.nsb.gg/assets/tabletop/user/${mockUser.id}/${id}.ogg`,
+    source: 'user',
+    emoji: (body.emoji as string | null) ?? '🎲',
+    owner_type: 'user',
+    owner_id: mockUser.id,
+    created_by: mockUser.id,
+    default_volume: Number(body.default_volume ?? 90),
+    loop: kind !== 'sfx',
+    overlap: (body.overlap as AudioAsset['overlap']) ?? 'polyphonic',
+    duck: Boolean(body.duck),
+  };
+  state.userAudioAssets.unshift(asset);
+  return asset;
+});
+
+route('PATCH', '/users/@me/audio/assets/([^/]+)', ([ , assetId ], { body }) => {
+  const asset = state.userAudioAssets.find((a) => a.id === assetId);
+  if (!asset) {
+    throw new MockError(404, ApiErrorCodes.UNKNOWN_MUSIC_QUEUE_ITEM, 'Unknown sound');
+  }
+  if (typeof body.name === 'string') {
+    asset.name = body.name.trim();
+  }
+  if ('emoji' in body) {
+    asset.emoji = (body.emoji as string | null) ?? null;
+  }
+  if (typeof body.default_volume === 'number') {
+    asset.default_volume = body.default_volume;
+  }
+  if (typeof body.overlap === 'string') {
+    asset.overlap = body.overlap as AudioAsset['overlap'];
+  }
+  if (typeof body.duck === 'boolean') {
+    asset.duck = body.duck;
+  }
+  return asset;
+});
+
+route('DELETE', '/users/@me/audio/assets/([^/]+)', ([ , assetId ]) => {
+  state.userAudioAssets = state.userAudioAssets.filter((a) => a.id !== assetId);
+  return null;
+});
+
+route('POST', '/users/@me/audio/scenes', (_, { body }) => {
+  const scene: AudioScene = {
+    id: String(Date.now()),
+    name: String(body.name),
+    source: 'user',
+    owner_type: 'user',
+    owner_id: mockUser.id,
+    created_by: mockUser.id,
+    icon: (body.icon as string | null) ?? '🎭',
+    crossfade_ms: Number(body.crossfade_ms ?? 2000),
+    music: (body.music as AudioScene['music']) ?? null,
+    ambience: (body.ambience as AudioScene['ambience']) ?? [],
+    pinned_sfx: (body.pinned_sfx as AudioScene['pinned_sfx']) ?? [],
+  };
+  state.userAudioScenes.unshift(scene);
+  return scene;
+});
+
+route('DELETE', '/users/@me/audio/scenes/([^/]+)', ([ , sceneId ]) => {
+  state.userAudioScenes = state.userAudioScenes.filter((s) => s.id !== sceneId);
+  return null;
+});
+
+route('POST', '/(users/@me|admin)/guilds/(\\d+)/audio/assets', ([ , scope, guildId ], { body }) => {
+  scopedGuildRead(scope, guildId);
+  const list = state.guildAudioAssets.get(guildId) ?? [];
+  const asset: AudioAsset = {
+    id: String(Date.now()),
+    kind: body.kind as AudioAsset['kind'],
+    name: String(body.name),
+    url: String(body.url),
+    source: 'guild',
+    emoji: (body.emoji as string | null) ?? null,
+    owner_type: 'guild',
+    owner_id: guildId,
+    created_by: mockUser.id,
+    default_volume: Number(body.default_volume ?? 90),
+    loop: Boolean(body.loop),
+    overlap: (body.overlap as AudioAsset['overlap']) ?? 'polyphonic',
+    duck: Boolean(body.duck),
+  };
+  list.unshift(asset);
+  state.guildAudioAssets.set(guildId, list);
+  return asset;
+});
+
+route('POST', '/(users/@me|admin)/guilds/(\\d+)/audio/assets/upload', ([ , scope, guildId ], { body }) => {
+  scopedGuildRead(scope, guildId);
+  const list = state.guildAudioAssets.get(guildId) ?? [];
+  const id = String(Date.now());
+  const kind = (body.kind as AudioAsset['kind']) ?? 'sfx';
+  const asset: AudioAsset = {
+    id,
+    kind,
+    name: String(body.name || 'Uploaded sound'),
+    url: `https://cdn.nsb.gg/assets/tabletop/guild/${guildId}/${id}.ogg`,
+    source: 'guild',
+    emoji: (body.emoji as string | null) ?? null,
+    owner_type: 'guild',
+    owner_id: guildId,
+    created_by: mockUser.id,
+    default_volume: Number(body.default_volume ?? 90),
+    loop: kind !== 'sfx',
+    overlap: (body.overlap as AudioAsset['overlap']) ?? 'polyphonic',
+    duck: String(body.duck) === 'true',
+  };
+  list.unshift(asset);
+  state.guildAudioAssets.set(guildId, list);
+  return asset;
+});
+
+route('POST', '/(users/@me|admin)/guilds/(\\d+)/audio/assets/generate', ([ , scope, guildId ], { body }) => {
+  scopedGuildRead(scope, guildId);
+  const list = state.guildAudioAssets.get(guildId) ?? [];
+  const id = String(Date.now());
+  const kind = (body.kind === 'music' || body.kind === 'ambience') ? body.kind : 'sfx';
+  const prompt = String(body.prompt || 'Generated sound').trim();
+  const asset: AudioAsset = {
+    id,
+    kind,
+    name: String(body.name || prompt.slice(0, 48)),
+    url: `https://cdn.nsb.gg/assets/tabletop/guild/${guildId}/${id}.ogg`,
+    source: 'guild',
+    emoji: (body.emoji as string | null) ?? '🎲',
+    owner_type: 'guild',
+    owner_id: guildId,
+    created_by: mockUser.id,
+    default_volume: Number(body.default_volume ?? 90),
+    loop: kind !== 'sfx',
+    overlap: (body.overlap as AudioAsset['overlap']) ?? 'polyphonic',
+    duck: Boolean(body.duck),
+  };
+  list.unshift(asset);
+  state.guildAudioAssets.set(guildId, list);
+  return asset;
+});
+
+route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/audio/assets/([^/]+)', ([ , scope, guildId, assetId ], { body }) => {
+  scopedGuildRead(scope, guildId);
+  const list = state.guildAudioAssets.get(guildId) ?? [];
+  const asset = list.find((a) => a.id === assetId);
+  if (!asset) {
+    throw new MockError(404, ApiErrorCodes.UNKNOWN_MUSIC_QUEUE_ITEM, 'Unknown sound');
+  }
+  if (typeof body.name === 'string') {
+    asset.name = body.name.trim();
+  }
+  if ('emoji' in body) {
+    asset.emoji = (body.emoji as string | null) ?? null;
+  }
+  if (typeof body.default_volume === 'number') {
+    asset.default_volume = body.default_volume;
+  }
+  if (typeof body.overlap === 'string') {
+    asset.overlap = body.overlap as AudioAsset['overlap'];
+  }
+  if (typeof body.duck === 'boolean') {
+    asset.duck = body.duck;
+  }
+  return asset;
+});
+
+route('DELETE', '/(users/@me|admin)/guilds/(\\d+)/audio/assets/([^/]+)', ([ , scope, guildId, assetId ]) => {
+  scopedGuildRead(scope, guildId);
+  const list = state.guildAudioAssets.get(guildId) ?? [];
+  state.guildAudioAssets.set(guildId, list.filter((a) => a.id !== assetId));
+  return null;
+});
+
+route('POST', '/(users/@me|admin)/guilds/(\\d+)/audio/scenes', ([ , scope, guildId ], { body }) => {
+  scopedGuildRead(scope, guildId);
+  const list = state.guildAudioScenes.get(guildId) ?? [];
+  const scene: AudioScene = {
+    id: String(Date.now()),
+    name: String(body.name),
+    source: 'guild',
+    owner_type: 'guild',
+    owner_id: guildId,
+    created_by: mockUser.id,
+    icon: (body.icon as string | null) ?? '🎭',
+    crossfade_ms: Number(body.crossfade_ms ?? 2000),
+    music: (body.music as AudioScene['music']) ?? null,
+    ambience: (body.ambience as AudioScene['ambience']) ?? [],
+    pinned_sfx: (body.pinned_sfx as AudioScene['pinned_sfx']) ?? [],
+  };
+  list.unshift(scene);
+  state.guildAudioScenes.set(guildId, list);
+  return scene;
+});
+
+route('DELETE', '/(users/@me|admin)/guilds/(\\d+)/audio/scenes/([^/]+)', ([ , scope, guildId, sceneId ]) => {
+  scopedGuildRead(scope, guildId);
+  const list = state.guildAudioScenes.get(guildId) ?? [];
+  state.guildAudioScenes.set(guildId, list.filter((s) => s.id !== sceneId));
+  return null;
+});
+
 // ai memory: mirrors `views/me_llm_memories.py`
 route('GET', '/users/@me/llm/memories', () => {
   return {items: state.llmMemories, limits: {global: 25, server: 15}};
@@ -6688,6 +7271,9 @@ const MOCK_PUBLIC_PATTERN = /^\/editor\/hub(\/(?!review$)[A-Za-z]+)?$/;
 
 // `signIn: false`: start logged out (notsogames.com's mocks, src/games.tsx, sign in through its own handoff or a guest)
 export function installDashboardMocks({ signIn = true }: {signIn?: boolean} = {}): void {
+  if (new URLSearchParams(window.location.search).has('fast')) {
+    state.latency = 0;
+  }
   const realFetch = window.fetch.bind(window);
 
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {

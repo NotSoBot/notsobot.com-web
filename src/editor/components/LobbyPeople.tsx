@@ -1,6 +1,7 @@
-import { DoorClosed, Settings2, UserX } from 'lucide-react';
+import { ChevronDown, DoorClosed, Eye, Lock, Settings2, UserX } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 
+import { Chip } from '@/components/ui/Chip';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useDismiss } from '@/hooks/useDismiss';
 import { useI18n } from '@/i18n';
@@ -13,8 +14,8 @@ import { canModerateRoom, CloseRoomDialog, RoomSettingsDialog } from './RoomMode
 
 // how many faces show before the rest become "+N"
 const SHOWN_FACES = 4;
-// the header's people list is w-60, and keeps this far from the screen's edge
-const LIST_WIDTH = 240;
+// the header's people list is w-68 (272px), and keeps this far from the screen's edge
+const LIST_WIDTH = 272;
 const LIST_EDGE_GAP = 8;
 
 
@@ -60,7 +61,7 @@ export function MemberFaces({ members, size = 'size-7', ring = 'border-deep' }: 
     <span className='flex -space-x-2'>
       {shown.map((member) => <MemberAvatar key={member.user_id} member={member} className={cn('border-2', size, ring)}/>)}
       {(more > 0) ? (
-        <span className={cn('flex items-center justify-center rounded-full border-2 bg-surface-3 text-[0.65rem] font-bold text-fg', size, ring)}>+{more}</span>
+        <span className={cn('flex items-center justify-center rounded-full border-2 bg-surface-3 text-xs font-semibold text-fg tabular-nums', size, ring)}>+{more}</span>
       ) : null}
     </span>
   );
@@ -149,32 +150,61 @@ export function LobbyPeople({ editors, room, documentId, ownerId, roomName, lobb
         onClick={() => {
           const rect = rootRef.current?.getBoundingClientRect();
           if (rect) {
-            // the list's width (w-60) and a little room from the screen's edge
+            // the list's width (w-68) and a little room from the screen's edge
             setAlign((rect.right >= LIST_WIDTH + LIST_EDGE_GAP) ? 'end' : 'start');
           }
           setPanel((current) => (current) ? null : {kind: 'list'});
         }}
-        className='flex min-h-10 items-center rounded-lg px-1 hover:bg-surface'
+        className='inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-line-strong bg-surface px-2 py-1 text-xs font-medium text-fg transition-colors hover:border-subtle/50 hover:bg-surface-2'
       >
-        <MemberFaces members={editors}/>
+        <MemberFaces members={editors} size='size-6' ring='border-surface'/>
+        <span className='inline-flex items-center gap-1.5 whitespace-nowrap text-success-text tabular-nums'>
+          <span aria-hidden className='size-1.5 shrink-0 rounded-full bg-success'/>
+          {editors.length}/{ROOM_MAX_EDITORS}
+        </span>
+        <ChevronDown aria-hidden className={cn('size-3.5 text-muted transition-transform', panel && 'rotate-180')}/>
       </button>
       {(panel) ? (
-        <div id={listId} data-align={align} className={cn('absolute top-full z-30 mt-1 w-60 max-w-[calc(100vw-1rem)] rounded-lg border border-line-strong bg-surface-2 p-2 shadow-xl', (align === 'end') ? 'right-0' : 'left-0')}>
-          <p className='px-1 pb-1.5 text-xs font-semibold text-subtle'>{label}</p>
-          <ul className='flex max-h-72 flex-col gap-0.5 overflow-y-auto'>
+        <div
+          id={listId}
+          data-align={align}
+          className={cn(
+            'absolute top-full z-30 mt-1.5 w-68 max-w-[calc(100vw-1rem)] rounded-xl border border-line-strong bg-surface p-2 shadow-[0_12px_32px_rgba(0,0,0,0.5)]',
+            (align === 'end') ? 'right-0' : 'left-0',
+          )}
+        >
+          <div className='border-b border-line-strong px-2 pt-1 pb-2'>
+            <p className='truncate text-sm font-semibold text-white'>{roomName}</p>
+            <div className='mt-1 flex flex-wrap items-center gap-1.5'>
+              <span className='text-xs text-muted tabular-nums'>{label}</span>
+              {(locked) ? (
+                <Chip>
+                  <Lock aria-hidden className='mr-1 size-3 text-brand-text'/>
+                  {t('editor.session.visibility_password')}
+                </Chip>
+              ) : null}
+              {(watchOnly) ? (
+                <Chip tone='brand'>
+                  <Eye aria-hidden className='mr-1 size-3'/>
+                  {t('editor.room.watch_only')}
+                </Chip>
+              ) : null}
+            </div>
+          </div>
+          <ul className='mt-1.5 flex max-h-64 flex-col gap-0.5 overflow-y-auto'>
             {editors.map((member) => (
-              <li key={member.user_id} className='flex min-h-9 items-center gap-2 rounded-md px-1'>
+              <li key={member.user_id} className='flex min-h-9 items-center gap-2 rounded-md px-1.5'>
                 <MemberAvatar member={member} className='size-6 shrink-0'/>
                 <span className='min-w-0 flex-1 truncate text-sm text-fg'>{member.username}</span>
-                {(member.user_id === ownerId) ? <span className='text-xs text-subtle'>{t('editor.room.creator')}</span> : null}
-                {(member.user_id === you) ? <span className='text-xs text-subtle'>{t('editor.session.you')}</span> : null}
+                {(member.user_id === ownerId) ? <Chip tone='brand'>{t('editor.room.creator')}</Chip> : null}
+                {(member.user_id === you) ? <Chip>{t('editor.session.you')}</Chip> : null}
                 {(moderates && member.user_id !== you && member.user_id !== ownerId) ? (
                   <button
                     type='button'
                     aria-label={t('editor.room.remove', {name: member.username})}
                     title={t('editor.room.remove', {name: member.username})}
                     onClick={() => setPanel({kind: 'remove', member, pending: false, error: null})}
-                    className='flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-surface-3 hover:text-danger-text'
+                    className='flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-danger/15 hover:text-danger-text'
                   >
                     <UserX aria-hidden className='size-4'/>
                   </button>
@@ -182,23 +212,27 @@ export function LobbyPeople({ editors, room, documentId, ownerId, roomName, lobb
               </li>
             ))}
           </ul>
-          {(ownerId === you) ? (
-            <button
-              type='button'
-              onClick={() => setPanel({kind: 'settings'})}
-              className='mt-1.5 flex min-h-9 w-full items-center gap-2 rounded-md border-t border-line-strong px-1 pt-1.5 text-left text-sm font-semibold text-fg hover:bg-surface-3'
-            >
-              <Settings2 aria-hidden className='size-4'/>{t('editor.room.settings')}
-            </button>
-          ) : null}
-          {(moderates) ? (
-            <button
-              type='button'
-              onClick={() => setPanel({kind: 'close', name: roomName})}
-              className='mt-1.5 flex min-h-9 w-full items-center gap-2 rounded-md border-t border-line-strong px-1 pt-1.5 text-left text-sm font-semibold text-danger-text hover:bg-surface-3'
-            >
-              <DoorClosed aria-hidden className='size-4'/>{t('editor.room.close_or_delete')}
-            </button>
+          {(ownerId === you || moderates) ? (
+            <div className='mt-1.5 flex flex-col gap-1 border-t border-line-strong pt-1.5'>
+              {(ownerId === you) ? (
+                <button
+                  type='button'
+                  onClick={() => setPanel({kind: 'settings'})}
+                  className='flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left text-sm font-semibold text-fg transition-colors hover:bg-surface-3'
+                >
+                  <Settings2 aria-hidden className='size-4 text-muted'/>{t('editor.room.settings')}
+                </button>
+              ) : null}
+              {(moderates) ? (
+                <button
+                  type='button'
+                  onClick={() => setPanel({kind: 'close', name: roomName})}
+                  className='flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left text-sm font-semibold text-danger-text transition-colors hover:bg-danger/15'
+                >
+                  <DoorClosed aria-hidden className='size-4'/>{t('editor.room.close_or_delete')}
+                </button>
+              ) : null}
+            </div>
           ) : null}
         </div>
       ) : null}

@@ -14,6 +14,7 @@ Mode: **Operate** — code-led build inside NotSoBot & NotSoGames' established d
 
 - Fold `Editor rooms` and `Game rooms` inside their respective Edit media and Games portals (no separate 2-row `Rooms` section).
 - Elevate live call presence (`Jump in with someone` + who is in the Activity right now), replace negative empty-state copy with inviting capability text, and tuck `Your settings` / `Server settings` into a compact utility strip.
+- When the caller is in a voice channel (`voiceMusic` prop), surface a prominent `VoiceMusicDeck` above the Edit media / Games bento portals with voice channel badge, live playing/paused/idle status, track progress bar, stationary Pause/Resume & Skip controls for music editors, and a primary `Manage music` / `View music` button straight into the server's Music tab.
 - Preserve existing `ActivityFeed` / `JoinTarget` hooks (`counts.ts`), `data-target` / `data-state` attributes on `JoinRows`, and `games.choice.back` translations across EN/ES/PT.
 - Respect `Less motion` (`useActivityPrefs().lessMotion` + `prefers-reduced-motion`) by swapping animated WebPs (`magik-animated.webp`) to static frames (`magik.webp`).
 

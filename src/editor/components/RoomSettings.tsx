@@ -1,6 +1,7 @@
 import { ChevronDown, Eye, Lock, User, Users } from 'lucide-react';
 import { useId, useState } from 'react';
 
+import { Toggle } from '@/components/ui/form';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 
@@ -53,33 +54,37 @@ export function RoomSettingsFields({ mode, onModeChange, name, onNameChange, pas
 }) {
   const { t } = useI18n();
   const nameId = useId();
-  const watchId = useId();
   const passwordId = useId();
   const optionsId = useId();
   const modeLabelId = useId();
   const [ optionsOpen, setOptionsOpen ] = useState(false);
   const optionsShown = !folded || optionsOpen || mode === 'password';
+  const summaryText = [name.trim(), (watchOnly) ? t('editor.room.watch_only') : ''].filter(Boolean).join(' · ') || t('editor.session.room_options_hint');
   return (
-    <div className={cn('flex flex-col gap-2', disabled && 'opacity-60')}>
+    <div className={cn('flex flex-col gap-2.5', disabled && 'opacity-60')}>
       <fieldset disabled={disabled} className='contents'>
       {(folded) ? <p id={modeLabelId} className='text-sm font-medium text-fg'>{t('editor.session.mode')}</p> : null}
-      <div role='radiogroup' aria-label={(folded) ? undefined : t('editor.session.mode')} aria-labelledby={(folded) ? modeLabelId : undefined} className={cn('grid gap-1 rounded-lg bg-deep p-1', (modes.length === 3) ? 'grid-cols-3' : 'grid-cols-2')}>
-        {modes.map((value) => (
-          <button
-            key={value}
-            type='button'
-            role='radio'
-            aria-checked={mode === value}
-            onClick={() => onModeChange(value)}
-            className={cn(
-              'flex min-h-10 items-center justify-center gap-1.5 rounded-md px-1.5 text-sm font-semibold transition-colors',
-              (mode === value) ? 'bg-brand font-semibold text-brand-ink' : 'text-muted hover:text-fg',
-            )}
-          >
-            {(value === 'solo') ? <User aria-hidden className='size-4 shrink-0'/> : (value === 'public') ? <Users aria-hidden className='size-4 shrink-0'/> : <Lock aria-hidden className='size-4 shrink-0'/>}
-            <span className='truncate'>{t(`editor.session.mode_${value}`)}</span>
-          </button>
-        ))}
+      <div role='radiogroup' aria-label={(folded) ? undefined : t('editor.session.mode')} aria-labelledby={(folded) ? modeLabelId : undefined} className={cn('grid gap-1 rounded-lg border border-line bg-deep p-1', (modes.length === 3) ? 'grid-cols-3' : 'grid-cols-2')}>
+        {modes.map((value) => {
+          const active = mode === value;
+          const Icon = (value === 'solo') ? User : (value === 'public') ? Users : Lock;
+          return (
+            <button
+              key={value}
+              type='button'
+              role='radio'
+              aria-checked={active}
+              onClick={() => onModeChange(value)}
+              className={cn(
+                'flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-sm font-semibold transition-colors',
+                (active) ? 'bg-surface-3 text-white shadow-sm ring-1 ring-brand/60' : 'text-muted hover:text-fg',
+              )}
+            >
+              <Icon aria-hidden className={cn('size-4 shrink-0', active && 'text-brand-text')}/>
+              <span className='truncate'>{t(`editor.session.mode_${value}`)}</span>
+            </button>
+          );
+        })}
       </div>
       <p className='text-xs text-subtle'>{(modeHint) ? modeHint(mode) : t(`editor.session.mode_${mode}_hint`, {limit: ROOM_MAX_EDITORS})}</p>
       {(folded && mode !== 'solo' && mode !== 'password') ? (
@@ -88,19 +93,19 @@ export function RoomSettingsFields({ mode, onModeChange, name, onNameChange, pas
           aria-expanded={optionsOpen}
           aria-controls={optionsId}
           onClick={() => setOptionsOpen((value) => !value)}
-          className='flex min-h-10 w-full items-center justify-between gap-2 rounded-lg border border-line-strong px-3 text-left text-sm font-semibold text-fg hover:bg-surface-3'
+          className='flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-line-strong px-3 py-2 text-left text-sm font-semibold text-fg transition-colors hover:bg-surface-3'
         >
           <span className='flex min-w-0 flex-col'>
-            {t('editor.session.room_options')}
-            {(!optionsOpen) ? <span className='truncate text-xs font-normal text-subtle'>{[name.trim(), (watchOnly) ? t('editor.room.watch_only') : ''].filter(Boolean).join(' · ') || t('editor.session.room_options_hint')}</span> : null}
+            <span>{t('editor.session.room_options')}</span>
+            <span className='truncate text-xs font-normal text-subtle'>{summaryText}</span>
           </span>
           <ChevronDown aria-hidden className={cn('size-4 shrink-0 text-muted transition-transform', optionsOpen && 'rotate-180')}/>
         </button>
       ) : null}
-      <div id={optionsId} className={cn('flex flex-col gap-2', !optionsShown && 'hidden')}>
+      <div id={optionsId} className={cn('flex flex-col gap-3', !optionsShown && 'hidden')}>
       {(mode !== 'solo') ? (
         <div>
-          <label htmlFor={nameId} className='mb-1.5 block text-sm text-muted'>{t('editor.session.room_name')}</label>
+          <label htmlFor={nameId} className='mb-1.5 block text-sm font-medium text-fg'>{t('editor.session.room_name')}</label>
           <input
             id={nameId}
             value={name}
@@ -114,7 +119,7 @@ export function RoomSettingsFields({ mode, onModeChange, name, onNameChange, pas
       ) : null}
       {(mode === 'password') ? (
         <div>
-          <label htmlFor={passwordId} className='mb-1.5 block text-sm text-muted'>{t('editor.session.lobby_password')}</label>
+          <label htmlFor={passwordId} className='mb-1.5 block text-sm font-medium text-fg'>{t('editor.session.lobby_password')}</label>
           <PasswordInput id={passwordId} value={password} onChange={onPasswordChange} autoComplete='new-password' placeholder={(keepsPassword) ? t('editor.room.password_keep') : t('editor.session.lobby_password_placeholder')}/>
           {(password && password.length < MIN_PASSWORD_LENGTH) ? (
             <p className='mt-1.5 text-xs text-danger-text'>{t('editor.template.password_short', {count: MIN_PASSWORD_LENGTH})}</p>
@@ -122,13 +127,20 @@ export function RoomSettingsFields({ mode, onModeChange, name, onNameChange, pas
         </div>
       ) : null}
       {(mode !== 'solo' && onWatchOnlyChange) ? (
-        <label htmlFor={watchId} className='flex cursor-pointer items-start gap-2.5 rounded-lg border border-line-strong p-2.5'>
-          <input id={watchId} type='checkbox' checked={Boolean(watchOnly)} onChange={(event) => onWatchOnlyChange(event.target.checked)} className='mt-0.5 size-4 accent-brand'/>
-          <span className='flex flex-col gap-0.5'>
-            <span className='flex items-center gap-1.5 text-sm font-semibold text-fg'><Eye aria-hidden className='size-4'/>{t('editor.room.watch_only')}</span>
-            <span className='text-xs text-subtle'>{watchOnlyHint ?? t('editor.room.watch_only_hint')}</span>
-          </span>
-        </label>
+        <div className='rounded-xl border border-line-strong bg-surface p-3'>
+          <Toggle
+            checked={Boolean(watchOnly)}
+            onChange={onWatchOnlyChange}
+            disabled={disabled}
+            label={(
+              <span className='inline-flex items-center gap-1.5'>
+                <Eye aria-hidden className='size-4 text-muted'/>
+                {t('editor.room.watch_only')}
+              </span>
+            )}
+            description={watchOnlyHint ?? t('editor.room.watch_only_hint')}
+          />
+        </div>
       ) : null}
       </div>
       </fieldset>

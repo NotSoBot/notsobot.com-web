@@ -56,6 +56,7 @@ export const queryKeys = {
   guildLLMKnowledge: (token: string | null, scope: GuildScope, guildId: string) => ['users', '@me', token, 'guild-llm-knowledge', scope, guildId] as const,
   guildMusic: (token: string | null, scope: GuildScope, guildId: string) => ['users', '@me', token, 'guild-music', scope, guildId] as const,
   guildMusicStats: (token: string | null, scope: GuildScope, guildId: string, period: string, sort: string) => ['users', '@me', token, 'guild-music-stats', scope, guildId, period, sort] as const,
+  guildTabletop: (token: string | null, scope: GuildScope, guildId: string) => ['users', '@me', token, 'guild-tabletop', scope, guildId] as const,
   guildCommandStats: (token: string | null, scope: GuildScope, guildId: string, days: number) => ['users', '@me', token, 'guild-command-stats', scope, guildId, days] as const,
   guildTags: (token: string | null, scope: GuildScope, guildId: string, query?: string) => ['users', '@me', token, 'guild-tags', scope, guildId, ...((query === undefined) ? [] : [query])] as const,
   guildReminders: (token: string | null, guildId: string, filters?: object) => ['users', '@me', token, 'guild-reminders', guildId, ...((filters === undefined) ? [] : [filters])] as const,

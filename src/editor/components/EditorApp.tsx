@@ -1,6 +1,7 @@
-import { ArrowLeft, Eye, MessageCircleQuestion, Plus, Redo2, Undo2, X } from 'lucide-react';
+import { ArrowLeft, Eye, Lock, MessageCircleQuestion, Plus, Redo2, Undo2, X } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
+import { Chip } from '@/components/ui/Chip';
 import { FullPageMessage } from '@/components/ui/FullPageMessage';
 import { Modal, openModalCount } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/Spinner';
@@ -209,14 +210,26 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
             <ArrowLeft aria-hidden className='size-4'/>{t(host.leaveLabel ?? 'editor.new')}
           </button>
         ) : null}
-        <div className='flex min-w-0 flex-[1_1_240px] items-center gap-2'>
-          <h1 className='truncate text-sm font-semibold text-white'>{document.lobby_name || document.source.filename}</h1>
+        <div className='flex min-w-0 flex-[1_1_240px] flex-wrap items-center gap-x-2 gap-y-1.5'>
+          <h1 className='min-w-0 max-w-full truncate text-sm font-semibold text-white'>{document.lobby_name || document.source.filename}</h1>
           <span className='rounded-full border border-line-strong bg-surface px-2 py-0.5 font-mono text-xs whitespace-nowrap text-muted'>{mediaChip(meta, (count) => plural('editor.chip.frames', count))}</span>
+          {(state.room && document.locked) ? (
+            <Chip>
+              <Lock aria-hidden className='mr-1 size-3 text-brand-text'/>
+              {t('editor.session.visibility_password')}
+            </Chip>
+          ) : null}
+          {(state.room && document.watch_only) ? (
+            <Chip tone='brand'>
+              <Eye aria-hidden className='mr-1 size-3'/>
+              {t('editor.room.watch_only')}
+            </Chip>
+          ) : null}
           {(!state.watching) ? <ChangeGeneratedButton state={state} generators={catalogue.generators ?? []}/> : null}
           {(!state.watching) ? <ReplaceMediaButton state={state} generators={catalogue.generators ?? []}/> : null}
         </div>
         {(state.room) ? <LobbyPeople editors={state.editors} room={state.room} documentId={document.id} ownerId={document.user_id} roomName={document.lobby_name || document.source.filename} lobbyName={document.lobby_name ?? null} locked={Boolean(document.locked)} watchOnly={Boolean(document.watch_only)}/> : null}
-        <span role='status' className={cn('text-xs', (state.saveState === 'error') ? 'text-danger-text' : 'text-subtle')}>{saveLabel}</span>
+        <span role='status' className={cn('min-w-[4.5rem] text-right text-xs tabular-nums', (state.saveState === 'error') ? 'text-danger-text' : 'text-subtle')}>{saveLabel}</span>
         {/* a save that failed is tried again by itself a few times, this is for after that (or sooner) */}
         {(state.saveState === 'error') ? (
           <button type='button' onClick={state.retrySave} className='text-xs font-semibold text-brand-text underline hover:text-white'>{t('editor.preview.retry')}</button>
@@ -225,7 +238,10 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
           {/* a group room's Invite (the Activity's, never a solo edit) */}
           {(state.room && host.inviter) ? <RoomInviteButton inviter={host.inviter(document.id)}/> : null}
           {/* the saved steps are what a template copies, so not while a change is still saving */}
-          {(host.fork) ? <ForkButton host={host} state={state}/> : null}
+          {(host.fork && !state.watching) ? <ForkButton host={host} state={state}/> : null}
+          {((state.room && host.inviter) || (host.fork && !state.watching)) ? (
+            <span aria-hidden className='mx-1 hidden h-5 w-px bg-line-strong sm:block'/>
+          ) : null}
           <MediaScriptButton host={host} documentId={document.id} disabled={!state.steps.length || state.saveState !== 'saved'}/>
           {(!state.watching) ? (
             <TemplatesButton host={host} state={state} onLoad={(template) => {
@@ -256,7 +272,7 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
         <div role='status' className='flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-brand/40 bg-brand/10 px-5 py-2 text-sm text-fg'>
           <Eye aria-hidden className='size-4 shrink-0 text-brand-text'/>
           <span className='min-w-0 flex-1'>{t('editor.room.watching', {name: state.members.find((member) => member.user_id === document.user_id)?.username ?? t('editor.room.creator')})}</span>
-          {(host.fork) ? <ForkButton host={host} state={state}/> : null}
+          {(host.fork) ? <ForkButton host={host} state={state} prominent/> : null}
         </div>
       ) : null}
 

@@ -61,6 +61,13 @@ import type {
   GuildMusicStatsPeriod,
   GuildMusicStatsSort,
   GuildMusicSettings,
+  GuildTabletop,
+  AudioAssetRef,
+  CreateAudioAssetBody,
+  CreateAudioSceneBody,
+  GenerateAudioAssetBody,
+  PatchAudioAssetBody,
+  MusicSearchTrack,
   GuildLLMKnowledgePage,
   GuildRule,
   Identity,
@@ -1863,6 +1870,225 @@ export function useGuildMusicMutation(guildId: string) {
       if (error instanceof ApiRequestError && (error.code === ApiErrorCodes.UNKNOWN_MUSIC_QUEUE_ITEM || error.code === ApiErrorCodes.UNKNOWN_MUSIC_SESSION)) {
         void queryClient.invalidateQueries({queryKey: key});
       }
+    },
+  });
+}
+
+export function useGuildTabletopQuery(guildId: string, options?: {enabled?: boolean}) {
+  const { token } = useAuth();
+  const scope = useGuildScope();
+  return useQuery({
+    queryKey: queryKeys.guildTabletop(token, scope, guildId),
+    queryFn: ({ signal }) => api.fetchGuildTabletop(scope, guildId, signal),
+    enabled: options?.enabled ?? true,
+    refetchInterval: GUILD_MUSIC_REFETCH_INTERVAL,
+    retry: retryDiscordRefresh,
+  });
+}
+
+export function useJoinGuildMusicMutation(guildId: string) {
+  const { token } = useAuth();
+  const scope = useGuildScope();
+  const queryClient = useQueryClient();
+  const musicKey = queryKeys.guildMusic(token, scope, guildId);
+  const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
+  return useMutation({
+    mutationFn: () => api.joinGuildMusic(scope, guildId),
+    onSuccess: () => {
+      setTimeout(() => {
+        void queryClient.invalidateQueries({queryKey: musicKey});
+        void queryClient.invalidateQueries({queryKey: tabletopKey});
+      }, 900);
+    },
+  });
+}
+
+export function useQueueGuildMusicMutation(guildId: string) {
+  const { token } = useAuth();
+  const scope = useGuildScope();
+  const queryClient = useQueryClient();
+  const musicKey = queryKeys.guildMusic(token, scope, guildId);
+  const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
+  return useMutation({
+    mutationFn: (body: {track?: MusicSearchTrack, url?: string, position?: 'top' | 'bottom'}) => api.queueGuildMusic(scope, guildId, body),
+    onSuccess: async (res) => {
+      await queryClient.cancelQueries({queryKey: musicKey});
+      queryClient.setQueryData<GuildMusic>(musicKey, res.music);
+      setTimeout(() => {
+        void queryClient.invalidateQueries({queryKey: musicKey});
+        void queryClient.invalidateQueries({queryKey: tabletopKey});
+      }, 1200);
+    },
+  });
+}
+
+export function useSetGuildMusicModeMutation(guildId: string) {
+  const { token } = useAuth();
+  const scope = useGuildScope();
+  const queryClient = useQueryClient();
+  const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
+  const musicKey = queryKeys.guildMusic(token, scope, guildId);
+  return useMutation({
+    mutationFn: (body: {mode: 'music' | 'tabletop', locked?: boolean, master_volume?: number}) => api.setGuildMusicMode(scope, guildId, body),
+    onSuccess: async (data) => {
+      await queryClient.cancelQueries({queryKey: tabletopKey});
+      queryClient.setQueryData<GuildTabletop>(tabletopKey, data);
+      void queryClient.invalidateQueries({queryKey: musicKey});
+    },
+  });
+}
+
+export function useControlTabletopMusicMutation(guildId: string) {
+  const { token } = useAuth();
+  const scope = useGuildScope();
+  const queryClient = useQueryClient();
+  const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
+  return useMutation({
+    mutationFn: (body: {action: 'set' | 'pause' | 'resume' | 'stop' | 'volume', asset?: AudioAssetRef, volume?: number, loop?: boolean}) => api.controlTabletopMusic(scope, guildId, body),
+    onSuccess: async (data) => {
+      await queryClient.cancelQueries({queryKey: tabletopKey});
+      queryClient.setQueryData<GuildTabletop>(tabletopKey, data);
+    },
+  });
+}
+
+export function useControlTabletopAmbienceMutation(guildId: string) {
+  const { token } = useAuth();
+  const scope = useGuildScope();
+  const queryClient = useQueryClient();
+  const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
+  return useMutation({
+    mutationFn: (body: {action: 'set' | 'remove' | 'volume' | 'clear', layer_id?: string, asset?: AudioAssetRef, volume?: number}) => api.controlTabletopAmbience(scope, guildId, body),
+    onSuccess: async (data) => {
+      await queryClient.cancelQueries({queryKey: tabletopKey});
+      queryClient.setQueryData<GuildTabletop>(tabletopKey, data);
+    },
+  });
+}
+
+export function useTriggerTabletopSfxMutation(guildId: string) {
+  const { token } = useAuth();
+  const scope = useGuildScope();
+  const queryClient = useQueryClient();
+  const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
+  const musicKey = queryKeys.guildMusic(token, scope, guildId);
+  return useMutation({
+    mutationFn: (body: {action?: 'trigger' | 'stop_all', asset?: AudioAssetRef, volume?: number}) => api.triggerTabletopSfx(scope, guildId, body),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({queryKey: tabletopKey});
+      void queryClient.invalidateQueries({queryKey: musicKey});
+    },
+  });
+}
+
+export function useActivateTabletopSceneMutation(guildId: string) {
+  const { token } = useAuth();
+  const scope = useGuildScope();
+  const queryClient = useQueryClient();
+  const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
+  return useMutation({
+    mutationFn: ({ sceneId, source }: {sceneId: string, source: 'starter' | 'guild' | 'user'}) => api.activateTabletopScene(scope, guildId, sceneId, source),
+    onSuccess: async (data) => {
+      await queryClient.cancelQueries({queryKey: tabletopKey});
+      queryClient.setQueryData<GuildTabletop>(tabletopKey, data);
+    },
+  });
+}
+
+export function useCreateAudioAssetMutation(guildId: string) {
+  const { token } = useAuth();
+  const scope = useGuildScope();
+  const queryClient = useQueryClient();
+  const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
+  return useMutation({
+    mutationFn: ({ target, body }: {target: 'guild' | 'user', body: CreateAudioAssetBody}) =>
+      (target === 'guild') ? api.createGuildAudioAsset(scope, guildId, body) : api.createUserAudioAsset(body),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({queryKey: tabletopKey});
+    },
+  });
+}
+
+export function useUploadAudioAssetMutation(guildId: string) {
+  const { token } = useAuth();
+  const scope = useGuildScope();
+  const queryClient = useQueryClient();
+  const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
+  return useMutation({
+    mutationFn: ({ target, form }: {target: 'guild' | 'user', form: FormData}) =>
+      (target === 'guild') ? api.uploadGuildAudioAsset(scope, guildId, form) : api.uploadUserAudioAsset(form),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({queryKey: tabletopKey});
+    },
+  });
+}
+
+export function useGenerateAudioAssetMutation(guildId: string) {
+  const { token } = useAuth();
+  const scope = useGuildScope();
+  const queryClient = useQueryClient();
+  const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
+  return useMutation({
+    mutationFn: ({ target, body }: {target: 'guild' | 'user', body: GenerateAudioAssetBody}) =>
+      (target === 'guild') ? api.generateGuildAudioAsset(scope, guildId, body) : api.generateUserAudioAsset(body),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({queryKey: tabletopKey});
+    },
+  });
+}
+
+export function usePatchAudioAssetMutation(guildId: string) {
+  const { token } = useAuth();
+  const scope = useGuildScope();
+  const queryClient = useQueryClient();
+  const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
+  return useMutation({
+    mutationFn: ({ target, assetId, body }: {target: 'guild' | 'user', assetId: string, body: PatchAudioAssetBody}) =>
+      (target === 'guild') ? api.patchGuildAudioAsset(scope, guildId, assetId, body) : api.patchUserAudioAsset(assetId, body),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({queryKey: tabletopKey});
+    },
+  });
+}
+
+export function useDeleteAudioAssetMutation(guildId: string) {
+  const { token } = useAuth();
+  const scope = useGuildScope();
+  const queryClient = useQueryClient();
+  const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
+  return useMutation({
+    mutationFn: ({ target, assetId }: {target: 'guild' | 'user', assetId: string}) =>
+      (target === 'guild') ? api.deleteGuildAudioAsset(scope, guildId, assetId) : api.deleteUserAudioAsset(assetId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({queryKey: tabletopKey});
+    },
+  });
+}
+
+export function useCreateAudioSceneMutation(guildId: string) {
+  const { token } = useAuth();
+  const scope = useGuildScope();
+  const queryClient = useQueryClient();
+  const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
+  return useMutation({
+    mutationFn: ({ target, body }: {target: 'guild' | 'user', body: CreateAudioSceneBody}) =>
+      (target === 'guild') ? api.createGuildAudioScene(scope, guildId, body) : api.createUserAudioScene(body),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({queryKey: tabletopKey});
+    },
+  });
+}
+
+export function useDeleteAudioSceneMutation(guildId: string) {
+  const { token } = useAuth();
+  const scope = useGuildScope();
+  const queryClient = useQueryClient();
+  const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
+  return useMutation({
+    mutationFn: ({ target, sceneId }: {target: 'guild' | 'user', sceneId: string}) =>
+      (target === 'guild') ? api.deleteGuildAudioScene(scope, guildId, sceneId) : api.deleteUserAudioScene(sceneId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({queryKey: tabletopKey});
     },
   });
 }

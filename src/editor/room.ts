@@ -95,6 +95,10 @@ export type RoomEvent =
   // a game room changed (made, closed, renamed, its phase or who's in it), the list refetches. `scope`: this activity's
   // rooms or the global ones (every Activity hears those)
   | {t: 'rooms_changed', scope: 'server' | 'global'}
+  // live music & D&D tabletop mixer events pushed over the Activity socket
+  | {t: 'music_state', guild_id?: string, channel_id?: string, mode?: string}
+  | {t: 'music_tabletop', guild_id?: string, mode?: string, active_scene_id?: string | null}
+  | {t: 'music_sfx', guild_id?: string, asset_id?: string, source?: string, name?: string, trigger_id?: string, user_id?: string, username?: string, stopped?: boolean}
   // `now`: the api's clock in ms
   | {t: 'pong', now: number};
 
@@ -791,6 +795,9 @@ export class EditorRoom {
       case 'render':
       case 'cursor':
       case 'rooms_changed':
+      case 'music_state':
+      case 'music_tabletop':
+      case 'music_sfx':
         // nothing the room itself keeps, its listeners read them
         break;
       default:

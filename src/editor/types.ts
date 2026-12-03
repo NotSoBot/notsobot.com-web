@@ -246,10 +246,16 @@ export interface EditorJob {
   },
 }
 
+export interface EditorActivityVoiceChannel {
+  id: string,
+  name: string,
+}
+
 export interface EditorActivityContext {
   instance_id: string,
   guild_id: string | null,
   channel_id: string,
+  voice_channel?: EditorActivityVoiceChannel | null,
   users: Array<string>,
   // the caller's own launch: `surface` (./hosts/activityLaunch's `ActivityLaunchSurface`), `media_url`, `template_code`
   launch: Record<string, unknown> | null,

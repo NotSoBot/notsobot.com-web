@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Crown, GripVertical, ListMusic, Music, Pause, Play, SkipForward, Square, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Crown, Dices, GripVertical, ListMusic, Music, Pause, Play, Plus, Search, SkipForward, Square, Volume2, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
@@ -8,8 +8,18 @@ import { Spinner } from '@/components/ui/Spinner';
 import { useToast } from '@/components/ui/Toast';
 import { Routes } from '@/config';
 import { translate, useI18n, type TranslationKey } from '@/i18n';
-import type { GuildMusic, GuildMusicLoop, GuildMusicQueueItem, UserGuild } from '@/lib/api';
-import { errorMessage, useGuildMusicMutation, useGuildMusicQuery, useGuildScope, type GuildMusicAction } from '@/lib/api/dashboardQueries';
+import { api, type GuildMusic, type GuildMusicLoop, type GuildMusicQueueItem, type MusicSearchResult, type UserGuild } from '@/lib/api';
+import {
+  errorMessage,
+  useControlTabletopMusicMutation,
+  useGuildMusicMutation,
+  useGuildMusicQuery,
+  useGuildScope,
+  useJoinGuildMusicMutation,
+  useQueueGuildMusicMutation,
+  useSetGuildMusicModeMutation,
+  type GuildMusicAction,
+} from '@/lib/api/dashboardQueries';
 import { cn, formatClock, formatNumber } from '@/lib/utils';
 
 import { isSnowflake } from '../tags/tagMeta';
@@ -34,16 +44,74 @@ const LOOP_OPTIONS: Array<GuildMusicLoop> = ['off', 'track', 'queue'];
 // What NotSoBot is playing in the server and what's queued, like `music queue`. Songs are only added from Discord (the
 // bot has to join someone's channel); here the loop, the queue's order, the music settings and the bot's
 // pause/skip/stop and live effects can be changed, with Manage Server.
-export function MusicSection({ guild }: {guild: UserGuild}) {
+export function MusicSection({ guild, onOpenTabletop }: {guild: UserGuild, onOpenTabletop?: () => void}) {
   const { t, rich } = useI18n();
   const editable = guild.editable.music;
+  const scope = useGuildScope();
   const readOnlyMessage = useReadOnlyMessage();
   const toast = useToast();
   const { data: music, isPending, error, dataUpdatedAt } = useGuildMusicQuery(guild.id);
   const mutation = useGuildMusicMutation(guild.id);
+  const joinMutation = useJoinGuildMusicMutation(guild.id);
+  const queueMutation = useQueueGuildMusicMutation(guild.id);
+  const modeMutation = useSetGuildMusicModeMutation(guild.id);
+  const tabletopMusicMutation = useControlTabletopMusicMutation(guild.id);
   const [ busyKey, setBusyKey ] = useState<string | null>(null);
   const [ confirming, setConfirming ] = useState<'clear' | 'leave' | null>(null);
+  const [ searchQuery, setSearchQuery ] = useState('');
+  const [ searching, setSearching ] = useState(false);
+  const [ searchResults, setSearchResults ] = useState<Array<MusicSearchResult> | null>(null);
   const code = (chunk: string) => <code className='text-code'>{chunk}</code>;
+
+  const runSearch = async (event: FormEvent) => {
+    event.preventDefault();
+    const query = searchQuery.trim();
+    if (!query || searching) {
+      return;
+    }
+    setSearching(true);
+    try {
+      const res = await api.searchGuildMusic(scope, guild.id, query);
+      setSearchResults(res.results);
+    } catch (err) {
+      toast(errorMessage(err, translate('music.error')), 'error');
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const handleJoinVc = async () => {
+    try {
+      await joinMutation.mutateAsync();
+      toast(t('music.joined_vc'));
+    } catch (err) {
+      toast(errorMessage(err, translate('music.error')), 'error');
+    }
+  };
+
+  const handleQueueResult = async (result: MusicSearchResult) => {
+    try {
+      await queueMutation.mutateAsync({
+        ...(result.track) ? {track: result.track} : {},
+        url: result.url,
+      });
+      toast(t('music.queued_track', {title: result.track?.title || result.url}));
+      setSearchResults(null);
+      setSearchQuery('');
+    } catch (err) {
+      toast(errorMessage(err, translate('music.error')), 'error');
+    }
+  };
+
+  const loopItemInDnd = async (item: GuildMusicQueueItem) => {
+    try {
+      await tabletopMusicMutation.mutateAsync({action: 'set', asset: {source: 'queue', id: item.id}, loop: true});
+      toast(t('music.looped_in_dnd', {title: musicItemTitle(item)}));
+      onOpenTabletop?.();
+    } catch (err) {
+      toast(errorMessage(err, translate('music.error')), 'error');
+    }
+  };
 
   // whether it went through
   const run = async (key: string, action: GuildMusicAction, success?: string): Promise<boolean> => {
@@ -100,6 +168,93 @@ export function MusicSection({ guild }: {guild: UserGuild}) {
       {(error && music) ? (
         <p role='alert' className='mb-3 text-sm text-danger-text'>{errorMessage(error, t('music.load_error'))}</p>
       ) : null}
+      {(music?.session?.mode === 'tabletop') ? (
+        <div className='mb-4 flex flex-col gap-2.5 rounded-xl border border-brand/40 bg-brand/12 p-3 sm:flex-row sm:items-center sm:justify-between'>
+          <div className='flex items-start gap-2.5'>
+            <Dices aria-hidden className='mt-0.5 size-4 shrink-0 text-brand-text'/>
+            <p className='text-xs leading-relaxed text-fg sm:text-sm'>{t('music.tabletop_banner')}</p>
+          </div>
+          <div className='flex shrink-0 flex-wrap items-center gap-2'>
+            {(onOpenTabletop) ? (
+              <button type='button' onClick={onOpenTabletop} className='btn btn-sm border border-brand/45 bg-surface text-brand-text hover:bg-surface-2'>
+                <Dices aria-hidden className='size-3.5'/>
+                <span>{t('music.tabletop_open')}</span>
+              </button>
+            ) : null}
+            <button
+              type='button'
+              disabled={modeMutation.isPending}
+              onClick={() => void modeMutation.mutateAsync({mode: 'music'}).catch((err) => toast(errorMessage(err, t('music.error')), 'error'))}
+              className='btn btn-sm btn-secondary'
+            >
+              {t('music.tabletop_exit')}
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {(music && (!music.session || playing)) ? (
+        <div className='mb-4 space-y-2.5 rounded-xl border border-line bg-deep p-3'>
+          <div className='flex flex-col gap-2 sm:flex-row sm:items-center'>
+            <form onSubmit={(event) => void runSearch(event)} className='flex min-w-0 flex-1 items-center gap-2'>
+              <div className='relative min-w-0 flex-1'>
+                <Search aria-hidden className='pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-subtle'/>
+                <input
+                  type='text'
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder={t('music.search_placeholder')}
+                  className='w-full rounded-lg border border-line bg-surface py-1.5 pr-3 pl-8 text-sm text-fg placeholder:text-subtle focus:border-line-strong focus:outline-none'
+                />
+              </div>
+              <button type='submit' disabled={searching || !searchQuery.trim()} className='btn btn-sm btn-secondary shrink-0 whitespace-nowrap'>
+                {(searching) ? <Spinner className='size-3.5'/> : <Search aria-hidden className='size-3.5'/>}
+                <span>{t('music.search_action')}</span>
+              </button>
+            </form>
+            {(!music.session) ? (
+              <button
+                type='button'
+                disabled={joinMutation.isPending}
+                onClick={() => void handleJoinVc()}
+                className='btn btn-sm btn-primary shrink-0 whitespace-nowrap'
+              >
+                {(joinMutation.isPending) ? <Spinner className='size-3.5'/> : <Volume2 aria-hidden className='size-3.5'/>}
+                <span>{t('music.join_vc')}</span>
+              </button>
+            ) : null}
+          </div>
+          {(searchResults) ? (
+            <div className='space-y-1 border-t border-line pt-2'>
+              {(searchResults.length === 0) ? (
+                <p className='py-1 text-xs text-muted'>{t('music.search_empty')}</p>
+              ) : (
+                searchResults.slice(0, 5).map((item, idx) => (
+                  <div key={`${item.url}-${idx}`} className='flex items-center justify-between gap-2 rounded-lg bg-surface px-2.5 py-1.5'>
+                    <div className='min-w-0 flex-1'>
+                      <p className='truncate text-sm font-medium text-fg'>{item.track?.title || item.url}</p>
+                      {(item.track?.artist) ? (
+                        <p className='truncate text-xs text-muted'>
+                          {item.track.artist}
+                          {(item.track.duration) ? ` • ${formatClock(item.track.duration)}` : ''}
+                        </p>
+                      ) : null}
+                    </div>
+                    <button
+                      type='button'
+                      disabled={queueMutation.isPending}
+                      onClick={() => void handleQueueResult(item)}
+                      className='btn btn-sm btn-primary shrink-0'
+                    >
+                      <Plus aria-hidden className='size-3.5'/>
+                      <span>{t('common.add')}</span>
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       {(isPending) ? (
         <div aria-hidden className='space-y-2'>
           <Skeleton className='h-16 w-full bg-surface-2'/>
@@ -121,7 +276,8 @@ export function MusicSection({ guild }: {guild: UserGuild}) {
               fetchedAt={dataUpdatedAt}
               editable={editable}
               busyKey={busyKey}
-              disabled={mutation.isPending}
+              disabled={mutation.isPending || tabletopMusicMutation.isPending}
+              onLoopInDnd={() => void loopItemInDnd(music.current!)}
               onControl={(action) => {
                 if (action === 'leave') {
                   setConfirming('leave');
@@ -183,28 +339,41 @@ export function MusicSection({ guild }: {guild: UserGuild}) {
                         ) : null}
                       </p>
                     </div>
-                    {(editable) ? (
+                    {(editable || music.session) ? (
                       <div className='flex shrink-0'>
-                        <IconButton
-                          label={t('music.move_up', {position: item.position})}
-                          disabled={mutation.isPending || index === 0}
-                          onClick={() => void run(item.id, {kind: 'move', itemId: item.id, position: item.position - 1})}
-                        >
-                          <ChevronUp aria-hidden className='size-4'/>
-                        </IconButton>
-                        <IconButton
-                          label={t('music.move_down', {position: item.position})}
-                          disabled={mutation.isPending || index === shown.length - 1}
-                          onClick={() => void run(item.id, {kind: 'move', itemId: item.id, position: item.position + 1})}
-                        >
-                          <ChevronDown aria-hidden className='size-4'/>
-                        </IconButton>
-                        <RemoveButton
-                          label={t('music.remove', {position: item.position})}
-                          busy={busyKey === `remove:${item.id}`}
-                          disabled={mutation.isPending}
-                          onClick={() => void run(`remove:${item.id}`, {kind: 'remove', itemId: item.id}, t('music.removed'))}
-                        />
+                        {(music.session) ? (
+                          <IconButton
+                            label={t('music.loop_in_dnd')}
+                            disabled={tabletopMusicMutation.isPending}
+                            onClick={() => void loopItemInDnd(item)}
+                          >
+                            <Dices aria-hidden className='size-4'/>
+                          </IconButton>
+                        ) : null}
+                        {(editable) ? (
+                          <>
+                            <IconButton
+                              label={t('music.move_up', {position: item.position})}
+                              disabled={mutation.isPending || index === 0}
+                              onClick={() => void run(item.id, {kind: 'move', itemId: item.id, position: item.position - 1})}
+                            >
+                              <ChevronUp aria-hidden className='size-4'/>
+                            </IconButton>
+                            <IconButton
+                              label={t('music.move_down', {position: item.position})}
+                              disabled={mutation.isPending || index === shown.length - 1}
+                              onClick={() => void run(item.id, {kind: 'move', itemId: item.id, position: item.position + 1})}
+                            >
+                              <ChevronDown aria-hidden className='size-4'/>
+                            </IconButton>
+                            <RemoveButton
+                              label={t('music.remove', {position: item.position})}
+                              busy={busyKey === `remove:${item.id}`}
+                              disabled={mutation.isPending}
+                              onClick={() => void run(`remove:${item.id}`, {kind: 'remove', itemId: item.id}, t('music.removed'))}
+                            />
+                          </>
+                        ) : null}
                       </div>
                     ) : null}
                   </li>
@@ -924,13 +1093,14 @@ function MaxDurationSetting({ music, editable, busy, disabled, run }: {
 // what the bot is doing with the song, the now-playing card's `data-state` (and its `music.<state>` label)
 type NowPlayingState = 'not_in_voice' | 'paused_alone' | 'paused' | 'playing';
 
-function NowPlaying({ music, item, fetchedAt, editable, busyKey, disabled, onControl }: {
+function NowPlaying({ music, item, fetchedAt, editable, busyKey, disabled, onLoopInDnd, onControl }: {
   music: GuildMusic,
   item: GuildMusicQueueItem,
   fetchedAt: number,
   editable: boolean,
   busyKey: string | null,
   disabled: boolean,
+  onLoopInDnd: () => void,
   onControl: (action: 'leave' | 'pause' | 'resume' | 'skip') => void,
 }) {
   const { t, rich } = useI18n();
@@ -974,17 +1144,24 @@ function NowPlaying({ music, item, fetchedAt, editable, busyKey, disabled, onCon
             <span className='inline-flex items-center gap-1'>{rich('music.requested_by', {user: () => <EntryMention type='user' id={item.user_id}/>})}</span>
           </p>
         </div>
-        {(editable && session) ? (
+        {(session) ? (
           <div className='flex shrink-0'>
-            <IconButton label={t((pausedAlone) ? 'music.resume_alone' : (paused) ? 'music.resume' : 'music.pause')} disabled={disabled || pausedAlone} onClick={() => onControl((paused) ? 'resume' : 'pause')}>
-              {(busyKey === 'pause' || busyKey === 'resume') ? <Spinner className='size-3.5'/> : (paused) ? <Play aria-hidden className='size-4'/> : <Pause aria-hidden className='size-4'/>}
+            <IconButton label={t('music.loop_in_dnd')} disabled={disabled} onClick={onLoopInDnd}>
+              <Dices aria-hidden className='size-4'/>
             </IconButton>
-            <IconButton label={t('music.skip')} disabled={disabled} onClick={() => onControl('skip')}>
-              {(busyKey === 'skip') ? <Spinner className='size-3.5'/> : <SkipForward aria-hidden className='size-4'/>}
-            </IconButton>
-            <IconButton label={t('music.stop')} danger disabled={disabled} onClick={() => onControl('leave')}>
-              <Square aria-hidden className='size-3.5'/>
-            </IconButton>
+            {(editable) ? (
+              <>
+                <IconButton label={t((pausedAlone) ? 'music.resume_alone' : (paused) ? 'music.resume' : 'music.pause')} disabled={disabled || pausedAlone} onClick={() => onControl((paused) ? 'resume' : 'pause')}>
+                  {(busyKey === 'pause' || busyKey === 'resume') ? <Spinner className='size-3.5'/> : (paused) ? <Play aria-hidden className='size-4'/> : <Pause aria-hidden className='size-4'/>}
+                </IconButton>
+                <IconButton label={t('music.skip')} disabled={disabled} onClick={() => onControl('skip')}>
+                  {(busyKey === 'skip') ? <Spinner className='size-3.5'/> : <SkipForward aria-hidden className='size-4'/>}
+                </IconButton>
+                <IconButton label={t('music.stop')} danger disabled={disabled} onClick={() => onControl('leave')}>
+                  <Square aria-hidden className='size-3.5'/>
+                </IconButton>
+              </>
+            ) : null}
           </div>
         ) : null}
       </div>

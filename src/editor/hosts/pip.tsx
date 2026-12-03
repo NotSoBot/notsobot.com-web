@@ -1,4 +1,4 @@
-import { Flag, LetterText, Wand2 } from 'lucide-react';
+import { Dices, Flag, LetterText, Music, Wand2 } from 'lucide-react';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import notSoLogo from '@/assets/logos/NotSoLogo.svg';
@@ -34,6 +34,16 @@ export type PipStatus =
   | {kind: 'editor', title: string, previewUrl: string | null, previewIsVideo: boolean, people: number, faces: Array<PipPerson>, watching: boolean, room: PipRoom}
   // `letters`: a Letter Trail room (its icon, rounds rather than flags)
   | {kind: 'game', title: string, phase: 'lobby' | 'round' | 'reveal' | 'finished', round: {number: number, total: number} | null, score: number | null, rank: number | null, players: number, faces: Array<PipPerson>, watching: boolean, flagUrl: string | null, letters?: boolean, room: PipRoom}
+  | {
+    kind: 'music',
+    view: 'queue' | 'tabletop' | 'library',
+    mode: 'music' | 'tabletop',
+    title: string | null,
+    artist: string | null,
+    thumbnail: string | null,
+    paused: boolean,
+    timestamps?: {start: number, end?: number},
+  }
   | null;
 
 
@@ -152,6 +162,23 @@ export function PipView() {
             ]}
           />
           {(!status.room.solo && status.players > 1) ? <PipFaces faces={status.faces} count={status.players}/> : null}
+        </>
+      ) : (status?.kind === 'music') ? (
+        <>
+          {(status.thumbnail && status.mode !== 'tabletop') ? (
+            <img src={status.thumbnail} alt='' className='absolute inset-0 size-full object-cover opacity-80'/>
+          ) : (
+            <div className='absolute inset-0 flex items-center justify-center'>
+              {(status.mode === 'tabletop') ? <Dices aria-hidden className='size-10 text-brand-text/60'/> : <Music aria-hidden className='size-10 text-success-text/60'/>}
+            </div>
+          )}
+          <PipBar
+            icon={(status.mode === 'tabletop') ? <Dices aria-hidden className='size-3.5 shrink-0 text-brand-text'/> : <Music aria-hidden className='size-3.5 shrink-0 text-success-text'/>}
+            title={status.title || t((status.mode === 'tabletop') ? 'editor.presence.tabletop_mixer' : 'editor.presence.music_player')}
+            detail={(status.mode === 'tabletop')
+              ? [status.title ? t('editor.presence.tabletop_mixer') : t('editor.presence.tabletop_mixing')]
+              : [status.artist, (status.paused && status.title) ? t('editor.presence.paused') : ((!status.title) ? t('editor.presence.music_idle') : null)]}
+          />
         </>
       ) : (
         <div className='flex flex-1 flex-col items-center justify-center gap-2 p-3 text-center'>

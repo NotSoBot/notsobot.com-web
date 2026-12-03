@@ -4310,8 +4310,8 @@ export const GUIDES_ENGLISH: GuideBook = {
         'Pinch and pull anywhere on the 3D fabric drape to lift a smooth catenary cone and watch the Tension meter climb toward 100%.',
         'Release before 100% and the elastic fabric snaps smoothly back intact; pull past 100% to pop a curved tear with feathery vertical ladders.',
         'Drag the studio background to orbit gently around the loom, or scroll to zoom.',
-        'Use **Snag** to seed a starter run, **Ripper** for oriented slits, **Pin** to lock folds in 3D, and **Stitch** to baste tears with gold thread.',
-        'Open **Tune** (`L`) to swap between Tension Loom, Tambour Hoop, and Pleated Drape mounts, neutral backing plates, six dyes, wind, grazing light, and physics sliders.',
+        'Use **Snag** to seed a starter run, **Ripper** for oriented slits, **Pin** to lock folds in 3D, **Stitch** to baste tears with gold thread, and **Steam** (`6`) to relax plastic creases back into shape.',
+        'Open **Tune** (`L`) to swap between mounts and dyes, cycle **Grip Radius** (`[` / `]` or `Shift + Scroll`), drop the interactive 3D **Brass Weight** (`W`), or inspect live grain load with **Stress Map** (`H`).',
       ],
       sections: [
         {
@@ -4344,11 +4344,12 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Tools',
           blocks: [
             {kind: 'list', items: [
-              '**Pinch (`1`):** Drag outward to lift a smooth 3D cone and ramp Tension from 0% to 100%. Release early to snap back intact, or pull past 100% to tear.',
+              '**Pinch (`1`):** Drag outward to lift a smooth 3D cone and ramp Tension from 0% to 100%. Release early to snap back intact, or pull past 100% to tear continuously. Hold `Shift` and click to set a 2-hand anchor point.',
               '**Snag (`2`):** Seed a delicate vertical run cleanly anywhere on the surface.',
-              '**Ripper (`3`):** Drag across the fabric for continuous oriented slits.',
-              '**Pin (`4`):** Place or remove brass push-pins anywhere in 3D to hold pulled folds or tack fabric.',
-              '**Stitch (`5`):** Drag across an open tear to cinch it closed with gold cross-stitches.',
+              '**Ripper (`3`):** Drag across the fabric for continuous oriented slits that truly part flaps.',
+              '**Pin (`4`):** Tap to tack, or drag a fold in 3D before releasing; tap an existing pin to release it.',
+              '**Stitch (`5`):** Drag across an open tear to physically cinch it closed with gold cross-stitches.',
+              '**Steam (`6`):** Brush warm steam over stretched or creased cloth to relax plastic fold memory back to rest.',
               '**Undo (`Z`) & Fresh (`R`):** Step back up to twelve actions or mount a fresh swatch at any time.',
             ]},
           ],
@@ -4357,7 +4358,8 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'lab',
           title: 'Atelier tuning',
           blocks: [
-            {kind: 'text', text: 'Press **Tune** (`L`) to open the tuning drawer and adjust **Yarn Weight**, **Elasticity**, **Ladder Tendency**, **Pre-Tension**, **Gravity**, **Studio Breeze**, and **Grazing Light** in real time.'},
+            {kind: 'text', text: 'Press **Tune** (`L`) to open the tuning drawer and adjust **Yarn Weight**, **Elasticity**, **Ladder Tendency**, **Pre-Tension**, **Gravity**, **Breeze Source**, **Grip Radius**, **Studio Breeze**, **Grazing Light**, **Brass Weight**, and **Stress Map** in real time. Drag the 3D wind tell-tale dial (or slide **Breeze Source**) to aim incoming air currents.'},
+            {kind: 'text', text: 'Drop the 3D **Brass Weight** (`W`) to indent a weighted pocket into intact cloth (or watch it drop right through an open slice), and toggle **Stress Map** (`H`) to inspect live grain tension contours.'},
             {kind: 'text', text: 'Switch 3D mounts between **Tension Loom**, **Tambour Hoop**, and **Pleated Drape**, or swap backing plates between **Alabaster Linen**, **Petrol Slate**, **Drafting Mat**, and **Smoked Walnut**.'},
           ],
         },
@@ -4366,8 +4368,8 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Controls & shortcuts',
           blocks: [
             {kind: 'facts', items: [
-              {label: 'Tools & actions', value: '`1–5` switch tools · `Z` / `Ctrl+Z` undo · `R` fresh swatch · `L` tuning drawer · `Esc` close drawer or menu.'},
-              {label: '3D Camera', value: 'Drag the dark studio background to orbit gently, and scroll/pinch to zoom.'},
+              {label: 'Tools & actions', value: '`1–6` switch tools · `[` / `]` or `Shift + Scroll` cycle grip radius · `W` brass weight · `H` stress map · `Z` / `Ctrl+Z` undo · `Shift+Z` / `Ctrl+Y` redo · `R` fresh swatch · `L` tuning drawer · `C` / `0` reset camera · `Esc` close or release 2nd hand.'},
+              {label: '3D Camera', value: 'Drag the studio background (or right-drag / Alt+drag) to orbit gently, double-click background to recenter, and scroll/pinch to zoom.'},
             ]},
           ],
         },

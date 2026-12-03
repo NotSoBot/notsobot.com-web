@@ -614,6 +614,12 @@ export const ApiErrorCodes = {
   GAMES_GUEST_NO_TEXT: 50065,
   // `POST /auth/handoff/redeem` with an unknown, used, expired or mismatched code
   AUTH_HANDOFF_INVALID: 50066,
+  // Tabletop / D&D audio mode & collaborative SFX errors
+  TABLETOP_MODE_ACTIVE: 50067,
+  NOT_IN_BOT_VOICE_CHANNEL: 50068,
+  TABLETOP_LOCKED: 50069,
+  MAX_AUDIO_ASSETS: 50070,
+  MAX_AUDIO_SCENES: 50071,
 } as const;
 
 
@@ -1075,6 +1081,8 @@ export interface GuildMusic {
     stay: boolean,
     // `music speed`, percent of the song's own tempo with its pitch kept (100 is normal, 50 to 200)
     tempo: number,
+    // `'music'` (default queue) or `'tabletop'` (D&D 3-bus mixer)
+    mode?: 'music' | 'tabletop',
     // the node's volume, percent (100 is the file as it is, up to 200)
     volume: number,
   },
@@ -1118,6 +1126,203 @@ export type GuildMusicEffectControl =
 // the speed (tempo, 50 to 200) and volume (0 to 200), percent. The server keeps them for the next session too, so they
 // change with nothing playing. Anything but 100 needs `premium`
 export type GuildMusicSoundControl = {action: 'speed' | 'volume', value: number};
+
+export type AudioAssetKind = 'music' | 'ambience' | 'sfx';
+export type AudioAssetSource = 'starter' | 'guild' | 'user' | 'discord_soundboard' | 'queue';
+export type AudioAssetOverlap = 'polyphonic' | 'retrigger' | 'exclusive';
+
+export interface AudioAssetRef {
+  source: AudioAssetSource,
+  id: string,
+}
+
+export interface AudioAsset {
+  id: string,
+  kind: AudioAssetKind,
+  name: string,
+  url: string,
+  source: AudioAssetSource,
+  emoji?: string | null,
+  owner_type?: 'guild' | 'user' | 'starter',
+  owner_id?: string | null,
+  created_by?: string | null,
+  default_volume: number,
+  loop?: boolean,
+  overlap?: AudioAssetOverlap,
+  duck?: boolean,
+  category?: string | null,
+  duration_ms?: number | null,
+  created?: string | null,
+}
+
+export interface DiscordSoundboardSound {
+  sound_id: string,
+  name: string,
+  volume: number,
+  emoji_id: string | null,
+  emoji_name: string | null,
+  guild_id: string | null,
+  available: boolean,
+  url: string,
+  default_sound: boolean,
+}
+
+export interface AudioScene {
+  id: string,
+  name: string,
+  source?: 'starter' | 'guild' | 'user',
+  owner_type?: 'guild' | 'user' | 'starter',
+  owner_id?: string | null,
+  created_by?: string | null,
+  icon?: string | null,
+  crossfade_ms: number,
+  music?: (AudioAssetRef & {volume?: number}) | null,
+  ambience: Array<AudioAssetRef & {volume?: number}>,
+  pinned_sfx: Array<AudioAssetRef>,
+  created?: string | null,
+}
+
+export interface TabletopMusicState {
+  id: string,
+  source: AudioAssetSource,
+  title: string,
+  url: string,
+  volume: number,
+  loop: boolean,
+  paused: boolean,
+}
+
+export interface TabletopAmbienceLayer {
+  id: string,
+  asset_id: string,
+  source: AudioAssetSource,
+  title: string,
+  url: string,
+  volume: number,
+  emoji?: string | null,
+}
+
+export interface TabletopState {
+  active_scene_id: string | null,
+  ambience: Array<TabletopAmbienceLayer>,
+  host_user_id: string | null,
+  locked: boolean,
+  master_volume: number,
+  music: TabletopMusicState | null,
+}
+
+export interface TabletopLimits {
+  ambience_max: number,
+  audio_generator?: boolean,
+  guild_assets_max: number,
+  guild_premium: boolean,
+  scene_crossfade: boolean,
+  scenes_max: number,
+  sfx_generator?: boolean,
+  user_assets_max: number,
+  user_premium: boolean,
+}
+
+export interface TabletopQueueTrack {
+  id: string,
+  title: string,
+  artist?: string | null,
+  duration?: number | null,
+  thumbnail?: string | null,
+  playing?: boolean,
+  ready?: boolean,
+}
+
+export interface GuildTabletop {
+  can_edit: boolean,
+  can_lock: boolean,
+  channel_id: string | null,
+  discord_soundboard: {
+    guild_sounds: Array<DiscordSoundboardSound>,
+    default_sounds: Array<DiscordSoundboardSound>,
+  },
+  guild_assets: Array<AudioAsset>,
+  guild_id: string,
+  guild_scenes: Array<AudioScene>,
+  in_bot_voice: boolean,
+  limits: TabletopLimits,
+  locked: boolean,
+  mode: 'music' | 'tabletop',
+  queue_tracks?: Array<TabletopQueueTrack>,
+  starter_pack: {
+    assets: Array<AudioAsset>,
+    scenes: Array<AudioScene>,
+  },
+  state: TabletopState,
+  user_assets: Array<AudioAsset>,
+  user_scenes: Array<AudioScene>,
+}
+
+export interface MusicSearchTrack {
+  album?: string | null,
+  artist?: string | null,
+  duration: number,
+  isrc?: string | null,
+  thumbnail?: string | null,
+  title: string,
+  url?: string | null,
+}
+
+export interface MusicSearchResult {
+  track?: MusicSearchTrack | null,
+  url: string,
+}
+
+export interface MusicSearchResponse {
+  name?: string | null,
+  results: Array<MusicSearchResult>,
+  type: 'track' | 'album' | 'playlist' | 'search',
+}
+
+export interface GuildMusicJoinResponse {
+  channel_id: string,
+  joined: boolean,
+}
+
+export interface CreateAudioAssetBody {
+  name: string,
+  kind: AudioAssetKind,
+  url: string,
+  emoji?: string | null,
+  default_volume?: number,
+  loop?: boolean,
+  overlap?: AudioAssetOverlap,
+  duck?: boolean,
+}
+
+export interface GenerateAudioAssetBody {
+  prompt: string,
+  name?: string | null,
+  kind: AudioAssetKind,
+  duration: number,
+  emoji?: string | null,
+  default_volume?: number,
+  overlap?: AudioAssetOverlap,
+  duck?: boolean,
+}
+
+export interface PatchAudioAssetBody {
+  name?: string,
+  emoji?: string | null,
+  default_volume?: number,
+  overlap?: AudioAssetOverlap,
+  duck?: boolean,
+  category?: string | null,
+}
+
+export interface CreateAudioSceneBody {
+  name: string,
+  icon?: string | null,
+  crossfade_ms?: number,
+  music?: (AudioAssetRef & {volume?: number}) | null,
+  ambience?: Array<AudioAssetRef & {volume?: number}>,
+  pinned_sfx?: Array<AudioAssetRef>,
+}
 
 // a music node (notsobot.voice), owners only. Its password (the node's `VOICE_PASSWORD`) only comes back when it's made,
 // reset or revealed

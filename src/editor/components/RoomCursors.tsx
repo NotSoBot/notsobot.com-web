@@ -291,7 +291,7 @@ function Arrow({ color, name, x, y }: {color: string, name: string, x: number, y
       <svg width='16' height='18' viewBox='0 0 16 18' className='drop-shadow-[0_1px_1px_rgba(0,0,0,0.6)]'>
         <path d='M1 1 L1 15 L5 11 L8 17 L10.5 16 L7.5 10 L13 10 Z' fill={color} stroke='white' strokeWidth='1.2' strokeLinejoin='round'/>
       </svg>
-      <span className='absolute top-4 left-3 max-w-28 truncate rounded px-1.5 py-0.5 text-[11px] leading-tight font-semibold whitespace-nowrap text-white' style={{backgroundColor: color}}>
+      <span className='absolute top-4 left-3 max-w-28 truncate rounded px-1.5 py-0.5 text-xs leading-tight font-semibold whitespace-nowrap text-white' style={{backgroundColor: color}}>
         {name}
       </span>
     </span>
@@ -359,7 +359,7 @@ export function StepCursors({ stepId }: {stepId: string}) {
         (member.avatar_url) ? (
           <img key={member.user_id} src={member.avatar_url} alt='' className='size-5 rounded-full border-2 object-cover' style={{borderColor: color}}/>
         ) : (
-          <span key={member.user_id} aria-hidden className='flex size-5 items-center justify-center rounded-full text-[10px] font-bold text-white' style={{backgroundColor: color}}>
+          <span key={member.user_id} aria-hidden className='flex size-5 items-center justify-center rounded-full text-xs font-bold text-white' style={{backgroundColor: color}}>
             {member.username.charAt(0).toUpperCase()}
           </span>
         )

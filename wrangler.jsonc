@@ -9,8 +9,8 @@
     // a file it doesn't have is a bare 404, not the app's shell: the worker answers paths that are no file and no page
     // with the not-found page and a 404 itself (renderPage, `serveFile` in worker/pages.ts)
     "not_found_handling": "none",
-    // hashed bundles and the favicon skip the worker (and its request billing) entirely
-    "run_worker_first": ["/*", "!/assets/*", "!/favicon.svg"]
+    // hashed bundles, the favicon, and App Discovery carousel images skip the worker (and its request billing) entirely
+    "run_worker_first": ["/*", "!/assets/*", "!/favicon.svg", "!/discovery/*"]
   },
   // the deployed version's id, part of every html response's ETag (pageEtag in the worker): a deploy that only changes
   // worker code would otherwise keep answering 304 for html the previous version rendered

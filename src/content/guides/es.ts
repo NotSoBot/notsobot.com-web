@@ -4290,8 +4290,8 @@ export const GUIDES_SPANISH: GuideBook = {
         'Pellizca y tira en cualquier punto del paño 3D para levantar un cono catenario suave mientras el medidor de Tensión sube hacia el 100%.',
         'Suelta antes del 100% para que el tejido rebote intacto; tira más allá del 100% para abrir una rotura curva con carreras verticales.',
         'Arrastra el fondo oscuro para rotar suavemente alrededor del telar, o usa la rueda para acercar.',
-        'Usa **Enganchar** para iniciar una carrera, **Cortador** para cortes orientados, **Alfiler** para fijar pliegues en 3D y **Coser** para unir bordes.',
-        'Abre **Ajustar** (`L`) para cambiar entre Telar tensado, Bastidor redondo y Cortina plisada, placas base neutras, tintes, brisa, luz y física.',
+        'Usa **Enganchar** para iniciar una carrera, **Cortador** para cortes orientados, **Alfiler** para fijar pliegues en 3D, **Coser** para unir bordes y **Vapor** (`6`) para relajar arrugas plásticas.',
+        'Abre **Ajustar** (`L`) para cambiar soportes y tintes, ajustar el **Radio de agarre** (`[` / `]` o `Shift + Rueda`), soltar el **Peso de latón** 3D (`W`) o activar el **Mapa de tensión** (`H`).',
       ],
       sections: [
         {
@@ -4324,11 +4324,12 @@ export const GUIDES_SPANISH: GuideBook = {
           title: 'Herramientas',
           blocks: [
             {kind: 'list', items: [
-              '**Pellizcar (`1`):** Tira hacia fuera para elevar un cono suave y subir la Tensión de 0% a 100%. Suelta antes para volver intacto o pasa del 100% para rasgar.',
+              '**Pellizcar (`1`):** Tira hacia fuera para elevar un cono suave y subir la Tensión de 0% a 100%. Suelta antes para volver intacto o pasa del 100% para rasgar de forma continua. Mantén `Shift` y haz clic para sujetar con una 2.ª mano.',
               '**Enganchar (`2`):** Inicia una carrera vertical limpia en cualquier punto.',
-              '**Cortador (`3`):** Desliza para realizar cortes orientados continuos.',
-              '**Alfiler (`4`):** Coloca o retira alfileres de latón en 3D.',
-              '**Coser (`5`):** Arrastra sobre una rotura para cerrarla con puntadas doradas.',
+              '**Cortador (`3`):** Desliza para realizar cortes orientados que separan solapas reales.',
+              '**Alfiler (`4`):** Toca para fijar o arrastra un pliegue en 3D antes de soltar; toca un alfiler existente para retirarlo.',
+              '**Coser (`5`):** Arrastra sobre una rotura para cerrarla físicamente con puntadas doradas.',
+              '**Vapor (`6`):** Pasa vapor tibio sobre pliegues o zonas estiradas para relajar la memoria plástica.',
               '**Deshacer (`Z`) y Reiniciar (`R`):** Retrocede hasta doce acciones o coloca una tela nueva.',
             ]},
           ],
@@ -4337,7 +4338,8 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'lab',
           title: 'Ajustes del taller',
           blocks: [
-            {kind: 'text', text: 'Pulsa **Ajustar** (`L`) para regular **Gramaje**, **Elasticidad**, **Tendencia a carrera**, **Pretensión**, **Gravedad**, **Brisa suave** y **Luz rasante** en vivo.'},
+            {kind: 'text', text: 'Pulsa **Ajustar** (`L`) para regular **Gramaje**, **Elasticidad**, **Tendencia a carrera**, **Pretensión**, **Gravedad**, **Origen de brisa**, **Radio de agarre**, **Brisa suave**, **Luz rasante**, **Peso de latón** y **Mapa de tensión** en vivo. Arrastra la veleta 3D para orientar la brisa.'},
+            {kind: 'text', text: 'Suelta la esfera **Peso de latón** (`W`) para hundir un bolsillo real en el paño (o verla caer al cortar debajo) y activa el **Mapa de tensión** (`H`) para visualizar la carga del tejido.'},
             {kind: 'text', text: 'Cambia el soporte 3D entre **Telar tensado**, **Bastidor redondo** y **Cortina plisada**, o la placa trasera entre **Lino Alabastro**, **Pizarra Petróleo**, **Tapete de corte** y **Nogal Ahumado**.'},
           ],
         },
@@ -4346,8 +4348,8 @@ export const GUIDES_SPANISH: GuideBook = {
           title: 'Controles y atajos',
           blocks: [
             {kind: 'facts', items: [
-              {label: 'Teclado', value: '`1–5` herramientas · `Z` / `Ctrl+Z` deshacer · `R` tela nueva · `L` ajustes · `Esc` cerrar.'},
-              {label: 'Cámara 3D', value: 'Arrastra el fondo oscuro para rotar suavemente y usa la rueda para hacer zoom.'},
+              {label: 'Teclado', value: '`1–6` herramientas · `[` / `]` o `Shift + Rueda` radio de agarre · `W` peso de latón · `H` mapa de tensión · `Z` / `Ctrl+Z` deshacer · `Shift+Z` / `Ctrl+Y` rehacer · `R` tela nueva · `L` ajustes · `C` / `0` centrar cámara · `Esc` cerrar o soltar 2.ª mano.'},
+              {label: 'Cámara 3D', value: 'Arrastra el fondo (o clic derecho / Alt+arrastrar) para rotar suavemente, haz doble clic para centrar y usa la rueda para hacer zoom.'},
             ]},
           ],
         },

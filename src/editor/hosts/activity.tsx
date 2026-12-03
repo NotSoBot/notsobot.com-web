@@ -1,9 +1,8 @@
 import { DiscordSDK, Platform, RPCErrorCodes, patchUrlMappings } from '@discord/embedded-app-sdk';
 import { Component, Suspense, useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
-import { ArrowLeft } from 'lucide-react';
-
 import { ModeChoice } from '@/activity-games/ModeChoice';
+import { emitActivityMusicEvent, useActivityVoiceMusic } from '@/activity-games/voiceMusic';
 import { ACTIVITY_SHELL_VERSION, GAMES_HALF_PATH, type GamesLaunch } from '@/activity/shell';
 import { tokenStorage } from '@/auth/tokenStorage';
 import { GuideLinksProvider, HowToPlayButton } from '@/components/guides/GuideSheet';
@@ -27,14 +26,14 @@ import { StartScreen } from '../components/StartScreen';
 import { EditorRoom, type EditingResult, type RoomMember } from '../room';
 import { localizedSiteUrl } from '../siteLinks';
 import { PipView, useCompactLayout, usePipStatus, type LayoutSubscriber } from './pip';
-import { PresenceSender, presenceOf, presenceSession, type PresenceActivity } from './presence';
+import { PresenceSender, presenceOf, presenceSession, type PresenceActivityInput } from './presence';
 import { ActivityToken } from './activityToken';
 import { PROFILE_STATUS_SCOPE, ProfileStatusController, profileStatusChoice } from './profileStatus';
 import { traceIncoming, traceOutgoing, traceStart } from './sdkTrace';
 import { renderAttachment, shareContent } from './shareContent';
 import { nsbPageUrl } from '../nsbLinks';
 import { StartupLog } from '../components/StartupLog';
-import type { EditorDocument, EditorLobby, EditorTemplate } from '../types';
+import type { EditorActivityVoiceChannel, EditorDocument, EditorLobby, EditorTemplate } from '../types';
 import { useCatalogue } from '../useCatalogue';
 import { carriedFlagGameOf, inviteScreen, launchInviteCode, launchLinkedGame, launchScreen, launchSharedGame, launchTemplateCode, TEMPLATE_CUSTOM_ID, type ActivityLaunchScreen, type CarriedFlagGame, type SharedGame } from './activityLaunch';
 import { isSamePhase, nextPhase, PHASE_SCREENS, type Phase, type Step } from './activityPhase';
@@ -255,6 +254,8 @@ interface ActivitySetup {
   instanceId: string,
   // the server it's running in, null in a dm (and an App Channel outside one)
   guildId: string | null,
+  // the voice channel this Activity runs in (or the user is connected to in this server), null outside voice
+  voiceChannel: EditorActivityVoiceChannel | null,
   // the Activity's one socket: the editor's rooms and the flag game
   room: EditorRoom,
   // the group's host (the room) and a solo document's (no room: its edits must never reach a lobby's)
@@ -455,24 +456,33 @@ function ActivityScreens() {
     }, GAMES_FRAME_KEEP);
     return () => window.clearTimeout(timer);
   }, [onGames, shownListeners]);
-  // the server as they see it on the dashboard, once it says they can change something there: the mode choice's Server
-  // settings. Asked once after startup, the mode choice doesn't wait for it
+  // the server as they see it on the dashboard: `activityGuild` lets any guild member open the server's Music panel
+  // from a voice channel, while `settingsGuild` keeps the mode choice's footer `Server settings` button gated to
+  // servers where they have at least one editable permission (`PRODUCT.md`). Asked once after startup, non-blocking
   const setupGuildId = setup?.guildId ?? null;
-  const [ settingsGuild, setSettingsGuild ] = useState<UserGuild | null>(null);
+  const setupVoiceChannel = setup?.voiceChannel ?? null;
+  const [ activityGuild, setActivityGuild ] = useState<UserGuild | null>(null);
   useEffect(() => {
     if (!setupGuildId) {
+      setActivityGuild(null);
       return;
     }
     let alive = true;
     createActivityRequest(token.get)<UserGuild>(`/users/@me/guilds/${pathId(setupGuildId)}`).then((guild) => {
-      if (alive && Object.values(guild.editable).some(Boolean)) {
-        setSettingsGuild(guild);
+      if (alive) {
+        setActivityGuild(guild);
       }
     }).catch((error) => console.warn('[editor activity] server lookup failed', error));
     return () => {
       alive = false;
     };
   }, [setupGuildId, token]);
+  const settingsGuild = (activityGuild && Object.values(activityGuild.editable).some(Boolean)) ? activityGuild : null;
+  const voiceMusic = useActivityVoiceMusic({
+    enabled: phase.kind === 'choice' && Boolean(setupVoiceChannel) && Boolean(activityGuild),
+    guildId: activityGuild?.id ?? null,
+    request: createActivityRequest(token.get),
+  });
 
   useEffect(() => {
     // looked up when used, not as of startup: the language can switch once the context says (../activityLanguage)
@@ -692,9 +702,9 @@ function ActivityScreens() {
         // every send and Discord's answer in the owners' log: a profile line that never shows says nothing otherwise
         presence = new PresenceSender(async (activity) => {
           // never the join secret itself (an invite anyone holding it can redeem), only that there is one
-          activityLog.add('sdk', `→ SET_ACTIVITY details=${activity.details} state=${activity.state ?? '(none)'}${(activity.party) ? ` party=${activity.party.size.join('/')}` : ''}${(activity.secrets?.join) ? ' joinable' : ''}`);
+          activityLog.add('sdk', `→ SET_ACTIVITY type=${activity.type}${(activity.status_display_type !== undefined) ? ` display=${activity.status_display_type}` : ''} details=${activity.details} state=${activity.state ?? '(none)'}${(activity.party) ? ` party=${activity.party.size.join('/')}` : ''}${(activity.assets?.large_image) ? ' image' : ''}${(activity.secrets?.join) ? ' joinable' : ''}`);
           try {
-            const answer = await layoutSdk.commands.setActivity({activity});
+            const answer = await layoutSdk.commands.setActivity({activity: activity as Parameters<typeof layoutSdk.commands.setActivity>[0]['activity']});
             activityLog.add('sdk', `← SET_ACTIVITY ok ${JSON.stringify(answer ?? null).slice(0, 160)}`);
             status.noteSend();
             return answer;
@@ -927,6 +937,8 @@ function ActivityScreens() {
           } else if (event.t === 'lobby_closed' || event.t === 'lobby_deleted') {
             lobbyIds.delete(event.document_id);
             setSetup((current) => (current) ? {...current, lobbies: current.lobbies.filter((lobby) => lobby.id !== event.document_id)} : current);
+          } else if (event.t === 'music_state' || event.t === 'music_tabletop' || event.t === 'music_sfx') {
+            emitActivityMusicEvent(event);
           }
           // out of their room: removed from it, it was closed, or a reconnect found it full (or its password changed).
           // back to the list, saying why
@@ -978,7 +990,8 @@ function ActivityScreens() {
         }
         const surface = (typeof context.launch?.surface === 'string') ? context.launch.surface : null;
         const joinedUserId = (typeof context.launch?.joined_user_id === 'string') ? context.launch.joined_user_id : null;
-        setSetup({instanceId, guildId: context.guild_id, room, group: groupHost, solo: soloHost, lobbies: context.lobbies, hasLobbies: () => lobbyIds.size > 0, mediaUrl, surface, joinedUserId, template, enterLobby, inviter, owner: context.owner});
+        const voiceChannel = (context.voice_channel && typeof context.voice_channel.id === 'string') ? context.voice_channel : null;
+        setSetup({instanceId, guildId: context.guild_id, voiceChannel, room, group: groupHost, solo: soloHost, lobbies: context.lobbies, hasLobbies: () => lobbyIds.size > 0, mediaUrl, surface, joinedUserId, template, enterLobby, inviter, owner: context.owner});
         // The games half's way into this page (src/activity/shell.ts, the contract with notsogames.com-web): it lives in
         // an iframe at /games/ and uses this page's SDK, socket and token instead of a handshake of its own (Discord
         // ignores a second page in the frame). Set before the first screen, which may be the games half already
@@ -1005,7 +1018,7 @@ function ActivityScreens() {
               return;
             }
             // no session: the sender's own default (the first line), `null` would keep one timer forever
-            presence?.update(activity as Omit<PresenceActivity, 'timestamps'> | null, session ?? undefined);
+            presence?.update(activity as PresenceActivityInput | null, session ?? undefined);
           },
           // the games half's launch, once per time it's opened
           takeLaunch: () => {
@@ -1178,6 +1191,19 @@ function ActivityScreens() {
             }}
             onYourSettings={() => setPhase({kind: 'user_settings'})}
             server={(settingsGuild) ? {guild: settingsGuild, onOpen: () => setPhase({kind: 'server_settings', guildId: settingsGuild.id})} : null}
+            voiceMusic={(setupVoiceChannel && activityGuild) ? {
+              channelName: setupVoiceChannel.name,
+              guildName: activityGuild.name,
+              music: voiceMusic.music,
+              loading: voiceMusic.loading,
+              fetchedAt: voiceMusic.fetchedAt,
+              busyAction: voiceMusic.busyAction,
+              error: voiceMusic.error,
+              editable: activityGuild.editable.music,
+              onControl: voiceMusic.control,
+              onOpen: () => setPhase({kind: 'server_settings', guildId: activityGuild.id, initialTab: 'music'}),
+              onOpenTabletop: () => setPhase({kind: 'server_settings', guildId: activityGuild.id, initialTab: 'music', initialMusicView: 'tabletop'}),
+            } : null}
           />
         );
       case 'server_settings':
@@ -1186,7 +1212,9 @@ function ActivityScreens() {
             {(ServerSettingsScreen) => (
               <ServerSettingsScreen
                 guildId={phase.guildId}
-                guild={(settingsGuild?.id === phase.guildId) ? settingsGuild : null}
+                guild={(activityGuild?.id === phase.guildId) ? activityGuild : null}
+                initialTab={phase.initialTab}
+                initialMusicView={phase.initialMusicView}
                 siteUrl={SITE_URL}
                 openExternal={openExternal}
                 onBack={() => setPhase({kind: 'choice'})}
@@ -1213,25 +1241,18 @@ function ActivityScreens() {
         return null;
       case 'lobbies':
         return (
-          <>
-            {/* the editor's How to play carries a dot until it's been opened, on its rooms and its start screen */}
-            <div className='relative mx-auto flex w-full max-w-3xl items-center justify-between gap-2 px-4 pt-3 -mb-8 sm:-mb-12'>
-              <button type='button' onClick={() => setPhase({kind: 'choice'})} className='-ml-2 inline-flex min-h-10 w-fit items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-muted hover:bg-surface hover:text-fg'>
-                <ArrowLeft aria-hidden className='size-4'/>{t('games.choice.back')}
-              </button>
-              <HowToPlayButton guide='media-editor' markUnseen className='-mr-2'/>
-            </div>
-            <LobbyList
-              host={setup.group}
-              room={setup.room}
-              instanceId={setup.instanceId}
-              initial={setup.lobbies}
-              notice={phase.notice}
-              onJoin={setup.enterLobby}
-              onNew={() => setPhase({kind: 'start', mode: 'public'})}
-              onSolo={() => setPhase({kind: 'start', mode: 'solo'})}
-            />
-          </>
+          <LobbyList
+            host={setup.group}
+            room={setup.room}
+            instanceId={setup.instanceId}
+            initial={setup.lobbies}
+            notice={phase.notice}
+            onJoin={setup.enterLobby}
+            onNew={() => setPhase({kind: 'start', mode: 'public'})}
+            onSolo={() => setPhase({kind: 'start', mode: 'solo'})}
+            onBack={{label: t('games.choice.back'), run: () => setPhase({kind: 'choice'})}}
+            headerAside={<HowToPlayButton guide='media-editor' markUnseen className='-mr-2'/>}
+          />
         );
       case 'start':
         return (

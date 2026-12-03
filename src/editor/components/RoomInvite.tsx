@@ -115,7 +115,7 @@ export function RoomInviteDialog({ inviter, onClose }: {inviter: RoomInviter, on
   // `idle` ready to send. `data-outcome` is the last try's (`not_posted` too: the bot couldn't post it, nothing went)
   const dialogState = (pending) ? 'pending' : (error) ? 'error' : (creating) ? 'creating' : (outcome && outcome.kind !== 'not_posted') ? 'sent' : 'idle';
   return (
-    <Modal labelledBy={titleId} onClose={onClose} className='max-w-md'>
+    <Modal anchor='top' labelledBy={titleId} onClose={onClose} className='max-w-md'>
       <div data-state={dialogState} data-outcome={outcome?.kind} className='flex flex-col gap-4 p-5 sm:p-6'>
         <div>
           <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>
@@ -145,16 +145,31 @@ export function RoomInviteDialog({ inviter, onClose }: {inviter: RoomInviter, on
           )}
         </p>
 
-        {(outcome) ? (
-          <p role='status' className={cn('flex gap-1.5 text-sm', (outcome.kind === 'not_posted') ? 'text-warning-text' : 'text-success-text')}>
-            {(outcome.kind !== 'not_posted') ? <Check aria-hidden className='mt-0.5 size-4 shrink-0'/> : null}
-            {(outcome.kind === 'posted') ? t('editor.invite.posted')
-              : (outcome.kind === 'sent') ? t('editor.invite.sent')
-              : (outcome.kind === 'copied') ? t('editor.invite.copied')
-              : t(notPostedKey(outcome.reason))}
-          </p>
-        ) : null}
-        {(error) ? <DialogError>{error}</DialogError> : null}
+        {(outcome || error) ? (
+          <div className='min-h-[2.375rem]'>
+            {(outcome) ? (
+              <p
+                role='status'
+                className={cn(
+                  'flex items-start gap-2 rounded-lg border px-3 py-2 text-sm',
+                  (outcome.kind === 'not_posted')
+                    ? 'border-warning/40 bg-warning/10 text-warning-text'
+                    : 'border-success/40 bg-success/10 text-success-text',
+                )}
+              >
+                {(outcome.kind !== 'not_posted') ? <Check aria-hidden className='mt-0.5 size-4 shrink-0'/> : null}
+                {(outcome.kind === 'posted') ? t('editor.invite.posted')
+                  : (outcome.kind === 'sent') ? t('editor.invite.sent')
+                  : (outcome.kind === 'copied') ? t('editor.invite.copied')
+                  : t(notPostedKey(outcome.reason))}
+              </p>
+            ) : (error) ? (
+              <DialogError>{error}</DialogError>
+            ) : null}
+          </div>
+        ) : (
+          <div aria-hidden className='min-h-[2.375rem]'/>
+        )}
 
         <div className='flex justify-end gap-2'>
           {(error && !invite && !creating) ? (

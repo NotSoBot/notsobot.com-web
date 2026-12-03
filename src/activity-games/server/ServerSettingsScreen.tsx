@@ -8,7 +8,7 @@ import { ApiErrorCodes, ApiRequestError, type UserGuild } from '@/lib/api';
 import { errorMessage, useMeGuildQuery } from '@/lib/api/dashboardQueries';
 import { queryKeys } from '@/lib/api/queries';
 import { GuildIcon } from '@/pages/dashboard/servers/GuildIcon';
-import { dashboardServerPath, SERVER_TAB_GROUPS } from '@/pages/dashboard/servers/guildMeta';
+import { dashboardServerPath, SERVER_TAB_GROUPS, type ServerTab } from '@/pages/dashboard/servers/guildMeta';
 import { HomeQueries, ServerNotices, YourStuffLinks, type ServerOutletContext } from '@/pages/dashboard/servers/ServerPage';
 import { SERVER_TAB_ROUTES } from '@/pages/dashboard/servers/tabs/routes';
 import { useDirtyGroups, type SettingsGroup } from '@/pages/dashboard/servers/useDirtyGroups';
@@ -24,11 +24,16 @@ import { createSettingsRouter, settingsQueryClient, SettingsFrame, SettingsScree
 // (../settings/SettingsScreen), its server layout swapped for one that fits Discord's window
 
 
-export function ServerSettingsScreen({ guildId, guild, ...host }: {
+export function ServerSettingsScreen({ guildId, guild, initialTab = 'music', initialMusicView, ...host }: {
   guildId: string,
   // the mode choice's lookup, so the first page doesn't wait on the same request again
   guild?: UserGuild | null,
+  initialTab?: ServerTab,
+  initialMusicView?: 'queue' | 'tabletop' | 'library',
 } & ActivitySettingsScreenProps) {
+  const initialPath = (initialTab === 'music' && initialMusicView && initialMusicView !== 'queue')
+    ? `${dashboardServerPath(guildId, initialTab)}?view=${initialMusicView}`
+    : dashboardServerPath(guildId, initialTab);
   return (
     <SettingsScreen
       {...host}
@@ -48,7 +53,7 @@ export function ServerSettingsScreen({ guildId, guild, ...host }: {
             }
             return route;
           }),
-        }, dashboardServerPath(guildId, 'music'));
+        }, initialPath);
       }}
     />
   );

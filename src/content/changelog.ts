@@ -29,7 +29,7 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: Array<ChangelogDay> = [
   {
     date: '2026-12-02',
-    title: '3D Bowling, Blackjack, Word Duel, Hangman, Squish Stack, Zen Fabric Lab, 2v2 Cup Toss, FSK & Fax, connection stats, and Activity home redesign',
+    title: '3D Bowling, Blackjack, Word Duel, Hangman, Squish Stack, Zen Fabric Lab, Tabletop Mixer, /sfx & /song, and spectator takeover',
     items: [
       {kind: 'new', text: 'Offline solo modes for Flag Guesser (with a confirmation before downloading all 248 flags), Letter Trail and Lentil Sort so every game on notsogames.com/offline can be played without a connection.'},
       {kind: 'new', text: '**3D Bowling**: 2–4 player rooms (turn-based or simultaneous frames), lane oil patterns, bumpers, Flick and Aim & Meter controls, plus solo play against NotSoBot.'},
@@ -42,10 +42,17 @@ export const CHANGELOG: Array<ChangelogDay> = [
       {kind: 'new', text: 'FSK and Fax audio commands (`/tools fsk`, `/tools fax`, `.fsk`, `.fax`, `.fax decode`), plus **MediaScript:** `fsk`, `fax`, `audiotoimage mode=fax` and auto-detected fax decoding in `convert`.'},
       {kind: 'new', text: '**Connection stats** in games: a live ping indicator with a **Connection** settings section (`When slow`, `Always`, `Off` and ping threshold) plus a tap-for-details jitter and average popover.'},
       {kind: 'new', text: 'Per-game solo and offline stats in **Points & records** (best times, scores, clears and game-specific highlights synced while signed in).'},
+      {kind: 'new', text: '**Tabletop Mixer (D&D mode)**: manage voice channel music right from the Activity home, toggle `/music dnd` (`.music dnd`) for a 3-bus mixer (music, ambience loop and polyphonic soundboard), save personal or server audio assets and scenes, and lock controls for the host.'},
+      {kind: 'new', text: '**AI sound effects & music generation**: `/sfx` (`.sfx`) and `/song` (`.song`) generate sound effects, ambience and short music clips (key, BPM and chord analysis moved to `/media-av-tools chords` and `.chords`).'},
+      {kind: 'new', text: '**Spectator join & NotSoBot takeover**: join in-progress game rooms as a spectator, and take over a NotSoBot seat mid-game for a casual round before playing ranked on the rematch.'},
+      {kind: 'new', text: '**Discord Rich Presence upgrades**: Activity profile status now shows **Listening to** in the Music Player and Tabletop Mixer, **Competing in** during competitive matches, **Watching** when spectating or viewing shared Linux, and per-game artwork.'},
       {kind: 'improved', text: 'Redesigned the Discord Activity home screen with richer Edit Media and Games cards, live friend and open-room presence, and interactive effect previews.'},
+      {kind: 'improved', text: 'Reworked the Discord Activity Editor Room Browser and room controls with cleaner cards, sorting and stationary modals.'},
       {kind: 'improved', text: 'Mancala now defaults to a photoreal 3D carved acacia wood board with cat\'s-eye glass marbles, inlaid player-side bars and a 3D | 2D view switch.'},
       {kind: 'improved', text: 'Star Cluster Ball replaces the floating lane slider with direct tap-or-drag placement along the launch rail and a pulled-back Top view.'},
       {kind: 'improved', text: 'Reworked phone flick gravity in Cup Toss, added skill-based lane physics and aim curves to 3D Bowling, and switched Archery to 1:1 real-time arrow flight.'},
+      {kind: 'improved', text: 'Improved Blackjack, Poker and Dominoes table pacing and end-of-hand review, added a 4-sided cross-table layout for 4-player Dominoes, and slowed NotSoBot turn and callout delays across games to feel more natural.'},
+      {kind: 'improved', text: 'Upgraded Zen Fabric Lab cloth physics, moved Spawn & Atelier Tuning into the bottom dock next to Undo, and matched header settings to other games.'},
       {kind: 'improved', text: 'Flag Guesser\'s finished-screen world map has zoomable, numbered mini-flag pins linked to the cards below, highlights only the selected country instead of the whole continent, and keeps your zoom level when you click another flag.'},
       {kind: 'improved', text: 'Game pages on notsogames.com now open Play solo, Start a room, Pass & play and Local Wi-Fi menus in place instead of redirecting you to the Rooms page.'},
       {kind: 'improved', text: 'The notsogames.com home page is cleaner (linking straight to Games, Rooms, Your points and Leaderboard), the Guides pages show full-colour game app icons, and directory cards on /offline have direct pack download buttons alongside one-click Chromium app install and automatic persistent storage.'},
@@ -53,6 +60,7 @@ export const CHANGELOG: Array<ChangelogDay> = [
       {kind: 'improved', text: '**Select Message** (formerly Select Media) now captures a message\'s text and details as well as its media and links, so `/fake` and `/fake-post` commands without input use it automatically and text commands can pull its text with `^`.'},
       {kind: 'fixed', text: 'White-on-light button spinner contrast across primary buttons on notsobot.com and notsogames.com, plus muted Poker seat pill contrast.'},
       {kind: 'fixed', text: 'Rummage clicks near the left and right edges landing off-target on wide screens, Flag Guesser\'s homepage demo clipping its stamp, and hero showcase transitions flashing static artwork between demos.'},
+      {kind: 'fixed', text: 'Overlapping and wrapping Discord Activity room headers on narrow screens, plus bottom viewport clipping in Zen Fabric Lab, Scratch Offs, Squish Stack and Muck Dive.'},
     ],
   },
   {

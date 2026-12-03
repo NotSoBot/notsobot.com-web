@@ -4290,8 +4290,8 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         'Puxe qualquer ponto do tecido 3D para erguer um cone catenário suave enquanto o medidor de Tensão sobe até 100%.',
         'Solte antes de 100% para o tecido voltar intacto; puxe além de 100% para abrir um rasgo curvo com fios puxados verticais.',
         'Arraste o fundo escuro para girar suavemente em volta do tear, ou role para dar zoom.',
-        'Use **Desfiar** para iniciar um fio puxado, **Cortador** para cortes orientados, **Alfinete** para prender dobras em 3D e **Costurar** para alinhavar rasgos.',
-        'Abra **Ajustar** (`L`) para alternar entre Tear tensionado, Bastidor redondo e Cortina plissada, placas de fundo neutras, cores, brisa, luz e física.',
+        'Use **Desfiar** para iniciar um fio puxado, **Cortador** para cortes orientados, **Alfinete** para prender dobras em 3D, **Costurar** para alinhavar rasgos e **Vapor** (`6`) para relaxar vincos plásticos.',
+        'Abra **Ajustar** (`L`) para trocar suportes e cores, alternar o **Raio de pega** (`[` / `]` ou `Shift + Roda`), soltar o **Peso de latão** 3D (`W`) ou ver o **Mapa de tensão** (`H`).',
       ],
       sections: [
         {
@@ -4324,11 +4324,12 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           title: 'Ferramentas',
           blocks: [
             {kind: 'list', items: [
-              '**Puxar (`1`):** Puxe para fora para erguer um cone suave e levar a Tensão de 0% a 100%. Solte antes para voltar intacto ou passe de 100% para rasgar.',
+              '**Puxar (`1`):** Puxe para fora para erguer um cone suave e levar a Tensão de 0% a 100%. Solte antes para voltar intacto ou passe de 100% para rasgar continuamente. Segure `Shift` e clique para fixar uma 2ª mão.',
               '**Desfiar (`2`):** Inicia um fio puxado vertical limpo em qualquer ponto.',
-              '**Cortador (`3`):** Deslize para fazer cortes orientados contínuos.',
-              '**Alfinete (`4`):** Prende ou remove alfinetes de latão em 3D.',
-              '**Costurar (`5`):** Passe sobre um rasgo para fechá-lo com pontos dourados.',
+              '**Cortador (`3`):** Deslize para fazer cortes orientados que separam abas reais.',
+              '**Alfinete (`4`):** Toque para prender ou arraste uma dobra em 3D antes de soltar; toque em um alfinete existente para soltá-lo.',
+              '**Costurar (`5`):** Passe sobre um rasgo aberto para puxar e fechar com pontos dourados.',
+              '**Vapor (`6`):** Passe vapor morno sobre vincos ou áreas esticadas para relaxar a memória plástica.',
               '**Desfazer (`Z`) e Reiniciar (`R`):** Volta até doze ações ou monta um tecido novo.',
             ]},
           ],
@@ -4337,7 +4338,8 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'lab',
           title: 'Ajustes do ateliê',
           blocks: [
-            {kind: 'text', text: 'Abra **Ajustar** (`L`) para regular **Gramatura**, **Elasticidade**, **Tendência a correr**, **Pré-tensão**, **Gravidade**, **Brisa suave** e **Luz lateral** em tempo real.'},
+            {kind: 'text', text: 'Abra **Ajustar** (`L`) para regular **Gramatura**, **Elasticidade**, **Tendência a correr**, **Pré-tensão**, **Gravidade**, **Origem da brisa**, **Raio de pega**, **Brisa suave**, **Luz lateral**, **Peso de latão** e **Mapa de tensão** em tempo real. Arraste o biruta 3D para mirar a direção do vento.'},
+            {kind: 'text', text: 'Solte a esfera **Peso de latão** (`W`) para afundar um bolso real no pano (ou vê-la atravessar um corte) e ative o **Mapa de tensão** (`H`) para visualizar os contornos de carga da trama.'},
             {kind: 'text', text: 'Troque o suporte 3D entre **Tear tensionado**, **Bastidor redondo** e **Cortina plissada**, ou a placa base entre **Linho Alabastro**, **Ardósia Petróleo**, **Base de corte** e **Nogueira Defumada**.'},
           ],
         },
@@ -4346,8 +4348,8 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           title: 'Controles e atalhos',
           blocks: [
             {kind: 'facts', items: [
-              {label: 'Teclado', value: '`1–5` ferramentas · `Z` / `Ctrl+Z` desfazer · `R` novo tecido · `L` ajustes · `Esc` fechar.'},
-              {label: 'Câmera 3D', value: 'Arraste o fundo escuro para girar suavemente e role para aproximar.'},
+              {label: 'Teclado', value: '`1–6` ferramentas · `[` / `]` ou `Shift + Roda` raio de pega · `W` peso de latão · `H` mapa de tensão · `Z` / `Ctrl+Z` desfazer · `Shift+Z` / `Ctrl+Y` refazer · `R` novo tecido · `L` ajustes · `C` / `0` centralizar câmera · `Esc` fechar ou soltar 2ª mão.'},
+              {label: 'Câmera 3D', value: 'Arraste o fundo (ou clique direito / Alt+arrastar) para girar suavemente, clique duas vezes para centralizar e role para aproximar.'},
             ]},
           ],
         },
