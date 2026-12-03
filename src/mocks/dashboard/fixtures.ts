@@ -85,6 +85,7 @@ export function createSettings(): UserSettings {
     game_points_hidden_guilds: false,
     locale: 'en',
     media_font: null,
+    ml_audio_elevenlabs: null,
     ml_diffusion_model: null,
     ml_llm_memory_disabled: false,
     ml_llm_model: 'ANTHROPIC_CLAUDE_HAIKU_5_5',

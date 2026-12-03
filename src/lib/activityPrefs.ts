@@ -24,6 +24,10 @@ export interface ActivityPrefs {
   sound: boolean,
   // every game's volume, 0-100 (the default 100: the full mix): the synthesized table sounds and Retro's emulator alike
   volume: number,
+  // background music in games and room lobbies (notsogames.com-web src/lib/gameMusic.ts), on by default
+  music: boolean,
+  // background music volume, 0-100 (default 35: sits gently under game sounds and voice chat)
+  musicVolume: number,
   // haptic vibration for game moves, hits and your turn (Vibration API), on by default
   vibration: boolean,
   // Cup Toss' throw: pull back from the ball and let go, or flick toward the cups (the default flick)
@@ -55,10 +59,11 @@ export const CONNECTION_PING_THRESHOLD_MIN = 50;
 export const CONNECTION_PING_THRESHOLD_MAX = 500;
 export const CONNECTION_PING_THRESHOLD_STEP = 25;
 export const CONNECTION_PING_THRESHOLD_DEFAULT = 150;
+export const MUSIC_VOLUME_DEFAULT = 35;
 
 const STORAGE_KEY = 'nsb.activity.prefs';
 
-export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: CONNECTION_PING_THRESHOLD_DEFAULT};
+export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, music: true, musicVolume: MUSIC_VOLUME_DEFAULT, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: CONNECTION_PING_THRESHOLD_DEFAULT};
 
 const LOBBY_RULES: ReadonlyArray<LobbyRulesPref> = ['until_played', 'always', 'never'];
 const CUP_TOSS_THROWS: ReadonlyArray<CupTossThrowPref> = ['flick', 'pull'];
@@ -94,6 +99,8 @@ function readStored(): ActivityPrefs | null {
     autoDone: (typeof stored.autoDone === 'boolean') ? stored.autoDone : DEFAULT_ACTIVITY_PREFS.autoDone,
     sound: (typeof stored.sound === 'boolean') ? stored.sound : DEFAULT_ACTIVITY_PREFS.sound,
     volume: (typeof stored.volume === 'number' && Number.isFinite(stored.volume)) ? Math.max(0, Math.min(100, Math.round(stored.volume))) : DEFAULT_ACTIVITY_PREFS.volume,
+    music: (typeof stored.music === 'boolean') ? stored.music : DEFAULT_ACTIVITY_PREFS.music,
+    musicVolume: (typeof stored.musicVolume === 'number' && Number.isFinite(stored.musicVolume)) ? Math.max(0, Math.min(100, Math.round(stored.musicVolume))) : DEFAULT_ACTIVITY_PREFS.musicVolume,
     vibration: (typeof stored.vibration === 'boolean') ? stored.vibration : DEFAULT_ACTIVITY_PREFS.vibration,
     cupTossThrowStyle: (CUP_TOSS_THROWS.includes(stored.cupTossThrowStyle as CupTossThrowPref)) ? stored.cupTossThrowStyle as CupTossThrowPref : DEFAULT_ACTIVITY_PREFS.cupTossThrowStyle,
     poolShot: (POOL_SHOTS.includes(stored.poolShot as PoolShotPref)) ? stored.poolShot as PoolShotPref : DEFAULT_ACTIVITY_PREFS.poolShot,

@@ -38,7 +38,22 @@ describe('activityPrefs', () => {
   it('reads what was saved, and the defaults for what is missing or not ours', async () => {
     window.localStorage.setItem(KEY, JSON.stringify({lobbyRules: 'never', guideDots: 'yes'}));
     const { activityPrefs } = await load();
-    expect(activityPrefs()).toEqual({lobbyRules: 'never', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: 150});
+    expect(activityPrefs()).toEqual({lobbyRules: 'never', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, music: true, musicVolume: 35, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: 150});
+  });
+
+  it('keeps music off when saved false, and clamps musicVolume to 0-100 with default 35', async () => {
+    window.localStorage.setItem(KEY, JSON.stringify({music: false, musicVolume: 64.4}));
+    const first = (await load()).activityPrefs();
+    expect(first.music).toBe(false);
+    expect(first.musicVolume).toBe(64);
+    window.localStorage.setItem(KEY, JSON.stringify({music: 'no', musicVolume: 145}));
+    const second = (await load()).activityPrefs();
+    expect(second.music).toBe(true);
+    expect(second.musicVolume).toBe(100);
+    window.localStorage.setItem(KEY, JSON.stringify({musicVolume: -10}));
+    expect((await load()).activityPrefs().musicVolume).toBe(0);
+    window.localStorage.setItem(KEY, JSON.stringify({musicVolume: 'quiet'}));
+    expect((await load()).activityPrefs().musicVolume).toBe(35);
   });
 
   it('keeps vibration off when saved false, and defaults to true for non-booleans', async () => {
@@ -101,7 +116,7 @@ describe('activityPrefs', () => {
     // the games half turned on Less motion without this page hearing of it
     window.localStorage.setItem(KEY, JSON.stringify({lobbyRules: 'until_played', guideDots: true, lessMotion: true}));
     setActivityPrefs({guideDots: false});
-    expect(JSON.parse(window.localStorage.getItem(KEY)!)).toEqual({lobbyRules: 'until_played', guideDots: false, lessMotion: true, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: 150});
+    expect(JSON.parse(window.localStorage.getItem(KEY)!)).toEqual({lobbyRules: 'until_played', guideDots: false, lessMotion: true, fourColourSuits: false, autoDone: true, sound: true, volume: 100, music: true, musicVolume: 35, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: 150});
   });
 
   it('the other page saving is read again, re-renders what shows them and applies its Less motion', async () => {
@@ -109,7 +124,7 @@ describe('activityPrefs', () => {
     const { result } = renderHook(() => useActivityPrefs());
     expect(result.current.lessMotion).toBe(false);
     act(() => saveFromOtherPage(JSON.stringify({lobbyRules: 'always', guideDots: true, lessMotion: true})));
-    expect(result.current).toEqual({lobbyRules: 'always', guideDots: true, lessMotion: true, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: 150});
+    expect(result.current).toEqual({lobbyRules: 'always', guideDots: true, lessMotion: true, fourColourSuits: false, autoDone: true, sound: true, volume: 100, music: true, musicVolume: 35, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: 150});
     expect(document.documentElement.dataset.motion).toBe('reduce');
   });
 
@@ -127,7 +142,7 @@ describe('activityPrefs', () => {
     });
     setActivityPrefs({lessMotion: true});
     setActivityPrefs({guideDots: false});
-    expect(activityPrefs()).toEqual({lobbyRules: 'until_played', guideDots: false, lessMotion: true, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: 150});
+    expect(activityPrefs()).toEqual({lobbyRules: 'until_played', guideDots: false, lessMotion: true, fourColourSuits: false, autoDone: true, sound: true, volume: 100, music: true, musicVolume: 35, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: 150});
   });
 
   it('storage that cannot be read at all keeps the defaults and the visit\'s changes', async () => {
@@ -138,6 +153,6 @@ describe('activityPrefs', () => {
     expect(activityPrefs()).toEqual(DEFAULT_ACTIVITY_PREFS);
     setActivityPrefs({lobbyRules: 'never'});
     setActivityPrefs({lessMotion: true});
-    expect(activityPrefs()).toEqual({lobbyRules: 'never', guideDots: true, lessMotion: true, fourColourSuits: false, autoDone: true, sound: true, volume: 100, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: 150});
+    expect(activityPrefs()).toEqual({lobbyRules: 'never', guideDots: true, lessMotion: true, fourColourSuits: false, autoDone: true, sound: true, volume: 100, music: true, musicVolume: 35, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: 150});
   });
 });

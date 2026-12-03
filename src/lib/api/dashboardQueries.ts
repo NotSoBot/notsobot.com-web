@@ -1958,7 +1958,7 @@ export function useControlTabletopAmbienceMutation(guildId: string) {
   const queryClient = useQueryClient();
   const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
   return useMutation({
-    mutationFn: (body: {action: 'set' | 'remove' | 'volume' | 'clear', layer_id?: string, asset?: AudioAssetRef, volume?: number}) => api.controlTabletopAmbience(scope, guildId, body),
+    mutationFn: (body: {action: 'set' | 'remove' | 'volume' | 'clear', layer_id?: string, asset?: AudioAssetRef, volume?: number, variant_url?: string | null}) => api.controlTabletopAmbience(scope, guildId, body),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({queryKey: tabletopKey});
       queryClient.setQueryData<GuildTabletop>(tabletopKey, data);
@@ -1973,7 +1973,7 @@ export function useTriggerTabletopSfxMutation(guildId: string) {
   const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
   const musicKey = queryKeys.guildMusic(token, scope, guildId);
   return useMutation({
-    mutationFn: (body: {action?: 'trigger' | 'stop_all', asset?: AudioAssetRef, volume?: number}) => api.triggerTabletopSfx(scope, guildId, body),
+    mutationFn: (body: {action?: 'trigger' | 'stop_all', asset?: AudioAssetRef, volume?: number, variant_url?: string | null}) => api.triggerTabletopSfx(scope, guildId, body),
     onSuccess: () => {
       void queryClient.invalidateQueries({queryKey: tabletopKey});
       void queryClient.invalidateQueries({queryKey: musicKey});
@@ -2031,8 +2031,12 @@ export function useGenerateAudioAssetMutation(guildId: string) {
   return useMutation({
     mutationFn: ({ target, body }: {target: 'guild' | 'user', body: GenerateAudioAssetBody}) =>
       (target === 'guild') ? api.generateGuildAudioAsset(scope, guildId, body) : api.generateUserAudioAsset(body),
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       void queryClient.invalidateQueries({queryKey: tabletopKey});
+      if (variables.body.platform === 'elevenlabs') {
+        void queryClient.invalidateQueries({queryKey: queryKeys.meCredits(token)});
+        void queryClient.invalidateQueries({queryKey: queryKeys.guildCredits(token, scope, guildId)});
+      }
     },
   });
 }

@@ -987,11 +987,11 @@ export const api = {
     return apiRequest<GuildTabletop>(guildEndpoints(scope, guildId).MUSIC_TABLETOP_MUSIC, {method: 'POST', body});
   },
 
-  controlTabletopAmbience: (scope: GuildScope, guildId: string, body: {action: 'set' | 'remove' | 'volume' | 'clear', layer_id?: string, asset?: AudioAssetRef, volume?: number}) => {
+  controlTabletopAmbience: (scope: GuildScope, guildId: string, body: {action: 'set' | 'remove' | 'volume' | 'clear', layer_id?: string, asset?: AudioAssetRef, volume?: number, variant_url?: string | null}) => {
     return apiRequest<GuildTabletop>(guildEndpoints(scope, guildId).MUSIC_TABLETOP_AMBIENCE, {method: 'POST', body});
   },
 
-  triggerTabletopSfx: (scope: GuildScope, guildId: string, body: {action?: 'trigger' | 'stop_all', asset?: AudioAssetRef, volume?: number}) => {
+  triggerTabletopSfx: (scope: GuildScope, guildId: string, body: {action?: 'trigger' | 'stop_all', asset?: AudioAssetRef, volume?: number, variant_url?: string | null}) => {
     return apiRequest<{asset_id?: string, ok?: boolean, trigger_id?: string}>(guildEndpoints(scope, guildId).MUSIC_TABLETOP_SFX, {method: 'POST', body});
   },
 

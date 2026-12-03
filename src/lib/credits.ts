@@ -4,10 +4,11 @@
 import { DiscordSkus } from '@/lib/api/types';
 
 
-// one NotSoAI message, and what a cloned voice costs for each letter (byte) of text. Both make a credit cost about the
-// same to run (fish.audio bills $50 per 1M bytes)
+// one NotSoAI message, what a cloned voice costs per byte of text, and ElevenLabs SFX / music per second
 export const CREDITS_AI_MESSAGE = 75;
 export const CREDITS_PER_TTS_BYTE = 4;
+export const CREDITS_PER_SFX_SECOND = 600;
+export const CREDITS_PER_MUSIC_SECOND = 225;
 // every week (from Monday 00:00 UTC)
 export const CREDITS_WEEKLY_PREMIUM_PLUS = 30_000;
 export const CREDITS_WEEKLY_PREMIUM_MAX = 60_000;
@@ -58,6 +59,18 @@ export function creditsToMessages(credits: number): number {
 
 export function creditsToSpeechHours(credits: number): number {
   return credits / CREDITS_PER_TTS_BYTE / SPEECH_LETTERS_PER_SECOND / 3600;
+}
+
+export function audioCreditCost(seconds: number, ratePerSecond: number): number {
+  return Math.max(1, Math.ceil(Math.round(seconds * ratePerSecond * 1e6) / 1e6));
+}
+
+export function sfxCreditCost(seconds: number): number {
+  return audioCreditCost(seconds, CREDITS_PER_SFX_SECOND);
+}
+
+export function musicCreditCost(seconds: number): number {
+  return audioCreditCost(seconds, CREDITS_PER_MUSIC_SECOND);
 }
 
 // short labels like 50K or 1.5M for a pack's name

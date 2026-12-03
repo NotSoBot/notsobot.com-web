@@ -672,6 +672,8 @@ export interface UserSettings {
   locale: string | null,
   // `MediaMemeFonts` key caption/meme/recaption use when no font is picked (before the server's), null: theirs
   media_font: string | null,
+  // true: auto-swap to ElevenLabs when NotSoCredits are available, false: keep free Stable Audio, null: ask first
+  ml_audio_elevenlabs?: boolean | null,
   ml_diffusion_model: string | null,
   // NotSoAI doesn't see or save memories when this is on
   ml_llm_memory_disabled: boolean,
@@ -1021,6 +1023,9 @@ export interface GuildMusicStats {
 
 // what's playing in a server and what's queued. `session` is the bot being in a voice channel for it, null otherwise
 export interface GuildMusic {
+  audio_generator?: boolean,
+  elevenlabs_audio?: boolean,
+  stable_audio_generator?: boolean,
   // seconds the end of a song fades into the next (0 off, up to 12), only with `premium` (kept without it)
   crossfade: number,
   current: GuildMusicQueueItem | null,
@@ -1141,6 +1146,7 @@ export interface AudioAsset {
   kind: AudioAssetKind,
   name: string,
   url: string,
+  variants?: Array<string>,
   source: AudioAssetSource,
   emoji?: string | null,
   owner_type?: 'guild' | 'user' | 'starter',
@@ -1156,15 +1162,19 @@ export interface AudioAsset {
 }
 
 export interface DiscordSoundboardSound {
-  sound_id: string,
+  id: string,
   name: string,
   volume: number,
   emoji_id: string | null,
   emoji_name: string | null,
   guild_id: string | null,
   available: boolean,
+  source?: 'discord_soundboard',
   url: string,
-  default_sound: boolean,
+  default: boolean,
+  // Legacy mock aliases
+  sound_id?: string,
+  default_sound?: boolean,
 }
 
 export interface AudioScene {
@@ -1174,6 +1184,7 @@ export interface AudioScene {
   owner_type?: 'guild' | 'user' | 'starter',
   owner_id?: string | null,
   created_by?: string | null,
+  emoji?: string | null,
   icon?: string | null,
   crossfade_ms: number,
   music?: (AudioAssetRef & {volume?: number}) | null,
@@ -1211,16 +1222,25 @@ export interface TabletopState {
   music: TabletopMusicState | null,
 }
 
+export type AudioGenerationPlatform = 'stable_audio' | 'elevenlabs';
+
 export interface TabletopLimits {
   ambience_max: number,
   audio_generator?: boolean,
+  elevenlabs_sfx?: boolean,
   guild_assets_max: number,
   guild_premium: boolean,
+  guild_scenes_max?: number,
+  music_credits_per_second?: number,
   scene_crossfade: boolean,
   scenes_max: number,
+  sfx_credits_per_second?: number,
   sfx_generator?: boolean,
+  stable_audio_generator?: boolean,
   user_assets_max: number,
   user_premium: boolean,
+  user_scenes_max?: number,
+  user_sfx_credits?: boolean,
 }
 
 export interface TabletopQueueTrack {
@@ -1299,6 +1319,8 @@ export interface GenerateAudioAssetBody {
   prompt: string,
   name?: string | null,
   kind: AudioAssetKind,
+  platform?: AudioGenerationPlatform,
+  instrumental?: boolean,
   duration: number,
   emoji?: string | null,
   default_volume?: number,
@@ -1317,6 +1339,7 @@ export interface PatchAudioAssetBody {
 
 export interface CreateAudioSceneBody {
   name: string,
+  emoji?: string | null,
   icon?: string | null,
   crossfade_ms?: number,
   music?: (AudioAssetRef & {volume?: number}) | null,

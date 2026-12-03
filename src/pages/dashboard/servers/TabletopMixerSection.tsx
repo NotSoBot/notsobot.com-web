@@ -1,6 +1,9 @@
 import {
+  Coins,
+  Crown,
   Dices,
   Flame,
+  Headphones,
   Layers,
   ListMusic,
   Lock,
@@ -11,6 +14,7 @@ import {
   Plus,
   Repeat,
   Search,
+  Shuffle,
   Square,
   Trash2,
   Unlock,
@@ -20,12 +24,14 @@ import {
   Waves,
   Zap,
 } from 'lucide-react';
-import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Link } from 'react-router';
 
 import { subscribeActivityMusicEvent } from '@/activity-games/voiceMusic';
 import { Modal, openModalCount } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/Spinner';
 import { useToast } from '@/components/ui/Toast';
+import { Routes } from '@/config';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useI18n } from '@/i18n';
 import { useActivityPrefs } from '@/lib/activityPrefs';
@@ -35,13 +41,20 @@ import type {
   AudioAssetOverlap,
   AudioAssetRef,
   AudioAssetSource,
+  AudioGenerationPlatform,
   AudioScene,
   DiscordSoundboardSound,
   GenerateAudioAssetBody,
   GuildTabletop,
+  MeCredits,
   PatchAudioAssetBody,
   UserGuild,
 } from '@/lib/api/types';
+import {
+  CREDITS_PER_MUSIC_SECOND,
+  CREDITS_PER_SFX_SECOND,
+  audioCreditCost,
+} from '@/lib/credits';
 import {
   errorMessage,
   useActivateTabletopSceneMutation,
@@ -52,14 +65,19 @@ import {
   useDeleteAudioAssetMutation,
   useDeleteAudioSceneMutation,
   useGenerateAudioAssetMutation,
+  useGuildCreditsQuery,
+  useGuildScope,
   useGuildTabletopQuery,
   useJoinGuildMusicMutation,
+  useMeCreditsQuery,
+  useMeSettingsQuery,
   usePatchAudioAssetMutation,
+  usePatchMeSettingsMutation,
   useSetGuildMusicModeMutation,
   useTriggerTabletopSfxMutation,
   useUploadAudioAssetMutation,
 } from '@/lib/api/dashboardQueries';
-import { cn } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 
 import { Panel, Skeleton } from '../ui';
 
@@ -77,22 +95,48 @@ export interface TabletopSfxPadItem {
   discordGroup?: 'guild' | 'default',
   overlap?: AudioAssetOverlap,
   duck?: boolean,
+  variantCount?: number,
+  variants?: Array<string>,
+}
+
+export interface PreviewVariantChoice {
+  index: number,
+  total: number,
+  url: string,
+}
+
+export function pickNextPreviewVariant(
+  variants: ReadonlyArray<string>,
+  previousUrl?: string | null,
+): PreviewVariantChoice {
+  const list = variants.filter(Boolean);
+  if (list.length <= 1) {
+    return {index: 1, total: Math.max(1, list.length), url: list[0] ?? ''};
+  }
+  const prevIndex = (previousUrl) ? list.indexOf(previousUrl) : -1;
+  const nextIndex = (prevIndex + 1) % list.length;
+  return {index: nextIndex + 1, total: list.length, url: list[nextIndex]};
 }
 
 export function soundboardToSfxPad(sound: DiscordSoundboardSound): TabletopSfxPadItem {
+  const id = sound.id ?? sound.sound_id ?? '';
+  const isDefault = sound.default ?? sound.default_sound ?? false;
+  const rawVolume = (typeof sound.volume === 'number' && Number.isFinite(sound.volume)) ? sound.volume : 100;
+  const defaultVolume = Math.max(0, Math.min(150, Math.round(rawVolume)));
   return {
-    key: `discord_soundboard:${sound.sound_id}`,
-    id: sound.sound_id,
+    key: `discord_soundboard:${id}`,
+    id,
     source: 'discord_soundboard',
     name: sound.name,
     emoji: sound.emoji_name,
     url: sound.url,
-    defaultVolume: Math.round((sound.volume ?? 1) * 100),
-    discordGroup: (sound.default_sound) ? 'default' : 'guild',
+    defaultVolume,
+    discordGroup: (isDefault) ? 'default' : 'guild',
   };
 }
 
 export function assetToSfxPad(asset: AudioAsset): TabletopSfxPadItem {
+  const variantCount = (asset.variants && asset.variants.length > 1) ? asset.variants.length : undefined;
   return {
     key: `${asset.source}:${asset.id}`,
     id: asset.id,
@@ -103,6 +147,7 @@ export function assetToSfxPad(asset: AudioAsset): TabletopSfxPadItem {
     defaultVolume: asset.default_volume,
     overlap: asset.overlap,
     duck: asset.duck,
+    ...(variantCount ? {variantCount, variants: asset.variants ? [...asset.variants] : undefined} : {}),
   };
 }
 
@@ -160,6 +205,213 @@ function collectByKind(data: GuildTabletop, kind: AudioAssetKind): Array<AudioAs
   ];
 }
 
+function playMockPreviewChime() {
+  try {
+    const Ctx = window.AudioContext || (window as unknown as {webkitAudioContext?: typeof AudioContext}).webkitAudioContext;
+    if (!Ctx) {
+      return;
+    }
+    const ctx = new Ctx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(659.25, ctx.currentTime + 0.14);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.23);
+    osc.onended = () => void ctx.close().catch(() => null);
+  } catch {
+    // Ignore blocked Web Audio contexts in headless/sandboxed environments
+  }
+}
+
+interface LocalPreviewControls {
+  audioElement: ReactNode,
+  cuedVariants: Record<string, PreviewVariantChoice>,
+  loadingKey: string | null,
+  previewingKey: string | null,
+  consumeCuedVariant: (key: string) => string | null,
+  stopPreview: () => void,
+  togglePreview: (opts: {
+    key: string,
+    url: string,
+    variants?: ReadonlyArray<string>,
+    volume?: number,
+    loop?: boolean,
+  }) => void,
+}
+
+function useLocalAudioPreview(onError: () => void): LocalPreviewControls {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const activeKeyRef = useRef<string | null>(null);
+  const mockTimerRef = useRef<number | null>(null);
+  const [ previewingKey, setPreviewingKey ] = useState<string | null>(null);
+  const [ loadingKey, setLoadingKey ] = useState<string | null>(null);
+  const [ cuedVariants, setCuedVariants ] = useState<Record<string, PreviewVariantChoice>>({});
+
+  const clearMockTimer = () => {
+    if (mockTimerRef.current !== null) {
+      window.clearTimeout(mockTimerRef.current);
+      mockTimerRef.current = null;
+    }
+  };
+
+  const stopPreview = useCallback(() => {
+    clearMockTimer();
+    activeKeyRef.current = null;
+    setPreviewingKey(null);
+    setLoadingKey(null);
+    const el = audioRef.current;
+    if (el) {
+      el.pause();
+      try {
+        el.currentTime = 0;
+      } catch {
+        // Ignore seek errors before metadata loads
+      }
+    }
+  }, []);
+
+  useEffect(() => () => {
+    clearMockTimer();
+    const el = audioRef.current;
+    if (el) {
+      el.pause();
+      el.removeAttribute('src');
+    }
+  }, []);
+
+  const togglePreview = useCallback((opts: {
+    key: string,
+    url: string,
+    variants?: ReadonlyArray<string>,
+    volume?: number,
+    loop?: boolean,
+  }) => {
+    if (activeKeyRef.current === opts.key) {
+      stopPreview();
+      return;
+    }
+    clearMockTimer();
+    let targetUrl = opts.url;
+    if (opts.variants && opts.variants.length > 1) {
+      const next = pickNextPreviewVariant(opts.variants, cuedVariants[opts.key]?.url);
+      targetUrl = next.url;
+      setCuedVariants((prev) => ({...prev, [opts.key]: next}));
+    }
+
+    const el = audioRef.current;
+    if (!el || !targetUrl) {
+      return;
+    }
+    el.pause();
+    el.src = targetUrl;
+    el.loop = Boolean(opts.loop);
+    el.volume = Math.min(1, Math.max(0.05, ((opts.volume ?? 100) / 125)));
+    activeKeyRef.current = opts.key;
+    setLoadingKey(opts.key);
+    setPreviewingKey(null);
+
+    el.play().then(() => {
+      if (activeKeyRef.current === opts.key) {
+        setLoadingKey(null);
+        setPreviewingKey(opts.key);
+      }
+    }).catch(() => {
+      if (activeKeyRef.current !== opts.key) {
+        return;
+      }
+      if (import.meta.env.VITE_DASHBOARD_MOCKS === 'true') {
+        setLoadingKey(null);
+        setPreviewingKey(opts.key);
+        playMockPreviewChime();
+        mockTimerRef.current = window.setTimeout(() => {
+          if (activeKeyRef.current === opts.key) {
+            activeKeyRef.current = null;
+            setPreviewingKey(null);
+          }
+        }, 1200);
+        return;
+      }
+      activeKeyRef.current = null;
+      setLoadingKey(null);
+      setPreviewingKey(null);
+      onError();
+    });
+  }, [cuedVariants, onError, stopPreview]);
+
+  const consumeCuedVariant = useCallback((key: string): string | null => {
+    const entry = cuedVariants[key];
+    if (!entry) {
+      return null;
+    }
+    setCuedVariants((prev) => {
+      if (!prev[key]) {
+        return prev;
+      }
+      const next = {...prev};
+      delete next[key];
+      return next;
+    });
+    return entry.url;
+  }, [cuedVariants]);
+
+  const audioElement = (
+    <audio
+      ref={audioRef}
+      preload='none'
+      className='hidden'
+      onEnded={() => {
+        activeKeyRef.current = null;
+        setLoadingKey(null);
+        setPreviewingKey(null);
+      }}
+    />
+  );
+
+  return {audioElement, cuedVariants, loadingKey, previewingKey, consumeCuedVariant, stopPreview, togglePreview};
+}
+
+function slotUsageTone(used: number, max: number): string {
+  if (max > 0 && used >= max) {
+    return 'text-danger-text';
+  }
+  if (max > 0 && used / max >= 0.8) {
+    return 'text-warning-text';
+  }
+  return 'text-muted';
+}
+
+function SlotUsageInline({
+  guildUsed,
+  guildMax,
+  userUsed,
+  userMax,
+}: {
+  guildUsed: number,
+  guildMax: number,
+  userUsed: number,
+  userMax: number,
+}) {
+  const { t } = useI18n();
+  const guildText = `${guildUsed}/${guildMax}`;
+  const userText = `${userUsed}/${userMax}`;
+  return (
+    <span className='inline-flex flex-wrap items-center gap-1.5 text-xs text-subtle tabular-nums'>
+      <span>{t('tabletop.slots_label')}:</span>
+      <span>{t('tabletop.source_guild')}</span>
+      <span className={cn('font-mono font-medium', slotUsageTone(guildUsed, guildMax))}>{guildText}</span>
+      <span aria-hidden>·</span>
+      <span>{t('tabletop.you')}</span>
+      <span className={cn('font-mono font-medium', slotUsageTone(userUsed, userMax))}>{userText}</span>
+    </span>
+  );
+}
+
 export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserGuild, view?: 'tabletop' | 'library'}) {
   const { t } = useI18n();
   const toast = useToast();
@@ -185,9 +437,13 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
   const [ sfxSearch, setSfxSearch ] = useState('');
   const [ activeTriggers, setActiveTriggers ] = useState<Record<string, {by: string, until: number}>>({});
   const [ lastTriggeredNotice, setLastTriggeredNotice ] = useState<string | null>(null);
-  const [ addAssetOpen, setAddAssetOpen ] = useState(false);
+  const [ addAssetRequest, setAddAssetRequest ] = useState<{mode: 'file' | 'url' | 'generate', kind: AudioAssetKind} | null>(null);
   const [ editingAsset, setEditingAsset ] = useState<{target: 'guild' | 'user', asset: AudioAsset} | null>(null);
   const [ saveSceneOpen, setSaveSceneOpen ] = useState(false);
+  const notifyPreviewError = useCallback(() => {
+    toast(t('tabletop.preview_error'), 'error');
+  }, [t, toast]);
+  const preview = useLocalAudioPreview(notifyPreviewError);
 
   // Listen for live SFX triggers over Activity WebSocket
   useEffect(() => {
@@ -265,12 +521,15 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
       toast(t('tabletop.join_bot_vc_first'), 'error');
       return;
     }
+    preview.stopPreview();
+    const cuedVariantUrl = preview.consumeCuedVariant(pad.key);
     setActiveTriggers((prev) => ({...prev, [pad.key]: {by: t('tabletop.you'), until: Date.now() + 1500}}));
     try {
       await sfxMutation.mutateAsync({
         action: 'trigger',
         asset: {source: pad.source, id: pad.id},
         volume: pad.defaultVolume,
+        ...(cuedVariantUrl ? {variant_url: cuedVariantUrl} : {}),
       });
     } catch (err) {
       toast(errorMessage(err, t('tabletop.error')), 'error');
@@ -327,7 +586,56 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
 
   const isTabletop = data.mode === 'tabletop';
   const canEdit = data.can_edit;
+  const audioGeneratorAvailable = (data.limits.audio_generator ?? data.limits.sfx_generator) !== false;
   const activeAmbience = data.state.ambience;
+  const guildAssetsMax = data.limits.guild_assets_max;
+  const userAssetsMax = data.limits.user_assets_max;
+  const guildScenesMax = data.limits.guild_scenes_max ?? data.limits.scenes_max;
+  const userScenesMax = data.limits.user_scenes_max ?? data.limits.scenes_max;
+  const assetSlots = {
+    userUsed: data.user_assets.length,
+    userMax: userAssetsMax,
+    guildUsed: data.guild_assets.length,
+    guildMax: guildAssetsMax,
+  };
+  const sceneSlots = {
+    userUsed: data.user_scenes.length,
+    userMax: userScenesMax,
+    guildUsed: data.guild_scenes.length,
+    guildMax: guildScenesMax,
+  };
+
+  const addAssetModal = (addAssetRequest) ? (
+    <AddAudioAssetModal
+      guildId={guild.id}
+      slotCounts={assetSlots}
+      pending={createAssetMutation.isPending || uploadAssetMutation.isPending || generateAssetMutation.isPending}
+      initialSourceMode={addAssetRequest.mode}
+      initialKind={addAssetRequest.kind}
+      sfxGeneratorAvailable={audioGeneratorAvailable}
+      elevenlabsAvailable={data.limits.elevenlabs_sfx !== false}
+      stableAudioAvailable={data.limits.stable_audio_generator !== false}
+      sfxCreditsPerSecond={data.limits.sfx_credits_per_second}
+      musicCreditsPerSecond={data.limits.music_credits_per_second}
+      userHasSfxCredits={data.limits.user_sfx_credits}
+      onClose={() => setAddAssetRequest(null)}
+      onSubmitUrl={async (target, body) => {
+        await createAssetMutation.mutateAsync({target, body});
+        toast(t('tabletop.saved_sound', {name: body.name}));
+        setAddAssetRequest(null);
+      }}
+      onSubmitFile={async (target, form, name) => {
+        await uploadAssetMutation.mutateAsync({target, form});
+        toast(t('tabletop.saved_sound', {name}));
+        setAddAssetRequest(null);
+      }}
+      onSubmitGenerate={async (target, body) => {
+        const created = await generateAssetMutation.mutateAsync({target, body});
+        toast(t('tabletop.generated_sound', {name: created.name}));
+        setAddAssetRequest(null);
+      }}
+    />
+  ) : null;
   const activeMusic = data.state.music;
   const discordGuildPads = visibleSfx.filter((p) => p.source === 'discord_soundboard' && p.discordGroup === 'guild');
   const discordDefaultPads = visibleSfx.filter((p) => p.source === 'discord_soundboard' && p.discordGroup === 'default');
@@ -352,27 +660,33 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
   };
 
   if (view === 'library') {
-    const guildAssetsMax = data.limits.guild_assets_max;
-    const userAssetsMax = data.limits.user_assets_max;
-
     return (
       <div className='space-y-4'>
+        {preview.audioElement}
         <Panel
           title={t('tabletop.library_title')}
           description={t('tabletop.library_description')}
           actions={(
-            <button type='button' onClick={() => setAddAssetOpen(true)} className='btn btn-sm btn-primary whitespace-nowrap'>
-              <Plus aria-hidden className='size-4'/>
-              <span>{t('tabletop.add_sound')}</span>
-            </button>
+            <div className='flex flex-wrap items-center gap-2'>
+              <AudioCreditsBadge guildId={guild.id}/>
+              <button type='button' onClick={() => setAddAssetRequest({mode: 'file', kind: 'music'})} className='btn btn-sm btn-primary whitespace-nowrap'>
+                <Plus aria-hidden className='size-4'/>
+                <span>{t('tabletop.add_sound')}</span>
+              </button>
+            </div>
           )}
         >
           <div className='grid gap-4 lg:grid-cols-2'>
             <LibraryAssetGroup
               title={t('tabletop.my_sounds')}
               count={`${data.user_assets.length} / ${userAssetsMax}`}
+              countTone={slotUsageTone(data.user_assets.length, userAssetsMax)}
               assets={data.user_assets}
               emptyText={t('tabletop.my_sounds_empty')}
+              preview={preview}
+              footer={(!data.limits.user_premium) ? (
+                <UserPremiumNote>{t('tabletop.premium_library_user')}</UserPremiumNote>
+              ) : null}
               onEdit={(asset) => setEditingAsset({target: 'user', asset})}
               onDelete={(asset) => void deleteAssetMutation.mutateAsync({target: 'user', assetId: asset.id})
                 .then(() => toast(t('tabletop.deleted_sound')))
@@ -383,6 +697,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                   toast(t('tabletop.join_bot_vc_first'), 'error');
                   return;
                 }
+                preview.stopPreview();
                 if (asset.kind === 'sfx') {
                   void sfxMutation.mutateAsync({action: 'trigger', asset: {source: 'user', id: asset.id}, volume: asset.default_volume})
                     .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
@@ -401,8 +716,13 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
             <LibraryAssetGroup
               title={t('tabletop.server_sounds')}
               count={`${data.guild_assets.length} / ${guildAssetsMax}`}
+              countTone={slotUsageTone(data.guild_assets.length, guildAssetsMax)}
               assets={data.guild_assets}
               emptyText={t('tabletop.server_sounds_empty')}
+              preview={preview}
+              footer={(!data.limits.guild_premium) ? (
+                <ServerPremiumNote>{t('tabletop.premium_library_guild')}</ServerPremiumNote>
+              ) : null}
               onEdit={(asset) => setEditingAsset({target: 'guild', asset})}
               onDelete={(asset) => void deleteAssetMutation.mutateAsync({target: 'guild', assetId: asset.id})
                 .then(() => toast(t('tabletop.deleted_sound')))
@@ -413,6 +733,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                   toast(t('tabletop.join_bot_vc_first'), 'error');
                   return;
                 }
+                preview.stopPreview();
                 if (asset.kind === 'sfx') {
                   void sfxMutation.mutateAsync({action: 'trigger', asset: {source: 'guild', id: asset.id}, volume: asset.default_volume})
                     .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
@@ -431,13 +752,21 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
 
           {(data.user_scenes.length > 0 || data.guild_scenes.length > 0) ? (
             <div className='mt-5 border-t border-line pt-4'>
-              <h3 className='mb-2.5 text-sm font-semibold text-white'>{t('tabletop.saved_scenes')}</h3>
+              <div className='mb-2.5 flex flex-wrap items-center justify-between gap-2'>
+                <h3 className='text-sm font-semibold text-white'>{t('tabletop.saved_scenes')}</h3>
+                <SlotUsageInline
+                  guildUsed={data.guild_scenes.length}
+                  guildMax={guildScenesMax}
+                  userUsed={data.user_scenes.length}
+                  userMax={userScenesMax}
+                />
+              </div>
               <div className='grid gap-2 sm:grid-cols-2 lg:grid-cols-3'>
                 {[...data.user_scenes.map((s) => ({scene: s, scope: 'user' as const})), ...data.guild_scenes.map((s) => ({scene: s, scope: 'guild' as const}))].map(({ scene, scope }) => (
                   <div key={`${scope}-${scene.id}`} className='flex items-center justify-between gap-2 rounded-lg border border-line bg-deep px-3 py-2'>
                     <div className='min-w-0'>
                       <p className='truncate text-sm font-medium text-fg'>
-                        {(scene.icon) ? `${scene.icon} ` : ''}
+                        {(scene.emoji || scene.icon) ? `${scene.emoji || scene.icon} ` : ''}
                         {scene.name}
                       </p>
                       <p className='text-xs text-subtle'>
@@ -462,28 +791,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
           ) : null}
         </Panel>
 
-        {(addAssetOpen) ? (
-          <AddAudioAssetModal
-            pending={createAssetMutation.isPending || uploadAssetMutation.isPending || generateAssetMutation.isPending}
-            sfxGeneratorAvailable={(data.limits.audio_generator ?? data.limits.sfx_generator) !== false}
-            onClose={() => setAddAssetOpen(false)}
-            onSubmitUrl={async (target, body) => {
-              await createAssetMutation.mutateAsync({target, body});
-              toast(t('tabletop.saved_sound', {name: body.name}));
-              setAddAssetOpen(false);
-            }}
-            onSubmitFile={async (target, form, name) => {
-              await uploadAssetMutation.mutateAsync({target, form});
-              toast(t('tabletop.saved_sound', {name}));
-              setAddAssetOpen(false);
-            }}
-            onSubmitGenerate={async (target, body) => {
-              const created = await generateAssetMutation.mutateAsync({target, body});
-              toast(t('tabletop.generated_sound', {name: created.name}));
-              setAddAssetOpen(false);
-            }}
-          />
-        ) : null}
+        {addAssetModal}
         {(editingAsset) ? (
           <EditAudioAssetModal
             asset={editingAsset.asset}
@@ -502,6 +810,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
 
   return (
     <div className='space-y-4'>
+      {preview.audioElement}
       {/* Command Deck: Mode + Collaboration + Lock + Integrated Scenes */}
       <section className='card p-4 sm:p-5'>
         <div className='flex flex-col gap-3 md:flex-row md:items-start md:justify-between'>
@@ -557,11 +866,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
               <Volume2 aria-hidden className='size-3.5'/>
               <span>{t((data.in_bot_voice) ? 'tabletop.in_vc' : 'tabletop.not_in_vc')}</span>
             </span>
-            {(isTabletop) ? (
-              <span className='text-fg'>{t('tabletop.tts_paused_note')}</span>
-            ) : (
-              <span>{t('tabletop.start_hint')}</span>
-            )}
+            <AudioCreditsBadge guildId={guild.id}/>
           </div>
           {(!data.in_bot_voice) ? (
             <button
@@ -590,16 +895,29 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
             </label>
           )}
         </div>
+        <p className={cn('mt-2 text-xs', (isTabletop) ? 'text-fg' : 'text-muted')}>
+          {t((isTabletop) ? 'tabletop.tts_paused_note' : 'tabletop.start_hint')}
+        </p>
 
         {/* Integrated Scenes Strip */}
         <div className='mt-4 border-t border-line pt-4'>
-          <div className='mb-2.5 flex items-center justify-between gap-2'>
-            <h3 className='text-sm font-semibold text-white'>{t('tabletop.scenes_title')}</h3>
+          <div className='mb-2.5 flex items-start justify-between gap-3'>
+            <div className='min-w-0 flex-1'>
+              <div className='flex flex-wrap items-center gap-x-2.5 gap-y-1'>
+                <h3 className='text-sm font-semibold text-white'>{t('tabletop.scenes_title')}</h3>
+                <SlotUsageInline
+                  guildUsed={data.guild_scenes.length}
+                  guildMax={guildScenesMax}
+                  userUsed={data.user_scenes.length}
+                  userMax={userScenesMax}
+                />
+              </div>
+            </div>
             <button
               type='button'
               disabled={!canEdit}
               onClick={() => setSaveSceneOpen(true)}
-              className='btn btn-sm btn-secondary whitespace-nowrap'
+              className='btn btn-sm btn-secondary shrink-0 whitespace-nowrap'
             >
               <Plus aria-hidden className='size-3.5'/>
               <span>{t('tabletop.save_scene')}</span>
@@ -624,71 +942,46 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                       : 'border-line-strong bg-surface-2 text-fg hover:bg-surface-3',
                   )}
                 >
-                  {(scene.icon) ? <span aria-hidden>{scene.icon}</span> : <Layers aria-hidden className='size-3.5'/>}
+                  {(scene.emoji || scene.icon) ? <span aria-hidden>{scene.emoji || scene.icon}</span> : <Layers aria-hidden className='size-3.5'/>}
                   <span>{scene.name}</span>
                 </button>
               );
             })}
           </div>
+          {(!data.limits.guild_premium) ? (
+            <ServerPremiumNote>{t('tabletop.premium_server_upsell')}</ServerPremiumNote>
+          ) : null}
         </div>
       </section>
 
       {/* Background Music + Ambience 2-Column Mixer */}
       <div className='grid gap-4 lg:grid-cols-2'>
         {/* Background Music Well */}
-        <Panel
+        <MixerCard
           title={t('tabletop.music_title')}
-          actions={(
-            <div className='flex items-center gap-1.5'>
-              {(data.locked && !canEdit) ? (
-                <span className='inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface-2 px-2 py-0.5 text-xs text-muted'>
-                  <Lock aria-hidden className='size-3 text-brand-text'/>
-                  <span>{t('tabletop.lock_locked_readonly')}</span>
-                </span>
-              ) : null}
-              {(activeMusic) ? (
-                <>
-                  <button
-                    type='button'
-                    aria-label={t('music.loop')}
-                    title={t('music.loop')}
-                    disabled={!canEdit || musicMutation.isPending}
-                    onClick={() => void musicMutation.mutateAsync({
-                      action: 'set',
-                      asset: {source: activeMusic.source, id: activeMusic.id},
-                      volume: activeMusic.volume,
-                      loop: !activeMusic.loop,
-                    }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
-                    className={cn(
-                      'btn btn-sm size-8 p-0',
-                      (activeMusic.loop) ? 'border border-brand/45 bg-brand/15 text-brand-text' : 'btn-secondary text-muted',
-                    )}
-                  >
-                    <Repeat aria-hidden className='size-3.5'/>
-                  </button>
-                  <button
-                    type='button'
-                    aria-label={t((activeMusic.paused) ? 'games.choice.music_resume' : 'games.choice.music_pause')}
-                    disabled={!canEdit || musicMutation.isPending}
-                    onClick={() => void musicMutation.mutateAsync({action: (activeMusic.paused) ? 'resume' : 'pause'})
-                      .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
-                    className='btn btn-sm btn-secondary size-8 p-0'
-                  >
-                    {(activeMusic.paused) ? <Play aria-hidden className='size-3.5'/> : <Pause aria-hidden className='size-3.5'/>}
-                  </button>
-                  <button
-                    type='button'
-                    aria-label={t('common.clear')}
-                    disabled={!canEdit || musicMutation.isPending}
-                    onClick={() => void musicMutation.mutateAsync({action: 'stop'})
-                      .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
-                    className='btn btn-sm btn-ghost size-8 p-0 text-muted hover:text-danger-text'
-                  >
-                    <Square aria-hidden className='size-3.5'/>
-                  </button>
-                </>
-              ) : null}
-            </div>
+          lockedBadge={(data.locked && !canEdit) ? (
+            <span className='inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface-2 px-2 py-0.5 text-xs text-muted'>
+              <Lock aria-hidden className='size-3 text-brand-text'/>
+              <span>{t('tabletop.lock_locked_readonly')}</span>
+            </span>
+          ) : null}
+          slots={(
+            <SlotUsageInline
+              guildUsed={data.guild_assets.length}
+              guildMax={guildAssetsMax}
+              userUsed={data.user_assets.length}
+              userMax={userAssetsMax}
+            />
+          )}
+          topRight={(
+            <button
+              type='button'
+              onClick={() => setAddAssetRequest({mode: (audioGeneratorAvailable) ? 'generate' : 'file', kind: 'music'})}
+              className='btn btn-sm btn-secondary whitespace-nowrap'
+            >
+              <Plus aria-hidden className='size-3.5'/>
+              <span>{t('tabletop.generate_music_btn')}</span>
+            </button>
           )}
         >
           <div className='space-y-3'>
@@ -699,7 +992,47 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                     <Music aria-hidden className='size-4 shrink-0 text-brand-text'/>
                     <span className='truncate text-sm font-semibold text-white'>{activeMusic.title}</span>
                   </div>
-                  <span className='font-mono text-xs text-muted tabular-nums'>{activeMusic.volume}%</span>
+                  <div className='flex shrink-0 items-center gap-1.5'>
+                    <span className='mr-1 font-mono text-xs text-muted tabular-nums'>{activeMusic.volume}%</span>
+                    <button
+                      type='button'
+                      aria-label={t('music.loop')}
+                      title={t('music.loop')}
+                      disabled={!canEdit || musicMutation.isPending}
+                      onClick={() => void musicMutation.mutateAsync({
+                        action: 'set',
+                        asset: {source: activeMusic.source, id: activeMusic.id},
+                        volume: activeMusic.volume,
+                        loop: !activeMusic.loop,
+                      }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
+                      className={cn(
+                        'btn btn-sm size-7 p-0',
+                        (activeMusic.loop) ? 'border border-brand/45 bg-brand/15 text-brand-text' : 'btn-secondary text-muted',
+                      )}
+                    >
+                      <Repeat aria-hidden className='size-3.5'/>
+                    </button>
+                    <button
+                      type='button'
+                      aria-label={t((activeMusic.paused) ? 'games.choice.music_resume' : 'games.choice.music_pause')}
+                      disabled={!canEdit || musicMutation.isPending}
+                      onClick={() => void musicMutation.mutateAsync({action: (activeMusic.paused) ? 'resume' : 'pause'})
+                        .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
+                      className='btn btn-sm btn-secondary size-7 p-0'
+                    >
+                      {(activeMusic.paused) ? <Play aria-hidden className='size-3.5'/> : <Pause aria-hidden className='size-3.5'/>}
+                    </button>
+                    <button
+                      type='button'
+                      aria-label={t('common.clear')}
+                      disabled={!canEdit || musicMutation.isPending}
+                      onClick={() => void musicMutation.mutateAsync({action: 'stop'})
+                        .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
+                      className='btn btn-sm btn-ghost size-7 p-0 text-muted hover:text-danger-text'
+                    >
+                      <Square aria-hidden className='size-3.5'/>
+                    </button>
+                  </div>
                 </div>
                 <TabletopRangeSlider
                   value={activeMusic.volume}
@@ -718,28 +1051,58 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
 
             <div className='flex flex-wrap gap-1.5'>
               {musicAssets.map((asset) => {
+                const key = `${asset.source}:${asset.id}`;
                 const selected = activeMusic?.id === asset.id && activeMusic?.source === asset.source;
+                const previewing = preview.previewingKey === key;
+                const loading = preview.loadingKey === key;
                 return (
-                  <button
-                    key={`${asset.source}-${asset.id}`}
-                    type='button'
-                    disabled={!canEdit || musicMutation.isPending}
-                    onClick={() => void musicMutation.mutateAsync({
-                      action: 'set',
-                      asset: {source: asset.source, id: asset.id},
-                      volume: asset.default_volume,
-                      loop: true,
-                    }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
+                  <div
+                    key={key}
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-50',
+                      'inline-flex items-stretch overflow-hidden rounded-lg border text-xs font-medium transition-colors',
                       (selected)
                         ? 'border-brand/50 bg-brand/15 text-brand-text'
-                        : 'border-line bg-surface-2 text-fg hover:bg-surface-3',
+                        : 'border-line bg-surface-2 text-fg',
                     )}
                   >
-                    {(asset.emoji) ? <span aria-hidden>{asset.emoji}</span> : null}
-                    <span>{asset.name}</span>
-                  </button>
+                    <button
+                      type='button'
+                      disabled={!canEdit || musicMutation.isPending}
+                      onClick={() => {
+                        preview.stopPreview();
+                        void musicMutation.mutateAsync({
+                          action: 'set',
+                          asset: {source: asset.source, id: asset.id},
+                          volume: asset.default_volume,
+                          loop: true,
+                        }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
+                      }}
+                      className='inline-flex items-center gap-1.5 px-2.5 py-1.5 transition-colors hover:bg-surface-3/60 disabled:cursor-not-allowed disabled:opacity-50'
+                    >
+                      {(asset.emoji) ? <span aria-hidden>{asset.emoji}</span> : null}
+                      <span>{asset.name}</span>
+                    </button>
+                    <button
+                      type='button'
+                      aria-label={t((previewing) ? 'tabletop.stop_preview' : 'tabletop.preview_sound', {name: asset.name})}
+                      title={t((previewing) ? 'tabletop.stop_preview' : 'tabletop.preview_sound', {name: asset.name})}
+                      onClick={() => preview.togglePreview({
+                        key,
+                        url: asset.url,
+                        volume: asset.default_volume,
+                        loop: true,
+                      })}
+                      className={cn(
+                        'inline-flex w-7 shrink-0 items-center justify-center border-l transition-colors',
+                        (selected) ? 'border-brand/35' : 'border-line',
+                        (previewing)
+                          ? 'bg-brand/20 text-brand-text'
+                          : 'text-muted hover:bg-surface-3 hover:text-white',
+                      )}
+                    >
+                      {(loading) ? <Spinner className='size-3'/> : (previewing) ? <Square aria-hidden className='size-2.5 fill-current'/> : <Headphones aria-hidden className='size-3'/>}
+                    </button>
+                  </div>
                 );
               })}
             </div>
@@ -759,12 +1122,15 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                         key={`queue-${track.id}`}
                         type='button'
                         disabled={!canEdit || musicMutation.isPending}
-                        onClick={() => void musicMutation.mutateAsync({
-                          action: 'set',
-                          asset: {source: 'queue', id: track.id},
-                          volume: 75,
-                          loop: true,
-                        }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
+                        onClick={() => {
+                          preview.stopPreview();
+                          void musicMutation.mutateAsync({
+                            action: 'set',
+                            asset: {source: 'queue', id: track.id},
+                            volume: 75,
+                            loop: true,
+                          }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
+                        }}
                         className={cn(
                           'inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-50',
                           (selected)
@@ -781,22 +1147,55 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
               </div>
             ) : null}
           </div>
-        </Panel>
+        </MixerCard>
 
         {/* Ambience Multi-Layer Blender */}
-        <Panel
+        <MixerCard
           title={t('tabletop.ambience_title')}
-          actions={(
-            <div className='flex items-center gap-2'>
-              {(data.locked && !canEdit) ? (
-                <span className='inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface-2 px-2 py-0.5 text-xs text-muted'>
-                  <Lock aria-hidden className='size-3 text-brand-text'/>
-                  <span>{t('tabletop.lock_locked_readonly')}</span>
+          lockedBadge={(data.locked && !canEdit) ? (
+            <span className='inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface-2 px-2 py-0.5 text-xs text-muted'>
+              <Lock aria-hidden className='size-3 text-brand-text'/>
+              <span>{t('tabletop.lock_locked_readonly')}</span>
+            </span>
+          ) : null}
+          slots={(
+            <SlotUsageInline
+              guildUsed={data.guild_assets.length}
+              guildMax={guildAssetsMax}
+              userUsed={data.user_assets.length}
+              userMax={userAssetsMax}
+            />
+          )}
+          topRight={(
+            <button
+              type='button'
+              onClick={() => setAddAssetRequest({mode: (audioGeneratorAvailable) ? 'generate' : 'file', kind: 'ambience'})}
+              className='btn btn-sm btn-secondary whitespace-nowrap'
+            >
+              <Plus aria-hidden className='size-3.5'/>
+              <span>{t('tabletop.generate_ambience_btn')}</span>
+            </button>
+          )}
+        >
+          <div className='space-y-3'>
+            <div className='flex flex-wrap items-center justify-between gap-2'>
+              <div className='flex flex-wrap items-center gap-1.5'>
+                <span className={cn(
+                  'rounded-full bg-deep px-2 py-0.5 font-mono text-xs tabular-nums',
+                  slotUsageTone(activeAmbience.length, data.limits.ambience_max),
+                )}>
+                  {t('tabletop.layers_active', {count: activeAmbience.length, max: data.limits.ambience_max})}
                 </span>
-              ) : null}
-              <span className='rounded-full bg-deep px-2 py-0.5 font-mono text-xs text-muted tabular-nums'>
-                {activeAmbience.length} / {data.limits.ambience_max}
-              </span>
+                {(!data.limits.guild_premium) ? (
+                  <Link
+                    to={Routes.DASHBOARD_PREMIUM}
+                    className='inline-flex items-center gap-1 rounded-full bg-[#f0b232]/15 px-2 py-0.5 text-xs font-medium text-[#f0b232] transition-colors hover:bg-[#f0b232]/25'
+                  >
+                    <Crown aria-hidden className='size-3'/>
+                    <span>{t('tabletop.ambience_premium_badge', {max: 4})}</span>
+                  </Link>
+                ) : null}
+              </div>
               {(activeAmbience.length > 0) ? (
                 <button
                   type='button'
@@ -809,41 +1208,59 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                 </button>
               ) : null}
             </div>
-          )}
-        >
-          <div className='space-y-3'>
+
             {(activeAmbience.length > 0) ? (
               <div className='space-y-2'>
-                {activeAmbience.map((layer) => (
-                  <div key={layer.id} className='rounded-xl border border-line bg-deep p-2.5'>
-                    <div className='flex items-center justify-between gap-2'>
-                      <div className='flex min-w-0 items-center gap-2'>
-                        <span aria-hidden>{layer.emoji || '🌿'}</span>
-                        <span className='truncate text-sm font-medium text-fg'>{layer.title}</span>
+                {activeAmbience.map((layer) => {
+                  const matchedAsset = ambienceAssets.find((a) => a.source === layer.source && a.id === layer.asset_id);
+                  const hasVariants = (matchedAsset?.variants?.length ?? 0) > 1;
+                  return (
+                    <div key={layer.id} className='rounded-xl border border-line bg-deep p-2.5'>
+                      <div className='flex items-center justify-between gap-2'>
+                        <div className='flex min-w-0 items-center gap-2'>
+                          <span aria-hidden>{layer.emoji || '🌿'}</span>
+                          <span className='truncate text-sm font-medium text-fg'>{layer.title}</span>
+                        </div>
+                        <div className='flex shrink-0 items-center gap-2'>
+                          <span className='w-10 text-right font-mono text-xs text-muted tabular-nums'>{layer.volume}%</span>
+                          {(hasVariants) ? (
+                            <button
+                              type='button'
+                              aria-label={t('tabletop.shuffle_variant')}
+                              title={t('tabletop.shuffle_variant')}
+                              disabled={!canEdit || ambienceMutation.isPending}
+                              onClick={() => void ambienceMutation.mutateAsync({
+                                action: 'set',
+                                asset: {source: layer.source, id: layer.asset_id},
+                                volume: layer.volume,
+                              }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
+                              className='inline-flex size-6 items-center justify-center rounded-md text-subtle transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-50'
+                            >
+                              <Shuffle aria-hidden className='size-3.5'/>
+                            </button>
+                          ) : null}
+                          <button
+                            type='button'
+                            aria-label={t('common.remove')}
+                            disabled={!canEdit || ambienceMutation.isPending}
+                            onClick={() => void ambienceMutation.mutateAsync({action: 'remove', layer_id: layer.id})}
+                            className='inline-flex size-6 items-center justify-center rounded-md text-subtle transition-colors hover:bg-surface-2 hover:text-danger-text disabled:opacity-50'
+                          >
+                            <Trash2 aria-hidden className='size-3.5'/>
+                          </button>
+                        </div>
                       </div>
-                      <div className='flex items-center gap-2'>
-                        <span className='font-mono text-xs text-muted tabular-nums'>{layer.volume}%</span>
-                        <button
-                          type='button'
-                          aria-label={t('common.remove')}
-                          disabled={!canEdit || ambienceMutation.isPending}
-                          onClick={() => void ambienceMutation.mutateAsync({action: 'remove', layer_id: layer.id})}
-                          className='text-subtle hover:text-danger-text'
-                        >
-                          <Trash2 aria-hidden className='size-3.5'/>
-                        </button>
-                      </div>
+                      <TabletopRangeSlider
+                        value={layer.volume}
+                        ariaLabel={layer.title}
+                        disabled={!canEdit}
+                        tone='success'
+                        onCommit={(next) => void ambienceMutation.mutateAsync({action: 'volume', layer_id: layer.id, volume: next})}
+                        className='mt-2 w-full'
+                      />
                     </div>
-                    <TabletopRangeSlider
-                      value={layer.volume}
-                      ariaLabel={layer.title}
-                      disabled={!canEdit}
-                      tone='success'
-                      onCommit={(next) => void ambienceMutation.mutateAsync({action: 'volume', layer_id: layer.id, volume: next})}
-                      className='mt-2 w-full'
-                    />
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <p className='rounded-xl border border-line bg-deep px-3 py-4 text-center text-xs text-muted'>
@@ -855,89 +1272,153 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
               {ambienceAssets.map((asset) => {
                 const layerKey = `${asset.source}:${asset.id}`;
                 const active = activeAmbience.some((l) => l.id === layerKey);
+                const previewing = preview.previewingKey === layerKey;
+                const loading = preview.loadingKey === layerKey;
+                const cued = preview.cuedVariants[layerKey];
+                const hasVariants = (asset.variants?.length ?? 0) > 1;
                 return (
-                  <button
+                  <div
                     key={layerKey}
-                    type='button'
-                    disabled={!canEdit || ambienceMutation.isPending}
-                    onClick={() => {
-                      if (active) {
-                        void ambienceMutation.mutateAsync({action: 'remove', layer_id: layerKey})
-                          .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
-                      } else {
-                        void ambienceMutation.mutateAsync({
-                          action: 'set',
-                          asset: {source: asset.source, id: asset.id},
-                          volume: asset.default_volume,
-                        }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
-                      }
-                    }}
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-50',
+                      'inline-flex items-stretch overflow-hidden rounded-lg border text-xs font-medium transition-colors',
                       (active)
                         ? 'border-success/45 bg-success/15 text-success-text'
-                        : 'border-line bg-surface-2 text-fg hover:bg-surface-3',
+                        : 'border-line bg-surface-2 text-fg',
                     )}
                   >
-                    {(asset.emoji) ? <span aria-hidden>{asset.emoji}</span> : <Waves aria-hidden className='size-3.5'/>}
-                    <span>{asset.name}</span>
-                  </button>
+                    <button
+                      type='button'
+                      disabled={!canEdit || ambienceMutation.isPending}
+                      onClick={() => {
+                        preview.stopPreview();
+                        if (active) {
+                          void ambienceMutation.mutateAsync({action: 'remove', layer_id: layerKey})
+                            .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
+                        } else {
+                          const cuedVariantUrl = preview.consumeCuedVariant(layerKey);
+                          void ambienceMutation.mutateAsync({
+                            action: 'set',
+                            asset: {source: asset.source, id: asset.id},
+                            volume: asset.default_volume,
+                            ...(cuedVariantUrl ? {variant_url: cuedVariantUrl} : {}),
+                          }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
+                        }
+                      }}
+                      className='inline-flex items-center gap-1.5 px-2.5 py-1.5 transition-colors hover:bg-surface-3/60 disabled:cursor-not-allowed disabled:opacity-50'
+                    >
+                      {(asset.emoji) ? <span aria-hidden>{asset.emoji}</span> : <Waves aria-hidden className='size-3.5'/>}
+                      <span>{asset.name}</span>
+                      {(cued) ? (
+                        <span
+                          title={t('tabletop.variant_cued', {index: cued.index, total: cued.total})}
+                          className='font-mono text-brand-text tabular-nums'
+                        >
+                          #{cued.index}/{cued.total}
+                        </span>
+                      ) : (hasVariants) ? (
+                        <Shuffle aria-hidden className='size-3 opacity-65'/>
+                      ) : null}
+                    </button>
+                    <button
+                      type='button'
+                      aria-label={t((previewing) ? 'tabletop.stop_preview' : 'tabletop.preview_sound', {name: asset.name})}
+                      title={t((previewing) ? 'tabletop.stop_preview' : 'tabletop.preview_sound', {name: asset.name})}
+                      onClick={() => preview.togglePreview({
+                        key: layerKey,
+                        url: asset.url,
+                        variants: asset.variants ?? undefined,
+                        volume: asset.default_volume,
+                        loop: true,
+                      })}
+                      className={cn(
+                        'inline-flex w-7 shrink-0 items-center justify-center border-l transition-colors',
+                        (active) ? 'border-success/35' : 'border-line',
+                        (previewing)
+                          ? 'bg-brand/20 text-brand-text'
+                          : 'text-muted hover:bg-surface-3 hover:text-white',
+                      )}
+                    >
+                      {(loading) ? <Spinner className='size-3'/> : (previewing) ? <Square aria-hidden className='size-2.5 fill-current'/> : <Headphones aria-hidden className='size-3'/>}
+                    </button>
+                  </div>
                 );
               })}
             </div>
           </div>
-        </Panel>
+        </MixerCard>
       </div>
 
       {/* Collaborative SFX & Discord Soundboard Pad Grid */}
-      <Panel
+      <MixerCard
         title={t('tabletop.sfx_title')}
         description={lastTriggeredNotice || t('tabletop.sfx_description')}
-        actions={(
+        slots={(
+          <SlotUsageInline
+            guildUsed={data.guild_assets.length}
+            guildMax={guildAssetsMax}
+            userUsed={data.user_assets.length}
+            userMax={userAssetsMax}
+          />
+        )}
+        topRight={(
+          <button
+            type='button'
+            onClick={() => setAddAssetRequest({mode: (audioGeneratorAvailable) ? 'generate' : 'file', kind: 'sfx'})}
+            className='btn btn-sm btn-secondary shrink-0 whitespace-nowrap'
+          >
+            <Plus aria-hidden className='size-3.5'/>
+            <span>{t('tabletop.generate_sfx_btn')}</span>
+          </button>
+        )}
+      >
+        <div className='mb-3 flex flex-wrap items-center justify-between gap-2'>
+          {/* Stationary 6-source filter bar */}
+          <div className='flex flex-wrap gap-1.5'>
+            {(['all', 'pinned', 'discord_soundboard', 'starter', 'guild', 'user'] as const).map((tab) => (
+              <button
+                key={tab}
+                type='button'
+                onClick={() => setSfxFilter(tab)}
+                className={cn(
+                  'inline-flex min-h-8 items-center rounded-lg border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors',
+                  (sfxFilter === tab)
+                    ? 'border-line-strong bg-surface-3 text-white'
+                    : 'border-line bg-deep text-muted hover:text-fg',
+                )}
+              >
+                <span>{t(`tabletop.source_${tab}`)}</span>
+                {(tab === 'pinned' && pinnedSfx.length > 0) ? (
+                  <span className='ml-1.5 font-mono text-xs opacity-75 tabular-nums'>{pinnedSfx.length}</span>
+                ) : null}
+              </button>
+            ))}
+          </div>
+
           <div className='flex w-full flex-wrap items-center gap-2 sm:w-auto'>
-            <div className='relative min-w-0 flex-1 sm:w-48 sm:flex-none'>
+            <div className='relative min-w-0 flex-1 sm:w-44 sm:flex-none'>
               <Search aria-hidden className='pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-subtle'/>
               <input
                 type='text'
                 value={sfxSearch}
                 onChange={(event) => setSfxSearch(event.target.value)}
                 placeholder={t('tabletop.sfx_search')}
-                className='w-full rounded-lg border border-line bg-deep py-1 pr-2.5 pl-8 text-xs text-fg placeholder:text-subtle focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none'
+                className='w-full rounded-lg border border-line bg-deep py-1.5 pr-2.5 pl-8 text-xs text-fg placeholder:text-subtle focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none'
               />
             </div>
             <button
               type='button'
               disabled={!data.in_bot_voice || sfxMutation.isPending}
-              onClick={() => void sfxMutation.mutateAsync({action: 'stop_all'})
-                .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
+              onClick={() => {
+                preview.stopPreview();
+                void sfxMutation.mutateAsync({action: 'stop_all'})
+                  .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
+              }}
               className='btn btn-sm btn-secondary shrink-0 whitespace-nowrap'
             >
               <Square aria-hidden className='size-3.5'/>
               <span>{t('tabletop.stop_sfx')}</span>
             </button>
           </div>
-        )}
-      >
-        {/* Stationary 6-source filter bar */}
-        <div className='mb-3 flex flex-wrap gap-1.5'>
-          {(['all', 'pinned', 'discord_soundboard', 'starter', 'guild', 'user'] as const).map((tab) => (
-            <button
-              key={tab}
-              type='button'
-              onClick={() => setSfxFilter(tab)}
-              className={cn(
-                'inline-flex min-h-8 items-center rounded-lg border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors',
-                (sfxFilter === tab)
-                  ? 'border-line-strong bg-surface-3 text-white'
-                  : 'border-line bg-deep text-muted hover:text-fg',
-              )}
-            >
-              <span>{t(`tabletop.source_${tab}`)}</span>
-              {(tab === 'pinned' && pinnedSfx.length > 0) ? (
-                <span className='ml-1.5 font-mono text-xs opacity-75 tabular-nums'>{pinnedSfx.length}</span>
-              ) : null}
-            </button>
-          ))}
         </div>
 
         {(visibleSfx.length === 0) ? (
@@ -949,23 +1430,25 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
             {(discordGuildPads.length > 0) ? (
               <div>
                 <h3 className='mb-2 text-xs font-semibold text-muted'>{t('tabletop.soundboard_guild')}</h3>
-                <SfxPadGrid pads={discordGuildPads} hotkeyStart={1} activeTriggers={activeTriggers} reducedMotion={reducedMotion} disabled={!data.in_bot_voice} onTrigger={(p) => void fireSfx(p)}/>
+                <SfxPadGrid pads={discordGuildPads} hotkeyStart={1} activeTriggers={activeTriggers} preview={preview} reducedMotion={reducedMotion} disabled={!data.in_bot_voice} onTrigger={(p) => void fireSfx(p)}/>
               </div>
             ) : null}
             {(discordDefaultPads.length > 0) ? (
               <div>
                 <h3 className='mb-2 text-xs font-semibold text-muted'>{t('tabletop.soundboard_default')}</h3>
-                <SfxPadGrid pads={discordDefaultPads} hotkeyStart={discordGuildPads.length + 1} activeTriggers={activeTriggers} reducedMotion={reducedMotion} disabled={!data.in_bot_voice} onTrigger={(p) => void fireSfx(p)}/>
+                <SfxPadGrid pads={discordDefaultPads} hotkeyStart={discordGuildPads.length + 1} activeTriggers={activeTriggers} preview={preview} reducedMotion={reducedMotion} disabled={!data.in_bot_voice} onTrigger={(p) => void fireSfx(p)}/>
               </div>
             ) : null}
           </div>
         ) : (
-          <SfxPadGrid pads={visibleSfx} hotkeyStart={1} activeTriggers={activeTriggers} reducedMotion={reducedMotion} disabled={!data.in_bot_voice} onTrigger={(p) => void fireSfx(p)}/>
+          <SfxPadGrid pads={visibleSfx} hotkeyStart={1} activeTriggers={activeTriggers} preview={preview} reducedMotion={reducedMotion} disabled={!data.in_bot_voice} onTrigger={(p) => void fireSfx(p)}/>
         )}
-      </Panel>
+      </MixerCard>
 
+      {addAssetModal}
       {(saveSceneOpen) ? (
         <SaveSceneModal
+          slotCounts={sceneSlots}
           pending={createSceneMutation.isPending}
           availableSfx={allSfx}
           onClose={() => setSaveSceneOpen(false)}
@@ -974,7 +1457,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
               target,
               body: {
                 name,
-                icon: icon || '🎭',
+                emoji: icon || '🎭',
                 crossfade_ms: (data.limits.scene_crossfade) ? 2000 : 0,
                 music: (activeMusic) ? {source: activeMusic.source, id: activeMusic.id, volume: activeMusic.volume} : null,
                 ambience: activeAmbience.map((l) => ({source: l.source, id: l.asset_id, volume: l.volume})),
@@ -990,10 +1473,44 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
   );
 }
 
+function MixerCard({
+  title,
+  description,
+  slots,
+  lockedBadge,
+  topRight,
+  children,
+}: {
+  title: ReactNode,
+  description?: ReactNode,
+  slots?: ReactNode,
+  lockedBadge?: ReactNode,
+  topRight?: ReactNode,
+  children: ReactNode,
+}) {
+  return (
+    <section className='card p-4 sm:p-5'>
+      <div className='mb-3.5 flex items-start justify-between gap-3'>
+        <div className='min-w-0 flex-1'>
+          <div className='flex flex-wrap items-center gap-2'>
+            <h2 className='text-lg font-semibold text-white'>{title}</h2>
+            {lockedBadge}
+          </div>
+          {(description) ? <p className='mt-0.5 text-sm text-muted'>{description}</p> : null}
+          {(slots) ? <div className='mt-1'>{slots}</div> : null}
+        </div>
+        {(topRight) ? <div className='shrink-0'>{topRight}</div> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
 function SfxPadGrid({
   pads,
   hotkeyStart,
   activeTriggers,
+  preview,
   reducedMotion,
   disabled,
   onTrigger,
@@ -1001,6 +1518,7 @@ function SfxPadGrid({
   pads: ReadonlyArray<TabletopSfxPadItem>,
   hotkeyStart: number,
   activeTriggers: Record<string, {by: string, until: number}>,
+  preview: LocalPreviewControls,
   reducedMotion: boolean,
   disabled: boolean,
   onTrigger: (pad: TabletopSfxPadItem) => void,
@@ -1011,42 +1529,102 @@ function SfxPadGrid({
       {pads.map((pad, idx) => {
         const hotkey = hotkeyStart + idx;
         const active = activeTriggers[pad.key];
+        const previewing = preview.previewingKey === pad.key;
+        const loading = preview.loadingKey === pad.key;
+        const cued = preview.cuedVariants[pad.key];
         const sourceLabel = (pad.source === 'discord_soundboard')
           ? t((pad.discordGroup === 'guild') ? 'tabletop.badge_sb_guild' : 'tabletop.badge_sb_default')
           : (pad.source === 'queue')
             ? t('tabletop.from_queue')
             : t(`tabletop.source_${pad.source}`);
         return (
-          <button
+          <div
             key={pad.key}
-            type='button'
-            disabled={disabled}
-            onClick={() => onTrigger(pad)}
             className={cn(
-              'group relative flex min-h-[4.5rem] flex-col justify-between rounded-xl border p-3 text-left disabled:cursor-not-allowed disabled:opacity-50',
-              (!reducedMotion) && 'transition-colors active:scale-[0.99]',
+              'group relative flex min-h-[4.75rem] flex-col justify-between rounded-xl border p-3 text-left',
+              (!reducedMotion) && 'transition-colors',
               (active)
                 ? 'border-brand bg-brand/18 text-white'
-                : 'border-board-edge bg-board-well text-fg hover:border-brand/50 hover:bg-surface-2',
+                : (previewing)
+                  ? 'border-brand/60 bg-surface-2 text-fg'
+                  : 'border-board-edge bg-board-well text-fg hover:border-brand/50 hover:bg-surface-2',
             )}
           >
-            <div className='flex items-start justify-between gap-2'>
-              <span aria-hidden className='text-lg leading-none'>{pad.emoji || '🔊'}</span>
-              {(active) ? (
-                <Volume2 aria-hidden className='size-3.5 shrink-0 text-brand-text'/>
-              ) : (hotkey >= 1 && hotkey <= 9) ? (
-                <span className='hidden rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-xs text-subtle tabular-nums sm:inline-block'>
-                  {hotkey}
-                </span>
-              ) : (
-                <Zap aria-hidden className='size-3.5 text-subtle transition-colors group-hover:text-brand-text'/>
+            <button
+              type='button'
+              aria-label={pad.name}
+              disabled={disabled}
+              onClick={() => onTrigger(pad)}
+              className={cn(
+                'absolute inset-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed',
+                (!reducedMotion) && 'active:scale-[0.99]',
               )}
+            />
+            <div className='pointer-events-none relative z-10 flex items-start justify-between gap-2'>
+              <span aria-hidden className={cn('text-lg leading-none', (disabled) && 'opacity-50')}>
+                {pad.emoji || '🔊'}
+              </span>
+              <div className='pointer-events-auto flex shrink-0 items-center gap-1'>
+                {(active) ? (
+                  <Volume2 aria-hidden className='size-3.5 shrink-0 text-brand-text'/>
+                ) : (hotkey >= 1 && hotkey <= 9) ? (
+                  <span className={cn(
+                    'hidden rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-xs text-subtle tabular-nums sm:inline-block',
+                    (disabled) && 'opacity-50',
+                  )}>
+                    {hotkey}
+                  </span>
+                ) : (
+                  <Zap aria-hidden className={cn('size-3.5 text-subtle transition-colors group-hover:text-brand-text', (disabled) && 'opacity-50')}/>
+                )}
+                <button
+                  type='button'
+                  aria-label={t((previewing) ? 'tabletop.stop_preview' : 'tabletop.preview_sound', {name: pad.name})}
+                  title={t((previewing) ? 'tabletop.stop_preview' : 'tabletop.preview_sound', {name: pad.name})}
+                  onClick={() => preview.togglePreview({
+                    key: pad.key,
+                    url: pad.url,
+                    variants: pad.variants,
+                    volume: pad.defaultVolume,
+                    loop: false,
+                  })}
+                  className={cn(
+                    'inline-flex size-6 items-center justify-center rounded-md border transition-colors',
+                    (previewing)
+                      ? 'border-brand/50 bg-brand/20 text-brand-text'
+                      : 'border-line bg-surface text-muted hover:border-line-strong hover:text-white',
+                  )}
+                >
+                  {(loading) ? (
+                    <Spinner className='size-3'/>
+                  ) : (previewing) ? (
+                    <Square aria-hidden className='size-2.5 fill-current'/>
+                  ) : (
+                    <Headphones aria-hidden className='size-3'/>
+                  )}
+                </button>
+              </div>
             </div>
-            <div className='mt-2 min-w-0'>
+            <div className={cn('pointer-events-none relative z-10 mt-2 min-w-0', (disabled) && 'opacity-50')}>
               <p className='truncate text-sm font-semibold text-white'>{pad.name}</p>
-              <p className='truncate text-xs text-subtle'>{(active) ? active.by : sourceLabel}</p>
+              <p className='flex items-center gap-1 truncate text-xs text-subtle'>
+                <span className='truncate'>{(active) ? active.by : sourceLabel}</span>
+                {(!active && cued) ? (
+                  <span
+                    title={t('tabletop.variant_cued', {index: cued.index, total: cued.total})}
+                    className='inline-flex shrink-0 items-center font-mono text-xs font-medium text-brand-text tabular-nums'
+                  >
+                    #{cued.index}/{cued.total}
+                  </span>
+                ) : (!active && pad.variantCount && pad.variantCount > 1) ? (
+                  <span title={t('tabletop.variants_badge', {count: pad.variantCount})} className='inline-flex shrink-0 items-center gap-0.5 font-mono text-xs opacity-80 tabular-nums'>
+                    <Shuffle aria-hidden className='size-2.5'/>
+                    <span>×{pad.variantCount}</span>
+                  </span>
+                ) : null}
+              </p>
             </div>
-          </button>
+          </div>
         );
       })}
     </div>
@@ -1100,11 +1678,93 @@ function TabletopRangeSlider({
   );
 }
 
+function computeUserCredits(meCredits: MeCredits | undefined, fallbackInfinite?: boolean): number | null {
+  if (meCredits) {
+    if (meCredits.balance === null) {
+      return Number.POSITIVE_INFINITY;
+    }
+    return Math.max(
+      0,
+      (meCredits.balance.weekly_left || 0)
+        + (meCredits.balance.rollover_left || 0)
+        + (meCredits.balance.refill_left || 0),
+    );
+  }
+  if (fallbackInfinite) {
+    return Number.POSITIVE_INFINITY;
+  }
+  return null;
+}
+
+function AudioCreditsBadge({ guildId }: {guildId: string}) {
+  const { t } = useI18n();
+  const meCreditsQuery = useMeCreditsQuery();
+  const guildCreditsQuery = useGuildCreditsQuery(guildId);
+  const userCredits = computeUserCredits(meCreditsQuery.data);
+  const serverCredits = (guildCreditsQuery.data)
+    ? Math.max(0, guildCreditsQuery.data.balance.refill_left || 0)
+    : null;
+  const userText = (userCredits === null)
+    ? (meCreditsQuery.isError ? '—' : '…')
+    : ((!Number.isFinite(userCredits)) ? t('tabletop.credits_unlimited') : formatNumber(userCredits));
+  const serverText = (serverCredits === null)
+    ? (guildCreditsQuery.isError ? '—' : '…')
+    : formatNumber(serverCredits);
+
+  return (
+    <Link
+      to={Routes.DASHBOARD_PREMIUM}
+      className='inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-deep px-2.5 py-1 text-xs text-fg tabular-nums transition-colors hover:border-brand/45 hover:bg-surface-2'
+    >
+      <Coins aria-hidden className='size-3.5 shrink-0 text-brand-text'/>
+      <span className='font-medium text-muted'>{t('tabletop.credits_badge_label')}</span>
+      <span aria-hidden className='text-subtle'>·</span>
+      <span>{t('tabletop.credits_you_count', {credits: userText})}</span>
+      <span aria-hidden className='text-subtle'>·</span>
+      <span>{t('tabletop.credits_server_count', {credits: serverText})}</span>
+    </Link>
+  );
+}
+
+function ServerPremiumNote({ children }: {children: ReactNode}) {
+  const { t } = useI18n();
+  const staff = useGuildScope() === 'admin';
+  return (
+    <p className='mt-3 flex items-start gap-2 rounded-md border border-[#f0b232]/30 bg-[#f0b232]/10 px-3 py-2 text-xs text-fg'>
+      <Crown aria-hidden className='mt-px size-3.5 shrink-0 text-[#f0b232]'/>
+      <span>
+        {children}{' '}
+        {(staff) ? (
+          t('music.premium_feature')
+        ) : (
+          <Link to={Routes.DASHBOARD_PREMIUM} className='font-medium text-brand-text hover:underline'>{t('music.give_slot')}</Link>
+        )}
+      </span>
+    </p>
+  );
+}
+
+function UserPremiumNote({ children }: {children: ReactNode}) {
+  const { t } = useI18n();
+  return (
+    <p className='mt-2.5 flex items-start gap-2 rounded-md border border-[#f0b232]/30 bg-[#f0b232]/10 px-3 py-2 text-xs text-fg'>
+      <Crown aria-hidden className='mt-px size-3.5 shrink-0 text-[#f0b232]'/>
+      <span>
+        {children}{' '}
+        <Link to={Routes.DASHBOARD_PREMIUM} className='font-medium text-brand-text hover:underline'>{t('tabletop.see_plans')}</Link>
+      </span>
+    </p>
+  );
+}
+
 function LibraryAssetGroup({
   title,
   count,
+  countTone,
   assets,
   emptyText,
+  preview,
+  footer,
   canManage,
   onUse,
   onEdit,
@@ -1112,8 +1772,11 @@ function LibraryAssetGroup({
 }: {
   title: string,
   count: string,
+  countTone?: string,
   assets: ReadonlyArray<AudioAsset>,
   emptyText: string,
+  preview: LocalPreviewControls,
+  footer?: ReactNode,
   canManage: (asset: AudioAsset) => boolean,
   onUse: (asset: AudioAsset) => void,
   onEdit: (asset: AudioAsset) => void,
@@ -1124,65 +1787,98 @@ function LibraryAssetGroup({
     <div className='space-y-2.5'>
       <div className='flex items-center justify-between'>
         <h3 className='text-sm font-semibold text-white'>{title}</h3>
-        <span className='rounded-full bg-deep px-2 py-0.5 font-mono text-xs text-muted tabular-nums'>{count}</span>
+        <span className={cn('rounded-full bg-deep px-2 py-0.5 font-mono text-xs tabular-nums', countTone ?? 'text-muted')}>{count}</span>
       </div>
       {(assets.length === 0) ? (
         <p className='rounded-xl border border-line bg-deep px-3 py-5 text-center text-xs text-muted'>{emptyText}</p>
       ) : (
         <div className='space-y-1.5'>
-          {assets.map((asset) => (
-            <div key={`${asset.source}-${asset.id}`} className='flex items-center justify-between gap-2 rounded-xl border border-line bg-deep px-3 py-2'>
-              <div className='flex min-w-0 items-center gap-2.5'>
-                <span aria-hidden className='text-base'>
-                  {asset.emoji || ((asset.kind === 'music') ? '🎵' : (asset.kind === 'ambience') ? '🌿' : '🔊')}
-                </span>
-                <div className='min-w-0'>
-                  <p className='truncate text-sm font-medium text-fg'>{asset.name}</p>
-                  <p className='text-xs text-subtle'>
-                    {t(`tabletop.kind_${asset.kind}`)} • {asset.default_volume}%
-                  </p>
+          {assets.map((asset) => {
+            const key = `${asset.source}:${asset.id}`;
+            const previewing = preview.previewingKey === key;
+            const loading = preview.loadingKey === key;
+            return (
+              <div key={`${asset.source}-${asset.id}`} className='flex items-center justify-between gap-2 rounded-xl border border-line bg-deep px-3 py-2'>
+                <div className='flex min-w-0 items-center gap-2.5'>
+                  <span aria-hidden className='text-base'>
+                    {asset.emoji || ((asset.kind === 'music') ? '🎵' : (asset.kind === 'ambience') ? '🌿' : '🔊')}
+                  </span>
+                  <div className='min-w-0'>
+                    <p className='truncate text-sm font-medium text-fg'>{asset.name}</p>
+                    <p className='text-xs text-subtle'>
+                      {t(`tabletop.kind_${asset.kind}`)} • {asset.default_volume}%
+                    </p>
+                  </div>
+                </div>
+                <div className='flex shrink-0 items-center gap-1'>
+                  <button
+                    type='button'
+                    aria-label={t((previewing) ? 'tabletop.stop_preview' : 'tabletop.preview_sound', {name: asset.name})}
+                    title={t((previewing) ? 'tabletop.stop_preview' : 'tabletop.preview_sound', {name: asset.name})}
+                    onClick={() => preview.togglePreview({
+                      key,
+                      url: asset.url,
+                      variants: asset.variants ?? undefined,
+                      volume: asset.default_volume,
+                      loop: asset.kind !== 'sfx',
+                    })}
+                    className={cn(
+                      'btn btn-sm size-8 p-0',
+                      (previewing) ? 'border border-brand/45 bg-brand/15 text-brand-text' : 'btn-ghost text-muted hover:text-white',
+                    )}
+                  >
+                    {(loading) ? <Spinner className='size-3.5'/> : (previewing) ? <Square aria-hidden className='size-3 fill-current'/> : <Headphones aria-hidden className='size-3.5'/>}
+                  </button>
+                  <button type='button' onClick={() => onUse(asset)} className='btn btn-sm btn-secondary'>
+                    {(asset.kind === 'sfx') ? <Flame aria-hidden className='size-3.5'/> : <Play aria-hidden className='size-3.5'/>}
+                    <span>{t((asset.kind === 'sfx') ? 'tabletop.trigger' : 'tabletop.load')}</span>
+                  </button>
+                  {(canManage(asset)) ? (
+                    <>
+                      <button
+                        type='button'
+                        aria-label={t('tabletop.edit_sound')}
+                        onClick={() => onEdit(asset)}
+                        className='btn btn-sm btn-ghost text-muted hover:text-white'
+                      >
+                        <Pencil aria-hidden className='size-3.5'/>
+                      </button>
+                      <button
+                        type='button'
+                        aria-label={t('common.delete')}
+                        onClick={() => onDelete(asset)}
+                        className='btn btn-sm btn-ghost text-muted hover:text-danger-text'
+                      >
+                        <Trash2 aria-hidden className='size-3.5'/>
+                      </button>
+                    </>
+                  ) : null}
                 </div>
               </div>
-              <div className='flex shrink-0 items-center gap-1'>
-                <button type='button' onClick={() => onUse(asset)} className='btn btn-sm btn-secondary'>
-                  {(asset.kind === 'sfx') ? <Flame aria-hidden className='size-3.5'/> : <Play aria-hidden className='size-3.5'/>}
-                  <span>{t((asset.kind === 'sfx') ? 'tabletop.trigger' : 'tabletop.load')}</span>
-                </button>
-                {(canManage(asset)) ? (
-                  <>
-                    <button
-                      type='button'
-                      aria-label={t('tabletop.edit_sound')}
-                      onClick={() => onEdit(asset)}
-                      className='btn btn-sm btn-ghost text-muted hover:text-white'
-                    >
-                      <Pencil aria-hidden className='size-3.5'/>
-                    </button>
-                    <button
-                      type='button'
-                      aria-label={t('common.delete')}
-                      onClick={() => onDelete(asset)}
-                      className='btn btn-sm btn-ghost text-muted hover:text-danger-text'
-                    >
-                      <Trash2 aria-hidden className='size-3.5'/>
-                    </button>
-                  </>
-                ) : null}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
+      {footer}
     </div>
   );
 }
 
+interface TargetSlotCounts {
+  userUsed: number,
+  userMax: number,
+  guildUsed: number,
+  guildMax: number,
+}
+
 function SaveSceneModal({
+  slotCounts,
   pending,
   availableSfx,
   onClose,
   onSubmit,
 }: {
+  slotCounts?: TargetSlotCounts,
   pending: boolean,
   availableSfx: ReadonlyArray<TabletopSfxPadItem>,
   onClose: () => void,
@@ -1271,8 +1967,12 @@ function SaveSceneModal({
                 onChange={(e) => setTarget(e.target.value as 'guild' | 'user')}
                 className='w-full rounded-lg border border-line bg-deep px-3 py-2 text-sm text-fg focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none'
               >
-                <option value='guild'>{t('tabletop.scope_guild')}</option>
-                <option value='user'>{t('tabletop.scope_user')}</option>
+                <option value='guild'>
+                  {slotCounts ? `${t('tabletop.scope_guild')} (${slotCounts.guildUsed}/${slotCounts.guildMax})` : t('tabletop.scope_guild')}
+                </option>
+                <option value='user'>
+                  {slotCounts ? `${t('tabletop.scope_user')} (${slotCounts.userUsed}/${slotCounts.userMax})` : t('tabletop.scope_user')}
+                </option>
               </select>
             </div>
           </div>
@@ -1316,18 +2016,40 @@ function SaveSceneModal({
   );
 }
 
-function AddAudioAssetModal({
+export function AddAudioAssetModal({
+  guildId,
+  slotCounts,
   pending,
+  initialSourceMode = 'file',
+  initialKind = 'music',
+  generateOnly = false,
+  queueOption,
   sfxGeneratorAvailable,
+  elevenlabsAvailable = true,
+  stableAudioAvailable = true,
+  sfxCreditsPerSecond = CREDITS_PER_SFX_SECOND,
+  musicCreditsPerSecond = CREDITS_PER_MUSIC_SECOND,
+  userHasSfxCredits,
   onClose,
   onSubmitUrl,
   onSubmitFile,
   onSubmitGenerate,
 }: {
+  guildId?: string,
+  slotCounts?: TargetSlotCounts,
   pending: boolean,
+  initialSourceMode?: 'file' | 'url' | 'generate',
+  initialKind?: AudioAssetKind,
+  generateOnly?: boolean,
+  queueOption?: {defaultChecked: boolean},
   sfxGeneratorAvailable: boolean,
+  elevenlabsAvailable?: boolean,
+  stableAudioAvailable?: boolean,
+  sfxCreditsPerSecond?: number,
+  musicCreditsPerSecond?: number,
+  userHasSfxCredits?: boolean,
   onClose: () => void,
-  onSubmitUrl: (target: 'guild' | 'user', body: {
+  onSubmitUrl?: (target: 'guild' | 'user', body: {
     name: string,
     kind: AudioAssetKind,
     url: string,
@@ -1337,50 +2059,122 @@ function AddAudioAssetModal({
     overlap?: AudioAssetOverlap,
     duck?: boolean,
   }) => Promise<void>,
-  onSubmitFile: (target: 'guild' | 'user', form: FormData, name: string) => Promise<void>,
-  onSubmitGenerate: (target: 'guild' | 'user', body: GenerateAudioAssetBody) => Promise<void>,
+  onSubmitFile?: (target: 'guild' | 'user', form: FormData, name: string) => Promise<void>,
+  onSubmitGenerate: (target: 'guild' | 'user', body: GenerateAudioAssetBody, queueAfter: boolean) => Promise<void>,
 }) {
   const { t } = useI18n();
+  const meSettingsQuery = useMeSettingsQuery();
+  const meCreditsQuery = useMeCreditsQuery();
+  const guildCreditsQuery = useGuildCreditsQuery(guildId ?? '', Boolean(guildId));
+  const patchSettingsMutation = usePatchMeSettingsMutation();
   const titleId = useId();
   const nameId = useId();
   const fileId = useId();
   const urlId = useId();
   const promptId = useId();
   const durationId = useId();
-  const kindId = useId();
   const targetId = useId();
   const emojiId = useId();
   const volumeId = useId();
   const overlapId = useId();
-  const [ sourceMode, setSourceMode ] = useState<'file' | 'url' | 'generate'>('file');
+  const defaultDurationForKind = (k: AudioAssetKind) => ((k === 'music') ? 15 : ((k === 'ambience') ? 10 : 5));
+  const defaultEmojiForKind = (k: AudioAssetKind) => ((k === 'music') ? '🎵' : ((k === 'ambience') ? '🌧️' : '🎲'));
+  const [ sourceMode, setSourceMode ] = useState<'file' | 'url' | 'generate'>((generateOnly) ? 'generate' : initialSourceMode);
   const [ file, setFile ] = useState<File | null>(null);
   const [ name, setName ] = useState('');
   const [ url, setUrl ] = useState('');
   const [ prompt, setPrompt ] = useState('');
-  const [ duration, setDuration ] = useState(5);
-  const [ kind, setKind ] = useState<AudioAssetKind>('sfx');
+  const [ duration, setDuration ] = useState(() => defaultDurationForKind(initialKind));
+  const [ durationTouched, setDurationTouched ] = useState(false);
+  const [ kind, setKind ] = useState<AudioAssetKind>(initialKind);
+  const [ platformOverride, setPlatformOverride ] = useState<AudioGenerationPlatform | null>(null);
+  const [ instrumental, setInstrumental ] = useState(false);
+  const [ confirmingAutoSwap, setConfirmingAutoSwap ] = useState(false);
   const [ target, setTarget ] = useState<'guild' | 'user'>('user');
-  const [ emoji, setEmoji ] = useState('🎲');
+  const [ emoji, setEmoji ] = useState(() => defaultEmojiForKind(initialKind));
+  const [ emojiTouched, setEmojiTouched ] = useState(false);
   const [ volume, setVolume ] = useState(90);
   const [ overlap, setOverlap ] = useState<AudioAssetOverlap>('polyphonic');
   const [ duck, setDuck ] = useState(false);
+  const [ queueAfter, setQueueAfter ] = useState(Boolean(queueOption?.defaultChecked));
   const [ error, setError ] = useState<string | null>(null);
 
   const minDuration = (kind === 'sfx') ? 1 : 5;
   const maxDuration = (kind === 'music') ? 45 : ((kind === 'ambience') ? 30 : 15);
   const clampedDuration = Math.max(minDuration, Math.min(maxDuration, duration));
   const isGenerating = sourceMode === 'generate';
+
+  const ratePerSecond = (kind === 'music') ? musicCreditsPerSecond : sfxCreditsPerSecond;
+  const creditCost = audioCreditCost(clampedDuration, ratePerSecond);
+  const userCredits = computeUserCredits(meCreditsQuery.data, userHasSfxCredits);
+  const serverCredits = (guildId && guildCreditsQuery.data)
+    ? Math.max(0, guildCreditsQuery.data.balance.refill_left || 0)
+    : null;
+  const availableCredits = (target === 'guild' && guildId)
+    ? Math.max(serverCredits ?? 0, userCredits ?? 0)
+    : (userCredits ?? 0);
+  const creditsLoaded = meCreditsQuery.isSuccess && (!guildId || target !== 'guild' || guildCreditsQuery.isSuccess);
+  const hasEnoughCredits = availableCredits >= creditCost;
+  const savedPref = meSettingsQuery.data?.ml_audio_elevenlabs;
+  const defaultPlatform: AudioGenerationPlatform = (!stableAudioAvailable && elevenlabsAvailable)
+    ? 'elevenlabs'
+    : ((savedPref === true && hasEnoughCredits && elevenlabsAvailable) ? 'elevenlabs' : 'stable_audio');
+  const effectivePlatform: AudioGenerationPlatform = (!elevenlabsAvailable)
+    ? 'stable_audio'
+    : ((!stableAudioAvailable) ? 'elevenlabs' : (platformOverride ?? defaultPlatform));
+  const blockedByCredits = isGenerating && effectivePlatform === 'elevenlabs' && creditsLoaded && !hasEnoughCredits;
+
+  const userCreditsText = (userCredits === null)
+    ? (meCreditsQuery.isError ? '—' : '…')
+    : ((!Number.isFinite(userCredits)) ? t('tabletop.credits_unlimited') : formatNumber(userCredits));
+  const serverCreditsText = (serverCredits === null)
+    ? (guildCreditsQuery.isError ? '—' : '…')
+    : formatNumber(serverCredits);
+
   const canSubmit = (isGenerating)
-    ? prompt.trim().length >= 2
+    ? (prompt.trim().length >= 2 && !blockedByCredits)
     : Boolean(name.trim() && ((sourceMode === 'file') ? file : url.trim()));
 
   const handleKindChange = (nextKind: AudioAssetKind) => {
     setKind(nextKind);
-    if (nextKind === 'music' && duration < 15) {
-      setDuration(15);
-    } else if (nextKind === 'ambience' && duration < 5) {
-      setDuration(10);
+    if (!durationTouched) {
+      setDuration(defaultDurationForKind(nextKind));
+    } else {
+      const nextMin = (nextKind === 'sfx') ? 1 : 5;
+      const nextMax = (nextKind === 'music') ? 45 : ((nextKind === 'ambience') ? 30 : 15);
+      setDuration(Math.max(nextMin, Math.min(nextMax, duration)));
     }
+    if (!emojiTouched) {
+      setEmoji(defaultEmojiForKind(nextKind));
+    }
+  };
+
+  const submitGeneration = async (chosenPlatform: AudioGenerationPlatform) => {
+    setError(null);
+    try {
+      await onSubmitGenerate(target, {
+        prompt: prompt.trim(),
+        name: name.trim() || null,
+        kind,
+        platform: chosenPlatform,
+        instrumental: (kind === 'music' && chosenPlatform === 'elevenlabs') ? instrumental : false,
+        duration: clampedDuration,
+        emoji: emoji.trim() || null,
+        default_volume: volume,
+        overlap,
+        duck,
+      }, queueAfter);
+    } catch (err) {
+      setError(errorMessage(err, t('tabletop.error')));
+    }
+  };
+
+  const handleConfirmAutoSwap = async (useElevenlabs: boolean) => {
+    const chosen: AudioGenerationPlatform = (useElevenlabs) ? 'elevenlabs' : 'stable_audio';
+    setPlatformOverride(chosen);
+    setConfirmingAutoSwap(false);
+    void patchSettingsMutation.mutateAsync({ml_audio_elevenlabs: useElevenlabs}).catch(() => null);
+    await submitGeneration(chosen);
   };
 
   const handleSubmit = async (event: FormEvent) => {
@@ -1389,19 +2183,23 @@ function AddAudioAssetModal({
       return;
     }
     setError(null);
+    if (isGenerating) {
+      const needsAutoSwapPrompt = (
+        platformOverride === null
+        && (savedPref === null || savedPref === undefined)
+        && hasEnoughCredits
+        && elevenlabsAvailable
+        && stableAudioAvailable
+      );
+      if (needsAutoSwapPrompt) {
+        setConfirmingAutoSwap(true);
+        return;
+      }
+      await submitGeneration(effectivePlatform);
+      return;
+    }
     try {
-      if (isGenerating) {
-        await onSubmitGenerate(target, {
-          prompt: prompt.trim(),
-          name: name.trim() || null,
-          kind,
-          duration: clampedDuration,
-          emoji: emoji.trim() || null,
-          default_volume: volume,
-          overlap,
-          duck,
-        });
-      } else if (sourceMode === 'file' && file) {
+      if (sourceMode === 'file' && file && onSubmitFile) {
         const form = new FormData();
         form.append('file', file);
         form.append('name', name.trim());
@@ -1413,7 +2211,7 @@ function AddAudioAssetModal({
         form.append('overlap', overlap);
         form.append('duck', String(duck));
         await onSubmitFile(target, form, name.trim());
-      } else {
+      } else if (onSubmitUrl) {
         await onSubmitUrl(target, {
           name: name.trim(),
           kind,
@@ -1430,49 +2228,204 @@ function AddAudioAssetModal({
     }
   };
 
-  return (
-    <Modal labelledBy={titleId} anchor='top' onClose={() => !pending && onClose()} className='max-w-md'>
-      <form onSubmit={(e) => void handleSubmit(e)} className='space-y-4 p-5'>
-        <h2 id={titleId} className='pr-8 text-lg font-semibold text-white'>{t('tabletop.add_sound')}</h2>
-        <div className={cn('grid gap-1.5 rounded-lg border border-line bg-deep p-1', (sfxGeneratorAvailable) ? 'grid-cols-3' : 'grid-cols-2')}>
-          <button
-            type='button'
-            onClick={() => setSourceMode('file')}
-            className={cn(
-              'inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors',
-              (sourceMode === 'file') ? 'bg-surface-3 text-white' : 'text-muted hover:text-fg',
-            )}
-          >
-            <Upload aria-hidden className='size-3.5'/>
-            <span>{t('tabletop.upload_file')}</span>
-          </button>
-          <button
-            type='button'
-            onClick={() => setSourceMode('url')}
-            className={cn(
-              'inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors',
-              (sourceMode === 'url') ? 'bg-surface-3 text-white' : 'text-muted hover:text-fg',
-            )}
-          >
-            <span>{t('tabletop.sound_url')}</span>
-          </button>
-          {(sfxGeneratorAvailable) ? (
+  const generateHintText = (effectivePlatform === 'elevenlabs')
+    ? ((target === 'guild' && guildId && (serverCredits ?? 0) >= creditCost)
+      ? `${formatNumber(creditCost)} NotSoCredits (${formatNumber(ratePerSecond)}/s) · ${t('tabletop.uses_server_credits')}`
+      : t(
+        (kind === 'music')
+          ? 'tabletop.generate_hint_elevenlabs_music'
+          : ((kind === 'ambience') ? 'tabletop.generate_hint_elevenlabs_loop' : 'tabletop.generate_hint_elevenlabs_sfx'),
+        {credits: formatNumber(creditCost), rate: formatNumber(ratePerSecond)},
+      ))
+    : t('tabletop.generate_hint');
+
+  if (confirmingAutoSwap) {
+    return (
+      <Modal labelledBy={titleId} anchor='top' onClose={() => !pending && setConfirmingAutoSwap(false)} className='max-w-md'>
+        <div className='space-y-4 p-5'>
+          <h2 id={titleId} className='pr-8 text-lg font-semibold text-white'>{t('tabletop.confirm_elevenlabs_title')}</h2>
+          <p className='text-sm leading-relaxed text-muted'>
+            {t('tabletop.confirm_elevenlabs_body', {
+              duration: clampedDuration,
+              kind: t(`tabletop.kind_${kind}`).toLowerCase(),
+              credits: formatNumber(creditCost),
+              rate: formatNumber(ratePerSecond),
+            })}
+          </p>
+          {(error) ? <p role='alert' className='text-xs text-danger-text'>{error}</p> : null}
+          <div className='flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-between'>
             <button
               type='button'
-              onClick={() => setSourceMode('generate')}
-              className={cn(
-                'inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors',
-                (sourceMode === 'generate') ? 'bg-surface-3 text-brand-text' : 'text-muted hover:text-fg',
-              )}
+              disabled={pending}
+              onClick={() => setConfirmingAutoSwap(false)}
+              className='btn btn-sm btn-ghost w-full sm:w-auto'
             >
-              <Wand2 aria-hidden className='size-3.5'/>
-              <span>{t('tabletop.generate_ai')}</span>
+              {t('common.cancel')}
             </button>
-          ) : null}
+            <div className='flex flex-col-reverse gap-2 sm:flex-row sm:items-center'>
+              <button
+                type='button'
+                disabled={pending}
+                onClick={() => void handleConfirmAutoSwap(false)}
+                className='btn btn-sm btn-secondary w-full sm:w-auto'
+              >
+                {t('tabletop.confirm_keep_stable')}
+              </button>
+              <button
+                type='button'
+                disabled={pending}
+                onClick={() => void handleConfirmAutoSwap(true)}
+                className='btn btn-sm btn-primary w-full gap-1.5 tabular-nums sm:w-auto'
+              >
+                {(pending) ? <Spinner className='size-3.5'/> : <Coins aria-hidden className='size-3.5 shrink-0'/>}
+                <span>{t('tabletop.confirm_use_elevenlabs', {credits: formatNumber(creditCost)})}</span>
+              </button>
+            </div>
+          </div>
         </div>
+      </Modal>
+    );
+  }
+
+  const modalTitle = (generateOnly)
+    ? t('music.generate_ai')
+    : t(
+      (kind === 'music')
+        ? 'tabletop.generate_music_btn'
+        : ((kind === 'ambience') ? 'tabletop.generate_ambience_btn' : 'tabletop.generate_sfx_btn'),
+    );
+  const promptPlaceholder = (kind === 'music')
+    ? t('tabletop.prompt_placeholder_music')
+    : ((kind === 'ambience') ? t('tabletop.prompt_placeholder_ambience') : t('tabletop.prompt_placeholder'));
+  const namePlaceholder = (kind === 'music')
+    ? 'Tavern Lute Theme'
+    : ((kind === 'ambience') ? 'Rainy Tavern Night' : 'Natural 20 Fanfare');
+
+  return (
+    <Modal labelledBy={titleId} anchor='top' onClose={() => !pending && onClose()} className='max-w-md'>
+      <form onSubmit={(e) => void handleSubmit(e)} className='space-y-3.5 p-5'>
+        <h2 id={titleId} className='truncate pr-8 text-lg font-semibold text-white'>{modalTitle}</h2>
+
         <div className='space-y-3'>
+          {/* Primary Action #1: Sound Type (ordered to match mixer flow: Music -> Ambience -> SFX) */}
+          <div>
+            <span className='mb-1 block text-xs font-medium text-muted'>{t('tabletop.kind')}</span>
+            <div role='radiogroup' aria-label={t('tabletop.kind')} className='grid grid-cols-3 gap-1 rounded-lg border border-line bg-deep p-1'>
+              {([
+                {value: 'music' as const, Icon: Music, label: t('tabletop.kind_music')},
+                {value: 'ambience' as const, Icon: Waves, label: t('tabletop.kind_ambience')},
+                {value: 'sfx' as const, Icon: Flame, label: t('tabletop.kind_sfx')},
+              ]).map(({ value, Icon, label }) => (
+                <button
+                  key={value}
+                  type='button'
+                  role='radio'
+                  aria-checked={kind === value}
+                  onClick={() => handleKindChange(value)}
+                  className={cn(
+                    'inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors',
+                    (kind === value) ? 'bg-surface-3 text-white' : 'text-muted hover:text-fg',
+                  )}
+                >
+                  <Icon aria-hidden className='size-3.5 shrink-0'/>
+                  <span className='truncate'>{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {(!generateOnly) ? (
+            <div className={cn('grid gap-1 rounded-lg border border-line bg-deep p-1', (sfxGeneratorAvailable) ? 'grid-cols-3' : 'grid-cols-2')}>
+              <button
+                type='button'
+                onClick={() => setSourceMode('file')}
+                className={cn(
+                  'inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors',
+                  (sourceMode === 'file') ? 'bg-surface-3 text-white' : 'text-muted hover:text-fg',
+                )}
+              >
+                <Upload aria-hidden className='size-3.5'/>
+                <span>{t('tabletop.upload_file')}</span>
+              </button>
+              <button
+                type='button'
+                onClick={() => setSourceMode('url')}
+                className={cn(
+                  'inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors',
+                  (sourceMode === 'url') ? 'bg-surface-3 text-white' : 'text-muted hover:text-fg',
+                )}
+              >
+                <span>{t('tabletop.sound_url')}</span>
+              </button>
+              {(sfxGeneratorAvailable) ? (
+                <button
+                  type='button'
+                  onClick={() => setSourceMode('generate')}
+                  className={cn(
+                    'inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors',
+                    (sourceMode === 'generate') ? 'bg-surface-3 text-brand-text' : 'text-muted hover:text-fg',
+                  )}
+                >
+                  <Wand2 aria-hidden className='size-3.5'/>
+                  <span>{t('tabletop.generate_ai')}</span>
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+
           {(isGenerating) ? (
-            <>
+            <div className='space-y-3 rounded-xl border border-line bg-board-well p-3'>
+              {(elevenlabsAvailable) ? (
+                <div>
+                  <div className='mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs'>
+                    <span className='font-medium text-muted'>{t('tabletop.generator')}</span>
+                    <Link
+                      to={Routes.DASHBOARD_PREMIUM}
+                      onClick={onClose}
+                      className='inline-flex items-center gap-1 text-muted tabular-nums transition-colors hover:text-brand-text'
+                    >
+                      <Coins aria-hidden className='size-3 shrink-0 text-brand-text'/>
+                      <span className={cn(target === 'user' && 'text-fg')}>
+                        {t('tabletop.credits_you_count', {credits: userCreditsText})}
+                      </span>
+                      {(guildId) ? (
+                        <>
+                          <span aria-hidden className='text-subtle'>·</span>
+                          <span className={cn(target === 'guild' && 'text-fg')}>
+                            {t('tabletop.credits_server_count', {credits: serverCreditsText})}
+                          </span>
+                        </>
+                      ) : null}
+                    </Link>
+                  </div>
+                  {(stableAudioAvailable) ? (
+                    <div className='grid grid-cols-2 gap-1 rounded-lg border border-line bg-deep p-1'>
+                      <button
+                        type='button'
+                        onClick={() => setPlatformOverride('stable_audio')}
+                        className={cn(
+                          'inline-flex items-center justify-center rounded-md px-2 py-1.5 text-xs font-medium transition-colors',
+                          (effectivePlatform === 'stable_audio') ? 'bg-surface-3 text-white' : 'text-muted hover:text-fg',
+                        )}
+                      >
+                        <span className='truncate'>{t('tabletop.generator_stable')}</span>
+                      </button>
+                      <button
+                        type='button'
+                        onClick={() => setPlatformOverride('elevenlabs')}
+                        className={cn(
+                          'inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium tabular-nums transition-colors',
+                          (effectivePlatform === 'elevenlabs') ? 'bg-surface-3 text-brand-text' : 'text-muted hover:text-fg',
+                        )}
+                      >
+                        <Coins aria-hidden className='size-3.5 shrink-0'/>
+                        <span className='truncate'>{t('tabletop.generator_elevenlabs_cost', {credits: formatNumber(creditCost)})}</span>
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+
               <div>
                 <label htmlFor={promptId} className='mb-1 block text-xs font-medium text-muted'>{t('tabletop.prompt')}</label>
                 <textarea
@@ -1483,15 +2436,30 @@ function AddAudioAssetModal({
                   maxLength={300}
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
-                  placeholder={(kind === 'music') ? t('tabletop.prompt_placeholder_music') : t('tabletop.prompt_placeholder')}
+                  placeholder={promptPlaceholder}
                   className='w-full resize-none rounded-lg border border-line bg-deep px-3 py-2 text-sm text-fg focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none'
                 />
-                <p className='mt-1 text-xs text-subtle'>{t('tabletop.generate_hint')}</p>
+                {(blockedByCredits) ? (
+                  <p className='mt-2 flex items-start gap-2 rounded-lg border border-[#f0b232]/30 bg-[#f0b232]/10 px-2.5 py-2 text-xs text-fg tabular-nums'>
+                    <Crown aria-hidden className='mt-px size-3.5 shrink-0 text-[#f0b232]'/>
+                    <span>
+                      {t('tabletop.generate_elevenlabs_needs_credits', {credits: formatNumber(creditCost)})}{' '}
+                      <Link to={Routes.DASHBOARD_PREMIUM} onClick={onClose} className='font-medium text-brand-text hover:underline'>
+                        {t('tabletop.get_credits')}
+                      </Link>
+                    </span>
+                  </p>
+                ) : (
+                  <p className='mt-1.5 truncate text-xs text-subtle tabular-nums'>
+                    {generateHintText}
+                  </p>
+                )}
               </div>
+
               <div>
                 <label htmlFor={durationId} className='mb-1 flex justify-between text-xs font-medium text-muted'>
                   <span>{t('tabletop.duration_seconds')}</span>
-                  <span className='font-mono tabular-nums'>{clampedDuration}s</span>
+                  <span className='font-mono text-fg tabular-nums'>{clampedDuration}s</span>
                 </label>
                 <input
                   id={durationId}
@@ -1500,27 +2468,28 @@ function AddAudioAssetModal({
                   max={maxDuration}
                   step={1}
                   value={clampedDuration}
-                  onChange={(e) => setDuration(Number(e.target.value))}
-                  className='w-full accent-brand-text'
+                  onChange={(e) => {
+                    setDurationTouched(true);
+                    setDuration(Number(e.target.value));
+                  }}
+                  className='h-1.5 w-full cursor-pointer accent-brand-text'
                 />
               </div>
-            </>
-          ) : null}
-          <div>
-            <label htmlFor={nameId} className='mb-1 block text-xs font-medium text-muted'>{t('tabletop.sound_name')}</label>
-            <input
-              id={nameId}
-              data-autofocus={!isGenerating}
-              type='text'
-              required={!isGenerating}
-              maxLength={64}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder='Natural 20 Fanfare'
-              className='w-full rounded-lg border border-line bg-deep px-3 py-2 text-sm text-fg focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none'
-            />
-          </div>
-          {(sourceMode === 'file') ? (
+
+              {(kind === 'music') ? (
+                <label className={cn('flex items-center gap-2 text-xs', (effectivePlatform === 'elevenlabs') ? 'text-fg' : 'cursor-not-allowed text-muted opacity-55')}>
+                  <input
+                    type='checkbox'
+                    disabled={effectivePlatform !== 'elevenlabs'}
+                    checked={effectivePlatform === 'elevenlabs' && instrumental}
+                    onChange={(e) => setInstrumental(e.target.checked)}
+                    className='rounded border-line-strong bg-deep accent-brand-text disabled:cursor-not-allowed'
+                  />
+                  <span>{t('tabletop.instrumental_only')}</span>
+                </label>
+              ) : null}
+            </div>
+          ) : (sourceMode === 'file') ? (
             <div>
               <label htmlFor={fileId} className='mb-1 block text-xs font-medium text-muted'>{t('tabletop.audio_file')}</label>
               <label
@@ -1552,7 +2521,7 @@ function AddAudioAssetModal({
               />
               <p className='mt-1.5 text-xs text-subtle'>{t('tabletop.upload_hint')}</p>
             </div>
-          ) : (sourceMode === 'url') ? (
+          ) : (
             <div>
               <label htmlFor={urlId} className='mb-1 block text-xs font-medium text-muted'>{t('tabletop.sound_url')}</label>
               <input
@@ -1566,35 +2535,10 @@ function AddAudioAssetModal({
               />
               <p className='mt-1.5 text-xs text-subtle'>{t('tabletop.sound_url_hint')}</p>
             </div>
-          ) : null}
-          <div className='grid grid-cols-2 gap-2'>
-            <div>
-              <label htmlFor={kindId} className='mb-1 block text-xs font-medium text-muted'>{t('tabletop.kind')}</label>
-              <select
-                id={kindId}
-                value={kind}
-                onChange={(e) => handleKindChange(e.target.value as AudioAssetKind)}
-                className='w-full rounded-lg border border-line bg-deep px-3 py-2 text-sm text-fg focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none'
-              >
-                <option value='sfx'>{t('tabletop.kind_sfx')}</option>
-                <option value='music'>{t('tabletop.kind_music')}</option>
-                <option value='ambience'>{t('tabletop.kind_ambience')}</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor={targetId} className='mb-1 block text-xs font-medium text-muted'>{t('tabletop.save_to')}</label>
-              <select
-                id={targetId}
-                value={target}
-                onChange={(e) => setTarget(e.target.value as 'guild' | 'user')}
-                className='w-full rounded-lg border border-line bg-deep px-3 py-2 text-sm text-fg focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none'
-              >
-                <option value='user'>{t('tabletop.scope_user')}</option>
-                <option value='guild'>{t('tabletop.scope_guild')}</option>
-              </select>
-            </div>
-          </div>
-          <div className='grid grid-cols-3 gap-2'>
+          )}
+
+          {/* Compact Library & Mixer Settings */}
+          <div className='grid grid-cols-[3.25rem_1fr] gap-2 sm:grid-cols-[3.25rem_1fr_10.75rem]'>
             <div>
               <label htmlFor={emojiId} className='mb-1 block text-xs font-medium text-muted'>{t('tabletop.emoji')}</label>
               <input
@@ -1602,42 +2546,79 @@ function AddAudioAssetModal({
                 type='text'
                 maxLength={16}
                 value={emoji}
-                onChange={(e) => setEmoji(e.target.value)}
-                className='w-full rounded-lg border border-line bg-deep px-3 py-2 text-sm text-fg focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none'
+                onChange={(e) => {
+                  setEmojiTouched(true);
+                  setEmoji(e.target.value);
+                }}
+                className='h-9 w-full rounded-lg border border-line bg-deep px-2 text-center text-sm text-fg focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none'
               />
             </div>
-            <div className='col-span-2'>
-              <label htmlFor={volumeId} className='mb-1 flex justify-between text-xs font-medium text-muted'>
-                <span>{t('tabletop.default_volume')}</span>
-                <span className='font-mono tabular-nums'>{volume}%</span>
+            <div>
+              <label htmlFor={nameId} className='mb-1 block text-xs font-medium text-muted'>
+                {t((isGenerating) ? 'tabletop.sound_name_optional' : 'tabletop.sound_name')}
               </label>
               <input
-                id={volumeId}
-                type='range'
-                min={0}
-                max={150}
-                value={volume}
-                onChange={(e) => setVolume(Number(e.target.value))}
-                className='mt-2 w-full accent-brand-text'
+                id={nameId}
+                data-autofocus={!isGenerating}
+                type='text'
+                required={!isGenerating}
+                maxLength={64}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={namePlaceholder}
+                className='h-9 w-full rounded-lg border border-line bg-deep px-3 text-sm text-fg focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none'
               />
             </div>
+            <div className='col-span-2 sm:col-span-1'>
+              <label htmlFor={targetId} className='mb-1 block text-xs font-medium text-muted'>{t('tabletop.save_to')}</label>
+              <select
+                id={targetId}
+                value={target}
+                onChange={(e) => setTarget(e.target.value as 'guild' | 'user')}
+                className='h-9 w-full truncate rounded-lg border border-line bg-deep px-2.5 text-sm text-fg focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none'
+              >
+                <option value='user'>
+                  {slotCounts ? `${t('tabletop.scope_user')} (${slotCounts.userUsed}/${slotCounts.userMax})` : t('tabletop.scope_user')}
+                </option>
+                <option value='guild'>
+                  {slotCounts ? `${t('tabletop.scope_guild')} (${slotCounts.guildUsed}/${slotCounts.guildMax})` : t('tabletop.scope_guild')}
+                </option>
+              </select>
+            </div>
           </div>
+
+          <div>
+            <label htmlFor={volumeId} className='mb-1 flex justify-between text-xs font-medium text-muted'>
+              <span>{t('tabletop.default_volume')}</span>
+              <span className='font-mono text-fg tabular-nums'>{volume}%</span>
+            </label>
+            <input
+              id={volumeId}
+              type='range'
+              min={0}
+              max={150}
+              value={volume}
+              onChange={(e) => setVolume(Number(e.target.value))}
+              className='h-1.5 w-full cursor-pointer accent-brand-text'
+            />
+          </div>
+
           {(kind === 'sfx') ? (
-            <div className='grid grid-cols-2 gap-2'>
+            <div className='grid grid-cols-1 gap-2 sm:grid-cols-2 sm:items-end'>
               <div>
                 <label htmlFor={overlapId} className='mb-1 block text-xs font-medium text-muted'>{t('tabletop.overlap')}</label>
                 <select
                   id={overlapId}
                   value={overlap}
                   onChange={(e) => setOverlap(e.target.value as AudioAssetOverlap)}
-                  className='w-full rounded-lg border border-line bg-deep px-3 py-1.5 text-xs text-fg focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none'
+                  className='w-full rounded-lg border border-line bg-deep px-2.5 py-1.5 text-xs text-fg focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none'
                 >
                   <option value='polyphonic'>{t('tabletop.overlap_polyphonic')}</option>
                   <option value='retrigger'>{t('tabletop.overlap_retrigger')}</option>
                   <option value='exclusive'>{t('tabletop.overlap_exclusive')}</option>
                 </select>
               </div>
-              <label className='flex items-end gap-2 pb-1.5 text-xs text-fg'>
+              <label className='flex items-center gap-2 pb-1.5 text-xs text-fg'>
                 <input
                   type='checkbox'
                   checked={duck}
@@ -1648,13 +2629,26 @@ function AddAudioAssetModal({
               </label>
             </div>
           ) : null}
+
+          {(queueOption && isGenerating) ? (
+            <label className='flex items-center gap-2 text-xs text-fg'>
+              <input
+                type='checkbox'
+                checked={queueAfter}
+                onChange={(e) => setQueueAfter(e.target.checked)}
+                className='rounded border-line-strong bg-deep accent-brand-text'
+              />
+              <span>{t('music.generate_queue_after')}</span>
+            </label>
+          ) : null}
         </div>
+
         {(error) ? <p role='alert' className='text-xs text-danger-text'>{error}</p> : null}
         <div className='flex justify-end gap-2 pt-1'>
           <button type='button' disabled={pending} onClick={onClose} className='btn btn-sm btn-secondary'>{t('common.cancel')}</button>
-          <button type='submit' disabled={pending || !canSubmit} className='btn btn-sm btn-primary'>
-            {(pending) ? <Spinner className='size-3.5'/> : null}
-            <span>{(pending && isGenerating) ? t('tabletop.generating_sound') : t('common.save')}</span>
+          <button type='submit' disabled={pending || !canSubmit} className='btn btn-sm btn-primary min-w-[6.5rem]'>
+            {(pending) ? <Spinner className='size-3.5'/> : (isGenerating) ? <Wand2 aria-hidden className='size-3.5'/> : null}
+            <span>{(pending && isGenerating) ? t('tabletop.generating_sound') : t((isGenerating) ? 'tabletop.generate_ai' : 'common.save')}</span>
           </button>
         </div>
       </form>

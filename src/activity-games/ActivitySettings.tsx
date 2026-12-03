@@ -1,5 +1,5 @@
-import { Check, RotateCcw, Settings } from 'lucide-react';
-import { useId, useState, useSyncExternalStore } from 'react';
+import { Check, ChevronDown, Gamepad2, RotateCcw, Settings, SlidersHorizontal, Volume2 } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 
 import { currentShell, type ProfileStatus, type ProfileStatusAsk } from '@/activity/shell';
 import { GuideInline } from '@/components/guides/GuideBlocks';
@@ -15,6 +15,7 @@ import {
   CONNECTION_PING_THRESHOLD_STEP,
   setActivityPrefs,
   useActivityPrefs,
+  type ActivityPrefs,
   type BowlingRollPref,
   type ConnectionStatsPref,
   type CupTossThrowPref,
@@ -28,15 +29,48 @@ import { cn } from '@/lib/utils';
 import { forgetPlayedGames } from './howTo';
 
 
-// The Activity's settings: a sheet from a gear on the start screen and the Games tab, per viewer (src/lib/activityPrefs.ts,
-// saved on this device). The language isn't picked here: it follows the bot's (your NotSoBot setting, your Discord app,
-// the server's setting, the server's Discord language), and the sheet says which one it came from and how to change it.
-// The Discord profile switch is the shell's (src/activity/shell.ts `profileStatus`, saved on their NotSoBot account): both
-// halves' sheets show the same one
+// The Activity's settings: a tabbed sheet from a gear on the start screen, Games tab, site header, or room menu,
+// saved per viewer on this device (src/lib/activityPrefs.ts). The language isn't picked here: it follows the bot's
+// (your NotSoBot setting, your Discord app, the server's setting, the server's Discord language), and the sheet says
+// which one it came from and how to change it.
+// The Discord profile switch is the shell's (src/activity/shell.ts `profileStatus`, saved on their NotSoBot account):
+// both halves' sheets show the same one.
 
+export type SettingsTabId = 'general' | 'sound' | 'games';
+export type SettingsGameGroupId = 'cards' | 'cup_toss' | 'pool' | 'darts' | 'star_cluster_ball' | 'bowling';
+
+const SETTINGS_GAME_BY_SLUG: Readonly<Record<string, SettingsGameGroupId>> = {
+  cards: 'cards',
+  durak: 'cards',
+  wild_eights: 'cards',
+  'crazy-eights': 'cards',
+  poker: 'cards',
+  blackjack: 'cards',
+  cup_toss: 'cup_toss',
+  'cup-toss': 'cup_toss',
+  pool: 'pool',
+  darts: 'darts',
+  star_cluster_ball: 'star_cluster_ball',
+  'star-cluster-ball': 'star_cluster_ball',
+  bowling: 'bowling',
+};
+
+/** Map a room game id or URL slug to its per-game settings group, or null when the game has none. */
+export function settingsGroupForGame(game?: string | null): SettingsGameGroupId | null {
+  if (!game) {
+    return null;
+  }
+  return SETTINGS_GAME_BY_SLUG[game.toLowerCase()] ?? null;
+}
+
+/** Infer an active settings game group from `/games/<slug>` or `/guides/<slug>` paths (optional locale prefix). */
+export function inferSettingsGameFromPathname(pathname: string): SettingsGameGroupId | null {
+  const match = pathname.match(/(?:^|\/)(?:games|guides)\/([^/?#]+)/i);
+  return (match) ? settingsGroupForGame(match[1]) : null;
+}
 
 // a gear that opens the sheet
-export function SettingsButton({ className }: {className?: string}) {
+export function SettingsButton({ className, activeGame }: {className?: string, activeGame?: string | null}) {
   const { t } = useI18n();
   const [ open, setOpen ] = useState(false);
   return (
@@ -51,7 +85,7 @@ export function SettingsButton({ className }: {className?: string}) {
       >
         <Settings aria-hidden className='size-5'/>
       </button>
-      {(open) ? <ActivitySettings onClose={() => setOpen(false)}/> : null}
+      {(open) ? <ActivitySettings activeGame={activeGame} onClose={() => setOpen(false)}/> : null}
     </>
   );
 }
@@ -65,8 +99,33 @@ const LANGUAGE_SOURCES = {
   default: 'games.settings.language_default',
 } as const;
 
+const TAB_ORDER: ReadonlyArray<{id: SettingsTabId, icon: typeof SlidersHorizontal, labelKey: string}> = [
+  {id: 'general', icon: SlidersHorizontal, labelKey: 'games.settings.tab_general'},
+  {id: 'sound', icon: Volume2, labelKey: 'games.settings.tab_sound'},
+  {id: 'games', icon: Gamepad2, labelKey: 'games.settings.tab_games'},
+];
 
-export function ActivitySettings({ onClose }: {onClose: () => void}) {
+const BASE_GAME_ORDER: ReadonlyArray<SettingsGameGroupId> = [
+  'cards',
+  'cup_toss',
+  'pool',
+  'darts',
+  'star_cluster_ball',
+  'bowling',
+];
+
+
+export function ActivitySettings({
+  onClose,
+  activeGame,
+  initialFocus = null,
+  initialTab,
+}: {
+  onClose: () => void,
+  activeGame?: string | null,
+  initialFocus?: 'connection' | null,
+  initialTab?: SettingsTabId,
+}) {
   const { t } = useI18n();
   const titleId = useId();
   const prefs = useActivityPrefs();
@@ -77,6 +136,197 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
   const [ shell ] = useState(() => currentShell());
   const profileStatus = shell?.profileStatus ?? null;
 
+  const activeGroup = useMemo(
+    () => settingsGroupForGame(activeGame) ?? ((typeof window !== 'undefined') ? inferSettingsGameFromPathname(window.location.pathname) : null),
+    [activeGame],
+  );
+  const resolvedInitialTab: SettingsTabId = initialTab
+    ?? ((initialFocus === 'connection') ? 'general' : (activeGroup) ? 'games' : 'general');
+
+  const [ tab, setTab ] = useState<SettingsTabId>(resolvedInitialTab);
+  const [ expandedGames, setExpandedGames ] = useState<ReadonlySet<SettingsGameGroupId>>(
+    () => (activeGroup) ? new Set([activeGroup]) : new Set(),
+  );
+  const [ connectionHighlight, setConnectionHighlight ] = useState(initialFocus === 'connection');
+
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const connectionRef = useRef<HTMLElement>(null);
+  const tabRefs = useRef<Partial<Record<SettingsTabId, HTMLButtonElement | null>>>({});
+  const mountedRef = useRef(false);
+
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      if (initialFocus === 'connection') {
+        connectionRef.current?.scrollIntoView?.({block: 'nearest'});
+      }
+      return;
+    }
+    bodyRef.current?.scrollTo?.({top: 0});
+  }, [tab, initialFocus]);
+
+  const updatePrefs = (changes: Partial<ActivityPrefs>) => {
+    setReset(false);
+    setActivityPrefs(changes);
+  };
+
+  const toggleGameGroup = (id: SettingsGameGroupId) => {
+    setExpandedGames((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  const onTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const currentIndex = TAB_ORDER.findIndex((item) => item.id === tab);
+    if (currentIndex === -1) {
+      return;
+    }
+    let nextIndex = -1;
+    if (event.key === 'ArrowRight') {
+      nextIndex = (currentIndex + 1) % TAB_ORDER.length;
+    } else if (event.key === 'ArrowLeft') {
+      nextIndex = (currentIndex - 1 + TAB_ORDER.length) % TAB_ORDER.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = TAB_ORDER.length - 1;
+    }
+    if (nextIndex === -1) {
+      return;
+    }
+    event.preventDefault();
+    const nextTab = TAB_ORDER[nextIndex].id;
+    setTab(nextTab);
+    tabRefs.current[nextTab]?.focus();
+  };
+
+  return (
+    <Modal
+      anchor='top'
+      labelledBy={titleId}
+      onClose={onClose}
+      className='flex h-[min(36rem,calc(100dvh-4.5rem))] max-w-lg flex-col overflow-hidden sm:h-[min(35rem,calc(100dvh-7rem))]'
+    >
+      <div className='shrink-0 border-b border-line px-4 pt-4 pb-3 sm:px-6 sm:pt-5 sm:pb-3.5'>
+        <header className='flex flex-col gap-0.5 pr-10'>
+          <h2 id={titleId} className='font-display text-lg font-semibold text-white sm:text-xl'>
+            {t('games.settings.title')}
+          </h2>
+          <p className='text-xs text-muted sm:text-sm'>{t('games.settings.description')}</p>
+        </header>
+
+        <div
+          role='tablist'
+          aria-label={t('games.settings.tabs_label')}
+          onKeyDown={onTabKeyDown}
+          className='mt-3 grid grid-cols-3 gap-1 rounded-xl border border-line bg-deep p-1'
+        >
+          {TAB_ORDER.map((item) => {
+            const Icon = item.icon;
+            const selected = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                ref={(node) => {
+                  tabRefs.current[item.id] = node;
+                }}
+                id={`${titleId}-tab-${item.id}`}
+                type='button'
+                role='tab'
+                aria-selected={selected}
+                aria-controls={`${titleId}-panel-${item.id}`}
+                tabIndex={(selected) ? 0 : -1}
+                onClick={() => setTab(item.id)}
+                className={cn(
+                  'flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-center text-xs whitespace-nowrap transition-colors sm:px-3 sm:text-sm',
+                  (selected) ? 'bg-surface-3 font-semibold text-white' : 'font-medium text-muted hover:text-fg',
+                )}
+              >
+                <Icon aria-hidden className='hidden size-4 shrink-0 sm:block'/>
+                <span className='truncate'>{t(item.labelKey as never)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div
+        ref={bodyRef}
+        id={`${titleId}-panel-${tab}`}
+        role='tabpanel'
+        aria-labelledby={`${titleId}-tab-${tab}`}
+        tabIndex={0}
+        className='min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 focus-visible:outline-none sm:px-6 sm:py-5'
+      >
+        {(tab === 'general') ? (
+          <GeneralTab
+            titleId={titleId}
+            prefs={prefs}
+            updatePrefs={updatePrefs}
+            reset={reset}
+            onResetTips={() => {
+              forgetOpenedGuides();
+              forgetPlayedGames();
+              setReset(true);
+            }}
+            shellLanguage={(shell) ? {name: LANGUAGE_NAMES[language], sourceKey: LANGUAGE_SOURCES[source]} : null}
+            profileStatus={profileStatus}
+            connectionRef={connectionRef}
+            connectionHighlight={connectionHighlight}
+            onConnectionInteract={() => setConnectionHighlight(false)}
+          />
+        ) : (tab === 'sound') ? (
+          <SoundAndFeelTab
+            titleId={titleId}
+            prefs={prefs}
+            updatePrefs={updatePrefs}
+          />
+        ) : (
+          <GamesTabPanel
+            titleId={titleId}
+            prefs={prefs}
+            updatePrefs={updatePrefs}
+            activeGroup={activeGroup}
+            expandedGames={expandedGames}
+            onToggleGroup={toggleGameGroup}
+          />
+        )}
+      </div>
+    </Modal>
+  );
+}
+
+
+function GeneralTab({
+  titleId,
+  prefs,
+  updatePrefs,
+  reset,
+  onResetTips,
+  shellLanguage,
+  profileStatus,
+  connectionRef,
+  connectionHighlight,
+  onConnectionInteract,
+}: {
+  titleId: string,
+  prefs: ActivityPrefs,
+  updatePrefs: (changes: Partial<ActivityPrefs>) => void,
+  reset: boolean,
+  onResetTips: () => void,
+  shellLanguage: {name: string, sourceKey: (typeof LANGUAGE_SOURCES)[keyof typeof LANGUAGE_SOURCES]} | null,
+  profileStatus: ProfileStatus | null,
+  connectionRef: RefObject<HTMLElement | null>,
+  connectionHighlight: boolean,
+  onConnectionInteract: () => void,
+}) {
+  const { t } = useI18n();
   const rulesOptions: Array<{value: LobbyRulesPref, label: string}> = [
     {value: 'until_played', label: t('games.settings.rules_until_played')},
     {value: 'always', label: t('games.settings.rules_always')},
@@ -87,6 +337,270 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
     {value: 'always', label: t('games.settings.connection_always')},
     {value: 'off', label: t('games.settings.connection_off')},
   ];
+
+  return (
+    <div className='flex flex-col gap-3.5'>
+      <section aria-labelledby={`${titleId}-guides`} className='flex flex-col gap-3.5 rounded-xl border border-line bg-surface p-4'>
+        <h3 id={`${titleId}-guides`} className='section-label'>{t('games.settings.guides')}</h3>
+        <div className='flex flex-col items-start gap-2'>
+          {/* Segmented's label is for screen readers only */}
+          <span aria-hidden className='text-sm font-medium text-fg'>{t('games.settings.rules')}</span>
+          <Segmented
+            label={t('games.settings.rules')}
+            value={prefs.lobbyRules}
+            options={rulesOptions}
+            onChange={(value) => updatePrefs({lobbyRules: value as LobbyRulesPref})}
+          />
+          <p className='text-xs leading-relaxed text-subtle'>{t(`games.settings.rules_${prefs.lobbyRules}_hint`)}</p>
+        </div>
+        <div className='border-t border-line pt-3'>
+          <Toggle
+            checked={prefs.guideDots}
+            onChange={(guideDots) => updatePrefs({guideDots})}
+            label={t('games.settings.dots')}
+            description={t('games.settings.dots_hint')}
+          />
+        </div>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3'>
+          <button
+            type='button'
+            className='btn btn-secondary btn-sm min-h-9'
+            onClick={onResetTips}
+          >
+            <RotateCcw aria-hidden className='size-4'/>{t('games.settings.reset')}
+          </button>
+          <span role='status' className='inline-flex min-h-5 items-center gap-1.5 text-xs text-success-text'>
+            {(reset) ? <><Check aria-hidden className='size-3.5 shrink-0'/><span>{t('games.settings.reset_done')}</span></> : null}
+          </span>
+        </div>
+      </section>
+
+      <section
+        ref={connectionRef}
+        aria-labelledby={`${titleId}-connection`}
+        data-focused={(connectionHighlight) ? 'true' : undefined}
+        className={cn(
+          'flex flex-col gap-3 rounded-xl border bg-surface p-4 transition-colors',
+          (connectionHighlight) ? 'border-brand-text/60' : 'border-line',
+        )}
+      >
+        <h3 id={`${titleId}-connection`} className='section-label'>{t('games.settings.connection')}</h3>
+        <div className='flex flex-col gap-2'>
+          <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-2'>
+            <span aria-hidden className='text-sm font-medium text-fg'>{t('games.settings.connection_stats')}</span>
+            <Segmented
+              label={t('games.settings.connection_stats')}
+              value={prefs.connectionStats}
+              options={connectionOptions}
+              onChange={(value) => {
+                onConnectionInteract();
+                updatePrefs({connectionStats: value as ConnectionStatsPref});
+              }}
+            />
+          </div>
+          <p className='text-xs leading-relaxed text-subtle'>
+            {t(`games.settings.connection_${prefs.connectionStats}_hint`, {ms: prefs.connectionPingThreshold})}
+          </p>
+        </div>
+        {(prefs.connectionStats === 'high') ? (
+          <div className='border-t border-line pt-3'>
+            <RangeRow
+              id={`${titleId}-connection-threshold`}
+              label={t('games.settings.connection_threshold')}
+              valueText={t('games.settings.connection_threshold_value', {ms: prefs.connectionPingThreshold})}
+              valueMinWidth='min-w-[4rem]'
+              min={CONNECTION_PING_THRESHOLD_MIN}
+              max={CONNECTION_PING_THRESHOLD_MAX}
+              step={CONNECTION_PING_THRESHOLD_STEP}
+              value={prefs.connectionPingThreshold}
+              onChange={(connectionPingThreshold) => {
+                onConnectionInteract();
+                updatePrefs({connectionPingThreshold});
+              }}
+              hint={t('games.settings.connection_threshold_hint')}
+            />
+          </div>
+        ) : null}
+      </section>
+
+      {(shellLanguage) ? (
+        <section aria-labelledby={`${titleId}-language`} className='flex flex-col gap-2 rounded-xl border border-line bg-surface p-4'>
+          <h3 id={`${titleId}-language`} className='section-label'>{t('games.settings.language')}</h3>
+          <div className='flex flex-col gap-1'>
+            <span className='text-sm font-semibold text-white'>{shellLanguage.name}</span>
+            <p className='text-xs leading-relaxed text-subtle'><GuideInline text={t(shellLanguage.sourceKey)}/></p>
+          </div>
+        </section>
+      ) : null}
+
+      {(profileStatus) ? <ProfileStatusSection status={profileStatus} labelId={`${titleId}-profile`}/> : null}
+    </div>
+  );
+}
+
+
+function SoundAndFeelTab({
+  titleId,
+  prefs,
+  updatePrefs,
+}: {
+  titleId: string,
+  prefs: ActivityPrefs,
+  updatePrefs: (changes: Partial<ActivityPrefs>) => void,
+}) {
+  const { t } = useI18n();
+  return (
+    <div className='flex flex-col gap-3.5'>
+      <section aria-labelledby={`${titleId}-sound`} className='flex flex-col gap-3 rounded-xl border border-line bg-surface p-4'>
+        <h3 id={`${titleId}-sound`} className='section-label'>{t('games.settings.sound')}</h3>
+        <Toggle
+          checked={prefs.sound}
+          onChange={(sound) => updatePrefs({sound})}
+          label={t('games.settings.game_sounds')}
+          description={t('games.settings.game_sounds_hint')}
+        />
+        {/* every game's level, Retro's emulator too (src/lib/activityPrefs.ts `volume`); a change plays a card at it */}
+        {(prefs.sound) ? (
+          <div className='pt-1'>
+            <RangeRow
+              id={`${titleId}-volume`}
+              label={t('games.settings.volume')}
+              valueText={`${prefs.volume}%`}
+              min={0}
+              max={100}
+              step={5}
+              value={prefs.volume}
+              onChange={(volume) => updatePrefs({volume})}
+              hint={t('games.settings.volume_hint')}
+            />
+          </div>
+        ) : null}
+        <div className='border-t border-line pt-3'>
+          <Toggle
+            checked={prefs.music}
+            onChange={(music) => updatePrefs({music})}
+            label={t('games.settings.music')}
+            description={t('games.settings.music_hint')}
+          />
+        </div>
+        {(prefs.music) ? (
+          <div className='pt-1'>
+            <RangeRow
+              id={`${titleId}-music-volume`}
+              label={t('games.settings.music_volume')}
+              valueText={`${prefs.musicVolume}%`}
+              min={0}
+              max={100}
+              step={5}
+              value={prefs.musicVolume}
+              onChange={(musicVolume) => updatePrefs({musicVolume})}
+              hint={t('games.settings.music_volume_hint')}
+            />
+          </div>
+        ) : null}
+      </section>
+
+      <section aria-labelledby={`${titleId}-feel`} className='flex flex-col gap-3 rounded-xl border border-line bg-surface p-4'>
+        <h3 id={`${titleId}-feel`} className='section-label'>{t('games.settings.feel')}</h3>
+        <Toggle
+          checked={prefs.vibration}
+          onChange={(vibration) => {
+            updatePrefs({vibration});
+            try {
+              if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                navigator.vibrate(vibration ? 12 : 0);
+              }
+            } catch {
+              // ignore host/browser refusals
+            }
+          }}
+          label={t('games.settings.game_vibration')}
+          description={t('games.settings.game_vibration_hint')}
+        />
+        <div className='border-t border-line pt-3'>
+          <Toggle
+            checked={prefs.lessMotion}
+            onChange={(lessMotion) => updatePrefs({lessMotion})}
+            label={t('games.settings.less_motion')}
+            description={t('games.settings.less_motion_hint')}
+          />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+
+function RangeRow({
+  id,
+  label,
+  valueText,
+  valueMinWidth = 'min-w-[3.25rem]',
+  min,
+  max,
+  step,
+  value,
+  onChange,
+  hint,
+}: {
+  id: string,
+  label: string,
+  valueText: string,
+  valueMinWidth?: string,
+  min: number,
+  max: number,
+  step: number,
+  value: number,
+  onChange: (value: number) => void,
+  hint: string,
+}) {
+  return (
+    <div className='flex flex-col gap-1.5'>
+      <div className='flex items-baseline justify-between gap-4'>
+        <label htmlFor={id} className='text-sm font-medium text-fg'>{label}</label>
+        <span aria-hidden className={cn('text-right text-sm tabular-nums text-subtle', valueMinWidth)}>{valueText}</span>
+      </div>
+      <input
+        id={id}
+        type='range'
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        aria-valuetext={valueText}
+        onChange={(event) => onChange(Number(event.target.value))}
+        className='min-h-10 w-full cursor-pointer accent-[var(--color-brand,#a38546)]'
+      />
+      <p className='text-xs leading-relaxed text-subtle'>{hint}</p>
+    </div>
+  );
+}
+
+
+interface GameSettingsEntry {
+  id: SettingsGameGroupId,
+  title: string,
+  summary: string,
+  renderBody: () => ReactNode,
+}
+
+function GamesTabPanel({
+  titleId,
+  prefs,
+  updatePrefs,
+  activeGroup,
+  expandedGames,
+  onToggleGroup,
+}: {
+  titleId: string,
+  prefs: ActivityPrefs,
+  updatePrefs: (changes: Partial<ActivityPrefs>) => void,
+  activeGroup: SettingsGameGroupId | null,
+  expandedGames: ReadonlySet<SettingsGameGroupId>,
+  onToggleGroup: (id: SettingsGameGroupId) => void,
+}) {
+  const { t } = useI18n();
+
   const throwOptions: Array<{value: CupTossThrowPref, label: string}> = [
     {value: 'flick', label: t('games.settings.cup_toss_flick')},
     {value: 'pull', label: t('games.settings.cup_toss_pull')},
@@ -108,289 +622,224 @@ export function ActivitySettings({ onClose }: {onClose: () => void}) {
     {value: 'meter', label: t('games.settings.bowling_meter')},
   ];
 
-  return (
-    <Modal anchor='top' labelledBy={titleId} onClose={onClose} className='max-w-lg'>
-      <div className='flex flex-col gap-6 p-4 sm:p-6'>
-        <header className='flex flex-col gap-1 pr-10'>
-          <h2 id={titleId} className='font-display text-xl font-semibold text-white'>{t('games.settings.title')}</h2>
-          <p className='text-sm text-muted'>{t('games.settings.description')}</p>
-        </header>
+  const cardsTitle = t('games.settings.cards');
+  const cupTossTitle = t('games.settings.cup_toss');
+  const poolTitle = t('games.settings.pool');
+  const dartsTitle = t('games.settings.darts');
+  const scbTitle = t('games.settings.scb');
+  const bowlingTitle = t('games.settings.bowling');
 
-        {(shell) ? (
-          <section aria-labelledby={`${titleId}-language`} className='flex flex-col gap-2'>
-            <h3 id={`${titleId}-language`} className='section-label'>{t('games.settings.language')}</h3>
-            <div className='flex flex-col gap-1 rounded-lg border border-line bg-surface px-4 py-3'>
-              <span className='text-sm font-semibold text-white'>{LANGUAGE_NAMES[language]}</span>
-              <p className='text-xs leading-relaxed text-subtle'><GuideInline text={t(LANGUAGE_SOURCES[source])}/></p>
-            </div>
-          </section>
-        ) : null}
-
-        <section aria-labelledby={`${titleId}-guides`} className='flex flex-col gap-4'>
-          <h3 id={`${titleId}-guides`} className='section-label'>{t('games.settings.guides')}</h3>
-          <div className='flex flex-col gap-2'>
-            {/* Segmented's label is for screen readers only */}
-            <span aria-hidden className='text-sm font-medium text-fg'>{t('games.settings.rules')}</span>
-            <Segmented
-              label={t('games.settings.rules')}
-              value={prefs.lobbyRules}
-              options={rulesOptions}
-              onChange={(value) => {
-                setReset(false);
-                setActivityPrefs({lobbyRules: value as LobbyRulesPref});
-              }}
-            />
-            <p className='text-xs text-subtle'>{t(`games.settings.rules_${prefs.lobbyRules}_hint`)}</p>
-          </div>
-          <Toggle
-            checked={prefs.guideDots}
-            onChange={(guideDots) => {
-              setReset(false);
-              setActivityPrefs({guideDots});
-            }}
-            label={t('games.settings.dots')}
-            description={t('games.settings.dots_hint')}
-          />
-          <div className='flex flex-wrap items-center gap-3'>
-            <button
-              type='button'
-              className='btn btn-secondary btn-sm min-h-10'
-              onClick={() => {
-                forgetOpenedGuides();
-                forgetPlayedGames();
-                setReset(true);
-              }}
-            >
-              <RotateCcw aria-hidden className='size-4'/>{t('games.settings.reset')}
-            </button>
-            <span role='status' className='flex items-center gap-1.5 text-xs text-success-text'>
-              {(reset) ? <><Check aria-hidden className='size-3.5'/>{t('games.settings.reset_done')}</> : null}
-            </span>
-          </div>
-        </section>
-
-        {(profileStatus) ? <ProfileStatusSection status={profileStatus} labelId={`${titleId}-profile`}/> : null}
-
-        <section aria-labelledby={`${titleId}-motion`} className='flex flex-col gap-4'>
-          <h3 id={`${titleId}-motion`} className='section-label'>{t('games.settings.motion')}</h3>
-          <Toggle
-            checked={prefs.lessMotion}
-            onChange={(lessMotion) => {
-              setReset(false);
-              setActivityPrefs({lessMotion});
-            }}
-            label={t('games.settings.less_motion')}
-            description={t('games.settings.less_motion_hint')}
-          />
-        </section>
-
-        <section aria-labelledby={`${titleId}-sound`} className='flex flex-col gap-4'>
-          <h3 id={`${titleId}-sound`} className='section-label'>{t('games.settings.sound')}</h3>
-          <Toggle
-            checked={prefs.sound}
-            onChange={(sound) => {
-              setReset(false);
-              setActivityPrefs({sound});
-            }}
-            label={t('games.settings.game_sounds')}
-            description={t('games.settings.game_sounds_hint')}
-          />
-          {/* every game's level, Retro's emulator too (src/lib/activityPrefs.ts `volume`); a change plays a card at it */}
-          <div className='flex flex-col gap-2'>
-            <div className='flex items-baseline justify-between gap-4'>
-              <label htmlFor={`${titleId}-volume`} className={cn('text-sm font-medium text-fg', !prefs.sound && 'opacity-60')}>{t('games.settings.volume')}</label>
-              <span aria-hidden className={cn('text-sm tabular-nums text-subtle', !prefs.sound && 'opacity-60')}>{prefs.volume}%</span>
-            </div>
-            <input
-              id={`${titleId}-volume`}
-              type='range'
-              min={0}
-              max={100}
-              step={5}
-              value={prefs.volume}
-              disabled={!prefs.sound}
-              aria-valuetext={`${prefs.volume}%`}
-              onChange={(event) => {
-                setReset(false);
-                setActivityPrefs({volume: Number(event.target.value)});
-              }}
-              className='min-h-11 w-full cursor-pointer accent-[var(--color-brand,#a38546)] disabled:cursor-not-allowed disabled:opacity-60'
-            />
-            <p className='text-xs text-subtle'>{t('games.settings.volume_hint')}</p>
-          </div>
-        </section>
-
-        <section aria-labelledby={`${titleId}-vibration`} className='flex flex-col gap-4'>
-          <h3 id={`${titleId}-vibration`} className='section-label'>{t('games.settings.vibration')}</h3>
-          <Toggle
-            checked={prefs.vibration}
-            onChange={(vibration) => {
-              setReset(false);
-              setActivityPrefs({vibration});
-              try {
-                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-                  navigator.vibrate(vibration ? 12 : 0);
-                }
-              } catch {
-                // ignore host/browser refusals
-              }
-            }}
-            label={t('games.settings.game_vibration')}
-            description={t('games.settings.game_vibration_hint')}
-          />
-        </section>
-
-        <section aria-labelledby={`${titleId}-connection`} className='flex flex-col gap-4'>
-          <h3 id={`${titleId}-connection`} className='section-label'>{t('games.settings.connection')}</h3>
-          <div className='flex flex-col gap-2'>
-            <span aria-hidden className='text-sm font-medium text-fg'>{t('games.settings.connection_stats')}</span>
-            <Segmented
-              label={t('games.settings.connection_stats')}
-              value={prefs.connectionStats}
-              options={connectionOptions}
-              onChange={(value) => {
-                setReset(false);
-                setActivityPrefs({connectionStats: value as ConnectionStatsPref});
-              }}
-            />
-            <p className='text-xs text-subtle'>{t(`games.settings.connection_${prefs.connectionStats}_hint`, {ms: prefs.connectionPingThreshold})}</p>
-          </div>
-          <div className='flex flex-col gap-2'>
-            <div className='flex items-baseline justify-between gap-4'>
-              <label htmlFor={`${titleId}-connection-threshold`} className={cn('text-sm font-medium text-fg', prefs.connectionStats !== 'high' && 'opacity-60')}>{t('games.settings.connection_threshold')}</label>
-              <span aria-hidden className={cn('text-sm tabular-nums text-subtle', prefs.connectionStats !== 'high' && 'opacity-60')}>{t('games.settings.connection_threshold_value', {ms: prefs.connectionPingThreshold})}</span>
-            </div>
-            <input
-              id={`${titleId}-connection-threshold`}
-              type='range'
-              min={CONNECTION_PING_THRESHOLD_MIN}
-              max={CONNECTION_PING_THRESHOLD_MAX}
-              step={CONNECTION_PING_THRESHOLD_STEP}
-              value={prefs.connectionPingThreshold}
-              disabled={prefs.connectionStats !== 'high'}
-              aria-valuetext={t('games.settings.connection_threshold_value', {ms: prefs.connectionPingThreshold})}
-              onChange={(event) => {
-                setReset(false);
-                setActivityPrefs({connectionPingThreshold: Number(event.target.value)});
-              }}
-              className='min-h-11 w-full cursor-pointer accent-[var(--color-brand,#a38546)] disabled:cursor-not-allowed disabled:opacity-60'
-            />
-            <p className='text-xs text-subtle'>{t('games.settings.connection_threshold_hint')}</p>
-          </div>
-        </section>
-
-        <section aria-labelledby={`${titleId}-cards`} className='flex flex-col gap-4'>
-          <h3 id={`${titleId}-cards`} className='section-label'>{t('games.settings.cards')}</h3>
+  const entriesById: Record<SettingsGameGroupId, GameSettingsEntry> = {
+    cards: {
+      id: 'cards',
+      title: cardsTitle,
+      summary: [
+        (prefs.fourColourSuits) ? t('games.settings.cards_four_colour_short') : t('games.settings.cards_two_colour'),
+        ...(prefs.autoDone ? [t('games.settings.cards_auto_skip_short')] : []),
+      ].join(' · '),
+      renderBody: () => (
+        <>
           <Toggle
             checked={prefs.fourColourSuits}
-            onChange={(fourColourSuits) => {
-              setReset(false);
-              setActivityPrefs({fourColourSuits});
-            }}
+            onChange={(fourColourSuits) => updatePrefs({fourColourSuits})}
             label={t('games.settings.four_colour')}
             description={t('games.settings.four_colour_hint')}
           />
-          <Toggle
-            checked={prefs.autoDone}
-            onChange={(autoDone) => {
-              setReset(false);
-              setActivityPrefs({autoDone});
-            }}
-            label={t('games.settings.auto_done')}
-            description={t('games.settings.auto_done_hint')}
-          />
-        </section>
-
-        {/* Cup Toss' throw (the match screen has the same switch beside Rerack) */}
-        <section aria-labelledby={`${titleId}-cups`} className='flex flex-col gap-2'>
-          <h3 id={`${titleId}-cups`} className='section-label'>{t('games.settings.cup_toss')}</h3>
-          <span aria-hidden className='text-sm font-medium text-fg'>{t('games.settings.cup_toss_throw')}</span>
-          <Segmented
-            label={t('games.settings.cup_toss_throw')}
-            value={prefs.cupTossThrowStyle}
-            options={throwOptions}
-            onChange={(value) => {
-              setReset(false);
-              setActivityPrefs({cupTossThrowStyle: value as CupTossThrowPref});
-            }}
-          />
-          <p className='text-xs text-subtle'>{t(`games.settings.cup_toss_${prefs.cupTossThrowStyle}_hint`)}</p>
-        </section>
-
-        {/* Pool's shot (the match screen has the same switch beside the spin face) */}
-        <section aria-labelledby={`${titleId}-pool`} className='flex flex-col gap-2'>
-          <h3 id={`${titleId}-pool`} className='section-label'>{t('games.settings.pool')}</h3>
-          <span aria-hidden className='text-sm font-medium text-fg'>{t('games.settings.pool_shot')}</span>
-          <Segmented
-            label={t('games.settings.pool_shot')}
-            value={prefs.poolShot}
-            options={poolShotOptions}
-            onChange={(value) => {
-              setReset(false);
-              setActivityPrefs({poolShot: value as PoolShotPref});
-            }}
-          />
-          <p className='text-xs text-subtle'>{t(`games.settings.pool_${prefs.poolShot}_hint`)}</p>
-        </section>
-
-        {/* Darts' throw & checkout helper */}
-        <section aria-labelledby={`${titleId}-darts`} className='flex flex-col gap-2'>
-          <h3 id={`${titleId}-darts`} className='section-label'>{t('games.settings.darts')}</h3>
-          <span aria-hidden className='text-sm font-medium text-fg'>{t('games.settings.darts_throw')}</span>
-          <Segmented
+          <div className='border-t border-line pt-3'>
+            <Toggle
+              checked={prefs.autoDone}
+              onChange={(autoDone) => updatePrefs({autoDone})}
+              label={t('games.settings.auto_done')}
+              description={t('games.settings.auto_done_hint')}
+            />
+          </div>
+        </>
+      ),
+    },
+    cup_toss: {
+      id: 'cup_toss',
+      title: cupTossTitle,
+      summary: t(`games.settings.cup_toss_${prefs.cupTossThrowStyle}`),
+      renderBody: () => (
+        <SegmentedControlRow
+          groupTitle={cupTossTitle}
+          label={t('games.settings.cup_toss_throw')}
+          value={prefs.cupTossThrowStyle}
+          options={throwOptions}
+          onChange={(value) => updatePrefs({cupTossThrowStyle: value as CupTossThrowPref})}
+          hint={t(`games.settings.cup_toss_${prefs.cupTossThrowStyle}_hint`)}
+        />
+      ),
+    },
+    pool: {
+      id: 'pool',
+      title: poolTitle,
+      summary: t(`games.settings.pool_${prefs.poolShot}`),
+      renderBody: () => (
+        <SegmentedControlRow
+          groupTitle={poolTitle}
+          label={t('games.settings.pool_shot')}
+          value={prefs.poolShot}
+          options={poolShotOptions}
+          onChange={(value) => updatePrefs({poolShot: value as PoolShotPref})}
+          hint={t(`games.settings.pool_${prefs.poolShot}_hint`)}
+        />
+      ),
+    },
+    darts: {
+      id: 'darts',
+      title: dartsTitle,
+      summary: [
+        t(`games.settings.darts_${prefs.dartsThrowStyle}`),
+        ...(prefs.dartsCheckoutHint ? [t('games.settings.darts_hints_short')] : []),
+      ].join(' · '),
+      renderBody: () => (
+        <>
+          <SegmentedControlRow
+            groupTitle={dartsTitle}
             label={t('games.settings.darts_throw')}
             value={prefs.dartsThrowStyle}
             options={dartsThrowOptions}
-            onChange={(value) => {
-              setReset(false);
-              setActivityPrefs({dartsThrowStyle: value as DartsThrowPref});
-            }}
+            onChange={(value) => updatePrefs({dartsThrowStyle: value as DartsThrowPref})}
+            hint={t(`games.settings.darts_${prefs.dartsThrowStyle}_hint`)}
           />
-          <p className='text-xs text-subtle'>{t(`games.settings.darts_${prefs.dartsThrowStyle}_hint`)}</p>
-          <Toggle
-            checked={prefs.dartsCheckoutHint}
-            onChange={(dartsCheckoutHint) => {
-              setReset(false);
-              setActivityPrefs({dartsCheckoutHint});
-            }}
-            label={t('games.settings.darts_checkout_hint')}
-            description={t('games.settings.darts_checkout_hint_desc')}
-          />
-        </section>
+          <div className='border-t border-line pt-3'>
+            <Toggle
+              checked={prefs.dartsCheckoutHint}
+              onChange={(dartsCheckoutHint) => updatePrefs({dartsCheckoutHint})}
+              label={t('games.settings.darts_checkout_hint')}
+              description={t('games.settings.darts_checkout_hint_desc')}
+            />
+          </div>
+        </>
+      ),
+    },
+    star_cluster_ball: {
+      id: 'star_cluster_ball',
+      title: scbTitle,
+      summary: t(`games.settings.scb_${prefs.starClusterBallRollStyle}`),
+      renderBody: () => (
+        <SegmentedControlRow
+          groupTitle={scbTitle}
+          label={t('games.settings.scb_roll')}
+          value={prefs.starClusterBallRollStyle}
+          options={scbRollOptions}
+          onChange={(value) => updatePrefs({starClusterBallRollStyle: value as StarClusterBallRollPref})}
+          hint={t(`games.settings.scb_${prefs.starClusterBallRollStyle}_hint`)}
+        />
+      ),
+    },
+    bowling: {
+      id: 'bowling',
+      title: bowlingTitle,
+      summary: t(`games.settings.bowling_${prefs.bowlingRollStyle}`),
+      renderBody: () => (
+        <SegmentedControlRow
+          groupTitle={bowlingTitle}
+          label={t('games.settings.bowling_roll')}
+          value={prefs.bowlingRollStyle}
+          options={bowlingRollOptions}
+          onChange={(value) => updatePrefs({bowlingRollStyle: value as BowlingRollPref})}
+          hint={t(`games.settings.bowling_${prefs.bowlingRollStyle}_hint`)}
+        />
+      ),
+    },
+  };
 
-        {/* Star Cluster Ball's roll input */}
-        <section aria-labelledby={`${titleId}-scb`} className='flex flex-col gap-2'>
-          <h3 id={`${titleId}-scb`} className='section-label'>{t('games.settings.scb')}</h3>
-          <span aria-hidden className='text-sm font-medium text-fg'>{t('games.settings.scb_roll')}</span>
-          <Segmented
-            label={t('games.settings.scb_roll')}
-            value={prefs.starClusterBallRollStyle}
-            options={scbRollOptions}
-            onChange={(value) => {
-              setReset(false);
-              setActivityPrefs({starClusterBallRollStyle: value as StarClusterBallRollPref});
-            }}
-          />
-          <p className='text-xs text-subtle'>{t(`games.settings.scb_${prefs.starClusterBallRollStyle}_hint`)}</p>
-        </section>
+  const orderedIds = (activeGroup)
+    ? [activeGroup, ...BASE_GAME_ORDER.filter((id) => id !== activeGroup)]
+    : BASE_GAME_ORDER;
 
-        {/* Bowling's roll input */}
-        <section aria-labelledby={`${titleId}-bowling`} className='flex flex-col gap-2'>
-          <h3 id={`${titleId}-bowling`} className='section-label'>{t('games.settings.bowling')}</h3>
-          <span aria-hidden className='text-sm font-medium text-fg'>{t('games.settings.bowling_roll')}</span>
-          <Segmented
-            label={t('games.settings.bowling_roll')}
-            value={prefs.bowlingRollStyle}
-            options={bowlingRollOptions}
-            onChange={(value) => {
-              setReset(false);
-              setActivityPrefs({bowlingRollStyle: value as BowlingRollPref});
-            }}
-          />
-          <p className='text-xs text-subtle'>{t(`games.settings.bowling_${prefs.bowlingRollStyle}_hint`)}</p>
-        </section>
+  return (
+    <div className='flex flex-col gap-2.5'>
+      {orderedIds.map((id) => {
+        const entry = entriesById[id];
+        const expanded = expandedGames.has(id);
+        const isCurrent = activeGroup === id;
+        const headingId = `${titleId}-game-${id}`;
+        const panelId = `${titleId}-game-panel-${id}`;
+        return (
+          <section
+            key={id}
+            aria-labelledby={headingId}
+            data-game-group={id}
+            data-current={(isCurrent) ? 'true' : undefined}
+            className={cn(
+              'rounded-xl border bg-surface transition-colors',
+              (isCurrent) ? 'border-brand-text/60' : (expanded) ? 'border-line-strong' : 'border-line',
+            )}
+          >
+            <h3 id={headingId} className='m-0'>
+              <button
+                type='button'
+                aria-expanded={expanded}
+                aria-controls={panelId}
+                onClick={() => onToggleGroup(id)}
+                className={cn(
+                  'flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-2/60',
+                  (expanded) ? 'rounded-t-xl' : 'rounded-xl',
+                )}
+              >
+                <span className='flex min-w-0 items-center gap-2'>
+                  <span className='truncate text-sm font-semibold text-white'>{entry.title}</span>
+                  {(isCurrent) ? (
+                    <span className='shrink-0 rounded bg-brand/15 px-1.5 py-0.5 text-xs font-semibold text-brand-text'>
+                      {t('games.settings.active_game_badge')}
+                    </span>
+                  ) : null}
+                </span>
+                <span className='flex shrink-0 items-center gap-2'>
+                  <span className='rounded-md bg-surface-2 px-2 py-0.5 text-xs font-medium text-muted'>
+                    {entry.summary}
+                  </span>
+                  <ChevronDown
+                    aria-hidden
+                    className={cn('size-4 shrink-0 text-subtle transition-transform duration-150', expanded && 'rotate-180')}
+                  />
+                </span>
+              </button>
+            </h3>
+            {(expanded) ? (
+              <div id={panelId} className='flex flex-col gap-3 border-t border-line px-3.5 pt-3 pb-3.5'>
+                {entry.renderBody()}
+              </div>
+            ) : null}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+
+function SegmentedControlRow({
+  groupTitle,
+  label,
+  value,
+  options,
+  onChange,
+  hint,
+}: {
+  groupTitle: string,
+  label: string,
+  value: string,
+  options: Array<{value: string, label: string}>,
+  onChange: (value: string) => void,
+  hint: string,
+}) {
+  return (
+    <div className='flex flex-col gap-2'>
+      <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-2'>
+        <span aria-hidden className='text-sm font-medium text-fg'>{label}</span>
+        <Segmented
+          label={`${groupTitle} — ${label}`}
+          value={value}
+          options={options}
+          onChange={onChange}
+        />
       </div>
-    </Modal>
+      <p className='text-xs leading-relaxed text-subtle'>{hint}</p>
+    </div>
   );
 }
 
@@ -414,7 +863,7 @@ function ProfileStatusSection({ status, labelId }: {status: ProfileStatus, label
     ? t((on) ? 'games.settings.profile_status_granted_hint' : 'games.settings.profile_status_off_granted_hint')
     : t('games.settings.profile_status_hint');
   return (
-    <section aria-labelledby={labelId} className='flex flex-col gap-2'>
+    <section aria-labelledby={labelId} className='flex flex-col gap-2.5 rounded-xl border border-line bg-surface p-4'>
       <h3 id={labelId} className='section-label'>{t('games.settings.profile')}</h3>
       <Toggle
         checked={on}
@@ -431,7 +880,7 @@ function ProfileStatusSection({ status, labelId }: {status: ProfileStatus, label
         label={t('games.settings.profile_status')}
         description={hint}
       />
-      <p role='status' className='text-xs text-subtle'>{(noteKey) ? t(noteKey) : null}</p>
+      {(noteKey) ? <p role='status' className='text-xs text-subtle'>{t(noteKey)}</p> : null}
     </section>
   );
 }

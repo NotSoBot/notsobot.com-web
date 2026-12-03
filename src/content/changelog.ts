@@ -28,6 +28,21 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-12-03',
+    title: 'Tabletop audio previews & expanded Starter Pack, ElevenLabs SFX via NotSoCredits, NotSoTickets Shop, game BGM/SFX, and reworked Settings & /me pages',
+    items: [
+      {kind: 'new', text: '**Tabletop Mixer Starter Pack expansion**: 10 background music tracks, 12 ambience layers (3 seamless variations each), 16 SFX pads (3 variations each), and 12 built-in scenes — with non-repeating randomization on click and live loop-variation shuffling.'},
+      {kind: 'new', text: '**Local audio previews in Tabletop Mixer**: audition music, ambience, SFX variations (`#1/3` → `#3/3`), and saved library tracks in your browser before sending them to voice, playing the exact variation you just previewed.'},
+      {kind: 'new', text: '**ElevenLabs SFX generation**: premium users can generate higher-fidelity sound effects in `/sfx`, `.sfx`, and Tabletop Mixer using NotSoCredits.'},
+      {kind: 'new', text: '**NotSoTickets Cosmetic Shop (`/shop`)**: spend NotSoTickets on cosmetic items and prorated bundles with interactive 3D previews, purchase receipts, and per-game cosmetic loadouts.'},
+      {kind: 'new', text: '**NotSoGames audio**: curated Lyria 3.5 background music across games and lobbies plus upgraded sound-effect banks with instant fallback.'},
+      {kind: 'improved', text: 'Reworked the **Game Settings** modal into three fixed-height tabs (**General**, **Sound & Feel**, **Games**) with collapsible per-game sections and compact controls.'},
+      {kind: 'improved', text: 'Reworked the NotSoGames **/me** profile page with a compact header, 5-metric summary strip, stationary tabs, and dense expandable game-record rows.'},
+      {kind: 'fixed', text: 'Fixed Tabletop Mixer soundboard volume/ID mismatches, voice channel master-volume and pause forwarding, and CDN playback for starter and saved tabletop audio.'},
+      {kind: 'fixed', text: 'Fixed two-finger pinch-to-zoom on NotSoGames (Rummage, Flag Guesser, Clear Ground, Zen Fabric Lab, board zoom, and 3D inspect modals) so lifting one finger smoothly continues dragging or orbiting with the remaining finger without firing an accidental tap.'},
+    ],
+  },
+  {
     date: '2026-12-02',
     title: '3D Bowling, Blackjack, Word Duel, Hangman, Squish Stack, Zen Fabric Lab, Tabletop Mixer, /sfx & /song, and spectator takeover',
     items: [

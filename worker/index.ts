@@ -720,7 +720,7 @@ const CONTENT_POLICY = [
   'style-src \'self\'',
   'font-src \'self\'',
   'img-src \'self\' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://cdn.nsb.gg',
-  'media-src \'self\' blob: https://cdn.nsb.gg',
+  'media-src \'self\' blob: https://cdn.nsb.gg https://cdn.discordapp.com https://cdn.opus.rip',
   `connect-src 'self' ${new URL(UMAMI_SCRIPT_URL).origin}`,
   `frame-src ${TURNSTILE_ORIGIN}`,
   'form-action \'self\'',

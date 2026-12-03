@@ -201,8 +201,15 @@ function SectionForm({ id, title, description, accent, section, children }: {
 function AiSection({ settings, onDirtyChange }: SectionProps) {
   const { t, rich } = useI18n();
   const { user } = useAuth();
-  const section = useSettingsSection('settings.ai.title', settings, ['ml_llm_personality', 'ml_llm_model', 'ml_diffusion_model'], onDirtyChange);
+  const section = useSettingsSection('settings.ai.title', settings, ['ml_llm_personality', 'ml_llm_model', 'ml_diffusion_model', 'ml_audio_elevenlabs'], onDirtyChange);
   const personality = section.values.ml_llm_personality ?? '';
+  const audioChoices = useMemo(() => [
+    {value: 'elevenlabs', label: t('settings.ai.audio_model_elevenlabs')},
+    {value: 'stable_audio', label: t('settings.ai.audio_model_stable')},
+  ], [t]);
+  const audioChoiceValue = (section.values.ml_audio_elevenlabs === true)
+    ? 'elevenlabs'
+    : ((section.values.ml_audio_elevenlabs === false) ? 'stable_audio' : null);
   return (
     <SectionForm id='ai' title={t('settings.ai.title')} accent='#a38546' description={t('settings.ai.description')} section={section}>
       <Field
@@ -232,6 +239,17 @@ function AiSection({ settings, onDirtyChange }: SectionProps) {
       ) : null}
       <Field label={t('settings.ai.image_model')} hint={t('settings.ai.image_model_hint')}>
         {(props) => <ChoiceSelect {...props} noneLabel={t('settings.default')} choices={DIFFUSION_MODEL_CHOICES} value={section.values.ml_diffusion_model} onChange={(value) => section.set('ml_diffusion_model', value)}/>}
+      </Field>
+      <Field label={t('settings.ai.audio_model')} hint={t('settings.ai.audio_model_hint')}>
+        {(props) => (
+          <ChoiceSelect
+            {...props}
+            noneLabel={t('settings.ai.audio_model_ask')}
+            choices={audioChoices}
+            value={audioChoiceValue}
+            onChange={(value) => section.set('ml_audio_elevenlabs', (value === 'elevenlabs') ? true : ((value === 'stable_audio') ? false : null))}
+          />
+        )}
       </Field>
       <p className='text-xs text-subtle md:col-span-2'>
         {rich('settings.ai.memory', {link: (chunk) => <Link to={Routes.DASHBOARD_AI_MEMORY} className='text-brand-text hover:underline'>{chunk}</Link>})}

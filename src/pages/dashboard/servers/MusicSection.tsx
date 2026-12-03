@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Crown, Dices, GripVertical, ListMusic, Music, Pause, Play, Plus, Search, SkipForward, Square, Volume2, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Crown, Dices, GripVertical, ListMusic, Music, Pause, Play, Plus, Search, SkipForward, Square, Volume2, Wand2, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
@@ -12,6 +12,7 @@ import { api, type GuildMusic, type GuildMusicLoop, type GuildMusicQueueItem, ty
 import {
   errorMessage,
   useControlTabletopMusicMutation,
+  useGenerateAudioAssetMutation,
   useGuildMusicMutation,
   useGuildMusicQuery,
   useGuildScope,
@@ -35,6 +36,7 @@ import {
   musicEffectName,
 } from './musicEffects';
 import { RemoveButton } from './ServerSections';
+import { AddAudioAssetModal } from './TabletopMixerSection';
 
 
 // labels are `music.loop.<value>`
@@ -56,8 +58,10 @@ export function MusicSection({ guild, onOpenTabletop }: {guild: UserGuild, onOpe
   const queueMutation = useQueueGuildMusicMutation(guild.id);
   const modeMutation = useSetGuildMusicModeMutation(guild.id);
   const tabletopMusicMutation = useControlTabletopMusicMutation(guild.id);
+  const generateAssetMutation = useGenerateAudioAssetMutation(guild.id);
   const [ busyKey, setBusyKey ] = useState<string | null>(null);
   const [ confirming, setConfirming ] = useState<'clear' | 'leave' | null>(null);
+  const [ generateOpen, setGenerateOpen ] = useState(false);
   const [ searchQuery, setSearchQuery ] = useState('');
   const [ searching, setSearching ] = useState(false);
   const [ searchResults, setSearchResults ] = useState<Array<MusicSearchResult> | null>(null);
@@ -192,7 +196,7 @@ export function MusicSection({ guild, onOpenTabletop }: {guild: UserGuild, onOpe
           </div>
         </div>
       ) : null}
-      {(music && (!music.session || playing)) ? (
+      {(music) ? (
         <div className='mb-4 space-y-2.5 rounded-xl border border-line bg-deep p-3'>
           <div className='flex flex-col gap-2 sm:flex-row sm:items-center'>
             <form onSubmit={(event) => void runSearch(event)} className='flex min-w-0 flex-1 items-center gap-2'>
@@ -211,6 +215,16 @@ export function MusicSection({ guild, onOpenTabletop }: {guild: UserGuild, onOpe
                 <span>{t('music.search_action')}</span>
               </button>
             </form>
+            {(music.audio_generator !== false) ? (
+              <button
+                type='button'
+                onClick={() => setGenerateOpen(true)}
+                className='btn btn-sm btn-secondary shrink-0 whitespace-nowrap'
+              >
+                <Wand2 aria-hidden className='size-3.5'/>
+                <span>{t('music.generate_ai')}</span>
+              </button>
+            ) : null}
             {(!music.session) ? (
               <button
                 type='button'
@@ -421,6 +435,35 @@ export function MusicSection({ guild, onOpenTabletop }: {guild: UserGuild, onOpe
             }
           }}
           onClose={() => setConfirming(null)}
+        />
+      ) : null}
+      {(generateOpen) ? (
+        <AddAudioAssetModal
+          guildId={guild.id}
+          generateOnly
+          initialSourceMode='generate'
+          initialKind='music'
+          sfxGeneratorAvailable
+          elevenlabsAvailable={music?.elevenlabs_audio !== false}
+          stableAudioAvailable={music?.stable_audio_generator !== false}
+          queueOption={{defaultChecked: true}}
+          pending={generateAssetMutation.isPending || queueMutation.isPending}
+          onClose={() => setGenerateOpen(false)}
+          onSubmitGenerate={async (target, body, queueAfter) => {
+            const created = await generateAssetMutation.mutateAsync({target, body});
+            if (queueAfter) {
+              try {
+                await queueMutation.mutateAsync({url: created.url});
+                toast(t('music.generated_and_queued', {name: created.name}));
+              } catch (err) {
+                toast(t('tabletop.generated_sound', {name: created.name}));
+                toast(errorMessage(err, translate('music.error')), 'error');
+              }
+            } else {
+              toast(t('tabletop.generated_sound', {name: created.name}));
+            }
+            setGenerateOpen(false);
+          }}
         />
       ) : null}
     </Panel>
