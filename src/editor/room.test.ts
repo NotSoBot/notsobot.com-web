@@ -1068,3 +1068,76 @@ describe('close', () => {
     expect(room.locks).toEqual({});
   });
 });
+
+describe('visibility / browser sleep', () => {
+  function setVisibility(state: DocumentVisibilityState): void {
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => state,
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }
+
+  afterEach(() => {
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => 'visible',
+    });
+  });
+
+  it('notifies onWake with slept duration when returning from hidden', () => {
+    const { room } = openRoom();
+    const wakes: number[] = [];
+    const unsubscribe = room.onWake((sleptMs) => wakes.push(sleptMs));
+
+    setVisibility('hidden');
+    vi.advanceTimersByTime(75_000);
+    setVisibility('visible');
+
+    expect(wakes).toEqual([75_000]);
+    unsubscribe();
+    room.close();
+  });
+
+  it('resets stale pings and sends a fresh ping on wake after >= 30s sleep without closing as no pong', () => {
+    const { room, socket } = openRoom();
+    setVisibility('hidden');
+    vi.advanceTimersByTime(45_000);
+    setVisibility('visible');
+
+    expect(room.status).toBe('open');
+    expect(socket.sent.at(-1)).toEqual({op: 'ping'});
+
+    socket.say({t: 'pong'});
+    vi.advanceTimersByTime(25_000);
+    expect(room.status).toBe('open');
+    room.close();
+  });
+
+  it('immediately reconnects on wake if currently waiting in reconnect backoff', () => {
+    const { room, socket } = openRoom();
+    socket.drop(1006);
+    expect(room.status).toBe('closed');
+    const countWhileWaiting = FakeSocket.all.length;
+
+    setVisibility('hidden');
+    vi.advanceTimersByTime(500);
+    setVisibility('visible');
+
+    expect(FakeSocket.all.length).toBe(countWhileWaiting + 1);
+    room.close();
+  });
+
+  it('detaches visibility listener on close()', () => {
+    const { room } = openRoom();
+    const wakes: number[] = [];
+    room.onWake((sleptMs) => wakes.push(sleptMs));
+    room.close();
+
+    setVisibility('hidden');
+    vi.advanceTimersByTime(60_000);
+    setVisibility('visible');
+
+    expect(wakes).toEqual([]);
+  });
+});

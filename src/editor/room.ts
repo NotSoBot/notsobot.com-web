@@ -193,6 +193,7 @@ export class EditorRoom {
   private statusListeners = new Set<(status: RoomStatus) => void>();
   private gameListeners = new Set<(message: RoomGameMessage) => void>();
   private pongListeners = new Set<(now: number, roundTrip: number) => void>();
+  private wakeListeners = new Set<(sleptMs: number) => void>();
   // when each unanswered ping went out, oldest first (pongs come back in order). By `performance.now()`, like
   // `heardAt`: a clock that only goes forward, the wall clock can be set back or jump
   private pingsSent: Array<number> = [];
@@ -205,6 +206,8 @@ export class EditorRoom {
   private connectTimer: number | null = null;
   private lockTimers = new Map<string, number>();
   private reconnectTimer: number | null = null;
+  private hiddenAt: number | null = null;
+  private visibilityHandler: (() => void) | null = null;
   // the pointer waiting to go out, and when the last one did
   private cursorTimer: number | null = null;
   private cursorNext: {cursor: RoomCursor | null} | null = null;
@@ -238,6 +241,7 @@ export class EditorRoom {
 
   connect(): void {
     this.stopped = false;
+    this.attachVisibility();
     this.open();
   }
 
@@ -254,6 +258,7 @@ export class EditorRoom {
 
   close(): void {
     this.stopped = true;
+    this.detachVisibility();
     this.clearTimers();
     // a join still waiting for its answer: its wait went on running after this, and "went ahead" on a closed room
     // (`editingDocument` set, its caller told it joined). Nothing answers it now
@@ -310,6 +315,59 @@ export class EditorRoom {
   onPong(listener: (now: number, roundTrip: number) => void): () => void {
     this.pongListeners.add(listener);
     return () => this.pongListeners.delete(listener);
+  }
+
+  // fired when the browser tab returns from being hidden/asleep (`sleptMs` by wall clock)
+  onWake(listener: (sleptMs: number) => void): () => void {
+    this.wakeListeners.add(listener);
+    return () => this.wakeListeners.delete(listener);
+  }
+
+  private attachVisibility(): void {
+    if (typeof document === 'undefined' || this.visibilityHandler) {
+      return;
+    }
+    this.hiddenAt = (document.visibilityState === 'hidden') ? Date.now() : null;
+    this.visibilityHandler = () => {
+      if (document.visibilityState === 'hidden') {
+        this.hiddenAt = Date.now();
+        return;
+      }
+      if (document.visibilityState !== 'visible') {
+        return;
+      }
+      const sleptMs = (this.hiddenAt !== null) ? Math.max(0, Date.now() - this.hiddenAt) : 0;
+      this.hiddenAt = null;
+      if (!this.stopped) {
+        if (this.reconnectTimer !== null) {
+          this.reconnectNow();
+        } else if (this.isOpen) {
+          if (sleptMs >= PONG_TIMEOUT) {
+            this.pingsSent = [];
+            this.heardAt = performance.now();
+            if (this.pongTimer !== null) {
+              window.clearTimeout(this.pongTimer);
+              this.pongTimer = null;
+            }
+            this.ping();
+          } else if (sleptMs > 0) {
+            this.ping();
+          }
+        }
+      }
+      if (sleptMs > 0) {
+        tell(this.wakeListeners, sleptMs);
+      }
+    };
+    document.addEventListener('visibilitychange', this.visibilityHandler);
+  }
+
+  private detachVisibility(): void {
+    if (this.visibilityHandler && typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.visibilityHandler);
+    }
+    this.visibilityHandler = null;
+    this.hiddenAt = null;
   }
 
   // anything else for the api (the game's ops), false when it's not open: nothing is queued

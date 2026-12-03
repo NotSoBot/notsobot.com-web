@@ -86,5 +86,23 @@ export function traceOutgoing(sdk: DiscordSDK): void {
 // the page's own facts before anything starts: where it is, where it came from
 export function traceStart(referrer: string): void {
   const query = new URLSearchParams(window.location.search);
-  activityLog.add('startup', `page ${window.location.pathname} frame_id=${query.get('frame_id')} platform=${query.get('platform')} referrer=${referrer || '(none)'}`);
+  const parts = [
+    `page ${window.location.pathname}`,
+    `frame_id=${query.get('frame_id')}`,
+    `platform=${query.get('platform')}`,
+    `referrer=${referrer || '(none)'}`,
+  ];
+  const surface = query.get('surface');
+  if (surface !== null) {
+    parts.push(`surface=${surface}`);
+  }
+  if (query.has('referrer_id')) {
+    const rawReferrer = query.get('referrer_id') ?? '';
+    parts.push((/^\d{1,20}$/.test(rawReferrer.trim())) ? 'referrer_id=snowflake' : `referrer_id=invalid(${rawReferrer.length})`);
+  }
+  if (query.has('custom_id')) {
+    const rawCustom = query.get('custom_id') ?? '';
+    parts.push(`custom_id=present(${rawCustom.length})`);
+  }
+  activityLog.add('startup', parts.join(' '));
 }

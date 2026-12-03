@@ -75,6 +75,22 @@ export function pathId(value: string): string {
 }
 
 
+const REFERRER_ID_PATTERN = /^\d{1,20}$/;
+const MAX_CUSTOM_ID_LENGTH = 128;
+
+export function activityContextQuery(options?: {referrerId?: string | null, customId?: string | null}): {
+  referrer_id?: string,
+  custom_id?: string,
+} {
+  const rawReferrer = (typeof options?.referrerId === 'string') ? options.referrerId.trim() : '';
+  const rawCustom = (typeof options?.customId === 'string') ? options.customId.trim() : '';
+  return {
+    referrer_id: REFERRER_ID_PATTERN.test(rawReferrer) ? rawReferrer : undefined,
+    custom_id: (rawCustom) ? rawCustom.slice(0, MAX_CUSTOM_ID_LENGTH) : undefined,
+  };
+}
+
+
 export function createEditorApi(request: EditorRequest) {
   return {
     effects: () => request<EditorCatalogue>('/editor/effects'),
@@ -231,22 +247,12 @@ export function createEditorApi(request: EditorRequest) {
     mediascript: (documentId: string) => request<{lines: Array<string>, tag: string, line_count: number, max_lines: number}>(`/editor/documents/${pathId(documentId)}/mediascript`),
     activity: (instanceId: string, options?: {referrerId?: string | null, customId?: string | null}) => request<EditorActivityContext>(
       `/editor/activity/${pathId(instanceId)}`,
-      {
-        query: {
-          referrer_id: options?.referrerId || undefined,
-          custom_id: options?.customId || undefined,
-        },
-      },
+      {query: activityContextQuery(options)},
     ),
     // opened in an App Channel (no instance there): the same context, `instance_id` is the channel's stand-in for the rest
     appChannel: (options?: {referrerId?: string | null, customId?: string | null}) => request<EditorActivityContext>(
       '/editor/app-channel',
-      {
-        query: {
-          referrer_id: options?.referrerId || undefined,
-          custom_id: options?.customId || undefined,
-        },
-      },
+      {query: activityContextQuery(options)},
     ),
     createTemplate: (documentId: string, name: string, password?: string) => request<EditorTemplate>(
       '/editor/templates',

@@ -3694,52 +3694,53 @@ export const GUIDES_ENGLISH: GuideBook = {
     },
     'dice-box': {
       title: 'Dice Box',
-      summary: 'Roll tactile 3D polyhedral dice (d4–d20, d100, and brass d2 coin) by formula, grab-and-flick palm toss, or shaken cup with private slam and peek for 1–16 players.',
+      summary: 'Roll tactile 3D polyhedral dice (d4–d20, d100, and brass d2 coin) straight on the felt, by preset or formula, or inside a shaken cup with private peek for 1–16 players.',
       quick: [
-        'Build a hand from the bottom tray (**d4**, **d6**, **d6#**, **d8**, **d10**, **d100**, **d12**, **d20**, or **brass d2**) or open **Formulas** (`F`) to cast expressions like `2d20kh1+5`, `4d6dl1`, or `1d1000` Deathroll.',
-        'Click any settled die on the tray (or press **1–9**) to **Keep** it locked in the recessed brass rail while rerolling the rest.',
-        'Switch between **Auto** (one-tap `Space` throw), **Grab** (`G` / drag to scoop dice into your orbiting palm and flick), and **Shaker** (shake cup or lidded box, then **Tip & Spill** or **Slam** upside down).',
-        'When your cup is slammed upside down, hold **Peek (`P`)** to tilt a private `22°` crack beneath the lip that only you see, then tap **Lift Cup (`L`)** to reveal to the table.',
-        'Host **Shared Tray** (Free, Turns, or Host Spotlight) or **Table Cups** rooms for **1–16** seated players plus unlimited watchers.',
+        'Tap dice in the bottom palette (**d4**, **d6**, **d8**, **d10**, **d12**, **d20**, **d100**, or **Coin**) to build your hand, tap any chip in the hand strip to remove one, or open **Presets** for `2d20kh1+5`, `4d6dl1`, or **Deathroll**.',
+        'Tap **Roll** (`Space`) or tap the felt directly to roll — or drag across the felt to scoop dice and flick them with wrist spin.',
+        'Tap any rolled die on the tray, tap its result chip in the top readout, or press **1–9** to **Keep** it locked on the brass rail while rerolling the rest.',
+        'Switch from **Tray** to **Cup** (`C`) to shake your cup or lidded box, then **Roll Out** or **Roll Hidden** upside down.',
+        'When your cup is hidden, press and hold **Hold to Peek (`P`)** to tilt a private `22°` crack beneath the lip that only you see, then tap **Reveal (`L`)** to unveil to the table.',
+        'Host **Shared Tray** (Free, Pass Turn, or Host Only) or **Table Cups** rooms for **1–16** seated players plus unlimited watchers.',
       ],
       sections: [
         {
           id: 'starting',
           title: 'Getting started & dice palette',
           blocks: [
-            {kind: 'text', text: 'Open **Play solo** to roll anytime with customizable tray surfaces and dice finishes, or create a multiplayer room for **1–16 seated players**.'},
+            {kind: 'text', text: 'Open **Play solo** to roll anytime with customizable tray surfaces, dice finishes, and pipped or numbered `d6` faces (**Style**), or create a multiplayer room for **1–16 seated players**.'},
             {kind: 'facts', items: [
-              {label: 'Full polyhedral set', value: 'Includes d4, pipped d6, numeral d6#, d8, d10 (`0–9`), percentile d100 (`00–90`), d12, d20 (with `6.`/`9.` underbars), and hammered brass d2 coin.'},
-              {label: 'Keep Rail', value: 'Click any rolled die on the 3D baize (or press `1–9`) to pin it for your next reroll (`Unlock` clears all locks).'},
+              {label: 'Full polyhedral set', value: 'Includes d4, d6 (pips or numbers in Style), d8, d10 (`0–9`), percentile d100 (`00–90`), d12, d20 (with `6.`/`9.` underbars), and hammered brass Coin (`d2`).'},
+              {label: 'Keep Rail', value: 'Tap any settled die on the felt, tap a result chip in the top readout, or press `1–9` to lock it for your next reroll (`Unlock` clears all locks).'},
             ]},
           ],
         },
         {
           id: 'modes',
-          title: 'Auto-roll vs. Grab & Flick',
+          title: 'Tray mode: tap, drag & flick',
           blocks: [
             {kind: 'list', items: [
-              '**Auto Roll:** Press **Roll (`Space`)** or cast from **Formulas (`F`)** to spawn dice along a fresh tray entry arc.',
-              '**Grab & Flick (`G`):** Pick up dice directly off the baize or hold `Shift`/tap scoop to gather your hand into an orbiting mid-air palm cluster, swirl for angular spin, and release with swipe velocity.',
+              '**Tap or Roll (`Space`):** Press **Roll** or tap the felt to launch your unlocked dice along a clean entry arc.',
+              '**Drag & Flick:** Drag anywhere across the tray to scoop unlocked dice into an orbiting mid-air cluster, swirl for spin, and release to throw with swipe velocity.',
             ]},
           ],
         },
         {
           id: 'shaker',
-          title: 'Shaker cup, slam & private peek',
+          title: 'Cup mode, roll hidden & private peek',
           blocks: [
             {kind: 'list', items: [
-              '**Shaker Vessels:** Customize between **Leather Cup**, **Walnut Cup**, **Smoked Acrylic Cup**, and **Lidded Shaker Box**.',
-              '**Shake & Tip (`S`):** Shake with pointer drag, keyboard, or phone motion sensor (`Motion`), then **Tip & Spill** or **Open & Pour** onto the tray.',
-              '**Slam & Private Peek (`P` / `L`):** Slam the inverted cup onto the tray to hide the outcome from opponents. Hold **Peek (`P`)** to glimpse the `22°` crack visible only on your client while opponents only see your cup tilt; press **Lift Cup (`L`)** (or host **Reveal All**) to unveil.',
+              '**Shaker Vessels:** Choose between **Leather Cup**, **Walnut Cup**, **Smoked Acrylic**, and **Lidded Shaker Box** in **Style**.',
+              '**Shake & Roll Out:** Drag the cup, tap **Shake**, or enable phone **Motion**, then tap **Roll Out** (or **Pour**) onto the felt.',
+              '**Roll Hidden & Hold to Peek (`P` / `L`):** Tap **Roll Hidden** to slam the inverted cup over your roll without revealing it to opponents. Hold **Hold to Peek (`P`)** to tilt the lip privately on your screen only, then tap **Reveal (`L`)** (or host **Reveal All**) to show the table.',
             ]},
           ],
         },
         {
           id: 'formulas',
-          title: 'Formulas & Deathroll',
+          title: 'Presets, formulas & Deathroll',
           blocks: [
-            {kind: 'text', text: 'Click **Formulas (`F`)** to run safe tabletop expressions such as `2d20kh1+5` (Advantage), `2d20kl1` (Disadvantage), `4d6dl1` (drop lowest), `4d6!` (exploding), `8d6`, `d100`, or **Deathroll** countdown chains.'},
+            {kind: 'text', text: 'Open **Presets** for one-tap rolls like **Advantage** (`2d20kh1`), **Disadvantage** (`2d20kl1`), **Ability Score** (`4d6dl1`), **Fireball** (`8d6`), **Percentile** (`d%`), **Deathroll** countdown chains, or any custom expression.'},
           ],
         },
         {
@@ -3747,7 +3748,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: '1–16 player tables & rooms',
           blocks: [
             {kind: 'list', items: [
-              '**Shared Tray:** Up to 16 seats share one 3D tray under **Free Roll**, **Pass Turn**, or **Host Spotlight**.',
+              '**Shared Tray:** Up to 16 seats share one 3D tray under **Free Roll**, **Pass Turn**, or **Host Only**.',
               '**Table Cups:** All 1–16 seated players hold independent private cups simultaneously — tap any seat crest chip in the top strip to inspect their cup, peeking indicator, or revealed dice. Unscored fun with zero Game Points wagering.',
             ]},
           ],

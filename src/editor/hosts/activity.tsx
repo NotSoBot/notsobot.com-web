@@ -174,6 +174,45 @@ function activityErrorOf(error: unknown): EditorApiError | null {
   return null;
 }
 
+const MAX_VALIDATION_DETAIL_LENGTH = 200;
+
+function formatValidationErrors(errors: unknown): string | null {
+  if (!errors || typeof errors !== 'object' || Array.isArray(errors)) {
+    return null;
+  }
+  const parts: Array<string> = [];
+  const visit = (node: Record<string, unknown>, path: string, depth: number) => {
+    if (depth > 6) {
+      return;
+    }
+    const fieldErrors = node._errors;
+    if (Array.isArray(fieldErrors)) {
+      for (const item of fieldErrors) {
+        if (item && typeof item === 'object' && !Array.isArray(item)) {
+          const message = (item as Record<string, unknown>).message;
+          if (typeof message === 'string' && message.trim()) {
+            parts.push((path) ? `${path}: ${message.trim()}` : message.trim());
+          }
+        }
+      }
+    }
+    for (const [ key, child ] of Object.entries(node)) {
+      if (key === '_errors' || !child || typeof child !== 'object' || Array.isArray(child)) {
+        continue;
+      }
+      visit(child as Record<string, unknown>, (path) ? `${path}.${key}` : key, depth + 1);
+    }
+  };
+  visit(errors as Record<string, unknown>, '', 0);
+  if (!parts.length) {
+    return null;
+  }
+  const joined = parts.join('; ');
+  return (joined.length > MAX_VALIDATION_DETAIL_LENGTH)
+    ? `${joined.slice(0, MAX_VALIDATION_DETAIL_LENGTH - 3)}...`
+    : joined;
+}
+
 
 function createActivityRequest(getToken: () => string | null): EditorRequest {
   return async <T, >(path: string, options: Parameters<EditorRequest>[1] = {}): Promise<T> => {
@@ -1264,7 +1303,8 @@ function ActivityScreens() {
           ? `${step}: ${apiError.status}${(apiError.code !== null) ? ` (${apiError.code})` : ''} ${apiError.message}`
           : `${step}: ${(raw && raw.code !== undefined) ? `(${String(raw.code)}) ` : ''}${String(raw?.message ?? error)}`;
         console.error('[editor activity] startup failed', step, error);
-        activityLog.add('startup', `failed ${detail}`);
+        const validationDetail = formatValidationErrors(apiError?.body?.errors);
+        activityLog.add('startup', (validationDetail) ? `failed ${detail} [${validationDetail}]` : `failed ${detail}`);
         if (apiError?.status === 403 && step === 'context') {
           // owner-only while it rolls out (and a user who left the activity)
           return fail('editor.activity.not_ready', detail);

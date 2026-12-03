@@ -3677,12 +3677,13 @@ export const GUIDES_PORTUGUESE: GuideBook = {
     },
     'dice-box': {
       title: 'Dice Box',
-      summary: 'Role dados poliédricos 3D (d4–d20, d100 e moeda d2) por fórmula, pegando e arremessando ou agitando no copo com batida secreta para 1–16 jogadores.',
+      summary: 'Role dados poliédricos 3D (d4–d20, d100 e moeda d2) direto no feltro, por predefinição ou fórmula, ou no copo agitador com espiada secreta para 1–16 jogadores.',
       quick: [
-        'Monte sua mão abaixo (**d4**, **d6**, **d6#**, **d8**, **d10**, **d100**, **d12**, **d20** ou **moeda d2**) ou abra **Fórmulas** (`F`) para rolar `2d20kh1+5`, `4d6dl1` ou **Deathroll**.',
-        'Clique em qualquer dado na bandeja (ou aperte **1–9**) para travá-lo no trilho antes de rolar novamente o restante.',
-        'Alterne entre **Auto** (`Espaço`), **Pegar** (`G` para recolher dados na mão e arremessar) e **Copo** (agite o copo ou caixa e escolha **Virar e despejar** ou **Bater copo** virado).',
-        'Com o copo batido na mesa, segure **Espiar (`P`)** para inclinar `22°` só para você e depois clique em **Levantar copo (`L`)** para revelar.',
+        'Toque nos dados abaixo (**d4**, **d6**, **d8**, **d10**, **d12**, **d20**, **d100** ou **Moeda**) para montar sua mão, toque nas fichas da fila para remover um ou abra **Predefinições** para `2d20kh1+5`, `4d6dl1` ou **Deathroll**.',
+        'Clique em **Rolar** (`Espaço`) ou toque direto no feltro para rolar — ou arraste sobre o feltro para pegar os dados e arremessar.',
+        'Toque em qualquer dado na bandeja, na ficha de resultado no topo ou aperte **1–9** para travá-lo no trilho antes de rolar o restante.',
+        'Mude de **Bandeja** para **Copo** (`C`) para agitar o copo ou caixa e escolher **Despejar** ou **Rolar oculto** virado.',
+        'Com o copo oculto na mesa, segure **Segurar Espiar (`P`)** para inclinar `22°` só para você e depois **Revelar (`L`)** para a mesa.',
         'Hospede mesas de **Bandeja compartilhada** ou **Copos da mesa** para **1–16** assentos mais espectadores ilimitados.',
       ],
       sections: [
@@ -3690,39 +3691,39 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'starting',
           title: 'Começando e paleta de dados',
           blocks: [
-            {kind: 'text', text: 'Escolha **Jogar solo** para personalizar superfícies e materiais instantaneamente, ou abra uma sala para **1–16 jogadores**.'},
+            {kind: 'text', text: 'Escolha **Jogar solo** para personalizar superfícies, materiais e estilo do `d6` (pontos ou números em **Estilo**), ou abra uma sala para **1–16 jogadores**.'},
             {kind: 'facts', items: [
-              {label: 'Conjunto completo', value: 'Inclui d4, d6 de pontos, d6# numérico, d8, d10 (`0–9`), percentil d100 (`00–90`), d12, d20 (com traço em `6.`/`9.`) e moeda d2 de latão.'},
-              {label: 'Trilho de reserva', value: 'Clique nos dados parados (ou aperte `1–9`) para prendê-los na próxima rolagem.'},
+              {label: 'Conjunto completo', value: 'Inclui d4, d6 (pontos ou números em Estilo), d8, d10 (`0–9`), percentil d100 (`00–90`), d12, d20 (com traço em `6.`/`9.`) e moeda de latão (`d2`).'},
+              {label: 'Trilho de reserva', value: 'Toque nos dados parados, nas fichas do topo ou aperte `1–9` para prendê-los na próxima rolagem.'},
             ]},
           ],
         },
         {
           id: 'modes',
-          title: 'Rolagem automática vs. Pegar e arremessar',
+          title: 'Modo Bandeja: tocar, arrastar e arremessar',
           blocks: [
             {kind: 'list', items: [
-              '**Auto:** Aperte **Rolar (`Espaço`)** ou use **Fórmulas (`F`)**.',
-              '**Pegar (`G`):** Recolha os dados do feltro na mão em órbita, gire o punho e solte deslizando.',
+              '**Tocar ou Rolar (`Espaço`):** Clique em **Rolar** ou toque no feltro para lançar os dados livres.',
+              '**Arrastar e arremessar:** Arraste pelo feltro para juntar os dados na palma em órbita e solte deslizando.',
             ]},
           ],
         },
         {
           id: 'shaker',
-          title: 'Copo agitador, batida e espiar',
+          title: 'Modo Copo, rolar oculto e espiar',
           blocks: [
             {kind: 'list', items: [
-              '**Recipientes:** Escolha entre **Copo de couro**, **Copo de nogueira**, **Acrílico fumê** e **Caixa com tampa**.',
-              '**Agitar e despejar:** Agite arrastando, por teclado ou sensor de movimento e despeje na bandeja.',
-              '**Batida e Espiar (`P` / `L`):** Bata o copo virado para esconder os dados; segure **Espiar (`P`)** para ver só no seu aparelho antes de **Levantar copo (`L`)**.',
+              '**Recipientes:** Escolha entre **Copo de couro**, **Copo de nogueira**, **Acrílico fumê** e **Caixa com tampa** em **Estilo**.',
+              '**Agitar e despejar:** Agite arrastando, tocando em **Agitar** ou por sensor de movimento e clique em **Despejar** na bandeja.',
+              '**Rolar oculto e Espiar (`P` / `L`):** Clique em **Rolar oculto** para esconder os dados sob o copo; segure **Segurar Espiar (`P`)** para ver só no seu aparelho antes de **Revelar (`L`)**.',
             ]},
           ],
         },
         {
           id: 'formulas',
-          title: 'Fórmulas e Deathroll',
+          title: 'Predefinições, fórmulas e Deathroll',
           blocks: [
-            {kind: 'text', text: 'Abra **Fórmulas (`F`)** para expressões seguras como `2d20kh1+5`, `2d20kl1`, `4d6dl1`, `4d6!`, `8d6`, `d100` ou **Deathroll**.'},
+            {kind: 'text', text: 'Abra **Predefinições** para rolagens rápidas como **Vantagem** (`2d20kh1`), **Desvantagem** (`2d20kl1`), `4d6dl1`, `8d6`, `d100`, **Deathroll** ou qualquer expressão personalizada.'},
           ],
         },
         {

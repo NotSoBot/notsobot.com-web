@@ -3677,12 +3677,13 @@ export const GUIDES_SPANISH: GuideBook = {
     },
     'dice-box': {
       title: 'Dice Box',
-      summary: 'Lanza dados poliédricos 3D (d4–d20, d100 y moneda d2) por fórmula, agarre manual o vaso agitador con golpe secreto y vista previa para 1–16 jugadores.',
+      summary: 'Lanza dados poliédricos 3D (d4–d20, d100 y moneda d2) directo en el fieltro, con preajustes o fórmulas, o dentro de un vaso agitador con vista secreta para 1–16 jugadores.',
       quick: [
-        'Arma tu mano abajo (**d4**, **d6**, **d6#**, **d8**, **d10**, **d100**, **d12**, **d20** o **moneda d2**) o abre **Fórmulas** (`F`) para lanzar expresiones como `2d20kh1+5`, `4d6dl1` o **Deathroll**.',
-        'Haz clic en cualquier dado en la bandeja (o pulsa **1–9**) para fijarlo en el riel antes de relanzar el resto.',
-        'Alterna entre **Auto** (`Espacio`), **Agarrar** (`G` para recoger dados en la palma y lanzar con impulso) y **Agitador** (agita vaso o caja y elige **Volcar** o **Golpear** boca abajo).',
-        'Con el vaso boca abajo, mantén **Espiar (`P`)** para inclinarlo `22°` en privado y luego **Levantar vaso (`L`)** para revelarlo a toda la mesa.',
+        'Toca dados abajo (**d4**, **d6**, **d8**, **d10**, **d12**, **d20**, **d100** o **Moneda**) para armar tu mano, toca cualquier ficha arriba para quitar uno, o abre **Preajustes** para `2d20kh1+5`, `4d6dl1` o **Deathroll**.',
+        'Pulsa **Tirar** (`Espacio`) o toca el fieltro directo para tirar, o arrastra sobre el fieltro para recoger los dados y lanzarlos con efecto.',
+        'Toca cualquier dado en la bandeja, toca su resultado arriba o pulsa **1–9** para fijarlo en el riel antes de relanzar el resto.',
+        'Cambia de **Bandeja** a **Vaso** (`C`) para agitar el vaso o caja y elegir **Volcar** o **Tirar oculto** boca abajo.',
+        'Con el vaso boca abajo, mantén **Mantener Espiar (`P`)** para inclinarlo `22°` en privado y luego **Revelar (`L`)** para mostrarlo a la mesa.',
         'Juega en **Bandeja compartida** o **Vasos de mesa** para **1–16** asientos más espectadores ilimitados.',
       ],
       sections: [
@@ -3690,39 +3691,39 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'starting',
           title: 'Cómo empezar y paleta de dados',
           blocks: [
-            {kind: 'text', text: 'Abre **Jugar solo** para personalizar superficies, acabados y agitadores al instante, o crea una sala para **1–16 jugadores**.'},
+            {kind: 'text', text: 'Abre **Jugar solo** para personalizar superficies, acabados y caras de `d6` (puntos o números en **Estilo**), o crea una sala para **1–16 jugadores**.'},
             {kind: 'facts', items: [
-              {label: 'Juego completo', value: 'Incluye d4, d6 de puntos, d6# numérico, d8, d10 (`0–9`), d100 (`00–90`), d12, d20 (con subrayado en `6.`/`9.`) y moneda d2 de latón.'},
-              {label: 'Riel de fijado', value: 'Haz clic en dados asentados (o pulsa `1–9`) para bloquearlos en la siguiente tirada.'},
+              {label: 'Juego completo', value: 'Incluye d4, d6 (puntos o números en Estilo), d8, d10 (`0–9`), d100 (`00–90`), d12, d20 (con subrayado en `6.`/`9.`) y moneda de latón (`d2`).'},
+              {label: 'Riel de fijado', value: 'Toca dados en la bandeja, sus fichas arriba o pulsa `1–9` para bloquearlos en la siguiente tirada.'},
             ]},
           ],
         },
         {
           id: 'modes',
-          title: 'Tirada automática vs. Agarrar y lanzar',
+          title: 'Modo Bandeja: tocar, arrastrar y lanzar',
           blocks: [
             {kind: 'list', items: [
-              '**Auto:** Pulsa **Tirar (`Espacio`)** o lanza desde **Fórmulas (`F`)**.',
-              '**Agarrar (`G`):** Recoge los dados en tu mano orbital y lánzalos deslizando con efecto de muñeca.',
+              '**Tocar o Tirar (`Espacio`):** Pulsa **Tirar** o toca el fieltro para lanzar los dados libres.',
+              '**Arrastrar y lanzar:** Arrastra en cualquier punto de la bandeja para recoger los dados en la palma y soltarlos deslizando con impulso.',
             ]},
           ],
         },
         {
           id: 'shaker',
-          title: 'Vaso agitador, golpe y espiar',
+          title: 'Modo Vaso, tirar oculto y espiar',
           blocks: [
             {kind: 'list', items: [
-              '**Recipientes:** Elige entre **Vaso de cuero**, **Vaso de nogal**, **Acrílico ahumado** y **Caja con tapa**.',
-              '**Agitar y volcar:** Agita por arrastre, tecla o sensor móvil y vuelca sobre el fieltro.',
-              '**Golpe y espiar (`P` / `L`):** Golpea el vaso boca abajo para ocultar el resultado al servidor y a la mesa; mantén **Espiar (`P`)** para ver tus dados en privado antes de **Levantar vaso (`L`)**.',
+              '**Recipientes:** Elige entre **Vaso de cuero**, **Vaso de nogal**, **Acrílico ahumado** y **Caja con tapa** en **Estilo**.',
+              '**Agitar y volcar:** Agita arrastrando, tocando **Agitar** o con sensor móvil, y pulsa **Volcar** sobre el fieltro.',
+              '**Tirar oculto y Espiar (`P` / `L`):** Pulsa **Tirar oculto** para golpear el vaso boca abajo sin revelar el resultado; mantén **Mantener Espiar (`P`)** para verlo solo tú antes de **Revelar (`L`)**.',
             ]},
           ],
         },
         {
           id: 'formulas',
-          title: 'Fórmulas y Deathroll',
+          title: 'Preajustes, fórmulas y Deathroll',
           blocks: [
-            {kind: 'text', text: 'Pulsa **Fórmulas (`F`)** para expresiones seguras como `2d20kh1+5`, `2d20kl1`, `4d6dl1`, `4d6!`, `8d6`, `d100` o **Deathroll**.'},
+            {kind: 'text', text: 'Abre **Preajustes** para tiradas rápidas como **Ventaja** (`2d20kh1`), **Desventaja** (`2d20kl1`), `4d6dl1`, `8d6`, `d100`, **Deathroll** o cualquier expresión personalizada.'},
           ],
         },
         {
@@ -3731,7 +3732,7 @@ export const GUIDES_SPANISH: GuideBook = {
           blocks: [
             {kind: 'list', items: [
               '**Bandeja compartida:** Hasta 16 asientos comparten la bandeja en Tirada libre, Por turnos o Solo anfitrión.',
-              '**Vasos de mesa:** Todos agitan y golpean sus vasos simultáneamente; toca cualquier emblema superior para enfocar su asiento. Sin apuestas de puntos globales.',
+              '**Vasos de mesa:** Todos agitan y ocultan sus vasos simultáneamente; toca cualquier emblema superior para enfocar su asiento. Sin apuestas de puntos globales.',
             ]},
           ],
         },

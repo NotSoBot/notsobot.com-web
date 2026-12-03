@@ -47,6 +47,10 @@ export const CHANGELOG: Array<ChangelogDay> = [
       {kind: 'fixed', text: 'Fixed Tabletop Mixer soundboard volume/ID mismatches, voice channel master-volume and pause forwarding, and CDN playback for starter and saved tabletop audio.'},
       {kind: 'fixed', text: 'Fixed two-finger pinch-to-zoom on NotSoGames (Rummage, Flag Guesser, Clear Ground, Zen Fabric Lab, board zoom, and 3D inspect modals) so lifting one finger smoothly continues dragging or orbiting with the remaining finger without firing an accidental tap.'},
       {kind: 'fixed', text: 'Hardened multiplayer game anti-cheat validation across rooms and local play, and fixed a crash when browsing games from the Activity editor.'},
+      {kind: 'new', text: '**Lobby player colors & icons**: pick your seat color and icon directly in NotSoGames room lobbies (saved with your cosmetic loadout).'},
+      {kind: 'improved', text: 'Reworked **3D Dice Box** into a simpler full-bleed layout, added tactile touch/button controls to **Wall Maze**, made **Cornhole** Flick mode an unguided drag-to-position free throw, and redesigned setup dialogs & lobbies so primary actions always stay visible without scrolling.'},
+      {kind: 'improved', text: 'Added a **Leave this game?** confirmation dialog before exiting active games, plus a live 1-hour solo-idle room countdown banner and longer (~8 minute) browser-sleep tolerance.'},
+      {kind: 'fixed', text: 'Fixed Discord Activity startup `400 (50001)` errors on optional `referrer_id`/`custom_id` query parameters and fixed pawn-over-menu stacking in **Wall Maze** and sibling boards.'},
     ],
   },
   {
