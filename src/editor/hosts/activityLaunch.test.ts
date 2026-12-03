@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { launchLinkedGame, launchScreen, launchSharedGame, launchTemplateCode } from './activityLaunch';
+import { launchLinkedGame, launchPromoCode, launchScreen, launchSharedGame, launchTemplateCode } from './activityLaunch';
 
 
 describe('launchTemplateCode', () => {
@@ -88,5 +88,20 @@ describe('launchLinkedGame', () => {
     expect(launchLinkedGame('play:')).toBeNull();
     expect(launchLinkedGame('play:Drop Four')).toBeNull();
     expect(launchLinkedGame(`play:${'a'.repeat(33)}`)).toBeNull();
+  });
+});
+
+
+describe('launchPromoCode', () => {
+  it('normalizes valid promo slugs', () => {
+    expect(launchPromoCode('promo:discord_play')).toBe('discord_play');
+    expect(launchPromoCode('promo:Summer-2026')).toBe('summer-2026');
+  });
+
+  it('rejects non-promo or malformed slugs', () => {
+    expect(launchPromoCode(null)).toBeNull();
+    expect(launchPromoCode('play:drop_four')).toBeNull();
+    expect(launchPromoCode('promo:')).toBeNull();
+    expect(launchPromoCode('promo:bad/slug')).toBeNull();
   });
 });

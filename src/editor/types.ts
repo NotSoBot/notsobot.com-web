@@ -259,6 +259,8 @@ export interface EditorActivityContext {
   users: Array<string>,
   // the caller's own launch: `surface` (./hosts/activityLaunch's `ActivityLaunchSurface`), `media_url`, `template_code`
   launch: Record<string, unknown> | null,
+  // promotional custom link claim result when opened with `custom_id=promo:<slug>`
+  promo?: {status: 'claimed' | 'already_claimed' | 'expired' | 'invalid', slug: string, tickets: number, items: Array<string>} | null,
   // its group edits (lobbies), newest first
   lobbies: Array<EditorLobby>,
   // a NotSoBot owner: a game's header has the connection logs (./activityLog)
@@ -288,11 +290,11 @@ export interface EditorLobby {
   name: string | null,
   filename: string | null,
   // its creator, the room list searches by them
-  creator: {user_id: string, username: string, avatar_url: string | null},
+  creator: {user_id: string, username: string, avatar_url: string | null, premium_tier?: 'premium' | 'plus' | 'max' | null},
   kind: EditorMediaKind | null,
   // effect ids, in order
   steps: Array<string>,
-  editors: Array<{user_id: string, username: string, avatar_url: string | null, editing?: string | null}>,
+  editors: Array<{user_id: string, username: string, avatar_url: string | null, editing?: string | null, premium_tier?: 'premium' | 'plus' | 'max' | null}>,
   limit: number,
   locked: boolean,
   watch_only?: boolean,
@@ -312,7 +314,7 @@ export interface EditorTemplate {
   uses: number,
   // unix ms
   created: number,
-  user: {id: string, username: string, avatar_url: string | null},
+  user: {id: string, username: string, avatar_url: string | null, premium_tier?: 'premium' | 'plus' | 'max' | null},
   is_owner: boolean,
   // password-locked: its steps are empty for anyone else until it's unlocked
   locked: boolean,

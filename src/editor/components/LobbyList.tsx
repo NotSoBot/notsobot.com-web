@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNod
 import { Chip } from '@/components/ui/Chip';
 import { FiltersButton } from '@/components/ui/FiltersButton';
 import { Modal } from '@/components/ui/Modal';
+import { PremiumBadge } from '@/components/ui/PremiumBadge';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Segmented } from '@/components/ui/Segmented';
 import { Spinner } from '@/components/ui/Spinner';
@@ -882,6 +883,7 @@ function LobbyCard({ lobby, editors, room, effectNames, reducedMotion, joining, 
                   {t('editor.session.by', {name: lobby.creator.username})}
                   {(lobby.name && lobby.filename && !needsPassword) ? ` · ${lobby.filename}` : null}
                 </span>
+                <PremiumBadge tier={lobby.creator.premium_tier} variant='mark'/>
               </p>
             ) : null}
           </div>

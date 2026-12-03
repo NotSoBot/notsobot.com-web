@@ -3,6 +3,7 @@ import { Outlet, type RouteObject } from 'react-router';
 
 import { useAuth } from '@/auth';
 import { BlockedNotice } from '@/components/ui/BlockedNotice';
+import { PremiumBadge, premiumTierFromUser } from '@/components/ui/PremiumBadge';
 import { StaffWarningsNotice } from '@/components/ui/StaffWarningsNotice';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { Routes } from '@/config';
@@ -60,6 +61,7 @@ function UserSettingsLayout() {
         <SettingsTitle
           media={<UserAvatar user={user} size={64} className='size-10 shrink-0 rounded-full bg-surface-3'/>}
           title={user.username}
+          badge={<PremiumBadge tier={premiumTierFromUser(user)} short/>}
           subtitle={t('activity.user.title')}
           heading={false}
         />

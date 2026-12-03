@@ -7,6 +7,7 @@ import { CopyButton } from '@/components/ui/CopyButton';
 import { DetailModalHeader } from '@/components/ui/DetailModal';
 import { DialogError } from '@/components/ui/DialogError';
 import { Modal } from '@/components/ui/Modal';
+import { PremiumBadge } from '@/components/ui/PremiumBadge';
 import { Spinner } from '@/components/ui/Spinner';
 import { useToast } from '@/components/ui/Toast';
 import { Routes } from '@/config';
@@ -242,7 +243,12 @@ function ServerDetails({ guild, navigation, onDirtyChange }: {guild: AdminGuild,
             {(created) ? <span>Created <ExactDate value={created}/></span> : null}
           </span>
         )}
-        states={<BotChip bot={guild.bot}/>}
+        states={(
+          <>
+            <PremiumBadge tier={guild.premium_tier} short/>
+            <BotChip bot={guild.bot}/>
+          </>
+        )}
         status={(
           <Chip
             tone={(guild.blocked) ? 'danger' : 'neutral'}

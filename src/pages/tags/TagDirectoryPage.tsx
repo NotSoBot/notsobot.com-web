@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { stripMarkdown } from '@/components/ui/Markdown';
 import { Modal } from '@/components/ui/Modal';
 import { PageHero } from '@/components/ui/PageHero';
+import { PremiumBadge } from '@/components/ui/PremiumBadge';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Spinner } from '@/components/ui/Spinner';
 import { UserAvatar } from '@/components/ui/UserAvatar';
@@ -349,6 +350,7 @@ function TagCard({ item, search, period }: {item: TagDirectoryItem, search: stri
           <div className='flex min-w-0 items-center gap-2'>
             <UserAvatar user={tag.user} size={32} loading='lazy' className='size-6 rounded-full bg-surface-3'/>
             <span className='truncate text-sm text-muted'>{tag.user.username}</span>
+            <PremiumBadge tier={tag.user.premium_tier} variant='mark'/>
           </div>
           <AddTagButton tag={tag} verified={item.verified}/>
         </div>

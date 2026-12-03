@@ -267,3 +267,22 @@ html[data-motion='reduce'] *::after {
   transition: none !important;
   scroll-behavior: auto !important;
 }
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111114 !important;
+  }
+  nav, header[role='banner'], aside, footer, .print-hidden {
+    display: none !important;
+  }
+  .print-sheet {
+    background: #ffffff !important;
+    color: #111114 !important;
+    border-color: #d4d4d8 !important;
+  }
+  .print-sheet * {
+    color: #111114 !important;
+    border-color: #d4d4d8 !important;
+  }
+}

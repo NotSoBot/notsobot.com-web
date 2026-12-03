@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 
 import { useAuth } from '@/auth';
 import { BotInviteLink } from '@/components/BotInviteLink';
+import { PremiumBadge } from '@/components/ui/PremiumBadge';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { useToast } from '@/components/ui/Toast';
 import { readStored, writeStored } from '@/hooks/usePersistentState';
@@ -188,6 +189,7 @@ function ServerCard({ guild, pinned, onTogglePin }: {guild: UserGuildSummary, pi
           <div className='flex items-center gap-1.5'>
             <span className='truncate font-medium text-white' title={guild.name}>{guild.name}</span>
             {(guild.owner) ? <Crown aria-label={t('servers.owner')} className='size-3.5 shrink-0 text-warning-text'/> : null}
+            <PremiumBadge tier={guild.premium_tier} variant='mark'/>
           </div>
           <div className='mt-0.5 text-xs text-subtle'>{t((guild.owner) ? 'dash.role.owner' : (guild.can_manage) ? 'dash.role.manager' : 'dash.role.member')}</div>
         </div>

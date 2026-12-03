@@ -1,8 +1,9 @@
-import { ArrowRight, ArrowUpRight, Crown, MessageSquareWarning, Settings } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, MessageSquareWarning, Settings } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { isOwner, isStaff, useAuth } from '@/auth';
+import { NotSoPremiumIcon, NotSoPremiumNavIcon, PREMIUM_PILL_STYLES, premiumTierFromUser, premiumTierTranslationKey } from '@/components/ui/PremiumBadge';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { Routes } from '@/config';
 import { activeLanguage, maybeTranslate, translate, useI18n } from '@/i18n';
@@ -22,10 +23,12 @@ import {
   useMeVoicesQuery,
   useSavedFontsQuery,
 } from '@/lib/api/dashboardQueries';
-import { UserFlags, UserPremiumTypes } from '@/lib/api';
+import { useMeCharactersQuery } from '@/lib/api/characters';
+import { UserFlags } from '@/lib/api';
 import { userDisplayTag } from '@/lib/discord';
 import { cn, formatDate, formatMemory, formatNumber, toDate } from '@/lib/utils';
 
+import { characterVaultOpenTo } from './characters/access';
 import { ADMIN_SECTIONS, CONTENT_SECTIONS, OWNER_SECTIONS } from './DashboardLayout';
 import { premiumLabel } from './premium';
 import { REPORT_STAFF_NAME } from './reports/reportLabels';
@@ -47,6 +50,7 @@ const ADMIN_BLURBS: Record<string, string> = {
   [Routes.DASHBOARD_OWNER_ENTITLEMENTS]: 'Discord subscriptions and the premium owners give.',
   [Routes.DASHBOARD_OWNER_IDENTITIES]: 'The accounts and proxies the api uses, and how each is holding up.',
   [Routes.DASHBOARD_OWNER_STATS]: 'Numbers across the whole API, like file storage.',
+  [Routes.DASHBOARD_CHARACTERS]: '5e SRD Character Vault & homebrew sheets (Owner beta).',
 };
 
 type DashboardSection = (typeof CONTENT_SECTIONS)[number];
@@ -115,12 +119,12 @@ export function OverviewPage() {
   const tags = useMeTagsQuery('', 'newest');
   const voices = useMeVoicesQuery();
   const fonts = useSavedFontsQuery(null);
+  const characters = useMeCharactersQuery(characterVaultOpenTo(user));
 
   if (!user) {
     return null;
   }
 
-  const premium = user.premium_type !== UserPremiumTypes.NONE;
   // most accounts have no API access: "0 • No API access" is noise for them, so the stat is only there for those who can
   // make applications or have some (the sidebar keeps its link either way). Until the query answers (or when it fails)
   // that's the session's API access flag, so the tile is in the grid from the start instead of pushing the others over
@@ -173,6 +177,10 @@ export function OverviewPage() {
       count: countOf(voices, voices.data?.count),
       detail: (voices.data) ? ((newestVoice) ? rich('overview.newest', {b: (chunk) => <span className='text-muted'>{chunk}</span>}, {name: newestVoice.name}) : t('overview.no_voices')) : undefined,
     },
+    [Routes.DASHBOARD_CHARACTERS]: {
+      count: countOf(characters, characters.data?.items.length),
+      detail: (characters.data) ? ((characters.data.items[0]) ? rich('overview.newest', {b: (chunk) => <span className='text-muted'>{chunk}</span>}, {name: characters.data.items[0].name}) : t('overview.no_characters')) : undefined,
+    },
   };
 
   // a user cached from before the api returned it has no field at all
@@ -194,19 +202,22 @@ export function OverviewPage() {
             <p className='mt-0.5 truncate font-mono text-xs text-subtle'>{user.id}</p>
           </div>
           {/* their tier, and the settings most people change (language and timezone) */}
-          <div className='flex flex-wrap items-center gap-2 sm:justify-end'>
-            <Link
-              to={Routes.DASHBOARD_PREMIUM}
-              title={t('overview.premium_title')}
-              className={cn(
-                'flex w-fit max-w-full min-w-0 items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium transition-colors',
-                premium ? 'border-warning/50 bg-warning/10 text-warning-text hover:bg-warning/20' : 'border-line-strong bg-surface-2 text-muted hover:text-white',
-              )}
-            >
-              <Crown aria-hidden className='size-4 shrink-0'/>
-              {/* the longest (complimentary Max) is wider than a small phone, it's cut off there instead of wrapping in the pill */}
-              <span className='truncate'>{premiumLabel(user.premium_type)}</span>
-            </Link>
+          {(() => {
+            const premiumTier = premiumTierFromUser(user);
+            const tierLabel = (premiumTier) ? t(premiumTierTranslationKey(premiumTier)) : premiumLabel(user.premium_type);
+            return (
+              <div className='flex flex-wrap items-center gap-2 sm:justify-end'>
+                <Link
+                  to={Routes.DASHBOARD_PREMIUM}
+                  title={t('overview.premium_title')}
+                  className={cn(
+                    'flex w-fit max-w-full min-w-0 items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium transition-colors',
+                    (premiumTier) ? `${PREMIUM_PILL_STYLES[premiumTier]} hover:brightness-110` : 'border-line-strong bg-surface-2 text-muted hover:text-white',
+                  )}
+                >
+                  {(premiumTier) ? <NotSoPremiumIcon tier={premiumTier} className='size-4'/> : <NotSoPremiumNavIcon className='size-4'/>}
+                  <span className='truncate'>{tierLabel}</span>
+                </Link>
             <Link
               to={Routes.DASHBOARD_SETTINGS}
               title={t('overview.settings_title')}
@@ -223,7 +234,9 @@ export function OverviewPage() {
                 </span>
               ) : t('dash.nav.settings')}
             </Link>
-          </div>
+              </div>
+            );
+          })()}
         </div>
       </section>
 

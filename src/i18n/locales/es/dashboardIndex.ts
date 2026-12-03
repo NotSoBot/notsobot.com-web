@@ -1,6 +1,7 @@
 import type { DashboardTranslations } from '../../translate';
 
 import { Dashboard } from './dashboard';
+import { DashboardCharacters } from './dashboardCharacters';
 import { Settings } from './settings';
 import { DashboardTags } from './dashboardTags';
 import { DashboardContent } from './dashboardContent';
@@ -11,6 +12,7 @@ import { Games } from './games';
 
 export const SpanishDashboard: DashboardTranslations = Object.freeze({
   ...Dashboard,
+  ...DashboardCharacters,
   ...Settings,
   ...DashboardTags,
   ...DashboardContent,

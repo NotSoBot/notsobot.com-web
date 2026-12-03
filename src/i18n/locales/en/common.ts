@@ -36,4 +36,10 @@ export const Common = {
   'common.try_again': 'Try again',
   'common.view': 'View',
   'common.yes': 'Yes',
+  'premium_type.premium': 'NotSoPremium',
+  'premium_type.plus': 'NotSoPremium Plus',
+  'premium_type.max': 'NotSoPremium Max',
+  'premium_type.short_premium': 'Premium',
+  'premium_type.short_plus': 'Plus',
+  'premium_type.short_max': 'Max',
 } as const;

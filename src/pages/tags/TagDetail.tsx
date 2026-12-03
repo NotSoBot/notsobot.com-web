@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { ReportButton } from '@/components/reports/ReportButton';
 import { CopyButton } from '@/components/ui/CopyButton';
 import { Markdown } from '@/components/ui/Markdown';
+import { PremiumBadge } from '@/components/ui/PremiumBadge';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useI18n } from '@/i18n';
 import { TagDirectoryVerificationStates, type TagDirectoryItem } from '@/lib/api';
@@ -228,8 +229,9 @@ export function TagDetail({ titleId, item, editing, onEditingChange, onDirtyChan
             <div className='flex items-center gap-3'>
               <UserAvatar user={tag.user} size={128} className='size-14 shrink-0 rounded-full bg-surface-3'/>
               <div className='min-w-0'>
-                <div className='flex items-center gap-2'>
+                <div className='flex flex-wrap items-center gap-2'>
                   <span className='truncate font-medium text-white'>{userDisplayTag(tag.user)}</span>
+                  <PremiumBadge tier={tag.user.premium_tier} short/>
                   {(tag.user.bot) ? <span className='rounded bg-brand px-1.5 py-0.5 text-[10px] font-semibold text-brand-ink'>{t('tags.detail.bot')}</span> : null}
                 </div>
                 <p className='truncate font-mono text-xs text-subtle'>{tag.user.id}</p>

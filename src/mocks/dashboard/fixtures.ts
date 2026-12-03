@@ -49,6 +49,8 @@ export const mockUser: UserMe = {
   // owner, so the admin section is reachable (`__dashboardMocks.owner(false)` to see the dashboard as everyone else)
   flags: 1,
   id: '300505364032389122',
+  premium_badge_hidden: false,
+  premium_tier: 'max',
   premium_type: 3,
   username: 'mockuser',
 };
@@ -63,6 +65,7 @@ const owner: User = {
   discriminator: mockUser.discriminator,
   flags: 0,
   id: mockUser.id,
+  premium_tier: 'max',
   username: mockUser.username,
 };
 
@@ -91,6 +94,7 @@ export function createSettings(): UserSettings {
     ml_llm_model: 'ANTHROPIC_CLAUDE_HAIKU_5_5',
     ml_llm_personality: 'You are a sarcastic but helpful assistant who loves cats.',
     post_gallery: null,
+    premium_badge_hidden: false,
     response_display: 0,
     search_provider_images: null,
     search_provider_web: 2,
@@ -140,7 +144,7 @@ export function createTags(): Array<Tag> {
   // an alias has no content of its own and shares its parent's variables and blobs
   tags.push(tag('1290000000000000095', 'count', '', {reference_tag: tags[0], uses: 41}));
   // and an alias of someone else's directory tag (directory tags live under their owner's id)
-  const author: User = {...owner, id: '1200000000000000042', username: 'tagauthor'};
+  const author: User = {...owner, id: '1200000000000000042', premium_tier: 'plus', username: 'tagauthor'};
   const washing = tag('1290000000000000500', 'wash', '', {is_on_directory: true, server_id: author.id, user: author, uses: 9000});
   tags.push(tag('1290000000000000094', 'washing', '', {reference_tag: washing, uses: 1}));
   const words = ['hello', 'ping', 'weather', 'roll', 'meme', 'shrug', 'flip', 'lenny', 'hug', 'pat', 'dance', 'wave', 'tableflip',
@@ -621,7 +625,15 @@ export function createAdminDirectory(users: Array<AdminUser>): Array<AdminTagDir
         uses: (i * 211) % 5000,
       },
       title: (i < DIRECTORY_SAMPLES.length) ? title : `${title} ${i}`,
-      user: (i === 7) ? null : {avatar: user.avatar, discriminator: user.discriminator, id: user.id, username: user.username},
+      user: (i === 7) ? null : {
+        avatar: user.avatar,
+        discriminator: user.discriminator,
+        flags: user.flags,
+        id: user.id,
+        premium_tier: (user.flags & 1 || user.premium_type === 1 || user.premium_type === 4) ? 'max' : (user.premium_type === 3) ? 'plus' : (user.premium_type === 2) ? 'premium' : null,
+        premium_type: user.premium_type,
+        username: user.username,
+      },
       verified,
     });
   }

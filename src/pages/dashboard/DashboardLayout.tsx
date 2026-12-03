@@ -1,8 +1,9 @@
-import { AlarmClock, ArrowLeft, AudioLines, ChevronsUpDown, Blocks, Brain, ChartColumn, Coins, Crown, Files, Fingerprint, Flag, Inbox, KeyRound, LayoutDashboard, MessageSquareWarning, RadioTower, Server, Settings, ShieldCheck, SquareTerminal, Tags, Type, type LucideIcon, Users } from 'lucide-react';
+import { AlarmClock, ArrowLeft, AudioLines, ChevronsUpDown, Blocks, Brain, ChartColumn, Coins, Files, Fingerprint, Flag, Inbox, KeyRound, LayoutDashboard, MessageSquareWarning, RadioTower, Server, Settings, ShieldCheck, SquareTerminal, Swords, Tags, Type, type LucideIcon, Users } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router';
 
 import { isOwner, isStaff, useAuth } from '@/auth';
 import { BlockedNotice } from '@/components/ui/BlockedNotice';
+import { NotSoPremiumNavIcon, PremiumBadge, premiumTierFromUser } from '@/components/ui/PremiumBadge';
 import { StaffWarningsNotice } from '@/components/ui/StaffWarningsNotice';
 import { ToastProvider } from '@/components/ui/Toast';
 import { UserAvatar } from '@/components/ui/UserAvatar';
@@ -11,6 +12,7 @@ import { maybeTranslate, useI18n } from '@/i18n';
 import { useMeGuildQuery, useMeReportsUnreadQuery } from '@/lib/api/dashboardQueries';
 import { cn, formatNumber } from '@/lib/utils';
 
+import { CHARACTER_VAULT_PUBLIC } from './characters/access';
 import { premiumLabel } from './premium';
 import { GuildIcon } from './servers/GuildIcon';
 import { dashboardServerPath, SERVER_TAB_GROUPS } from './servers/guildMeta';
@@ -33,7 +35,7 @@ export const DASHBOARD_SECTIONS: ReadonlyArray<Section> = [
   {to: Routes.DASHBOARD, label: 'dash.nav.overview', icon: LayoutDashboard, color: '#cfb172', end: true},
   {to: Routes.DASHBOARD_APPLICATIONS, label: 'dash.nav.applications', icon: Blocks, color: '#3ba55c'},
   {to: Routes.DASHBOARD_COMMANDS, label: 'dash.nav.commands', icon: SquareTerminal, color: '#cfb172'},
-  {to: Routes.DASHBOARD_PREMIUM, label: 'dash.nav.premium', icon: Crown, color: '#f0b232'},
+  {to: Routes.DASHBOARD_PREMIUM, label: 'dash.nav.premium', icon: NotSoPremiumNavIcon, color: '#f0b232'},
   {to: Routes.DASHBOARD_SERVERS, label: 'dash.nav.servers', icon: Server, color: '#faa81a'},
   {to: Routes.DASHBOARD_SETTINGS, label: 'dash.nav.settings', icon: Settings, color: '#00b0f4'},
 ];
@@ -41,6 +43,7 @@ export const DASHBOARD_SECTIONS: ReadonlyArray<Section> = [
 // things the user made with the bot, alphabetical in the language on screen too
 export const CONTENT_SECTIONS: ReadonlyArray<Section> = [
   {to: Routes.DASHBOARD_AI_MEMORY, label: 'dash.nav.ai_memory', icon: Brain, color: '#eb459e'},
+  ...(CHARACTER_VAULT_PUBLIC ? [{to: Routes.DASHBOARD_CHARACTERS, label: 'dash.nav.characters', icon: Swords, color: '#cfb172'}] : []),
   {to: Routes.DASHBOARD_FILES, label: 'dash.nav.files', icon: Files, color: '#00b0f4'},
   {to: Routes.DASHBOARD_FONTS, label: 'dash.nav.fonts', icon: Type, color: '#3ba55d'},
   {to: Routes.DASHBOARD_REMINDERS, label: 'dash.nav.reminders', icon: AlarmClock, color: '#faa81a'},
@@ -70,8 +73,9 @@ export const ADMIN_SECTIONS: ReadonlyArray<Section> = [
 // only shown to NotSoBot owners, not moderators (the routes are guarded by <RequireStaff owner/> too); alphabetical
 export const OWNER_SECTIONS: ReadonlyArray<Section> = [
   {to: Routes.DASHBOARD_OWNER_API_ACCESS, label: 'API Access', icon: KeyRound, color: '#3ba55c'},
+  ...(!CHARACTER_VAULT_PUBLIC ? [{to: Routes.DASHBOARD_CHARACTERS, label: 'Character Vault (Beta)', icon: Swords, color: '#cfb172'}] : []),
   {to: Routes.DASHBOARD_OWNER_CREDITS, label: 'Credits', icon: Coins, color: '#7b84f5'},
-  {to: Routes.DASHBOARD_OWNER_ENTITLEMENTS, label: 'Entitlements', icon: Crown, color: '#f0b232'},
+  {to: Routes.DASHBOARD_OWNER_ENTITLEMENTS, label: 'Entitlements', icon: NotSoPremiumNavIcon, color: '#f0b232'},
   {to: Routes.DASHBOARD_OWNER_IDENTITIES, label: 'Identities', icon: Fingerprint, color: '#eb459e'},
   {to: Routes.DASHBOARD_OWNER_STATS, label: 'Stats', icon: ChartColumn, color: '#00b0f4'},
   {to: Routes.DASHBOARD_OWNER_VOICE_NODES, label: 'Voice Nodes', icon: RadioTower, color: '#cfb172'},
@@ -116,7 +120,14 @@ export function DashboardLayout() {
                     <UserAvatar user={user} size={64} className='size-10 rounded-full bg-surface-3'/>
                     <div className='min-w-0'>
                       <div className='truncate font-semibold text-white'>{user.username}</div>
-                      <div className='truncate text-xs text-subtle'>{premiumLabel(user.premium_type)}</div>
+                      {(() => {
+                        const tier = premiumTierFromUser(user);
+                        return (tier) ? (
+                          <PremiumBadge tier={tier} className='mt-0.5 max-w-full'/>
+                        ) : (
+                          <div className='truncate text-xs text-subtle'>{premiumLabel(user.premium_type)}</div>
+                        );
+                      })()}
                     </div>
                   </div>
                 ) : null}
@@ -158,7 +169,10 @@ function ServerSidebar({ guildId }: {guildId: string}) {
           <GuildIcon guild={guild} size={64} className='size-10 shrink-0 text-xs'/>
           <div className='min-w-0'>
             <div className='truncate font-semibold text-white' title={guild.name}>{guild.name}</div>
-            <div className='truncate text-xs text-subtle'>{t((guild.owner) ? 'dash.role.owner' : (Object.values(guild.editable).some(Boolean)) ? 'dash.role.manager' : 'dash.role.member')}</div>
+            <div className='flex min-w-0 items-center gap-1.5'>
+              <span className='truncate text-xs text-subtle'>{t((guild.owner) ? 'dash.role.owner' : (Object.values(guild.editable).some(Boolean)) ? 'dash.role.manager' : 'dash.role.member')}</span>
+              <PremiumBadge tier={guild.premium_tier} short/>
+            </div>
           </div>
         </div>
       ) : null}

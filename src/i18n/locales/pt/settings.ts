@@ -57,6 +57,8 @@ export const Settings: Record<keyof typeof English, string> = {
   'settings.display.slash_hint': 'Respostas efêmeras só são visíveis para você.',
   'settings.display.post_gallery': 'Posts com várias imagens ou vídeos',
   'settings.display.post_gallery_hint': 'Para .embed, .download e os auto-embeds dos seus links. Padrão do servidor, depois galeria.',
+  'settings.display.premium_badge': 'Mostrar meu emblema NotSoPremium publicamente',
+  'settings.display.premium_badge_hint': 'Mostra seu emblema do NotSoPremium em rankings, tags, modelos e salas de jogos. Sempre visível para você.',
   'settings.autoembed.title': 'Auto-embed',
   'settings.autoembed.description': 'Quando o único link de uma mensagem sua é para uma publicação, o bot posta o vídeo ou as imagens dela, como .dl. Nas suas DMs com o NotSoBot e em servidores onde o NotSoBot está e que permitem, os sites de auto-embed do próprio servidor vêm primeiro.',
   'settings.autoembed.text': 'Incluir o texto da publicação',

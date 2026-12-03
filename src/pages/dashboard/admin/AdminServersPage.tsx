@@ -2,6 +2,7 @@ import { Ban, ChevronRight, Flag, MessageSquareWarning, Server, Tags as TagsIcon
 import { useState } from 'react';
 import { Link } from 'react-router';
 
+import { PremiumBadge } from '@/components/ui/PremiumBadge';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Routes } from '@/config';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
@@ -166,6 +167,7 @@ function ServerRow({ guild, onOpen }: {guild: AdminGuildSummary, onOpen: (guildI
           <ServerCounts counts={guild.counts} className='mt-1 sm:hidden'/>
         </div>
         <div className='flex shrink-0 flex-wrap justify-end gap-1.5'>
+          <PremiumBadge tier={guild.premium_tier} short/>
           {(guild.blocked) ? (
             <Chip tone='danger' title={guild.blocked_reason ?? 'No reason given'}>
               <Ban aria-hidden className='mr-1 size-3'/>

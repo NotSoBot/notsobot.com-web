@@ -1,9 +1,10 @@
-import { Check, ChevronDown, Crown, Gauge, LifeBuoy, Link2, MessageCircleQuestion, Rocket, Shield, Terminal, type LucideIcon } from 'lucide-react';
+import { Check, ChevronDown, Gauge, LifeBuoy, Link2, MessageCircleQuestion, Rocket, Shield, Terminal, type LucideIcon } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, NavigationType, useLocation, useNavigationType, useSearchParams } from 'react-router';
 
 import { PageHero } from '@/components/ui/PageHero';
+import { NotSoPremiumNavIcon } from '@/components/ui/PremiumBadge';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Spinner } from '@/components/ui/Spinner';
 import { Routes } from '@/config';
@@ -18,7 +19,7 @@ const SECTION_ICONS: Record<FaqSectionId, LucideIcon> = {
   commands: Terminal,
   server: Shield,
   limits: Gauge,
-  premium: Crown,
+  premium: NotSoPremiumNavIcon,
   privacy: LifeBuoy,
 };
 

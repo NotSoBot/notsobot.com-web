@@ -8,12 +8,12 @@
 // Each language is a whole book (en.ts, es.ts, pt.ts), so a guide or section missing in one is a type error.
 
 
-export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'game-points', 'retro', 'linux', 'media-editor'] as const;
+export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'game-points', 'retro', 'linux', 'media-editor'] as const;
 export type GuideSlug = typeof GUIDE_SLUGS[number];
 
 // where each guide's page is (notsogames-plan.md): the games' on notsogames.com, the media editor's on notsobot.com. Both
 // sites put a guide at `/guides/<slug>`
-export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
+export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
 export type GameGuideSlug = typeof GAME_GUIDE_SLUGS[number];
 export const SITE_GUIDE_SLUGS = ['media-editor'] as const satisfies ReadonlyArray<GuideSlug>;
 export type SiteGuideSlug = typeof SITE_GUIDE_SLUGS[number];
@@ -55,6 +55,7 @@ export interface GuideSectionIds {
   'darts': 'starting' | 'throwing' | '501-and-301' | 'cricket' | 'clock' | 'legs' | 'checkout' | 'clock-timer' | 'solo' | 'settings' | 'rooms',
   'star-cluster-ball': 'starting' | 'rolling' | 'scoring' | 'perched' | 'economy' | 'halves' | 'clock' | 'solo' | 'settings' | 'rooms',
   'bowling': 'starting' | 'rolling' | 'scoring' | 'oil' | 'bumpers' | 'pace' | 'rolloff' | 'clock' | 'solo' | 'settings' | 'rooms',
+  'cornhole': 'starting' | 'pitch' | 'bag-sides' | 'scoring' | 'doubles' | 'controls' | 'wind' | 'clock' | 'solo' | 'rooms',
   'pool': 'starting' | 'shooting' | 'spin' | 'eight-ball' | 'nine-ball' | 'fouls' | 'aim-guide' | 'doubles' | 'races' | 'clock' | 'solo' | 'settings' | 'rooms',
   'poker': 'starting' | 'hands' | 'variants' | 'betting' | 'helper' | 'controls' | 'solo' | 'settings' | 'rooms',
   'blackjack': 'starting' | 'variants' | 'formats' | 'side-bets' | 'controls' | 'solo' | 'settings' | 'rooms',
@@ -68,6 +69,7 @@ export interface GuideSectionIds {
   'lentil-sort': 'starting' | 'controls' | 'modes' | 'solo' | 'rooms',
   'scratch-offs': 'starting' | 'tools' | 'cards' | 'modes' | 'rooms',
   'squish-stack': 'starting' | 'controls' | 'scoring' | 'twists' | 'modes' | 'rooms',
+  'dice-box': 'starting' | 'modes' | 'shaker' | 'formulas' | 'rooms',
   'hold-the-line': 'starting' | 'slates' | 'drawing' | 'go' | 'bolts' | 'hearts' | 'dangers' | 'hazards' | 'stars' | 'progress',
   'loose-ends': 'starting' | 'threads' | 'crossing' | 'buttonholes' | 'keys' | 'stars' | 'hints' | 'boards' | 'daily' | 'progress',
   'zen-fabric-lab': 'starting' | 'materials' | 'tools' | 'lab' | 'controls',
@@ -77,6 +79,11 @@ export interface GuideSectionIds {
   'head-count': 'starting' | 'steering' | 'gates' | 'hazards' | 'finish' | 'stars' | 'progress',
   'pond-patrol': 'starting' | 'shooting' | 'gates' | 'waves' | 'shop' | 'stars' | 'progress',
   'tide-clash': 'starting' | 'combat' | 'drafting' | 'arenas' | 'controls',
+  'tic-tac-toe': 'starting' | 'classic' | 'nested' | 'ultimate' | 'settings' | 'rooms',
+  'reversi': 'starting' | 'playing' | 'corners' | 'passing' | 'settings' | 'rooms',
+  'martial-grid': 'starting' | 'stances' | 'winning' | 'passing' | 'settings' | 'rooms',
+  'wall-maze': 'starting' | 'moving' | 'walls' | 'settings' | 'rooms',
+  'chute-sort': 'starting' | 'sliding' | 'pockets' | 'presets' | 'daily',
   'game-points': 'earning' | 'daily-limit' | 'commands' | 'activity',
   'retro': 'starting' | 'loading' | 'your-games' | 'controls' | 'touch' | 'menu' | 'saves' | 'together' | 'storage' | 'sound' | 'source',
   'linux': 'starting' | 'desktop' | 'apps' | 'terminals' | 'files' | 'screen' | 'saving' | 'network' | 'sharing' | 'settings' | 'requirements' | 'source',

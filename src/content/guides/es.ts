@@ -2664,6 +2664,108 @@ export const GUIDES_SPANISH: GuideBook = {
         },
       ],
     },
+    'cornhole': {
+      title: 'Cornhole',
+      summary: 'Lanza bolsas de doble cara Lisa y Frena a 27 pies de distancia. Juega 1v1 o Dobles 2v2 a 21 puntos con cancelación, Bust-21 y viento por ronda.',
+      quick: [
+        'Cada lado lanza **4 bolsas** por ronda alternando turnos. Quien tiene el **honor** abre la ronda y conserva el turno si hay empate.',
+        'Alterna entre cara **Lisa** (lona rápida que desliza y empuja bolsas rivales) y **Frena** (gamuza que clava al caer) antes de cada tiro.',
+        'Suma **3 pts** por cada bolsa en el hoyo (directa o empujada después) y **1 pt** por cada bolsa que quede sobre la tabla sin tocar el suelo.',
+        'Con **Cancelación**, solo el equipo con mayor puntaje de ronda suma la diferencia (`|A - B|`). Activa **Bust-21** para bajar a `15` (u `11` a 15 pts) al pasarse.',
+        'Elige **Deslizar** o **Mira y barra**. Pulsa `V` o **Tabla** en cualquier momento para inspeccionar los bloqueos junto al hoyo.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una partida',
+          blocks: [
+            {kind: 'text', text: 'Cornhole admite **1v1 Individual** (2 plazas) y **Dobles 2v2** (4 plazas, compañeros en asientos 1 y 3 contra 2 y 4).'},
+            {kind: 'steps', items: [
+              'Abre **Juegos** en NotSoBot o entra a **Salas** en notsogames.com y elige **Cornhole**.',
+              'Únete a una plaza libre, añade NotSoBots o pulsa **Partida rápida**.',
+              'Ajusta meta (**21** o **15**), puntuación (**Cancelación** o **Directa**), **Bust-21**, **Viento** y **Dobles 2v2**, y pulsa **Empezar**.',
+            ]},
+            {kind: 'text', text: 'Pulsa **Jugar solo** para jugar **Vs NotSoBot** (1v1 o Dobles 2v2) o **Práctica solo** para mejorar tu promedio PPR.'},
+          ],
+        },
+        {
+          id: 'pitch',
+          title: 'Pista y equipamiento',
+          blocks: [
+            {kind: 'text', text: 'Las tablas oficiales de `2×4 pies` (`10°` de inclinación) están separadas **27 pies** con un hoyo de **6 pulgadas** centrado a `9 pulgadas` del borde superior. Si una bolsa toca el césped antes de subir a la tabla cuenta **0** y se retira enseguida.'},
+          ],
+        },
+        {
+          id: 'bag-sides',
+          title: 'Caras Lisa y Frena',
+          blocks: [
+            {kind: 'text', text: 'Con **Caras Lisa y Frena** activadas, cambia la cara de la bolsa antes de lanzar:'},
+            {kind: 'facts', items: [
+              {label: 'Lisa', value: 'Lona rápida de baja fricción: desliza recto hacia el hoyo y empuja bolsas bloqueadoras.'},
+              {label: 'Frena', value: 'Gamuza de alta fricción: frena en seco al tocar madera para plantar bloqueos delante del hoyo.'},
+            ]},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Cancelación y Bust-21',
+          blocks: [
+            {kind: 'list', items: [
+              '**En el hoyo (`3 pts`):** Entra limpia (**Airmail**), deslizando (**Slide**) o empujada por otra bolsa (**Empuje**).',
+              '**En tabla (`1 pt`):** Permanece sobre la tabla al terminar la ronda sin haber tocado tierra.',
+              '**Cancelación (por defecto):** Solo el lado con más puntos suma la diferencia `Mayor - Menor`; si empatan, ninguno suma.',
+              '**Bust-21:** Si está activo y pasas la meta (`21` o `15`), vuelves a **15** (o **11**). Si está desactivado, llegar o pasar gana al instante.',
+            ]},
+          ],
+        },
+        {
+          id: 'doubles',
+          title: 'Dobles 2v2',
+          blocks: [
+            {kind: 'text', text: 'Con **Dobles 2v2** y **4 jugadores**, los asientos `1 y 3` juegan contra `2 y 4` desde extremos opuestos en cada ronda, compartiendo marcador de equipo.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controles',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Deslizar (por defecto)', value: 'Desliza hacia arriba desde cualquier parte de la pista: la dirección apunta y la velocidad ajusta la fuerza.'},
+              {label: 'Mira y barra', value: 'Ajusta línea y altura con botones o teclado, da un paso lateral y mantén **Lanzar** (o Espacio) para soltar en la barra de potencia.'},
+              {label: 'Vista de tabla (V)', value: 'Pulsa **Lanzador / Tabla** (o `V`) para ver de cerca el hoyo y los bloqueos.'},
+            ]},
+          ],
+        },
+        {
+          id: 'wind',
+          title: 'Viento',
+          blocks: [
+            {kind: 'text', text: 'El anfitrión elige **Sin viento**, **Brisa** (suave, por defecto) o **Ventoso**. El viento se mantiene constante durante los 8 lanzamientos de cada ronda y rota en la siguiente.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'Reloj de turno',
+          blocks: [
+            {kind: 'text', text: 'Opciones: **Sin límite**, **20 s**, **30 s** (por defecto) o **45 s**. Si se agota, se ejecuta un tiro automático fuera de blanco.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Práctica solo y NotSoBots',
+          blocks: [
+            {kind: 'text', text: 'Juega **Vs NotSoBot** (1v1 o Dobles 2v2 en Fácil, Normal o Difícil) o **Práctica solo** para sumar rondas seguidas y guardar tus victorias y mejor PPR.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas y puntos',
+          blocks: [
+            {kind: 'text', text: 'Las partidas en salas contra jugadores humanos o NotSoBots globales suman [puntos de juego](guide:game-points) según la clasificación tras jugar al menos **4 tiros puntuados**.'},
+          ],
+        },
+      ],
+    },
     'pool': {
       title: 'Pool',
       summary: 'Dos jugadores, o dos equipos de dos, se turnan en una mesa de billar vista desde arriba. Mete tu grupo y luego la 8 en la tronera que cantes, o juega a bola 9 y mete la 9.',
@@ -3569,6 +3671,68 @@ export const GUIDES_SPANISH: GuideBook = {
           title: 'Salas e invitaciones',
           blocks: [
             {kind: 'text', text: 'Squish Stack prioriza carreras rápidas con la misma semilla sin apostar puntos globales. Invita amigos desde la sala en cualquier momento.'},
+          ],
+        },
+      ],
+    },
+    'dice-box': {
+      title: 'Dice Box',
+      summary: 'Lanza dados poliédricos 3D (d4–d20, d100 y moneda d2) por fórmula, agarre manual o vaso agitador con golpe secreto y vista previa para 1–16 jugadores.',
+      quick: [
+        'Arma tu mano abajo (**d4**, **d6**, **d6#**, **d8**, **d10**, **d100**, **d12**, **d20** o **moneda d2**) o abre **Fórmulas** (`F`) para lanzar expresiones como `2d20kh1+5`, `4d6dl1` o **Deathroll**.',
+        'Haz clic en cualquier dado en la bandeja (o pulsa **1–9**) para fijarlo en el riel antes de relanzar el resto.',
+        'Alterna entre **Auto** (`Espacio`), **Agarrar** (`G` para recoger dados en la palma y lanzar con impulso) y **Agitador** (agita vaso o caja y elige **Volcar** o **Golpear** boca abajo).',
+        'Con el vaso boca abajo, mantén **Espiar (`P`)** para inclinarlo `22°` en privado y luego **Levantar vaso (`L`)** para revelarlo a toda la mesa.',
+        'Juega en **Bandeja compartida** o **Vasos de mesa** para **1–16** asientos más espectadores ilimitados.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Cómo empezar y paleta de dados',
+          blocks: [
+            {kind: 'text', text: 'Abre **Jugar solo** para personalizar superficies, acabados y agitadores al instante, o crea una sala para **1–16 jugadores**.'},
+            {kind: 'facts', items: [
+              {label: 'Juego completo', value: 'Incluye d4, d6 de puntos, d6# numérico, d8, d10 (`0–9`), d100 (`00–90`), d12, d20 (con subrayado en `6.`/`9.`) y moneda d2 de latón.'},
+              {label: 'Riel de fijado', value: 'Haz clic en dados asentados (o pulsa `1–9`) para bloquearlos en la siguiente tirada.'},
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Tirada automática vs. Agarrar y lanzar',
+          blocks: [
+            {kind: 'list', items: [
+              '**Auto:** Pulsa **Tirar (`Espacio`)** o lanza desde **Fórmulas (`F`)**.',
+              '**Agarrar (`G`):** Recoge los dados en tu mano orbital y lánzalos deslizando con efecto de muñeca.',
+            ]},
+          ],
+        },
+        {
+          id: 'shaker',
+          title: 'Vaso agitador, golpe y espiar',
+          blocks: [
+            {kind: 'list', items: [
+              '**Recipientes:** Elige entre **Vaso de cuero**, **Vaso de nogal**, **Acrílico ahumado** y **Caja con tapa**.',
+              '**Agitar y volcar:** Agita por arrastre, tecla o sensor móvil y vuelca sobre el fieltro.',
+              '**Golpe y espiar (`P` / `L`):** Golpea el vaso boca abajo para ocultar el resultado al servidor y a la mesa; mantén **Espiar (`P`)** para ver tus dados en privado antes de **Levantar vaso (`L`)**.',
+            ]},
+          ],
+        },
+        {
+          id: 'formulas',
+          title: 'Fórmulas y Deathroll',
+          blocks: [
+            {kind: 'text', text: 'Pulsa **Fórmulas (`F`)** para expresiones seguras como `2d20kh1+5`, `2d20kl1`, `4d6dl1`, `4d6!`, `8d6`, `d100` o **Deathroll**.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Mesas de 1–16 jugadores',
+          blocks: [
+            {kind: 'list', items: [
+              '**Bandeja compartida:** Hasta 16 asientos comparten la bandeja en Tirada libre, Por turnos o Solo anfitrión.',
+              '**Vasos de mesa:** Todos agitan y golpean sus vasos simultáneamente; toca cualquier emblema superior para enfocar su asiento. Sin apuestas de puntos globales.',
+            ]},
           ],
         },
       ],
@@ -5233,6 +5397,99 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'text', text: 'Linux y sus apps son software libre. En Ajustes, **Acerca de**, está **Licencias y código fuente**: qué ejecuta Linux, la licencia de cada parte y dónde está su código fuente completo, y cómo conseguir una copia.'},
           ],
         },
+      ],
+    },
+
+    'tic-tac-toe': {
+      title: 'Tres en Raya',
+      summary: 'Tres formas de alinear tres: Clásico al mejor de N con variante Desvanecer, Cubos anidados y Metatablero 9×9.',
+      quick: [
+        'Coloca X u O por turnos.',
+        'Clásico juega al mejor de 1, 3 o 5; **Desvanecer** borra tu marca más antigua al colocar la cuarta.',
+        'Anidado apila tamaños S, M y L; descubrir una línea rival pierde al instante.',
+        'Metatablero envía al rival al minitablero correspondiente a tu casilla.',
+      ],
+      sections: [
+        {id: 'starting', title: 'Empezar una partida', blocks: [{kind: 'text', text: 'Crea una sala para 2 jugadores o reta a NotSoBot y Pasa y Juega.'}]},
+        {id: 'classic', title: 'Clásico y Desvanecer', blocks: [{kind: 'text', text: 'Consigue tres en raya. En **Desvanecer**, solo conservas 3 marcas activas a la vez.'}]},
+        {id: 'nested', title: 'Cubos anidados', blocks: [{kind: 'text', text: 'Coloca piezas desde tu reserva o desliza una pieza superior sobre un espacio libre o más pequeño.'}]},
+        {id: 'ultimate', title: 'Metatablero 9×9', blocks: [{kind: 'text', text: 'Gana minitableros para reclamar el tablero grande.'}]},
+        {id: 'settings', title: 'Ajustes', blocks: [{kind: 'facts', items: [{label: 'Modos', value: 'Clásico, Anidado, Metatablero'}]}]},
+        {id: 'rooms', title: 'Salas y puntos', blocks: [{kind: 'text', text: 'Las partidas puntuadas requieren al menos 8 jugadas (5 en Mejor de 1).'}]},
+      ],
+    },
+
+    'reversi': {
+      title: 'Reversi',
+      summary: 'Encierra fichas rivales entre las tuyas en línea recta o diagonal en tableros 8×8 o 6×6.',
+      quick: [
+        'Coloca una ficha encerrando al menos una línea de fichas rivales.',
+        'Todas las fichas encerradas se voltean a tu color.',
+        'Si no tienes jugadas válidas, el turno pasa automáticamente.',
+        'Gana quien tenga más fichas al terminar.',
+      ],
+      sections: [
+        {id: 'starting', title: 'Inicio', blocks: [{kind: 'text', text: 'Elige tablero 8×8 o 6×6 rápido. Oscuras mueven primero.'}]},
+        {id: 'playing', title: 'Encierres y volteos', blocks: [{kind: 'text', text: 'Los puntos guía marcan cada casilla legal.'}]},
+        {id: 'corners', title: 'Esquinas y bordes', blocks: [{kind: 'text', text: 'Las esquinas nunca se pueden voltear una vez ocupadas.'}]},
+        {id: 'passing', title: 'Pase automático', blocks: [{kind: 'text', text: 'Cuando un jugador no tiene capturas, su turno pasa al otro.'}]},
+        {id: 'settings', title: 'Ajustes', blocks: [{kind: 'facts', items: [{label: 'Tamaños', value: '8×8 o 6×6'}]}]},
+        {id: 'rooms', title: 'Salas y puntos', blocks: [{kind: 'text', text: 'Mínimo de 14 movimientos en 8×8 o 10 en 6×6 para puntuar.'}]},
+      ],
+    },
+
+    'martial-grid': {
+      title: 'Tablero Marcial 5×5',
+      summary: 'Duelo táctico en 5×5 con 5 cartas de postura rotatorias: captura al Maestro o pisa su Santuario.',
+      quick: [
+        'Se reparten 5 de 16 cartas de postura: 2 por jugador y 1 carta central de cambio.',
+        'Elige una carta y mueve una pieza según sus saltos relativos.',
+        'Al mover, la carta usada se intercambia con la carta central.',
+        'Gana capturando al **Maestro** rival o llevando el tuyo a su **Santuario**.',
+      ],
+      sections: [
+        {id: 'starting', title: 'Preparación', blocks: [{kind: 'text', text: 'Cada lado comienza con 1 Maestro en su Santuario y 4 Estudiantes.'}]},
+        {id: 'stances', title: 'Posturas y rotación', blocks: [{kind: 'text', text: 'Las mini-cuadrículas muestran cada salto desde tu vista.'}]},
+        {id: 'winning', title: 'Formas de ganar', blocks: [{kind: 'text', text: 'Captura al Maestro enemigo o pisa su casilla de Santuario dorada.'}]},
+        {id: 'passing', title: 'Pase y repetición', blocks: [{kind: 'text', text: 'Solo puedes pasar si ninguna carta tiene movimiento válido. Tres repeticiones empatan.'}]},
+        {id: 'settings', title: 'Ajustes', blocks: [{kind: 'facts', items: [{label: 'Reloj', value: '30s por defecto'}]}]},
+        {id: 'rooms', title: 'Salas y bots', blocks: [{kind: 'text', text: 'Disponible en salas, contra NotSoBot y en Pasa y Juega.'}]},
+      ],
+    },
+
+    'wall-maze': {
+      title: 'Laberinto de Muros',
+      summary: 'Alcanza la fila opuesta antes que tu rival mientras colocas muros sin encerrar ningún camino.',
+      quick: [
+        'En tu turno mueve tu peón o coloca un muro.',
+        'Salta sobre el peón rival si está contiguo, o desvíate en diagonal si un muro lo bloquea por detrás.',
+        'Los muros cruzan dos casillas y nunca pueden superponerse ni cruzarse.',
+        'Está prohibido cerrar por completo el camino de cualquier peón.',
+      ],
+      sections: [
+        {id: 'starting', title: 'Carrera a la meta', blocks: [{kind: 'text', text: 'Cada peón parte del centro de su borde hacia la fila contraria.'}]},
+        {id: 'moving', title: 'Pasos y saltos', blocks: [{kind: 'text', text: 'Usa **Mover** para resaltar cada casilla alcanzable.'}]},
+        {id: 'walls', title: 'Muros y vista previa', blocks: [{kind: 'text', text: 'Toca **Colocar Muro**, gira **H / V**, previsualiza en la intersección y pulsa **Confirmar**.'}]},
+        {id: 'settings', title: 'Ajustes', blocks: [{kind: 'facts', items: [{label: 'Tableros', value: '9×9 (10 muros) o 7×7 (6 muros)'}]}]},
+        {id: 'rooms', title: 'Salas y puntos', blocks: [{kind: 'text', text: 'Requiere al menos 6 movimientos en total para puntuar.'}]},
+      ],
+    },
+
+    'chute-sort': {
+      title: 'Ordena Conductos',
+      summary: 'Desliza rachas de fichas iguales, aparca piezas clave en bolsillos y descubre fichas ocultas bajo Par.',
+      quick: [
+        'Mueve una racha contigua igual hacia un conducto vacío o con el mismo símbolo arriba.',
+        'Las fichas boca abajo `?` se revelan automáticamente al quedar descubiertas.',
+        'Guarda hasta una ficha suelta en cada **Bolsillo** libre.',
+        'Completa un conducto lleno y revelado para bloquearlo.',
+      ],
+      sections: [
+        {id: 'starting', title: 'Empezar', blocks: [{kind: 'text', text: 'Cada reparto está verificado como resoluble.'}]},
+        {id: 'sliding', title: 'Rachas y volteos', blocks: [{kind: 'text', text: 'Al mover, tantas fichas iguales como quepan se deslizan al destino.'}]},
+        {id: 'pockets', title: 'Bolsillos y Deshacer', blocks: [{kind: 'text', text: 'Deshaz libremente o solicita una Pista.'}]},
+        {id: 'presets', title: 'Modos y Par', blocks: [{kind: 'facts', items: [{label: 'Rápido', value: '7×8, 6 tipos, 2 bolsillos'}, {label: 'Clásico', value: '10×12, 9 tipos, 2 bolsillos'}, {label: 'Ajustado', value: '10×12, 9 tipos, 1 bolsillo'}]}]},
+        {id: 'daily', title: 'Reto diario UTC', blocks: [{kind: 'text', text: 'Un nuevo tablero Clásico compartido cada medianoche UTC.'}]},
       ],
     },
 

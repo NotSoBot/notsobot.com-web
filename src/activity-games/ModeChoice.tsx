@@ -8,6 +8,7 @@ import magikStaticPreview from '@/assets/logos/effects/magik.webp';
 import rgbSplitPreview from '@/assets/logos/effects/rgb-split.webp';
 import vaporwavePreview from '@/assets/logos/effects/vaporwave.webp';
 import { GuildIcon } from '@/components/ui/GuildIcon';
+import { PremiumBadge } from '@/components/ui/PremiumBadge';
 import { Spinner } from '@/components/ui/Spinner';
 import { MemberAvatar, MemberFaces } from '@/editor/components/LobbyPeople';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -73,7 +74,7 @@ export function ModeChoice({ room, onEdit, onGame, onRooms, onJoin, first, lobby
   first?: string | null,
   lobbyCount?: number,
   onYourSettings?: (() => void) | null,
-  server?: {guild: {id: string, name: string, icon: string | null}, onOpen: () => void} | null,
+  server?: {guild: {id: string, name: string, icon: string | null, premium_tier?: 'plus' | 'max' | null}, onOpen: () => void} | null,
   voiceMusic?: VoiceMusicProps | null,
   notice?: string | null,
 }) {
@@ -305,6 +306,7 @@ export function ModeChoice({ room, onEdit, onGame, onRooms, onJoin, first, lobby
             <GuildIcon guild={server.guild} size={24} className='size-5 rounded-md text-[10px]'/>
             <span>{t('activity.server.title')}</span>
             <span className='max-w-36 truncate text-xs text-subtle'>· {server.guild.name}</span>
+            <PremiumBadge tier={server.guild.premium_tier} variant='mark'/>
           </button>
         ) : null}
       </footer>
@@ -359,7 +361,10 @@ function JoinRows({ targets, onJoin }: {targets: Array<JoinTarget>, onJoin: (tar
             >
               <MemberAvatar member={target.member} className='size-8 shrink-0 ring-1 ring-line-strong sm:size-9'/>
               <span className='flex min-w-0 flex-1 flex-col'>
-                <span className='truncate text-sm font-semibold text-white'>{target.member.username}</span>
+                <span className='flex min-w-0 items-center gap-1'>
+                  <span className='truncate text-sm font-semibold text-white'>{target.member.username}</span>
+                  <PremiumBadge tier={target.member.premium_tier} variant='mark'/>
+                </span>
                 <span className='flex items-center gap-1.5 truncate text-xs text-muted'>
                   {(gameIcon) ? (
                     <img src={gameIcon} alt='' width={14} height={14} draggable={false} className='size-3.5 shrink-0 rounded-[22%]'/>

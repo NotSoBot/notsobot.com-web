@@ -1,7 +1,10 @@
+import { createElement } from 'react';
 import type { RouteObject } from 'react-router';
 
 import { Routes } from '@/config';
 import { PAGES } from '@/seo';
+
+import { RequireCharacterVaultAccess } from './characters/access';
 
 
 // Your own pages under DASHBOARD (Overview is its own url), each its own module so opening one doesn't download the
@@ -29,4 +32,17 @@ export const DASHBOARD_USER_ROUTES: Array<RouteObject> = [
   {path: Routes.DASHBOARD_REMINDERS, lazy: async () => ({Component: (await import('./reminders/RemindersPage')).RemindersPage}), handle: PAGES.DASHBOARD_REMINDERS},
   {path: `${Routes.DASHBOARD_REPORTS}/:itemId?`, lazy: async () => ({Component: (await import('./reports/ReportsPage')).ReportsPage}), handle: PAGES.DASHBOARD_REPORTS},
   {path: Routes.DASHBOARD_VOICES, lazy: async () => ({Component: (await import('./voices/VoicesPage')).VoicesPage}), handle: PAGES.DASHBOARD_VOICES},
+  {
+    element: createElement(RequireCharacterVaultAccess),
+    children: [
+      {
+        path: Routes.DASHBOARD_CHARACTERS,
+        lazy: async () => ({Component: (await import('./characters/CharactersPage')).CharactersPage}),
+        handle: PAGES.DASHBOARD_CHARACTERS,
+        children: [
+          {path: Routes.DASHBOARD_CHARACTER, element: null, handle: PAGES.DASHBOARD_CHARACTER},
+        ],
+      },
+    ],
+  },
 ];

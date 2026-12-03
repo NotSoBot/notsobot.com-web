@@ -76,6 +76,7 @@ import { applyFlagChanges } from '@/lib/api/userFlagsPatch';
 import { toDate } from '@/lib/utils';
 
 import { registerHandoffMocks } from '../handoff';
+import { registerCharacterMocks } from './characters';
 import { registerEditorMocks } from './editor';
 
 import {
@@ -194,7 +195,7 @@ const state = {
   ]),
   guildAudioScenes: new Map<string, Array<AudioScene>>([
     [guilds[0].summary.id, [
-      {id: '30001', name: 'Red Dragon Inn', source: 'guild', owner_type: 'guild', owner_id: guilds[0].summary.id, created_by: mockUser.id, emoji: '🍺', crossfade_ms: 2000, music: {source: 'starter', id: 'starter-tavern-lute', volume: 75}, ambience: [{source: 'starter', id: 'starter-tavern-crowd', volume: 65}, {source: 'starter', id: 'starter-fireplace', volume: 60}], pinned_sfx: []},
+      {id: '30001', name: 'Red Dragon Inn', source: 'guild', owner_type: 'guild', owner_id: guilds[0].summary.id, created_by: mockUser.id, emoji: '🍺', crossfade_ms: 2000, music: {source: 'starter', id: 'starter-music-tavern', volume: 75}, ambience: [{source: 'starter', id: 'starter-amb-tavern', volume: 65}, {source: 'starter', id: 'starter-amb-hearth', volume: 55}], pinned_sfx: []},
     ]],
   ]),
   userAudioAssets: [
@@ -466,6 +467,7 @@ function meUser(): UserMe {
     ...mockUser,
     ...((state.blocked !== null) ? {blocked: true, blocked_on: '2026-09-02T17:41:08.000Z', blocked_reason: state.blocked || null} : {}),
     flags: (state.owner) ? ((mockUser.flags | 1) & ~2) : (state.moderator) ? ((mockUser.flags | 2) & ~1) : (mockUser.flags & ~3),
+    premium_badge_hidden: Boolean(state.settings.premium_badge_hidden),
   };
 }
 
@@ -1299,6 +1301,7 @@ function guildDetail(guildId: string) {
     editable,
     moderation_visible: moderationVisible,
     premium_server: guildPremiumServer(guildId),
+    premium_tier: guildPremiumTier(guildId),
   };
 }
 
@@ -1347,7 +1350,11 @@ const ADDABLE_GUILDS: Array<UserGuildSummary> = [
 
 route('GET', '/users/@me/guilds', () => {
   throwGuildsError();
-  const guilds = state.guilds.map((entry) => entry.summary);
+  const guilds = state.guilds.map((entry) => ({
+    ...entry.summary,
+    premium_server: guildPremiumServer(entry.summary.id),
+    premium_tier: guildPremiumTier(entry.summary.id),
+  }));
   // without the scope it's the servers the bot has seen them in, so some are missing
   if (state.guildsError === 'scope') {
     return {addable: [], complete: false, guilds: guilds.filter((_, index) => index % 2 === 0)};
@@ -1746,7 +1753,7 @@ function adminListingAsPublic(item: AdminTagDirectoryItem): TagDirectoryItem {
       reference_tag: null,
       scanned: 0,
       server_id: tag.server_id,
-      user: {...user, blocked: false, blocked_on: null, blocked_reason: null, blocked_until: null, bot: false, flags: 0},
+      user: {...user, blocked: false, blocked_on: null, blocked_reason: null, blocked_until: null, bot: false, flags: 0, premium_tier: user.premium_tier ?? null},
       uses: tag.uses,
     },
     title: item.title,
@@ -3051,6 +3058,7 @@ function adminGuildDetail(guildId: string) {
     owner: false,
     permissions: '0',
     premium_server: guildPremiumServer(guildId),
+    premium_tier: guildPremiumTier(guildId),
   };
 }
 
@@ -3069,6 +3077,8 @@ route('GET', '/admin/guilds', (_match, { query }) => {
       icon: (saved) ? entry.detail.icon : null,
       id: entry.detail.id,
       name: (saved) ? entry.detail.name : null,
+      premium_server: guildPremiumServer(entry.detail.id),
+      premium_tier: guildPremiumTier(entry.detail.id),
     }))
     .filter((item) => !search || (item.name ?? '').toLowerCase().includes(search) || item.id === search)
     .filter((item) => inBot === null || !!item.bot === inBot)
@@ -4421,7 +4431,14 @@ function applyAutoEmbed(detail: {settings: UserGuild['settings']}, body: Record<
 
 // someone gave it a premium server slot (the second server has one), for `premium_server`
 function guildPremiumServer(guildId: string): boolean {
-  return state.premiumServers.some((server) => server.server_id === guildId);
+  return guildId === guilds[0].summary.id || state.premiumServers.some((server) => server.server_id === guildId);
+}
+
+function guildPremiumTier(guildId: string): 'plus' | 'max' | null {
+  if (guildId === guilds[0].summary.id) {
+    return 'max';
+  }
+  return state.premiumServers.some((server) => server.server_id === guildId) ? 'plus' : null;
 }
 
 // a premium server slot (the second server has one) or `MUSIC_ACCESS`, checked every time like the API so taking the
@@ -4711,24 +4728,71 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/queue/delete', ([ , scope,
   return music;
 });
 
+const STARTER_AUDIO_BASE_URL = 'https://cdn.nsb.gg/audio/tabletop';
+
+function starterVariants(kind: 'ambience' | 'sfx', slug: string, count = 3): Array<string> {
+  return Array.from({length: count}, (_, i) => (
+    (i === 0) ? `${STARTER_AUDIO_BASE_URL}/${kind}/${slug}.ogg` : `${STARTER_AUDIO_BASE_URL}/${kind}/${slug}-${i + 1}.ogg`
+  ));
+}
+
 const MOCK_STARTER_ASSETS: Array<AudioAsset> = [
-  {id: 'starter-tavern-lute', kind: 'music', name: 'Tavern Lute & Fiddle', url: 'https://cdn.nsb.gg/audio/tabletop/music/warm-hearth-lute.ogg', source: 'starter', emoji: '🪕', default_volume: 75, loop: true, category: 'tavern'},
-  {id: 'starter-combat-drums', kind: 'music', name: 'Dragon Boss Encounter', url: 'https://cdn.nsb.gg/audio/tabletop/music/steel-and-initiative.ogg', source: 'starter', emoji: '⚔️', default_volume: 85, loop: true, category: 'combat'},
-  {id: 'starter-dungeon-drone', kind: 'music', name: 'Underdark Exploration', url: 'https://cdn.nsb.gg/audio/tabletop/music/sunken-crypt.ogg', source: 'starter', emoji: '🕯️', default_volume: 70, loop: true, category: 'dungeon'},
-  {id: 'starter-tavern-crowd', kind: 'ambience', name: 'Tavern Crowd Chatter', url: 'https://cdn.nsb.gg/audio/tabletop/ambience/tavern-crowd.ogg', variants: ['https://cdn.nsb.gg/audio/tabletop/ambience/tavern-crowd.ogg', 'https://cdn.nsb.gg/audio/tabletop/ambience/tavern-crowd-2.ogg', 'https://cdn.nsb.gg/audio/tabletop/ambience/tavern-crowd-3.ogg'], source: 'starter', emoji: '🍺', default_volume: 65, loop: true, category: 'tavern'},
-  {id: 'starter-fireplace', kind: 'ambience', name: 'Hearth Fireplace', url: 'https://cdn.nsb.gg/audio/tabletop/ambience/crackling-fireplace.ogg', variants: ['https://cdn.nsb.gg/audio/tabletop/ambience/crackling-fireplace.ogg', 'https://cdn.nsb.gg/audio/tabletop/ambience/crackling-fireplace-2.ogg', 'https://cdn.nsb.gg/audio/tabletop/ambience/crackling-fireplace-3.ogg'], source: 'starter', emoji: '🔥', default_volume: 60, loop: true, category: 'tavern'},
-  {id: 'starter-rain-thunder', kind: 'ambience', name: 'Storm & Distant Thunder', url: 'https://cdn.nsb.gg/audio/tabletop/ambience/rain-on-roof.ogg', variants: ['https://cdn.nsb.gg/audio/tabletop/ambience/rain-on-roof.ogg', 'https://cdn.nsb.gg/audio/tabletop/ambience/rain-on-roof-2.ogg', 'https://cdn.nsb.gg/audio/tabletop/ambience/rain-on-roof-3.ogg'], source: 'starter', emoji: '⛈️', default_volume: 65, loop: true, category: 'weather'},
-  {id: 'starter-dungeon-drips', kind: 'ambience', name: 'Cavern Water Drips', url: 'https://cdn.nsb.gg/audio/tabletop/ambience/dungeon-drip.ogg', variants: ['https://cdn.nsb.gg/audio/tabletop/ambience/dungeon-drip.ogg', 'https://cdn.nsb.gg/audio/tabletop/ambience/dungeon-drip-2.ogg', 'https://cdn.nsb.gg/audio/tabletop/ambience/dungeon-drip-3.ogg'], source: 'starter', emoji: '💧', default_volume: 60, loop: true, category: 'dungeon'},
-  {id: 'starter-sword-clash', kind: 'sfx', name: 'Steel Sword Clash', url: 'https://cdn.nsb.gg/audio/tabletop/sfx/sword-clash.ogg', variants: ['https://cdn.nsb.gg/audio/tabletop/sfx/sword-clash.ogg', 'https://cdn.nsb.gg/audio/tabletop/sfx/sword-clash-2.ogg', 'https://cdn.nsb.gg/audio/tabletop/sfx/sword-clash-3.ogg'], source: 'starter', emoji: '🗡️', default_volume: 95, overlap: 'polyphonic', duck: false},
-  {id: 'starter-dragon-roar', kind: 'sfx', name: 'Dragon Roar', url: 'https://cdn.nsb.gg/audio/tabletop/sfx/dragon-roar.ogg', variants: ['https://cdn.nsb.gg/audio/tabletop/sfx/dragon-roar.ogg', 'https://cdn.nsb.gg/audio/tabletop/sfx/dragon-roar-2.ogg', 'https://cdn.nsb.gg/audio/tabletop/sfx/dragon-roar-3.ogg'], source: 'starter', emoji: '🐉', default_volume: 100, overlap: 'polyphonic', duck: true},
-  {id: 'starter-dice-roll', kind: 'sfx', name: 'D20 Dice Tray', url: 'https://cdn.nsb.gg/audio/tabletop/sfx/dice-roll.ogg', variants: ['https://cdn.nsb.gg/audio/tabletop/sfx/dice-roll.ogg', 'https://cdn.nsb.gg/audio/tabletop/sfx/dice-roll-2.ogg', 'https://cdn.nsb.gg/audio/tabletop/sfx/dice-roll-3.ogg'], source: 'starter', emoji: '🎲', default_volume: 90, overlap: 'retrigger', duck: false},
-  {id: 'starter-door-creak', kind: 'sfx', name: 'Heavy Oak Door', url: 'https://cdn.nsb.gg/audio/tabletop/sfx/door-creak.ogg', variants: ['https://cdn.nsb.gg/audio/tabletop/sfx/door-creak.ogg', 'https://cdn.nsb.gg/audio/tabletop/sfx/door-creak-2.ogg', 'https://cdn.nsb.gg/audio/tabletop/sfx/door-creak-3.ogg'], source: 'starter', emoji: '🚪', default_volume: 90, overlap: 'polyphonic', duck: false},
+  // Background music (10 fixed tracks)
+  {id: 'starter-music-tavern', source: 'starter', kind: 'music', category: 'tavern', name: 'Warm Hearth Lute', emoji: '🎻', url: `${STARTER_AUDIO_BASE_URL}/music/warm-hearth-lute.ogg`, duration_ms: 149307, default_volume: 75, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-town', source: 'starter', kind: 'music', category: 'town', name: 'Sunlit Market Square', emoji: '🏰', url: `${STARTER_AUDIO_BASE_URL}/music/sunlit-market-square.ogg`, duration_ms: 149807, default_volume: 75, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-forest', source: 'starter', kind: 'music', category: 'wilderness', name: 'Moonlit Glade', emoji: '🌲', url: `${STARTER_AUDIO_BASE_URL}/music/moonlit-glade.ogg`, duration_ms: 146407, default_volume: 70, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-campfire', source: 'starter', kind: 'music', category: 'wilderness', name: 'Starlit Long Rest', emoji: '🏕️', url: `${STARTER_AUDIO_BASE_URL}/music/starlit-long-rest.ogg`, duration_ms: 139807, default_volume: 70, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-sea', source: 'starter', kind: 'music', category: 'sea', name: 'High Seas Voyage', emoji: '⛵', url: `${STARTER_AUDIO_BASE_URL}/music/high-seas-voyage.ogg`, duration_ms: 147607, default_volume: 75, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-royal', source: 'starter', kind: 'music', category: 'court', name: 'Ivory Throne Room', emoji: '👑', url: `${STARTER_AUDIO_BASE_URL}/music/ivory-throne-room.ogg`, duration_ms: 147007, default_volume: 75, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-mystery', source: 'starter', kind: 'music', category: 'mystery', name: 'Velvet Conspiracy', emoji: '🕵️', url: `${STARTER_AUDIO_BASE_URL}/music/velvet-conspiracy.ogg`, duration_ms: 147907, default_volume: 70, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-dungeon', source: 'starter', kind: 'music', category: 'dungeon', name: 'Sunken Crypt', emoji: '🕯️', url: `${STARTER_AUDIO_BASE_URL}/music/sunken-crypt.ogg`, duration_ms: 146907, default_volume: 75, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-combat', source: 'starter', kind: 'music', category: 'combat', name: 'Steel & Initiative', emoji: '⚔️', url: `${STARTER_AUDIO_BASE_URL}/music/steel-and-initiative.ogg`, duration_ms: 148707, default_volume: 85, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-boss', source: 'starter', kind: 'music', category: 'combat', name: 'Boss Phase: Elder Threat', emoji: '🐉', url: `${STARTER_AUDIO_BASE_URL}/music/boss-leviathan.ogg`, duration_ms: 128107, default_volume: 90, loop: true, overlap: 'exclusive', duck: false},
+  // Looping ambience layers (12 layers × 3 variations each)
+  {id: 'starter-amb-tavern', source: 'starter', kind: 'ambience', category: 'tavern', name: 'Tavern Crowd', emoji: '🍺', url: `${STARTER_AUDIO_BASE_URL}/ambience/tavern-crowd.ogg`, variants: starterVariants('ambience', 'tavern-crowd'), duration_ms: 30007, default_volume: 65, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-amb-hearth', source: 'starter', kind: 'ambience', category: 'tavern', name: 'Crackling Fireplace', emoji: '🔥', url: `${STARTER_AUDIO_BASE_URL}/ambience/crackling-fireplace.ogg`, variants: starterVariants('ambience', 'crackling-fireplace'), duration_ms: 30007, default_volume: 60, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-amb-market', source: 'starter', kind: 'ambience', category: 'town', name: 'Bustling Town Market', emoji: '🏪', url: `${STARTER_AUDIO_BASE_URL}/ambience/bustling-market.ogg`, variants: starterVariants('ambience', 'bustling-market'), duration_ms: 20007, default_volume: 65, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-amb-rain', source: 'starter', kind: 'ambience', category: 'weather', name: 'Rain on Roof', emoji: '🌧️', url: `${STARTER_AUDIO_BASE_URL}/ambience/rain-on-roof.ogg`, variants: starterVariants('ambience', 'rain-on-roof'), duration_ms: 30007, default_volume: 65, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-amb-forest', source: 'starter', kind: 'ambience', category: 'wilderness', name: 'Forest Night', emoji: '🦉', url: `${STARTER_AUDIO_BASE_URL}/ambience/forest-night.ogg`, variants: starterVariants('ambience', 'forest-night'), duration_ms: 30007, default_volume: 60, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-amb-river', source: 'starter', kind: 'ambience', category: 'wilderness', name: 'Babbling Brook', emoji: '🏞️', url: `${STARTER_AUDIO_BASE_URL}/ambience/babbling-brook.ogg`, variants: starterVariants('ambience', 'babbling-brook'), duration_ms: 20007, default_volume: 60, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-amb-ocean', source: 'starter', kind: 'ambience', category: 'sea', name: 'Ocean Waves & Ship', emoji: '🌊', url: `${STARTER_AUDIO_BASE_URL}/ambience/ocean-waves.ogg`, variants: starterVariants('ambience', 'ocean-waves'), duration_ms: 20007, default_volume: 65, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-amb-wind', source: 'starter', kind: 'ambience', category: 'weather', name: 'Howling Blizzard', emoji: '❄️', url: `${STARTER_AUDIO_BASE_URL}/ambience/howling-blizzard.ogg`, variants: starterVariants('ambience', 'howling-blizzard'), duration_ms: 20007, default_volume: 60, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-amb-swamp', source: 'starter', kind: 'ambience', category: 'wilderness', name: 'Murky Swamp', emoji: '🐸', url: `${STARTER_AUDIO_BASE_URL}/ambience/murky-swamp.ogg`, variants: starterVariants('ambience', 'murky-swamp'), duration_ms: 20007, default_volume: 60, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-amb-dungeon', source: 'starter', kind: 'ambience', category: 'dungeon', name: 'Dungeon Drip & Wind', emoji: '💧', url: `${STARTER_AUDIO_BASE_URL}/ambience/dungeon-drip.ogg`, variants: starterVariants('ambience', 'dungeon-drip'), duration_ms: 30007, default_volume: 70, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-amb-ritual', source: 'starter', kind: 'ambience', category: 'magic', name: 'Arcane Sanctum Hum', emoji: '🔮', url: `${STARTER_AUDIO_BASE_URL}/ambience/arcane-sanctum.ogg`, variants: starterVariants('ambience', 'arcane-sanctum'), duration_ms: 20007, default_volume: 60, loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-amb-battle', source: 'starter', kind: 'ambience', category: 'combat', name: 'Battle Clamor', emoji: '🛡️', url: `${STARTER_AUDIO_BASE_URL}/ambience/battle-clamor.ogg`, variants: starterVariants('ambience', 'battle-clamor'), duration_ms: 30007, default_volume: 55, loop: true, overlap: 'exclusive', duck: false},
+  // Sound effects (16 SFX pads × 3 variations each)
+  {id: 'starter-sfx-dice', source: 'starter', kind: 'sfx', category: 'ui', name: 'Dice Roll', emoji: '🎲', url: `${STARTER_AUDIO_BASE_URL}/sfx/dice-roll.ogg`, variants: starterVariants('sfx', 'dice-roll'), duration_ms: 1487, default_volume: 100, overlap: 'polyphonic', duck: false},
+  {id: 'starter-sfx-crit', source: 'starter', kind: 'sfx', category: 'ui', name: 'Natural 20!', emoji: '🌟', url: `${STARTER_AUDIO_BASE_URL}/sfx/nat-twenty.ogg`, variants: starterVariants('sfx', 'nat-twenty'), duration_ms: 2767, default_volume: 105, overlap: 'retrigger', duck: true},
+  {id: 'starter-sfx-fail', source: 'starter', kind: 'sfx', category: 'ui', name: 'Critical Fail', emoji: '💀', url: `${STARTER_AUDIO_BASE_URL}/sfx/grim-sting.ogg`, variants: starterVariants('sfx', 'grim-sting'), duration_ms: 3207, default_volume: 105, overlap: 'retrigger', duck: true},
+  {id: 'starter-sfx-sword', source: 'starter', kind: 'sfx', category: 'combat', name: 'Sword Clash', emoji: '⚔️', url: `${STARTER_AUDIO_BASE_URL}/sfx/sword-clash.ogg`, variants: starterVariants('sfx', 'sword-clash'), duration_ms: 2007, default_volume: 100, overlap: 'polyphonic', duck: false},
+  {id: 'starter-sfx-arrow', source: 'starter', kind: 'sfx', category: 'combat', name: 'Bow & Arrow', emoji: '🏹', url: `${STARTER_AUDIO_BASE_URL}/sfx/arrow-volley.ogg`, variants: starterVariants('sfx', 'arrow-volley'), duration_ms: 2007, default_volume: 100, overlap: 'polyphonic', duck: false},
+  {id: 'starter-sfx-fireball', source: 'starter', kind: 'sfx', category: 'magic', name: 'Fireball', emoji: '🔥', url: `${STARTER_AUDIO_BASE_URL}/sfx/fireball.ogg`, variants: starterVariants('sfx', 'fireball'), duration_ms: 3207, default_volume: 105, overlap: 'polyphonic', duck: true},
+  {id: 'starter-sfx-heal', source: 'starter', kind: 'sfx', category: 'magic', name: 'Divine Heal', emoji: '✨', url: `${STARTER_AUDIO_BASE_URL}/sfx/healing-chime.ogg`, variants: starterVariants('sfx', 'healing-chime'), duration_ms: 2767, default_volume: 100, overlap: 'polyphonic', duck: false},
+  {id: 'starter-sfx-horn', source: 'starter', kind: 'sfx', category: 'combat', name: 'War Horn', emoji: '📯', url: `${STARTER_AUDIO_BASE_URL}/sfx/war-horn.ogg`, variants: starterVariants('sfx', 'war-horn'), duration_ms: 3807, default_volume: 105, overlap: 'retrigger', duck: true},
+  {id: 'starter-sfx-dragon', source: 'starter', kind: 'sfx', category: 'creature', name: 'Dragon Roar', emoji: '🐉', url: `${STARTER_AUDIO_BASE_URL}/sfx/dragon-roar.ogg`, variants: starterVariants('sfx', 'dragon-roar'), duration_ms: 4507, default_volume: 110, overlap: 'exclusive', duck: true},
+  {id: 'starter-sfx-wolf', source: 'starter', kind: 'sfx', category: 'creature', name: 'Wolf Howl', emoji: '🐺', url: `${STARTER_AUDIO_BASE_URL}/sfx/wolf-howl.ogg`, variants: starterVariants('sfx', 'wolf-howl'), duration_ms: 3807, default_volume: 100, overlap: 'retrigger', duck: false},
+  {id: 'starter-sfx-thunder', source: 'starter', kind: 'sfx', category: 'weather', name: 'Thunderclap', emoji: '⚡', url: `${STARTER_AUDIO_BASE_URL}/sfx/thunderclap.ogg`, variants: starterVariants('sfx', 'thunderclap'), duration_ms: 4207, default_volume: 105, overlap: 'polyphonic', duck: true},
+  {id: 'starter-sfx-door', source: 'starter', kind: 'sfx', category: 'dungeon', name: 'Heavy Door Creak', emoji: '🚪', url: `${STARTER_AUDIO_BASE_URL}/sfx/door-creak.ogg`, variants: starterVariants('sfx', 'door-creak'), duration_ms: 2487, default_volume: 95, overlap: 'retrigger', duck: false},
+  {id: 'starter-sfx-trap', source: 'starter', kind: 'sfx', category: 'dungeon', name: 'Dungeon Trap', emoji: '⚙️', url: `${STARTER_AUDIO_BASE_URL}/sfx/trap-click.ogg`, variants: starterVariants('sfx', 'trap-click'), duration_ms: 2007, default_volume: 100, overlap: 'polyphonic', duck: false},
+  {id: 'starter-sfx-chest', source: 'starter', kind: 'sfx', category: 'dungeon', name: 'Treasure Chest', emoji: '🧰', url: `${STARTER_AUDIO_BASE_URL}/sfx/treasure-chest.ogg`, variants: starterVariants('sfx', 'treasure-chest'), duration_ms: 2767, default_volume: 100, overlap: 'retrigger', duck: false},
+  {id: 'starter-sfx-coins', source: 'starter', kind: 'sfx', category: 'tavern', name: 'Coin Pouch', emoji: '🪙', url: `${STARTER_AUDIO_BASE_URL}/sfx/coin-pouch.ogg`, variants: starterVariants('sfx', 'coin-pouch'), duration_ms: 1287, default_volume: 95, overlap: 'polyphonic', duck: false},
+  {id: 'starter-sfx-cheer', source: 'starter', kind: 'sfx', category: 'tavern', name: 'Tavern Cheer', emoji: '🍻', url: `${STARTER_AUDIO_BASE_URL}/sfx/tavern-cheer.ogg`, variants: starterVariants('sfx', 'tavern-cheer'), duration_ms: 3607, default_volume: 100, overlap: 'retrigger', duck: true},
 ];
 
 const MOCK_STARTER_SCENES: Array<AudioScene> = [
-  {id: 'scene-tavern', name: 'Cosy Tavern', source: 'starter', emoji: '🍺', crossfade_ms: 2000, music: {source: 'starter', id: 'starter-tavern-lute', volume: 75}, ambience: [{source: 'starter', id: 'starter-tavern-crowd', volume: 65}, {source: 'starter', id: 'starter-fireplace', volume: 60}], pinned_sfx: [{source: 'starter', id: 'starter-dice-roll'}, {source: 'starter', id: 'starter-door-creak'}, {source: 'user', id: '10001'}]},
-  {id: 'scene-combat', name: 'Boss Encounter', source: 'starter', emoji: '⚔️', crossfade_ms: 1500, music: {source: 'starter', id: 'starter-combat-drums', volume: 85}, ambience: [{source: 'starter', id: 'starter-rain-thunder', volume: 55}], pinned_sfx: [{source: 'starter', id: 'starter-sword-clash'}, {source: 'starter', id: 'starter-dragon-roar'}]},
-  {id: 'scene-dungeon', name: 'Echoing Dungeon', source: 'starter', emoji: '🕯️', crossfade_ms: 2000, music: {source: 'starter', id: 'starter-dungeon-drone', volume: 70}, ambience: [{source: 'starter', id: 'starter-dungeon-drips', volume: 65}], pinned_sfx: [{source: 'starter', id: 'starter-door-creak'}]},
+  {id: 'starter-scene-tavern', source: 'starter', name: 'Cozy Tavern', emoji: '🍺', crossfade_ms: 2000, music: {source: 'starter', id: 'starter-music-tavern', volume: 75}, ambience: [{source: 'starter', id: 'starter-amb-tavern', volume: 65}, {source: 'starter', id: 'starter-amb-hearth', volume: 55}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-cheer'}, {source: 'starter', id: 'starter-sfx-coins'}, {source: 'starter', id: 'starter-sfx-dice'}]},
+  {id: 'starter-scene-town', source: 'starter', name: 'Bustling Town', emoji: '🏰', crossfade_ms: 2000, music: {source: 'starter', id: 'starter-music-town', volume: 75}, ambience: [{source: 'starter', id: 'starter-amb-market', volume: 65}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-coins'}, {source: 'starter', id: 'starter-sfx-cheer'}, {source: 'starter', id: 'starter-sfx-dice'}]},
+  {id: 'starter-scene-court', source: 'starter', name: 'Royal Court', emoji: '👑', crossfade_ms: 2000, music: {source: 'starter', id: 'starter-music-royal', volume: 75}, ambience: [{source: 'starter', id: 'starter-amb-tavern', volume: 35}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-horn'}, {source: 'starter', id: 'starter-sfx-coins'}, {source: 'starter', id: 'starter-sfx-cheer'}]},
+  {id: 'starter-scene-glade', source: 'starter', name: 'Woodland Glade', emoji: '🌲', crossfade_ms: 2000, music: {source: 'starter', id: 'starter-music-forest', volume: 70}, ambience: [{source: 'starter', id: 'starter-amb-forest', volume: 55}, {source: 'starter', id: 'starter-amb-river', volume: 55}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-wolf'}, {source: 'starter', id: 'starter-sfx-arrow'}, {source: 'starter', id: 'starter-sfx-heal'}]},
+  {id: 'starter-scene-wilderness', source: 'starter', name: 'Rainy Campfire', emoji: '🌧️', crossfade_ms: 2000, music: {source: 'starter', id: 'starter-music-campfire', volume: 65}, ambience: [{source: 'starter', id: 'starter-amb-rain', volume: 65}, {source: 'starter', id: 'starter-amb-hearth', volume: 50}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-thunder'}, {source: 'starter', id: 'starter-sfx-wolf'}, {source: 'starter', id: 'starter-sfx-dice'}]},
+  {id: 'starter-scene-voyage', source: 'starter', name: 'High Seas', emoji: '⛵', crossfade_ms: 2000, music: {source: 'starter', id: 'starter-music-sea', volume: 75}, ambience: [{source: 'starter', id: 'starter-amb-ocean', volume: 70}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-horn'}, {source: 'starter', id: 'starter-sfx-thunder'}, {source: 'starter', id: 'starter-sfx-sword'}]},
+  {id: 'starter-scene-frozen', source: 'starter', name: 'Frozen Pass', emoji: '❄️', crossfade_ms: 2200, music: {source: 'starter', id: 'starter-music-dungeon', volume: 65}, ambience: [{source: 'starter', id: 'starter-amb-wind', volume: 75}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-wolf'}, {source: 'starter', id: 'starter-sfx-thunder'}, {source: 'starter', id: 'starter-sfx-fail'}]},
+  {id: 'starter-scene-swamp', source: 'starter', name: 'Murky Bog', emoji: '🐸', crossfade_ms: 2200, music: {source: 'starter', id: 'starter-music-mystery', volume: 65}, ambience: [{source: 'starter', id: 'starter-amb-swamp', volume: 70}, {source: 'starter', id: 'starter-amb-rain', volume: 40}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-wolf'}, {source: 'starter', id: 'starter-sfx-trap'}, {source: 'starter', id: 'starter-sfx-dice'}]},
+  {id: 'starter-scene-dungeon', source: 'starter', name: 'Dungeon Crawl', emoji: '🕯️', crossfade_ms: 2200, music: {source: 'starter', id: 'starter-music-dungeon', volume: 75}, ambience: [{source: 'starter', id: 'starter-amb-dungeon', volume: 75}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-door'}, {source: 'starter', id: 'starter-sfx-trap'}, {source: 'starter', id: 'starter-sfx-chest'}]},
+  {id: 'starter-scene-sanctum', source: 'starter', name: 'Arcane Sanctum', emoji: '🔮', crossfade_ms: 2200, music: {source: 'starter', id: 'starter-music-mystery', volume: 70}, ambience: [{source: 'starter', id: 'starter-amb-ritual', volume: 60}, {source: 'starter', id: 'starter-amb-dungeon', volume: 45}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-fireball'}, {source: 'starter', id: 'starter-sfx-heal'}, {source: 'starter', id: 'starter-sfx-trap'}]},
+  {id: 'starter-scene-ambush', source: 'starter', name: 'Roll Initiative!', emoji: '⚔️', crossfade_ms: 1500, music: {source: 'starter', id: 'starter-music-combat', volume: 85}, ambience: [{source: 'starter', id: 'starter-amb-battle', volume: 55}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-sword'}, {source: 'starter', id: 'starter-sfx-arrow'}, {source: 'starter', id: 'starter-sfx-crit'}, {source: 'starter', id: 'starter-sfx-fail'}]},
+  {id: 'starter-scene-boss', source: 'starter', name: 'Boss Fight', emoji: '🐉', crossfade_ms: 1500, music: {source: 'starter', id: 'starter-music-boss', volume: 90}, ambience: [{source: 'starter', id: 'starter-amb-battle', volume: 55}, {source: 'starter', id: 'starter-amb-hearth', volume: 50}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-dragon'}, {source: 'starter', id: 'starter-sfx-fireball'}, {source: 'starter', id: 'starter-sfx-crit'}, {source: 'starter', id: 'starter-sfx-fail'}]},
 ];
 
 function mockSoundboard(guildId: string) {
@@ -4738,10 +4802,10 @@ function mockSoundboard(guildId: string) {
       {id: '900000000000000002', name: 'Roll for Initiative', volume: 100, emoji_id: null, emoji_name: '🛡️', guild_id: guildId, available: true, source: 'discord_soundboard' as const, url: 'https://cdn.discordapp.com/soundboard-sounds/900000000000000002', default: false},
     ],
     default_sounds: [
-      {id: '100000000000000001', name: 'Quack', volume: 90, emoji_id: null, emoji_name: '🦆', guild_id: null, available: true, source: 'discord_soundboard' as const, url: 'https://cdn.discordapp.com/soundboard-sounds/100000000000000001', default: true},
-      {id: '100000000000000002', name: 'Crickets', volume: 90, emoji_id: null, emoji_name: '🦗', guild_id: null, available: true, source: 'discord_soundboard' as const, url: 'https://cdn.discordapp.com/soundboard-sounds/100000000000000002', default: true},
-      {id: '100000000000000003', name: 'Airhorn', volume: 90, emoji_id: null, emoji_name: '📣', guild_id: null, available: true, source: 'discord_soundboard' as const, url: 'https://cdn.discordapp.com/soundboard-sounds/100000000000000003', default: true},
-      {id: '100000000000000004', name: 'Ba Dum Tss', volume: 90, emoji_id: null, emoji_name: '🥁', guild_id: null, available: true, source: 'discord_soundboard' as const, url: 'https://cdn.discordapp.com/soundboard-sounds/100000000000000004', default: true},
+      {id: '1', name: 'Quack', volume: 90, emoji_id: null, emoji_name: '🦆', guild_id: null, available: true, source: 'discord_soundboard' as const, url: 'https://cdn.discordapp.com/soundboard-sounds/1', default: true},
+      {id: '2', name: 'Crickets', volume: 90, emoji_id: null, emoji_name: '🦗', guild_id: null, available: true, source: 'discord_soundboard' as const, url: 'https://cdn.discordapp.com/soundboard-sounds/2', default: true},
+      {id: '3', name: 'Airhorn', volume: 90, emoji_id: null, emoji_name: '📣', guild_id: null, available: true, source: 'discord_soundboard' as const, url: 'https://cdn.discordapp.com/soundboard-sounds/3', default: true},
+      {id: '4', name: 'Ba Dum Tss', volume: 90, emoji_id: null, emoji_name: '🥁', guild_id: null, available: true, source: 'discord_soundboard' as const, url: 'https://cdn.discordapp.com/soundboard-sounds/4', default: true},
     ],
   };
 }
@@ -4752,19 +4816,19 @@ function getGuildTabletopEntry(guildId: string): {mode: 'music' | 'tabletop', st
     entry = {
       mode: (guildId === guilds[0].summary.id) ? 'tabletop' : 'music',
       state: {
-        active_scene_id: (guildId === guilds[0].summary.id) ? 'scene-tavern' : null,
+        active_scene_id: (guildId === guilds[0].summary.id) ? 'starter-scene-tavern' : null,
         ambience: (guildId === guilds[0].summary.id) ? [
-          {id: 'starter:starter-tavern-crowd', asset_id: 'starter-tavern-crowd', source: 'starter', title: 'Tavern Crowd Chatter', url: 'https://cdn.nsb.gg/audio/tabletop/tavern-crowd.ogg', volume: 65, emoji: '🍺'},
-          {id: 'starter:starter-fireplace', asset_id: 'starter-fireplace', source: 'starter', title: 'Hearth Fireplace', url: 'https://cdn.nsb.gg/audio/tabletop/fireplace.ogg', volume: 60, emoji: '🔥'},
+          {id: 'starter:starter-amb-tavern', asset_id: 'starter-amb-tavern', source: 'starter', title: 'Tavern Crowd', url: `${STARTER_AUDIO_BASE_URL}/ambience/tavern-crowd.ogg`, volume: 65, emoji: '🍺'},
+          {id: 'starter:starter-amb-hearth', asset_id: 'starter-amb-hearth', source: 'starter', title: 'Crackling Fireplace', url: `${STARTER_AUDIO_BASE_URL}/ambience/crackling-fireplace.ogg`, volume: 55, emoji: '🔥'},
         ] : [],
         host_user_id: mockUser.id,
         locked: false,
         master_volume: 100,
         music: (guildId === guilds[0].summary.id) ? {
-          id: 'starter-tavern-lute',
+          id: 'starter-music-tavern',
           source: 'starter',
-          title: 'Tavern Lute & Fiddle',
-          url: 'https://cdn.nsb.gg/audio/tabletop/tavern-lute.ogg',
+          title: 'Warm Hearth Lute',
+          url: `${STARTER_AUDIO_BASE_URL}/music/warm-hearth-lute.ogg`,
           volume: 75,
           loop: true,
           paused: false,
@@ -6667,7 +6731,16 @@ route('GET', '/users/@me/voices/(\\d+)/clips/(\\d+)/audio', ([ , voiceId, clipId
 // has the mock user's Max slot on it (so a week of NotSoAI and voice credits), the rest nothing
 function mockGuildCredits(guildId: string) {
   const giver = state.adminUsers[2];
-  const member = (user: {avatar: string | null, discriminator: string, id: string, username: string}) => ({avatar: user.avatar, bot: false, discriminator: user.discriminator, id: user.id, username: user.username});
+  const member = (user: {avatar: string | null, discriminator: string, flags?: number, id: string, premium_badge_hidden?: boolean, premium_tier?: 'premium' | 'plus' | 'max' | null, premium_type?: number | null, username: string}) => ({
+    avatar: user.avatar,
+    bot: false,
+    discriminator: user.discriminator,
+    id: user.id,
+    premium_tier: (user.premium_badge_hidden)
+      ? null
+      : (user.premium_tier ?? (((user.flags ?? 0) & 1 || user.premium_type === 1 || user.premium_type === 4) ? 'max' : (user.premium_type === 3) ? 'plus' : (user.premium_type === 2) ? 'premium' : null)),
+    username: user.username,
+  });
   const week = new Date();
   week.setUTCDate(week.getUTCDate() + ((8 - week.getUTCDay()) % 7 || 7));
   week.setUTCHours(0, 0, 0, 0);
@@ -7003,8 +7076,14 @@ route('GET', '/tags/directory', (_match, { query }) => {
     .filter((item) => category === undefined || item.category === category)
     .filter((item) => matchesDirectorySearch(search, item.tag, [item.title, item.tag.name, item.description]))
     .filter((item) => !before || BigInt(item.id) < BigInt(before))
-    // `TagDirectory.to_dict()`: the media only goes public once the listing is verified
-    .map((item) => (item.verified === TagDirectoryVerificationStates.VERIFIED) ? item : {...item, assets: []});
+    // `TagDirectory.to_dict()`: the media only goes public once the listing is verified, and public badge respects `premium_badge_hidden`
+    .map((item) => {
+      const publicItem = (item.verified === TagDirectoryVerificationStates.VERIFIED) ? item : {...item, assets: []};
+      if (publicItem.tag.user.id === mockUser.id && state.settings.premium_badge_hidden) {
+        return {...publicItem, tag: {...publicItem.tag, user: {...publicItem.tag.user, premium_tier: null}}};
+      }
+      return publicItem;
+    });
   return {count: items.length, items: items.slice(0, limit)};
 });
 
@@ -7279,13 +7358,14 @@ route('GET', '/home', (_match, { query }) => {
 
 
 registerEditorMocks(route, (status, code, message, metadata) => new MockError(status, code, message, metadata));
+registerCharacterMocks(route, mockUser.id, (status, code, message, metadata) => new MockError(status, code, message, metadata));
 // notsobot.com's half of the sign-in handoff to notsogames.com (../handoff.ts)
 registerHandoffMocks(route, (status, code, message, metadata) => new MockError(status, code, message, metadata));
 
 
-const MOCK_PUBLIC_PATHS = ['/tags/directory', '/reports/anonymous', '/commands', '/commands/stats', '/home', '/info/voice', '/editor/effects', '/editor/access'];
+const MOCK_PUBLIC_PATHS = ['/tags/directory', '/reports/anonymous', '/commands', '/commands/stats', '/home', '/info/voice', '/editor/effects', '/editor/access', '/srd5e'];
 // the template hub's list and a template's view answer logged out too (its staff queue doesn't)
-const MOCK_PUBLIC_PATTERN = /^\/editor\/hub(\/(?!review$)[A-Za-z]+)?$/;
+const MOCK_PUBLIC_PATTERN = /^(\/editor\/hub(\/(?!review$)[A-Za-z]+)?|\/srd5e\/[a-z]+|\/characters\/\d+\/showcase)$/;
 
 // `signIn: false`: start logged out (notsogames.com's mocks, src/games.tsx, sign in through its own handoff or a guest)
 export function installDashboardMocks({ signIn = true }: {signIn?: boolean} = {}): void {

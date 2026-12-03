@@ -262,13 +262,16 @@ export function SettingsFrame({ screen, view, dashboardUrl, children }: {
 
 // whose settings these are: a picture, their name and which screen this is. `heading`: the name is the page's <h1>,
 // when the pages under it don't have their own
-export function SettingsTitle({ media, title, subtitle, heading }: {media: ReactNode, title: string, subtitle: string, heading: boolean}) {
+export function SettingsTitle({ media, title, subtitle, heading, badge }: {media: ReactNode, title: string, subtitle: string, heading: boolean, badge?: ReactNode}) {
   const Title = (heading) ? 'h1' : 'p';
   return (
     <header className='flex min-w-0 items-center gap-3'>
       {media}
       <div className='min-w-0'>
-        <Title className='truncate font-display text-2xl font-semibold text-white' title={title}>{title}</Title>
+        <div className='flex min-w-0 items-center gap-2'>
+          <Title className='truncate font-display text-2xl font-semibold text-white' title={title}>{title}</Title>
+          {badge}
+        </div>
         <p className='text-sm text-muted'>{subtitle}</p>
       </div>
     </header>

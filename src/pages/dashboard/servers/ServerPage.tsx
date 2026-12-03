@@ -3,6 +3,7 @@ import { Link, Outlet, useMatch, useOutletContext, useParams } from 'react-route
 
 import { Chip } from '@/components/ui/Chip';
 import { CopyableValue } from '@/components/ui/CopyableValue';
+import { PremiumBadge } from '@/components/ui/PremiumBadge';
 import { Routes } from '@/config';
 import { useI18n } from '@/i18n';
 import { ApiErrorCodes, ApiRequestError, type GuildEditableArea, type UserGuild } from '@/lib/api';
@@ -122,6 +123,7 @@ function ServerLayout({ guild, setDirty }: {guild: UserGuild, setDirty: ServerOu
             <div className='flex min-w-0 flex-wrap items-center gap-2'>
               <h1 className='truncate text-2xl font-semibold text-white sm:text-3xl' title={guild.name}>{guild.name}</h1>
               {(guild.owner) ? <Chip tone='warning' title={t('server.owner_title')} className='gap-1'><Crown aria-hidden className='size-3'/>{t('server.owner')}</Chip> : null}
+              <PremiumBadge tier={guild.premium_tier} short/>
               {(guild.blocked) ? <Chip tone='danger' title={guild.blocked_reason || t('server.blocked_title')}>{t('server.blocked')}</Chip> : null}
             </div>
             <div className='mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-muted'>

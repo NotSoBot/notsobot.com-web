@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.28"/></filter><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#1e6f4c"/>
+    <g filter="url(#s)"><rect x="64" y="64" width="384" height="384" rx="44" fill="#173828"/></g>
+    <rect x="64" y="64" width="384" height="384" rx="44" fill="none" stroke="#2c6348" stroke-width="5"/>
+    <line x1="256" y1="88" x2="256" y2="424" stroke="#22523a" stroke-width="6"/>
+    <line x1="88" y1="256" x2="424" y2="256" stroke="#22523a" stroke-width="6"/>
+    <!-- Dark slate disc -->
+    <circle cx="176" cy="182" r="56" fill="#0d1115"/><circle cx="176" cy="174" r="56" fill="#232a33"/><circle cx="176" cy="174" r="36" fill="none" stroke="#455060" stroke-width="4"/>
+    <circle cx="336" cy="342" r="56" fill="#0d1115"/><circle cx="336" cy="334" r="56" fill="#232a33"/><circle cx="336" cy="334" r="36" fill="none" stroke="#455060" stroke-width="4"/>
+    <!-- Ivory disc + tilted mid-flip coin -->
+    <circle cx="336" cy="182" r="56" fill="#b4aa90"/><circle cx="336" cy="174" r="56" fill="#ede4ce"/><circle cx="336" cy="174" r="36" fill="none" stroke="#b4aa90" stroke-width="4"/>
+    <ellipse cx="176" cy="334" rx="54" ry="28" transform="rotate(-18 176 334)" fill="#ede4ce" stroke="#1b222a" stroke-width="8"/>
+  </g>
+</svg>

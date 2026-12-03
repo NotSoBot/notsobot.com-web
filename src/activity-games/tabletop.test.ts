@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { act } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { emitActivityMusicEvent, subscribeActivityMusicEvent } from './voiceMusic';
 import {
@@ -9,12 +10,18 @@ import {
 } from '@/lib/credits';
 import {
   collectTabletopSfx,
+  computeAudioBufferLoopBounds,
+  extractDiscordSoundboardId,
   filterTabletopSfx,
   pickNextPreviewVariant,
   resolvePinnedSfxPads,
+  resolveTabletopPreviewUrl,
+  soundboardToSfxPad,
+  useLocalAudioPreview,
 } from '@/pages/dashboard/servers/TabletopMixerSection';
 import { defaultMusicView } from '@/pages/dashboard/servers/tabs/ServerMusicPage';
 import type { AudioScene, GuildTabletop } from '@/lib/api/types';
+import { renderHook, unmountAll } from '@/test/renderHook';
 
 
 const SAMPLE_DATA: Pick<GuildTabletop, 'discord_soundboard' | 'guild_assets' | 'starter_pack' | 'user_assets'> = {
@@ -114,6 +121,256 @@ describe('activity music WS event bus', () => {
     unsubscribe();
     emitActivityMusicEvent({t: 'music_state', guild_id: '1'});
     expect(seen).toEqual(['music_sfx', 'music_tabletop']);
+  });
+});
+
+describe('Discord soundboard URL and default ID helpers', () => {
+  it('extracts both 1-digit default soundboard IDs and 18-digit guild soundboard IDs', () => {
+    expect(extractDiscordSoundboardId('https://cdn.discordapp.com/soundboard-sounds/1')).toBe('1');
+    expect(extractDiscordSoundboardId('https://cdn.discordapp.com/soundboard-sounds/6?size=1')).toBe('6');
+    expect(extractDiscordSoundboardId('https://cdn.discordapp.com/soundboard-sounds/900000000000000001')).toBe('900000000000000001');
+    expect(extractDiscordSoundboardId('https://cdn.nsb.gg/audio/tabletop/sfx/dice-roll.ogg')).toBeNull();
+    expect(extractDiscordSoundboardId('https://evil.example/soundboard-sounds/1')).toBeNull();
+  });
+
+  it('normalizes short default soundboard IDs alongside guild snowflake IDs', () => {
+    const pad = soundboardToSfxPad({
+      id: '1',
+      name: 'Quack',
+      volume: 100,
+      emoji_id: null,
+      emoji_name: '🦆',
+      guild_id: null,
+      available: true,
+      url: 'https://cdn.discordapp.com/soundboard-sounds/1',
+      default: true,
+    });
+    expect(pad).toMatchObject({
+      id: '1',
+      key: 'discord_soundboard:1',
+      source: 'discord_soundboard',
+      discordGroup: 'default',
+      defaultVolume: 100,
+    });
+  });
+
+  it('rewrites cdn.nsb.gg and Discord soundboard URLs to Activity proxy paths only on discordsays.com', () => {
+    expect(resolveTabletopPreviewUrl('https://cdn.discordapp.com/soundboard-sounds/1', '123456.discordsays.com'))
+      .toBe('/.proxy/cdn-discord-soundboard-sounds/1');
+    expect(resolveTabletopPreviewUrl('https://cdn.discordapp.com/soundboard-sounds/900000000000000001', '123456.discordsays.com'))
+      .toBe('/.proxy/cdn-discord-soundboard-sounds/900000000000000001');
+    expect(resolveTabletopPreviewUrl('https://cdn.discordapp.com/avatars/1/a.png', '123456.discordsays.com'))
+      .toBe('https://cdn.discordapp.com/avatars/1/a.png');
+    expect(resolveTabletopPreviewUrl('https://cdn.nsb.gg/audio/tabletop/sfx/dice-roll.ogg', '123456.discordsays.com'))
+      .toBe('/.proxy/cdn-nsb-gg/audio/tabletop/sfx/dice-roll.ogg');
+
+    expect(resolveTabletopPreviewUrl('https://cdn.discordapp.com/soundboard-sounds/1', 'notsobot.com'))
+      .toBe('https://cdn.discordapp.com/soundboard-sounds/1');
+    expect(resolveTabletopPreviewUrl('https://cdn.nsb.gg/audio/tabletop/sfx/dice-roll.ogg', 'localhost'))
+      .toBe('https://cdn.nsb.gg/audio/tabletop/sfx/dice-roll.ogg');
+  });
+});
+
+describe('useLocalAudioPreview', () => {
+  const originalAudioContext = window.AudioContext;
+  const originalFetch = window.fetch;
+
+  beforeEach(() => {
+    class MockAudioContext {
+      state = 'running';
+      destination = {};
+      resume = vi.fn().mockResolvedValue(undefined);
+      close = vi.fn().mockResolvedValue(undefined);
+      decodeAudioData = vi.fn().mockResolvedValue({duration: 1});
+      createGain = vi.fn(() => ({gain: {value: 1}, connect: vi.fn()}));
+      createBufferSource = vi.fn(() => ({
+        buffer: null,
+        loop: false,
+        onended: null as null | (() => void),
+        connect: vi.fn(),
+        start: vi.fn(),
+        stop: vi.fn(),
+        disconnect: vi.fn(),
+      }));
+    }
+    window.AudioContext = MockAudioContext as unknown as typeof AudioContext;
+  });
+
+  afterEach(() => {
+    unmountAll();
+    vi.restoreAllMocks();
+    window.AudioContext = originalAudioContext;
+    window.fetch = originalFetch;
+  });
+
+  it('fetches CDN SFX via fetch and enters previewing state without error or mutating audio.src', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(new Uint8Array([1, 2, 3, 4]), {status: 200}));
+    window.fetch = fetchMock as unknown as typeof fetch;
+    const onError = vi.fn();
+    const { result } = renderHook(() => useLocalAudioPreview(onError));
+
+    await act(async () => {
+      result.current.togglePreview({key: 'starter:s1', url: 'https://cdn.nsb.gg/audio/tabletop/sfx/dice-roll.ogg', volume: 100});
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(fetchMock).toHaveBeenCalledWith('https://cdn.nsb.gg/audio/tabletop/sfx/dice-roll.ogg', expect.objectContaining({signal: expect.any(AbortSignal)}));
+    expect(result.current.previewingKey).toBe('starter:s1');
+    expect(result.current.loadingKey).toBeNull();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('fetches Discord soundboard URLs directly via resolved URL and enters previewing state', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(new Uint8Array([1, 2, 3, 4]), {status: 200}));
+    window.fetch = fetchMock as unknown as typeof fetch;
+    const onError = vi.fn();
+    const { result } = renderHook(() => useLocalAudioPreview(onError));
+
+    await act(async () => {
+      result.current.togglePreview({key: 'discord_soundboard:1', url: 'https://cdn.discordapp.com/soundboard-sounds/1', volume: 90});
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(fetchMock).toHaveBeenCalledWith('https://cdn.discordapp.com/soundboard-sounds/1', expect.objectContaining({signal: expect.any(AbortSignal)}));
+    expect(result.current.previewingKey).toBe('discord_soundboard:1');
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('aborts cleanly on stopPreview without invoking onError', async () => {
+    let seenSignal: AbortSignal | undefined;
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => new Promise<Response>((_resolve, reject) => {
+      seenSignal = init?.signal ?? undefined;
+      init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+    }));
+    window.fetch = fetchMock as unknown as typeof fetch;
+    const onError = vi.fn();
+    const { result } = renderHook(() => useLocalAudioPreview(onError));
+
+    act(() => {
+      result.current.togglePreview({key: 'starter:s1', url: 'https://cdn.nsb.gg/audio/tabletop/sfx/dice-roll.ogg', volume: 100});
+    });
+    expect(result.current.loadingKey).toBe('starter:s1');
+
+    await act(async () => {
+      result.current.stopPreview();
+      await Promise.resolve();
+    });
+
+    expect(seenSignal?.aborted).toBe(true);
+    expect(result.current.loadingKey).toBeNull();
+    expect(result.current.previewingKey).toBeNull();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('schedules equal-power crossfade passes on long looped music previews and tears down cleanly on stopPreview', async () => {
+    const sampleRate = 1000;
+    const totalSamples = 10_000; // 10 s
+    const ch = new Float32Array(totalSamples);
+    // 0.2s quiet lead-in, 5.8s steady music, 4.0s quiet decay tail
+    for (let i = 200; i < 6_000; i++) {
+      ch[i] = 0.25;
+    }
+    for (let i = 6_000; i < 10_000; i++) {
+      ch[i] = 0.005;
+    }
+
+    const startCalls: Array<Array<unknown>> = [];
+    const stopCalls = vi.fn();
+    const curveCalls: Array<Array<unknown>> = [];
+
+    class LoopMockAudioContext {
+      state = 'running';
+      currentTime = 10;
+      sampleRate = sampleRate;
+      destination = {};
+      resume = vi.fn().mockResolvedValue(undefined);
+      close = vi.fn().mockResolvedValue(undefined);
+      decodeAudioData = vi.fn().mockResolvedValue({
+        duration: 10,
+        numberOfChannels: 1,
+        sampleRate,
+        getChannelData: () => ch,
+      });
+      createGain = vi.fn(() => ({
+        gain: {
+          value: 1,
+          setValueAtTime: vi.fn(),
+          setValueCurveAtTime: vi.fn((...args: Array<unknown>) => curveCalls.push(args)),
+          linearRampToValueAtTime: vi.fn(),
+        },
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+      }));
+      createBufferSource = vi.fn(() => ({
+        buffer: null,
+        loop: false,
+        onended: null as null | (() => void),
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        start: vi.fn((...args: Array<unknown>) => startCalls.push(args)),
+        stop: stopCalls,
+      }));
+    }
+    window.AudioContext = LoopMockAudioContext as unknown as typeof AudioContext;
+    window.fetch = vi.fn().mockResolvedValue(new Response(new Uint8Array([1, 2, 3, 4]), {status: 200})) as unknown as typeof fetch;
+
+    const onError = vi.fn();
+    const { result } = renderHook(() => useLocalAudioPreview(onError));
+
+    await act(async () => {
+      result.current.togglePreview({
+        key: 'starter:starter-music-tavern',
+        url: 'https://cdn.nsb.gg/audio/tabletop/music/warm-hearth-lute.ogg',
+        volume: 75,
+        loop: true,
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(result.current.previewingKey).toBe('starter:starter-music-tavern');
+    expect(onError).not.toHaveBeenCalled();
+    expect(startCalls.length).toBe(1);
+    expect(startCalls[0][0]).toBe(10);
+    expect(startCalls[0][1]).toBe(0);
+    expect(startCalls[0][2]).toBeGreaterThanOrEqual(5.9);
+    expect(startCalls[0][2]).toBeLessThanOrEqual(6.25);
+    expect(curveCalls.length).toBe(1);
+
+    act(() => {
+      result.current.stopPreview();
+    });
+    expect(stopCalls).toHaveBeenCalledTimes(1);
+    expect(result.current.previewingKey).toBeNull();
+  });
+});
+
+describe('computeAudioBufferLoopBounds', () => {
+  it('trims quiet head and ending decay tail while keeping continuous tracks unclipped', () => {
+    const sampleRate = 1000;
+    const faded = new Float32Array(12_000); // 12 s
+    for (let i = 200; i < 7_000; i++) {
+      faded[i] = 0.25;
+    }
+    for (let i = 7_000; i < 12_000; i++) {
+      faded[i] = 0.005;
+    }
+    const trimmed = computeAudioBufferLoopBounds([faded], sampleRate);
+    expect(trimmed.startSec).toBeCloseTo(0.2, 2);
+    expect(trimmed.endSec).toBeGreaterThanOrEqual(6.9);
+    expect(trimmed.endSec).toBeLessThanOrEqual(7.25);
+    expect(trimmed.crossfadeSec).toBeGreaterThan(1.0);
+
+    const flat = new Float32Array(12_000).fill(0.25);
+    const untrimmed = computeAudioBufferLoopBounds([flat], sampleRate);
+    expect(untrimmed.startSec).toBe(0);
+    expect(untrimmed.endSec).toBe(12);
+    expect(untrimmed.crossfadeSec).toBe(3.0);
   });
 });
 

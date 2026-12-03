@@ -2664,6 +2664,108 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         },
       ],
     },
+    'cornhole': {
+      title: 'Cornhole',
+      summary: 'Arremesse sacos dupla-face Lisa e Trava a 27 pés de distância. Jogue 1v1 ou Duplas 2v2 até 21 com cancelamento, Bust-21 e vento por rodada.',
+      quick: [
+        'Cada lado arremessa **4 sacos** por rodada alternando a vez. Quem tem a **honra** abre a rodada e mantém a ordem em caso de empate.',
+        'Alterne entre face **Lisa** (lona que desliza pela tábua e empurra sacos adversários) e **Trava** (camurça que para firme ao pousar) antes de jogar.',
+        'Ganhe **3 pts** por saco no buraco (direto ou empurrado) e **1 pt** por saco que terminar na tábua sem tocar o gramado.',
+        'No modo **Cancelamento**, apenas o lado com maior pontuação na rodada soma a diferença (`|A - B|`). Ative **Bust-21** para voltar a `15` (ou `11` até 15 pts) se passar da meta.',
+        'Jogue com **Deslizar** ou **Mira e barra**. Aperte `V` ou **Tábua** quando quiser inspecionar bloqueios perto do buraco.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começando uma partida',
+          blocks: [
+            {kind: 'text', text: 'Cornhole oferece **1v1 Individual** (2 assentos) e **Duplas 2v2** (4 assentos, parceiros em lados opostos 1 e 3 contra 2 e 4).'},
+            {kind: 'steps', items: [
+              'Abra **Jogos** no NotSoBot ou acesse **Salas** em notsogames.com e escolha **Cornhole**.',
+              'Entre em um assento livre, adicione NotSoBots ou clique em **Jogo rápido**.',
+              'Configure pontuação alvo (**21** ou **15**), **Cancelamento** ou **Direta**, **Bust-21**, **Vento** e **Duplas 2v2**, depois clique em **Iniciar**.',
+            ]},
+            {kind: 'text', text: 'Toque em **Jogar solo** para enfrentar o **NotSoBot** (1v1 ou Duplas 2v2) ou treinar no **Treino solo** buscando seu recorde de PPR.'},
+          ],
+        },
+        {
+          id: 'pitch',
+          title: 'Campo e equipamento',
+          blocks: [
+            {kind: 'text', text: 'Tábuas oficiais de `2×4 pés` (`10°` de inclinação) ficam a **27 pés** entre frentes, com buraco de **6 polegadas** centrado a `9 polegadas` do topo. Saco que tocar a grama antes de subir na tábua vale **0** e é removido na hora.'},
+          ],
+        },
+        {
+          id: 'bag-sides',
+          title: 'Faces Lisa e Trava',
+          blocks: [
+            {kind: 'text', text: 'Com **Faces Lisa e Trava** ativas, escolha a face antes do arremesso:'},
+            {kind: 'facts', items: [
+              {label: 'Lisa', value: 'Lona de baixo atrito: desliza rumo ao buraco e empurra sacos bloqueadores para dentro.'},
+              {label: 'Trava', value: 'Camurça de alto atrito: freia rápido no impacto para plantar bloqueios diante do buraco.'},
+            ]},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Cancelamento e Bust-21',
+          blocks: [
+            {kind: 'list', items: [
+              '**No buraco (`3 pts`):** Cai direto (**Airmail**), desliza (**Slide**) ou entra empurrado por outro saco (**Empurrão**).',
+              '**Na tábua (`1 pt`):** Fica sobre a madeira ao fim da rodada sem ter tocado o chão.',
+              '**Cancelamento (padrão):** Apenas o lado com mais pontos soma a diferença `Maior - Menor`; empate zera a rodada.',
+              '**Bust-21:** Se ativo, passar da meta (`21` ou `15`) reduz de volta para **15** (ou **11**). Desligado, atingir ou passar vence na hora.',
+            ]},
+          ],
+        },
+        {
+          id: 'doubles',
+          title: 'Duplas 2v2',
+          blocks: [
+            {kind: 'text', text: 'Com **Duplas 2v2** ativo e **4 assentos**, assentos `1 e 3` enfrentam `2 e 4` de extremidades opostas a cada rodada, dividindo o mesmo placar da equipe.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controles',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Deslizar (padrão)', value: 'Deslize para cima em qualquer lugar do campo: o ângulo mira e a velocidade controla a força.'},
+              {label: 'Mira e barra', value: 'Ajuste mira e altura, dê passos laterais e segure **Arremessar** (ou Espaço) para soltar na barra de potência.'},
+              {label: 'Visão da tábua (V)', value: 'Alterne **Arremessador / Tábua** (ou aperte `V`) para ver de perto o entorno do buraco.'},
+            ]},
+          ],
+        },
+        {
+          id: 'wind',
+          title: 'Vento',
+          blocks: [
+            {kind: 'text', text: 'Escolha **Sem vento**, **Brisa** (padrão) ou **Ventando**. O vento se mantém estável durante todos os 8 arremessos da rodada e muda entre rodadas.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'Relógio do turno',
+          blocks: [
+            {kind: 'text', text: 'O anfitrião define **Sem limite**, **20 s**, **30 s** (padrão) ou **45 s**. Estourar o tempo lança um arremesso automático fora do alvo.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Treino solo e NotSoBots',
+          blocks: [
+            {kind: 'text', text: 'Jogue **Vs NotSoBot** (1v1 ou Duplas 2v2 no Fácil, Normal ou Difícil) ou faça **Treino solo** para acumular seu melhor PPR.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas e pontos',
+          blocks: [
+            {kind: 'text', text: 'Partidas em sala contra jogadores humanos ou NotSoBots globais rendem [pontos de jogo](guide:game-points) pela colocação após pelo menos **4 arremessos válidos**.'},
+          ],
+        },
+      ],
+    },
     'pool': {
       title: 'Pool',
       summary: 'Dois jogadores, ou duas duplas, se revezam numa mesa de sinuca vista de cima. Encaçape o seu grupo e depois a 8 na caçapa que você cantar, ou jogue bola 9 e encaçape a 9.',
@@ -3569,6 +3671,68 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           title: 'Salas e convites',
           blocks: [
             {kind: 'text', text: 'Squish Stack foca em corridas rápidas com a mesma semente, sem aposta de pontos globais. Convide amigos diretamente pela sala.'},
+          ],
+        },
+      ],
+    },
+    'dice-box': {
+      title: 'Dice Box',
+      summary: 'Role dados poliédricos 3D (d4–d20, d100 e moeda d2) por fórmula, pegando e arremessando ou agitando no copo com batida secreta para 1–16 jogadores.',
+      quick: [
+        'Monte sua mão abaixo (**d4**, **d6**, **d6#**, **d8**, **d10**, **d100**, **d12**, **d20** ou **moeda d2**) ou abra **Fórmulas** (`F`) para rolar `2d20kh1+5`, `4d6dl1` ou **Deathroll**.',
+        'Clique em qualquer dado na bandeja (ou aperte **1–9**) para travá-lo no trilho antes de rolar novamente o restante.',
+        'Alterne entre **Auto** (`Espaço`), **Pegar** (`G` para recolher dados na mão e arremessar) e **Copo** (agite o copo ou caixa e escolha **Virar e despejar** ou **Bater copo** virado).',
+        'Com o copo batido na mesa, segure **Espiar (`P`)** para inclinar `22°` só para você e depois clique em **Levantar copo (`L`)** para revelar.',
+        'Hospede mesas de **Bandeja compartilhada** ou **Copos da mesa** para **1–16** assentos mais espectadores ilimitados.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começando e paleta de dados',
+          blocks: [
+            {kind: 'text', text: 'Escolha **Jogar solo** para personalizar superfícies e materiais instantaneamente, ou abra uma sala para **1–16 jogadores**.'},
+            {kind: 'facts', items: [
+              {label: 'Conjunto completo', value: 'Inclui d4, d6 de pontos, d6# numérico, d8, d10 (`0–9`), percentil d100 (`00–90`), d12, d20 (com traço em `6.`/`9.`) e moeda d2 de latão.'},
+              {label: 'Trilho de reserva', value: 'Clique nos dados parados (ou aperte `1–9`) para prendê-los na próxima rolagem.'},
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Rolagem automática vs. Pegar e arremessar',
+          blocks: [
+            {kind: 'list', items: [
+              '**Auto:** Aperte **Rolar (`Espaço`)** ou use **Fórmulas (`F`)**.',
+              '**Pegar (`G`):** Recolha os dados do feltro na mão em órbita, gire o punho e solte deslizando.',
+            ]},
+          ],
+        },
+        {
+          id: 'shaker',
+          title: 'Copo agitador, batida e espiar',
+          blocks: [
+            {kind: 'list', items: [
+              '**Recipientes:** Escolha entre **Copo de couro**, **Copo de nogueira**, **Acrílico fumê** e **Caixa com tampa**.',
+              '**Agitar e despejar:** Agite arrastando, por teclado ou sensor de movimento e despeje na bandeja.',
+              '**Batida e Espiar (`P` / `L`):** Bata o copo virado para esconder os dados; segure **Espiar (`P`)** para ver só no seu aparelho antes de **Levantar copo (`L`)**.',
+            ]},
+          ],
+        },
+        {
+          id: 'formulas',
+          title: 'Fórmulas e Deathroll',
+          blocks: [
+            {kind: 'text', text: 'Abra **Fórmulas (`F`)** para expressões seguras como `2d20kh1+5`, `2d20kl1`, `4d6dl1`, `4d6!`, `8d6`, `d100` ou **Deathroll**.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Mesas de 1–16 jogadores',
+          blocks: [
+            {kind: 'list', items: [
+              '**Bandeja compartilhada:** Até 16 assentos rolam juntos em Rolagem livre, Por turnos ou Só anfitrião.',
+              '**Copos da mesa:** Todos os 1–16 assentos agitam seus copos ao mesmo tempo — toque em qualquer brasão no topo para inspecionar o assento. Sem aposta de pontos globais.',
+            ]},
           ],
         },
       ],
@@ -5233,6 +5397,99 @@ export const GUIDES_PORTUGUESE: GuideBook = {
             {kind: 'text', text: 'O Linux e os apps dele são software livre. Em Configurações, **Sobre**, tem **Licenças e código-fonte**: o que o Linux roda, a licença de cada parte e onde está o código-fonte completo, e como conseguir uma cópia.'},
           ],
         },
+      ],
+    },
+
+    'tic-tac-toe': {
+      title: 'Jogo da Velha',
+      summary: 'Três jeitos de alinhar três: Clássico melhor de N com regra Desvanecer, peças aninhadas e Grade Suprema 9×9.',
+      quick: [
+        'Alterne turnos colocando X ou O.',
+        'No modo **Desvanecer**, sua marca mais antiga some ao colocar a quarta.',
+        'No modo Aninhado, descobrir uma linha adversária faz você perder na hora.',
+        'No 9×9 Supremo, sua jogada define o minitabuleiro do oponente.',
+      ],
+      sections: [
+        {id: 'starting', title: 'Começando', blocks: [{kind: 'text', text: 'Abra uma sala para dois, enfrente o NotSoBot ou jogue Passa e Joga.'}]},
+        {id: 'classic', title: 'Clássico e Desvanecer', blocks: [{kind: 'text', text: 'Forme 3 em linha para vencer a rodada. No modo Desvanecer só ficam 3 peças ativas por jogador.'}]},
+        {id: 'nested', title: 'Peças aninhadas', blocks: [{kind: 'text', text: 'Coloque da reserva S · M · L ou deslize uma peça exposta sobre espaços vazios ou menores.'}]},
+        {id: 'ultimate', title: 'Grade 9×9 Suprema', blocks: [{kind: 'text', text: 'Conquiste minitabuleiros para formar três seguidos no quadro maior.'}]},
+        {id: 'settings', title: 'Configurações', blocks: [{kind: 'facts', items: [{label: 'Modos', value: 'Clássico, Aninhado, Supremo'}]}]},
+        {id: 'rooms', title: 'Salas e pontos', blocks: [{kind: 'text', text: 'Partidas pontuadas exigem pelo menos 8 jogadas (5 em Melhor de 1).'}]},
+      ],
+    },
+
+    'reversi': {
+      title: 'Reversi',
+      summary: 'Prenda os discos adversários entre os seus em linha reta ou diagonal nos tabuleiros 8×8 ou 6×6.',
+      quick: [
+        'Jogue onde pelo menos uma fileira adversária fique cercada.',
+        'Todos os discos cercados viram para a sua cor.',
+        'Sem jogadas válidas, o turno passa automaticamente.',
+        'Vence quem tiver mais discos no final.',
+      ],
+      sections: [
+        {id: 'starting', title: 'Início', blocks: [{kind: 'text', text: 'Escolha 8×8 clássico ou 6×6 rápido.'}]},
+        {id: 'playing', title: 'Viradas', blocks: [{kind: 'text', text: 'Pontos guia mostram cada casa válida.'}]},
+        {id: 'corners', title: 'Cantos e bordas', blocks: [{kind: 'text', text: 'Discos nos cantos nunca podem ser virados.'}]},
+        {id: 'passing', title: 'Passe automático', blocks: [{kind: 'text', text: 'Se um lado ficar sem capturas, o turno passa direto.'}]},
+        {id: 'settings', title: 'Configurações', blocks: [{kind: 'facts', items: [{label: 'Tamanhos', value: '8×8 ou 6×6'}]}]},
+        {id: 'rooms', title: 'Salas e pontos', blocks: [{kind: 'text', text: 'Exige ao menos 14 jogadas no 8×8 ou 10 no 6×6.'}]},
+      ],
+    },
+
+    'martial-grid': {
+      title: 'Tabuleiro Marcial 5×5',
+      summary: 'Duelo tático em 5×5 com 5 cartas de postura rotativas: capture o Mestre ou pise no Santuário.',
+      quick: [
+        'Cada partida sorteia 5 de 16 cartas de postura.',
+        'Escolha uma carta e mova qualquer peça sua por um dos saltos dela.',
+        'Após jogar, troque a carta usada com a carta neutra central.',
+        'Vença capturando o **Mestre** inimigo ou pisando no **Santuário** dele.',
+      ],
+      sections: [
+        {id: 'starting', title: 'Posicionamento', blocks: [{kind: 'text', text: '1 Mestre e 4 Aprendizes por lado. O selo da carta central decide quem começa.'}]},
+        {id: 'stances', title: 'Cartas de postura', blocks: [{kind: 'text', text: 'As grades mostram os saltos a partir da sua perspectiva.'}]},
+        {id: 'winning', title: 'Vitória', blocks: [{kind: 'text', text: 'Capture o Mestre adversário ou entre no Santuário dourado.'}]},
+        {id: 'passing', title: 'Passar e repetição', blocks: [{kind: 'text', text: 'Só passe se não houver jogada legal. Repetição tripla empata.'}]},
+        {id: 'settings', title: 'Configurações', blocks: [{kind: 'facts', items: [{label: 'Relógio', value: '30s padrão'}]}]},
+        {id: 'rooms', title: 'Salas e bots', blocks: [{kind: 'text', text: 'Salas online, NotSoBot em 3 níveis e Passa e Joga.'}]},
+      ],
+    },
+
+    'wall-maze': {
+      title: 'Labirinto de Muros',
+      summary: 'Leve seu peão até o lado oposto erguendo muros sem jamais trancar o último caminho.',
+      quick: [
+        'Mova o peão uma casa ou coloque um muro por turno.',
+        'Pule sobre um peão vizinho ou desvie na diagonal se houver muro atrás.',
+        'Muros não podem se sobrepor nem cruzar outros muros.',
+        'Nunca é permitido fechar totalmente o caminho até a meta.',
+      ],
+      sections: [
+        {id: 'starting', title: 'Corrida até o outro lado', blocks: [{kind: 'text', text: 'Cada peão parte do centro da sua borda rumo à fila oposta.'}]},
+        {id: 'moving', title: 'Movimentos e saltos', blocks: [{kind: 'text', text: 'Use **Mover** para destacar todas as casas legais.'}]},
+        {id: 'walls', title: 'Prévia de muros', blocks: [{kind: 'text', text: 'Toque em **Muro**, alterne **H / V**, veja a prévia e toque em **Confirmar**.'}]},
+        {id: 'settings', title: 'Configurações', blocks: [{kind: 'facts', items: [{label: 'Tabuleiros', value: '9×9 (10 muros) ou 7×7 (6 muros)'}]}]},
+        {id: 'rooms', title: 'Salas e pontos', blocks: [{kind: 'text', text: 'Exige pelo menos 6 lances totais para pontuar.'}]},
+      ],
+    },
+
+    'chute-sort': {
+      title: 'Organiza Tubos',
+      summary: 'Deslize sequências iguais pelas canaletas inclinadas, use bolsos livres e revele peças ? abaixo do Par.',
+      quick: [
+        'Deslize uma sequência igual até uma canaleta vazia ou topo do mesmo tipo.',
+        'Peças ocultas `?` viram para cima automaticamente ao serem descobertas.',
+        'Estacione uma peça livre em qualquer **Bolso** disponível.',
+        'Complete toda uma canaleta revelada para travá-la.',
+      ],
+      sections: [
+        {id: 'starting', title: 'Como jogar', blocks: [{kind: 'text', text: 'Todos os tabuleiros têm solução verificada.'}]},
+        {id: 'sliding', title: 'Sequências', blocks: [{kind: 'text', text: 'O máximo da sequência que couber desliza para o destino.'}]},
+        {id: 'pockets', title: 'Bolsos e Desfazer', blocks: [{kind: 'text', text: 'Desfaça lances à vontade ou peça uma Dica do resolvedor.'}]},
+        {id: 'presets', title: 'Modos e Par', blocks: [{kind: 'facts', items: [{label: 'Rápido', value: '7×8, 6 tipos, 2 bolsos'}, {label: 'Clássico', value: '10×12, 9 tipos, 2 bolsos'}, {label: 'Justo', value: '10×12, 9 tipos, 1 bolso'}]}]},
+        {id: 'daily', title: 'Desafio diário UTC', blocks: [{kind: 'text', text: 'Um novo quebra-cabeça Clássico igual para todos à meia-noite UTC.'}]},
       ],
     },
 

@@ -95,7 +95,12 @@ export function registerHubMocks(route: Route, error: MakeError, templates: Map<
       catalogue_version: 2,
       uses: Math.round(sample.users * 1.6),
       created: now - (sample.days + 2) * DAY,
-      user: {id: String(3000 + index), username: sample.author, avatar_url: avatar(index)},
+      user: {
+        id: String(3000 + index),
+        username: sample.author,
+        avatar_url: avatar(index),
+        premium_tier: (['max', 'plus', 'premium', null, 'max', 'plus', null, 'premium'] as const)[index % 8],
+      },
       is_owner: false,
       locked: false,
       inputs: inputsOf(sample.steps),

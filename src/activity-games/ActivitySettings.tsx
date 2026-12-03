@@ -18,12 +18,14 @@ import {
   type ActivityPrefs,
   type BowlingRollPref,
   type ConnectionStatsPref,
+  type CornholeThrowPref,
   type CupTossThrowPref,
   type DartsThrowPref,
   type LobbyRulesPref,
   type PoolShotPref,
   type StarClusterBallRollPref,
 } from '@/lib/activityPrefs';
+import { supportsSwitchHaptics, triggerSwitchHapticInDocument } from '@/lib/switchHaptic';
 import { cn } from '@/lib/utils';
 
 import { forgetPlayedGames } from './howTo';
@@ -37,7 +39,7 @@ import { forgetPlayedGames } from './howTo';
 // both halves' sheets show the same one.
 
 export type SettingsTabId = 'general' | 'sound' | 'games';
-export type SettingsGameGroupId = 'cards' | 'cup_toss' | 'pool' | 'darts' | 'star_cluster_ball' | 'bowling';
+export type SettingsGameGroupId = 'cards' | 'cup_toss' | 'pool' | 'darts' | 'star_cluster_ball' | 'bowling' | 'cornhole';
 
 const SETTINGS_GAME_BY_SLUG: Readonly<Record<string, SettingsGameGroupId>> = {
   cards: 'cards',
@@ -53,6 +55,7 @@ const SETTINGS_GAME_BY_SLUG: Readonly<Record<string, SettingsGameGroupId>> = {
   star_cluster_ball: 'star_cluster_ball',
   'star-cluster-ball': 'star_cluster_ball',
   bowling: 'bowling',
+  cornhole: 'cornhole',
 };
 
 /** Map a room game id or URL slug to its per-game settings group, or null when the game has none. */
@@ -112,6 +115,7 @@ const BASE_GAME_ORDER: ReadonlyArray<SettingsGameGroupId> = [
   'darts',
   'star_cluster_ball',
   'bowling',
+  'cornhole',
 ];
 
 
@@ -509,6 +513,8 @@ function SoundAndFeelTab({
             try {
               if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
                 navigator.vibrate(vibration ? 12 : 0);
+              } else if (vibration && supportsSwitchHaptics()) {
+                triggerSwitchHapticInDocument();
               }
             } catch {
               // ignore host/browser refusals
@@ -621,6 +627,10 @@ function GamesTabPanel({
     {value: 'flick', label: t('games.settings.bowling_flick')},
     {value: 'meter', label: t('games.settings.bowling_meter')},
   ];
+  const cornholeThrowOptions: Array<{value: CornholeThrowPref, label: string}> = [
+    {value: 'flick', label: t('games.settings.cornhole_flick')},
+    {value: 'meter', label: t('games.settings.cornhole_meter')},
+  ];
 
   const cardsTitle = t('games.settings.cards');
   const cupTossTitle = t('games.settings.cup_toss');
@@ -628,6 +638,7 @@ function GamesTabPanel({
   const dartsTitle = t('games.settings.darts');
   const scbTitle = t('games.settings.scb');
   const bowlingTitle = t('games.settings.bowling');
+  const cornholeTitle = t('games.settings.cornhole');
 
   const entriesById: Record<SettingsGameGroupId, GameSettingsEntry> = {
     cards: {
@@ -741,6 +752,21 @@ function GamesTabPanel({
           options={bowlingRollOptions}
           onChange={(value) => updatePrefs({bowlingRollStyle: value as BowlingRollPref})}
           hint={t(`games.settings.bowling_${prefs.bowlingRollStyle}_hint`)}
+        />
+      ),
+    },
+    cornhole: {
+      id: 'cornhole',
+      title: cornholeTitle,
+      summary: t(`games.settings.cornhole_${prefs.cornholeThrowStyle}`),
+      renderBody: () => (
+        <SegmentedControlRow
+          groupTitle={cornholeTitle}
+          label={t('games.settings.cornhole_throw')}
+          value={prefs.cornholeThrowStyle}
+          options={cornholeThrowOptions}
+          onChange={(value) => updatePrefs({cornholeThrowStyle: value as CornholeThrowPref})}
+          hint={t(`games.settings.cornhole_${prefs.cornholeThrowStyle}_hint`)}
         />
       ),
     },

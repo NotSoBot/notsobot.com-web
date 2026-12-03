@@ -1,12 +1,13 @@
 // The user's premium tier, the servers they gave it to, and the entitlements behind it (Discord subscriptions and
 // grants from staff). Subscriptions are bought, renewed and cancelled in Discord.
 
-import { Coins, Crown } from 'lucide-react';
+import { Coins } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 
 import { useAuth } from '@/auth';
 import { Chip } from '@/components/ui/Chip';
+import { NotSoPremiumIcon, NotSoPremiumNavIcon, PREMIUM_PILL_STYLES, premiumTierFromUser } from '@/components/ui/PremiumBadge';
 import { ExactDate } from '@/components/ui/Tooltip';
 import { Routes, Urls } from '@/config';
 import { useI18n } from '@/i18n';
@@ -67,7 +68,7 @@ export function PremiumPage() {
         // only when nothing loaded: a failed background refetch keeps what's on screen
         <ErrorPanel title={t('dpremium.load_error')} message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
       ) : (!items.length) ? (
-        <EmptyState icon={<Crown className='size-10'/>} title={t('dpremium.empty')}>
+        <EmptyState icon={<NotSoPremiumNavIcon className='size-10'/>} title={t('dpremium.empty')}>
           {rich('dpremium.empty_description', {
             store: (chunk) => (
               <a
@@ -100,6 +101,7 @@ export function PremiumPage() {
 function CurrentTier({ premiumType, items }: {premiumType: number, items: Array<Entitlement> | null}) {
   const { t, plural } = useI18n();
   const premium = premiumType !== UserPremiumTypes.NONE;
+  const tier = premiumTierFromUser({premium_type: premiumType, flags: 0});
   const active = items?.filter((entitlement) => entitlement.active).length ?? 0;
 
   let detail: string | null = null;
@@ -115,13 +117,18 @@ function CurrentTier({ premiumType, items }: {premiumType: number, items: Array<
     <section className='card flex flex-wrap items-center gap-4 p-5'>
       <span
         aria-hidden
-        className={cn('flex size-12 shrink-0 items-center justify-center rounded-lg', premium ? 'bg-warning/15 text-warning-text' : 'bg-surface-3 text-subtle')}
+        className={cn(
+          'flex size-12 shrink-0 items-center justify-center rounded-lg',
+          (tier) ? PREMIUM_PILL_STYLES[tier] : 'bg-surface-3 text-subtle',
+        )}
       >
-        <Crown className='size-6'/>
+        {(tier) ? <NotSoPremiumIcon tier={tier} className='size-6'/> : <NotSoPremiumNavIcon className='size-6'/>}
       </span>
       <div className='min-w-0 flex-1'>
         <div className='text-sm text-muted'>{t('dpremium.current')}</div>
-        <div className={cn('text-xl font-bold', premium ? 'text-warning-text' : 'text-white')}>{premiumLabel(premiumType)}</div>
+        <div className={cn('text-xl font-bold', (tier === 'max') ? 'text-warning-text' : (tier === 'plus') ? 'text-code' : 'text-white')}>
+          {premiumLabel(premiumType)}
+        </div>
         {(detail) ? <div className='mt-0.5 text-sm text-subtle'>{detail}</div> : null}
       </div>
       {(!premium) ? (
@@ -272,14 +279,24 @@ function EntitlementRow({ entitlement, guildNames }: {entitlement: Entitlement, 
   const discord = entitlement.provider === EntitlementProviders.DISCORD;
   const started = entitlement.starts_at ?? entitlement.created_at;
   const ended = entitlement.ends_at !== null && toDate(entitlement.ends_at).getTime() < Date.now();
+  const entTier = (entitlement.premium_type !== null) ? premiumTierFromUser({premium_type: entitlement.premium_type, flags: 0}) : null;
 
   return (
     <li className='flex items-start gap-3 px-4 py-3'>
       <span
         aria-hidden
-        className={cn('flex size-9 shrink-0 items-center justify-center rounded-md', entitlement.active ? 'bg-warning/15 text-warning-text' : 'bg-surface-3 text-subtle')}
+        className={cn(
+          'flex size-9 shrink-0 items-center justify-center rounded-md',
+          (entitlement.active && entTier) ? PREMIUM_PILL_STYLES[entTier] : (entitlement.active) ? 'bg-code/15 text-code' : 'bg-surface-3 text-subtle',
+        )}
       >
-        <Crown className='size-5'/>
+        {(entitlement.premium_type === null) ? (
+          <Coins className='size-5'/>
+        ) : (entitlement.active && entTier) ? (
+          <NotSoPremiumIcon tier={entTier} className='size-5'/>
+        ) : (
+          <NotSoPremiumNavIcon className='size-5'/>
+        )}
       </span>
       <div className='min-w-0 flex-1'>
         <div className='flex flex-wrap items-center gap-2'>

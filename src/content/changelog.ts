@@ -29,17 +29,24 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: Array<ChangelogDay> = [
   {
     date: '2026-12-03',
-    title: 'Tabletop audio previews & expanded Starter Pack, ElevenLabs SFX via NotSoCredits, NotSoTickets Shop, game BGM/SFX, and reworked Settings & /me pages',
+    title: '7 new NotSoGames (Cornhole, 3D Dice Box & 5 classics), NotSoTickets Shop, NotSoPremium badges, D&D characters, Tabletop Mixer upgrades, and Activity Quick Links',
     items: [
       {kind: 'new', text: '**Tabletop Mixer Starter Pack expansion**: 10 background music tracks, 12 ambience layers (3 seamless variations each), 16 SFX pads (3 variations each), and 12 built-in scenes — with non-repeating randomization on click and live loop-variation shuffling.'},
       {kind: 'new', text: '**Local audio previews in Tabletop Mixer**: audition music, ambience, SFX variations (`#1/3` → `#3/3`), and saved library tracks in your browser before sending them to voice, playing the exact variation you just previewed.'},
       {kind: 'new', text: '**ElevenLabs SFX generation**: premium users can generate higher-fidelity sound effects in `/sfx`, `.sfx`, and Tabletop Mixer using NotSoCredits.'},
       {kind: 'new', text: '**NotSoTickets Cosmetic Shop (`/shop`)**: spend NotSoTickets on cosmetic items and prorated bundles with interactive 3D previews, purchase receipts, and per-game cosmetic loadouts.'},
       {kind: 'new', text: '**NotSoGames audio**: curated Lyria 3.5 background music across games and lobbies plus upgraded sound-effect banks with instant fallback.'},
+      {kind: 'new', text: '**7 new NotSoGames**: **Tic-Tac-Toe**, **Reversi**, **5×5 Martial Grid**, **Wall Maze**, **Chute Sort**, **3D Dice Box** (solo & 1–16 player Shared Tray / Table Cups), and **3D Cornhole** (with the new **Lawn Games** shelf).'},
+      {kind: 'new', text: '**D&D character sheets & dice rolling**: manage SRD 5e character sheets in the dashboard (`/character`) and roll dice directly with `/roll`.'},
+      {kind: 'new', text: '**NotSoPremium badges**: unified Beveled Polaris Star tier badges across NotSoBot, NotSoGames, and Discord embeds, with an opt-out toggle in user settings.'},
+      {kind: 'new', text: '**Discord Activity Quick Links & Referrals**: share Dynamic Quick Links, earn passive referral rewards, claim Promo Custom Links, and automatically adapt Activity rendering to device thermal and layout states.'},
       {kind: 'improved', text: 'Reworked the **Game Settings** modal into three fixed-height tabs (**General**, **Sound & Feel**, **Games**) with collapsible per-game sections and compact controls.'},
       {kind: 'improved', text: 'Reworked the NotSoGames **/me** profile page with a compact header, 5-metric summary strip, stationary tabs, and dense expandable game-record rows.'},
+      {kind: 'improved', text: 'Reorganized the NotSoGames `/games` catalog and Discord Activity **Games** tab into 5 curated shelves with instant search and category filters, reworked room-game ending screens, upgraded the NotSoPoints icon, and made **Squish Stack** soft-body physics more pliable.'},
+      {kind: 'improved', text: 'Upgraded **Tabletop Mixer** with seamless crossfaded background music looping, `pause_alone` / Dry-Clock auto-pause when a voice channel empties, evenly spaced preset grids, and direct `/cdn-nsb-gg` audio preview routing.'},
       {kind: 'fixed', text: 'Fixed Tabletop Mixer soundboard volume/ID mismatches, voice channel master-volume and pause forwarding, and CDN playback for starter and saved tabletop audio.'},
       {kind: 'fixed', text: 'Fixed two-finger pinch-to-zoom on NotSoGames (Rummage, Flag Guesser, Clear Ground, Zen Fabric Lab, board zoom, and 3D inspect modals) so lifting one finger smoothly continues dragging or orbiting with the remaining finger without firing an accidental tap.'},
+      {kind: 'fixed', text: 'Hardened multiplayer game anti-cheat validation across rooms and local play, and fixed a crash when browsing games from the Activity editor.'},
     ],
   },
   {

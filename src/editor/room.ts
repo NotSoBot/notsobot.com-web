@@ -13,6 +13,7 @@ export interface RoomMember {
   user_id: string,
   username: string,
   avatar_url: string | null,
+  premium_tier?: 'premium' | 'plus' | 'max' | null,
   // the lobby (group document) they're editing, null when they're only in the activity
   editing?: string | null,
   // the part of the activity they're on, as their client said (`setScreen`), null on the start screen

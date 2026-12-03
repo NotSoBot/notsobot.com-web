@@ -128,6 +128,7 @@ export const routes: Array<RouteObject> = [
           return {path: Routes[key], element: null, handle: PAGES[key]};
         }),
       },
+      {path: Routes.CHARACTER_SHOWCASE, lazy: async () => ({Component: (await import('@/pages/characters/CharacterShowcasePage')).CharacterShowcasePage}), handle: PAGES.CHARACTER_SHOWCASE},
       {path: Routes.LEGAL_PRIVACY, lazy: async () => ({Component: (await import('@/pages/legal/PrivacyPage')).PrivacyPage}), handle: PAGES.LEGAL_PRIVACY},
       {path: Routes.LEGAL_TERMS_OF_SERVICE, lazy: async () => ({Component: (await import('@/pages/legal/TermsPage')).TermsPage}), handle: PAGES.LEGAL_TERMS_OF_SERVICE},
 

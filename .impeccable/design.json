@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T19:48:00Z",
+  "generatedAt": "2026-12-03T19:08:38Z",
   "title": "Design System: NotSoBot",
   "extensions": {
     "colorMeta": {
@@ -803,8 +803,8 @@
       "Pure Neutral Charcoal tonal layering (`deep` `#131316`, `surface` `#1c1c1f`, `bg` `#242427`, `surface-2` `#2a2a2f`, `surface-3` `#34343a`) with `1px` hairline borders instead of resting shadows.",
       "Quiet Pewter primary CTAs (`cta` `#c9c9cf` on `cta-ink` `#141417`) paired with Antique Brass (`brand` `#a38546` / `brand-text` `#cfb172`) for focus, selection, and craft highlights.",
       "Discord Blurple (`blurple` `#5865f2`) quarantined exclusively to Discord-branded actions.",
-      "Bricolage Grotesque Variable for `h1`–`h2` headings, Figtree Variable for `h3+`, body, and labels, and JetBrains Mono Variable for commands, tagscript, IDs, and tabular counters.",
-      "Sentence-case copy across every heading, label, and button—never uppercase tracked kickers or eyebrows.",
+      "Bricolage Grotesque Variable for `h1`\u2013`h2` headings, Figtree Variable for `h3+`, body, and labels, and JetBrains Mono Variable for commands, tagscript, IDs, and tabular counters.",
+      "Sentence-case copy across every heading, label, and button\u2014never uppercase tracked kickers or eyebrows.",
       "Live media and game craft shown directly in recessed `board-well` frames, honoring `prefers-reduced-motion` and the Activity's `Less motion` mode (`html[data-motion='reduce']`)."
     ],
     "rules": [
@@ -825,7 +825,7 @@
       },
       {
         "name": "The Mark Beside the Ink Rule",
-        "body": "Color never carries status, shard state, or presence meaning alone—every indicator dot, chip tone, or validation border is paired with text, an icon, or an avatar.",
+        "body": "Color never carries status, shard state, or presence meaning alone\u2014every indicator dot, chip tone, or validation border is paired with text, an icon, or an avatar.",
         "section": "colors"
       },
       {
@@ -845,7 +845,7 @@
       },
       {
         "name": "The Phone Touch & Zoom Floor Rule",
-        "body": "Interactive Activity buttons and `.btn-sm` on mobile maintain a minimum `36px`–`40px` (`max-sm:min-h-9` / `min-h-10`) tap target, and text inputs render at `16px` (`text-base sm:text-sm`) on phones so iOS Safari does not auto-zoom on focus.",
+        "body": "Interactive Activity buttons and `.btn-sm` on mobile maintain a minimum `36px`\u2013`40px` (`max-sm:min-h-9` / `min-h-10`) tap target, and text inputs render at `16px` (`text-base sm:text-sm`) on phones so iOS Safari does not auto-zoom on focus.",
         "section": "layout"
       },
       {
@@ -858,9 +858,9 @@
       "Do use Quiet Pewter (`cta` / `cta-ink`) for primary non-Discord actions and keep Antique Brass (`brand` / `brand-text`) scarce for focus rings, active selections, and craft highlights.",
       "Do reserve `blurple` (`#5865f2`) strictly for Discord actions (`Add to Discord`, `Log in with Discord`, Discord outline links).",
       "Do pair `brand-text`, `success-text`, `warning-text`, and `danger-text` with dark surfaces whenever color appears as readable text or icons.",
-      "Do set `h1` and `h2` in `Bricolage Grotesque Variable`, `h3+` and copy in `Figtree Variable` at `<= 50ch` measure, and commands/tagscript/IDs in `JetBrains Mono Variable`—always in sentence case.",
+      "Do set `h1` and `h2` in `Bricolage Grotesque Variable`, `h3+` and copy in `Figtree Variable` at `<= 50ch` measure, and commands/tagscript/IDs in `JetBrains Mono Variable`\u2014always in sentence case.",
       "Do keep UI chrome flat (`surface` / `bg` + `1px` `line` / `line-strong` hairlines), reserving shadows for portaled overlays (`Modal`, `Toast`, `ColorPicker`, `Tooltip`) and recessed `board-well` showcase frames.",
-      "Do respect Discord Activity safe areas (`--sait`, `--saib`, `--editor-height`, `:root[data-keyboard]`), `>= 36px–40px` touch targets, `16px` mobile input text, and `html[data-motion='reduce']` / `prefers-reduced-motion`.",
+      "Do respect Discord Activity safe areas (`--sait`, `--saib`, `--editor-height`, `:root[data-keyboard]`), `>= 36px\u201340px` touch targets, `16px` mobile input text, and `html[data-motion='reduce']` / `prefers-reduced-motion`.",
       "Do show real media effect previews and game squircle tiles inside showcase wells rather than generic icons or grey placeholders."
     ],
     "donts": [
@@ -869,7 +869,8 @@
       "Don't use uppercase tracked kickers, eyebrow labels above headings, or `Sparkles` icons.",
       "Don't let color alone convey status, shard health, or room presence; always pair with text, icons, or avatars.",
       "Don't render NotSoPremium commercial pages inside the Discord Activity iframe; open external links through Discord's `openExternalLink`.",
-      "Don't let animations or animated WebPs continue running when `prefers-reduced-motion: reduce` or `html[data-motion='reduce']` is active."
+      "Don't let animations or animated WebPs continue running when `prefers-reduced-motion: reduce` or `html[data-motion='reduce']` is active.",
+      "Don't let clicking a button, tab, filter, or toggle shift that control's position on screen or cause a centered modal to jump vertically when tab content changes height; anchor variable-content modals at the top or lock their height, and stabilize stateful labels with `tabul..."
     ]
   }
 }

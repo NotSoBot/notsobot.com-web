@@ -19,10 +19,17 @@ export const ACTIVITY_SHELL_VERSION = 1;
 // the games half's path in the Activity (the URL mapping's prefix), with the shell's query after it
 export const GAMES_HALF_PATH = '/games/';
 
+export interface PromoLaunchNotice {
+  status: 'claimed' | 'already_claimed' | 'expired' | 'invalid',
+  slug: string,
+  tickets: number,
+  items: ReadonlyArray<string>,
+}
+
 // what the games half opens on, the shell worked it out from the launch (activityLaunch) and hands it over once
 export type GamesLaunch =
   // the Games tab
-  | {screen: 'tab'}
+  | {screen: 'tab', promo?: PromoLaunchNotice}
   // a game's room list (`notice`: why they're there, an invite that couldn't be opened)
   | {screen: 'rooms', game?: string, notice?: string}
   // a room, from an invite the shell already redeemed (it's the shell's: an editor invite stays there)
@@ -76,6 +83,21 @@ export interface ProfileStatus {
   turnOff: () => void,
 }
 
+export type ActivityThermalState = 'nominal' | 'fair' | 'serious' | 'critical';
+export type ActivityScreenOrientation = 'portrait' | 'landscape';
+export type ActivityOrientationLock = 'unlocked' | 'portrait' | 'landscape';
+
+export interface ActivityOrientationLockOptions {
+  lockState: ActivityOrientationLock,
+  pipLockState?: ActivityOrientationLock | null,
+  gridLockState?: ActivityOrientationLock | null,
+}
+
+export interface ActivitySignal<T> {
+  snapshot: () => T,
+  subscribe: (listener: () => void) => () => void,
+}
+
 export interface ActivityShell {
   version: typeof ACTIVITY_SHELL_VERSION,
   // Discord's: the shell's one connection. Commands that may need the consent screen go through `withSdkAuth`
@@ -94,6 +116,8 @@ export interface ActivityShell {
   room: EditorRoom,
   // runs a Discord command, once more after Discord's consent screen when it was turned away for want of it
   withSdkAuth: <T>(command: () => Promise<T>) => Promise<T>,
+  // authorizes & authenticates the Discord SDK if needed and returns the Discord bearer token (for Quick Links / media share)
+  ensureAccessToken?: () => Promise<string>,
   // a link out of the Activity (Discord's own "leaving Discord" prompt)
   openExternal: (url: string) => void,
   // the Discord profile line while the games half is on screen (the shell's own stops meanwhile)
@@ -115,6 +139,16 @@ export interface ActivityShell {
   log?: () => ReadonlyArray<{at: number, source: string, text: string}>,
   // the profile line's permission (above). Optional: added within version 1
   profileStatus?: ProfileStatus,
+  // Discord's layout mode (FOCUSED=0, PIP=1, GRID=2). Optional: added within version 1
+  layoutMode?: ActivitySignal<number | null>,
+  // mobile thermal state (THERMAL_STATE_UPDATE). Optional: added within version 1
+  thermalState?: ActivitySignal<ActivityThermalState>,
+  // screen orientation (ORIENTATION_UPDATE) and orientation lock control (setOrientationLockState). Optional: added within version 1
+  orientation?: ActivitySignal<ActivityScreenOrientation | null> & {
+    setLock: (lock: ActivityOrientationLockOptions) => void,
+  },
+  // hardware acceleration status from encourageHardwareAcceleration(). Optional: added within version 1
+  hardwareAcceleration?: ActivitySignal<boolean | null>,
 }
 
 declare global {

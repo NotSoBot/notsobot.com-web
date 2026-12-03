@@ -158,7 +158,7 @@ export function shareContentFilename(filename: string): string {
 }
 
 // The render as a `SHARE_CONTENT` attachment, null when Discord wouldn't take it (its type, or past the data limit) so
-// the share goes straight to the next way. `url` is fetched through the Activity's `/cdn` mapping (patchUrlMappings)
+// the share goes straight to the next way. `url` is fetched through the Activity's `/cdn-nsb-gg` mapping (patchUrlMappings)
 const SHARE_CONTENT_MAX_BYTES = Math.floor(SHARE_CONTENT_MAX_DATA / 4) * 3;
 
 export async function renderAttachment(url: string, filename: string, mimetype: string): Promise<ShareContentAttachment | null> {

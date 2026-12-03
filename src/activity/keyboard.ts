@@ -89,10 +89,20 @@ export function fitToKeyboard(): void {
       frame = window.requestAnimationFrame(fit);
     }
   };
+  const onTurn = () => {
+    width = 0;
+    tallest = 0;
+    schedule();
+  };
 
   viewport.addEventListener('resize', schedule);
   viewport.addEventListener('scroll', schedule);
   window.addEventListener('resize', schedule);
+  window.screen?.orientation?.addEventListener?.('change', onTurn);
+  const orientationObserver = (typeof MutationObserver !== 'undefined')
+    ? new MutationObserver(onTurn)
+    : null;
+  orientationObserver?.observe(root, {attributes: true, attributeFilter: ['data-orientation']});
   // focus moving between fields (and out of them, the keyboard going down) inside this page; a focus change inside the
   // games iframe doesn't reach here, but the keyboard opening or closing for it resizes the visible part
   window.addEventListener('focusin', schedule);

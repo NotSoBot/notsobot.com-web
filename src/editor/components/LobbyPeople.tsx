@@ -3,6 +3,7 @@ import { useId, useRef, useState } from 'react';
 
 import { Chip } from '@/components/ui/Chip';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { PremiumBadge } from '@/components/ui/PremiumBadge';
 import { useDismiss } from '@/hooks/useDismiss';
 import { useI18n } from '@/i18n';
 import { userDefaultAvatarUrl } from '@/lib/discord';
@@ -196,6 +197,7 @@ export function LobbyPeople({ editors, room, documentId, ownerId, roomName, lobb
               <li key={member.user_id} className='flex min-h-9 items-center gap-2 rounded-md px-1.5'>
                 <MemberAvatar member={member} className='size-6 shrink-0'/>
                 <span className='min-w-0 flex-1 truncate text-sm text-fg'>{member.username}</span>
+                <PremiumBadge tier={member.premium_tier} variant='mark'/>
                 {(member.user_id === ownerId) ? <Chip tone='brand'>{t('editor.room.creator')}</Chip> : null}
                 {(member.user_id === you) ? <Chip>{t('editor.session.you')}</Chip> : null}
                 {(moderates && member.user_id !== you && member.user_id !== ownerId) ? (

@@ -1,5 +1,6 @@
 import blackjackIcon from '@/assets/game-icons/blackjack.svg';
 import bowlingIcon from '@/assets/game-icons/bowling.svg';
+import cornholeIcon from '@/assets/game-icons/cornhole.svg';
 import checkersIcon from '@/assets/game-icons/checkers.svg';
 import chessIcon from '@/assets/game-icons/chess.svg';
 import cupTossIcon from '@/assets/game-icons/cup-toss.svg';
@@ -13,7 +14,11 @@ import okeyIcon from '@/assets/game-icons/okey.svg';
 import pokerIcon from '@/assets/game-icons/poker.svg';
 import poolIcon from '@/assets/game-icons/pool.svg';
 import retroIcon from '@/assets/game-icons/retro.svg';
+import reversiIcon from '@/assets/game-icons/reversi.svg';
 import seaBattleIcon from '@/assets/game-icons/sea-battle.svg';
+import ticTacToeIcon from '@/assets/game-icons/tic-tac-toe.svg';
+import wallMazeIcon from '@/assets/game-icons/wall-maze.svg';
+import martialGridIcon from '@/assets/game-icons/martial-grid.svg';
 
 import type { GameKind } from './protocol';
 import { ROOM_GAMES } from './roomGames';
@@ -35,7 +40,12 @@ const GAME_ICON_MAP: Partial<Record<GameKind, string>> = {
   poker: pokerIcon,
   darts: dartsIcon,
   bowling: bowlingIcon,
+  cornhole: cornholeIcon,
   blackjack: blackjackIcon,
+  tic_tac_toe: ticTacToeIcon,
+  reversi: reversiIcon,
+  martial_grid: martialGridIcon,
+  wall_maze: wallMazeIcon,
   retro: retroIcon,
 };
 

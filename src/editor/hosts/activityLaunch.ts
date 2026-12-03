@@ -83,6 +83,15 @@ export function launchLinkedGame(customId: string | null | undefined): string | 
 }
 
 
+// a promotional link's `custom_id` (`promo:<slug>`)
+export const PROMO_CUSTOM_ID = 'promo:';
+
+export function launchPromoCode(customId: string | null | undefined): string | null {
+  const raw = (customId?.startsWith(PROMO_CUSTOM_ID)) ? customId.slice(PROMO_CUSTOM_ID.length).trim().toLowerCase() : null;
+  return (raw && /^[a-z0-9][a-z0-9_-]{0,47}$/.test(raw)) ? raw : null;
+}
+
+
 // a shared template link's `custom_id` (`template:<code>`)
 export const TEMPLATE_CUSTOM_ID = 'template:';
 

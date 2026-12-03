@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { CircleDot, Club, Crosshair, Crown, Diamond, Disc, Ellipsis, Flag, Gamepad2, Grid2x2Check, GripVertical, Layers2, LetterText, PaintBucket, PenLine, Pin, Rows3, Scissors, Search, Spade, Spool, Swords, Target, Terminal, Ticket, TrendingUp, Trophy, Users, Wand2, Waves, type LucideIcon } from 'lucide-react';
+import { CircleDot, Club, Crosshair, Crown, Diamond, Dices, Disc, Ellipsis, Flag, Gamepad2, Grid2x2Check, GripVertical, Layers2, LetterText, PaintBucket, PenLine, Pin, Rows3, Scissors, Search, Spade, Spool, Swords, Target, Terminal, Ticket, TrendingUp, Trophy, Users, Wand2, Waves, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
@@ -31,6 +31,7 @@ export const GUIDE_ICONS: Readonly<Record<GuideSlug | UpcomingGuideSlug, LucideI
   'darts': Target,
   'star-cluster-ball': CircleDot,
   'bowling': CircleDot,
+  'cornhole': Target,
   'pool': Disc,
   'poker': Diamond,
   'blackjack': Spade,
@@ -44,6 +45,7 @@ export const GUIDE_ICONS: Readonly<Record<GuideSlug | UpcomingGuideSlug, LucideI
   'lentil-sort': CircleDot,
   'scratch-offs': Ticket,
   'squish-stack': CircleDot,
+  'dice-box': Dices,
   'hold-the-line': PenLine,
   'loose-ends': Spool,
   'zen-fabric-lab': Scissors,
@@ -53,6 +55,11 @@ export const GUIDE_ICONS: Readonly<Record<GuideSlug | UpcomingGuideSlug, LucideI
   'head-count': Users,
   'pond-patrol': Crosshair,
   'tide-clash': Swords,
+  'tic-tac-toe': Grid2x2Check,
+  'reversi': Disc,
+  'martial-grid': Swords,
+  'wall-maze': Grid2x2Check,
+  'chute-sort': Rows3,
   'retro': Gamepad2,
   'linux': Terminal,
 });

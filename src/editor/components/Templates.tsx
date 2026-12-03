@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from 'react';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DialogError } from '@/components/ui/DialogError';
 import { Modal } from '@/components/ui/Modal';
+import { PremiumBadge } from '@/components/ui/PremiumBadge';
 import { Spinner } from '@/components/ui/Spinner';
 import { useCopied } from '@/hooks/useCopied';
 import { useI18n } from '@/i18n';
@@ -87,7 +88,10 @@ export function TemplateBanner({ host, template, effectNames, onUnlocked, onRemo
         <p className='flex flex-wrap items-baseline gap-x-2 text-white'>
           <Lock aria-hidden className='size-4 shrink-0 self-center text-warning-text'/>
           <span className='font-semibold'>{t('editor.template.locked_title', {name: template.name})}</span>
-          <span className='text-sm text-muted'>{t('editor.template.by', {user: template.user.username})}</span>
+          <span className='inline-flex items-center gap-1 text-sm text-muted'>
+            {t('editor.template.by', {user: template.user.username})}
+            <PremiumBadge tier={template.user.premium_tier} variant='mark'/>
+          </span>
         </p>
         <UnlockForm host={host} template={template} onUnlocked={onUnlocked}/>
       </section>
@@ -98,7 +102,10 @@ export function TemplateBanner({ host, template, effectNames, onUnlocked, onRemo
       <p className='flex flex-wrap items-baseline gap-x-2 text-white'>
         <Layers aria-hidden className='size-4 shrink-0 self-center text-brand-text'/>
         <span className='font-semibold'>{t('editor.template.using', {name: template.name})}</span>
-        <span className='text-sm text-muted'>{t('editor.template.by', {user: template.user.username})}</span>
+        <span className='inline-flex items-center gap-1 text-sm text-muted'>
+          {t('editor.template.by', {user: template.user.username})}
+          <PremiumBadge tier={template.user.premium_tier} variant='mark'/>
+        </span>
         {(template.locked) ? <Lock aria-label={t('editor.template.locked')} className='size-3.5 self-center text-muted'/> : null}
         {(onRemove) ? (
           <button type='button' onClick={onRemove} className='ml-auto inline-flex min-h-9 items-center gap-1 self-center rounded-md px-2 text-sm font-semibold text-muted hover:bg-surface hover:text-fg'>

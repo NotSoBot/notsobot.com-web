@@ -1,8 +1,8 @@
-import { Crown } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavigationType, useLocation, useNavigationType, type Location } from 'react-router';
 
 import { isOwner, useAuth } from '@/auth';
+import { NotSoPremiumIcon } from '@/components/ui/PremiumBadge';
 import { Routes } from '@/config';
 import { useI18n, type TranslationKey } from '@/i18n';
 import { GUILD_AUTO_EMBED_SITES, UserPremiumTypes, type UserSettings, type UserSettingsPatch } from '@/lib/api';
@@ -355,7 +355,7 @@ function MediaSection({ settings, onDirtyChange }: SectionProps) {
 
 function DisplaySection({ settings, onDirtyChange }: SectionProps) {
   const { t } = useI18n();
-  const section = useSettingsSection('settings.display.title', settings, ['response_display', 'application_command_response_type', 'post_gallery'], onDirtyChange);
+  const section = useSettingsSection('settings.display.title', settings, ['response_display', 'application_command_response_type', 'post_gallery', 'premium_badge_hidden'], onDirtyChange);
   return (
     <SectionForm id='display' title={t('settings.display.title')} accent='#00b0f4' description={t('settings.display.description')} section={section}>
       <Field label={t('settings.display.response')}>
@@ -367,6 +367,14 @@ function DisplaySection({ settings, onDirtyChange }: SectionProps) {
       <Field label={t('settings.display.post_gallery')} hint={t('settings.display.post_gallery_hint')}>
         {(props) => <ChoiceSelect {...props} noneLabel={t('settings.server_default')} choices={POST_GALLERY_CHOICES} value={section.values.post_gallery} onChange={(value) => section.set('post_gallery', value)}/>}
       </Field>
+      <div className='border-t border-line pt-3 md:col-span-2'>
+        <Toggle
+          label={t('settings.display.premium_badge')}
+          description={t('settings.display.premium_badge_hint')}
+          checked={section.values.premium_badge_hidden !== true}
+          onChange={(show) => section.set('premium_badge_hidden', !show)}
+        />
+      </div>
     </SectionForm>
   );
 }
@@ -454,8 +462,8 @@ function useHasPremium(): boolean {
 function PremiumNotice({ children }: {children: ReactNode}) {
   const { t } = useI18n();
   return (
-    <p className='flex items-start gap-2 rounded-md border border-[#f0b232]/30 bg-[#f0b232]/10 px-3 py-2 text-xs text-fg'>
-      <Crown aria-hidden className='mt-px size-3.5 shrink-0 text-[#f0b232]'/>
+    <p className='flex items-start gap-2 rounded-md border border-line-strong bg-surface-2 px-3 py-2 text-xs text-fg'>
+      <NotSoPremiumIcon tier='premium' className='mt-px size-3.5'/>
       <span>
         {children}{' '}
         <Link to={Routes.DASHBOARD_PREMIUM} className='text-brand-text hover:underline'>{t('settings.autoembed.premium_link')}</Link>

@@ -3,6 +3,7 @@ import { Outlet, useMatch, useParams, type RouteObject } from 'react-router';
 
 import { tokenStorage } from '@/auth/tokenStorage';
 import { Routes } from '@/config';
+import { PremiumBadge } from '@/components/ui/PremiumBadge';
 import { useI18n } from '@/i18n';
 import { ApiErrorCodes, ApiRequestError, type UserGuild } from '@/lib/api';
 import { errorMessage, useMeGuildQuery } from '@/lib/api/dashboardQueries';
@@ -103,6 +104,7 @@ function SettingsBody({ guild, home, setDirty }: {guild: UserGuild, home: boolea
       <SettingsTitle
         media={<GuildIcon guild={guild} size={40} className='size-10 rounded-xl text-xs'/>}
         title={guild.name}
+        badge={<PremiumBadge tier={guild.premium_tier} short/>}
         subtitle={t('activity.server.title')}
         heading
       />

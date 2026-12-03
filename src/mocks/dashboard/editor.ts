@@ -106,7 +106,7 @@ export function registerEditorMocks(route: Route, error: MakeError): void {
     catalogue_version: 1,
     uses: 12,
     created: Date.now() - 3 * DAY,
-    user: {id: '2', username: 'someone', avatar_url: 'https://cdn.discordapp.com/embed/avatars/1.png'},
+    user: {id: '2', username: 'someone', avatar_url: 'https://cdn.discordapp.com/embed/avatars/1.png', premium_tier: 'plus'},
     is_owner: false,
     locked: false,
   });
@@ -118,7 +118,7 @@ export function registerEditorMocks(route: Route, error: MakeError): void {
     catalogue_version: 1,
     uses: 1,
     created: Date.now() - DAY,
-    user: {id: '1', username: 'mockuser', avatar_url: 'https://cdn.discordapp.com/embed/avatars/0.png'},
+    user: {id: '1', username: 'mockuser', avatar_url: 'https://cdn.discordapp.com/embed/avatars/0.png', premium_tier: 'max'},
     is_owner: true,
     locked: false,
   });
@@ -138,7 +138,7 @@ export function registerEditorMocks(route: Route, error: MakeError): void {
     catalogue_version: 2,
     uses: 3,
     created: Date.now() - 2 * DAY,
-    user: {id: '2', username: 'someone', avatar_url: 'https://cdn.discordapp.com/embed/avatars/1.png'},
+    user: {id: '2', username: 'someone', avatar_url: 'https://cdn.discordapp.com/embed/avatars/1.png', premium_tier: 'plus'},
     is_owner: false,
     locked: true,
   });

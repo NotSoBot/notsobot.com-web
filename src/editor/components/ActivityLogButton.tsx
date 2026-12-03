@@ -6,6 +6,8 @@ import { Modal } from '@/components/ui/Modal';
 
 import { activityLog, formatLog, formatTime } from '../activityLog';
 
+import { OwnerConsoleBar } from './OwnerConsoleBar';
+
 
 // NotSoBot owners only: the shell's connection log (../activityLog: startup, the Discord SDK, the socket, the profile
 // line) in a dialog, from a button floating in the bottom-left corner of every screen but the games half's, whose own
@@ -31,7 +33,7 @@ export function ActivityLogCorner() {
 }
 
 
-function ActivityLogDialog({ onClose }: {onClose: () => void}) {
+export function ActivityLogDialog({ onClose }: {onClose: () => void}) {
   const titleId = useId();
   const entries = useSyncExternalStore(activityLog.subscribe, activityLog.getSnapshot);
   const listRef = useRef<HTMLOListElement>(null);
@@ -45,11 +47,13 @@ function ActivityLogDialog({ onClose }: {onClose: () => void}) {
   }, [entries]);
 
   return (
-    <Modal labelledBy={titleId} onClose={onClose} className='max-w-3xl'>
+    <Modal labelledBy={titleId} onClose={onClose} anchor='top' className='max-w-3xl'>
       <div className='flex flex-col gap-3 p-5 sm:p-6'>
-        <div className='flex flex-wrap items-center gap-2 pr-10'>
-          <h2 id={titleId} className='flex-1 text-lg font-semibold text-white'>Connection logs</h2>
-          <CopyButton value={formatLog([...entries])} label='Copy'/>
+        <div className='flex flex-wrap items-center gap-2 pr-8'>
+          <h2 id={titleId} className='flex-1 text-base font-semibold whitespace-nowrap text-white sm:text-lg'>Connection logs</h2>
+          <span className='inline-flex min-w-[5.75rem] justify-end'>
+            <CopyButton value={formatLog([...entries])} label='Copy'/>
+          </span>
           <button type='button' className='btn btn-ghost btn-sm' onClick={() => activityLog.clear()}>Clear</button>
         </div>
         <p className='text-xs text-subtle'>
@@ -62,16 +66,33 @@ function ActivityLogDialog({ onClose }: {onClose: () => void}) {
             const list = event.currentTarget;
             pinned.current = list.scrollHeight - list.scrollTop - list.clientHeight < 24;
           }}
-          className='max-h-[60dvh] overflow-y-auto rounded-lg border border-line bg-surface p-2 font-mono text-xs leading-relaxed select-text'
+          className='h-[min(45dvh,20rem)] overflow-y-auto rounded-lg border border-line bg-surface p-2 font-mono text-xs leading-relaxed select-text'
         >
-          {(entries.length) ? entries.map((entry, index) => (
-            <li key={`${entry.at}:${index}`} className='break-words'>
-              <span className='text-subtle'>{formatTime(entry.at)}</span>{' '}
-              <span className={(entry.source === 'game') ? 'text-brand-text' : (entry.source === 'startup') ? 'text-warning-text' : 'text-muted'}>[{entry.source}]</span>{' '}
-              <span className='text-fg'>{entry.text}</span>
-            </li>
-          )) : <li className='text-subtle'>Nothing logged yet.</li>}
+          {(entries.length) ? entries.map((entry, index) => {
+            const isEvalError = entry.source === 'eval' && (entry.text.startsWith('Uncaught ') || entry.text.includes(') Uncaught '));
+            const sourceClass = (entry.source === 'eval')
+              ? 'text-success-text'
+              : (entry.source === 'game')
+                ? 'text-brand-text'
+                : (entry.source === 'startup')
+                  ? 'text-warning-text'
+                  : 'text-muted';
+            return (
+              <li key={`${entry.at}:${index}`} className={(entry.source === 'eval') ? 'break-words whitespace-pre-wrap' : 'break-words'}>
+                <span className='text-subtle'>{formatTime(entry.at)}</span>{' '}
+                <span className={sourceClass}>[{entry.source}]</span>{' '}
+                <span className={(isEvalError) ? 'text-danger-text' : 'text-fg'}>{entry.text}</span>
+              </li>
+            );
+          }) : <li className='text-subtle'>Nothing logged yet.</li>}
         </ol>
+        <OwnerConsoleBar
+          hostRole='shell'
+          onBeforeLog={() => {
+            pinned.current = true;
+          }}
+          log={(text) => activityLog.add('eval', text)}
+        />
       </div>
     </Modal>
   );

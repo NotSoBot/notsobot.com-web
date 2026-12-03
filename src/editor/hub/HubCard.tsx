@@ -1,6 +1,7 @@
 import { Check, Flag, Terminal, Users, Wand2, X } from 'lucide-react';
 import { useState } from 'react';
 
+import { PremiumBadge } from '@/components/ui/PremiumBadge';
 import { Spinner } from '@/components/ui/Spinner';
 import { useCopied } from '@/hooks/useCopied';
 import { useI18n } from '@/i18n';
@@ -39,6 +40,7 @@ export function HubAuthorLine({ template, className }: {template: HubTemplate, c
       <span className='flex min-w-0 items-center gap-1.5'>
         <Avatar url={template.user.avatar_url}/>
         <span className='truncate'>{t('hub.by', {user: template.user.username})}</span>
+        <PremiumBadge tier={template.user.premium_tier} variant='mark'/>
       </span>
       <span aria-hidden>·</span>
       <span className='flex items-center gap-1' title={plural('hub.people', template.users)}>

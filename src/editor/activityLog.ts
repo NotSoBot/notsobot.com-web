@@ -4,7 +4,8 @@
 // message types, codes and short reasons
 
 // `sdk`: the Discord SDK's postMessage traffic while it starts (./hosts/sdkTrace.ts)
-export type ActivityLogSource = 'socket' | 'game' | 'startup' | 'sdk';
+// `eval`: owner-only JS console input and results inside Connection logs
+export type ActivityLogSource = 'socket' | 'game' | 'startup' | 'sdk' | 'eval';
 
 export interface ActivityLogEntry {
   at: number,

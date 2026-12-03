@@ -3,12 +3,13 @@
 // `TagLimitDefaults` (credits are in `lib/credits.ts`), keep them in sync. NotSoAI's copy of this page is
 // notsobot.api's `prompts/sections/premium.txt`, update it too when perks change.
 
-import { ArrowRight, Bot, Check, Clock, Coins, Crown, FileUp, Link2, Minus, Music, Server, Store, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Bot, Check, Clock, Coins, FileUp, Link2, Minus, Music, Server, Store, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { useAuth } from '@/auth';
 import { PageHero } from '@/components/ui/PageHero';
+import { NotSoPremiumIcon } from '@/components/ui/PremiumBadge';
 import { Routes, Urls } from '@/config';
 import { hasTranslation, useI18n, type TranslationKey } from '@/i18n';
 import { AnalyticsEvents, trackEvent } from '@/lib/analytics';
@@ -301,7 +302,7 @@ export function PremiumPage() {
       <PageHero
         title={(
           <span className='flex items-center gap-3'>
-            <Crown className='size-8 text-warning-text' aria-hidden/>
+            <NotSoPremiumIcon tier='max' className='size-8'/>
             NotSoPremium
           </span>
         )}
@@ -421,11 +422,14 @@ function TierCard({ tier, current, variables }: {tier: Tier, current: boolean, v
     <article
       className={cn(
         'card flex flex-col p-6',
-        (current) ? 'border-warning/60' : (ai) ? 'border-brand/40' : null,
+        (current) ? 'border-warning/60' : (ai) ? 'border-warning/40' : null,
       )}
     >
       <div className='mb-1 flex items-center justify-between gap-2'>
-        <h3 className='text-xl font-semibold text-white'>{tier.name}</h3>
+        <h3 className='flex items-center gap-2.5 text-xl font-semibold text-white'>
+          <NotSoPremiumIcon tier={tier.id} className='size-5'/>
+          {tier.name}
+        </h3>
         {(current) ? <span className='chip bg-warning/15 text-xs text-warning-text'>{t('premium.tier.yours')}</span> : null}
       </div>
       <p className='mb-5 text-muted'>{t(`premium.${tier.id}.tagline`)}</p>

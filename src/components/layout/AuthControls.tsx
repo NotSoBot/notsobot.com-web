@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router';
 
 import { useAuth } from '@/auth';
 import { DiscordLogo } from '@/components/ui/DiscordLogo';
+import { PremiumBadge, premiumTierFromUser } from '@/components/ui/PremiumBadge';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { Routes } from '@/config';
 import { useDismiss } from '@/hooks/useDismiss';
@@ -79,6 +80,8 @@ function UserMenu({ compact }: {compact: boolean}) {
     }
   };
 
+  const premiumTier = premiumTierFromUser(user);
+
   return (
     <div ref={containerRef} className='relative'>
       <button
@@ -87,7 +90,7 @@ function UserMenu({ compact }: {compact: boolean}) {
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((value) => !value)}
-        className='flex cursor-pointer items-center gap-2.5 rounded-full border border-line bg-surface-2 py-1 pr-3 pl-1 transition-colors hover:border-line-strong'
+        className='flex cursor-pointer items-center gap-2 rounded-full border border-line bg-surface-2 py-1 pr-3 pl-1 transition-colors hover:border-line-strong'
       >
         <span className='relative shrink-0'>
           <UserAvatar user={user} size={80} className='size-9 rounded-full bg-surface-3'/>
@@ -99,6 +102,7 @@ function UserMenu({ compact }: {compact: boolean}) {
         </span>
         {/* `compact` (the navbar) leaves the name out on phones, and from md to lg where the nav links take its room */}
         <span className={cn('max-w-40 truncate text-sm font-medium text-white', compact && 'hidden sm:inline md:hidden lg:inline')}>{user.username}</span>
+        <PremiumBadge tier={premiumTier} variant='mark' className={cn(compact && 'hidden sm:inline-flex md:hidden lg:inline-flex')}/>
         <ChevronDown className={cn('size-4 text-subtle transition-transform', open && 'rotate-180')}/>
       </button>
 
@@ -110,8 +114,11 @@ function UserMenu({ compact }: {compact: boolean}) {
         >
           <div className='flex items-center gap-3 border-b border-line px-4 py-3'>
             <UserAvatar user={user} size={128} className='size-10 rounded-full bg-surface-3'/>
-            <div className='min-w-0'>
-              <div className='truncate text-sm font-semibold'>{userDisplayTag(user)}</div>
+            <div className='min-w-0 flex-1'>
+              <div className='flex min-w-0 items-center gap-1.5'>
+                <span className='truncate text-sm font-semibold'>{userDisplayTag(user)}</span>
+                <PremiumBadge tier={premiumTier} short/>
+              </div>
               <div className='truncate font-mono text-xs text-subtle'>{user.id}</div>
             </div>
           </div>

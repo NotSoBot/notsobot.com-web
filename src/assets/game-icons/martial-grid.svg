@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.28"/></filter><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#8f2d26"/>
+    <g filter="url(#s)"><rect x="64" y="64" width="384" height="384" rx="40" fill="#1e1b18"/></g>
+    <rect x="64" y="64" width="384" height="384" rx="40" fill="none" stroke="#3c332b" stroke-width="4"/>
+    <!-- Shrine squares -->
+    <rect x="208" y="92" width="96" height="96" rx="16" fill="#3a291a" stroke="#c8943a" stroke-width="4"/>
+    <rect x="208" y="324" width="96" height="96" rx="16" fill="#3a291a" stroke="#c8943a" stroke-width="4"/>
+    <!-- Student pucks -->
+    <circle cx="144" cy="376" r="34" fill="#9a3029"/><circle cx="144" cy="370" r="34" fill="#d95348"/>
+    <circle cx="368" cy="144" r="34" fill="#234873"/><circle cx="368" cy="138" r="34" fill="#467ec2"/>
+    <!-- Tall crimson Master + crown chevron -->
+    <circle cx="256" cy="264" r="50" fill="#9a3029"/><circle cx="256" cy="254" r="50" fill="#d95348"/>
+    <path d="M226 266l30-32 30 32" fill="none" stroke="#f7e8c8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M256 184v-28" stroke="#f0c46c" stroke-width="10" stroke-linecap="round" stroke-dasharray="1 18"/>
+  </g>
+</svg>

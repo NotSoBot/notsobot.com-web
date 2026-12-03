@@ -44,7 +44,7 @@ export interface EditorTemplateHub {
 export interface HubTemplate {
   code: string,
   name: string,
-  user: {id: string, username: string, avatar_url: string | null},
+  user: {id: string, username: string, avatar_url: string | null, premium_tier?: 'premium' | 'plus' | 'max' | null},
   // the visible steps' effect ids, in order
   effects: Array<string>,
   // how many visible steps it has

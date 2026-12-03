@@ -38,4 +38,10 @@ export const Common: Record<keyof typeof English, string> = {
   'common.try_again': 'Intentar de nuevo',
   'common.view': 'Ver',
   'common.yes': 'Sí',
+  'premium_type.premium': 'NotSoPremium',
+  'premium_type.plus': 'NotSoPremium Plus',
+  'premium_type.max': 'NotSoPremium Max',
+  'premium_type.short_premium': 'Premium',
+  'premium_type.short_plus': 'Plus',
+  'premium_type.short_max': 'Max',
 };

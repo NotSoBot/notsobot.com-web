@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { Crown, TriangleAlert, Wand2, X } from 'lucide-react';
+import { TriangleAlert, Wand2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 
 import { isOwner, useAuth } from '@/auth';
 import { formatPrefixCommandsEnd, prefixCommandsEnded } from '@/components/ui/PrefixSunsetNotice';
+import { NotSoPremiumIcon } from '@/components/ui/PremiumBadge';
 import { Hint } from '@/components/ui/Tooltip';
 import { Routes } from '@/config';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
@@ -13,7 +14,7 @@ import { useI18n } from '@/i18n';
 import { apiRequest, CommandTypes, type CommandArgChoice, type CommandType } from '@/lib/api';
 import { cn, formatCompact, formatNumber } from '@/lib/utils';
 
-import { CategoryBadge, categoryStyle, CommandName, PremiumBadge } from './CommandCards';
+import { CategoryBadge, categoryStyle, commandPremiumTier, CommandName, PremiumBadge } from './CommandCards';
 import { CommandPreview } from './CommandPreview';
 import { PREFIXES, premiumMeta, ratelimitScopeLabel, sharedRatelimitLabel, SHARED_RATELIMIT_PREFIX, TYPE_LABELS, type Entry, type StatsState } from './commandMeta';
 
@@ -120,12 +121,23 @@ export function CommandDrawer({ entry, type, siblings, entries, totalRanked, sta
               <PrefixEndingNote entry={entry} name={metadata.name} onSelect={(value) => onSelect(entry, value)}/>
             ) : null}
             {(metadata.premium) ? (
-              <div className='mt-3 flex items-start gap-2.5 rounded-md border border-warning/30 bg-warning/10 px-3 py-2.5 text-sm'>
-                <Crown aria-hidden className='mt-0.5 size-4 shrink-0 text-warning-text'/>
+              <div className={cn(
+                'mt-3 flex items-start gap-2.5 rounded-md border px-3 py-2.5 text-sm',
+                (commandPremiumTier(metadata.premium) === 'plus') ? 'border-code/30 bg-code/10' : 'border-line-strong bg-surface-2',
+              )}>
+                <NotSoPremiumIcon tier={commandPremiumTier(metadata.premium)} className='mt-0.5 size-4'/>
                 <p className='text-muted'>
                   <span className='font-medium text-white'>{t(premiumMeta(metadata.premium).label)}.</span>{' '}
                   {t(premiumMeta(metadata.premium).description)}{' '}
-                  <Link to={Routes.PREMIUM} className='font-medium text-warning-text hover:underline'>{t('commands.drawer.see_premium')}</Link>
+                  <Link
+                    to={Routes.PREMIUM}
+                    className={cn(
+                      'font-medium hover:underline',
+                      (commandPremiumTier(metadata.premium) === 'plus') ? 'text-code' : 'text-fg',
+                    )}
+                  >
+                    {t('commands.drawer.see_premium')}
+                  </Link>
                 </p>
               </div>
             ) : null}

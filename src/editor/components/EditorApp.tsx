@@ -357,7 +357,7 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
       </div>
       {/* narrow screens: Add effect in the thumb's reach, over the page's bottom while it scrolls */}
       {(!state.watching) ? (
-        <div className='sticky bottom-0 z-30 border-t border-line-strong bg-deep/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden'>
+        <div className='sticky bottom-0 z-30 border-t border-line-strong bg-deep/95 px-4 pt-3 pb-[max(0.75rem,var(--saib,0px))] backdrop-blur lg:hidden'>
           <button type='button' onClick={() => setPickerOpen(true)} disabled={editLock !== null} className='btn btn-primary w-full'>
             <Plus aria-hidden className='size-4'/>{t('editor.add_effect')}
           </button>

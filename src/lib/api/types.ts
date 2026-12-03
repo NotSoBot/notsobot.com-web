@@ -266,6 +266,8 @@ export interface InfoVoiceNode {
   } | null,
 }
 
+export type PremiumTier = 'premium' | 'plus' | 'max';
+
 export interface User {
   avatar: string | null,
   blocked: boolean,
@@ -277,6 +279,7 @@ export interface User {
   discriminator: string,
   flags: number,
   id: string,
+  premium_tier?: PremiumTier | null,
   username: string,
 }
 
@@ -284,6 +287,7 @@ export interface UserMe extends User {
   // discord profile banner color as an rgb int, null when they have none (or haven't logged in since it was added)
   accent_color: number | null,
   channel_id: string | null,
+  premium_badge_hidden?: boolean,
   premium_type: number,
 }
 
@@ -682,6 +686,7 @@ export interface UserSettings {
   // `PostGalleryTypes`, how a post with more than one media shows (0 a gallery of up to ten, 1 one per page), null
   // follows the server's setting, then a gallery
   post_gallery: number | null,
+  premium_badge_hidden?: boolean,
   response_display: number | null,
   // `UserSettingsSearchProviders`, null follows the server's setting
   search_provider_images: number | null,
@@ -768,7 +773,7 @@ export interface RemindersPage {
 }
 
 // who made a server's tag or reminder, on the moderator routes (no NotSoBot block status, that's staff only)
-export type GuildContentUser = Pick<User, 'avatar' | 'bot' | 'discriminator' | 'id' | 'username'>;
+export type GuildContentUser = Pick<User, 'avatar' | 'bot' | 'discriminator' | 'id' | 'premium_tier' | 'username'>;
 
 // `GET /users/@me/guilds/<id>/tags`, any member. Removing one needs `editable.tags`
 export interface GuildTag extends Omit<Tag, 'user' | 'reference_tag'> {
@@ -1606,6 +1611,8 @@ export interface UserGuildSummary {
   name: string,
   owner: boolean,
   permissions: string,
+  premium_server?: boolean,
+  premium_tier?: 'plus' | 'max' | null,
 }
 
 // `GET /users/@me/guilds`. `complete` is their whole server list from Discord (the `guilds` scope); without it it's the
@@ -1793,6 +1800,7 @@ export interface UserGuild {
   prefixes: Array<GuildPrefix>,
   // someone gave it a premium server slot (premium server perks like auto-embed work)
   premium_server: boolean,
+  premium_tier?: 'plus' | 'max' | null,
   rules: Array<GuildRule>,
   settings: GuildSettings,
   timezone: string | null,
@@ -1933,6 +1941,8 @@ export interface AdminGuildSummary {
   id: string,
   // null when the bot is in it but it was never saved (no settings yet)
   name: string | null,
+  premium_server?: boolean,
+  premium_tier?: 'plus' | 'max' | null,
 }
 
 export interface AdminGuildsPage {
@@ -2007,7 +2017,10 @@ export type ApiTimestamp = string | number;
 export interface AdminUserRef {
   avatar: string | null,
   discriminator: string,
+  flags?: number,
   id: string,
+  premium_tier?: PremiumTier | null,
+  premium_type?: number | null,
   username: string,
 }
 

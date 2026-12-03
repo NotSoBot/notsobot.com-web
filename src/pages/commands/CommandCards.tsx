@@ -1,6 +1,8 @@
-import { Crown, MessageSquare, TrendingUp, User } from 'lucide-react';
+import { MessageSquare, TrendingUp, User } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
+
+import { NotSoPremiumIcon, PREMIUM_PILL_STYLES, type PremiumTier } from '@/components/ui/PremiumBadge';
 
 import { useI18n } from '@/i18n';
 import { CommandTypes, type CommandPremium, type CommandType } from '@/lib/api';
@@ -48,18 +50,28 @@ function EntryName({ entry, className }: {entry: Entry, className?: string}) {
 }
 
 
+export function commandPremiumTier(premium: CommandPremium): PremiumTier {
+  return (premium === 'premium') ? 'premium' : 'plus';
+}
+
+
 export function PremiumBadge({ premium, className }: {premium?: CommandPremium | null, className?: string}) {
   const { t } = useI18n();
   if (!premium) {
     return null;
   }
   const meta = premiumMeta(premium);
+  const tier = commandPremiumTier(premium);
   return (
     <span
       title={t(meta.label)}
-      className={cn('inline-flex shrink-0 items-center gap-1 rounded bg-warning/15 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-warning-text', className)}
+      className={cn(
+        'inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium whitespace-nowrap',
+        PREMIUM_PILL_STYLES[tier],
+        className,
+      )}
     >
-      <Crown aria-hidden className='size-3'/>
+      <NotSoPremiumIcon tier={tier} className='size-3.5'/>
       {t(meta.badge)}
     </span>
   );

@@ -1,15 +1,32 @@
-import { DiscordSDK, Platform, RPCErrorCodes, patchUrlMappings } from '@discord/embedded-app-sdk';
+import { Common, DiscordSDK, Platform, RPCErrorCodes, patchUrlMappings } from '@discord/embedded-app-sdk';
 import { Component, Suspense, useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import { ModeChoice } from '@/activity-games/ModeChoice';
 import { emitActivityMusicEvent, useActivityVoiceMusic } from '@/activity-games/voiceMusic';
-import { ACTIVITY_SHELL_VERSION, GAMES_HALF_PATH, type GamesLaunch } from '@/activity/shell';
+import {
+  ACTIVITY_SHELL_VERSION,
+  GAMES_HALF_PATH,
+  type ActivityOrientationLockOptions,
+  type ActivityScreenOrientation,
+  type ActivitySignal,
+  type ActivityThermalState,
+  type GamesLaunch,
+} from '@/activity/shell';
 import { tokenStorage } from '@/auth/tokenStorage';
 import { GuideLinksProvider, HowToPlayButton } from '@/components/guides/GuideSheet';
 import { GUIDE_SLUGS } from '@/content/guides';
 import { FullPageMessage } from '@/components/ui/FullPageMessage';
 import { Spinner } from '@/components/ui/Spinner';
 import { anySignal, timeoutSignal } from '@/lib/abort';
+import {
+  normalizeScreenOrientation,
+  normalizeThermalState,
+  setLocalHardwareAcceleration,
+  setLocalOrientation,
+  setLocalThermalState,
+  subscribeSdkLayoutMode,
+  toSdkOrientationLock,
+} from '@/lib/activityHardware';
 import { translate, useI18n } from '@/i18n';
 import type { UserGuild } from '@/lib/api/types';
 import { cn } from '@/lib/utils';
@@ -35,13 +52,13 @@ import { nsbPageUrl } from '../nsbLinks';
 import { StartupLog } from '../components/StartupLog';
 import type { EditorActivityVoiceChannel, EditorDocument, EditorLobby, EditorTemplate } from '../types';
 import { useCatalogue } from '../useCatalogue';
-import { carriedFlagGameOf, inviteScreen, launchInviteCode, launchLinkedGame, launchScreen, launchSharedGame, launchTemplateCode, TEMPLATE_CUSTOM_ID, type ActivityLaunchScreen, type CarriedFlagGame, type SharedGame } from './activityLaunch';
+import { carriedFlagGameOf, inviteScreen, launchInviteCode, launchLinkedGame, launchPromoCode, launchScreen, launchSharedGame, launchTemplateCode, TEMPLATE_CUSTOM_ID, type ActivityLaunchScreen, type CarriedFlagGame, type SharedGame } from './activityLaunch';
 import { isSamePhase, nextPhase, PHASE_SCREENS, type Phase, type Step } from './activityPhase';
 
 
 // The media editor as a Discord Activity (activity.html). Discord loads it through its proxy with the url mapping
 // `/` → `<site>/activity`, so the page can only reach the outside through other mappings: `/api` → notsobot.api and
-// `/cdn` → cdn.nsb.gg (both set in the developer portal). Flow:
+// `/cdn-nsb-gg` → cdn.nsb.gg (both set in the developer portal). Flow:
 // sdk ready → `POST /auth/activity` with no code (our user token from who Discord's proxy signed onto the request, no
 // consent screen; kept in memory: storage inside Discord's iframe can't be relied on) → the instance's launch context
 // and lobbies → its room. If that sign-in fails: authorize (a code) → `POST /auth/activity {code}` → sdk authenticate,
@@ -53,7 +70,7 @@ import { isSamePhase, nextPhase, PHASE_SCREENS, type Phase, type Step } from './
 // requests through Discord's proxy, the `/api` url mapping. The site's api client is set to it too (src/activity.tsx),
 // for the Server and Your settings' dashboard pages
 export const API_BASE = '/.proxy/api';
-const URL_MAPPINGS = [{prefix: '/cdn', target: 'cdn.nsb.gg'}];
+const URL_MAPPINGS = [{prefix: '/cdn-nsb-gg', target: 'cdn.nsb.gg'}];
 const SITE_URL = 'https://notsobot.com';
 
 const PREMIUM_URL = `${SITE_URL}/premium`;
@@ -247,6 +264,38 @@ function readyWithin(sdk: DiscordSDK, ms: number): Promise<void> {
 
 // thrown in a startup whose effect was cleaned up (in dev, StrictMode's first run): it stops where it is, quietly
 const CANCELLED = Symbol('cancelled');
+
+const HW_ACCEL_WAIT = 1500;
+
+function createSignalStore<T>(initial: T): {
+  signal: ActivitySignal<T>,
+  set: (value: T) => void,
+  clear: () => void,
+} {
+  let current = initial;
+  const listeners = new Set<() => void>();
+  return {
+    signal: {
+      snapshot: () => current,
+      subscribe: (listener) => {
+        listeners.add(listener);
+        return () => {
+          listeners.delete(listener);
+        };
+      },
+    },
+    set: (value) => {
+      if (Object.is(current, value)) {
+        return;
+      }
+      current = value;
+      for (const listener of [...listeners]) {
+        listener();
+      }
+    },
+    clear: () => listeners.clear(),
+  };
+}
 
 
 // what startup set up, for the screens
@@ -499,6 +548,12 @@ function ActivityScreens() {
     let stopJoin = () => {};
     // the games half's listeners for a new launch while it's on screen (src/activity/shell.ts `onLaunch`)
     const launchListeners = new Set<(launch: GamesLaunch) => void>();
+    const layoutModeStore = createSignalStore<number | null>(null);
+    const thermalStore = createSignalStore<ActivityThermalState>('nominal');
+    const orientationStore = createSignalStore<ActivityScreenOrientation | null>(null);
+    const hwAccelStore = createSignalStore<boolean | null>(null);
+    let stopHardwareEvents = () => {};
+    let applyOrientationLock: (lock: ActivityOrientationLockOptions) => void = () => {};
     const fail = (message: Extract<Phase, {kind: 'failed'}>['message'], detail?: string) => {
       if (alive) {
         setPhase({kind: 'failed', message, detail});
@@ -574,8 +629,92 @@ function ActivityScreens() {
         stopJoin = () => {
           joinSdk.unsubscribe('ACTIVITY_JOIN', joinHandler).catch(() => undefined);
         };
+        // Hardware acceleration prompt: Discord recommends calling this immediately after `ready()` so desktop users
+        // restart before playing, while mobile/unresponsive clients never hang startup past HW_ACCEL_WAIT.
+        if (typeof sdk.commands.encourageHardwareAcceleration === 'function') {
+          const hwPromise = sdk.commands.encourageHardwareAcceleration()
+            .then(({ enabled }) => {
+              if (!alive) {
+                return;
+              }
+              activityLog.add('sdk', `← ENCOURAGE_HW_ACCELERATION enabled=${String(enabled)}`);
+              hwAccelStore.set(enabled);
+              setLocalHardwareAcceleration(enabled);
+            })
+            .catch((error: unknown) => {
+              activityLog.add('sdk', `ENCOURAGE_HW_ACCELERATION skipped: ${String((error as Error)?.message ?? error)}`);
+            });
+          await Promise.race([
+            hwPromise,
+            new Promise<void>((resolve) => window.setTimeout(resolve, HW_ACCEL_WAIT)),
+          ]);
+          live();
+        }
+
+        // Default orientation lock: focused mode unlocked, PIP & Grid locked to landscape for clean cards.
+        const orientationSdk = sdk;
+        let lastLockKey: string | null = null;
+        applyOrientationLock = (lock: ActivityOrientationLockOptions) => {
+          if (!alive || typeof orientationSdk.commands.setOrientationLockState !== 'function') {
+            return;
+          }
+          const pipLock = (lock.pipLockState === undefined)
+            ? Common.OrientationLockStateTypeObject.LANDSCAPE
+            : (lock.pipLockState === null ? null : toSdkOrientationLock(lock.pipLockState));
+          const gridLock = (lock.gridLockState === undefined)
+            ? Common.OrientationLockStateTypeObject.LANDSCAPE
+            : (lock.gridLockState === null ? null : toSdkOrientationLock(lock.gridLockState));
+          const lockState = toSdkOrientationLock(lock.lockState);
+          const lockKey = `${lockState}:${String(pipLock)}:${String(gridLock)}`;
+          if (lockKey === lastLockKey) {
+            return;
+          }
+          lastLockKey = lockKey;
+          orientationSdk.commands.setOrientationLockState({
+            lock_state: lockState,
+            picture_in_picture_lock_state: pipLock,
+            grid_lock_state: gridLock,
+          }).then(() => {
+            activityLog.add('sdk', `← SET_ORIENTATION_LOCK_STATE ${lockKey}`);
+          }).catch((error: unknown) => {
+            if (lastLockKey === lockKey) {
+              lastLockKey = null;
+            }
+            activityLog.add('sdk', `SET_ORIENTATION_LOCK_STATE skipped: ${String((error as Error)?.message ?? error)}`);
+          });
+        };
+        applyOrientationLock({lockState: 'unlocked', pipLockState: 'landscape', gridLockState: 'landscape'});
+
+        const eventSdk = sdk;
+        const thermalHandler = (event: {thermal_state?: unknown}) => {
+          const next = normalizeThermalState(event?.thermal_state);
+          activityLog.add('sdk', `← THERMAL_STATE_UPDATE ${next} (${String(event?.thermal_state)})`);
+          thermalStore.set(next);
+          setLocalThermalState(next);
+        };
+        const orientationHandler = (event: {screen_orientation?: unknown}) => {
+          const next = normalizeScreenOrientation(event?.screen_orientation);
+          activityLog.add('sdk', `← ORIENTATION_UPDATE ${next ?? 'unknown'} (${String(event?.screen_orientation)})`);
+          orientationStore.set(next);
+          setLocalOrientation(next);
+        };
+        const stopLayoutMode = subscribeSdkLayoutMode(eventSdk, (mode) => {
+          layoutModeStore.set(mode);
+        });
+        eventSdk.subscribe('THERMAL_STATE_UPDATE', thermalHandler).catch((error: unknown) => {
+          activityLog.add('sdk', `THERMAL_STATE_UPDATE subscribe skipped: ${String((error as Error)?.message ?? error)}`);
+        });
+        eventSdk.subscribe('ORIENTATION_UPDATE', orientationHandler).catch((error: unknown) => {
+          activityLog.add('sdk', `ORIENTATION_UPDATE subscribe skipped: ${String((error as Error)?.message ?? error)}`);
+        });
+        stopHardwareEvents = () => {
+          stopLayoutMode();
+          eventSdk.unsubscribe('THERMAL_STATE_UPDATE', thermalHandler).catch(() => undefined);
+          eventSdk.unsubscribe('ORIENTATION_UPDATE', orientationHandler).catch(() => undefined);
+        };
+
         // media urls from the api (previews, tiles, renders) are cdn.nsb.gg's, the iframe can only load them through
-        // the `/cdn` mapping. this rewrites them as they're set on img/video elements too
+        // the `/cdn-nsb-gg` mapping. this rewrites them as they're set on img/video elements too
         patchUrlMappings(URL_MAPPINGS, {patchSrcAttributes: true});
 
         const login = createActivityRequest(() => null);
@@ -691,11 +830,16 @@ function ActivityScreens() {
         // shown small when they tab out (the corner window or a call's grid): the compact view (./pip)
         const layoutSdk = sdk;
         setLayoutSubscriber(() => (listener: (layoutMode: number) => void) => {
-          const handler = (event: {layout_mode: number}) => listener(event.layout_mode);
-          layoutSdk.subscribe('ACTIVITY_LAYOUT_MODE_UPDATE', handler).catch(() => undefined);
-          return () => {
-            layoutSdk.unsubscribe('ACTIVITY_LAYOUT_MODE_UPDATE', handler).catch(() => undefined);
-          };
+          const currentMode = layoutModeStore.signal.snapshot();
+          if (currentMode !== null) {
+            listener(currentMode);
+          }
+          return layoutModeStore.signal.subscribe(() => {
+            const nextMode = layoutModeStore.signal.snapshot();
+            if (nextMode !== null) {
+              listener(nextMode);
+            }
+          });
         });
         // the profile's line: what's on screen from here on, sent without `authenticate` (./presence; the permission
         // that makes Discord show it everywhere is the opt-in in ./profileStatus)
@@ -721,7 +865,8 @@ function ActivityScreens() {
         enter('context');
         // an App Channel has no instance (every viewer has their own session): the api works out the channel from what
         // Discord's proxy signs onto the request, and its stand-in id is used like an instance's
-        const context = (isAppChannelFrame()) ? await api.appChannel() : await api.activity(sdk.instanceId);
+        const attribution = {referrerId: sdk.referrerId, customId: sdk.customId};
+        const context = (isAppChannelFrame()) ? await api.appChannel(attribution) : await api.activity(sdk.instanceId, attribution);
         // before the socket: one made by a run that's over would stay connected, nothing closes it
         live();
         const instanceId = context.instance_id;
@@ -900,10 +1045,18 @@ function ActivityScreens() {
           kind,
           create: () => api.invites.create(instanceId, kind, roomId),
           shareLink: async (code) => {
-            const shared = await withSdkAuth(() => sdk.commands.shareLink({
-              message: (kind === 'game') ? t('editor.invite.share_message_game') : t('editor.invite.share_message_editor'),
-              custom_id: `${INVITE_CUSTOM_ID}${code}`,
-            }));
+            const message = (kind === 'game') ? t('editor.invite.share_message_game') : t('editor.invite.share_message_editor');
+            let linkId: string | null = null;
+            try {
+              const { access_token } = await ensureSdkAuth();
+              const quick = await api.invites.quickLink(code, instanceId, access_token, activityLanguage().language);
+              linkId = quick.link_id;
+            } catch {
+              linkId = null;
+            }
+            const shared = await withSdkAuth(() => sdk.commands.shareLink(
+              (linkId) ? {message, link_id: linkId} : {message, custom_id: `${INVITE_CUSTOM_ID}${code}`},
+            ));
             return (shared.didSendMessage) ? 'sent' : (shared.didCopyLink) ? 'copied' : 'none';
           },
           post: (code) => api.activityPost(instanceId, {kind: 'invite', invite_code: code, locale: activityLanguage().language}),
@@ -1008,6 +1161,7 @@ function ActivityScreens() {
           token: token.get,
           room: shellRoom,
           withSdkAuth,
+          ensureAccessToken: async () => (await ensureSdkAuth()).access_token,
           openExternal: (url) => {
             withSdkAuth(() => shellSdk.commands.openExternalLink({url})).catch((error) => console.warn('[editor activity] openExternalLink failed', error));
           },
@@ -1049,6 +1203,13 @@ function ActivityScreens() {
               launchListeners.delete(listener);
             };
           },
+          layoutMode: layoutModeStore.signal,
+          thermalState: thermalStore.signal,
+          orientation: {
+            ...orientationStore.signal,
+            setLock: (lock) => applyOrientationLock(lock),
+          },
+          hardwareAcceleration: hwAccelStore.signal,
         };
 
         // a profile Join after the first screen: its invite opened like a launch's. Into a game room with the games half
@@ -1074,8 +1235,16 @@ function ActivityScreens() {
         pendingJoin = null;
         // a game's link (notsogames.com's Discord card) opens that game, it's what they just clicked
         const linkedGame = launchLinkedGame(sdk.customId);
+        const promoCode = launchPromoCode(sdk.customId);
         const first = (inviteCode) ? await openInvite(inviteCode)
           : (linkedGame) ? {kind: 'games_frame' as const, launch: {screen: 'play' as const, game: linkedGame}}
+          : (promoCode) ? {
+            kind: 'games_frame' as const,
+            launch: {
+              screen: 'tab' as const,
+              promo: context.promo ?? {status: 'invalid' as const, slug: promoCode, tickets: 0, items: []},
+            },
+          }
           : firstPhase({surface, launchedOn: Boolean(mediaUrl || template), carry: carriedFlagGameOf(context.launch), game: launchSharedGame(context.launch)});
         if (alive) {
           setPhase(first);
@@ -1112,6 +1281,14 @@ function ActivityScreens() {
       token.stop();
       stopTrace();
       stopJoin();
+      stopHardwareEvents();
+      setLocalThermalState('nominal');
+      setLocalOrientation(null);
+      setLocalHardwareAcceleration(null);
+      layoutModeStore.clear();
+      thermalStore.clear();
+      orientationStore.clear();
+      hwAccelStore.clear();
       onJoin = null;
       launchListeners.clear();
       delete window.__nsbActivityShell;

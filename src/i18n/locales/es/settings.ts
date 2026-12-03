@@ -57,6 +57,8 @@ export const Settings: Record<keyof typeof English, string> = {
   'settings.display.slash_hint': 'Las respuestas efímeras solo las ves tú.',
   'settings.display.post_gallery': 'Publicaciones con varias imágenes o vídeos',
   'settings.display.post_gallery_hint': 'Para .embed, .download y los auto-embeds de tus enlaces. Por defecto del servidor, luego galería.',
+  'settings.display.premium_badge': 'Mostrar mi insignia de NotSoPremium públicamente',
+  'settings.display.premium_badge_hint': 'Muestra tu insignia de NotSoPremium en clasificaciones, tags, plantillas y salas de juegos. Siempre visible para ti.',
   'settings.autoembed.title': 'Auto-embed',
   'settings.autoembed.description': 'Cuando el único enlace de un mensaje tuyo es a una publicación, el bot publica su vídeo o sus imágenes, como .dl. En tus MD con NotSoBot y en servidores donde está NotSoBot y que lo permiten, los sitios de auto-embed del propio servidor van primero.',
   'settings.autoembed.text': 'Incluir el texto de la publicación',

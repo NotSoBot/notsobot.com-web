@@ -61,6 +61,13 @@ export function createInvitesApi(request: EditorRequest) {
       method: 'POST',
       body: {instance_id: instanceId},
     }),
+    quickLink: (code: string, instanceId: string, accessToken: string, locale?: string) => request<{link_id: string, custom_id: string}>(
+      `/activity/invites/${pathId(code)}/quick-link`,
+      {
+        method: 'POST',
+        body: {instance_id: instanceId, access_token: accessToken, locale},
+      },
+    ),
   };
 }
 

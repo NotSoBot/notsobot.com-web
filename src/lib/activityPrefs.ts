@@ -42,6 +42,8 @@ export interface ActivityPrefs {
   starClusterBallRollStyle: StarClusterBallRollPref,
   // Bowling's roll: flick up or aim & meter (the default flick)
   bowlingRollStyle: BowlingRollPref,
+  // Cornhole's throw: flick up or aim & meter (the default flick)
+  cornholeThrowStyle: CornholeThrowPref,
   // When to show connection stats (ping) in games: only when slow, always, or off (the default high)
   connectionStats: ConnectionStatsPref,
   // Ping threshold (ms) for `connectionStats: 'high'`, 50-500 (default 150)
@@ -53,6 +55,7 @@ export type PoolShotPref = 'pull' | 'bar';
 export type DartsThrowPref = 'flick' | 'aim';
 export type StarClusterBallRollPref = 'sling' | 'flick';
 export type BowlingRollPref = 'flick' | 'meter';
+export type CornholeThrowPref = 'flick' | 'meter';
 export type ConnectionStatsPref = 'high' | 'always' | 'off';
 
 export const CONNECTION_PING_THRESHOLD_MIN = 50;
@@ -63,7 +66,7 @@ export const MUSIC_VOLUME_DEFAULT = 35;
 
 const STORAGE_KEY = 'nsb.activity.prefs';
 
-export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, music: true, musicVolume: MUSIC_VOLUME_DEFAULT, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', connectionStats: 'high', connectionPingThreshold: CONNECTION_PING_THRESHOLD_DEFAULT};
+export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, music: true, musicVolume: MUSIC_VOLUME_DEFAULT, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', cornholeThrowStyle: 'flick', connectionStats: 'high', connectionPingThreshold: CONNECTION_PING_THRESHOLD_DEFAULT};
 
 const LOBBY_RULES: ReadonlyArray<LobbyRulesPref> = ['until_played', 'always', 'never'];
 const CUP_TOSS_THROWS: ReadonlyArray<CupTossThrowPref> = ['flick', 'pull'];
@@ -71,6 +74,7 @@ const POOL_SHOTS: ReadonlyArray<PoolShotPref> = ['pull', 'bar'];
 const DARTS_THROWS: ReadonlyArray<DartsThrowPref> = ['flick', 'aim'];
 const SCB_ROLLS: ReadonlyArray<StarClusterBallRollPref> = ['sling', 'flick'];
 const BOWLING_ROLLS: ReadonlyArray<BowlingRollPref> = ['flick', 'meter'];
+const CORNHOLE_THROWS: ReadonlyArray<CornholeThrowPref> = ['flick', 'meter'];
 const CONNECTION_STATS: ReadonlyArray<ConnectionStatsPref> = ['high', 'always', 'off'];
 
 
@@ -108,6 +112,7 @@ function readStored(): ActivityPrefs | null {
     dartsCheckoutHint: (typeof stored.dartsCheckoutHint === 'boolean') ? stored.dartsCheckoutHint : DEFAULT_ACTIVITY_PREFS.dartsCheckoutHint,
     starClusterBallRollStyle: (SCB_ROLLS.includes(stored.starClusterBallRollStyle as StarClusterBallRollPref)) ? stored.starClusterBallRollStyle as StarClusterBallRollPref : DEFAULT_ACTIVITY_PREFS.starClusterBallRollStyle,
     bowlingRollStyle: (BOWLING_ROLLS.includes(stored.bowlingRollStyle as BowlingRollPref)) ? stored.bowlingRollStyle as BowlingRollPref : DEFAULT_ACTIVITY_PREFS.bowlingRollStyle,
+    cornholeThrowStyle: (CORNHOLE_THROWS.includes(stored.cornholeThrowStyle as CornholeThrowPref)) ? stored.cornholeThrowStyle as CornholeThrowPref : DEFAULT_ACTIVITY_PREFS.cornholeThrowStyle,
     connectionStats: (CONNECTION_STATS.includes(stored.connectionStats as ConnectionStatsPref)) ? stored.connectionStats as ConnectionStatsPref : DEFAULT_ACTIVITY_PREFS.connectionStats,
     connectionPingThreshold: (typeof stored.connectionPingThreshold === 'number' && Number.isFinite(stored.connectionPingThreshold))
       ? Math.max(CONNECTION_PING_THRESHOLD_MIN, Math.min(CONNECTION_PING_THRESHOLD_MAX, Math.round(stored.connectionPingThreshold)))
@@ -180,7 +185,8 @@ export function applyActivityMotion(): void {
   if (typeof document === 'undefined') {
     return;
   }
-  if (activityPrefs().lessMotion) {
+  const thermal = document.documentElement.dataset.thermal;
+  if (activityPrefs().lessMotion || thermal === 'serious' || thermal === 'critical') {
     document.documentElement.dataset.motion = 'reduce';
   } else {
     delete document.documentElement.dataset.motion;

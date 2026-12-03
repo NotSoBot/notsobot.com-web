@@ -1,6 +1,5 @@
 import {
   Coins,
-  Crown,
   Dices,
   Flame,
   Headphones,
@@ -29,6 +28,7 @@ import { Link } from 'react-router';
 
 import { subscribeActivityMusicEvent } from '@/activity-games/voiceMusic';
 import { Modal, openModalCount } from '@/components/ui/Modal';
+import { NotSoPremiumIcon } from '@/components/ui/PremiumBadge';
 import { Spinner } from '@/components/ui/Spinner';
 import { useToast } from '@/components/ui/Toast';
 import { Routes } from '@/config';
@@ -245,8 +245,110 @@ interface LocalPreviewControls {
   }) => void,
 }
 
-function useLocalAudioPreview(onError: () => void): LocalPreviewControls {
+const DISCORD_SOUNDBOARD_URL_RE = /^https:\/\/cdn\.discordapp\.com\/soundboard-sounds\/(\d{1,21})(?:$|[?#])/;
+const PREVIEW_BLOB_CACHE_MAX = 24;
+
+export interface AudioBufferLoopBounds {
+  startSec: number,
+  endSec: number,
+  crossfadeSec: number,
+}
+
+export function computeAudioBufferLoopBounds(
+  channels: ReadonlyArray<Float32Array>,
+  sampleRate: number,
+): AudioBufferLoopBounds {
+  const totalSamples = channels[0]?.length ?? 0;
+  const totalSec = (sampleRate > 0) ? totalSamples / sampleRate : 0;
+  if (totalSec < 4 || !channels.length || sampleRate <= 0) {
+    return {startSec: 0, endSec: totalSec, crossfadeSec: 0};
+  }
+  const winSamples = Math.max(1, Math.round(sampleRate * 0.1)); // 100 ms windows
+  const winCount = Math.floor(totalSamples / winSamples);
+  if (winCount < 40) {
+    return {startSec: 0, endSec: totalSec, crossfadeSec: 0};
+  }
+  const msqs = new Float64Array(winCount);
+  const channelCount = channels.length;
+  for (let w = 0; w < winCount; w++) {
+    const start = w * winSamples;
+    const end = start + winSamples;
+    let sum = 0;
+    for (let c = 0; c < channelCount; c++) {
+      const ch = channels[c];
+      for (let i = start; i < end; i++) {
+        const v = ch[i];
+        sum += v * v;
+      }
+    }
+    msqs[w] = sum / (winSamples * channelCount);
+  }
+  const toDb = (msq: number): number => (msq > 1e-10 ? 10 * Math.log10(msq) : -100);
+  const maxHeadTrim = Math.min(5, winCount - 30);
+  let headTrim = 0;
+  while (headTrim < maxHeadTrim && toDb(msqs[headTrim]) < -38) {
+    headTrim++;
+  }
+  const refStart = Math.min(2, headTrim);
+  const refEnd = Math.min(winCount, 52);
+  let refSum = 0;
+  let refN = 0;
+  for (let w = refStart; w < refEnd; w++) {
+    refSum += msqs[w];
+    refN++;
+  }
+  const refDb = refN > 0 ? toDb(refSum / refN) : -18;
+  const trimThresholdDb = Math.max(-36, Math.min(-26, refDb - 9));
+  const minKeepWindows = Math.max(headTrim + 30, Math.ceil(winCount * 0.55));
+  let tailKeep = winCount;
+  while (tailKeep > minKeepWindows && (winCount - tailKeep) < 70) {
+    const mean3 = (msqs[tailKeep - 3] + msqs[tailKeep - 2] + msqs[tailKeep - 1]) / 3;
+    if (toDb(mean3) < trimThresholdDb) {
+      tailKeep--;
+    } else {
+      break;
+    }
+  }
+  const startSec = headTrim * 0.1;
+  const endSec = Math.min(totalSec, tailKeep * 0.1);
+  const span = Math.max(0, endSec - startSec);
+  const crossfadeSec = (span >= 1.6) ? Math.min(3.5, Math.max(0.4, span / 4)) : 0;
+  return {startSec, endSec, crossfadeSec};
+}
+
+export function extractDiscordSoundboardId(url: string): string | null {
+  const match = DISCORD_SOUNDBOARD_URL_RE.exec(url.trim());
+  return match ? match[1] : null;
+}
+
+export function resolveTabletopPreviewUrl(url: string, hostname: string = window.location.hostname): string {
+  const trimmed = url.trim();
+  if (hostname === 'discordsays.com' || hostname.endsWith('.discordsays.com')) {
+    const soundId = extractDiscordSoundboardId(trimmed);
+    if (soundId) {
+      return `/.proxy/cdn-discord-soundboard-sounds/${soundId}`;
+    }
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'https:' && parsed.hostname === 'cdn.nsb.gg') {
+        return `/.proxy/cdn-nsb-gg${parsed.pathname}${parsed.search}`;
+      }
+    } catch {
+      // Leave malformed URLs unchanged
+    }
+  }
+  return trimmed;
+}
+
+export function useLocalAudioPreview(onError: () => void): LocalPreviewControls {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const sourceNodeRef = useRef<AudioBufferSourceNode | null>(null);
+  const activeNodesRef = useRef<Set<{source: AudioBufferSourceNode, gain: GainNode}>>(new Set());
+  const loopTimerRef = useRef<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const objectUrlRef = useRef<string | null>(null);
+  const blobCacheRef = useRef<Map<string, Blob>>(new Map());
   const activeKeyRef = useRef<string | null>(null);
   const mockTimerRef = useRef<number | null>(null);
   const [ previewingKey, setPreviewingKey ] = useState<string | null>(null);
@@ -260,11 +362,47 @@ function useLocalAudioPreview(onError: () => void): LocalPreviewControls {
     }
   };
 
-  const stopPreview = useCallback(() => {
-    clearMockTimer();
-    activeKeyRef.current = null;
-    setPreviewingKey(null);
-    setLoadingKey(null);
+  const stopPlayback = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    if (loopTimerRef.current !== null) {
+      window.clearTimeout(loopTimerRef.current);
+      loopTimerRef.current = null;
+    }
+    for (const entry of activeNodesRef.current) {
+      entry.source.onended = null;
+      try {
+        entry.source.stop();
+      } catch {
+        // Ignore already-stopped nodes
+      }
+      try {
+        entry.source.disconnect();
+      } catch {
+        // Ignore already-disconnected nodes
+      }
+      try {
+        entry.gain.disconnect();
+      } catch {
+        // Ignore already-disconnected gain nodes
+      }
+    }
+    activeNodesRef.current.clear();
+    const node = sourceNodeRef.current;
+    if (node) {
+      sourceNodeRef.current = null;
+      node.onended = null;
+      try {
+        node.stop();
+      } catch {
+        // Ignore already-stopped nodes
+      }
+      try {
+        node.disconnect();
+      } catch {
+        // Ignore already-disconnected nodes
+      }
+    }
     const el = audioRef.current;
     if (el) {
       el.pause();
@@ -274,16 +412,34 @@ function useLocalAudioPreview(onError: () => void): LocalPreviewControls {
         // Ignore seek errors before metadata loads
       }
     }
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    }
   }, []);
+
+  const stopPreview = useCallback(() => {
+    clearMockTimer();
+    activeKeyRef.current = null;
+    setPreviewingKey(null);
+    setLoadingKey(null);
+    stopPlayback();
+  }, [stopPlayback]);
 
   useEffect(() => () => {
     clearMockTimer();
+    activeKeyRef.current = null;
+    stopPlayback();
     const el = audioRef.current;
     if (el) {
-      el.pause();
       el.removeAttribute('src');
     }
-  }, []);
+    const ctx = audioCtxRef.current;
+    if (ctx) {
+      audioCtxRef.current = null;
+      void ctx.close().catch(() => null);
+    }
+  }, [stopPlayback]);
 
   const togglePreview = useCallback((opts: {
     key: string,
@@ -297,52 +453,241 @@ function useLocalAudioPreview(onError: () => void): LocalPreviewControls {
       return;
     }
     clearMockTimer();
+    stopPlayback();
+
     let targetUrl = opts.url;
     if (opts.variants && opts.variants.length > 1) {
       const next = pickNextPreviewVariant(opts.variants, cuedVariants[opts.key]?.url);
       targetUrl = next.url;
       setCuedVariants((prev) => ({...prev, [opts.key]: next}));
     }
-
-    const el = audioRef.current;
-    if (!el || !targetUrl) {
+    if (!targetUrl) {
       return;
     }
-    el.pause();
-    el.src = targetUrl;
-    el.loop = Boolean(opts.loop);
-    el.volume = Math.min(1, Math.max(0.05, ((opts.volume ?? 100) / 125)));
+
+    // Create/resume AudioContext synchronously inside the click gesture so Safari/Chromium keep audio unlocked
+    // across the async fetch below.
+    let ctx = audioCtxRef.current;
+    if (!ctx) {
+      const Ctx = window.AudioContext || (window as unknown as {webkitAudioContext?: typeof AudioContext}).webkitAudioContext;
+      if (Ctx) {
+        try {
+          ctx = new Ctx();
+          audioCtxRef.current = ctx;
+        } catch {
+          ctx = null;
+        }
+      }
+    }
+    if (ctx && ctx.state === 'suspended') {
+      void ctx.resume().catch(() => null);
+    }
+
+    const controller = new AbortController();
+    abortRef.current = controller;
     activeKeyRef.current = opts.key;
     setLoadingKey(opts.key);
     setPreviewingKey(null);
 
-    el.play().then(() => {
-      if (activeKeyRef.current === opts.key) {
-        setLoadingKey(null);
-        setPreviewingKey(opts.key);
+    const loadBlob = async (): Promise<Blob> => {
+      const cached = blobCacheRef.current.get(targetUrl);
+      if (cached) {
+        blobCacheRef.current.delete(targetUrl);
+        blobCacheRef.current.set(targetUrl, cached);
+        return cached;
       }
-    }).catch(() => {
-      if (activeKeyRef.current !== opts.key) {
-        return;
+      const fetchUrl = resolveTabletopPreviewUrl(targetUrl);
+      const response = await fetch(fetchUrl, {signal: controller.signal});
+      if (!response.ok) {
+        throw new Error(`Preview fetch failed (${response.status})`);
       }
-      if (import.meta.env.VITE_DASHBOARD_MOCKS === 'true') {
-        setLoadingKey(null);
-        setPreviewingKey(opts.key);
-        playMockPreviewChime();
-        mockTimerRef.current = window.setTimeout(() => {
-          if (activeKeyRef.current === opts.key) {
-            activeKeyRef.current = null;
-            setPreviewingKey(null);
+      const blob = await response.blob();
+      if (blobCacheRef.current.size >= PREVIEW_BLOB_CACHE_MAX) {
+        const oldest = blobCacheRef.current.keys().next().value;
+        if (oldest !== undefined) {
+          blobCacheRef.current.delete(oldest);
+        }
+      }
+      blobCacheRef.current.set(targetUrl, blob);
+      return blob;
+    };
+
+    const playBlob = async (blob: Blob): Promise<void> => {
+      if (ctx) {
+        try {
+          if (ctx.state === 'suspended') {
+            await ctx.resume();
           }
-        }, 1200);
+          const arrayBuf = await blob.arrayBuffer();
+          const decoded = await ctx.decodeAudioData(arrayBuf.slice(0));
+          if (controller.signal.aborted || activeKeyRef.current !== opts.key) {
+            return;
+          }
+          const baseGain = Math.min(1.5, Math.max(0.05, (opts.volume ?? 100) / 100));
+          const canScheduleCrossfade = Boolean(
+            opts.loop &&
+            decoded.duration >= 4 &&
+            typeof decoded.numberOfChannels === 'number' &&
+            decoded.numberOfChannels > 0 &&
+            typeof decoded.getChannelData === 'function' &&
+            typeof ctx.currentTime === 'number',
+          );
+          if (canScheduleCrossfade) {
+            const channels = Array.from({length: decoded.numberOfChannels}, (_, i) => decoded.getChannelData(i));
+            const bounds = computeAudioBufferLoopBounds(channels, decoded.sampleRate || ctx.sampleRate || 48000);
+            if (bounds.crossfadeSec > 0) {
+              const fadeSteps = 64;
+              const fadeInCurve = new Float32Array(fadeSteps);
+              const fadeOutCurve = new Float32Array(fadeSteps);
+              for (let i = 0; i < fadeSteps; i++) {
+                const angle = (i / (fadeSteps - 1)) * (Math.PI / 2);
+                fadeInCurve[i] = Math.sin(angle) * baseGain;
+                fadeOutCurve[i] = Math.cos(angle) * baseGain;
+              }
+              const loopSpan = Math.max(bounds.crossfadeSec * 2, bounds.endSec - bounds.startSec);
+              const schedulePass = (startAt: number, offsetSec: number, durationSec: number, fadeIn: boolean) => {
+                if (controller.signal.aborted || activeKeyRef.current !== opts.key) {
+                  return;
+                }
+                const source = ctx.createBufferSource();
+                source.buffer = decoded;
+                const gain = ctx.createGain();
+                const gParam = gain.gain;
+                const fadeOutAt = Math.max(startAt + 0.01, startAt + durationSec - bounds.crossfadeSec);
+                if (typeof gParam.setValueCurveAtTime === 'function') {
+                  if (fadeIn) {
+                    gParam.setValueCurveAtTime(fadeInCurve, startAt, bounds.crossfadeSec);
+                  } else if (typeof gParam.setValueAtTime === 'function') {
+                    gParam.setValueAtTime(baseGain, startAt);
+                  } else {
+                    gParam.value = baseGain;
+                  }
+                  gParam.setValueCurveAtTime(fadeOutCurve, fadeOutAt, bounds.crossfadeSec);
+                } else {
+                  if (fadeIn) {
+                    if (typeof gParam.setValueAtTime === 'function') {
+                      gParam.setValueAtTime(0, startAt);
+                    }
+                    if (typeof gParam.linearRampToValueAtTime === 'function') {
+                      gParam.linearRampToValueAtTime(baseGain, startAt + bounds.crossfadeSec);
+                    } else {
+                      gParam.value = baseGain;
+                    }
+                  } else if (typeof gParam.setValueAtTime === 'function') {
+                    gParam.setValueAtTime(baseGain, startAt);
+                  } else {
+                    gParam.value = baseGain;
+                  }
+                  if (typeof gParam.setValueAtTime === 'function') {
+                    gParam.setValueAtTime(baseGain, fadeOutAt);
+                  }
+                  if (typeof gParam.linearRampToValueAtTime === 'function') {
+                    gParam.linearRampToValueAtTime(0, fadeOutAt + bounds.crossfadeSec);
+                  }
+                }
+                source.connect(gain);
+                gain.connect(ctx.destination);
+                const entry = {source, gain};
+                activeNodesRef.current.add(entry);
+                source.onended = () => {
+                  activeNodesRef.current.delete(entry);
+                  try {
+                    source.disconnect();
+                    gain.disconnect();
+                  } catch {
+                    // Ignore disconnected nodes
+                  }
+                };
+                source.start(startAt, offsetSec, durationSec);
+                const nextOverlapAt = startAt + durationSec - bounds.crossfadeSec;
+                const leadMs = Math.max(50, (nextOverlapAt - ctx.currentTime - 0.8) * 1000);
+                loopTimerRef.current = window.setTimeout(() => {
+                  schedulePass(nextOverlapAt, bounds.startSec, loopSpan, true);
+                }, leadMs);
+              };
+              schedulePass(ctx.currentTime, 0, bounds.endSec, false);
+              setLoadingKey(null);
+              setPreviewingKey(opts.key);
+              return;
+            }
+          }
+          const source = ctx.createBufferSource();
+          source.buffer = decoded;
+          source.loop = Boolean(opts.loop);
+          const gain = ctx.createGain();
+          gain.gain.value = baseGain;
+          source.connect(gain);
+          gain.connect(ctx.destination);
+          sourceNodeRef.current = source;
+          source.onended = () => {
+            if (sourceNodeRef.current === source) {
+              sourceNodeRef.current = null;
+              if (activeKeyRef.current === opts.key) {
+                activeKeyRef.current = null;
+                setLoadingKey(null);
+                setPreviewingKey(null);
+              }
+            }
+          };
+          source.start();
+          setLoadingKey(null);
+          setPreviewingKey(opts.key);
+          return;
+        } catch {
+          // Fall back to a same-origin blob: URL on <audio> if decodeAudioData cannot decode the container
+        }
+      }
+
+      if (controller.signal.aborted || activeKeyRef.current !== opts.key) {
         return;
       }
-      activeKeyRef.current = null;
+      const el = audioRef.current;
+      if (!el) {
+        throw new Error('No audio output element');
+      }
+      const objectUrl = URL.createObjectURL(blob);
+      objectUrlRef.current = objectUrl;
+      el.src = objectUrl;
+      el.loop = Boolean(opts.loop);
+      el.volume = Math.min(1, Math.max(0.05, ((opts.volume ?? 100) / 125)));
+      await el.play();
+      if (controller.signal.aborted || activeKeyRef.current !== opts.key) {
+        return;
+      }
       setLoadingKey(null);
-      setPreviewingKey(null);
-      onError();
-    });
-  }, [cuedVariants, onError, stopPreview]);
+      setPreviewingKey(opts.key);
+    };
+
+    void (async () => {
+      try {
+        const blob = await loadBlob();
+        if (controller.signal.aborted || activeKeyRef.current !== opts.key) {
+          return;
+        }
+        await playBlob(blob);
+      } catch {
+        if (controller.signal.aborted || activeKeyRef.current !== opts.key) {
+          return;
+        }
+        if (import.meta.env.VITE_DASHBOARD_MOCKS === 'true') {
+          setLoadingKey(null);
+          setPreviewingKey(opts.key);
+          playMockPreviewChime();
+          mockTimerRef.current = window.setTimeout(() => {
+            if (activeKeyRef.current === opts.key) {
+              activeKeyRef.current = null;
+              setPreviewingKey(null);
+            }
+          }, 1200);
+          return;
+        }
+        activeKeyRef.current = null;
+        setLoadingKey(null);
+        setPreviewingKey(null);
+        onError();
+      }
+    })();
+  }, [cuedVariants, onError, stopPlayback, stopPreview]);
 
   const consumeCuedVariant = useCallback((key: string): string | null => {
     const entry = cuedVariants[key];
@@ -900,7 +1245,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
         </p>
 
         {/* Integrated Scenes Strip */}
-        <div className='mt-4 border-t border-line pt-4'>
+        <div className='@container mt-4 border-t border-line pt-4'>
           <div className='mb-2.5 flex items-start justify-between gap-3'>
             <div className='min-w-0 flex-1'>
               <div className='flex flex-wrap items-center gap-x-2.5 gap-y-1'>
@@ -923,7 +1268,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
               <span>{t('tabletop.save_scene')}</span>
             </button>
           </div>
-          <div className='flex flex-wrap gap-2'>
+          <div className='grid grid-cols-2 gap-2 @[32rem]:grid-cols-3 @[44rem]:grid-cols-4 @[68rem]:grid-cols-6'>
             {allScenes.map((scene) => {
               const sceneSource = (scene.source === 'guild' || scene.source === 'user') ? scene.source : 'starter';
               const active = data.state.active_scene_id === scene.id;
@@ -931,19 +1276,20 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                 <button
                   key={`${sceneSource}-${scene.id}`}
                   type='button'
+                  title={scene.name}
                   disabled={!canEdit || sceneMutation.isPending}
                   onClick={() => void sceneMutation.mutateAsync({sceneId: scene.id, source: sceneSource})
                     .then(() => toast(t('tabletop.scene_activated', {name: scene.name})))
                     .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                    'flex w-full min-w-0 items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                     (active)
                       ? 'border-brand/55 bg-brand/18 text-brand-text'
                       : 'border-line-strong bg-surface-2 text-fg hover:bg-surface-3',
                   )}
                 >
-                  {(scene.emoji || scene.icon) ? <span aria-hidden>{scene.emoji || scene.icon}</span> : <Layers aria-hidden className='size-3.5'/>}
-                  <span>{scene.name}</span>
+                  {(scene.emoji || scene.icon) ? <span aria-hidden className='shrink-0'>{scene.emoji || scene.icon}</span> : <Layers aria-hidden className='size-3.5 shrink-0'/>}
+                  <span className='min-w-0 truncate'>{scene.name}</span>
                 </button>
               );
             })}
@@ -1049,7 +1395,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
               </p>
             )}
 
-            <div className='flex flex-wrap gap-1.5'>
+            <div className='grid grid-cols-1 gap-1.5 @[22rem]:grid-cols-2'>
               {musicAssets.map((asset) => {
                 const key = `${asset.source}:${asset.id}`;
                 const selected = activeMusic?.id === asset.id && activeMusic?.source === asset.source;
@@ -1059,7 +1405,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                   <div
                     key={key}
                     className={cn(
-                      'inline-flex items-stretch overflow-hidden rounded-lg border text-xs font-medium transition-colors',
+                      'flex min-w-0 items-stretch overflow-hidden rounded-lg border text-xs font-medium transition-colors',
                       (selected)
                         ? 'border-brand/50 bg-brand/15 text-brand-text'
                         : 'border-line bg-surface-2 text-fg',
@@ -1067,6 +1413,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                   >
                     <button
                       type='button'
+                      title={asset.name}
                       disabled={!canEdit || musicMutation.isPending}
                       onClick={() => {
                         preview.stopPreview();
@@ -1077,10 +1424,10 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                           loop: true,
                         }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
                       }}
-                      className='inline-flex items-center gap-1.5 px-2.5 py-1.5 transition-colors hover:bg-surface-3/60 disabled:cursor-not-allowed disabled:opacity-50'
+                      className='flex min-w-0 flex-1 items-center gap-1.5 px-2 py-2 text-left transition-colors hover:bg-surface-3/60 disabled:cursor-not-allowed disabled:opacity-50 max-sm:min-h-9'
                     >
-                      {(asset.emoji) ? <span aria-hidden>{asset.emoji}</span> : null}
-                      <span>{asset.name}</span>
+                      {(asset.emoji) ? <span aria-hidden className='shrink-0'>{asset.emoji}</span> : <Music aria-hidden className='size-3.5 shrink-0'/>}
+                      <span className='min-w-0 flex-1 truncate'>{asset.name}</span>
                     </button>
                     <button
                       type='button'
@@ -1093,7 +1440,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                         loop: true,
                       })}
                       className={cn(
-                        'inline-flex w-7 shrink-0 items-center justify-center border-l transition-colors',
+                        'inline-flex w-8 shrink-0 items-center justify-center border-l transition-colors sm:w-7',
                         (selected) ? 'border-brand/35' : 'border-line',
                         (previewing)
                           ? 'bg-brand/20 text-brand-text'
@@ -1113,7 +1460,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                   <ListMusic aria-hidden className='size-3.5'/>
                   <span>{t('tabletop.from_queue')}</span>
                 </p>
-                <div className='flex flex-wrap gap-1.5'>
+                <div className='grid grid-cols-1 gap-1.5 @[22rem]:grid-cols-2'>
                   {data.queue_tracks!.map((track) => {
                     const selected = activeMusic?.source === 'queue' && activeMusic?.id === track.id;
                     const label = (track.artist) ? `${track.artist} - ${track.title}` : track.title;
@@ -1121,6 +1468,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                       <button
                         key={`queue-${track.id}`}
                         type='button'
+                        title={label}
                         disabled={!canEdit || musicMutation.isPending}
                         onClick={() => {
                           preview.stopPreview();
@@ -1132,14 +1480,14 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                           }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
                         }}
                         className={cn(
-                          'inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-50',
+                          'flex w-full min-w-0 items-center gap-1.5 rounded-lg border px-2 py-2 text-left text-xs font-medium transition-colors disabled:opacity-50 max-sm:min-h-9',
                           (selected)
                             ? 'border-brand/50 bg-brand/15 text-brand-text'
                             : 'border-line bg-deep text-fg hover:bg-surface-2',
                         )}
                       >
                         <Repeat aria-hidden className='size-3 shrink-0'/>
-                        <span className='max-w-52 truncate'>{label}</span>
+                        <span className='min-w-0 flex-1 truncate'>{label}</span>
                       </button>
                     );
                   })}
@@ -1189,9 +1537,9 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                 {(!data.limits.guild_premium) ? (
                   <Link
                     to={Routes.DASHBOARD_PREMIUM}
-                    className='inline-flex items-center gap-1 rounded-full bg-[#f0b232]/15 px-2 py-0.5 text-xs font-medium text-[#f0b232] transition-colors hover:bg-[#f0b232]/25'
+                    className='inline-flex items-center gap-1 rounded-full bg-code/15 px-2 py-0.5 text-xs font-medium text-code transition-colors hover:bg-code/25'
                   >
-                    <Crown aria-hidden className='size-3'/>
+                    <NotSoPremiumIcon tier='plus' className='size-3.5'/>
                     <span>{t('tabletop.ambience_premium_badge', {max: 4})}</span>
                   </Link>
                 ) : null}
@@ -1268,7 +1616,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
               </p>
             )}
 
-            <div className='flex flex-wrap gap-1.5'>
+            <div className='grid grid-cols-1 gap-1.5 @[22rem]:grid-cols-2'>
               {ambienceAssets.map((asset) => {
                 const layerKey = `${asset.source}:${asset.id}`;
                 const active = activeAmbience.some((l) => l.id === layerKey);
@@ -1280,7 +1628,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                   <div
                     key={layerKey}
                     className={cn(
-                      'inline-flex items-stretch overflow-hidden rounded-lg border text-xs font-medium transition-colors',
+                      'flex min-w-0 items-stretch overflow-hidden rounded-lg border text-xs font-medium transition-colors',
                       (active)
                         ? 'border-success/45 bg-success/15 text-success-text'
                         : 'border-line bg-surface-2 text-fg',
@@ -1288,6 +1636,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                   >
                     <button
                       type='button'
+                      title={asset.name}
                       disabled={!canEdit || ambienceMutation.isPending}
                       onClick={() => {
                         preview.stopPreview();
@@ -1304,19 +1653,19 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                           }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
                         }
                       }}
-                      className='inline-flex items-center gap-1.5 px-2.5 py-1.5 transition-colors hover:bg-surface-3/60 disabled:cursor-not-allowed disabled:opacity-50'
+                      className='flex min-w-0 flex-1 items-center gap-1 px-2 py-2 text-left transition-colors hover:bg-surface-3/60 disabled:cursor-not-allowed disabled:opacity-50 max-sm:min-h-9'
                     >
-                      {(asset.emoji) ? <span aria-hidden>{asset.emoji}</span> : <Waves aria-hidden className='size-3.5'/>}
-                      <span>{asset.name}</span>
+                      {(asset.emoji) ? <span aria-hidden className='shrink-0'>{asset.emoji}</span> : <Waves aria-hidden className='size-3.5 shrink-0'/>}
+                      <span className='min-w-0 flex-1 truncate'>{asset.name}</span>
                       {(cued) ? (
                         <span
                           title={t('tabletop.variant_cued', {index: cued.index, total: cued.total})}
-                          className='font-mono text-brand-text tabular-nums'
+                          className='shrink-0 font-mono text-brand-text tabular-nums'
                         >
                           #{cued.index}/{cued.total}
                         </span>
                       ) : (hasVariants) ? (
-                        <Shuffle aria-hidden className='size-3 opacity-65'/>
+                        <Shuffle aria-hidden className='size-3 shrink-0 opacity-65'/>
                       ) : null}
                     </button>
                     <button
@@ -1331,7 +1680,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                         loop: true,
                       })}
                       className={cn(
-                        'inline-flex w-7 shrink-0 items-center justify-center border-l transition-colors',
+                        'inline-flex w-8 shrink-0 items-center justify-center border-l transition-colors sm:w-7',
                         (active) ? 'border-success/35' : 'border-line',
                         (previewing)
                           ? 'bg-brand/20 text-brand-text'
@@ -1489,7 +1838,7 @@ function MixerCard({
   children: ReactNode,
 }) {
   return (
-    <section className='card p-4 sm:p-5'>
+    <section className='@container card p-4 sm:p-5'>
       <div className='mb-3.5 flex items-start justify-between gap-3'>
         <div className='min-w-0 flex-1'>
           <div className='flex flex-wrap items-center gap-2'>
@@ -1730,8 +2079,8 @@ function ServerPremiumNote({ children }: {children: ReactNode}) {
   const { t } = useI18n();
   const staff = useGuildScope() === 'admin';
   return (
-    <p className='mt-3 flex items-start gap-2 rounded-md border border-[#f0b232]/30 bg-[#f0b232]/10 px-3 py-2 text-xs text-fg'>
-      <Crown aria-hidden className='mt-px size-3.5 shrink-0 text-[#f0b232]'/>
+    <p className='mt-3 flex items-start gap-2 rounded-md border border-code/30 bg-code/10 px-3 py-2 text-xs text-fg'>
+      <NotSoPremiumIcon tier='plus' className='mt-px size-3.5'/>
       <span>
         {children}{' '}
         {(staff) ? (
@@ -1747,8 +2096,8 @@ function ServerPremiumNote({ children }: {children: ReactNode}) {
 function UserPremiumNote({ children }: {children: ReactNode}) {
   const { t } = useI18n();
   return (
-    <p className='mt-2.5 flex items-start gap-2 rounded-md border border-[#f0b232]/30 bg-[#f0b232]/10 px-3 py-2 text-xs text-fg'>
-      <Crown aria-hidden className='mt-px size-3.5 shrink-0 text-[#f0b232]'/>
+    <p className='mt-2.5 flex items-start gap-2 rounded-md border border-line-strong bg-surface-2 px-3 py-2 text-xs text-fg'>
+      <NotSoPremiumIcon tier='premium' className='mt-px size-3.5'/>
       <span>
         {children}{' '}
         <Link to={Routes.DASHBOARD_PREMIUM} className='font-medium text-brand-text hover:underline'>{t('tabletop.see_plans')}</Link>
@@ -2441,7 +2790,7 @@ export function AddAudioAssetModal({
                 />
                 {(blockedByCredits) ? (
                   <p className='mt-2 flex items-start gap-2 rounded-lg border border-[#f0b232]/30 bg-[#f0b232]/10 px-2.5 py-2 text-xs text-fg tabular-nums'>
-                    <Crown aria-hidden className='mt-px size-3.5 shrink-0 text-[#f0b232]'/>
+                    <Coins aria-hidden className='mt-px size-3.5 shrink-0 text-[#f0b232]'/>
                     <span>
                       {t('tabletop.generate_elevenlabs_needs_credits', {credits: formatNumber(creditCost)})}{' '}
                       <Link to={Routes.DASHBOARD_PREMIUM} onClick={onClose} className='font-medium text-brand-text hover:underline'>

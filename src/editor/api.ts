@@ -229,9 +229,25 @@ export function createEditorApi(request: EditorRequest) {
     ),
     // the visible steps as mediascript: `lines` on the key `media`, and `tag`, a whole tag running them on `{iv}`
     mediascript: (documentId: string) => request<{lines: Array<string>, tag: string, line_count: number, max_lines: number}>(`/editor/documents/${pathId(documentId)}/mediascript`),
-    activity: (instanceId: string) => request<EditorActivityContext>(`/editor/activity/${pathId(instanceId)}`),
+    activity: (instanceId: string, options?: {referrerId?: string | null, customId?: string | null}) => request<EditorActivityContext>(
+      `/editor/activity/${pathId(instanceId)}`,
+      {
+        query: {
+          referrer_id: options?.referrerId || undefined,
+          custom_id: options?.customId || undefined,
+        },
+      },
+    ),
     // opened in an App Channel (no instance there): the same context, `instance_id` is the channel's stand-in for the rest
-    appChannel: () => request<EditorActivityContext>('/editor/app-channel'),
+    appChannel: (options?: {referrerId?: string | null, customId?: string | null}) => request<EditorActivityContext>(
+      '/editor/app-channel',
+      {
+        query: {
+          referrer_id: options?.referrerId || undefined,
+          custom_id: options?.customId || undefined,
+        },
+      },
+    ),
     createTemplate: (documentId: string, name: string, password?: string) => request<EditorTemplate>(
       '/editor/templates',
       {method: 'POST', body: {document_id: documentId, name, password: password || undefined}},

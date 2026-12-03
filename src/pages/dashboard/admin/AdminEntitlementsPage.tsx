@@ -1,8 +1,7 @@
 // Every entitlement: Discord premium subscriptions and the manual grants made from the Users page. Read only,
 // premium is changed from the Users page (owners) or on Discord.
 
-import { Crown } from 'lucide-react';
-
+import { NotSoPremiumNavIcon } from '@/components/ui/PremiumBadge';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useSearchParamState, useStepBackFromEmptyPage } from '@/hooks/useSearchParamState';
@@ -108,7 +107,7 @@ export function AdminEntitlementsPage() {
       ) : (isError && !items.length) ? (
         <ErrorPanel title='Couldn’t load entitlements' message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
       ) : (!items.length) ? (
-        <EmptyState icon={<Crown className='size-10'/>} title='No entitlements found'>
+        <EmptyState icon={<NotSoPremiumNavIcon className='size-10'/>} title='No entitlements found'>
           {(filtered) ? 'Try different filters.' : null}
         </EmptyState>
       ) : (

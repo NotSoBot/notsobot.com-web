@@ -2680,6 +2680,108 @@ export const GUIDES_ENGLISH: GuideBook = {
         },
       ],
     },
+    'cornhole': {
+      title: 'Cornhole',
+      summary: 'Toss dual-sided Slick & Stick bags across a 27-foot pitch. Play 1v1 Singles or 2v2 Doubles to 21 with cancellation scoring, Bust-21, and shifting frame wind.',
+      quick: [
+        'Each side throws **4 bags** per frame, alternating throws. The side with **honors** throws first; honors carry over if a frame ties.',
+        'Flip between **Slick** (low-friction canvas that slides up the deck and pushes blockers) and **Stick** (grippy suede that stops dead on landing) before every throw.',
+        'Score **3 pts** for a bag in the hole (even pushed in later) and **1 pt** for a bag staying on the board without touching the ground.',
+        'Under **Cancellation scoring**, only the higher-scoring side adds the net difference (`|A - B|`). Enable **Bust-21** to reset overshoots back to `15` (or `11` in 15-pt matches).',
+        'Play **Flick** (swipe straight up) or **Aim & Meter** (fine aim + loft + swing power bar). Press `V` or tap **Board** anytime to inspect blockers around the hole.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Cornhole supports **1v1 Singles** (2 seats) and **2v2 Doubles** (4 seats, partners seated opposite on seats 1 & 3 vs 2 & 4).'},
+            {kind: 'steps', items: [
+              'Open **Games** in NotSoBot or visit **Rooms** on notsogames.com and pick **Cornhole**.',
+              'Join an open seat, add NotSoBots, or press **Quick play** to jump into a table.',
+              'Choose target score (**21** or **15**), **Cancellation** vs **Straight** scoring, **Bust-21**, **Wind**, and **2v2 Doubles**, then click **Start game**.',
+            ]},
+            {kind: 'text', text: 'Tap **Play solo** to play **Vs NotSoBot** (1v1 or 2v2 Doubles) or **Solo Practice** to chase your best Points Per Round (PPR).'},
+          ],
+        },
+        {
+          id: 'pitch',
+          title: 'Pitch & equipment',
+          blocks: [
+            {kind: 'text', text: 'Regulation ACL/ACO boards sit **27 ft** apart front-to-front on a `2×4 ft` sloped oak deck (`10°` pitch) with a **6 in** hole centered `9 in` down from the back edge. Stepping across the foul line or grounding a bag before it climbs the board scores **0** (ground fouls are cleared off the deck right away).'},
+          ],
+        },
+        {
+          id: 'bag-sides',
+          title: 'Slick vs Stick bag sides',
+          blocks: [
+            {kind: 'text', text: 'With **Slick & Stick bags** enabled, tap the fabric toggle (or press `Tab` / `Q`) before throwing:'},
+            {kind: 'facts', items: [
+              {label: 'Slick', value: 'Tight-weave canvas (low friction). Slides cleanly into the hole and pushes resting blocker bags up the deck.'},
+              {label: 'Stick', value: 'Brushed suede (high friction). Sticks where it touches down so you can drop defensive blockers right in front of the cup.'},
+            ]},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Cancellation scoring & Bust-21',
+          blocks: [
+            {kind: 'list', items: [
+              '**Bag in the hole (`3 pts`):** Falls through the cup cleanly (**Airmail**), slides in on momentum (**Slide**), or gets pushed in by a later bag (**Push-in**).',
+              '**Bag on the board (`1 pt`):** Finishes the frame resting on the deck without touching the turf first.',
+              '**Cancellation (default):** Both teams add up their raw frame totals and **only the higher team adds `High - Low`**; ties award `0` net points.',
+              '**Bust-21:** When enabled, exceeding the target (`21` or `15`) resets that side back to **15** (or **11**). Otherwise reaching or passing the target wins the match.',
+            ]},
+          ],
+        },
+        {
+          id: 'doubles',
+          title: '2v2 Doubles',
+          blocks: [
+            {kind: 'text', text: 'With **2v2 Doubles** turned on and **4 seats** filled, seats `1 & 3` form the Scarlet team and seats `2 & 4` form Indigo. Opposite ends throw each frame on odd vs even frames, sharing one team score and alternating honors cleanly.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Flick (default)', value: 'Swipe straight up from anywhere on the pitch — swipe direction sets horizontal aim and loft, and swipe speed sets power.'},
+              {label: 'Aim & Meter', value: 'Use arrow buttons or `A`/`D` and `W`/`S` to line up your aim, step laterally with Step Left/Right (`Q`/`E`), then hold **Throw** (or Space) and release inside the power meter.'},
+              {label: 'Board view (V)', value: 'Toggle **Pitcher / Board** view (or press `V`) anytime to judge blockers around the hole.'},
+            ]},
+          ],
+        },
+        {
+          id: 'wind',
+          title: 'Wind',
+          blocks: [
+            {kind: 'text', text: 'Hosts can set wind to **Off**, **Calm** (default gentle shifts), or **Breezy** (stronger gusts). Watch the wind ribbon in the HUD — wind stays constant across all 8 throws within a single frame and updates cleanly between frames.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'Turn clock',
+          blocks: [
+            {kind: 'text', text: 'Hosts pick **None**, **20s**, **30s** (default), or **45s** per throw (global rooms enforce a timer). Expiring the timer automatically throws an off-target foul bag.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Solo Practice & NotSoBots',
+          blocks: [
+            {kind: 'text', text: 'Choose **Vs NotSoBot** (1v1 or 2v2 Doubles against Easy, Normal, or Hard bots) or **Solo Practice** to throw uninterrupted 4-bag frames and track your best PPR and wins.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [
+            {kind: 'text', text: 'Room matches against human players or global NotSoBots award [game points](guide:game-points) by finishing place once at least **4 scored throws** are played.'},
+          ],
+        },
+      ],
+    },
     'pool': {
       title: 'Pool',
       summary: 'Two players, or two teams of two, take turns at a pool table seen from above. Pot your group and then the 8 in the pocket you call, or play 9-ball and pot the 9.',
@@ -3586,6 +3688,68 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Rooms & invites',
           blocks: [
             {kind: 'text', text: 'Squish Stack focuses on fast shared-seed races and personal bests with zero global Game Points wagering. Host a table and send a room invite straight from the lobby.'},
+          ],
+        },
+      ],
+    },
+    'dice-box': {
+      title: 'Dice Box',
+      summary: 'Roll tactile 3D polyhedral dice (d4–d20, d100, and brass d2 coin) by formula, grab-and-flick palm toss, or shaken cup with private slam and peek for 1–16 players.',
+      quick: [
+        'Build a hand from the bottom tray (**d4**, **d6**, **d6#**, **d8**, **d10**, **d100**, **d12**, **d20**, or **brass d2**) or open **Formulas** (`F`) to cast expressions like `2d20kh1+5`, `4d6dl1`, or `1d1000` Deathroll.',
+        'Click any settled die on the tray (or press **1–9**) to **Keep** it locked in the recessed brass rail while rerolling the rest.',
+        'Switch between **Auto** (one-tap `Space` throw), **Grab** (`G` / drag to scoop dice into your orbiting palm and flick), and **Shaker** (shake cup or lidded box, then **Tip & Spill** or **Slam** upside down).',
+        'When your cup is slammed upside down, hold **Peek (`P`)** to tilt a private `22°` crack beneath the lip that only you see, then tap **Lift Cup (`L`)** to reveal to the table.',
+        'Host **Shared Tray** (Free, Turns, or Host Spotlight) or **Table Cups** rooms for **1–16** seated players plus unlimited watchers.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Getting started & dice palette',
+          blocks: [
+            {kind: 'text', text: 'Open **Play solo** to roll anytime with customizable tray surfaces and dice finishes, or create a multiplayer room for **1–16 seated players**.'},
+            {kind: 'facts', items: [
+              {label: 'Full polyhedral set', value: 'Includes d4, pipped d6, numeral d6#, d8, d10 (`0–9`), percentile d100 (`00–90`), d12, d20 (with `6.`/`9.` underbars), and hammered brass d2 coin.'},
+              {label: 'Keep Rail', value: 'Click any rolled die on the 3D baize (or press `1–9`) to pin it for your next reroll (`Unlock` clears all locks).'},
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Auto-roll vs. Grab & Flick',
+          blocks: [
+            {kind: 'list', items: [
+              '**Auto Roll:** Press **Roll (`Space`)** or cast from **Formulas (`F`)** to spawn dice along a fresh tray entry arc.',
+              '**Grab & Flick (`G`):** Pick up dice directly off the baize or hold `Shift`/tap scoop to gather your hand into an orbiting mid-air palm cluster, swirl for angular spin, and release with swipe velocity.',
+            ]},
+          ],
+        },
+        {
+          id: 'shaker',
+          title: 'Shaker cup, slam & private peek',
+          blocks: [
+            {kind: 'list', items: [
+              '**Shaker Vessels:** Customize between **Leather Cup**, **Walnut Cup**, **Smoked Acrylic Cup**, and **Lidded Shaker Box**.',
+              '**Shake & Tip (`S`):** Shake with pointer drag, keyboard, or phone motion sensor (`Motion`), then **Tip & Spill** or **Open & Pour** onto the tray.',
+              '**Slam & Private Peek (`P` / `L`):** Slam the inverted cup onto the tray to hide the outcome from opponents. Hold **Peek (`P`)** to glimpse the `22°` crack visible only on your client while opponents only see your cup tilt; press **Lift Cup (`L`)** (or host **Reveal All**) to unveil.',
+            ]},
+          ],
+        },
+        {
+          id: 'formulas',
+          title: 'Formulas & Deathroll',
+          blocks: [
+            {kind: 'text', text: 'Click **Formulas (`F`)** to run safe tabletop expressions such as `2d20kh1+5` (Advantage), `2d20kl1` (Disadvantage), `4d6dl1` (drop lowest), `4d6!` (exploding), `8d6`, `d100`, or **Deathroll** countdown chains.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: '1–16 player tables & rooms',
+          blocks: [
+            {kind: 'list', items: [
+              '**Shared Tray:** Up to 16 seats share one 3D tray under **Free Roll**, **Pass Turn**, or **Host Spotlight**.',
+              '**Table Cups:** All 1–16 seated players hold independent private cups simultaneously — tap any seat crest chip in the top strip to inspect their cup, peeking indicator, or revealed dice. Unscored fun with zero Game Points wagering.',
+            ]},
           ],
         },
       ],
@@ -5252,6 +5416,211 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Linux and the apps in it are free software. Settings, **About**, has **Licences and source**: what Linux runs, each part’s licence, and where its complete source is, and how to get a copy.'},
           ],
+        },
+      ],
+    },
+
+    'tic-tac-toe': {
+      title: 'Tic-Tac-Toe',
+      summary: 'Three ways to line up three: Classic best-of series with an optional Vanish rule, Nested 3-size stacking cups, and Ultimate 9×9 meta-grids.',
+      quick: [
+        'Take turns placing X and O on your turn.',
+        'Classic plays best of 1, 3, or 5 rounds; turning on **Vanish** drops your oldest mark on every fourth move.',
+        'Nested stacks Small, Medium, and Large cups—uncovering an opponent line loses immediately.',
+        'Ultimate sends your opponent to the mini-board matching the cell you picked.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a game',
+          blocks: [{kind: 'text', text: 'Open a Tic-Tac-Toe room for two players, challenge NotSoBot, or play local Pass & Play.'}],
+        },
+        {
+          id: 'classic',
+          title: 'Classic & Vanish',
+          blocks: [{kind: 'text', text: 'First to 3 in a row wins the sub-round. In **Vanish**, each player keeps at most 3 marks on the board—the oldest fades when your 4th lands.'}],
+        },
+        {
+          id: 'nested',
+          title: 'Nested cups',
+          blocks: [{kind: 'text', text: 'Place a piece from your S · M · L reserve or slide an exposed piece onto an empty square or smaller cup. Never lift a piece that uncovers a complete opponent line.'}],
+        },
+        {
+          id: 'ultimate',
+          title: 'Ultimate 9×9',
+          blocks: [{kind: 'text', text: 'Win mini-boards to claim squares on the macro 3×3 grid. Landing on a closed mini-board frees your opponent to pick any open mini-board.'}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Modes', value: 'Classic, Nested, Ultimate'}, {label: 'Series', value: 'Best of 1, 3, or 5 (Ultimate plays Best of 1)'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'Scored matches require at least 8 total moves in series/Ultimate or 5 in Best of 1.'}],
+        },
+      ],
+    },
+
+    'reversi': {
+      title: 'Reversi',
+      summary: 'Trap enemy discs between your own along straight or diagonal lines to flip them in 8×8 or 6×6.',
+      quick: [
+        'Place a disc so at least one line of opponent discs sits directly between your new disc and another of your discs.',
+        'Every bracketed disc in all eight directions flips to your colour.',
+        'If you have no legal move, your turn passes automatically.',
+        'Most discs when neither player can move wins.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [{kind: 'text', text: 'Pick 8×8 (classic) or 6×6 (quick). Dark always moves first.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Sandwiching & flips',
+          blocks: [{kind: 'text', text: 'Legal squares show a centered pip guide. Flipping in multiple rays at once swings control dramatically.'}],
+        },
+        {
+          id: 'corners',
+          title: 'Corners & edges',
+          blocks: [{kind: 'text', text: 'Corners can never be flipped once claimed—avoid feeding the adjacent diagonal X-squares.'}],
+        },
+        {
+          id: 'passing',
+          title: 'Automatic passing',
+          blocks: [{kind: 'text', text: 'Whenever a player has zero valid moves, the board notifies the table and keeps play moving.'}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Board sizes', value: '8×8 or 6×6'}, {label: 'Turn clock', value: '15s default, 30s, 60s, or off in server rooms'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'Scored matches need at least 14 moves on 8×8 or 10 on 6×6.'}],
+        },
+      ],
+    },
+
+    'martial-grid': {
+      title: '5×5 Martial Grid',
+      summary: 'Tactical 5×5 arena duel with a 5-card rotating Stance pool: capture the enemy Master or step onto their Shrine.',
+      quick: [
+        'Each match deals 5 of 16 Stance cards: 2 per player and 1 neutral swap card.',
+        'Pick one of your 2 Stance cards and move any of your pieces by one of its relative jumps.',
+        'After moving, the card you played trades places with the neutral swap card.',
+        'Win by capturing the opponent **Master** or landing your Master on their **Shrine**.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Setup & first turn',
+          blocks: [{kind: 'text', text: 'Both sides start with 1 Master on their back-center Shrine flanked by 4 Students. The corner stamp on the center swap card decides who moves first.'}],
+        },
+        {
+          id: 'stances',
+          title: 'Reading & cycling Stances',
+          blocks: [{kind: 'text', text: 'Every Stance mini-grid shows your piece at center and valid offsets relative to facing forward. Your used card passes into the swap slot, then rotates into your opponent’s hand next turn.'}],
+        },
+        {
+          id: 'winning',
+          title: 'Way of Stone & Way of the Shrine',
+          blocks: [{kind: 'text', text: 'Land any piece on the rival Master, or move your Master onto the opponent’s glowing brass Shrine.'}],
+        },
+        {
+          id: 'passing',
+          title: 'Forced passes & repetition',
+          blocks: [{kind: 'text', text: 'You may pass (trading a card) only when neither card has a legal move. Repeating the exact same board and card state three times draws.'}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Turn clock', value: '30s default (15s / 60s / off)'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & bots',
+          blocks: [{kind: 'text', text: 'Supports room matches, NotSoBot AI in three difficulties, and Pass & Play.'}],
+        },
+      ],
+    },
+
+    'wall-maze': {
+      title: 'Wall Maze',
+      summary: 'Race your pawn to the opposite row while carving horizontal and vertical walls—without ever sealing either path.',
+      quick: [
+        'On your turn, either **move your pawn** one step or **place a wall** (up to 10 in 9×9, 6 in 7×7).',
+        'Jump straight over an adjacent opponent pawn, or step diagonally to either side when a wall blocks behind them.',
+        'Walls span two squares horizontally or vertically and cannot overlap or cross.',
+        'You can never place a wall that cuts off the last open path to either goal row.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Race to the far row',
+          blocks: [{kind: 'text', text: 'Both pawns start at the center of opposite edges facing their far goal row.'}],
+        },
+        {
+          id: 'moving',
+          title: 'Steps, jumps & flanks',
+          blocks: [{kind: 'text', text: 'Select **Move** to see every legal destination. Facing an adjacent rival lets you vault right over them.'}],
+        },
+        {
+          id: 'walls',
+          title: 'Placing & previewing walls',
+          blocks: [{kind: 'text', text: 'Switch to **Place Wall**, toggle **H / V**, tap any intersection to preview a ghost wall (red if it blocks a path), then press **Confirm Wall**.'}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Board sizes', value: '9×9 (10 walls each) or 7×7 Quick (6 walls each)'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'Matches need at least 6 total moves to score.'}],
+        },
+      ],
+    },
+
+    'chute-sort': {
+      title: 'Chute Sort',
+      summary: 'Slide matching ivory tile runs across angled chutes, park key pieces in holding pockets, uncover hidden ? tiles, and beat Par.',
+      quick: [
+        'Slide a chute’s top contiguous matching run onto a matching top tile or an empty chute.',
+        'Lower tiles start face-down as `?` and reveal automatically once uncovered.',
+        'Park up to one exposed top tile in each open **Pocket** above the tray.',
+        'Fill a chute completely with one revealed kind to lock it in.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Sorting the tray',
+          blocks: [{kind: 'text', text: 'Every puzzle deals a verified solvable board. Tap a source chute or pocket, then tap its destination.'}],
+        },
+        {
+          id: 'sliding',
+          title: 'Runs & face-down tiles',
+          blocks: [{kind: 'text', text: 'Moving clears as many matching face-up tiles from the top of the chute as fit in the destination.'}],
+        },
+        {
+          id: 'pockets',
+          title: 'Holding pockets & Undo',
+          blocks: [{kind: 'text', text: 'Pockets hold a single tile out of the way. Use **Undo** freely or press **Hint** for a solver-backed step.'}],
+        },
+        {
+          id: 'presets',
+          title: 'Presets & Par stars',
+          blocks: [{kind: 'facts', items: [{label: 'Quick', value: '7×8 chutes, 6 kinds, 2 pockets'}, {label: 'Classic', value: '10×12 chutes, 9 kinds, 2 pockets'}, {label: 'Tight', value: '10×12 chutes, 9 kinds, 1 pocket'}]}],
+        },
+        {
+          id: 'daily',
+          title: 'Daily challenge',
+          blocks: [{kind: 'text', text: 'A shared deterministic Classic puzzle rotates every UTC midnight with streak & star tracking.'}],
         },
       ],
     },

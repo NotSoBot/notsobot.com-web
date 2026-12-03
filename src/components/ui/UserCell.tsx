@@ -6,6 +6,7 @@ import { userDisplayTag } from '@/lib/discord';
 import { cn } from '@/lib/utils';
 
 import { CopyableValue } from './CopyableValue';
+import { PremiumBadge, premiumTierFromUser } from './PremiumBadge';
 import { UserAvatar } from './UserAvatar';
 
 
@@ -22,6 +23,7 @@ export function UserCell({ user, fallbackId, size = 'md', to }: {user: AdminUser
     );
   }
   const name = userDisplayTag(user);
+  const tier = premiumTierFromUser(user);
   const avatar = (
     <UserAvatar
       user={user}
@@ -37,6 +39,7 @@ export function UserCell({ user, fallbackId, size = 'md', to }: {user: AdminUser
         <span className='min-w-0'>
           <Link to={to} title='Open in users' className='group/user relative z-10 flex min-w-0 items-center gap-1 text-sm font-medium text-white underline-offset-2 hover:underline'>
             <span className='truncate'>{name}</span>
+            <PremiumBadge tier={tier} variant='mark'/>
             <ArrowUpRight aria-hidden className='size-3.5 shrink-0 text-subtle transition-colors group-hover/user:text-brand-text'/>
           </Link>
           <CopyableValue value={user.id} truncate={0} className='relative z-10 max-w-full'/>
@@ -48,7 +51,10 @@ export function UserCell({ user, fallbackId, size = 'md', to }: {user: AdminUser
     <span className='flex min-w-0 items-center gap-2'>
       {avatar}
       <span className='min-w-0'>
-        <span className='block truncate text-sm font-medium text-white'>{name}</span>
+        <span className='flex min-w-0 items-center gap-1 text-sm font-medium text-white'>
+          <span className='truncate'>{name}</span>
+          <PremiumBadge tier={tier} variant='mark'/>
+        </span>
         <span className='block truncate font-mono text-xs text-subtle'>{user.id}</span>
       </span>
     </span>

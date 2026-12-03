@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.28"/></filter><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#5b4d3f"/>
+    <g filter="url(#s)"><rect x="64" y="64" width="384" height="384" rx="40" fill="#1d2026"/></g>
+    <rect x="64" y="64" width="384" height="384" rx="40" fill="none" stroke="#313640" stroke-width="4"/>
+    <!-- Stone maze cells -->
+    <g fill="#2b303a">
+      <rect x="104" y="104" width="88" height="88" rx="14"/>
+      <rect x="212" y="104" width="88" height="88" rx="14"/>
+      <rect x="320" y="104" width="88" height="88" rx="14"/>
+      <rect x="104" y="212" width="88" height="88" rx="14"/>
+      <rect x="212" y="212" width="88" height="88" rx="14"/>
+      <rect x="320" y="212" width="88" height="88" rx="14"/>
+      <rect x="104" y="320" width="88" height="88" rx="14"/>
+      <rect x="212" y="320" width="88" height="88" rx="14"/>
+      <rect x="320" y="320" width="88" height="88" rx="14"/>
+    </g>
+    <!-- Timber walls -->
+    <rect x="98" y="192" width="208" height="20" rx="10" fill="#e59b38"/>
+    <rect x="300" y="194" width="20" height="214" rx="10" fill="#e59b38"/>
+    <!-- Pawns -->
+    <circle cx="148" cy="368" r="32" fill="#467ec2" stroke="#e8f1fc" stroke-width="6"/>
+    <circle cx="364" cy="152" r="32" fill="#d95348" stroke="#fceae8" stroke-width="6"/>
+  </g>
+</svg>

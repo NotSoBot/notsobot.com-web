@@ -55,6 +55,8 @@ export const Settings = {
   'settings.display.slash_hint': 'Ephemeral replies are only visible to you.',
   'settings.display.post_gallery': 'Posts with several images or videos',
   'settings.display.post_gallery_hint': 'For .embed, .download and auto-embeds of your links. Server default, then a gallery.',
+  'settings.display.premium_badge': 'Show my NotSoPremium badge publicly',
+  'settings.display.premium_badge_hint': 'Shows your active NotSoPremium tier badge on leaderboards, tags, templates and game lobbies. Always visible to you.',
   'settings.autoembed.title': 'Auto-embed',
   'settings.autoembed.description': 'A message of yours whose only link is to a post gets its video or images posted, like .dl. In your DMs with NotSoBot and in servers NotSoBot is in that allow it, the server’s own auto-embed sites go first.',
   'settings.autoembed.text': 'Include the post’s text',

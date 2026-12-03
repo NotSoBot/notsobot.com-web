@@ -167,6 +167,12 @@ export const Games = {
   'games.settings.bowling_meter': 'Aim & Meter',
   'games.settings.bowling_flick_hint': 'Swipe up on the lane: release line and swipe angle aim, and swipe speed sets power.',
   'games.settings.bowling_meter_hint': 'Aim your line and hook angle on the lane, then hold and release on the swing power meter.',
+  'games.settings.cornhole': 'Cornhole',
+  'games.settings.cornhole_throw': 'Throw',
+  'games.settings.cornhole_flick': 'Flick',
+  'games.settings.cornhole_meter': 'Aim & Meter',
+  'games.settings.cornhole_flick_hint': 'Swipe up on the pitch: lateral aim sets target line and swipe speed sets power.',
+  'games.settings.cornhole_meter_hint': 'Fine-tune aim and loft with buttons or keys, then hold and release on the swing power meter.',
   // the Discord profile switch (ProfileStatusSection): the permission for the profile line, the shell's (src/activity/shell.ts `profileStatus`)
   'games.settings.profile': 'Discord profile',
   'games.settings.profile_status': 'Show what I’m doing on my Discord profile',
@@ -317,8 +323,14 @@ export const Games = {
   'games.lentilSort.title': 'Lentil Sort',
   'games.scratchOffs.title': 'Scratch Offs',
   'games.squishStack.title': 'Squish Stack',
+  'games.diceBox.title': 'Dice Box',
   'games.starClusterBall.title': 'Star Cluster Ball',
   'games.bowling.title': 'Bowling',
+  'games.cornhole.title': 'Cornhole',
+  'games.ticTacToe.title': 'Tic-Tac-Toe',
+  'games.reversi.title': 'Reversi',
+  'games.martialGrid.title': '5×5 Martial Grid',
+  'games.wallMaze.title': 'Wall Maze',
   'games.retro.title': 'Retro',
 
   // Letter Trail (src/activity-games/LetterTrail.tsx)

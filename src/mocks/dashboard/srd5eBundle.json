@@ -1,0 +1,7840 @@
+{
+  "manifest": {
+    "version": "1.0.0",
+    "srd_version": "5.1",
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "srd_url": "https://dnd.wizards.com/resources/systems-reference-document",
+    "attribution": "This work includes material taken from the System Reference Document 5.1 (\u201cSRD 5.1\u201d) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+    "product_identity_notice": "Excludes all non-SRD trademarks, trade dress, and Product Identity creature or proper-noun spell names.",
+    "categories": [
+      "ancestries",
+      "classes",
+      "backgrounds",
+      "feats",
+      "equipment",
+      "spells",
+      "conditions",
+      "monsters"
+    ]
+  },
+  "ancestries": [
+    {
+      "id": "dwarf",
+      "name": "Dwarf",
+      "source": "SRD 5.1",
+      "size": "Medium",
+      "speed": 25,
+      "darkvision": 60,
+      "ability_bonuses": {
+        "con": 2
+      },
+      "languages": [
+        "Common",
+        "Dwarvish"
+      ],
+      "weapon_proficiencies": [
+        "battleaxe",
+        "handaxe",
+        "light_hammer",
+        "warhammer"
+      ],
+      "armor_proficiencies": [],
+      "skills": [],
+      "traits": [
+        {
+          "name": "Dwarven Resilience",
+          "summary": "Advantage on saving throws against poison, and resistance against poison damage."
+        },
+        {
+          "name": "Stonecunning",
+          "summary": "Double proficiency bonus on History checks related to the origin of stonework."
+        }
+      ],
+      "subraces": [
+        {
+          "id": "hill_dwarf",
+          "name": "Hill Dwarf",
+          "ability_bonuses": {
+            "wis": 1
+          },
+          "hp_per_level_bonus": 1,
+          "traits": [
+            {
+              "name": "Dwarven Toughness",
+              "summary": "Hit point maximum increases by 1, and increases by 1 every time you gain a level."
+            }
+          ]
+        },
+        {
+          "id": "mountain_dwarf",
+          "name": "Mountain Dwarf",
+          "ability_bonuses": {
+            "str": 2
+          },
+          "armor_proficiencies": [
+            "light",
+            "medium"
+          ],
+          "traits": [
+            {
+              "name": "Dwarven Armor Training",
+              "summary": "Proficiency with light and medium armor."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elf",
+      "name": "Elf",
+      "source": "SRD 5.1",
+      "size": "Medium",
+      "speed": 30,
+      "darkvision": 60,
+      "ability_bonuses": {
+        "dex": 2
+      },
+      "languages": [
+        "Common",
+        "Elvish"
+      ],
+      "weapon_proficiencies": [],
+      "armor_proficiencies": [],
+      "skills": [
+        "perception"
+      ],
+      "traits": [
+        {
+          "name": "Fey Ancestry",
+          "summary": "Advantage on saving throws against being charmed, and magic cannot put you to sleep."
+        },
+        {
+          "name": "Trance",
+          "summary": "Meditate for 4 hours a day instead of sleeping 8 hours."
+        }
+      ],
+      "subraces": [
+        {
+          "id": "high_elf",
+          "name": "High Elf",
+          "ability_bonuses": {
+            "int": 1
+          },
+          "weapon_proficiencies": [
+            "longsword",
+            "shortsword",
+            "shortbow",
+            "longbow"
+          ],
+          "extra_cantrip": true,
+          "traits": [
+            {
+              "name": "Cantrip",
+              "summary": "Know one wizard cantrip of your choice; Intelligence is its spellcasting ability."
+            }
+          ]
+        },
+        {
+          "id": "wood_elf",
+          "name": "Wood Elf",
+          "ability_bonuses": {
+            "wis": 1
+          },
+          "speed_override": 35,
+          "weapon_proficiencies": [
+            "longsword",
+            "shortsword",
+            "shortbow",
+            "longbow"
+          ],
+          "traits": [
+            {
+              "name": "Mask of the Wild",
+              "summary": "Can attempt to hide even when only lightly obscured by foliage, heavy rain, mist, or snow."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "halfling",
+      "name": "Halfling",
+      "source": "SRD 5.1",
+      "size": "Small",
+      "speed": 25,
+      "darkvision": 0,
+      "ability_bonuses": {
+        "dex": 2
+      },
+      "languages": [
+        "Common",
+        "Halfling"
+      ],
+      "weapon_proficiencies": [],
+      "armor_proficiencies": [],
+      "skills": [],
+      "traits": [
+        {
+          "name": "Lucky",
+          "summary": "When you roll a 1 on the d20 for an attack roll, ability check, or saving throw, reroll and use the new roll."
+        },
+        {
+          "name": "Brave",
+          "summary": "Advantage on saving throws against being frightened."
+        },
+        {
+          "name": "Halfling Nimbleness",
+          "summary": "Can move through the space of any creature that is of a size larger than yours."
+        }
+      ],
+      "subraces": [
+        {
+          "id": "lightfoot",
+          "name": "Lightfoot Halfling",
+          "ability_bonuses": {
+            "cha": 1
+          },
+          "traits": [
+            {
+              "name": "Naturally Stealthy",
+              "summary": "Can attempt to hide even when obscured only by a creature at least one size larger than you."
+            }
+          ]
+        },
+        {
+          "id": "stout",
+          "name": "Stout Halfling",
+          "ability_bonuses": {
+            "con": 1
+          },
+          "traits": [
+            {
+              "name": "Stout Resilience",
+              "summary": "Advantage on saving throws against poison, and resistance against poison damage."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "human",
+      "name": "Human",
+      "source": "SRD 5.1",
+      "size": "Medium",
+      "speed": 30,
+      "darkvision": 0,
+      "ability_bonuses": {
+        "str": 1,
+        "dex": 1,
+        "con": 1,
+        "int": 1,
+        "wis": 1,
+        "cha": 1
+      },
+      "languages": [
+        "Common"
+      ],
+      "extra_languages": 1,
+      "weapon_proficiencies": [],
+      "armor_proficiencies": [],
+      "skills": [],
+      "traits": [
+        {
+          "name": "Versatile Heritage",
+          "summary": "All six ability scores increase by 1, plus one extra language of choice."
+        }
+      ],
+      "subraces": []
+    },
+    {
+      "id": "dragonborn",
+      "name": "Dragonborn",
+      "source": "SRD 5.1",
+      "size": "Medium",
+      "speed": 30,
+      "darkvision": 0,
+      "ability_bonuses": {
+        "str": 2,
+        "cha": 1
+      },
+      "languages": [
+        "Common",
+        "Draconic"
+      ],
+      "weapon_proficiencies": [],
+      "armor_proficiencies": [],
+      "skills": [],
+      "traits": [
+        {
+          "name": "Draconic Ancestry",
+          "summary": "Choose a dragon type determining your Breath Weapon shape and damage resistance."
+        },
+        {
+          "name": "Breath Weapon",
+          "summary": "Exhale destructive energy once per short or long rest (2d6 scaling to 5d6, DC 8 + CON mod + Prof)."
+        }
+      ],
+      "subraces": []
+    },
+    {
+      "id": "gnome",
+      "name": "Gnome",
+      "source": "SRD 5.1",
+      "size": "Small",
+      "speed": 25,
+      "darkvision": 60,
+      "ability_bonuses": {
+        "int": 2
+      },
+      "languages": [
+        "Common",
+        "Gnomish"
+      ],
+      "weapon_proficiencies": [],
+      "armor_proficiencies": [],
+      "skills": [],
+      "traits": [
+        {
+          "name": "Gnome Cunning",
+          "summary": "Advantage on all Intelligence, Wisdom, and Charisma saving throws against magic."
+        }
+      ],
+      "subraces": [
+        {
+          "id": "rock_gnome",
+          "name": "Rock Gnome",
+          "ability_bonuses": {
+            "con": 1
+          },
+          "traits": [
+            {
+              "name": "Artificer's Lore",
+              "summary": "Add twice proficiency bonus to History checks about magic items, alchemical objects, or devices."
+            },
+            {
+              "name": "Tinker",
+              "summary": "Proficiency with tinker's tools; can assemble tiny clockwork curiosities."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "half_elf",
+      "name": "Half-Elf",
+      "source": "SRD 5.1",
+      "size": "Medium",
+      "speed": 30,
+      "darkvision": 60,
+      "ability_bonuses": {
+        "cha": 2
+      },
+      "flexible_bonuses": {
+        "count": 2,
+        "amount": 1,
+        "exclude": [
+          "cha"
+        ]
+      },
+      "languages": [
+        "Common",
+        "Elvish"
+      ],
+      "extra_languages": 1,
+      "weapon_proficiencies": [],
+      "armor_proficiencies": [],
+      "skills": [],
+      "extra_skills": 2,
+      "traits": [
+        {
+          "name": "Fey Ancestry",
+          "summary": "Advantage on saving throws against being charmed, and magic cannot put you to sleep."
+        },
+        {
+          "name": "Skill Versatility",
+          "summary": "Gain proficiency in two skills of your choice."
+        }
+      ],
+      "subraces": []
+    },
+    {
+      "id": "half_orc",
+      "name": "Half-Orc",
+      "source": "SRD 5.1",
+      "size": "Medium",
+      "speed": 30,
+      "darkvision": 60,
+      "ability_bonuses": {
+        "str": 2,
+        "con": 1
+      },
+      "languages": [
+        "Common",
+        "Orc"
+      ],
+      "weapon_proficiencies": [],
+      "armor_proficiencies": [],
+      "skills": [
+        "intimidation"
+      ],
+      "traits": [
+        {
+          "name": "Relentless Endurance",
+          "summary": "Once per long rest, when reduced to 0 HP but not killed outright, drop to 1 HP instead."
+        },
+        {
+          "name": "Savage Attacks",
+          "summary": "When you score a critical hit with a melee weapon attack, roll one additional weapon damage die."
+        }
+      ],
+      "subraces": []
+    },
+    {
+      "id": "tiefling",
+      "name": "Tiefling",
+      "source": "SRD 5.1",
+      "size": "Medium",
+      "speed": 30,
+      "darkvision": 60,
+      "ability_bonuses": {
+        "cha": 2,
+        "int": 1
+      },
+      "languages": [
+        "Common",
+        "Infernal"
+      ],
+      "weapon_proficiencies": [],
+      "armor_proficiencies": [],
+      "skills": [],
+      "traits": [
+        {
+          "name": "Hellish Resistance",
+          "summary": "Resistance to fire damage."
+        },
+        {
+          "name": "Infernal Legacy",
+          "summary": "Know the Thaumaturgy cantrip; gain Hellish Rebuke at 3rd level and Darkness at 5th level."
+        }
+      ],
+      "subraces": []
+    }
+  ],
+  "classes": [
+    {
+      "id": "barbarian",
+      "name": "Barbarian",
+      "source": "SRD 5.1",
+      "hit_die": 12,
+      "primary_abilities": [
+        "str",
+        "con"
+      ],
+      "saving_throws": [
+        "str",
+        "con"
+      ],
+      "armor_proficiencies": [
+        "light",
+        "medium",
+        "shields"
+      ],
+      "weapon_proficiencies": [
+        "simple",
+        "martial"
+      ],
+      "tool_proficiencies": [],
+      "skill_choices": {
+        "count": 2,
+        "options": [
+          "animal_handling",
+          "athletics",
+          "intimidation",
+          "nature",
+          "perception",
+          "survival"
+        ]
+      },
+      "spellcasting": {
+        "ability": null,
+        "progression": "none",
+        "prep_mode": "none",
+        "ritual": false
+      },
+      "subclass_level": 3,
+      "subclasses": [
+        {
+          "id": "berserker",
+          "name": "Path of the Berserker",
+          "summary": "Channel untrammeled fury into Frenzy bonus melee attacks and fearless battle focus."
+        }
+      ],
+      "recommended_starter": {
+        "ancestry_id": "half_orc",
+        "subrace_id": null,
+        "background_id": "outlander",
+        "abilities": {
+          "str": 15,
+          "dex": 13,
+          "con": 14,
+          "int": 8,
+          "wis": 12,
+          "cha": 10
+        },
+        "skills": [
+          "athletics",
+          "survival",
+          "intimidation",
+          "perception"
+        ],
+        "weapon_sets": [
+          {
+            "label": "Set 1 \u2014 Greataxe",
+            "main_hand": "greataxe",
+            "off_hand": null,
+            "shield": false
+          },
+          {
+            "label": "Set 2 \u2014 Javelins",
+            "main_hand": "javelin",
+            "off_hand": null,
+            "shield": false
+          }
+        ],
+        "armor_id": null,
+        "gear_ids": [
+          "explorers_pack"
+        ],
+        "cantrips": [],
+        "spells": [],
+        "blurb": "Unarmored frontline juggernaut hitting hard with a greataxe and Unarmored Defense."
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "rages": 2,
+          "rage_damage": 2,
+          "features": [
+            "Rage, Unarmored Defense"
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "rages": 2,
+          "rage_damage": 2,
+          "features": [
+            "Reckless Attack, Danger Sense"
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "rages": 3,
+          "rage_damage": 2,
+          "features": [
+            "Primal Path (Berserker)"
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "rages": 3,
+          "rage_damage": 2,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "rages": 3,
+          "rage_damage": 2,
+          "features": [
+            "Extra Attack, Fast Movement"
+          ]
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "rages": 4,
+          "rage_damage": 2,
+          "features": []
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "rages": 4,
+          "rage_damage": 2,
+          "features": [
+            "Feral Instinct"
+          ]
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "rages": 4,
+          "rage_damage": 2,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "rages": 4,
+          "rage_damage": 3,
+          "features": [
+            "Brutal Critical (1 die)"
+          ]
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "rages": 4,
+          "rage_damage": 3,
+          "features": []
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "rages": 4,
+          "rage_damage": 3,
+          "features": [
+            "Relentless Rage"
+          ]
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "rages": 5,
+          "rage_damage": 3,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "rages": 5,
+          "rage_damage": 3,
+          "features": []
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "rages": 5,
+          "rage_damage": 3,
+          "features": []
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "rages": 5,
+          "rage_damage": 3,
+          "features": [
+            "Persistent Rage"
+          ]
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "rages": 5,
+          "rage_damage": 4,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "rages": 6,
+          "rage_damage": 4,
+          "features": []
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "rages": 6,
+          "rage_damage": 4,
+          "features": []
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "rages": 6,
+          "rage_damage": 4,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "rages": 99,
+          "rage_damage": 4,
+          "features": [
+            "Primal Champion (+4 STR & CON)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bard",
+      "name": "Bard",
+      "source": "SRD 5.1",
+      "hit_die": 8,
+      "primary_abilities": [
+        "cha",
+        "dex"
+      ],
+      "saving_throws": [
+        "dex",
+        "cha"
+      ],
+      "armor_proficiencies": [
+        "light"
+      ],
+      "weapon_proficiencies": [
+        "simple",
+        "hand_crossbow",
+        "longsword",
+        "rapier",
+        "shortsword"
+      ],
+      "tool_proficiencies": [
+        "three musical instruments"
+      ],
+      "skill_choices": {
+        "count": 3,
+        "options": [
+          "acrobatics",
+          "animal_handling",
+          "arcana",
+          "athletics",
+          "deception",
+          "history",
+          "insight",
+          "intimidation",
+          "investigation",
+          "medicine",
+          "nature",
+          "perception",
+          "performance",
+          "persuasion",
+          "religion",
+          "sleight_of_hand",
+          "stealth",
+          "survival"
+        ]
+      },
+      "spellcasting": {
+        "ability": "cha",
+        "progression": "full",
+        "prep_mode": "known",
+        "ritual": true
+      },
+      "subclass_level": 3,
+      "subclasses": [
+        {
+          "id": "lore",
+          "name": "College of Lore",
+          "summary": "Wield Cutting Words to turn enemy rolls awry and harvest Magical Secrets from any tradition."
+        }
+      ],
+      "recommended_starter": {
+        "ancestry_id": "half_elf",
+        "subrace_id": null,
+        "background_id": "entertainer",
+        "abilities": {
+          "str": 8,
+          "dex": 14,
+          "con": 13,
+          "int": 10,
+          "wis": 12,
+          "cha": 15
+        },
+        "skills": [
+          "persuasion",
+          "performance",
+          "acrobatics",
+          "insight",
+          "deception"
+        ],
+        "weapon_sets": [
+          {
+            "label": "Set 1 \u2014 Rapier",
+            "main_hand": "rapier",
+            "off_hand": null,
+            "shield": false
+          },
+          {
+            "label": "Set 2 \u2014 Dagger & Lute",
+            "main_hand": "dagger",
+            "off_hand": null,
+            "shield": false
+          }
+        ],
+        "armor_id": "leather",
+        "gear_ids": [
+          "explorers_pack"
+        ],
+        "cantrips": [
+          "vicious_mockery",
+          "minor_illusion"
+        ],
+        "spells": [
+          "healing_word",
+          "faerie_fire",
+          "sleep",
+          "cure_wounds"
+        ],
+        "blurb": "Inspire allies, mock foes at range, and back up any party gap."
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            2
+          ],
+          "bardic_inspiration": "d6",
+          "cantrips_known": 2,
+          "spells_known": 4,
+          "features": [
+            "Bardic Inspiration (d6), Spellcasting"
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            3
+          ],
+          "bardic_inspiration": "d6",
+          "cantrips_known": 2,
+          "spells_known": 5,
+          "features": [
+            "Jack of All Trades, Song of Rest (d6)"
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            4,
+            2
+          ],
+          "bardic_inspiration": "d6",
+          "cantrips_known": 2,
+          "spells_known": 6,
+          "features": [
+            "Bard College (Lore), Expertise"
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            4,
+            3
+          ],
+          "bardic_inspiration": "d6",
+          "cantrips_known": 3,
+          "spells_known": 7,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            2
+          ],
+          "bardic_inspiration": "d8",
+          "cantrips_known": 3,
+          "spells_known": 8,
+          "features": [
+            "Font of Inspiration"
+          ]
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            3
+          ],
+          "bardic_inspiration": "d8",
+          "cantrips_known": 3,
+          "spells_known": 9,
+          "features": [
+            "Countercharm, Additional Magical Secrets"
+          ]
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1
+          ],
+          "bardic_inspiration": "d8",
+          "cantrips_known": 3,
+          "spells_known": 10,
+          "features": []
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2
+          ],
+          "bardic_inspiration": "d8",
+          "cantrips_known": 3,
+          "spells_known": 11,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1
+          ],
+          "bardic_inspiration": "d8",
+          "cantrips_known": 3,
+          "spells_known": 12,
+          "features": []
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2
+          ],
+          "bardic_inspiration": "d10",
+          "cantrips_known": 4,
+          "spells_known": 14,
+          "features": [
+            "Magical Secrets"
+          ]
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1
+          ],
+          "bardic_inspiration": "d10",
+          "cantrips_known": 4,
+          "spells_known": 15,
+          "features": []
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1
+          ],
+          "bardic_inspiration": "d10",
+          "cantrips_known": 4,
+          "spells_known": 16,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1
+          ],
+          "bardic_inspiration": "d10",
+          "cantrips_known": 4,
+          "spells_known": 17,
+          "features": []
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1
+          ],
+          "bardic_inspiration": "d10",
+          "cantrips_known": 4,
+          "spells_known": 19,
+          "features": []
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "bardic_inspiration": "d12",
+          "cantrips_known": 4,
+          "spells_known": 20,
+          "features": []
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "bardic_inspiration": "d12",
+          "cantrips_known": 4,
+          "spells_known": 21,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bardic_inspiration": "d12",
+          "cantrips_known": 4,
+          "spells_known": 22,
+          "features": []
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bardic_inspiration": "d12",
+          "cantrips_known": 4,
+          "spells_known": 22,
+          "features": []
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "bardic_inspiration": "d12",
+          "cantrips_known": 4,
+          "spells_known": 22,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "bardic_inspiration": "d12",
+          "cantrips_known": 4,
+          "spells_known": 22,
+          "features": [
+            "Superior Inspiration"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cleric",
+      "name": "Cleric",
+      "source": "SRD 5.1",
+      "hit_die": 8,
+      "primary_abilities": [
+        "wis",
+        "con"
+      ],
+      "saving_throws": [
+        "wis",
+        "cha"
+      ],
+      "armor_proficiencies": [
+        "light",
+        "medium",
+        "shields"
+      ],
+      "weapon_proficiencies": [
+        "simple"
+      ],
+      "tool_proficiencies": [],
+      "skill_choices": {
+        "count": 2,
+        "options": [
+          "history",
+          "insight",
+          "medicine",
+          "persuasion",
+          "religion"
+        ]
+      },
+      "spellcasting": {
+        "ability": "wis",
+        "progression": "full",
+        "prep_mode": "prepared",
+        "ritual": true
+      },
+      "subclass_level": 1,
+      "subclasses": [
+        {
+          "id": "life",
+          "name": "Life Domain",
+          "summary": "Heavy armor proficiency, Disciple of Life boosted healing, and Preserve Life Channel Divinity."
+        }
+      ],
+      "recommended_starter": {
+        "ancestry_id": "dwarf",
+        "subrace_id": "hill_dwarf",
+        "background_id": "acolyte",
+        "abilities": {
+          "str": 14,
+          "dex": 10,
+          "con": 13,
+          "int": 8,
+          "wis": 15,
+          "cha": 12
+        },
+        "skills": [
+          "insight",
+          "religion",
+          "medicine",
+          "persuasion"
+        ],
+        "weapon_sets": [
+          {
+            "label": "Set 1 \u2014 Mace & Shield",
+            "main_hand": "mace",
+            "off_hand": null,
+            "shield": true
+          },
+          {
+            "label": "Set 2 \u2014 Light Crossbow",
+            "main_hand": "light_crossbow",
+            "off_hand": null,
+            "shield": false
+          }
+        ],
+        "armor_id": "chain_mail",
+        "gear_ids": [
+          "holy_symbol",
+          "explorers_pack"
+        ],
+        "cantrips": [
+          "sacred_flame",
+          "guidance",
+          "thaumaturgy"
+        ],
+        "spells": [
+          "bless",
+          "cure_wounds",
+          "healing_word",
+          "guiding_bolt"
+        ],
+        "blurb": "Armored Life Domain stalwart keeping the whole squad standing with Bless and enhanced heals."
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            2
+          ],
+          "cantrips_known": 3,
+          "channel_divinity": 1,
+          "features": [
+            "Divine Domain (Life), Heavy Armor"
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            3
+          ],
+          "cantrips_known": 3,
+          "channel_divinity": 1,
+          "features": [
+            "Channel Divinity (Turn Undead, Preserve Life)"
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            4,
+            2
+          ],
+          "cantrips_known": 3,
+          "channel_divinity": 1,
+          "features": []
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            4,
+            3
+          ],
+          "cantrips_known": 4,
+          "channel_divinity": 1,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            2
+          ],
+          "cantrips_known": 4,
+          "channel_divinity": 1,
+          "features": [
+            "Destroy Undead (CR 1/2)"
+          ]
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            3
+          ],
+          "cantrips_known": 4,
+          "channel_divinity": 2,
+          "features": []
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1
+          ],
+          "cantrips_known": 4,
+          "channel_divinity": 2,
+          "features": []
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2
+          ],
+          "cantrips_known": 4,
+          "channel_divinity": 2,
+          "features": [
+            "Ability Score Improvement",
+            "Divine Strike (+1d8 radiant)"
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1
+          ],
+          "cantrips_known": 4,
+          "channel_divinity": 2,
+          "features": []
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2
+          ],
+          "cantrips_known": 5,
+          "channel_divinity": 2,
+          "features": [
+            "Divine Intervention"
+          ]
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1
+          ],
+          "cantrips_known": 5,
+          "channel_divinity": 2,
+          "features": []
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1
+          ],
+          "cantrips_known": 5,
+          "channel_divinity": 2,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1
+          ],
+          "cantrips_known": 5,
+          "channel_divinity": 2,
+          "features": []
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1
+          ],
+          "cantrips_known": 5,
+          "channel_divinity": 2,
+          "features": []
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "cantrips_known": 5,
+          "channel_divinity": 2,
+          "features": []
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "cantrips_known": 5,
+          "channel_divinity": 2,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "cantrips_known": 5,
+          "channel_divinity": 2,
+          "features": [
+            "Supreme Healing"
+          ]
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1
+          ],
+          "cantrips_known": 5,
+          "channel_divinity": 3,
+          "features": []
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "cantrips_known": 5,
+          "channel_divinity": 3,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "cantrips_known": 5,
+          "channel_divinity": 3,
+          "features": [
+            "Improved Divine Intervention"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "druid",
+      "name": "Druid",
+      "source": "SRD 5.1",
+      "hit_die": 8,
+      "primary_abilities": [
+        "wis",
+        "con"
+      ],
+      "saving_throws": [
+        "int",
+        "wis"
+      ],
+      "armor_proficiencies": [
+        "light (nonmetal)",
+        "medium (nonmetal)",
+        "shields (nonmetal)"
+      ],
+      "weapon_proficiencies": [
+        "club",
+        "dagger",
+        "dart",
+        "javelin",
+        "mace",
+        "quarterstaff",
+        "scimitar",
+        "sickle",
+        "sling",
+        "spear"
+      ],
+      "tool_proficiencies": [
+        "herbalism_kit"
+      ],
+      "skill_choices": {
+        "count": 2,
+        "options": [
+          "arcana",
+          "animal_handling",
+          "insight",
+          "medicine",
+          "nature",
+          "perception",
+          "religion",
+          "survival"
+        ]
+      },
+      "spellcasting": {
+        "ability": "wis",
+        "progression": "full",
+        "prep_mode": "prepared",
+        "ritual": true
+      },
+      "subclass_level": 2,
+      "subclasses": [
+        {
+          "id": "land",
+          "name": "Circle of the Land",
+          "summary": "Natural Recovery regains spell slots on short rests plus circle terrain spells."
+        }
+      ],
+      "recommended_starter": {
+        "ancestry_id": "elf",
+        "subrace_id": "wood_elf",
+        "background_id": "outlander",
+        "abilities": {
+          "str": 8,
+          "dex": 14,
+          "con": 13,
+          "int": 10,
+          "wis": 15,
+          "cha": 12
+        },
+        "skills": [
+          "perception",
+          "nature",
+          "survival",
+          "insight",
+          "athletics"
+        ],
+        "weapon_sets": [
+          {
+            "label": "Set 1 \u2014 Staff & Shield",
+            "main_hand": "quarterstaff",
+            "off_hand": null,
+            "shield": true
+          },
+          {
+            "label": "Set 2 \u2014 Scimitar",
+            "main_hand": "scimitar",
+            "off_hand": null,
+            "shield": false
+          }
+        ],
+        "armor_id": "hide",
+        "gear_ids": [
+          "druidic_focus",
+          "explorers_pack"
+        ],
+        "cantrips": [
+          "produce_flame",
+          "shillelagh"
+        ],
+        "spells": [
+          "healing_word",
+          "faerie_fire",
+          "thunderwave",
+          "cure_wounds"
+        ],
+        "blurb": "Versatile nature caster ready for Wild Shape beasts, battlefield control, and emergency healing."
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            2
+          ],
+          "cantrips_known": 2,
+          "wild_shape_cr": 0.25,
+          "features": [
+            "Druidic, Spellcasting"
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            3
+          ],
+          "cantrips_known": 2,
+          "wild_shape_cr": 0.25,
+          "features": [
+            "Wild Shape, Druid Circle (Land)"
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            4,
+            2
+          ],
+          "cantrips_known": 2,
+          "wild_shape_cr": 0.25,
+          "features": []
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            4,
+            3
+          ],
+          "cantrips_known": 3,
+          "wild_shape_cr": 0.5,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            2
+          ],
+          "cantrips_known": 3,
+          "wild_shape_cr": 0.5,
+          "features": []
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            3
+          ],
+          "cantrips_known": 3,
+          "wild_shape_cr": 0.5,
+          "features": []
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1
+          ],
+          "cantrips_known": 3,
+          "wild_shape_cr": 0.5,
+          "features": []
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2
+          ],
+          "cantrips_known": 3,
+          "wild_shape_cr": 1.0,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1
+          ],
+          "cantrips_known": 3,
+          "wild_shape_cr": 1.0,
+          "features": []
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2
+          ],
+          "cantrips_known": 4,
+          "wild_shape_cr": 1.0,
+          "features": []
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1
+          ],
+          "cantrips_known": 4,
+          "wild_shape_cr": 1.0,
+          "features": []
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1
+          ],
+          "cantrips_known": 4,
+          "wild_shape_cr": 1.0,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1
+          ],
+          "cantrips_known": 4,
+          "wild_shape_cr": 1.0,
+          "features": []
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1
+          ],
+          "cantrips_known": 4,
+          "wild_shape_cr": 1.0,
+          "features": []
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "cantrips_known": 4,
+          "wild_shape_cr": 1.0,
+          "features": []
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "cantrips_known": 4,
+          "wild_shape_cr": 1.0,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "cantrips_known": 4,
+          "wild_shape_cr": 1.0,
+          "features": []
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1
+          ],
+          "cantrips_known": 4,
+          "wild_shape_cr": 1.0,
+          "features": [
+            "Timeless Body, Beast Spells"
+          ]
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "cantrips_known": 4,
+          "wild_shape_cr": 1.0,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "cantrips_known": 4,
+          "wild_shape_cr": 1.0,
+          "features": [
+            "Archdruid"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fighter",
+      "name": "Fighter",
+      "source": "SRD 5.1",
+      "hit_die": 10,
+      "primary_abilities": [
+        "str",
+        "con"
+      ],
+      "saving_throws": [
+        "str",
+        "con"
+      ],
+      "armor_proficiencies": [
+        "light",
+        "medium",
+        "heavy",
+        "shields"
+      ],
+      "weapon_proficiencies": [
+        "simple",
+        "martial"
+      ],
+      "tool_proficiencies": [],
+      "skill_choices": {
+        "count": 2,
+        "options": [
+          "acrobatics",
+          "animal_handling",
+          "athletics",
+          "history",
+          "insight",
+          "intimidation",
+          "perception",
+          "survival"
+        ]
+      },
+      "spellcasting": {
+        "ability": null,
+        "progression": "none",
+        "prep_mode": "none",
+        "ritual": false
+      },
+      "subclass_level": 3,
+      "subclasses": [
+        {
+          "id": "champion",
+          "name": "Champion",
+          "summary": "Improved Critical hits on 19-20, Remarkable Athlete, and superior physical endurance."
+        }
+      ],
+      "recommended_starter": {
+        "ancestry_id": "human",
+        "subrace_id": null,
+        "background_id": "soldier",
+        "abilities": {
+          "str": 15,
+          "dex": 12,
+          "con": 14,
+          "int": 8,
+          "wis": 13,
+          "cha": 10
+        },
+        "skills": [
+          "athletics",
+          "perception",
+          "intimidation",
+          "survival"
+        ],
+        "weapon_sets": [
+          {
+            "label": "Set 1 \u2014 Sword & Shield",
+            "main_hand": "longsword",
+            "off_hand": null,
+            "shield": true
+          },
+          {
+            "label": "Set 2 \u2014 Longbow",
+            "main_hand": "longbow",
+            "off_hand": null,
+            "shield": false
+          }
+        ],
+        "armor_id": "chain_mail",
+        "gear_ids": [
+          "arrows_20",
+          "dungeoneers_pack"
+        ],
+        "cantrips": [],
+        "spells": [],
+        "blurb": "Dependable steel wall with AC 18, Second Wind self-healing, and bow backup."
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "extra_attacks": 1,
+          "features": [
+            "Fighting Style, Second Wind"
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "extra_attacks": 1,
+          "features": [
+            "Action Surge (1/rest)"
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "extra_attacks": 1,
+          "features": [
+            "Martial Archetype (Champion)"
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "extra_attacks": 1,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "extra_attacks": 2,
+          "features": [
+            "Extra Attack"
+          ]
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "extra_attacks": 2,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "extra_attacks": 2,
+          "features": []
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "extra_attacks": 2,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "extra_attacks": 2,
+          "features": [
+            "Indomitable (1/rest)"
+          ]
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "extra_attacks": 2,
+          "features": []
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "extra_attacks": 3,
+          "features": [
+            "Extra Attack (2)"
+          ]
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "extra_attacks": 3,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "extra_attacks": 3,
+          "features": []
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "extra_attacks": 3,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "extra_attacks": 3,
+          "features": []
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "extra_attacks": 3,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "extra_attacks": 3,
+          "features": []
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "extra_attacks": 3,
+          "features": []
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "extra_attacks": 3,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "extra_attacks": 4,
+          "features": [
+            "Extra Attack (3)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "monk",
+      "name": "Monk",
+      "source": "SRD 5.1",
+      "hit_die": 8,
+      "primary_abilities": [
+        "dex",
+        "wis"
+      ],
+      "saving_throws": [
+        "str",
+        "dex"
+      ],
+      "armor_proficiencies": [],
+      "weapon_proficiencies": [
+        "simple",
+        "shortsword"
+      ],
+      "tool_proficiencies": [
+        "one artisan tool or musical instrument"
+      ],
+      "skill_choices": {
+        "count": 2,
+        "options": [
+          "acrobatics",
+          "athletics",
+          "history",
+          "insight",
+          "religion",
+          "stealth"
+        ]
+      },
+      "spellcasting": {
+        "ability": null,
+        "progression": "none",
+        "prep_mode": "none",
+        "ritual": false
+      },
+      "subclass_level": 3,
+      "subclasses": [
+        {
+          "id": "open_hand",
+          "name": "Way of the Open Hand",
+          "summary": "Topple, push, or deny reactions with Flurry of Blows and heal via Wholeness of Body."
+        }
+      ],
+      "recommended_starter": {
+        "ancestry_id": "elf",
+        "subrace_id": "wood_elf",
+        "background_id": "outlander",
+        "abilities": {
+          "str": 10,
+          "dex": 15,
+          "con": 13,
+          "int": 8,
+          "wis": 14,
+          "cha": 12
+        },
+        "skills": [
+          "acrobatics",
+          "stealth",
+          "perception",
+          "athletics",
+          "survival"
+        ],
+        "weapon_sets": [
+          {
+            "label": "Set 1 \u2014 Shortsword",
+            "main_hand": "shortsword",
+            "off_hand": null,
+            "shield": false
+          },
+          {
+            "label": "Set 2 \u2014 Quarterstaff",
+            "main_hand": "quarterstaff",
+            "off_hand": null,
+            "shield": false
+          }
+        ],
+        "armor_id": null,
+        "gear_ids": [
+          "explorers_pack"
+        ],
+        "cantrips": [],
+        "spells": [],
+        "blurb": "High-mobility martial artist weaving between enemies with Unarmored Defense and Flurry strikes."
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "martial_arts": "d4",
+          "ki_points": 0,
+          "unarmored_movement": 0,
+          "features": [
+            "Unarmored Defense, Martial Arts"
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "martial_arts": "d4",
+          "ki_points": 2,
+          "unarmored_movement": 10,
+          "features": [
+            "Ki, Unarmored Movement"
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "martial_arts": "d4",
+          "ki_points": 3,
+          "unarmored_movement": 10,
+          "features": [
+            "Monastic Tradition (Open Hand), Deflect Missiles"
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "martial_arts": "d4",
+          "ki_points": 4,
+          "unarmored_movement": 10,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "martial_arts": "d6",
+          "ki_points": 5,
+          "unarmored_movement": 10,
+          "features": [
+            "Extra Attack, Stunning Strike"
+          ]
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "martial_arts": "d6",
+          "ki_points": 6,
+          "unarmored_movement": 15,
+          "features": []
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "martial_arts": "d6",
+          "ki_points": 7,
+          "unarmored_movement": 15,
+          "features": [
+            "Evasion, Stillness of Mind"
+          ]
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "martial_arts": "d6",
+          "ki_points": 8,
+          "unarmored_movement": 15,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "martial_arts": "d6",
+          "ki_points": 9,
+          "unarmored_movement": 15,
+          "features": []
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "martial_arts": "d6",
+          "ki_points": 10,
+          "unarmored_movement": 20,
+          "features": []
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "martial_arts": "d8",
+          "ki_points": 11,
+          "unarmored_movement": 20,
+          "features": []
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "martial_arts": "d8",
+          "ki_points": 12,
+          "unarmored_movement": 20,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "martial_arts": "d8",
+          "ki_points": 13,
+          "unarmored_movement": 20,
+          "features": []
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "martial_arts": "d8",
+          "ki_points": 14,
+          "unarmored_movement": 25,
+          "features": [
+            "Diamond Soul"
+          ]
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "martial_arts": "d8",
+          "ki_points": 15,
+          "unarmored_movement": 25,
+          "features": []
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "martial_arts": "d8",
+          "ki_points": 16,
+          "unarmored_movement": 25,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "martial_arts": "d10",
+          "ki_points": 17,
+          "unarmored_movement": 25,
+          "features": []
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "martial_arts": "d10",
+          "ki_points": 18,
+          "unarmored_movement": 30,
+          "features": []
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "martial_arts": "d10",
+          "ki_points": 19,
+          "unarmored_movement": 30,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "martial_arts": "d10",
+          "ki_points": 20,
+          "unarmored_movement": 30,
+          "features": [
+            "Perfect Self"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paladin",
+      "name": "Paladin",
+      "source": "SRD 5.1",
+      "hit_die": 10,
+      "primary_abilities": [
+        "str",
+        "cha"
+      ],
+      "saving_throws": [
+        "wis",
+        "cha"
+      ],
+      "armor_proficiencies": [
+        "light",
+        "medium",
+        "heavy",
+        "shields"
+      ],
+      "weapon_proficiencies": [
+        "simple",
+        "martial"
+      ],
+      "tool_proficiencies": [],
+      "skill_choices": {
+        "count": 2,
+        "options": [
+          "athletics",
+          "insight",
+          "intimidation",
+          "medicine",
+          "persuasion",
+          "religion"
+        ]
+      },
+      "spellcasting": {
+        "ability": "cha",
+        "progression": "half",
+        "prep_mode": "prepared",
+        "ritual": false
+      },
+      "subclass_level": 3,
+      "subclasses": [
+        {
+          "id": "devotion",
+          "name": "Oath of Devotion",
+          "summary": "Sacred Weapon adds Charisma to attack rolls; Aura of Devotion guards against charm."
+        }
+      ],
+      "recommended_starter": {
+        "ancestry_id": "dragonborn",
+        "subrace_id": null,
+        "background_id": "noble",
+        "abilities": {
+          "str": 15,
+          "dex": 10,
+          "con": 13,
+          "int": 8,
+          "wis": 12,
+          "cha": 14
+        },
+        "skills": [
+          "athletics",
+          "persuasion",
+          "history",
+          "insight"
+        ],
+        "weapon_sets": [
+          {
+            "label": "Set 1 \u2014 Longsword & Shield",
+            "main_hand": "longsword",
+            "off_hand": null,
+            "shield": true
+          },
+          {
+            "label": "Set 2 \u2014 Javelins",
+            "main_hand": "javelin",
+            "off_hand": null,
+            "shield": false
+          }
+        ],
+        "armor_id": "chain_mail",
+        "gear_ids": [
+          "holy_symbol",
+          "explorers_pack"
+        ],
+        "cantrips": [],
+        "spells": [],
+        "blurb": "Front-line protector wielding heavy plate, Lay on Hands emergency healing, and radiant Smites."
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "spell_slots": [],
+          "lay_on_hands": 5,
+          "features": [
+            "Divine Sense, Lay on Hands"
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            2
+          ],
+          "lay_on_hands": 10,
+          "features": [
+            "Fighting Style, Spellcasting, Divine Smite"
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            3
+          ],
+          "lay_on_hands": 15,
+          "features": [
+            "Sacred Oath (Devotion), Divine Health"
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            3
+          ],
+          "lay_on_hands": 20,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            2
+          ],
+          "lay_on_hands": 25,
+          "features": [
+            "Extra Attack"
+          ]
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            2
+          ],
+          "lay_on_hands": 30,
+          "features": [
+            "Aura of Protection"
+          ]
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3
+          ],
+          "lay_on_hands": 35,
+          "features": []
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3
+          ],
+          "lay_on_hands": 40,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            2
+          ],
+          "lay_on_hands": 45,
+          "features": []
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            2
+          ],
+          "lay_on_hands": 50,
+          "features": []
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3
+          ],
+          "lay_on_hands": 55,
+          "features": [
+            "Improved Divine Smite (+1d8 radiant)"
+          ]
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3
+          ],
+          "lay_on_hands": 60,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1
+          ],
+          "lay_on_hands": 65,
+          "features": []
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1
+          ],
+          "lay_on_hands": 70,
+          "features": []
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2
+          ],
+          "lay_on_hands": 75,
+          "features": []
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2
+          ],
+          "lay_on_hands": 80,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1
+          ],
+          "lay_on_hands": 85,
+          "features": []
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1
+          ],
+          "lay_on_hands": 90,
+          "features": []
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2
+          ],
+          "lay_on_hands": 95,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2
+          ],
+          "lay_on_hands": 100,
+          "features": [
+            "Sacred Nimbus"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ranger",
+      "name": "Ranger",
+      "source": "SRD 5.1",
+      "hit_die": 10,
+      "primary_abilities": [
+        "dex",
+        "wis"
+      ],
+      "saving_throws": [
+        "str",
+        "dex"
+      ],
+      "armor_proficiencies": [
+        "light",
+        "medium",
+        "shields"
+      ],
+      "weapon_proficiencies": [
+        "simple",
+        "martial"
+      ],
+      "tool_proficiencies": [],
+      "skill_choices": {
+        "count": 3,
+        "options": [
+          "animal_handling",
+          "athletics",
+          "insight",
+          "investigation",
+          "nature",
+          "perception",
+          "stealth",
+          "survival"
+        ]
+      },
+      "spellcasting": {
+        "ability": "wis",
+        "progression": "half",
+        "prep_mode": "known",
+        "ritual": false
+      },
+      "subclass_level": 3,
+      "subclasses": [
+        {
+          "id": "hunter",
+          "name": "Hunter",
+          "summary": "Colossus Slayer deals +1d8 extra weapon damage once per turn to injured targets."
+        }
+      ],
+      "recommended_starter": {
+        "ancestry_id": "elf",
+        "subrace_id": "wood_elf",
+        "background_id": "outlander",
+        "abilities": {
+          "str": 10,
+          "dex": 15,
+          "con": 13,
+          "int": 8,
+          "wis": 14,
+          "cha": 12
+        },
+        "skills": [
+          "perception",
+          "stealth",
+          "survival",
+          "nature",
+          "athletics",
+          "insight"
+        ],
+        "weapon_sets": [
+          {
+            "label": "Set 1 \u2014 Longbow",
+            "main_hand": "longbow",
+            "off_hand": null,
+            "shield": false
+          },
+          {
+            "label": "Set 2 \u2014 Twin Shortswords",
+            "main_hand": "shortsword",
+            "off_hand": "shortsword",
+            "shield": false
+          }
+        ],
+        "armor_id": "scale_mail",
+        "gear_ids": [
+          "arrows_20",
+          "explorers_pack"
+        ],
+        "cantrips": [],
+        "spells": [],
+        "blurb": "Precision longbow scout backed by twin shortswords when foes close the distance."
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "spell_slots": [],
+          "spells_known": 0,
+          "features": [
+            "Favored Enemy, Natural Explorer"
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            2
+          ],
+          "spells_known": 2,
+          "features": [
+            "Fighting Style, Spellcasting"
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            3
+          ],
+          "spells_known": 3,
+          "features": [
+            "Ranger Archetype (Hunter), Primeval Awareness"
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            3
+          ],
+          "spells_known": 4,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            2
+          ],
+          "spells_known": 4,
+          "features": [
+            "Extra Attack"
+          ]
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            2
+          ],
+          "spells_known": 5,
+          "features": []
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3
+          ],
+          "spells_known": 5,
+          "features": []
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3
+          ],
+          "spells_known": 6,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            2
+          ],
+          "spells_known": 6,
+          "features": []
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            2
+          ],
+          "spells_known": 7,
+          "features": []
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3
+          ],
+          "spells_known": 7,
+          "features": []
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3
+          ],
+          "spells_known": 8,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1
+          ],
+          "spells_known": 8,
+          "features": []
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1
+          ],
+          "spells_known": 9,
+          "features": [
+            "Vanish"
+          ]
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2
+          ],
+          "spells_known": 9,
+          "features": []
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2
+          ],
+          "spells_known": 10,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1
+          ],
+          "spells_known": 10,
+          "features": []
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1
+          ],
+          "spells_known": 11,
+          "features": []
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2
+          ],
+          "spells_known": 11,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2
+          ],
+          "spells_known": 11,
+          "features": [
+            "Foe Slayer"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rogue",
+      "name": "Rogue",
+      "source": "SRD 5.1",
+      "hit_die": 8,
+      "primary_abilities": [
+        "dex",
+        "int"
+      ],
+      "saving_throws": [
+        "dex",
+        "int"
+      ],
+      "armor_proficiencies": [
+        "light"
+      ],
+      "weapon_proficiencies": [
+        "simple",
+        "hand_crossbow",
+        "longsword",
+        "rapier",
+        "shortsword"
+      ],
+      "tool_proficiencies": [
+        "thieves_tools"
+      ],
+      "skill_choices": {
+        "count": 4,
+        "options": [
+          "acrobatics",
+          "athletics",
+          "deception",
+          "insight",
+          "intimidation",
+          "investigation",
+          "perception",
+          "performance",
+          "persuasion",
+          "sleight_of_hand",
+          "stealth"
+        ]
+      },
+      "spellcasting": {
+        "ability": null,
+        "progression": "none",
+        "prep_mode": "none",
+        "ritual": false
+      },
+      "subclass_level": 3,
+      "subclasses": [
+        {
+          "id": "thief",
+          "name": "Thief",
+          "summary": "Fast Hands bonus-action Sleight of Hand / item use plus Second-Story Work climbing."
+        }
+      ],
+      "recommended_starter": {
+        "ancestry_id": "halfling",
+        "subrace_id": "lightfoot",
+        "background_id": "criminal",
+        "abilities": {
+          "str": 8,
+          "dex": 15,
+          "con": 13,
+          "int": 12,
+          "wis": 14,
+          "cha": 10
+        },
+        "skills": [
+          "stealth",
+          "perception",
+          "sleight_of_hand",
+          "acrobatics",
+          "deception",
+          "investigation"
+        ],
+        "weapon_sets": [
+          {
+            "label": "Set 1 \u2014 Rapier",
+            "main_hand": "rapier",
+            "off_hand": null,
+            "shield": false
+          },
+          {
+            "label": "Set 2 \u2014 Shortbow",
+            "main_hand": "shortbow",
+            "off_hand": null,
+            "shield": false
+          }
+        ],
+        "armor_id": "leather",
+        "gear_ids": [
+          "thieves_tools",
+          "arrows_20",
+          "dungeoneers_pack"
+        ],
+        "cantrips": [],
+        "spells": [],
+        "blurb": "Elusive scout delivering burst Sneak Attack strikes and disarming dungeon traps."
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "sneak_attack": "1d6",
+          "features": [
+            "Expertise, Sneak Attack (1d6), Thieves' Cant"
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "sneak_attack": "1d6",
+          "features": [
+            "Cunning Action"
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "sneak_attack": "2d6",
+          "features": [
+            "Roguish Archetype (Thief)"
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "sneak_attack": "2d6",
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "sneak_attack": "3d6",
+          "features": [
+            "Uncanny Dodge"
+          ]
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "sneak_attack": "3d6",
+          "features": []
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "sneak_attack": "4d6",
+          "features": [
+            "Evasion"
+          ]
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "sneak_attack": "4d6",
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "sneak_attack": "5d6",
+          "features": []
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "sneak_attack": "5d6",
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "sneak_attack": "6d6",
+          "features": [
+            "Reliable Talent"
+          ]
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "sneak_attack": "6d6",
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "sneak_attack": "7d6",
+          "features": []
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "sneak_attack": "7d6",
+          "features": []
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "sneak_attack": "8d6",
+          "features": []
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "sneak_attack": "8d6",
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "sneak_attack": "9d6",
+          "features": []
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "sneak_attack": "9d6",
+          "features": []
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "sneak_attack": "10d6",
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "sneak_attack": "10d6",
+          "features": [
+            "Stroke of Luck"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sorcerer",
+      "name": "Sorcerer",
+      "source": "SRD 5.1",
+      "hit_die": 6,
+      "primary_abilities": [
+        "cha",
+        "con"
+      ],
+      "saving_throws": [
+        "con",
+        "cha"
+      ],
+      "armor_proficiencies": [],
+      "weapon_proficiencies": [
+        "dagger",
+        "dart",
+        "sling",
+        "quarterstaff",
+        "light_crossbow"
+      ],
+      "tool_proficiencies": [],
+      "skill_choices": {
+        "count": 2,
+        "options": [
+          "arcana",
+          "deception",
+          "insight",
+          "intimidation",
+          "persuasion",
+          "religion"
+        ]
+      },
+      "spellcasting": {
+        "ability": "cha",
+        "progression": "full",
+        "prep_mode": "known",
+        "ritual": false
+      },
+      "subclass_level": 1,
+      "subclasses": [
+        {
+          "id": "draconic",
+          "name": "Draconic Bloodline",
+          "summary": "Draconic Resilience sets base AC 13 + DEX and grants +1 HP per level."
+        }
+      ],
+      "recommended_starter": {
+        "ancestry_id": "tiefling",
+        "subrace_id": null,
+        "background_id": "sage",
+        "abilities": {
+          "str": 8,
+          "dex": 14,
+          "con": 14,
+          "int": 10,
+          "wis": 12,
+          "cha": 15
+        },
+        "skills": [
+          "arcana",
+          "persuasion",
+          "deception",
+          "history"
+        ],
+        "weapon_sets": [
+          {
+            "label": "Set 1 \u2014 Light Crossbow",
+            "main_hand": "light_crossbow",
+            "off_hand": null,
+            "shield": false
+          },
+          {
+            "label": "Set 2 \u2014 Quarterstaff",
+            "main_hand": "quarterstaff",
+            "off_hand": null,
+            "shield": false
+          }
+        ],
+        "armor_id": null,
+        "gear_ids": [
+          "arcane_focus",
+          "bolts_20",
+          "dungeoneers_pack"
+        ],
+        "cantrips": [
+          "fire_bolt",
+          "ray_of_frost",
+          "mage_hand",
+          "light"
+        ],
+        "spells": [
+          "magic_missile",
+          "shield"
+        ],
+        "blurb": "Innate Draconic caster twisting spells with Metamagic and built-in scaled resilience."
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            2
+          ],
+          "sorcery_points": 0,
+          "cantrips_known": 4,
+          "spells_known": 2,
+          "features": [
+            "Spellcasting, Draconic Bloodline (+1 HP/lvl)"
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            3
+          ],
+          "sorcery_points": 2,
+          "cantrips_known": 4,
+          "spells_known": 3,
+          "features": [
+            "Font of Magic (Sorcery Points)"
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            4,
+            2
+          ],
+          "sorcery_points": 3,
+          "cantrips_known": 4,
+          "spells_known": 4,
+          "features": [
+            "Metamagic"
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            4,
+            3
+          ],
+          "sorcery_points": 4,
+          "cantrips_known": 5,
+          "spells_known": 5,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            2
+          ],
+          "sorcery_points": 5,
+          "cantrips_known": 5,
+          "spells_known": 6,
+          "features": []
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            3
+          ],
+          "sorcery_points": 6,
+          "cantrips_known": 5,
+          "spells_known": 7,
+          "features": []
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1
+          ],
+          "sorcery_points": 7,
+          "cantrips_known": 5,
+          "spells_known": 8,
+          "features": []
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2
+          ],
+          "sorcery_points": 8,
+          "cantrips_known": 5,
+          "spells_known": 9,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1
+          ],
+          "sorcery_points": 9,
+          "cantrips_known": 5,
+          "spells_known": 10,
+          "features": []
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2
+          ],
+          "sorcery_points": 10,
+          "cantrips_known": 6,
+          "spells_known": 11,
+          "features": []
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1
+          ],
+          "sorcery_points": 11,
+          "cantrips_known": 6,
+          "spells_known": 12,
+          "features": []
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1
+          ],
+          "sorcery_points": 12,
+          "cantrips_known": 6,
+          "spells_known": 13,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1
+          ],
+          "sorcery_points": 13,
+          "cantrips_known": 6,
+          "spells_known": 13,
+          "features": []
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1
+          ],
+          "sorcery_points": 14,
+          "cantrips_known": 6,
+          "spells_known": 14,
+          "features": [
+            "Dragon Wings"
+          ]
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "sorcery_points": 15,
+          "cantrips_known": 6,
+          "spells_known": 14,
+          "features": []
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "sorcery_points": 16,
+          "cantrips_known": 6,
+          "spells_known": 15,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sorcery_points": 17,
+          "cantrips_known": 6,
+          "spells_known": 15,
+          "features": []
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1
+          ],
+          "sorcery_points": 18,
+          "cantrips_known": 6,
+          "spells_known": 15,
+          "features": []
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "sorcery_points": 19,
+          "cantrips_known": 6,
+          "spells_known": 15,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "sorcery_points": 20,
+          "cantrips_known": 6,
+          "spells_known": 15,
+          "features": [
+            "Sorcerous Restoration"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warlock",
+      "name": "Warlock",
+      "source": "SRD 5.1",
+      "hit_die": 8,
+      "primary_abilities": [
+        "cha",
+        "con"
+      ],
+      "saving_throws": [
+        "wis",
+        "cha"
+      ],
+      "armor_proficiencies": [
+        "light"
+      ],
+      "weapon_proficiencies": [
+        "simple"
+      ],
+      "tool_proficiencies": [],
+      "skill_choices": {
+        "count": 2,
+        "options": [
+          "arcana",
+          "deception",
+          "history",
+          "intimidation",
+          "investigation",
+          "nature",
+          "religion"
+        ]
+      },
+      "spellcasting": {
+        "ability": "cha",
+        "progression": "pact",
+        "prep_mode": "known",
+        "ritual": false
+      },
+      "subclass_level": 1,
+      "subclasses": [
+        {
+          "id": "fiend",
+          "name": "The Fiend",
+          "summary": "Dark One's Blessing grants temporary HP when reducing enemies to 0 HP."
+        }
+      ],
+      "recommended_starter": {
+        "ancestry_id": "tiefling",
+        "subrace_id": null,
+        "background_id": "criminal",
+        "abilities": {
+          "str": 8,
+          "dex": 14,
+          "con": 14,
+          "int": 10,
+          "wis": 12,
+          "cha": 15
+        },
+        "skills": [
+          "deception",
+          "intimidation",
+          "arcana",
+          "stealth"
+        ],
+        "weapon_sets": [
+          {
+            "label": "Set 1 \u2014 Light Crossbow",
+            "main_hand": "light_crossbow",
+            "off_hand": null,
+            "shield": false
+          },
+          {
+            "label": "Set 2 \u2014 Daggers",
+            "main_hand": "dagger",
+            "off_hand": "dagger",
+            "shield": false
+          }
+        ],
+        "armor_id": "leather",
+        "gear_ids": [
+          "arcane_focus",
+          "dungeoneers_pack"
+        ],
+        "cantrips": [
+          "eldritch_blast",
+          "minor_illusion"
+        ],
+        "spells": [
+          "hex",
+          "burning_hands"
+        ],
+        "blurb": "Short-rest pact caster unleashing Eldritch Blast beams amplified by Hex."
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "pact_slots": 1,
+          "pact_slot_level": 1,
+          "cantrips_known": 2,
+          "spells_known": 2,
+          "invocations": 0,
+          "features": [
+            "Pact Magic, Otherworldly Patron (Fiend)"
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "pact_slots": 2,
+          "pact_slot_level": 1,
+          "cantrips_known": 2,
+          "spells_known": 3,
+          "invocations": 2,
+          "features": [
+            "Eldritch Invocations"
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "pact_slots": 2,
+          "pact_slot_level": 2,
+          "cantrips_known": 2,
+          "spells_known": 4,
+          "invocations": 2,
+          "features": [
+            "Pact Boon"
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "pact_slots": 2,
+          "pact_slot_level": 2,
+          "cantrips_known": 3,
+          "spells_known": 5,
+          "invocations": 2,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "pact_slots": 2,
+          "pact_slot_level": 3,
+          "cantrips_known": 3,
+          "spells_known": 6,
+          "invocations": 3,
+          "features": []
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "pact_slots": 2,
+          "pact_slot_level": 3,
+          "cantrips_known": 3,
+          "spells_known": 7,
+          "invocations": 3,
+          "features": []
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "pact_slots": 2,
+          "pact_slot_level": 4,
+          "cantrips_known": 3,
+          "spells_known": 8,
+          "invocations": 4,
+          "features": []
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "pact_slots": 2,
+          "pact_slot_level": 4,
+          "cantrips_known": 3,
+          "spells_known": 9,
+          "invocations": 4,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "pact_slots": 2,
+          "pact_slot_level": 5,
+          "cantrips_known": 3,
+          "spells_known": 10,
+          "invocations": 5,
+          "features": []
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "pact_slots": 2,
+          "pact_slot_level": 5,
+          "cantrips_known": 4,
+          "spells_known": 10,
+          "invocations": 5,
+          "features": []
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "pact_slots": 3,
+          "pact_slot_level": 5,
+          "cantrips_known": 4,
+          "spells_known": 11,
+          "invocations": 5,
+          "features": [
+            "Mystic Arcanum (6th level)"
+          ]
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "pact_slots": 3,
+          "pact_slot_level": 5,
+          "cantrips_known": 4,
+          "spells_known": 11,
+          "invocations": 6,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "pact_slots": 3,
+          "pact_slot_level": 5,
+          "cantrips_known": 4,
+          "spells_known": 12,
+          "invocations": 6,
+          "features": []
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "pact_slots": 3,
+          "pact_slot_level": 5,
+          "cantrips_known": 4,
+          "spells_known": 12,
+          "invocations": 6,
+          "features": []
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "pact_slots": 3,
+          "pact_slot_level": 5,
+          "cantrips_known": 4,
+          "spells_known": 13,
+          "invocations": 7,
+          "features": []
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "pact_slots": 3,
+          "pact_slot_level": 5,
+          "cantrips_known": 4,
+          "spells_known": 13,
+          "invocations": 7,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "pact_slots": 4,
+          "pact_slot_level": 5,
+          "cantrips_known": 4,
+          "spells_known": 14,
+          "invocations": 7,
+          "features": []
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "pact_slots": 4,
+          "pact_slot_level": 5,
+          "cantrips_known": 4,
+          "spells_known": 14,
+          "invocations": 8,
+          "features": []
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "pact_slots": 4,
+          "pact_slot_level": 5,
+          "cantrips_known": 4,
+          "spells_known": 15,
+          "invocations": 8,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "pact_slots": 4,
+          "pact_slot_level": 5,
+          "cantrips_known": 4,
+          "spells_known": 15,
+          "invocations": 8,
+          "features": [
+            "Eldritch Master"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wizard",
+      "name": "Wizard",
+      "source": "SRD 5.1",
+      "hit_die": 6,
+      "primary_abilities": [
+        "int",
+        "dex"
+      ],
+      "saving_throws": [
+        "int",
+        "wis"
+      ],
+      "armor_proficiencies": [],
+      "weapon_proficiencies": [
+        "dagger",
+        "dart",
+        "sling",
+        "quarterstaff",
+        "light_crossbow"
+      ],
+      "tool_proficiencies": [],
+      "skill_choices": {
+        "count": 2,
+        "options": [
+          "arcana",
+          "history",
+          "insight",
+          "investigation",
+          "medicine",
+          "religion"
+        ]
+      },
+      "spellcasting": {
+        "ability": "int",
+        "progression": "full",
+        "prep_mode": "spellbook",
+        "ritual": true
+      },
+      "subclass_level": 2,
+      "subclasses": [
+        {
+          "id": "evocation",
+          "name": "School of Evocation",
+          "summary": "Sculpt Spells protects allies inside area blasts like Fireball or Cone of Cold."
+        }
+      ],
+      "recommended_starter": {
+        "ancestry_id": "elf",
+        "subrace_id": "high_elf",
+        "background_id": "sage",
+        "abilities": {
+          "str": 8,
+          "dex": 14,
+          "con": 14,
+          "int": 15,
+          "wis": 12,
+          "cha": 10
+        },
+        "skills": [
+          "arcana",
+          "investigation",
+          "history",
+          "perception"
+        ],
+        "weapon_sets": [
+          {
+            "label": "Set 1 \u2014 Quarterstaff",
+            "main_hand": "quarterstaff",
+            "off_hand": null,
+            "shield": false
+          },
+          {
+            "label": "Set 2 \u2014 Light Crossbow",
+            "main_hand": "light_crossbow",
+            "off_hand": null,
+            "shield": false
+          }
+        ],
+        "armor_id": null,
+        "gear_ids": [
+          "arcane_focus",
+          "bolts_20",
+          "explorers_pack"
+        ],
+        "cantrips": [
+          "fire_bolt",
+          "mage_hand",
+          "ray_of_frost"
+        ],
+        "spells": [
+          "mage_armor",
+          "magic_missile",
+          "shield",
+          "sleep",
+          "burning_hands",
+          "thunderwave"
+        ],
+        "blurb": "Arcane tactician wielding Mage Armor + Shield defense and precision Evocation blasts."
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            2
+          ],
+          "cantrips_known": 3,
+          "features": [
+            "Spellcasting, Arcane Recovery"
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            3
+          ],
+          "cantrips_known": 3,
+          "features": [
+            "Arcane Tradition (Evocation, Sculpt Spells)"
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            4,
+            2
+          ],
+          "cantrips_known": 3,
+          "features": []
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "spell_slots": [
+            4,
+            3
+          ],
+          "cantrips_known": 4,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            2
+          ],
+          "cantrips_known": 4,
+          "features": []
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            3
+          ],
+          "cantrips_known": 4,
+          "features": []
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1
+          ],
+          "cantrips_known": 4,
+          "features": []
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2
+          ],
+          "cantrips_known": 4,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1
+          ],
+          "cantrips_known": 4,
+          "features": []
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2
+          ],
+          "cantrips_known": 5,
+          "features": []
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1
+          ],
+          "cantrips_known": 5,
+          "features": []
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1
+          ],
+          "cantrips_known": 5,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1
+          ],
+          "cantrips_known": 5,
+          "features": []
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1
+          ],
+          "cantrips_known": 5,
+          "features": []
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "cantrips_known": 5,
+          "features": []
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "cantrips_known": 5,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "cantrips_known": 5,
+          "features": []
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1
+          ],
+          "cantrips_known": 5,
+          "features": [
+            "Spell Mastery"
+          ]
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "cantrips_known": 5,
+          "features": [
+            "Ability Score Improvement"
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "cantrips_known": 5,
+          "features": [
+            "Signature Spells"
+          ]
+        }
+      ]
+    }
+  ],
+  "backgrounds": [
+    {
+      "id": "acolyte",
+      "name": "Acolyte",
+      "source": "SRD 5.1",
+      "skills": [
+        "insight",
+        "religion"
+      ],
+      "languages": 2,
+      "tools": [],
+      "starting_gp": 15,
+      "equipment": [
+        "holy_symbol"
+      ],
+      "feature_name": "Shelter of the Faithful",
+      "feature_summary": "Temples and faithful congregations offer free healing, care, and shelter to you and your companions."
+    },
+    {
+      "id": "criminal",
+      "name": "Criminal",
+      "source": "SRD 5.1",
+      "skills": [
+        "deception",
+        "stealth"
+      ],
+      "languages": 0,
+      "tools": [
+        "thieves_tools",
+        "gaming_set"
+      ],
+      "starting_gp": 15,
+      "equipment": [
+        "thieves_tools",
+        "torch"
+      ],
+      "feature_name": "Criminal Contact",
+      "feature_summary": "You keep a reliable contact who acts as liaison to local underground networks."
+    },
+    {
+      "id": "folk_hero",
+      "name": "Folk Hero",
+      "source": "SRD 5.1",
+      "skills": [
+        "animal_handling",
+        "survival"
+      ],
+      "languages": 0,
+      "tools": [
+        "artisans_tools",
+        "land_vehicles"
+      ],
+      "starting_gp": 10,
+      "equipment": [
+        "rope_hempen"
+      ],
+      "feature_name": "Rustic Hospitality",
+      "feature_summary": "Common folk will shelter, feed, and shield you from pursuers unless doing so puts them in mortal danger."
+    },
+    {
+      "id": "noble",
+      "name": "Noble",
+      "source": "SRD 5.1",
+      "skills": [
+        "history",
+        "persuasion"
+      ],
+      "languages": 1,
+      "tools": [
+        "gaming_set"
+      ],
+      "starting_gp": 25,
+      "equipment": [],
+      "feature_name": "Position of Privilege",
+      "feature_summary": "High society welcomes your bearing; audiences with local nobles and officials are easily secured."
+    },
+    {
+      "id": "sage",
+      "name": "Sage",
+      "source": "SRD 5.1",
+      "skills": [
+        "arcana",
+        "history"
+      ],
+      "languages": 2,
+      "tools": [],
+      "starting_gp": 10,
+      "equipment": [
+        "arcane_focus"
+      ],
+      "feature_name": "Researcher",
+      "feature_summary": "When you do not know a piece of lore, you usually know which library, archive, or scholar holds it."
+    },
+    {
+      "id": "soldier",
+      "name": "Soldier",
+      "source": "SRD 5.1",
+      "skills": [
+        "athletics",
+        "intimidation"
+      ],
+      "languages": 0,
+      "tools": [
+        "gaming_set",
+        "land_vehicles"
+      ],
+      "starting_gp": 10,
+      "equipment": [
+        "healers_kit"
+      ],
+      "feature_name": "Military Rank",
+      "feature_summary": "Soldiers loyal to your former command recognize your rank, granting camp access and modest requisitioning."
+    },
+    {
+      "id": "outlander",
+      "name": "Outlander",
+      "source": "SRD 5.1",
+      "skills": [
+        "athletics",
+        "survival"
+      ],
+      "languages": 1,
+      "tools": [
+        "musical_instrument"
+      ],
+      "starting_gp": 10,
+      "equipment": [
+        "rope_hempen"
+      ],
+      "feature_name": "Wanderer",
+      "feature_summary": "Excellent recall of terrain and landmarks, plus ability to forage food and fresh water for up to six people."
+    },
+    {
+      "id": "entertainer",
+      "name": "Entertainer",
+      "source": "SRD 5.1",
+      "skills": [
+        "acrobatics",
+        "performance"
+      ],
+      "languages": 0,
+      "tools": [
+        "disguise_kit",
+        "musical_instrument"
+      ],
+      "starting_gp": 15,
+      "equipment": [],
+      "feature_name": "By Popular Demand",
+      "feature_summary": "You can always earn free lodging and meals in settlements by performing at taverns, halls, or inns."
+    }
+  ],
+  "feats": [
+    {
+      "id": "asi",
+      "name": "Ability Score Improvement",
+      "source": "SRD 5.1",
+      "prerequisite": null,
+      "summary": "Increase one ability score by 2, or increase two ability scores by 1 each (maximum 20).",
+      "bonuses": {}
+    },
+    {
+      "id": "grappler",
+      "name": "Grappler",
+      "source": "SRD 5.1",
+      "prerequisite": "Strength 13 or higher",
+      "summary": "Advantage on attack rolls against a creature you are grappling; can use an action to try to pin a grappled creature.",
+      "bonuses": {}
+    },
+    {
+      "id": "toughness",
+      "name": "Hardened Vitality",
+      "source": "Tabletop Optional (OGL)",
+      "prerequisite": null,
+      "summary": "Hit point maximum increases by an amount equal to twice your level, and by +2 HP each time you gain a level.",
+      "bonuses": {
+        "hp_per_level": 2
+      }
+    },
+    {
+      "id": "keen_alertness",
+      "name": "Vigilant Instinct",
+      "source": "Tabletop Optional (OGL)",
+      "prerequisite": null,
+      "summary": "+5 bonus to initiative, cannot be surprised while conscious, and unseen attackers do not gain advantage on attacks.",
+      "bonuses": {
+        "initiative_bonus": 5
+      }
+    },
+    {
+      "id": "battle_caster",
+      "name": "Battlefield Focus",
+      "source": "Tabletop Optional (OGL)",
+      "prerequisite": "Ability to cast at least one spell",
+      "summary": "Advantage on Constitution saving throws to maintain concentration; somatic components usable with weapons or shield in hand.",
+      "bonuses": {
+        "concentration_advantage": true
+      }
+    },
+    {
+      "id": "fleet_footed",
+      "name": "Fleet Stride",
+      "source": "Tabletop Optional (OGL)",
+      "prerequisite": null,
+      "summary": "Walking speed increases by 10 feet; Dashing over difficult terrain costs no extra movement; melee targets cannot make opportunity attacks after you strike them.",
+      "bonuses": {
+        "speed_bonus": 10
+      }
+    }
+  ],
+  "equipment": {
+    "weapons": [
+      {
+        "id": "dagger",
+        "name": "Dagger",
+        "category": "simple_melee",
+        "damage": "1d4",
+        "damage_type": "piercing",
+        "properties": [
+          "finesse",
+          "light",
+          "thrown"
+        ],
+        "range": "20/60",
+        "weight": 1,
+        "cost_gp": 2
+      },
+      {
+        "id": "handaxe",
+        "name": "Handaxe",
+        "category": "simple_melee",
+        "damage": "1d6",
+        "damage_type": "slashing",
+        "properties": [
+          "light",
+          "thrown"
+        ],
+        "range": "20/60",
+        "weight": 2,
+        "cost_gp": 5
+      },
+      {
+        "id": "javelin",
+        "name": "Javelin",
+        "category": "simple_melee",
+        "damage": "1d6",
+        "damage_type": "piercing",
+        "properties": [
+          "thrown"
+        ],
+        "range": "30/120",
+        "weight": 2,
+        "cost_gp": 0.5
+      },
+      {
+        "id": "mace",
+        "name": "Mace",
+        "category": "simple_melee",
+        "damage": "1d6",
+        "damage_type": "bludgeoning",
+        "properties": [],
+        "range": "5",
+        "weight": 4,
+        "cost_gp": 5
+      },
+      {
+        "id": "quarterstaff",
+        "name": "Quarterstaff",
+        "category": "simple_melee",
+        "damage": "1d6",
+        "versatile_damage": "1d8",
+        "damage_type": "bludgeoning",
+        "properties": [
+          "versatile"
+        ],
+        "range": "5",
+        "weight": 4,
+        "cost_gp": 0.2
+      },
+      {
+        "id": "spear",
+        "name": "Spear",
+        "category": "simple_melee",
+        "damage": "1d6",
+        "versatile_damage": "1d8",
+        "damage_type": "piercing",
+        "properties": [
+          "thrown",
+          "versatile"
+        ],
+        "range": "20/60",
+        "weight": 3,
+        "cost_gp": 1
+      },
+      {
+        "id": "light_crossbow",
+        "name": "Light Crossbow",
+        "category": "simple_ranged",
+        "damage": "1d8",
+        "damage_type": "piercing",
+        "properties": [
+          "ammunition",
+          "loading",
+          "two-handed"
+        ],
+        "ammo_type": "bolts",
+        "range": "80/320",
+        "weight": 5,
+        "cost_gp": 25
+      },
+      {
+        "id": "shortbow",
+        "name": "Shortbow",
+        "category": "simple_ranged",
+        "damage": "1d6",
+        "damage_type": "piercing",
+        "properties": [
+          "ammunition",
+          "two-handed"
+        ],
+        "ammo_type": "arrows",
+        "range": "80/320",
+        "weight": 2,
+        "cost_gp": 25
+      },
+      {
+        "id": "sling",
+        "name": "Sling",
+        "category": "simple_ranged",
+        "damage": "1d4",
+        "damage_type": "bludgeoning",
+        "properties": [
+          "ammunition"
+        ],
+        "ammo_type": "bullets",
+        "range": "30/120",
+        "weight": 0,
+        "cost_gp": 0.1
+      },
+      {
+        "id": "battleaxe",
+        "name": "Battleaxe",
+        "category": "martial_melee",
+        "damage": "1d8",
+        "versatile_damage": "1d10",
+        "damage_type": "slashing",
+        "properties": [
+          "versatile"
+        ],
+        "range": "5",
+        "weight": 4,
+        "cost_gp": 10
+      },
+      {
+        "id": "greataxe",
+        "name": "Greataxe",
+        "category": "martial_melee",
+        "damage": "1d12",
+        "damage_type": "slashing",
+        "properties": [
+          "heavy",
+          "two-handed"
+        ],
+        "range": "5",
+        "weight": 7,
+        "cost_gp": 30
+      },
+      {
+        "id": "greatsword",
+        "name": "Greatsword",
+        "category": "martial_melee",
+        "damage": "2d6",
+        "damage_type": "slashing",
+        "properties": [
+          "heavy",
+          "two-handed"
+        ],
+        "range": "5",
+        "weight": 6,
+        "cost_gp": 50
+      },
+      {
+        "id": "longsword",
+        "name": "Longsword",
+        "category": "martial_melee",
+        "damage": "1d8",
+        "versatile_damage": "1d10",
+        "damage_type": "slashing",
+        "properties": [
+          "versatile"
+        ],
+        "range": "5",
+        "weight": 3,
+        "cost_gp": 15
+      },
+      {
+        "id": "rapier",
+        "name": "Rapier",
+        "category": "martial_melee",
+        "damage": "1d8",
+        "damage_type": "piercing",
+        "properties": [
+          "finesse"
+        ],
+        "range": "5",
+        "weight": 2,
+        "cost_gp": 25
+      },
+      {
+        "id": "scimitar",
+        "name": "Scimitar",
+        "category": "martial_melee",
+        "damage": "1d6",
+        "damage_type": "slashing",
+        "properties": [
+          "finesse",
+          "light"
+        ],
+        "range": "5",
+        "weight": 3,
+        "cost_gp": 25
+      },
+      {
+        "id": "shortsword",
+        "name": "Shortsword",
+        "category": "martial_melee",
+        "damage": "1d6",
+        "damage_type": "piercing",
+        "properties": [
+          "finesse",
+          "light"
+        ],
+        "range": "5",
+        "weight": 2,
+        "cost_gp": 10
+      },
+      {
+        "id": "warhammer",
+        "name": "Warhammer",
+        "category": "martial_melee",
+        "damage": "1d8",
+        "versatile_damage": "1d10",
+        "damage_type": "bludgeoning",
+        "properties": [
+          "versatile"
+        ],
+        "range": "5",
+        "weight": 2,
+        "cost_gp": 15
+      },
+      {
+        "id": "longbow",
+        "name": "Longbow",
+        "category": "martial_ranged",
+        "damage": "1d8",
+        "damage_type": "piercing",
+        "properties": [
+          "ammunition",
+          "heavy",
+          "two-handed"
+        ],
+        "ammo_type": "arrows",
+        "range": "150/600",
+        "weight": 2,
+        "cost_gp": 50
+      },
+      {
+        "id": "heavy_crossbow",
+        "name": "Heavy Crossbow",
+        "category": "martial_ranged",
+        "damage": "1d10",
+        "damage_type": "piercing",
+        "properties": [
+          "ammunition",
+          "heavy",
+          "loading",
+          "two-handed"
+        ],
+        "ammo_type": "bolts",
+        "range": "100/400",
+        "weight": 18,
+        "cost_gp": 50
+      }
+    ],
+    "armor": [
+      {
+        "id": "padded",
+        "name": "Padded Armor",
+        "armor_type": "light",
+        "base_ac": 11,
+        "dex_cap": null,
+        "str_min": 0,
+        "stealth_disadvantage": true,
+        "weight": 8,
+        "cost_gp": 5
+      },
+      {
+        "id": "leather",
+        "name": "Leather Armor",
+        "armor_type": "light",
+        "base_ac": 11,
+        "dex_cap": null,
+        "str_min": 0,
+        "stealth_disadvantage": false,
+        "weight": 10,
+        "cost_gp": 10
+      },
+      {
+        "id": "studded_leather",
+        "name": "Studded Leather",
+        "armor_type": "light",
+        "base_ac": 12,
+        "dex_cap": null,
+        "str_min": 0,
+        "stealth_disadvantage": false,
+        "weight": 13,
+        "cost_gp": 45
+      },
+      {
+        "id": "hide",
+        "name": "Hide Armor",
+        "armor_type": "medium",
+        "base_ac": 12,
+        "dex_cap": 2,
+        "str_min": 0,
+        "stealth_disadvantage": false,
+        "weight": 12,
+        "cost_gp": 10
+      },
+      {
+        "id": "chain_shirt",
+        "name": "Chain Shirt",
+        "armor_type": "medium",
+        "base_ac": 13,
+        "dex_cap": 2,
+        "str_min": 0,
+        "stealth_disadvantage": false,
+        "weight": 20,
+        "cost_gp": 50
+      },
+      {
+        "id": "scale_mail",
+        "name": "Scale Mail",
+        "armor_type": "medium",
+        "base_ac": 14,
+        "dex_cap": 2,
+        "str_min": 0,
+        "stealth_disadvantage": true,
+        "weight": 45,
+        "cost_gp": 50
+      },
+      {
+        "id": "breastplate",
+        "name": "Breastplate",
+        "armor_type": "medium",
+        "base_ac": 14,
+        "dex_cap": 2,
+        "str_min": 0,
+        "stealth_disadvantage": false,
+        "weight": 20,
+        "cost_gp": 400
+      },
+      {
+        "id": "half_plate",
+        "name": "Half Plate",
+        "armor_type": "medium",
+        "base_ac": 15,
+        "dex_cap": 2,
+        "str_min": 0,
+        "stealth_disadvantage": true,
+        "weight": 40,
+        "cost_gp": 750
+      },
+      {
+        "id": "ring_mail",
+        "name": "Ring Mail",
+        "armor_type": "heavy",
+        "base_ac": 14,
+        "dex_cap": 0,
+        "str_min": 0,
+        "stealth_disadvantage": true,
+        "weight": 40,
+        "cost_gp": 30
+      },
+      {
+        "id": "chain_mail",
+        "name": "Chain Mail",
+        "armor_type": "heavy",
+        "base_ac": 16,
+        "dex_cap": 0,
+        "str_min": 13,
+        "stealth_disadvantage": true,
+        "weight": 55,
+        "cost_gp": 75
+      },
+      {
+        "id": "splint",
+        "name": "Splint Armor",
+        "armor_type": "heavy",
+        "base_ac": 17,
+        "dex_cap": 0,
+        "str_min": 15,
+        "stealth_disadvantage": true,
+        "weight": 60,
+        "cost_gp": 200
+      },
+      {
+        "id": "plate",
+        "name": "Plate Armor",
+        "armor_type": "heavy",
+        "base_ac": 18,
+        "dex_cap": 0,
+        "str_min": 15,
+        "stealth_disadvantage": true,
+        "weight": 65,
+        "cost_gp": 1500
+      },
+      {
+        "id": "shield",
+        "name": "Shield",
+        "armor_type": "shield",
+        "ac_bonus": 2,
+        "dex_cap": null,
+        "str_min": 0,
+        "stealth_disadvantage": false,
+        "weight": 6,
+        "cost_gp": 10
+      }
+    ],
+    "gear": [
+      {
+        "id": "arrows_20",
+        "name": "Arrows (20)",
+        "category": "ammunition",
+        "ammo_type": "arrows",
+        "default_qty": 20,
+        "weight": 1,
+        "cost_gp": 1
+      },
+      {
+        "id": "bolts_20",
+        "name": "Crossbow Bolts (20)",
+        "category": "ammunition",
+        "ammo_type": "bolts",
+        "default_qty": 20,
+        "weight": 1.5,
+        "cost_gp": 1
+      },
+      {
+        "id": "healing_potion",
+        "name": "Potion of Healing",
+        "category": "consumable",
+        "heal_formula": "2d4+2",
+        "weight": 0.5,
+        "cost_gp": 50
+      },
+      {
+        "id": "greater_healing_potion",
+        "name": "Potion of Greater Healing",
+        "category": "consumable",
+        "heal_formula": "4d4+4",
+        "weight": 0.5,
+        "cost_gp": 150
+      },
+      {
+        "id": "arcane_focus",
+        "name": "Arcane Focus",
+        "category": "focus",
+        "weight": 1,
+        "cost_gp": 10
+      },
+      {
+        "id": "holy_symbol",
+        "name": "Holy Symbol",
+        "category": "focus",
+        "weight": 1,
+        "cost_gp": 5
+      },
+      {
+        "id": "druidic_focus",
+        "name": "Druidic Focus",
+        "category": "focus",
+        "weight": 1,
+        "cost_gp": 5
+      },
+      {
+        "id": "thieves_tools",
+        "name": "Thieves' Tools",
+        "category": "tool",
+        "weight": 1,
+        "cost_gp": 25
+      },
+      {
+        "id": "healers_kit",
+        "name": "Healer's Kit",
+        "category": "tool",
+        "charges_max": 10,
+        "weight": 3,
+        "cost_gp": 5
+      },
+      {
+        "id": "explorers_pack",
+        "name": "Explorer's Pack",
+        "category": "pack",
+        "weight": 59,
+        "cost_gp": 10
+      },
+      {
+        "id": "dungeoneers_pack",
+        "name": "Dungeoneer's Pack",
+        "category": "pack",
+        "weight": 61.5,
+        "cost_gp": 12
+      },
+      {
+        "id": "torch",
+        "name": "Torch",
+        "category": "light",
+        "weight": 1,
+        "cost_gp": 0.01
+      },
+      {
+        "id": "rope_hempen",
+        "name": "Hempen Rope (50 ft.)",
+        "category": "utility",
+        "weight": 10,
+        "cost_gp": 1
+      }
+    ],
+    "magic_items": [
+      {
+        "id": "ring_of_protection",
+        "name": "Ring of Protection",
+        "rarity": "rare",
+        "requires_attunement": true,
+        "ac_bonus": 1,
+        "save_bonus": 1,
+        "weight": 0,
+        "summary": "+1 bonus to AC and saving throws while attuned."
+      },
+      {
+        "id": "cloak_of_protection",
+        "name": "Cloak of Protection",
+        "rarity": "uncommon",
+        "requires_attunement": true,
+        "ac_bonus": 1,
+        "save_bonus": 1,
+        "weight": 1,
+        "summary": "+1 bonus to AC and saving throws while attuned."
+      },
+      {
+        "id": "bag_of_holding",
+        "name": "Bag of Holding",
+        "rarity": "uncommon",
+        "requires_attunement": false,
+        "weight": 15,
+        "carry_bonus": 500,
+        "summary": "Holds up to 500 pounds inside a 64-cubic-foot interior while weighing 15 pounds."
+      },
+      {
+        "id": "boots_of_elvenkind",
+        "name": "Boots of Elvenkind",
+        "rarity": "uncommon",
+        "requires_attunement": false,
+        "weight": 1,
+        "summary": "Steps make no sound; advantage on Dexterity (Stealth) checks relying on moving silently."
+      },
+      {
+        "id": "amulet_of_health",
+        "name": "Amulet of Health",
+        "rarity": "rare",
+        "requires_attunement": true,
+        "set_ability": {
+          "con": 19
+        },
+        "weight": 0.5,
+        "summary": "Your Constitution score is 19 while you wear this amulet (unless already 19 or higher)."
+      },
+      {
+        "id": "gauntlets_of_ogre_power",
+        "name": "Gauntlets of Ogre Power",
+        "rarity": "uncommon",
+        "requires_attunement": true,
+        "set_ability": {
+          "str": 19
+        },
+        "weight": 1,
+        "summary": "Your Strength score is 19 while you wear these gauntlets (unless already 19 or higher)."
+      },
+      {
+        "id": "wand_of_magic_missiles",
+        "name": "Wand of Magic Missiles",
+        "rarity": "uncommon",
+        "requires_attunement": false,
+        "charges_max": 7,
+        "weight": 1,
+        "summary": "7 charges; spend 1+ charges as an action to cast Magic Missile; regains 1d6+1 charges at dawn."
+      },
+      {
+        "id": "pearl_of_power",
+        "name": "Pearl of Power",
+        "rarity": "uncommon",
+        "requires_attunement": true,
+        "charges_max": 1,
+        "weight": 0,
+        "summary": "Once per day as an action, regain one expended spell slot of up to 3rd level."
+      },
+      {
+        "id": "flame_tongue_longsword",
+        "name": "Flame Tongue Longsword",
+        "rarity": "rare",
+        "requires_attunement": true,
+        "bonus_damage": "2d6",
+        "bonus_damage_type": "fire",
+        "weight": 3,
+        "summary": "Bonus action command ignites the blade, shedding bright light 40 ft and dealing +2d6 fire damage."
+      },
+      {
+        "id": "wing_boots",
+        "name": "Winged Boots",
+        "rarity": "uncommon",
+        "requires_attunement": true,
+        "fly_speed_equal": true,
+        "weight": 1,
+        "summary": "Flying speed equal to your walking speed for up to 4 hours total (minimum 1 minute per use)."
+      }
+    ]
+  },
+  "spells": [
+    {
+      "id": "acid_splash",
+      "name": "Acid Splash",
+      "level": 0,
+      "school": "Conjuration",
+      "casting_time": "1 action",
+      "range": "60 ft",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "save",
+      "save_ability": "dex",
+      "damage_formula": "1d6",
+      "damage_type": "acid",
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Hurl a bubble of acid at one creature or two adjacent creatures; targets must succeed on a Dexterity save or take 1d6 acid damage (scales at levels 5, 11, 17)."
+    },
+    {
+      "id": "eldritch_blast",
+      "name": "Eldritch Blast",
+      "level": 0,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "120 ft",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "warlock"
+      ],
+      "attack_type": "ranged_spell",
+      "save_ability": null,
+      "damage_formula": "1d10",
+      "damage_type": "force",
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "A beam of crackling force streaks toward a creature within range, dealing 1d10 force damage on hit; creates extra beams at levels 5, 11, and 17."
+    },
+    {
+      "id": "fire_bolt",
+      "name": "Fire Bolt",
+      "level": 0,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "120 ft",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "ranged_spell",
+      "save_ability": null,
+      "damage_formula": "1d10",
+      "damage_type": "fire",
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Hurl a mote of fire at a creature or object within range, dealing 1d10 fire damage on hit and igniting unattended flammables."
+    },
+    {
+      "id": "guidance",
+      "name": "Guidance",
+      "level": 0,
+      "school": "Divination",
+      "casting_time": "1 action",
+      "range": "Touch",
+      "components": "V, S",
+      "duration": "Concentration, up to 1 minute",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "heal_formula": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Touch one willing creature; once before the spell ends, it can roll a d4 and add the number to one ability check of its choice."
+    },
+    {
+      "id": "light",
+      "name": "Light",
+      "level": 0,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "Touch",
+      "components": "V, M",
+      "duration": "1 hour",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "cleric",
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": {
+        "shape": "sphere",
+        "size_ft": 20
+      },
+      "summary": "Touched object sheds bright light in a 20-foot radius and dim light for an additional 20 feet."
+    },
+    {
+      "id": "mage_hand",
+      "name": "Mage Hand",
+      "level": 0,
+      "school": "Conjuration",
+      "casting_time": "1 action",
+      "range": "30 ft",
+      "components": "V, S",
+      "duration": "1 minute",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "A spectral, floating hand manipulates objects, opens unlocked doors, or carries up to 10 pounds within 30 feet."
+    },
+    {
+      "id": "minor_illusion",
+      "name": "Minor Illusion",
+      "level": 0,
+      "school": "Illusion",
+      "casting_time": "1 action",
+      "range": "30 ft",
+      "components": "S, M",
+      "duration": "1 minute",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": {
+        "shape": "cube",
+        "size_ft": 5
+      },
+      "summary": "Create a faint sound or silent 5-foot cube image until dismissed or disbelieved with an Investigation check."
+    },
+    {
+      "id": "produce_flame",
+      "name": "Produce Flame",
+      "level": 0,
+      "school": "Conjuration",
+      "casting_time": "1 action",
+      "range": "Self / 30 ft",
+      "components": "V, S",
+      "duration": "10 minutes",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "druid"
+      ],
+      "attack_type": "ranged_spell",
+      "save_ability": null,
+      "damage_formula": "1d8",
+      "damage_type": "fire",
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Flickering flame in your palm sheds bright light for 10 feet and can be hurled 30 feet for 1d8 fire damage."
+    },
+    {
+      "id": "ray_of_frost",
+      "name": "Ray of Frost",
+      "level": 0,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "60 ft",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "ranged_spell",
+      "save_ability": null,
+      "damage_formula": "1d8",
+      "damage_type": "cold",
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Frigid beam of blue-white light deals 1d8 cold damage on hit and reduces the target's speed by 10 feet until your next turn."
+    },
+    {
+      "id": "sacred_flame",
+      "name": "Sacred Flame",
+      "level": 0,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "60 ft",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "cleric"
+      ],
+      "attack_type": "save",
+      "save_ability": "dex",
+      "damage_formula": "1d8",
+      "damage_type": "radiant",
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Flame-like radiance descends on a creature; target gains no benefit from cover on the Dex save or takes 1d8 radiant damage."
+    },
+    {
+      "id": "shillelagh",
+      "name": "Shillelagh",
+      "level": 0,
+      "school": "Transmutation",
+      "casting_time": "1 bonus action",
+      "range": "Touch",
+      "components": "V, S, M",
+      "duration": "1 minute",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "druid"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": "1d8",
+      "damage_type": "bludgeoning",
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Imbue a club or quarterstaff you hold so it uses Wisdom for attack/damage rolls and deals 1d8 magical bludgeoning damage."
+    },
+    {
+      "id": "thaumaturgy",
+      "name": "Thaumaturgy",
+      "level": 0,
+      "school": "Transmutation",
+      "casting_time": "1 action",
+      "range": "30 ft",
+      "components": "V",
+      "duration": "Up to 1 minute",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "cleric"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Manifest minor wonders such as a booming voice, flickering torches, harmless tremors, or slamming unlocked shutters."
+    },
+    {
+      "id": "vicious_mockery",
+      "name": "Vicious Mockery",
+      "level": 0,
+      "school": "Enchantment",
+      "casting_time": "1 action",
+      "range": "60 ft",
+      "components": "V",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard"
+      ],
+      "attack_type": "save",
+      "save_ability": "wis",
+      "damage_formula": "1d4",
+      "damage_type": "psychic",
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "String of insults laced with subtle enchantments; target makes a Wisdom save or takes 1d4 psychic damage and has disadvantage on its next attack."
+    },
+    {
+      "id": "bless",
+      "name": "Bless",
+      "level": 1,
+      "school": "Enchantment",
+      "casting_time": "1 action",
+      "range": "30 ft",
+      "components": "V, S, M",
+      "duration": "Concentration, up to 1 minute",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "cleric",
+        "paladin"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": "+1 target per slot level above 1st",
+      "aoe": null,
+      "summary": "Up to three creatures add 1d4 to every attack roll and saving throw until concentration ends."
+    },
+    {
+      "id": "burning_hands",
+      "name": "Burning Hands",
+      "level": 1,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "Self (15-ft cone)",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "save",
+      "save_ability": "dex",
+      "damage_formula": "3d6",
+      "damage_type": "fire",
+      "upcast_formula": "+1d6 per slot level above 1st",
+      "aoe": {
+        "shape": "cone",
+        "size_ft": 15
+      },
+      "summary": "Thin sheet of flames shoots from outstretched fingertips in a 15-foot cone (3d6 fire, Dex save for half)."
+    },
+    {
+      "id": "cure_wounds",
+      "name": "Cure Wounds",
+      "level": 1,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "Touch",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "heal_formula": "1d8",
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": "+1d8 per slot level above 1st",
+      "aoe": null,
+      "summary": "Touched living creature regains hit points equal to 1d8 + your spellcasting ability modifier."
+    },
+    {
+      "id": "faerie_fire",
+      "name": "Faerie Fire",
+      "level": 1,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "60 ft",
+      "components": "V",
+      "duration": "Concentration, up to 1 minute",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "druid"
+      ],
+      "attack_type": "save",
+      "save_ability": "dex",
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": {
+        "shape": "cube",
+        "size_ft": 20
+      },
+      "summary": "Objects and creatures in a 20-foot cube are outlined in light; attacks against affected targets have advantage and they cannot benefit from invisibility."
+    },
+    {
+      "id": "guiding_bolt",
+      "name": "Guiding Bolt",
+      "level": 1,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "120 ft",
+      "components": "V, S",
+      "duration": "1 round",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "cleric"
+      ],
+      "attack_type": "ranged_spell",
+      "save_ability": null,
+      "damage_formula": "4d6",
+      "damage_type": "radiant",
+      "upcast_formula": "+1d6 per slot level above 1st",
+      "aoe": null,
+      "summary": "Flash of light streaks toward a creature for 4d6 radiant damage and grants advantage on the next attack roll made against it."
+    },
+    {
+      "id": "healing_word",
+      "name": "Healing Word",
+      "level": 1,
+      "school": "Evocation",
+      "casting_time": "1 bonus action",
+      "range": "60 ft",
+      "components": "V",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "heal_formula": "1d4",
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": "+1d4 per slot level above 1st",
+      "aoe": null,
+      "summary": "A creature of your choice you can see within range regains 1d4 + your spellcasting modifier HP as a bonus action."
+    },
+    {
+      "id": "hex",
+      "name": "Hex",
+      "level": 1,
+      "school": "Enchantment",
+      "casting_time": "1 bonus action",
+      "range": "90 ft",
+      "components": "V, S, M",
+      "duration": "Concentration, up to 1 hour",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "warlock"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": "1d6",
+      "damage_type": "necrotic",
+      "upcast_formula": "Longer concentration at 3rd/5th level",
+      "aoe": null,
+      "summary": "Curse a creature so your hits deal an extra 1d6 necrotic damage and it has disadvantage on checks with one chosen ability."
+    },
+    {
+      "id": "hunters_mark",
+      "name": "Hunter's Mark",
+      "level": 1,
+      "school": "Divination",
+      "casting_time": "1 bonus action",
+      "range": "90 ft",
+      "components": "V",
+      "duration": "Concentration, up to 1 hour",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "ranger"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": "1d6",
+      "damage_type": "piercing",
+      "upcast_formula": "Longer concentration at 3rd/5th level",
+      "aoe": null,
+      "summary": "Mark a quarry to deal +1d6 extra weapon damage on hits and gain advantage on Perception/Survival checks to find it."
+    },
+    {
+      "id": "mage_armor",
+      "name": "Mage Armor",
+      "level": 1,
+      "school": "Abjuration",
+      "casting_time": "1 action",
+      "range": "Touch",
+      "components": "V, S, M",
+      "duration": "8 hours",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Unarmored willing creature's base AC becomes 13 + its Dexterity modifier for 8 hours."
+    },
+    {
+      "id": "magic_missile",
+      "name": "Magic Missile",
+      "level": 1,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "120 ft",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": "3d4+3",
+      "damage_type": "force",
+      "upcast_formula": "+1d4+1 dart per slot level above 1st",
+      "aoe": null,
+      "summary": "Create three glowing darts of magical force; each dart hits automatically for 1d4+1 force damage."
+    },
+    {
+      "id": "shield",
+      "name": "Shield",
+      "level": 1,
+      "school": "Abjuration",
+      "casting_time": "1 reaction",
+      "range": "Self",
+      "components": "V, S",
+      "duration": "1 round",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Invisible barrier of magical force grants +5 AC until the start of your next turn and blocks Magic Missile."
+    },
+    {
+      "id": "sleep",
+      "name": "Sleep",
+      "level": 1,
+      "school": "Enchantment",
+      "casting_time": "1 action",
+      "range": "90 ft",
+      "components": "V, S, M",
+      "duration": "1 minute",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": "5d8",
+      "damage_type": "none",
+      "upcast_formula": "+2d8 per slot level above 1st",
+      "aoe": {
+        "shape": "sphere",
+        "size_ft": 20
+      },
+      "summary": "Roll 5d8; creatures in a 20-foot sphere fall unconscious in ascending current-HP order up to the total."
+    },
+    {
+      "id": "thunderwave",
+      "name": "Thunderwave",
+      "level": 1,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "Self (15-ft cube)",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "save",
+      "save_ability": "con",
+      "damage_formula": "2d8",
+      "damage_type": "thunder",
+      "upcast_formula": "+1d8 per slot level above 1st",
+      "aoe": {
+        "shape": "cube",
+        "size_ft": 15
+      },
+      "summary": "Wave of thunderous force sweeps out; failed Con save takes 2d8 thunder damage and is pushed 10 feet away."
+    },
+    {
+      "id": "aid",
+      "name": "Aid",
+      "level": 2,
+      "school": "Abjuration",
+      "casting_time": "1 action",
+      "range": "30 ft",
+      "components": "V, S, M",
+      "duration": "8 hours",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "cleric",
+        "paladin"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": "+5 HP per slot level above 2nd",
+      "aoe": null,
+      "summary": "Bolster up to three allies, increasing each target's current and maximum hit points by 5 for 8 hours."
+    },
+    {
+      "id": "hold_person",
+      "name": "Hold Person",
+      "level": 2,
+      "school": "Enchantment",
+      "casting_time": "1 action",
+      "range": "60 ft",
+      "components": "V, S, M",
+      "duration": "Concentration, up to 1 minute",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "attack_type": "save",
+      "save_ability": "wis",
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": "+1 humanoid per slot level above 2nd",
+      "aoe": null,
+      "summary": "Paralyze a humanoid on a failed Wisdom saving throw; target repeats the save at the end of each of its turns."
+    },
+    {
+      "id": "invisibility",
+      "name": "Invisibility",
+      "level": 2,
+      "school": "Illusion",
+      "casting_time": "1 action",
+      "range": "Touch",
+      "components": "V, S, M",
+      "duration": "Concentration, up to 1 hour",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": "+1 creature per slot level above 2nd",
+      "aoe": null,
+      "summary": "A creature you touch becomes invisible until the spell ends or the target attacks or casts a spell."
+    },
+    {
+      "id": "lesser_restoration",
+      "name": "Lesser Restoration",
+      "level": 2,
+      "school": "Abjuration",
+      "casting_time": "1 action",
+      "range": "Touch",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Touch a creature to end either one disease or one condition afflicting it: blinded, deafened, paralyzed, or poisoned."
+    },
+    {
+      "id": "misty_step",
+      "name": "Misty Step",
+      "level": 2,
+      "school": "Conjuration",
+      "casting_time": "1 bonus action",
+      "range": "Self",
+      "components": "V",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Briefly surrounded by silvery mist, teleport up to 30 feet to an unoccupied space that you can see."
+    },
+    {
+      "id": "moonbeam",
+      "name": "Moonbeam",
+      "level": 2,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "120 ft",
+      "components": "V, S, M",
+      "duration": "Concentration, up to 1 minute",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "druid"
+      ],
+      "attack_type": "save",
+      "save_ability": "con",
+      "damage_formula": "2d10",
+      "damage_type": "radiant",
+      "upcast_formula": "+1d10 per slot level above 2nd",
+      "aoe": {
+        "shape": "cylinder",
+        "size_ft": 5
+      },
+      "summary": "Silvery beam of pale light shines in a 5-ft radius cylinder, dealing 2d10 radiant damage (Con save half) and forcing shapechangers to revert."
+    },
+    {
+      "id": "pass_without_trace",
+      "name": "Pass without Trace",
+      "level": 2,
+      "school": "Abjuration",
+      "casting_time": "1 action",
+      "range": "Self (30-ft aura)",
+      "components": "V, S, M",
+      "duration": "Concentration, up to 1 hour",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": {
+        "shape": "sphere",
+        "size_ft": 30
+      },
+      "summary": "Veil of shadows grants +10 bonus to Stealth checks and leaves no tracks for allies within 30 feet."
+    },
+    {
+      "id": "scorching_ray",
+      "name": "Scorching Ray",
+      "level": 2,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "120 ft",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "ranged_spell",
+      "save_ability": null,
+      "damage_formula": "2d6",
+      "damage_type": "fire",
+      "upcast_formula": "+1 ray (2d6) per slot level above 2nd",
+      "aoe": null,
+      "summary": "Create three rays of fire and hurl them at targets within range; each hit deals 2d6 fire damage."
+    },
+    {
+      "id": "spiritual_weapon",
+      "name": "Spiritual Weapon",
+      "level": 2,
+      "school": "Evocation",
+      "casting_time": "1 bonus action",
+      "range": "60 ft",
+      "components": "V, S",
+      "duration": "1 minute",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "cleric"
+      ],
+      "attack_type": "melee_spell",
+      "save_ability": null,
+      "damage_formula": "1d8",
+      "damage_type": "force",
+      "upcast_formula": "+1d8 per two slot levels above 2nd",
+      "aoe": null,
+      "summary": "Create a floating spectral weapon that strikes on a bonus action for 1d8 + spellcasting modifier force damage without requiring concentration."
+    },
+    {
+      "id": "counterspell",
+      "name": "Counterspell",
+      "level": 3,
+      "school": "Abjuration",
+      "casting_time": "1 reaction",
+      "range": "60 ft",
+      "components": "S",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": "Auto-counters up to cast slot level",
+      "aoe": null,
+      "summary": "Interrupt a creature casting a spell within 60 feet; 3rd-level or lower spells fail automatically."
+    },
+    {
+      "id": "dispel_magic",
+      "name": "Dispel Magic",
+      "level": 3,
+      "school": "Abjuration",
+      "casting_time": "1 action",
+      "range": "120 ft",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": "Auto-dispels up to cast slot level",
+      "aoe": null,
+      "summary": "End magical effects on a creature, object, or area; spells of 3rd level or lower end automatically."
+    },
+    {
+      "id": "fireball",
+      "name": "Fireball",
+      "level": 3,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "150 ft",
+      "components": "V, S, M",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "save",
+      "save_ability": "dex",
+      "damage_formula": "8d6",
+      "damage_type": "fire",
+      "upcast_formula": "+1d6 per slot level above 3rd",
+      "aoe": {
+        "shape": "sphere",
+        "size_ft": 20
+      },
+      "summary": "Bright streak flashes to a point and blossoms with a low roar into a 20-foot-radius explosion for 8d6 fire damage (Dex save half)."
+    },
+    {
+      "id": "fly",
+      "name": "Fly",
+      "level": 3,
+      "school": "Transmutation",
+      "casting_time": "1 action",
+      "range": "Touch",
+      "components": "V, S, M",
+      "duration": "Concentration, up to 10 minutes",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": "+1 creature per slot level above 3rd",
+      "aoe": null,
+      "summary": "Touched willing creature gains a flying speed of 60 feet for the duration."
+    },
+    {
+      "id": "haste",
+      "name": "Haste",
+      "level": 3,
+      "school": "Transmutation",
+      "casting_time": "1 action",
+      "range": "30 ft",
+      "components": "V, S, M",
+      "duration": "Concentration, up to 1 minute",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Target's speed doubles, +2 AC, advantage on Dexterity saves, and an extra action each turn (wave of lethargy when ended)."
+    },
+    {
+      "id": "hypnotic_pattern",
+      "name": "Hypnotic Pattern",
+      "level": 3,
+      "school": "Illusion",
+      "casting_time": "1 action",
+      "range": "120 ft",
+      "components": "S, M",
+      "duration": "Concentration, up to 1 minute",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "attack_type": "save",
+      "save_ability": "wis",
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": {
+        "shape": "cube",
+        "size_ft": 30
+      },
+      "summary": "Twisting pattern of colors in a 30-foot cube charms and incapacitates creatures that fail a Wisdom save until damaged or shaken."
+    },
+    {
+      "id": "lightning_bolt",
+      "name": "Lightning Bolt",
+      "level": 3,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "Self (100-ft line)",
+      "components": "V, S, M",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "save",
+      "save_ability": "dex",
+      "damage_formula": "8d6",
+      "damage_type": "lightning",
+      "upcast_formula": "+1d6 per slot level above 3rd",
+      "aoe": {
+        "shape": "line",
+        "size_ft": 100
+      },
+      "summary": "Stroke of lightning 100 feet long and 5 feet wide blasts out from you, dealing 8d6 lightning damage (Dex save half)."
+    },
+    {
+      "id": "revivify",
+      "name": "Revivify",
+      "level": 3,
+      "school": "Necromancy",
+      "casting_time": "1 action",
+      "range": "Touch",
+      "components": "V, S, M",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "cleric",
+        "paladin"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "heal_formula": "1",
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Touch a creature that has died within the last minute to restore it to life with 1 hit point (consumes 300 gp diamonds)."
+    },
+    {
+      "id": "spirit_guardians",
+      "name": "Spirit Guardians",
+      "level": 3,
+      "school": "Conjuration",
+      "casting_time": "1 action",
+      "range": "Self (15-ft radius)",
+      "components": "V, S, M",
+      "duration": "Concentration, up to 10 minutes",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "cleric"
+      ],
+      "attack_type": "save",
+      "save_ability": "wis",
+      "damage_formula": "3d8",
+      "damage_type": "radiant",
+      "upcast_formula": "+1d8 per slot level above 3rd",
+      "aoe": {
+        "shape": "sphere",
+        "size_ft": 15
+      },
+      "summary": "Flitting spirits surround you in a 15-foot aura, halving hostile speed and dealing 3d8 radiant or necrotic damage (Wis save half)."
+    },
+    {
+      "id": "banishment",
+      "name": "Banishment",
+      "level": 4,
+      "school": "Abjuration",
+      "casting_time": "1 action",
+      "range": "60 ft",
+      "components": "V, S, M",
+      "duration": "Concentration, up to 1 minute",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "cleric",
+        "paladin",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "attack_type": "save",
+      "save_ability": "cha",
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": "+1 creature per slot level above 4th",
+      "aoe": null,
+      "summary": "Target that fails a Charisma save is banished to a harmless demiplane or its home plane until the spell ends."
+    },
+    {
+      "id": "dimension_door",
+      "name": "Dimension Door",
+      "level": 4,
+      "school": "Conjuration",
+      "casting_time": "1 action",
+      "range": "500 ft",
+      "components": "V",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Teleport yourself and up to one willing creature of your size or smaller up to 500 feet."
+    },
+    {
+      "id": "greater_invisibility",
+      "name": "Greater Invisibility",
+      "level": 4,
+      "school": "Illusion",
+      "casting_time": "1 action",
+      "range": "Touch",
+      "components": "V, S",
+      "duration": "Concentration, up to 1 minute",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Touched creature remains invisible for up to 1 minute even while attacking or casting spells."
+    },
+    {
+      "id": "polymorph",
+      "name": "Polymorph",
+      "level": 4,
+      "school": "Transmutation",
+      "casting_time": "1 action",
+      "range": "60 ft",
+      "components": "V, S, M",
+      "duration": "Concentration, up to 1 hour",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "save",
+      "save_ability": "wis",
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Transform a creature into a beast whose Challenge Rating is equal to or less than the target's level/CR (Wis save for unwilling)."
+    },
+    {
+      "id": "wall_of_fire",
+      "name": "Wall of Fire",
+      "level": 4,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "120 ft",
+      "components": "V, S, M",
+      "duration": "Concentration, up to 1 minute",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "save",
+      "save_ability": "dex",
+      "damage_formula": "5d8",
+      "damage_type": "fire",
+      "upcast_formula": "+1d8 per slot level above 4th",
+      "aoe": {
+        "shape": "line",
+        "size_ft": 60
+      },
+      "summary": "Create a 60-foot-long or ringed wall of roaring flame dealing 5d8 fire damage to creatures crossing or within 10 feet of the hot side."
+    },
+    {
+      "id": "cone_of_cold",
+      "name": "Cone of Cold",
+      "level": 5,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "Self (60-ft cone)",
+      "components": "V, S, M",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "save",
+      "save_ability": "con",
+      "damage_formula": "8d8",
+      "damage_type": "cold",
+      "upcast_formula": "+1d8 per slot level above 5th",
+      "aoe": {
+        "shape": "cone",
+        "size_ft": 60
+      },
+      "summary": "Blast of cold air erupts from your hands in a 60-foot cone for 8d8 cold damage (Con save half)."
+    },
+    {
+      "id": "greater_restoration",
+      "name": "Greater Restoration",
+      "level": 5,
+      "school": "Abjuration",
+      "casting_time": "1 action",
+      "range": "Touch",
+      "components": "V, S, M",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Infuse a touched creature with positive energy to undo exhaustion, charm, petrification, curses, or ability reductions."
+    },
+    {
+      "id": "hold_monster",
+      "name": "Hold Monster",
+      "level": 5,
+      "school": "Enchantment",
+      "casting_time": "1 action",
+      "range": "90 ft",
+      "components": "V, S, M",
+      "duration": "Concentration, up to 1 minute",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "attack_type": "save",
+      "save_ability": "wis",
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": "+1 creature per slot level above 5th",
+      "aoe": null,
+      "summary": "Choose any visible creature within range; on a failed Wisdom save it is paralyzed for the duration."
+    },
+    {
+      "id": "mass_cure_wounds",
+      "name": "Mass Cure Wounds",
+      "level": 5,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "60 ft",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "heal_formula": "3d8",
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": "+1d8 per slot level above 5th",
+      "aoe": {
+        "shape": "sphere",
+        "size_ft": 30
+      },
+      "summary": "Up to six creatures in a 30-foot-radius sphere regain 3d8 + your spellcasting ability modifier hit points."
+    },
+    {
+      "id": "chain_lightning",
+      "name": "Chain Lightning",
+      "level": 6,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "150 ft",
+      "components": "V, S, M",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "save",
+      "save_ability": "dex",
+      "damage_formula": "10d8",
+      "damage_type": "lightning",
+      "upcast_formula": "+1 secondary arc per slot level above 6th",
+      "aoe": null,
+      "summary": "Bolt of lightning strikes a primary target and leaps to up to three others within 30 feet for 10d8 lightning damage (Dex save half)."
+    },
+    {
+      "id": "disintegrate",
+      "name": "Disintegrate",
+      "level": 6,
+      "school": "Transmutation",
+      "casting_time": "1 action",
+      "range": "60 ft",
+      "components": "V, S, M",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "save",
+      "save_ability": "dex",
+      "damage_formula": "10d6+40",
+      "damage_type": "force",
+      "upcast_formula": "+3d6 per slot level above 6th",
+      "aoe": null,
+      "summary": "Thin green ray deals 10d6+40 force damage on a failed Dexterity save; a target reduced to 0 HP is turned to fine gray dust."
+    },
+    {
+      "id": "heal",
+      "name": "Heal",
+      "level": 6,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "60 ft",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "heal_formula": "70",
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": "+10 HP per slot level above 6th",
+      "aoe": null,
+      "summary": "Surge of positive energy restores 70 hit points and ends blindness, deafness, and any diseases afflicting the target."
+    },
+    {
+      "id": "finger_of_death",
+      "name": "Finger of Death",
+      "level": 7,
+      "school": "Necromancy",
+      "casting_time": "1 action",
+      "range": "60 ft",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "attack_type": "save",
+      "save_ability": "con",
+      "damage_formula": "7d8+30",
+      "damage_type": "necrotic",
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Send negative energy coursing through a creature for 7d8+30 necrotic damage (Con save half); slain humanoids rise as permanently controlled zombies."
+    },
+    {
+      "id": "forcecage",
+      "name": "Forcecage",
+      "level": 7,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "100 ft",
+      "components": "V, S, M",
+      "duration": "1 hour",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "warlock",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": "cha",
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": {
+        "shape": "cube",
+        "size_ft": 20
+      },
+      "summary": "Immobile, invisible, cube-shaped prison of magical force traps creatures without requiring concentration."
+    },
+    {
+      "id": "teleport",
+      "name": "Teleport",
+      "level": 7,
+      "school": "Conjuration",
+      "casting_time": "1 action",
+      "range": "10 ft",
+      "components": "V",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Instantly transport yourself and up to eight willing creatures to a destination on the same plane of existence."
+    },
+    {
+      "id": "maze",
+      "name": "Maze",
+      "level": 8,
+      "school": "Conjuration",
+      "casting_time": "1 action",
+      "range": "60 ft",
+      "components": "V, S",
+      "duration": "Concentration, up to 10 minutes",
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": "int",
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Banish a creature into a labyrinthine demiplane with no initial save; requires a DC 20 Intelligence check action to escape."
+    },
+    {
+      "id": "mind_blank",
+      "name": "Mind Blank",
+      "level": 8,
+      "school": "Abjuration",
+      "casting_time": "1 action",
+      "range": "Touch",
+      "components": "V, S",
+      "duration": "24 hours",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Touched willing creature gains immunity to psychic damage, mind reading, divination, and the charmed condition for 24 hours."
+    },
+    {
+      "id": "power_word_stun",
+      "name": "Power Word Stun",
+      "level": 8,
+      "school": "Enchantment",
+      "casting_time": "1 action",
+      "range": "60 ft",
+      "components": "V",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": "con",
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "If the target has 150 hit points or fewer, it is stunned until it succeeds on a Constitution saving throw at the end of its turns."
+    },
+    {
+      "id": "meteor_swarm",
+      "name": "Meteor Swarm",
+      "level": 9,
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "1 mile",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "save",
+      "save_ability": "dex",
+      "damage_formula": "40d6",
+      "damage_type": "fire",
+      "upcast_formula": null,
+      "aoe": {
+        "shape": "sphere",
+        "size_ft": 40
+      },
+      "summary": "Four blazing orbs plummet into four points within range, each blasting a 40-foot-radius sphere for 20d6 fire + 20d6 bludgeoning damage."
+    },
+    {
+      "id": "power_word_kill",
+      "name": "Power Word Kill",
+      "level": 9,
+      "school": "Enchantment",
+      "casting_time": "1 action",
+      "range": "60 ft",
+      "components": "V",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Utter a word of power that instantly slays one visible creature within range if it has 100 hit points or fewer."
+    },
+    {
+      "id": "true_resurrection",
+      "name": "True Resurrection",
+      "level": 9,
+      "school": "Necromancy",
+      "casting_time": "1 hour",
+      "range": "Touch",
+      "components": "V, S, M",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "Restore a creature that has been dead for up to 200 years to full hit points, even recreating a missing body."
+    },
+    {
+      "id": "wish",
+      "name": "Wish",
+      "level": 9,
+      "school": "Conjuration",
+      "casting_time": "1 action",
+      "range": "Self",
+      "components": "V",
+      "duration": "Instantaneous",
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "attack_type": "none",
+      "save_ability": null,
+      "damage_formula": null,
+      "damage_type": null,
+      "upcast_formula": null,
+      "aoe": null,
+      "summary": "The mightiest spell a mortal can cast: duplicate any spell of 8th level or lower, or reshape reality within strict cosmic bounds."
+    }
+  ],
+  "conditions": [
+    {
+      "id": "blinded",
+      "name": "Blinded",
+      "source": "SRD 5.1",
+      "summary": "Cannot see and automatically fails any ability check that requires sight.",
+      "effects": [
+        "Attack rolls against the creature have advantage.",
+        "The creature's attack rolls have disadvantage."
+      ]
+    },
+    {
+      "id": "charmed",
+      "name": "Charmed",
+      "source": "SRD 5.1",
+      "summary": "Cannot attack the charmer or target them with harmful abilities or magical effects.",
+      "effects": [
+        "The charmer has advantage on any ability check to interact socially with the creature."
+      ]
+    },
+    {
+      "id": "deafened",
+      "name": "Deafened",
+      "source": "SRD 5.1",
+      "summary": "Cannot hear and automatically fails any ability check that requires hearing.",
+      "effects": []
+    },
+    {
+      "id": "frightened",
+      "name": "Frightened",
+      "source": "SRD 5.1",
+      "summary": "Shaken while the source of fear remains in line of sight.",
+      "effects": [
+        "Disadvantage on ability checks and attack rolls while the source of fear is within line of sight.",
+        "Cannot willingly move closer to the source of fear."
+      ]
+    },
+    {
+      "id": "grappled",
+      "name": "Grappled",
+      "source": "SRD 5.1",
+      "summary": "Speed becomes 0 and cannot benefit from any bonus to speed.",
+      "effects": [
+        "Ends if the grappler is incapacitated or an effect removes the creature from the grappler's reach."
+      ]
+    },
+    {
+      "id": "incapacitated",
+      "name": "Incapacitated",
+      "source": "SRD 5.1",
+      "summary": "Cannot take actions or reactions.",
+      "effects": [
+        "Concentration on spells ends immediately."
+      ]
+    },
+    {
+      "id": "invisible",
+      "name": "Invisible",
+      "source": "SRD 5.1",
+      "summary": "Impossible to see without magic or a special sense; considered heavily obscured for hiding.",
+      "effects": [
+        "Attack rolls against the creature have disadvantage.",
+        "The creature's attack rolls have advantage."
+      ]
+    },
+    {
+      "id": "paralyzed",
+      "name": "Paralyzed",
+      "source": "SRD 5.1",
+      "summary": "Incapacitated and cannot move or speak.",
+      "effects": [
+        "Automatically fails Strength and Dexterity saving throws.",
+        "Attack rolls against the creature have advantage.",
+        "Any attack that hits is a critical hit if the attacker is within 5 feet."
+      ]
+    },
+    {
+      "id": "petrified",
+      "name": "Petrified",
+      "source": "SRD 5.1",
+      "summary": "Transformed along with nonmagical carried objects into a solid inanimate substance.",
+      "effects": [
+        "Incapacitated, cannot move or speak, unaware of surroundings, weight multiplies by ten.",
+        "Resistance to all damage; immune to poison and disease.",
+        "Automatically fails Strength and Dexterity saving throws; attacks against have advantage."
+      ]
+    },
+    {
+      "id": "poisoned",
+      "name": "Poisoned",
+      "source": "SRD 5.1",
+      "summary": "Suffers disadvantage on attack rolls and ability checks.",
+      "effects": []
+    },
+    {
+      "id": "prone",
+      "name": "Prone",
+      "source": "SRD 5.1",
+      "summary": "Only movement option is to crawl unless standing up (costs half movement speed).",
+      "effects": [
+        "The creature has disadvantage on attack rolls.",
+        "Melee attacks within 5 feet have advantage against the creature; ranged attacks have disadvantage."
+      ]
+    },
+    {
+      "id": "restrained",
+      "name": "Restrained",
+      "source": "SRD 5.1",
+      "summary": "Speed becomes 0 and cannot benefit from any bonus to speed.",
+      "effects": [
+        "Attack rolls against the creature have advantage; the creature's attack rolls have disadvantage.",
+        "Disadvantage on Dexterity saving throws."
+      ]
+    },
+    {
+      "id": "stunned",
+      "name": "Stunned",
+      "source": "SRD 5.1",
+      "summary": "Incapacitated, cannot move, and can speak only falteringly.",
+      "effects": [
+        "Automatically fails Strength and Dexterity saving throws.",
+        "Attack rolls against the creature have advantage."
+      ]
+    },
+    {
+      "id": "unconscious",
+      "name": "Unconscious",
+      "source": "SRD 5.1",
+      "summary": "Incapacitated, cannot move or speak, unaware of surroundings, and drops whatever it is holding.",
+      "effects": [
+        "Falls prone; automatically fails Strength and Dexterity saving throws.",
+        "Attack rolls against the creature have advantage.",
+        "Any attack that hits from within 5 feet is a critical hit."
+      ]
+    },
+    {
+      "id": "exhaustion",
+      "name": "Exhaustion",
+      "source": "SRD 5.1",
+      "summary": "Cumulative weariness measured in six levels; a long rest reduces level by 1 with food and water.",
+      "effects": [
+        "Level 1: Disadvantage on ability checks.",
+        "Level 2: Speed halved.",
+        "Level 3: Disadvantage on attack rolls and saving throws.",
+        "Level 4: Hit point maximum halved.",
+        "Level 5: Speed reduced to 0.",
+        "Level 6: Death."
+      ]
+    }
+  ],
+  "monsters": [
+    {
+      "id": "wolf",
+      "name": "Wolf",
+      "size": "Medium",
+      "type": "beast",
+      "cr": "1/4",
+      "cr_num": 0.25,
+      "wild_shape_eligible": true,
+      "ac": 13,
+      "hp_max": 11,
+      "hit_dice": "2d8+2",
+      "speed": "40 ft.",
+      "abilities": {
+        "str": 12,
+        "dex": 15,
+        "con": 12,
+        "int": 3,
+        "wis": 12,
+        "cha": 6
+      },
+      "skills": {
+        "perception": 3,
+        "stealth": 4
+      },
+      "traits": [
+        {
+          "name": "Pack Tactics",
+          "summary": "Advantage on attack rolls against a creature if at least one unincapacitated ally is within 5 ft."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "attack_bonus": 4,
+          "damage": "2d4+2",
+          "damage_type": "piercing",
+          "note": "DC 11 Str save or target is knocked prone."
+        }
+      ],
+      "gm_tactics_hint": "Hunts in pairs to activate Pack Tactics and knock targets prone for allies."
+    },
+    {
+      "id": "panther",
+      "name": "Panther",
+      "size": "Medium",
+      "type": "beast",
+      "cr": "1/4",
+      "cr_num": 0.25,
+      "wild_shape_eligible": true,
+      "ac": 12,
+      "hp_max": 13,
+      "hit_dice": "3d8",
+      "speed": "50 ft., climb 40 ft.",
+      "abilities": {
+        "str": 14,
+        "dex": 15,
+        "con": 10,
+        "int": 3,
+        "wis": 14,
+        "cha": 7
+      },
+      "skills": {
+        "perception": 4,
+        "stealth": 6
+      },
+      "traits": [
+        {
+          "name": "Pounce",
+          "summary": "Move 20 ft straight toward target before claw hit -> DC 12 Str save or prone + bonus Bite."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "attack_bonus": 4,
+          "damage": "1d6+2",
+          "damage_type": "piercing"
+        },
+        {
+          "name": "Claw",
+          "attack_bonus": 4,
+          "damage": "1d4+2",
+          "damage_type": "slashing"
+        }
+      ],
+      "gm_tactics_hint": "Uses high climb speed and stealth to ambush back-row casters."
+    },
+    {
+      "id": "brown_bear",
+      "name": "Brown Bear",
+      "size": "Large",
+      "type": "beast",
+      "cr": "1",
+      "cr_num": 1.0,
+      "wild_shape_eligible": true,
+      "ac": 11,
+      "hp_max": 34,
+      "hit_dice": "4d10+12",
+      "speed": "40 ft., climb 30 ft.",
+      "abilities": {
+        "str": 19,
+        "dex": 10,
+        "con": 16,
+        "int": 2,
+        "wis": 13,
+        "cha": 7
+      },
+      "skills": {
+        "perception": 3
+      },
+      "traits": [
+        {
+          "name": "Keen Smell",
+          "summary": "Advantage on Wisdom (Perception) checks that rely on smell."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Multiattack",
+          "attack_bonus": 6,
+          "damage": "1d8+4",
+          "damage_type": "piercing",
+          "note": "Makes two attacks: one Bite (1d8+4) and one Claws (2d6+4)."
+        },
+        {
+          "name": "Bite",
+          "attack_bonus": 6,
+          "damage": "1d8+4",
+          "damage_type": "piercing"
+        },
+        {
+          "name": "Claws",
+          "attack_bonus": 6,
+          "damage": "2d6+4",
+          "damage_type": "slashing"
+        }
+      ],
+      "gm_tactics_hint": "Front-line bruiser; Moon Druids love this form at level 2 for 34 HP + Multiattack."
+    },
+    {
+      "id": "dire_wolf",
+      "name": "Dire Wolf",
+      "size": "Large",
+      "type": "beast",
+      "cr": "1",
+      "cr_num": 1.0,
+      "wild_shape_eligible": true,
+      "ac": 14,
+      "hp_max": 37,
+      "hit_dice": "5d10+10",
+      "speed": "50 ft.",
+      "abilities": {
+        "str": 17,
+        "dex": 15,
+        "con": 15,
+        "int": 3,
+        "wis": 12,
+        "cha": 7
+      },
+      "skills": {
+        "perception": 3,
+        "stealth": 4
+      },
+      "traits": [
+        {
+          "name": "Pack Tactics",
+          "summary": "Advantage on attack rolls against a creature if an unincapacitated ally is within 5 ft."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "attack_bonus": 5,
+          "damage": "2d6+3",
+          "damage_type": "piercing",
+          "note": "DC 13 Str save or knocked prone."
+        }
+      ],
+      "gm_tactics_hint": "High speed and AC 14; knocks foes prone for allied melee follow-up."
+    },
+    {
+      "id": "giant_spider",
+      "name": "Giant Spider",
+      "size": "Large",
+      "type": "beast",
+      "cr": "1",
+      "cr_num": 1.0,
+      "wild_shape_eligible": true,
+      "ac": 14,
+      "hp_max": 26,
+      "hit_dice": "4d10+4",
+      "speed": "30 ft., climb 30 ft.",
+      "abilities": {
+        "str": 14,
+        "dex": 16,
+        "con": 12,
+        "int": 2,
+        "wis": 11,
+        "cha": 4
+      },
+      "skills": {
+        "stealth": 7
+      },
+      "traits": [
+        {
+          "name": "Spider Climb",
+          "summary": "Can climb difficult surfaces, including upside down on ceilings, without checks."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "attack_bonus": 5,
+          "damage": "1d8+3",
+          "damage_type": "piercing",
+          "note": "DC 11 Con save or 2d8 poison damage."
+        },
+        {
+          "name": "Web",
+          "attack_bonus": 5,
+          "damage": "0",
+          "damage_type": "none",
+          "note": "Range 30/60; target restrained on hit (DC 12 Str to escape)."
+        }
+      ],
+      "gm_tactics_hint": "Stalks ceilings and opens with Web on high-mobility targets."
+    },
+    {
+      "id": "giant_eagle",
+      "name": "Giant Eagle",
+      "size": "Large",
+      "type": "beast",
+      "cr": "1",
+      "cr_num": 1.0,
+      "wild_shape_eligible": true,
+      "ac": 13,
+      "hp_max": 26,
+      "hit_dice": "4d10+4",
+      "speed": "10 ft., fly 80 ft.",
+      "abilities": {
+        "str": 16,
+        "dex": 17,
+        "con": 13,
+        "int": 8,
+        "wis": 14,
+        "cha": 10
+      },
+      "skills": {
+        "perception": 4
+      },
+      "traits": [
+        {
+          "name": "Keen Sight",
+          "summary": "Advantage on Wisdom (Perception) checks relying on sight."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Beak",
+          "attack_bonus": 5,
+          "damage": "1d6+3",
+          "damage_type": "piercing"
+        },
+        {
+          "name": "Talons",
+          "attack_bonus": 5,
+          "damage": "2d6+3",
+          "damage_type": "slashing"
+        }
+      ],
+      "gm_tactics_hint": "Ideal aerial scout and mount once a druid reaches 8th level."
+    },
+    {
+      "id": "goblin",
+      "name": "Goblin",
+      "size": "Small",
+      "type": "humanoid",
+      "cr": "1/4",
+      "cr_num": 0.25,
+      "wild_shape_eligible": false,
+      "ac": 15,
+      "hp_max": 7,
+      "hit_dice": "2d6",
+      "speed": "30 ft.",
+      "abilities": {
+        "str": 8,
+        "dex": 14,
+        "con": 10,
+        "int": 10,
+        "wis": 8,
+        "cha": 8
+      },
+      "skills": {
+        "stealth": 6
+      },
+      "traits": [
+        {
+          "name": "Nimble Escape",
+          "summary": "Can take the Disengage or Hide action as a bonus action on each of its turns."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Scimitar",
+          "attack_bonus": 4,
+          "damage": "1d6+2",
+          "damage_type": "slashing"
+        },
+        {
+          "name": "Shortbow",
+          "attack_bonus": 4,
+          "damage": "1d6+2",
+          "damage_type": "piercing"
+        }
+      ],
+      "gm_tactics_hint": "Shoot shortbows from cover, then Hide with Nimble Escape; scatters if boss falls."
+    },
+    {
+      "id": "kobold",
+      "name": "Kobold",
+      "size": "Small",
+      "type": "humanoid",
+      "cr": "1/8",
+      "cr_num": 0.125,
+      "wild_shape_eligible": false,
+      "ac": 12,
+      "hp_max": 5,
+      "hit_dice": "2d6-2",
+      "speed": "30 ft.",
+      "abilities": {
+        "str": 7,
+        "dex": 15,
+        "con": 9,
+        "int": 8,
+        "wis": 7,
+        "cha": 8
+      },
+      "skills": {},
+      "traits": [
+        {
+          "name": "Sunlight Sensitivity",
+          "summary": "Disadvantage on attack rolls and sight-based Perception in direct sunlight."
+        },
+        {
+          "name": "Pack Tactics",
+          "summary": "Advantage on attacks when an ally stands within 5 ft of the target."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Dagger",
+          "attack_bonus": 4,
+          "damage": "1d4+2",
+          "damage_type": "piercing"
+        },
+        {
+          "name": "Sling",
+          "attack_bonus": 4,
+          "damage": "1d4+2",
+          "damage_type": "bludgeoning"
+        }
+      ],
+      "gm_tactics_hint": "Lures heroes into tripwires or murder-holes where Pack Tactics offsets low HP."
+    },
+    {
+      "id": "skeleton",
+      "name": "Skeleton",
+      "size": "Medium",
+      "type": "undead",
+      "cr": "1/4",
+      "cr_num": 0.25,
+      "wild_shape_eligible": false,
+      "ac": 13,
+      "hp_max": 13,
+      "hit_dice": "2d8+4",
+      "speed": "30 ft.",
+      "abilities": {
+        "str": 10,
+        "dex": 14,
+        "con": 15,
+        "int": 6,
+        "wis": 8,
+        "cha": 5
+      },
+      "skills": {},
+      "traits": [
+        {
+          "name": "Damage Vulnerabilities",
+          "summary": "Vulnerable to bludgeoning damage; immune to poison and exhaustion."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Shortsword",
+          "attack_bonus": 4,
+          "damage": "1d6+2",
+          "damage_type": "piercing"
+        },
+        {
+          "name": "Shortbow",
+          "attack_bonus": 4,
+          "damage": "1d6+2",
+          "damage_type": "piercing"
+        }
+      ],
+      "gm_tactics_hint": "Follows literal commands without self-preservation; holds choke points silently."
+    },
+    {
+      "id": "zombie",
+      "name": "Zombie",
+      "size": "Medium",
+      "type": "undead",
+      "cr": "1/4",
+      "cr_num": 0.25,
+      "wild_shape_eligible": false,
+      "ac": 8,
+      "hp_max": 22,
+      "hit_dice": "3d8+9",
+      "speed": "20 ft.",
+      "abilities": {
+        "str": 13,
+        "dex": 6,
+        "con": 16,
+        "int": 3,
+        "wis": 6,
+        "cha": 5
+      },
+      "skills": {},
+      "traits": [
+        {
+          "name": "Undead Fortitude",
+          "summary": "On non-radiant/non-crit drop to 0 HP, Con save DC 5 + damage taken to remain at 1 HP."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Slam",
+          "attack_bonus": 3,
+          "damage": "1d6+1",
+          "damage_type": "bludgeoning"
+        }
+      ],
+      "gm_tactics_hint": "Relentless shambling wall; pairs well with skeleton archers."
+    },
+    {
+      "id": "bandit",
+      "name": "Bandit",
+      "size": "Medium",
+      "type": "humanoid",
+      "cr": "1/8",
+      "cr_num": 0.125,
+      "wild_shape_eligible": false,
+      "ac": 12,
+      "hp_max": 11,
+      "hit_dice": "2d8+2",
+      "speed": "30 ft.",
+      "abilities": {
+        "str": 11,
+        "dex": 12,
+        "con": 12,
+        "int": 10,
+        "wis": 10,
+        "cha": 10
+      },
+      "skills": {},
+      "traits": [],
+      "actions": [
+        {
+          "name": "Scimitar",
+          "attack_bonus": 3,
+          "damage": "1d6+1",
+          "damage_type": "slashing"
+        },
+        {
+          "name": "Light Crossbow",
+          "attack_bonus": 3,
+          "damage": "1d8+1",
+          "damage_type": "piercing"
+        }
+      ],
+      "gm_tactics_hint": "Demands coin first; flees or yields once half the band drops."
+    },
+    {
+      "id": "orc",
+      "name": "Orc",
+      "size": "Medium",
+      "type": "humanoid",
+      "cr": "1/2",
+      "cr_num": 0.5,
+      "wild_shape_eligible": false,
+      "ac": 13,
+      "hp_max": 15,
+      "hit_dice": "2d8+6",
+      "speed": "30 ft.",
+      "abilities": {
+        "str": 16,
+        "dex": 12,
+        "con": 16,
+        "int": 7,
+        "wis": 11,
+        "cha": 10
+      },
+      "skills": {
+        "intimidation": 2
+      },
+      "traits": [
+        {
+          "name": "Aggressive",
+          "summary": "As a bonus action, can move up to its speed toward a hostile creature it can see."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Greataxe",
+          "attack_bonus": 5,
+          "damage": "1d12+3",
+          "damage_type": "slashing"
+        },
+        {
+          "name": "Javelin",
+          "attack_bonus": 5,
+          "damage": "1d6+3",
+          "damage_type": "piercing"
+        }
+      ],
+      "gm_tactics_hint": "Closes huge gaps with Aggressive bonus movement to threaten ranged casters fast."
+    },
+    {
+      "id": "bugbear",
+      "name": "Bugbear",
+      "size": "Medium",
+      "type": "humanoid",
+      "cr": "1",
+      "cr_num": 1.0,
+      "wild_shape_eligible": false,
+      "ac": 16,
+      "hp_max": 27,
+      "hit_dice": "5d8+5",
+      "speed": "30 ft.",
+      "abilities": {
+        "str": 15,
+        "dex": 14,
+        "con": 13,
+        "int": 8,
+        "wis": 11,
+        "cha": 9
+      },
+      "skills": {
+        "stealth": 6,
+        "survival": 2
+      },
+      "traits": [
+        {
+          "name": "Brute",
+          "summary": "Melee weapon hits deal one extra die of damage (already included in Morningstar)."
+        },
+        {
+          "name": "Surprise Attack",
+          "summary": "Deals an extra 2d6 damage to a surprised target on round 1."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Morningstar",
+          "attack_bonus": 4,
+          "damage": "2d8+2",
+          "damage_type": "piercing"
+        },
+        {
+          "name": "Javelin",
+          "attack_bonus": 4,
+          "damage": "2d6+2",
+          "damage_type": "piercing"
+        }
+      ],
+      "gm_tactics_hint": "Stalks silently at +6 Stealth; dangerous ambush opener, dislikes fair fights."
+    },
+    {
+      "id": "ogre",
+      "name": "Ogre",
+      "size": "Large",
+      "type": "giant",
+      "cr": "2",
+      "cr_num": 2.0,
+      "wild_shape_eligible": false,
+      "ac": 11,
+      "hp_max": 59,
+      "hit_dice": "7d10+21",
+      "speed": "40 ft.",
+      "abilities": {
+        "str": 19,
+        "dex": 8,
+        "con": 16,
+        "int": 5,
+        "wis": 7,
+        "cha": 7
+      },
+      "skills": {},
+      "traits": [],
+      "actions": [
+        {
+          "name": "Greatclub",
+          "attack_bonus": 6,
+          "damage": "2d8+4",
+          "damage_type": "bludgeoning"
+        },
+        {
+          "name": "Javelin",
+          "attack_bonus": 6,
+          "damage": "2d6+4",
+          "damage_type": "piercing"
+        }
+      ],
+      "gm_tactics_hint": "Big HP sack and heavy single swings; easily distracted or baited by illusion magic."
+    },
+    {
+      "id": "owlbear",
+      "name": "Owlbear",
+      "size": "Large",
+      "type": "monstrosity",
+      "cr": "3",
+      "cr_num": 3.0,
+      "wild_shape_eligible": false,
+      "ac": 13,
+      "hp_max": 59,
+      "hit_dice": "7d10+21",
+      "speed": "40 ft.",
+      "abilities": {
+        "str": 20,
+        "dex": 12,
+        "con": 17,
+        "int": 3,
+        "wis": 12,
+        "cha": 7
+      },
+      "skills": {
+        "perception": 3
+      },
+      "traits": [
+        {
+          "name": "Keen Sight and Smell",
+          "summary": "Advantage on Perception checks relying on sight or smell."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Beak",
+          "attack_bonus": 7,
+          "damage": "1d10+5",
+          "damage_type": "piercing"
+        },
+        {
+          "name": "Claws",
+          "attack_bonus": 7,
+          "damage": "2d8+5",
+          "damage_type": "slashing"
+        }
+      ],
+      "gm_tactics_hint": "Fiercely territorial; charges straight at whichever hero stands closest to its den."
+    },
+    {
+      "id": "young_red_dragon",
+      "name": "Young Red Dragon",
+      "size": "Large",
+      "type": "dragon",
+      "cr": "10",
+      "cr_num": 10.0,
+      "wild_shape_eligible": false,
+      "ac": 18,
+      "hp_max": 178,
+      "hit_dice": "17d10+85",
+      "speed": "40 ft., climb 40 ft., fly 80 ft.",
+      "abilities": {
+        "str": 23,
+        "dex": 10,
+        "con": 21,
+        "int": 14,
+        "wis": 11,
+        "cha": 19
+      },
+      "skills": {
+        "perception": 8,
+        "stealth": 4
+      },
+      "traits": [
+        {
+          "name": "Fire Immunity",
+          "summary": "Immune to fire damage."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "attack_bonus": 10,
+          "damage": "2d10+6",
+          "damage_type": "piercing",
+          "note": "Plus 1d6 fire damage."
+        },
+        {
+          "name": "Claw",
+          "attack_bonus": 10,
+          "damage": "2d6+6",
+          "damage_type": "slashing"
+        },
+        {
+          "name": "Fire Breath (Recharge 5-6)",
+          "attack_bonus": 0,
+          "damage": "16d6",
+          "damage_type": "fire",
+          "note": "30-ft cone, DC 17 Dex save for half."
+        }
+      ],
+      "gm_tactics_hint": "Strafes from the air with 30-ft Fire Breath; stays airborne while Breath recharges."
+    }
+  ]
+}

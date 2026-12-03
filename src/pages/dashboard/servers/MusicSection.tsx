@@ -1,8 +1,9 @@
-import { ChevronDown, ChevronUp, Crown, Dices, GripVertical, ListMusic, Music, Pause, Play, Plus, Search, SkipForward, Square, Volume2, Wand2, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Dices, GripVertical, ListMusic, Music, Pause, Play, Plus, Search, SkipForward, Square, Volume2, Wand2, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { NotSoPremiumIcon } from '@/components/ui/PremiumBadge';
 import { Segmented } from '@/components/ui/Segmented';
 import { Spinner } from '@/components/ui/Spinner';
 import { useToast } from '@/components/ui/Toast';
@@ -1040,8 +1041,8 @@ function SoundSlider({ label, value, min, max, format, editable, resettable, bus
 function PremiumChip() {
   const { t } = useI18n();
   return (
-    <span className='ml-1.5 inline-flex items-center gap-1 rounded-full bg-[#f0b232]/15 px-1.5 py-px align-middle text-[0.6875rem] font-medium text-[#f0b232]'>
-      <Crown aria-hidden className='size-3'/>
+    <span className='ml-1.5 inline-flex items-center gap-1 rounded-full bg-code/15 px-1.5 py-px align-middle text-[0.6875rem] font-medium text-code'>
+      <NotSoPremiumIcon tier='plus' className='size-3.5'/>
       {t('music.premium_chip')}
     </span>
   );
@@ -1054,8 +1055,8 @@ export function PremiumNote({ children, staffText }: {children: ReactNode, staff
   const { t } = useI18n();
   const staff = useGuildScope() === 'admin';
   return (
-    <p className='mt-2 flex items-start gap-2 rounded-md border border-[#f0b232]/30 bg-[#f0b232]/10 px-3 py-2 text-xs text-fg'>
-      <Crown aria-hidden className='mt-px size-3.5 shrink-0 text-[#f0b232]'/>
+    <p className='mt-2 flex items-start gap-2 rounded-md border border-code/30 bg-code/10 px-3 py-2 text-xs text-fg'>
+      <NotSoPremiumIcon tier='plus' className='mt-px size-3.5'/>
       <span>
         {children}{' '}
         {(staff) ? (

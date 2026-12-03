@@ -20,7 +20,7 @@ Stackable live media manipulation (70+ image, GIF, video, and audio effects, gen
 
 ## Operating Context
 
-- Discord Activity `/` shell (`notsobot.com/activity` via Discord's `*.discordsays.com` proxy, `/api` and `/cdn` mappings, no unmapped external URLs, `--discord-safe-area-inset-*` mobile insets, compact PiP corner view when tabbed out), framing `notsogames.com/activity` at `/games/`.
+- Discord Activity `/` shell (`notsobot.com/activity` via Discord's `*.discordsays.com` proxy, `/api`, `/cdn-nsb-gg`, and `/cdn-discord-soundboard-sounds` mappings, no unmapped external URLs, `--discord-safe-area-inset-*` mobile insets, compact PiP corner view when tabbed out), framing `notsogames.com/activity` at `/games/`.
 - Shared Activity WebSocket (`EditorRoom`) streaming live `members` (`editing`, `playing`, `screen`) and `lobbies` (`EditorLobby`).
 - Languages: English (`en`), Spanish (`es`), Portuguese (`pt`).
 

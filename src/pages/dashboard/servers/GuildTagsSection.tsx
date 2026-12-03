@@ -3,6 +3,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { Chip } from '@/components/ui/Chip';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { PremiumBadge } from '@/components/ui/PremiumBadge';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Spinner } from '@/components/ui/Spinner';
 import { useToast } from '@/components/ui/Toast';
@@ -210,6 +211,7 @@ export function Owner({ user }: {user: GuildContentUser}) {
     <span className='inline-flex min-w-0 items-center gap-1' title={user.id}>
       <UserAvatar user={user} size={32} className='size-4 shrink-0 rounded-full'/>
       <span className='truncate'>{user.username}</span>
+      <PremiumBadge tier={user.premium_tier} variant='mark'/>
     </span>
   );
 }
