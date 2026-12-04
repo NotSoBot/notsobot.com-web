@@ -17,6 +17,7 @@ export interface ActivitySettingsHost {
 // for it, and a page rendering during the renewal asks for its data without a token
 export interface ActivitySettingsScreenProps extends ActivitySettingsHost {
   renewing: boolean,
+  onPathChange?: (path: string) => void,
 }
 
 export const ActivitySettingsHostContext = createContext<ActivitySettingsHost | null>(null);

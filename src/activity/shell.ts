@@ -26,6 +26,15 @@ export interface PromoLaunchNotice {
   items: ReadonlyArray<string>,
 }
 
+// a page inside the games half that can be saved and restored across Discord pop-outs / reloads
+export type GamesSavedPage =
+  | {screen: 'tab'}
+  | {screen: 'rooms', game?: string}
+  | {screen: 'room', roomId: string, watch?: boolean, game?: string}
+  | {screen: 'carry', carry: {difficulty: 'easy' | 'medium' | 'hard', has_flag: boolean}}
+  | {screen: 'linux', sessionId?: string}
+  | {screen: 'screen', kind: string};
+
 // what the games half opens on, the shell worked it out from the launch (activityLaunch) and hands it over once
 export type GamesLaunch =
   // the Games tab
@@ -44,7 +53,9 @@ export type GamesLaunch =
   | {screen: 'linux', sessionId: string}
   // a game by its kind from a link (`custom_id` `play:<kind>`, notsogames.com's Discord cards): a room game's rooms, a
   // game played alone straight in, `all` (or a game this build doesn't have, or one not open to everyone) the Games tab
-  | {screen: 'play', game: string};
+  | {screen: 'play', game: string}
+  // a saved page restored after Discord popped the Activity out or reloaded its frame
+  | {screen: 'restore', page: GamesSavedPage};
 
 // the Discord profile line (`setActivity`'s activity) and what its timer counts from
 export interface ShellPresence {
@@ -107,6 +118,8 @@ export interface ActivityShell {
   guildId: string | null,
   // a NotSoBot owner (connection logs, owner tools)
   owner: boolean,
+  // Ephemeral Realm Table beta allowlist (`activity:games:beta:realm_table`) or owner. Optional: added within version 1
+  realmTableBeta?: boolean,
   // the Activity context's `locales` (`GET /activity/<instance>`): the games half settles its language from them the
   // same way the shell did (editor/activityLanguage `applyActivityLocales`)
   locales: unknown,
@@ -149,6 +162,8 @@ export interface ActivityShell {
   },
   // hardware acceleration status from encourageHardwareAcceleration(). Optional: added within version 1
   hardwareAcceleration?: ActivitySignal<boolean | null>,
+  // the games half's current page, saved for restoring after a Discord pop-out / reload. Optional: added within version 1
+  reportPage?: (page: GamesSavedPage) => void,
 }
 
 declare global {

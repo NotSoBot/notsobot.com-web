@@ -1,4 +1,4 @@
-import { History } from 'lucide-react';
+import { ArrowUpRight, Gamepad2 } from 'lucide-react';
 import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Link, NavigationType, useLocation, useNavigationType, useSearchParams } from 'react-router';
 
@@ -9,8 +9,9 @@ import { SearchInput } from '@/components/ui/SearchInput';
 import { Segmented } from '@/components/ui/Segmented';
 import { Routes } from '@/config';
 import { CHANGELOG, type ChangeKind, type ChangelogDay } from '@/content/changelog';
-import { DEFAULT_LANGUAGE, useI18n, type TranslationKey } from '@/i18n';
+import { DEFAULT_LANGUAGE, languagePath, useI18n, type TranslationKey } from '@/i18n';
 import { cn, decodeHash, displayLocale } from '@/lib/utils';
+import { SiteIds, siteOrigin } from '@/sites';
 
 
 type KindFilter = ChangeKind | 'all';
@@ -125,6 +126,7 @@ export function ChangelogPage() {
 
   const matchCount = days.reduce((count, day) => count + day.items.length, 0);
   const activeFilters = Number(filter !== 'all') + Number(!!until);
+  const gamesChangelogUrl = `${siteOrigin(SiteIds.GAMES)}${languagePath(language, '/changelog')}`;
 
   // `/changelog#2026-10-17` jumps to that day
   useEffect(() => {
@@ -137,13 +139,34 @@ export function ChangelogPage() {
   return (
     <>
       <PageHero
-        badge={<><History className='size-4'/>{t('changelog.badge')}</>}
         title={t('page.CHANGELOG')}
         description={(
           <>
             {t('changelog.description')}
             {(language === DEFAULT_LANGUAGE) ? null : <> {t('changelog.english_only')}</>}
           </>
+        )}
+        descriptionClassName='mb-3 sm:mb-6'
+        aside={(
+          <nav
+            aria-label={t('changelog.switch_label')}
+            className='mb-5 inline-flex shrink-0 items-center gap-1 self-start rounded-lg border border-line bg-deep p-1 sm:mb-6 sm:self-end'
+          >
+            <span
+              aria-current='page'
+              className='inline-flex items-center gap-1.5 rounded-md bg-surface-3 px-3 py-1.5 text-sm font-medium whitespace-nowrap text-white shadow-sm'
+            >
+              NotSoBot
+            </span>
+            <a
+              href={gamesChangelogUrl}
+              className='inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:bg-surface-2 hover:text-white'
+            >
+              <Gamepad2 aria-hidden className='size-3.5 text-brand-text'/>
+              <span>NotSoGames</span>
+              <ArrowUpRight aria-hidden className='size-3.5'/>
+            </a>
+          </nav>
         )}
       >
         <div className='flex max-w-2xl gap-2'>
@@ -201,6 +224,10 @@ export function ChangelogPage() {
           <div className='flex flex-wrap gap-2'>
             <a href={Routes.SUPPORT} className='btn btn-discord'>{t('faq.join_support')}</a>
             <Link to={Routes.COMMANDS} className='btn btn-secondary'>{t('faq.browse_commands')}</Link>
+            <a href={gamesChangelogUrl} className='btn btn-secondary'>
+              <span>{t('changelog.other_site_cta')}</span>
+              <ArrowUpRight aria-hidden className='size-3.5'/>
+            </a>
           </div>
         </aside>
       </div>
@@ -212,19 +239,37 @@ export function ChangelogPage() {
 // One day's changes. `days` is rebuilt for every search and filter, but most days come out of it with the same changes
 // they had, and those skip rendering (and parsing their Markdown again): the comparison goes by what the day shows
 const DayEntry = memo(function DayEntry({ day, formats }: {day: ChangelogDay, formats: ReturnType<typeof dayFormats>}) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const date = parseDay(day.date);
+  const counts = KIND_ORDER.map((kind) => ({
+    kind,
+    count: day.items.reduce((sum, item) => sum + Number(item.kind === kind), 0),
+  })).filter((entry) => entry.count > 0);
+
   return (
-    <li id={day.date} className='grid scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[160px_minmax(0,1fr)] md:gap-8'>
+    <li id={day.date} className='grid scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[172px_minmax(0,1fr)] md:gap-8'>
       <div className='md:sticky md:top-24 md:self-start md:pt-5'>
-        <a href={`#${day.date}`} className='group inline-flex items-baseline gap-2 md:flex-col md:gap-0.5'>
-          <time dateTime={day.date} className='text-lg font-semibold text-white group-hover:text-brand-text'>{formats.day.format(date)}</time>
-          <span className='text-sm text-muted'>{formats.weekday.format(date)}, {formats.year.format(date)}</span>
+        <a href={`#${day.date}`} className='group inline-flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 md:flex-col md:gap-0.5'>
+          <time dateTime={day.date} className='text-lg font-semibold text-white tabular-nums transition-colors group-hover:text-brand-text'>{formats.day.format(date)}</time>
+          <span className='text-sm text-muted tabular-nums'>{formats.weekday.format(date)}, {formats.year.format(date)}</span>
+          <span className='text-xs text-subtle tabular-nums md:mt-1'>{plural('changelog.day_changes', day.items.length)}</span>
         </a>
       </div>
-      <article className='card p-5 sm:p-6'>
-        <h2 className='mb-4 text-xl font-semibold text-white'>{day.title}</h2>
-        <ul className='space-y-3'>
+      <article className='rounded-xl border border-line-strong/80 bg-surface p-5 sm:p-6'>
+        <header className='mb-5 border-b border-line pb-4'>
+          <h2 className='text-xl leading-snug font-semibold text-white'>{day.title}</h2>
+          <div className='mt-2.5 flex flex-wrap items-center gap-2'>
+            {counts.map(({ kind, count }) => (
+              <span
+                key={kind}
+                className={cn('inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold tabular-nums', KIND_CLASSES[kind])}
+              >
+                {count} {t(`changelog.kind.${kind}`)}
+              </span>
+            ))}
+          </div>
+        </header>
+        <ul className='space-y-3.5'>
           {day.items.map((item, i) => (
             <li key={i} className='flex flex-col gap-1.5 sm:flex-row sm:gap-3'>
               <span className={cn('h-fit w-fit shrink-0 rounded px-2 py-0.5 text-xs font-semibold sm:mt-0.5 sm:w-20 sm:text-center', KIND_CLASSES[item.kind])}>

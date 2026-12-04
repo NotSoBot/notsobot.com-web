@@ -24,7 +24,7 @@ import { createSettingsRouter, SettingsFrame, SettingsScreen, SettingsTabStrip, 
 // (./ActivityUserSettingsPage), without the data export and delete
 
 
-export function UserSettingsScreen(host: ActivitySettingsScreenProps) {
+export function UserSettingsScreen({ initialPath, ...host }: ActivitySettingsScreenProps & {initialPath?: string}) {
   return (
     <SettingsScreen
       {...host}
@@ -40,7 +40,7 @@ export function UserSettingsScreen(host: ActivitySettingsScreenProps) {
           }
           return [route];
         }),
-      }, Routes.DASHBOARD_SETTINGS)}
+      }, initialPath ?? Routes.DASHBOARD_SETTINGS)}
     />
   );
 }

@@ -57,10 +57,10 @@ const BACK = '-ml-2 inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-l
 
 
 // `createRouter` makes the screen's router once (`createSettingsRouter`), it's where a screen seeds the cache too
-export function SettingsScreen({ siteUrl, openExternal, onBack, renewing, createRouter }: ActivitySettingsScreenProps & {createRouter: () => SettingsRouter}) {
+export function SettingsScreen({ siteUrl, openExternal, onBack, renewing, onPathChange, createRouter }: ActivitySettingsScreenProps & {createRouter: () => SettingsRouter}) {
   // the latest callbacks, for the router made once below
-  const latest = useRef({openExternal, onBack});
-  latest.current = {openExternal, onBack};
+  const latest = useRef({openExternal, onBack, onPathChange});
+  latest.current = {openExternal, onBack, onPathChange};
   const host = useMemo<ActivitySettingsHost>(() => ({
     siteUrl,
     openExternal: (url) => latest.current.openExternal(url),
@@ -69,6 +69,22 @@ export function SettingsScreen({ siteUrl, openExternal, onBack, renewing, create
 
   const [ router ] = useState(createRouter);
   useSiteLinks(router, host);
+
+  useEffect(() => {
+    const emit = (location: {pathname: string, search: string}) => {
+      if (location.pathname === LEAVE_PATH) {
+        return;
+      }
+      const matches = matchRoutes(router.routes, location.pathname);
+      if (matches?.length && !matches.some(({ route }) => route.path === '*')) {
+        latest.current.onPathChange?.(`${location.pathname}${location.search}`);
+      }
+    };
+    emit(router.state.location);
+    return router.subscribe((state) => {
+      emit(state.location);
+    });
+  }, [router]);
 
   return (
     <QueryClientProvider client={settingsQueryClient}>

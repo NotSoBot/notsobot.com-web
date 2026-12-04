@@ -479,6 +479,9 @@ export const Editor: Record<keyof typeof English, string> = {
   'editor.pip.points_other': '{count} pontos',
   'editor.pip.rank': '{rank}º de {total}',
   'editor.pip.idle': 'Clique para voltar',
+  'editor.pip.live': 'Ao vivo',
+  'editor.pip.paused': 'Pausado',
+  'editor.pip.browsing': 'Explorando',
 
   // a linha do perfil do Discord enquanto estão na Atividade (src/editor/hosts/presence.ts): todos veem
   'editor.presence.main_menu': 'Menu principal',

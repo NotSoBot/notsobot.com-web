@@ -36,8 +36,8 @@ export type Phase =
   | {kind: 'start', mode: LobbyMode}
   | {kind: 'editor', documentId: string, solo: boolean, fill?: boolean}
   // the server's dashboard pages and your own, from the mode choice (src/activity-games/server and user)
-  | {kind: 'server_settings', guildId: string, initialTab?: ServerTab, initialMusicView?: 'queue' | 'tabletop' | 'library'}
-  | {kind: 'user_settings'};
+  | {kind: 'server_settings', guildId: string, initialTab?: ServerTab, initialMusicView?: 'queue' | 'tabletop' | 'library', initialPath?: string}
+  | {kind: 'user_settings', initialPath?: string};
 
 // where each phase is, said over the socket for everyone's start screen counts (src/activity-games/counts.ts): starting
 // or in an edit is editing, anywhere in the games is games, the start screen and the editor's room list are neither

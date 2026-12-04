@@ -480,6 +480,9 @@ export const Editor = {
   'editor.pip.points_other': '{count} points',
   'editor.pip.rank': '#{rank} of {total}',
   'editor.pip.idle': 'Click to come back',
+  'editor.pip.live': 'Live',
+  'editor.pip.paused': 'Paused',
+  'editor.pip.browsing': 'Browsing',
 
   // their Discord profile's line while they're in the Activity (src/editor/hosts/presence.ts): everyone sees it
   'editor.presence.main_menu': 'Main menu',

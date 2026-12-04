@@ -33,6 +33,12 @@
       :root[data-keyboard] body {
         overflow: hidden;
       }
+      /* compact/PiP mode: keep underlying screens mounted without painting a root scrollbar over PipView */
+      :root[data-pip],
+      :root[data-pip] body {
+        overflow: hidden !important;
+        overscroll-behavior: none;
+      }
     </style>
   </head>
   <body>

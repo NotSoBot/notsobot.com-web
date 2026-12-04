@@ -286,3 +286,27 @@ html[data-motion='reduce'] *::after {
     border-color: #d4d4d8 !important;
   }
 }
+
+/* Compact/PiP Activity shell: lock root scrolling and adapt card layout across 321x180, call grid, and 120x213 portrait */
+:root[data-pip],
+:root[data-pip] body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+.pip-shell {
+  container-type: size;
+}
+
+.pip-portrait-only {
+  display: none;
+}
+
+@container (max-width: 199px) {
+  .pip-landscape-only {
+    display: none !important;
+  }
+  .pip-portrait-only {
+    display: flex !important;
+  }
+}

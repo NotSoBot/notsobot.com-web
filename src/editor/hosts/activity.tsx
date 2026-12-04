@@ -11,6 +11,7 @@ import {
   type ActivitySignal,
   type ActivityThermalState,
   type GamesLaunch,
+  type GamesSavedPage,
 } from '@/activity/shell';
 import { tokenStorage } from '@/auth/tokenStorage';
 import { GuideLinksProvider, HowToPlayButton } from '@/components/guides/GuideSheet';
@@ -53,6 +54,19 @@ import { StartupLog } from '../components/StartupLog';
 import type { EditorActivityVoiceChannel, EditorDocument, EditorLobby, EditorTemplate } from '../types';
 import { useCatalogue } from '../useCatalogue';
 import { carriedFlagGameOf, inviteScreen, launchInviteCode, launchLinkedGame, launchPromoCode, launchScreen, launchSharedGame, launchTemplateCode, TEMPLATE_CUSTOM_ID, type ActivityLaunchScreen, type CarriedFlagGame, type SharedGame } from './activityLaunch';
+import {
+  ACTIVITY_PAGE_HEARTBEAT_MS,
+  initialGamesPageOf,
+  launchStampOf,
+  loadRestorableActivityPage,
+  saveActivityPage,
+  savedPageOfPhase,
+  validateServerSettingsPath,
+  validateUserSettingsPath,
+  type ActivityLaunchStamp,
+  type ActivityPageScope,
+  type SavedActivityPage,
+} from './activityPage';
 import { isSamePhase, nextPhase, PHASE_SCREENS, type Phase, type Step } from './activityPhase';
 
 
@@ -488,6 +502,42 @@ function ActivityScreens() {
   // the phase as of the last render, for the room's listener (set up once at startup) and for what's answered later
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
+  const pageMetaRef = useRef<{scope: ActivityPageScope, stamp: ActivityLaunchStamp} | null>(null);
+  const gamesPageRef = useRef<GamesSavedPage | null>(null);
+  const lastGamesPhaseRef = useRef<Phase | null>(null);
+  const settingsPathRef = useRef<string | null>(null);
+  const lastSettingsPhaseRef = useRef<Phase | null>(null);
+  if (phase.kind === 'games_frame') {
+    if (lastGamesPhaseRef.current !== phase) {
+      lastGamesPhaseRef.current = phase;
+      gamesPageRef.current = initialGamesPageOf(phase.launch);
+    }
+  } else {
+    lastGamesPhaseRef.current = null;
+    gamesPageRef.current = null;
+  }
+  if (phase.kind === 'server_settings' || phase.kind === 'user_settings') {
+    if (lastSettingsPhaseRef.current !== phase) {
+      lastSettingsPhaseRef.current = phase;
+      settingsPathRef.current = phase.initialPath ?? null;
+    }
+  } else {
+    lastSettingsPhaseRef.current = null;
+    settingsPathRef.current = null;
+  }
+  const persistCurrentPage = useCallback(() => {
+    const meta = pageMetaRef.current;
+    if (!meta) {
+      return;
+    }
+    const saved = savedPageOfPhase(phaseRef.current, {
+      gamesPage: gamesPageRef.current,
+      settingsPath: settingsPathRef.current,
+    });
+    if (saved) {
+      saveActivityPage({...meta, page: saved});
+    }
+  }, []);
   const [ setup, setSetup ] = useState<ActivitySetup | null>(null);
   // refs and state, not memos: the startup effect below runs again if one of these is ever made anew
   // the api token (./activityToken): set at sign-in, in `tokenStorage` too, signed in again when the site's api client
@@ -573,6 +623,29 @@ function ActivityScreens() {
   });
 
   useEffect(() => {
+    if (!setup) {
+      return;
+    }
+    persistCurrentPage();
+  }, [setup, phase, persistCurrentPage]);
+
+  useEffect(() => {
+    if (!setup) {
+      return;
+    }
+    const timer = window.setInterval(persistCurrentPage, ACTIVITY_PAGE_HEARTBEAT_MS);
+    const onUnload = () => persistCurrentPage();
+    window.addEventListener('pagehide', onUnload);
+    window.addEventListener('beforeunload', onUnload);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('pagehide', onUnload);
+      window.removeEventListener('beforeunload', onUnload);
+    };
+  }, [setup, persistCurrentPage]);
+
+  useEffect(() => {
+    const bootAt = Date.now();
     // looked up when used, not as of startup: the language can switch once the context says (../activityLanguage)
     const t = translate;
     let alive = true;
@@ -1196,6 +1269,7 @@ function ActivityScreens() {
           instanceId,
           guildId: context.guild_id ?? null,
           owner: context.owner,
+          realmTableBeta: Boolean(context.realm_table_beta),
           locales: context.locales,
           token: token.get,
           room: shellRoom,
@@ -1249,6 +1323,13 @@ function ActivityScreens() {
             setLock: (lock) => applyOrientationLock(lock),
           },
           hardwareAcceleration: hwAccelStore.signal,
+          reportPage: (page) => {
+            if (phaseRef.current.kind !== 'games_frame') {
+              return;
+            }
+            gamesPageRef.current = page;
+            persistCurrentPage();
+          },
         };
 
         // a profile Join after the first screen: its invite opened like a launch's. Into a game room with the games half
@@ -1269,22 +1350,77 @@ function ActivityScreens() {
             setPhase(next);
           });
         };
+
+        const scope: ActivityPageScope = {
+          instanceId,
+          channelId: sdk.channelId ?? null,
+          guildId: context.guild_id ?? sdk.guildId ?? null,
+          appChannel: isAppChannelFrame(),
+        };
+        const stamp = launchStampOf(sdk.customId, context.launch);
+        pageMetaRef.current = {scope, stamp};
+
+        const restoreSavedPage = async (saved: SavedActivityPage): Promise<Phase | null> => {
+          switch (saved.kind) {
+            case 'choice':
+              return {kind: 'choice'};
+            case 'lobbies':
+              return {kind: 'lobbies'};
+            case 'start':
+              return {kind: 'start', mode: saved.mode};
+            case 'editor': {
+              if (saved.solo) {
+                return {kind: 'editor', documentId: saved.documentId, solo: true};
+              }
+              const { result, message } = await enterLobby(saved.documentId);
+              return (result === 'ok')
+                ? {kind: 'editor', documentId: saved.documentId, solo: false}
+                : {kind: 'lobbies', notice: message || t('editor.session.failed')};
+            }
+            case 'server_settings': {
+              if (!context.guild_id || saved.guildId !== context.guild_id) {
+                return null;
+              }
+              return {
+                kind: 'server_settings',
+                guildId: context.guild_id,
+                initialPath: validateServerSettingsPath(context.guild_id, saved.path),
+              };
+            }
+            case 'user_settings':
+              return {
+                kind: 'user_settings',
+                initialPath: validateUserSettingsPath(saved.path),
+              };
+            case 'games_frame':
+              return {kind: 'games_frame', launch: {screen: 'restore', page: saved.page}};
+          }
+        };
+
+        const hasPendingJoin = Boolean(pendingJoin);
+        const restorable = loadRestorableActivityPage({scope, stamp, hasPendingJoin}, bootAt);
+        const restoredPhase = (restorable) ? await restoreSavedPage(restorable.page) : null;
+        if (restorable && restoredPhase) {
+          activityLog.add('startup', `restored page ${restoredPhase.kind} (${restorable.matchedBy}, ${Math.max(0, Math.round(restorable.ageMs / 1000))}s old)`);
+        }
+
         // one that came while signing in is what opens, over the launch's own
         const inviteCode = pendingJoin ?? launchInviteCode(sdk.customId, context.launch);
         pendingJoin = null;
         // a game's link (notsogames.com's Discord card) opens that game, it's what they just clicked
         const linkedGame = launchLinkedGame(sdk.customId);
         const promoCode = launchPromoCode(sdk.customId);
-        const first = (inviteCode) ? await openInvite(inviteCode)
-          : (linkedGame) ? {kind: 'games_frame' as const, launch: {screen: 'play' as const, game: linkedGame}}
-          : (promoCode) ? {
-            kind: 'games_frame' as const,
-            launch: {
-              screen: 'tab' as const,
-              promo: context.promo ?? {status: 'invalid' as const, slug: promoCode, tickets: 0, items: []},
-            },
-          }
-          : firstPhase({surface, launchedOn: Boolean(mediaUrl || template), carry: carriedFlagGameOf(context.launch), game: launchSharedGame(context.launch)});
+        const first = restoredPhase
+          ?? ((inviteCode) ? await openInvite(inviteCode)
+            : (linkedGame) ? {kind: 'games_frame' as const, launch: {screen: 'play' as const, game: linkedGame}}
+            : (promoCode) ? {
+              kind: 'games_frame' as const,
+              launch: {
+                screen: 'tab' as const,
+                promo: context.promo ?? {status: 'invalid' as const, slug: promoCode, tickets: 0, items: []},
+              },
+            }
+            : firstPhase({surface, launchedOn: Boolean(mediaUrl || template), carry: carriedFlagGameOf(context.launch), game: launchSharedGame(context.launch)}));
         if (alive) {
           setPhase(first);
         }
@@ -1330,13 +1466,14 @@ function ActivityScreens() {
       orientationStore.clear();
       hwAccelStore.clear();
       onJoin = null;
+      pageMetaRef.current = null;
       launchListeners.clear();
       delete window.__nsbActivityShell;
       room?.close();
       presence?.close();
       profileStatus?.close();
     };
-  }, [api, token, phaseRef, setPhase, shownListeners]);
+  }, [api, token, phaseRef, setPhase, shownListeners, persistCurrentPage]);
 
   // The screens' root is `display: contents` (no box of its own, the layout is what it was) and says the phase:
   // `data-state`, with `data-step` while it's starting and `data-failure` when it couldn't
@@ -1432,9 +1569,14 @@ function ActivityScreens() {
                 guild={(activityGuild?.id === phase.guildId) ? activityGuild : null}
                 initialTab={phase.initialTab}
                 initialMusicView={phase.initialMusicView}
+                initialPath={phase.initialPath}
                 siteUrl={SITE_URL}
                 openExternal={openExternal}
                 onBack={() => setPhase({kind: 'choice'})}
+                onPathChange={(path) => {
+                  settingsPathRef.current = path;
+                  persistCurrentPage();
+                }}
                 renewing={renewing}
               />
             )}
@@ -1445,9 +1587,14 @@ function ActivityScreens() {
           <SettingsLoader key='user' name='your settings' load={loadUserSettings} onBack={() => setPhase({kind: 'choice'})}>
             {(UserSettingsScreen) => (
               <UserSettingsScreen
+                initialPath={phase.initialPath}
                 siteUrl={SITE_URL}
                 openExternal={openExternal}
                 onBack={() => setPhase({kind: 'choice'})}
+                onPathChange={(path) => {
+                  settingsPathRef.current = path;
+                  persistCurrentPage();
+                }}
                 renewing={renewing}
               />
             )}
@@ -1529,7 +1676,7 @@ function ActivityScreens() {
             its own Discord profile line and small view, so this page's stay off while it's on */}
         <ConnectionNotice room={setup.room} muted={phase.kind === 'games_frame'}/>
         {(presence && phase.kind !== 'games_frame') ? <PresenceSync sender={presence} phase={phase}/> : null}
-        {(compact && phase.kind !== 'games_frame') ? <PipView/> : null}
+        {(compact && phase.kind !== 'games_frame') ? <PipView phase={phase}/> : null}
         {/* the owners' connection logs on every screen; the games half has its own corner button, with these beside it */}
         {(setup.owner && phase.kind !== 'games_frame') ? <ActivityLogCorner/> : null}
       </GuideLinksProvider>
@@ -1572,7 +1719,7 @@ function GamesFrame({ shown }: {shown: boolean}) {
     };
   }, [ready, loaded]);
   return (
-    <div hidden={!shown} data-frame={(ready) ? 'ready' : 'loading'} className='relative h-[var(--editor-height,100dvh)] w-full'>
+    <div hidden={!shown} data-frame={(ready) ? 'ready' : 'loading'} className='relative h-[var(--editor-height,100dvh)] w-full overflow-hidden'>
       {(ready) ? null : (
         <div className='absolute inset-0 flex items-center justify-center'>
           <Spinner/>

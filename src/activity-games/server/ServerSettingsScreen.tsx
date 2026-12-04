@@ -25,16 +25,17 @@ import { createSettingsRouter, settingsQueryClient, SettingsFrame, SettingsScree
 // (../settings/SettingsScreen), its server layout swapped for one that fits Discord's window
 
 
-export function ServerSettingsScreen({ guildId, guild, initialTab = 'music', initialMusicView, ...host }: {
+export function ServerSettingsScreen({ guildId, guild, initialTab = 'music', initialMusicView, initialPath: givenInitialPath, ...host }: {
   guildId: string,
   // the mode choice's lookup, so the first page doesn't wait on the same request again
   guild?: UserGuild | null,
   initialTab?: ServerTab,
   initialMusicView?: 'queue' | 'tabletop' | 'library',
+  initialPath?: string,
 } & ActivitySettingsScreenProps) {
-  const initialPath = (initialTab === 'music' && initialMusicView && initialMusicView !== 'queue')
+  const initialPath = givenInitialPath ?? ((initialTab === 'music' && initialMusicView && initialMusicView !== 'queue')
     ? `${dashboardServerPath(guildId, initialTab)}?view=${initialMusicView}`
-    : dashboardServerPath(guildId, initialTab);
+    : dashboardServerPath(guildId, initialTab));
   return (
     <SettingsScreen
       {...host}

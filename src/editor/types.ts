@@ -265,6 +265,8 @@ export interface EditorActivityContext {
   lobbies: Array<EditorLobby>,
   // a NotSoBot owner: a game's header has the connection logs (./activityLog)
   owner: boolean,
+  // Ephemeral Realm Table beta allowlist (`activity:games:beta:realm_table`) or owner
+  realm_table_beta?: boolean,
   // what its language is picked from after sign-in (./activityLanguage)
   locales: EditorActivityLocales,
   // saved Discord profile status opt-in on their account (true: on, false: off, null: ask)
