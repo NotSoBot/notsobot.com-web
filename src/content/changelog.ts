@@ -29,15 +29,17 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: Array<ChangelogDay> = [
   {
     date: '2026-12-03',
-    title: 'D&D characters & /roll, Tabletop Mixer upgrades, ElevenLabs SFX, NotSoPremium badges, and Activity Quick Links',
+    title: '5e character sheets & /roll, Tabletop Mixer upgrades, ElevenLabs SFX, NotSoPremium badges, and Activity Quick Links',
     items: [
       {kind: 'new', text: '**Tabletop Mixer Starter Pack expansion**: 10 background music tracks, 12 ambience layers (3 seamless variations each), 16 SFX pads (3 variations each), and 12 built-in scenes — with non-repeating randomization on click and live loop-variation shuffling.'},
       {kind: 'new', text: '**Local audio previews in Tabletop Mixer**: audition music, ambience, SFX variations (`#1/3` → `#3/3`), and saved library tracks in your browser before sending them to voice, playing the exact variation you just previewed.'},
       {kind: 'new', text: '**ElevenLabs SFX generation**: premium users can generate higher-fidelity sound effects in `/sfx`, `.sfx`, and Tabletop Mixer using NotSoCredits.'},
-      {kind: 'new', text: '**D&D character sheets & dice rolling**: manage SRD 5e character sheets in the dashboard (`/character`) and roll dice directly with `/roll`.'},
+      {kind: 'new', text: '**5e character sheets & dice rolling**: manage SRD 5e character sheets in the dashboard (`/character`) and roll dice directly with `/roll`.'},
       {kind: 'new', text: '**NotSoPremium badges**: unified Beveled Polaris Star tier badges across NotSoBot, NotSoGames, and Discord embeds, with an opt-out toggle in user settings.'},
       {kind: 'new', text: '**Discord Activity Quick Links & Referrals**: share Dynamic Quick Links, earn passive referral rewards, claim Promo Custom Links, and automatically adapt Activity rendering to device thermal and layout states.'},
       {kind: 'improved', text: 'Upgraded **Tabletop Mixer** with seamless crossfaded background music looping, `pause_alone` / Dry-Clock auto-pause when a voice channel empties, evenly spaced preset grids, and direct `/cdn-nsb-gg` audio preview routing.'},
+      {kind: 'improved', text: 'Tabletop Mixer has a separate **SFX lock**: the host and DJs can keep the soundboard to themselves while the music mix stays open, or lock both.'},
+      {kind: 'improved', text: '`/music dnd` is now `/music tabletop` (`.music tabletop`).'},
       {kind: 'improved', text: 'Popping the Discord Activity out (or back in) or reloading it now returns you to the page you were on instead of the home screen.'},
       {kind: 'fixed', text: 'Fixed Tabletop Mixer soundboard volume/ID mismatches, voice channel master-volume and pause forwarding, and CDN playback for starter and saved tabletop audio.'},
       {kind: 'fixed', text: 'Fixed Discord Activity startup `400 (50001)` errors on optional `referrer_id`/`custom_id` query parameters.'},
@@ -49,7 +51,7 @@ export const CHANGELOG: Array<ChangelogDay> = [
     title: 'Tabletop Mixer, /sfx & /song, FSK/Fax audio, Select Message, and Activity home redesign',
     items: [
       {kind: 'new', text: 'FSK and Fax audio commands (`/tools fsk`, `/tools fax`, `.fsk`, `.fax`, `.fax decode`), plus **MediaScript:** `fsk`, `fax`, `audiotoimage mode=fax` and auto-detected fax decoding in `convert`.'},
-      {kind: 'new', text: '**Tabletop Mixer (D&D mode)**: manage voice channel music right from the Activity home, toggle `/music dnd` (`.music dnd`) for a 3-bus mixer (music, ambience loop and polyphonic soundboard), save personal or server audio assets and scenes, and lock controls for the host.'},
+      {kind: 'new', text: '**Tabletop Mixer**: manage voice channel music right from the Activity home, toggle `/music tabletop` (`.music tabletop`) for a 3-bus mixer (music, ambience loop and polyphonic soundboard), save personal or server audio assets and scenes, and lock controls for the host.'},
       {kind: 'new', text: '**AI sound effects & music generation**: `/sfx` (`.sfx`) and `/song` (`.song`) generate sound effects, ambience and short music clips (key, BPM and chord analysis moved to `/media-av-tools chords` and `.chords`).'},
       {kind: 'new', text: '**Discord Rich Presence upgrades**: Activity profile status now shows **Listening to** in the Music Player and Tabletop Mixer alongside live room presence.'},
       {kind: 'improved', text: 'Redesigned the Discord Activity home screen with richer Edit Media and Games cards, live friend and open-room presence, and interactive effect previews.'},

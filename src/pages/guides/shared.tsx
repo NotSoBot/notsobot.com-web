@@ -55,6 +55,7 @@ export const GUIDE_ICONS: Readonly<Record<GuideSlug | UpcomingGuideSlug, LucideI
   'head-count': Users,
   'pond-patrol': Crosshair,
   'tide-clash': Swords,
+  'realm-table': Dices,
   'tic-tac-toe': Grid2x2Check,
   'reversi': Disc,
   'martial-grid': Swords,

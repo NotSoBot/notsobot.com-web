@@ -4823,6 +4823,7 @@ function getGuildTabletopEntry(guildId: string): {mode: 'music' | 'tabletop', st
         ] : [],
         host_user_id: mockUser.id,
         locked: false,
+        sfx_locked: false,
         master_volume: 100,
         music: (guildId === guilds[0].summary.id) ? {
           id: 'starter-music-tavern',
@@ -4897,6 +4898,7 @@ function buildTabletopPayload(guildId: string): GuildTabletop {
     locked: entry.state.locked,
     mode: entry.mode,
     queue_tracks: queueTracks,
+    sfx_locked: entry.state.sfx_locked,
     starter_pack: {assets: MOCK_STARTER_ASSETS, scenes: MOCK_STARTER_SCENES},
     state: entry.state,
     user_assets: state.userAudioAssets,
@@ -4995,6 +4997,9 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/mode', ([ , scope, guildId
   if (typeof body.locked === 'boolean') {
     entry.state.locked = body.locked;
   }
+  if (typeof body.sfx_locked === 'boolean') {
+    entry.state.sfx_locked = body.sfx_locked;
+  }
   if (typeof body.master_volume === 'number') {
     entry.state.master_volume = body.master_volume;
   }
@@ -5068,6 +5073,10 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/tabletop/ambience', ([ , s
 
 route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/tabletop/sfx', ([ , scope, guildId ], { body }) => {
   scopedGuildRead(scope, guildId);
+  // mirrors `require_tabletop_sfx_unlocked`
+  if (getGuildTabletopEntry(guildId).state.sfx_locked && !(state.owner || state.moderator)) {
+    throw new MockError(403, ApiErrorCodes.TABLETOP_LOCKED, 'The tabletop host has locked the SFX pads');
+  }
   if (body.action === 'stop_all') {
     return {ok: true};
   }

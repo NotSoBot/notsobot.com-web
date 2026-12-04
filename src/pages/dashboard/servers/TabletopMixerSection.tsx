@@ -866,6 +866,10 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
       toast(t('tabletop.join_bot_vc_first'), 'error');
       return;
     }
+    if (data.sfx_locked && !data.can_lock) {
+      toast(t('tabletop.sfx_locked_error'), 'error');
+      return;
+    }
     preview.stopPreview();
     const cuedVariantUrl = preview.consumeCuedVariant(pad.key);
     setActiveTriggers((prev) => ({...prev, [pad.key]: {by: t('tabletop.you'), until: Date.now() + 1500}}));
@@ -883,7 +887,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
 
   // Hotkeys 1-9 trigger first 9 visible SFX pads on tabletop tab
   useEffect(() => {
-    if (view !== 'tabletop' || !data?.in_bot_voice) {
+    if (view !== 'tabletop' || !data?.in_bot_voice || (data.sfx_locked && !data.can_lock)) {
       return;
     }
     const onKeyDown = (event: KeyboardEvent) => {
@@ -931,6 +935,9 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
 
   const isTabletop = data.mode === 'tabletop';
   const canEdit = data.can_edit;
+  // the SFX lock is its own switch: the mix lock (`locked`) leaves the pads open, this one closes them
+  const sfxLockedForMe = data.sfx_locked && !data.can_lock;
+  const canFireSfx = data.in_bot_voice && !sfxLockedForMe;
   const audioGeneratorAvailable = (data.limits.audio_generator ?? data.limits.sfx_generator) !== false;
   const activeAmbience = data.state.ambience;
   const guildAssetsMax = data.limits.guild_assets_max;
@@ -1004,6 +1011,16 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
     }
   };
 
+  const handleToggleSfxLock = async () => {
+    try {
+      const nextLocked = !data.sfx_locked;
+      await modeMutation.mutateAsync({mode: data.mode, sfx_locked: nextLocked});
+      toast(t((nextLocked) ? 'tabletop.sfx_locked_on' : 'tabletop.sfx_locked_off'));
+    } catch (err) {
+      toast(errorMessage(err, t('tabletop.error')), 'error');
+    }
+  };
+
   if (view === 'library') {
     return (
       <div className='space-y-4'>
@@ -1044,6 +1061,10 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                 }
                 preview.stopPreview();
                 if (asset.kind === 'sfx') {
+                  if (sfxLockedForMe) {
+                    toast(t('tabletop.sfx_locked_error'), 'error');
+                    return;
+                  }
                   void sfxMutation.mutateAsync({action: 'trigger', asset: {source: 'user', id: asset.id}, volume: asset.default_volume})
                     .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
                 } else if (asset.kind === 'music') {
@@ -1080,6 +1101,10 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                 }
                 preview.stopPreview();
                 if (asset.kind === 'sfx') {
+                  if (sfxLockedForMe) {
+                    toast(t('tabletop.sfx_locked_error'), 'error');
+                    return;
+                  }
                   void sfxMutation.mutateAsync({action: 'trigger', asset: {source: 'guild', id: asset.id}, volume: asset.default_volume})
                     .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
                 } else if (asset.kind === 'music') {
@@ -1701,6 +1726,12 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
       <MixerCard
         title={t('tabletop.sfx_title')}
         description={lastTriggeredNotice || t('tabletop.sfx_description')}
+        lockedBadge={(sfxLockedForMe) ? (
+          <span className='inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface-2 px-2 py-0.5 text-xs text-muted'>
+            <Lock aria-hidden className='size-3 text-brand-text'/>
+            <span>{t('tabletop.lock_locked_readonly')}</span>
+          </span>
+        ) : null}
         slots={(
           <SlotUsageInline
             guildUsed={data.guild_assets.length}
@@ -1754,9 +1785,24 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                 className='w-full rounded-lg border border-line bg-deep py-1.5 pr-2.5 pl-8 text-xs text-fg placeholder:text-subtle focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none'
               />
             </div>
+            {(data.can_lock) ? (
+              <button
+                type='button'
+                aria-pressed={data.sfx_locked}
+                disabled={!data.in_bot_voice || modeMutation.isPending}
+                onClick={() => void handleToggleSfxLock()}
+                className={cn(
+                  'btn btn-sm min-w-[9.5rem] shrink-0 whitespace-nowrap',
+                  (data.sfx_locked) ? 'border border-danger/40 bg-danger/15 text-danger-text hover:bg-danger/25' : 'btn-secondary',
+                )}
+              >
+                {(data.sfx_locked) ? <Lock aria-hidden className='size-3.5'/> : <Unlock aria-hidden className='size-3.5'/>}
+                <span>{t((data.sfx_locked) ? 'tabletop.sfx_lock_locked' : 'tabletop.sfx_lock_open')}</span>
+              </button>
+            ) : null}
             <button
               type='button'
-              disabled={!data.in_bot_voice || sfxMutation.isPending}
+              disabled={!canFireSfx || (data.locked && !data.can_lock) || sfxMutation.isPending}
               onClick={() => {
                 preview.stopPreview();
                 void sfxMutation.mutateAsync({action: 'stop_all'})
@@ -1779,18 +1825,18 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
             {(discordGuildPads.length > 0) ? (
               <div>
                 <h3 className='mb-2 text-xs font-semibold text-muted'>{t('tabletop.soundboard_guild')}</h3>
-                <SfxPadGrid pads={discordGuildPads} hotkeyStart={1} activeTriggers={activeTriggers} preview={preview} reducedMotion={reducedMotion} disabled={!data.in_bot_voice} onTrigger={(p) => void fireSfx(p)}/>
+                <SfxPadGrid pads={discordGuildPads} hotkeyStart={1} activeTriggers={activeTriggers} preview={preview} reducedMotion={reducedMotion} disabled={!canFireSfx} onTrigger={(p) => void fireSfx(p)}/>
               </div>
             ) : null}
             {(discordDefaultPads.length > 0) ? (
               <div>
                 <h3 className='mb-2 text-xs font-semibold text-muted'>{t('tabletop.soundboard_default')}</h3>
-                <SfxPadGrid pads={discordDefaultPads} hotkeyStart={discordGuildPads.length + 1} activeTriggers={activeTriggers} preview={preview} reducedMotion={reducedMotion} disabled={!data.in_bot_voice} onTrigger={(p) => void fireSfx(p)}/>
+                <SfxPadGrid pads={discordDefaultPads} hotkeyStart={discordGuildPads.length + 1} activeTriggers={activeTriggers} preview={preview} reducedMotion={reducedMotion} disabled={!canFireSfx} onTrigger={(p) => void fireSfx(p)}/>
               </div>
             ) : null}
           </div>
         ) : (
-          <SfxPadGrid pads={visibleSfx} hotkeyStart={1} activeTriggers={activeTriggers} preview={preview} reducedMotion={reducedMotion} disabled={!data.in_bot_voice} onTrigger={(p) => void fireSfx(p)}/>
+          <SfxPadGrid pads={visibleSfx} hotkeyStart={1} activeTriggers={activeTriggers} preview={preview} reducedMotion={reducedMotion} disabled={!canFireSfx} onTrigger={(p) => void fireSfx(p)}/>
         )}
       </MixerCard>
 

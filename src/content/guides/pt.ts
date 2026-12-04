@@ -2775,7 +2775,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         'Toque na pequena bola branca embaixo da mesa para dar efeito à tacada: em cima para seguir, embaixo para voltar, de lado para efeito lateral.',
         '**Bola 8** (o padrão): a primeira bola que você encaçapar depois da saída te dá as **lisas** (1-7) ou as **listradas** (9-15). Encaçape todas as suas, depois cante uma caçapa e encaçape a 8 nela.',
         '**Bola 9**: acerte sempre primeiro a bola de número mais baixo na mesa. Encaçape a 9 numa tacada válida para vencer.',
-        'Uma falta (encaçapar a branca, não acertar nenhuma bola, acertar primeiro a bola errada, nada chegar a uma tabela) dá ao outro lado **bola na mão**: eles põem a branca onde quiserem.',
+        'Uma falta (encaçapar a branca, não acertar nenhuma bola, acertar primeiro a bola errada, nada chegar a uma tabela) dá ao outro lado **bola na mão**: na bola 8 eles põem a branca atrás da linha de cabeceira (um ajuste da sala ou do modo solo permite qualquer ponto da mesa); na bola 9, em qualquer ponto da mesa.',
         'Vencer soma 12 aos seus [pontos de jogo](guide:game-points), empatar 6 e perder 3. Partidas contra o NotSoBot não somam.',
       ],
       ruleSets: {
@@ -2783,7 +2783,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           'Você (ou sua dupla) e o outro lado se revezam na mesa: a bola branca e 15 bolas numeradas. A sua vez continua enquanto você encaçapar uma das suas.',
           'Arraste no pano para mirar o taco, depois puxe ele para trás da branca e solte (ou arraste a barra de força). A sua tacada tem que acertar primeiro uma bola sua.',
           'Depois da saída a mesa está aberta: a primeira bola que você encaçapar te dá as **lisas** (1-7, de uma cor só) ou as **listradas** (9-15, com uma faixa de cor), e o outro lado fica com as outras.',
-          'Encaçapar a branca, não acertar nada ou acertar primeiro uma das deles é falta: eles têm **bola na mão** e põem a branca onde quiserem.',
+          'Encaçapar a branca, não acertar nada ou acertar primeiro uma das deles é falta: eles têm **bola na mão** e põem a branca atrás da linha de cabeceira (ou onde quiserem, se o ajuste Bola na mão da partida permitir).',
           'Encaçape todas as suas, depois cante uma caçapa e encaçape a 8 preta nela para vencer. A 8 antes da hora, em outra caçapa ou com a branca caindo junto perde.',
         ],
         '9ball': [
@@ -2881,7 +2881,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
               'Nada cai e nenhuma bola chega a uma tabela depois que a branca acerta uma.',
               'O relógio da tacada acaba.',
             ]},
-            {kind: 'text', text: 'Depois de uma falta o outro lado tem **bola na mão**: põe a branca em qualquer lugar da mesa onde ela não encoste em outra bola (para a saída, atrás da linha de cabeceira). Arraste a branca para onde quiser; ela fica apagada onde não pode ficar, e os controles da tacada voltam quando ela está posta. No teclado, **P** passa as setas para mover ela.'},
+            {kind: 'text', text: 'Depois de uma falta o outro lado tem **bola na mão**: põe a branca onde ela não encoste em outra bola: na bola 8, atrás da linha de cabeceira, a mesma da saída, a menos que a regra da casa **Bola na mão** esteja em Em qualquer lugar; na bola 9, em qualquer ponto da mesa. Arraste a branca para onde quiser; ela fica apagada onde não pode ficar, e os controles da tacada voltam quando ela está posta. No teclado, **P** passa as setas para mover ela.'},
             {kind: 'text', text: 'Bolas encaçapadas numa falta ficam dentro, só que a 8 perde a rodada, e na bola 9 a 9 volta para o seu ponto.'},
           ],
         },
@@ -2928,7 +2928,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'solo',
           title: 'Jogando contra o NotSoBot',
           blocks: [
-            {kind: 'text', text: '**Jogar sozinho** na lista de salas, com Pool escolhido, começa na hora uma partida contra o NotSoBot: bola 8 ou bola 9, uma rodada só ou uma corrida até 2 ou 3, e **Duplas** se quiser (você e um parceiro NotSoBot contra dois NotSoBots). Roda no seu navegador: sem sala, sem relógio de tacada e com a guia de mira sempre completa. Na sua primeira partida você sai; depois, sai o lado que perdeu.'},
+            {kind: 'text', text: '**Jogar sozinho** na lista de salas, com Pool escolhido, começa na hora uma partida contra o NotSoBot: bola 8 ou bola 9, uma rodada só ou uma corrida até 2 ou 3, e **Duplas** se quiser (você e um parceiro NotSoBot contra dois NotSoBots). Roda no seu navegador: sem sala, sem relógio de tacada e com **Regras da casa** para a guia de mira (Desligado é o modo difícil) e a bola na mão da bola 8. Na sua primeira partida você sai; depois, sai o lado que perdeu.'},
             {kind: 'list', items: [
               '**Fácil** encaçapa cerca de um terço do que tenta. **Normal** encaçapa cerca de metade e joga pensando na próxima tacada. **Difícil** encaçapa três de cada quatro, tenta tabelas, deixa a branca para a próxima tacada e joga uma defesa quando não há nada.',
               'As tacadas dele rodam na mesma mesa que as suas e com as mesmas regras: as faltas dele dão bola na mão para você.',
@@ -2947,6 +2947,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
               {label: 'Corrida', value: '**1** rodada (o padrão), **2** ou **3**.'},
               {label: 'Relógio da tacada', value: 'Nenhum, 30, 45 (o padrão) ou 60 segundos por tacada.'},
               {label: 'Guia de mira', value: '**Completo** (o padrão), **Curto** ou **Desligado**.'},
+              {label: 'Bola na mão', value: 'Só bola 8. **Atrás da linha** (o padrão) ou **Em qualquer lugar**: onde a branca vai depois de uma falta. A bola 9 é sempre em qualquer lugar.'},
               {label: 'Duplas', value: 'Desligado por padrão. Dois contra dois; precisa de quatro sentados.'},
             ]},
             {kind: 'text', text: 'Puxar e soltar ou Barra de força é uma configuração sua, não da sala: cada jogador taca do seu jeito.'},
@@ -3541,65 +3542,70 @@ export const GUIDES_PORTUGUESE: GuideBook = {
     },
     'scratch-offs': {
       title: 'Scratch Offs',
-      summary: 'Raspe bilhetes holográficos e paródias do NotSoBot/Pip em uma base de corte com moedas, chaves e estilete metálico — solo ou em mesas ao vivo.',
+      summary: 'Raspe bilhetes holográficos de loteria e paródias do NotSoBot/Pip numa base de corte com moedas, chaves e um estilete metálico, a solo ou numa Mesa de Raspadinha ao vivo.',
       quick: [
-        'Escolha uma ferramenta (**Unha**, **Moeda 1c**, **Moeda 25c**, **Chave**, **Estilete metálico**, **Espátula**, **Rolo**, **Politriz** ou **Medalhão**) e arraste para raspar.',
-        'Ferramentas leves levam 2–3 passadas na folha grossa ($20–$100); o **Estilete metálico** corta em uma passada.',
-        'Raspe o código de barras inferior e aperte **Escanear (S)** para validar seu prêmio.',
-        'Aperte **B** para limpar as raspas, ou abra o **Quiosque (K)** para alternar **Banca**, **Zen**, **Bilhete diário** e chances **Arcade** ou **Realistas**.',
+        'Escolha uma ferramenta no dock (**Unha**, **Moeda 1c**, **Moeda 25c**, **Chave**, **Estilete metálico**, **Espátula**, **Rolo de latão**, **Politriz micro** ou **Medalhão de ouro**) e arraste para raspar.',
+        'Raspe a faixa do código de barras na parte de baixo do bilhete: **Escanear (S)** só funciona quando ela fica descoberta. **Revelar tudo (R)** também a descobre.',
+        'Com o código de barras limpo, aperte **Escanear (S)** para validar o bilhete e receber os prêmios.',
+        'As ferramentas leves precisam de 2–3 passadas na película grossa dos bilhetes de $20–$100; a **Chave** e as seguintes cortam bem mais rápido.',
+        'Aperte **B** para limpar as raspas da mesa, ou abra o **Quiosque (K)** a solo para comprar bilhetes e alternar entre **Banca** e **Zen livre**, odds **Arcade** e **Realistas**, bases e o **Bilhete diário**.',
       ],
       sections: [
         {
           id: 'starting',
           title: 'Começando a raspar',
           blocks: [
-            {kind: 'text', text: 'Abra uma mesa de Scratch Offs no notsogames.com ou no Discord com `/games play`, entre em uma sala ou clique em **Jogar sozinho**.'},
+            {kind: 'text', text: 'Abra uma mesa de Scratch Offs em notsogames.com ou no Discord com `/games play`, entre numa mesa aberta ou clique em **Jogar solo** para ir direto à base de corte.'},
             {kind: 'steps', items: [
-              'No modo **Banca**, comece com **$30** fictícios (com recarga grátis se zerar) para liberar ferramentas, bases e bilhetes maiores.',
-              'Em **Zen livre**, os 8 bilhetes, 9 ferramentas e 5 bases já começam liberados.',
-              'Raspe o bilhete e escaneie o código de barras para receber qualquer prêmio.',
+              'No modo **Banca** você começa com **$30** de dinheiro de jogo, compra bilhetes no Quiosque e gasta os prêmios em ferramentas e bases. Se escanear com menos de **$1**, o **Cofrinho de trocados** grátis adiciona **$10**.',
+              'No **Zen livre** as 8 cartas, as 9 ferramentas e as 5 bases já vêm desbloqueadas e não há dinheiro para controlar.',
+              'Raspe o bilhete e depois raspe por completo a faixa do código de barras de baixo (ou aperte **R** para revelar o resto). **Escanear (S)** só funciona quando o código de barras está descoberto; até lá o botão fica desativado e **S** mostra “Raspe primeiro o código de barras”.',
+              'Aperte **Escanear (S)** para validar o bilhete e receber qualquer prêmio.',
             ]},
           ],
         },
         {
           id: 'tools',
-          title: 'Ferramentas e leitor',
+          title: 'Ferramentas, bases e atalhos',
           blocks: [
             {kind: 'facts', items: [
-              {label: 'Moedas e Unha', value: 'Unha e Moeda 1c começam liberadas; Moeda 25c e Chave desbloqueiam cedo.'},
-              {label: 'Estilete e Espátula', value: 'O estilete metálico corta folha grossa em uma passada sem arranhar o código de barras.'},
-              {label: 'Raspas e Código', value: 'Varra as raspas com **B**. Esfregar chave forte no código só exibe um aviso bem-humorado.'},
+              {label: 'Ferramentas grátis', value: 'A Unha e a Moeda 1c já vêm desbloqueadas.'},
+              {label: 'Desbloqueios na Banca', value: 'Moeda 25c $20, Chave $40, Estilete metálico $60, Espátula $150, Rolo de latão $350, Politriz micro $750, Medalhão de ouro $1,500. No Zen e nas mesas todas estão abertas.'},
+              {label: 'Bases', value: 'A Base de corte verde é grátis; Balcão de loja $50, Feltro esmeralda $150, Mesa nogueira $350, Ardósia obsidiana $750 no modo Banca.'},
+              {label: 'Pó e código de barras', value: 'Varra as raspas com **B** quando quiser. Ferramentas ásperas (principalmente a Chave) esfregadas com força no código de barras podem causar um aviso de arranhão bem-humorado; o bilhete continua escaneável e você nunca perde um prêmio de verdade.'},
+              {label: 'Teclas', value: '**1–9** escolhem a ferramenta na ordem do dock, **B** limpar, **S** escanear, **R** revelar tudo, **N** próximo bilhete, **K** Quiosque (só a solo). **WASD** ou as setas movem o cursor de raspagem e **Espaço** raspa; o direcional de um controle mais A ou RT também funciona.'},
             ]},
           ],
         },
         {
           id: 'cards',
-          title: 'Tipos de bilhetes',
+          title: 'Tipos de bilhete e probabilidades',
           blocks: [
             {kind: 'list', items: [
-              '**$1 Moedas da Sorte:** Clássico de 3 iguais.',
-              '**$2 Sorte do Pip:** Vença o Pip em 6 linhas ou ache uma Coroa.',
-              '**$5 Palavras Cashword e Mega Bingo:** Cruzadinha 9×9 e Bingo duplo 5×5.',
-              '**$10–$100 Multiplicadores:** **NotSoBot 10X Glitch**, **Bônus Festivo 200X**, **Quebra-Cofre** e **Diamante Negro VIP**.',
-              '**Arcade vs. Realista:** Arcade (~46% acerto) por padrão; alterne para Realista (~26%) quando quiser.',
+              '**$1 Moedas da Sorte:** Combine 3 clássico.',
+              '**$2 Sorte do Pip:** Vença a jogada do Pip em 6 linhas ou revele uma Coroa.',
+              '**$5 Palavras Cashword e Mega Bingo:** Palavras cruzadas completas 9×9 e Bingo duplo 5×5 com sorteio.',
+              '**$10 NotSoBot 10X Glitch, $20 Bônus Festivo 200X, $50 Quebra-Cofre, $100 Diamante Negro VIP:** Bilhetes de multiplicadores com prêmios máximos de $5,000, $25,000, $50,000 e $100,000.',
+              '**Arcade x Realista:** Arcade (~46% de acertos) é o padrão; Realista (~26% de acertos, prêmios menores) fica a um interruptor. A solo o interruptor está no Quiosque; numa mesa quem define é o anfitrião.',
+              '**Bilhete diário:** Grátis no Quiosque. A carta muda a cada dia UTC e sempre usa odds Arcade. Seu primeiro escaneamento do dia paga; repetições nesse dia são treino e pagam $0.',
             ]},
           ],
         },
         {
           id: 'modes',
-          title: 'Mesa ao vivo e Duelo de pacote',
+          title: 'Mesa de Raspadinha ao vivo e Batalha de pacotes',
           blocks: [
             {kind: 'list', items: [
-              '**Mesa ao vivo:** Até 6 jogadores (e espectadores ilimitados) dividem o mesmo bilhete ao vivo, com **Holofote** opcional e reações.',
-              '**Duelo de pacote (5x):** Todos raspam o mesmo pacote de 5 bilhetes e comparam os ganhos totais.',
+              '**Mesa de Raspadinha ao vivo (cooperativa):** Até 6 jogadores sentados (e espectadores ilimitados) dividem uma base de corte ao vivo, com reações e um **Holofote do anfitrião** opcional em que só o anfitrião raspa.',
+              '**Batalha de pacotes (5x):** Cada jogador raspa um pacote de 5 bilhetes da carta da mesa e disputa o total ganho e o melhor prêmio, com a classificação visível na mesa.',
             ]},
           ],
         },
         {
           id: 'rooms',
-          title: 'Dinheiro fictício e convites',
+          title: 'Dinheiro de jogo e convites',
           blocks: [
-            {kind: 'text', text: 'Scratch Offs usa apenas dinheiro fictício do jogo, sem apostas reais e sem pontos globais. Convide amigos direto da mesa.'},
+            {kind: 'text', text: 'Scratch Offs usa apenas dinheiro de jogo, sem apostas com dinheiro real e sem pontos de jogo globais. Use o botão de convidar na folha da mesa para chamar amigos.'},
           ],
         },
       ],
@@ -5401,6 +5407,115 @@ export const GUIDES_PORTUGUESE: GuideBook = {
       ],
     },
 
+    'realm-table': {
+      title: 'Realm Table',
+      summary: 'Uma mesa de RPG compatível com 5E: conduza uma campanha no seu servidor do Discord, leve um herói do Cofre de personagens ou entre numa Incursão solo. Prepare mapas com o scanner e jogue em cooperativo.',
+      quick: [
+        'A **Solo Dungeon Delve** e o **GM Sandbox** valem só para esta sessão. Uma **mesa de campanha** pertence a um servidor do Discord e se salva sozinha.',
+        'Os heróis vêm do seu **Cofre de personagens** no notsobot.com. Crie uma campanha no hub ou na página **Campaigns** do servidor e carregue a mesa dela.',
+        'O GM trabalha em **Play** (a mesa ao vivo) ou em **Edit Map** (paredes, névoa, luz e importar mapas). Aperte `E` para alternar.',
+        'No cooperativo o GM abre uma sala e compartilha o link; os jogadores se sentam com um **herói do Cofre** pela aba Party.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Primeiros passos',
+          blocks: [
+            {kind: 'text', text: 'O **Realm Hub** é onde você começa. Ele lista as campanhas em que você joga nos seus servidores e os heróis do seu Cofre de personagens. O Realm Table usa as regras compatíveis com 5E do SRD 5.2.'},
+            {kind: 'facts', items: [
+              {label: 'Solo Dungeon Delve', value: 'Uma masmorra de quatro etapas com um herói pronto e sem GM. Nada é salvo, então é o jeito mais rápido de aprender os controles.'},
+              {label: 'GM Sandbox', value: 'Uma mesa vazia que você mesmo conduz, com todas as ferramentas do GM. Também não salva nada, então importe um mapa e teste à vontade.'},
+              {label: 'Campaign table', value: 'Uma mesa que pertence a uma campanha de um dos seus servidores do Discord. O GM a carrega pelo hub e cada alteração é salva sozinha instantes depois.'},
+            ]},
+            {kind: 'steps', items: [
+              'Crie um herói no **Cofre de personagens** do [notsobot.com](https://notsobot.com) ou aperte **New Hero** no hub.',
+              'Crie uma campanha com **New Campaign** no hub ou pela página **Campaigns** do painel do seu servidor. Escolha um modelo e um servidor.',
+              'Leve um herói para a campanha pelo cartão dela e o GM aperta **Load Table**.',
+            ]},
+            {kind: 'tip', text: 'O cartão **Start Here** do hub dá três entradas: Play Solo Delve, Open a Campaign ou Import Your Own Map. Você pode dispensá-lo quando já estiver à vontade.'},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Jogando um turno',
+          blocks: [
+            {kind: 'steps', items: [
+              'Selecione a ficha do seu herói ou abra a aba **Sheet** da gaveta **Table** para ver suas habilidades, magias e espaços.',
+              'Clique numa casa iluminada para se mover. O movimento que sobra aparece na barra de baixo.',
+              'Clique num inimigo para atacar com a arma escolhida, ou escolha uma magia e clique num alvo ou num ponto se for de área. A linha de dica acima da barra diz o que o próximo clique vai fazer.',
+              'Use sua **Action** e sua ação **Bonus** uma vez por turno. **End Turn** passa para o próximo da iniciativa.',
+            ]},
+            {kind: 'list', items: [
+              '**Vantagem e desvantagem:** o seletor **Std / Adv / Dis** da barra define como sai a sua próxima rolagem de d20. Escolha **Adv** ou **Dis** quando o GM pedir.',
+              '**Cobertura:** passe o cursor num alvo para ver se uma parede ou criatura dá meia cobertura ou três quartos, o que aumenta a CA dele.',
+              '**Rolagens:** as rolagens públicas aparecem para todos, e o GM pode rolar às cegas. A aba **Log** guarda cada rolagem e mensagem.',
+              '**Descanso:** a barra tem um botão **Short Rest** para quando o GM chamar um.',
+            ]},
+            {kind: 'text', text: 'O GM conduz os monstros pela aba **GM** da gaveta Table, tanto em Play quanto em Edit Map: **Spawn** de fichas, fazer uma **Batch AoE** ou um **Squad Attack**, **Pause Tokens**, alternar **Side Phases** ou **Show Everyone** o mapa.'},
+          ],
+        },
+        {
+          id: 'editing',
+          title: 'Editando o mapa',
+          blocks: [
+            {kind: 'text', text: 'Só o GM pode passar de **Play** para **Edit Map**, pela chave na barra do topo ou pela tecla `E`. A barra de combate dá lugar ao **Map Prep dock** e uma etiqueta **Editing Map** aparece no topo. Numa sala cooperativa os jogadores veem que o GM está preparando o mapa e o relógio de turnos espera. Aperte **Done Editing** ou `E` para voltar.'},
+            {kind: 'facts', items: [
+              {label: 'Select', value: 'Clique numa ficha para movê-la. Nada mais no mapa muda.'},
+              {label: 'Walls & Doors', value: 'Clique ou arraste pelas bordas da grade para adicionar ou remover paredes, e clique de novo numa borda para torná-la porta. Isso pinta no mapa plano 2D, então o tabuleiro muda para 2D enquanto a ferramenta estiver na mão.'},
+              {label: 'Draw / Notes', value: 'Desenhe e adicione rótulos. Escolha se cada marca é vista pelo grupo ou só por você.'},
+              {label: 'Fog of War', value: 'Pinte para revelar ou esconder casas, ou revele ou reinicie o mapa inteiro.'},
+              {label: 'Lighting & Theme', value: 'Escolha Tocha, Dia, Entardecer ou Noite, mexa no relógio ou troque o chão por um mapa temático.'},
+              {label: 'Preview as Player', value: 'Veja a mesa como os jogadores veem. Segure `V` para uma olhada rápida.'},
+              {label: 'Undo', value: '`Ctrl+Z` desfaz sua última alteração no mapa.'},
+            ]},
+            {kind: 'list', items: [
+              '**Congelar fichas:** **Pause Tokens** na aba GM trava todas as fichas no lugar para ninguém sair andando enquanto você edita ou explica.',
+              '**View as Player:** no menu ⋯, para conferir o que o grupo vê e não vê.',
+              '**Salvamento:** uma mesa de campanha mostra **Changes save automatically**. O Solo Delve e o sandbox avisam que não são salvos.',
+            ]},
+            {kind: 'tip', text: '`Esc` solta a ferramenta que você está usando, e as setas movem entre as ferramentas do dock, então dá para preparar um mapa sem mouse.'},
+          ],
+        },
+        {
+          id: 'scanning',
+          title: 'Importando e escaneando um mapa',
+          blocks: [
+            {kind: 'text', text: 'Em Edit Map, aperte **Import / Scan Map**. O importador tem três etapas: **Upload or pick** uma imagem, **Check your map** e **Place on table**.'},
+            {kind: 'steps', items: [
+              'Solte uma imagem (PNG, JPG ou WebP), cole um link de imagem ou experimente a taverna de exemplo. O escaneamento gratuito começa assim que a imagem carrega.',
+              'Escolha o tipo de mapa. Um **Playable grid map** tem casas, paredes e portas para fichas e movimento. Um **Reference / world map** é uma imagem para olhar e desenhar por cima, sem grade.',
+              'Confira se as casas batem com a imagem. Se o escaneamento ficar um pouco fora, use **Snap 1 Square** e arraste de um canto de uma casa impressa até o canto oposto: a grade inteira é medida de novo a partir dali.',
+              'Dê um nome ao mapa, escolha se revela toda a névoa, deixa os jogadores desenharem ou mostra a todos agora, e coloque na mesa.',
+            ]},
+            {kind: 'list', items: [
+              '**Folhas com vários andares:** quando uma imagem tem vários andares, o importador os encontra e mostra uma aba para cada um, além de **Whole sheet**. Escolha um andar para importá-lo sozinho.',
+              '**Aviso de grade:** se a grade parecer contar meias casas ou juntar duas, o importador avisa e oferece o tamanho que leu.',
+              '**Smart Scan (beta):** para testadores da beta, lê nomes de salas, pontos de referência e áreas proibidas, e pode pôr rótulos no mapa e marcar zonas só para o GM.',
+            ]},
+            {kind: 'tip', text: 'Mapas limpos com linhas de grade nítidas escaneiam melhor. Uma foto ou um mapa sem grade também serve: escolha Reference / world map ou use Snap 1 Square numa casa impressa.'},
+          ],
+        },
+        {
+          id: 'coop',
+          title: 'Jogando em grupo',
+          blocks: [
+            {kind: 'text', text: 'Aperte **Co-op** na barra do topo (ou **Host Co-op Room** ao iniciar uma mesa) para abrir uma sala e envie o link de **Invite** para o seu grupo. Os jogadores entram pelo link ou pela lista de salas do mesmo painel.'},
+            {kind: 'steps', items: [
+              'O anfitrião abre uma mesa e escolhe **Host Co-op Room** (ou **Host Co-op Delve** para uma incursão).',
+              'Aperte **Invite** na sala e compartilhe o link.',
+              'Cada jogador abre a gaveta **Table**, vai à aba **Party**, escolhe um dos seus heróis do Cofre em **Play a Vault Hero** e aperta **Seat**. A mesa monta o assento a partir da ficha real do herói.',
+              'O GM aperta **Start Table**. A barra do topo mostra quantos estão sentados.',
+            ]},
+            {kind: 'facts', items: [
+              {label: 'Desenho', value: 'O GM decide se os jogadores podem desenhar no mapa. As marcas dos jogadores vão para o grupo, e o GM também pode fazer marcas que só ele vê.'},
+              {label: 'Edições do mapa', value: 'Só o GM edita o mapa, as paredes e a névoa. Os jogadores veem um aviso enquanto o GM está em Edit Map.'},
+              {label: 'Rolagens e registro', value: 'Todos veem as rolagens públicas no **Log**. Sussurros vão só para o GM.'},
+            ]},
+            {kind: 'tip', text: 'Uma mesa de sala vale para esta sessão. Para manter uma mesa entre sessões, conduza-a como mesa de campanha pelo hub, que se salva sozinha.'},
+          ],
+        },
+      ],
+    },
     'tic-tac-toe': {
       title: 'Jogo da Velha',
       summary: 'Três jeitos de alinhar três: Clássico melhor de N com regra Desvanecer, peças aninhadas e Grade Suprema 9×9.',

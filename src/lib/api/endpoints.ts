@@ -98,6 +98,11 @@ export const ApiEndpoints = Object.freeze({
   USER_ME_GUILD_HOMEBREW: (guildId: string) => `/users/@me/guilds/${guildId}/homebrew`,
   USER_ME_GUILD_HOMEBREW_ENTRY: (guildId: string, entryId: string) => `/users/@me/guilds/${guildId}/homebrew/${entryId}`,
   CHARACTER_SHOWCASE: (characterId: string) => `/characters/${characterId}/showcase`,
+  USER_ME_GUILD_CAMPAIGNS: (guildId: string) => `/users/@me/guilds/${guildId}/campaigns`,
+  USER_ME_GUILD_CAMPAIGN: (guildId: string, campaignId: string) => `/users/@me/guilds/${guildId}/campaigns/${campaignId}`,
+  USER_ME_GUILD_CAMPAIGN_CLONE: (guildId: string, campaignId: string) => `/users/@me/guilds/${guildId}/campaigns/${campaignId}/clone`,
+  USER_ME_GUILD_CAMPAIGN_JOIN: (guildId: string, campaignId: string) => `/users/@me/guilds/${guildId}/campaigns/${campaignId}/join`,
+  USER_ME_GUILD_CAMPAIGN_MEMBER: (guildId: string, campaignId: string, userId: string) => `/users/@me/guilds/${guildId}/campaigns/${campaignId}/members/${userId}`,
   // planned, not built yet (the dashboard treats 404/405 as "not available yet")
   USER_ME_DATA_EXPORT: '/users/@me/data/export',
 

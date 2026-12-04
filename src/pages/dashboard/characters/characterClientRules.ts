@@ -4,6 +4,8 @@ import type {
   DerivedCharacterState,
   DiceTheme,
   SrdCompendiumBundle,
+  SrdFeat,
+  SrdMonster,
 } from '@/lib/api/characters';
 
 
@@ -65,8 +67,23 @@ export function proficiencyBonus(level: number): number {
 export function skillLabel(skillId: string): string {
   return skillId
     .split('_')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word, index) => (index > 0 && word === 'of') ? word : word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
+}
+
+// SRD Druid Wild Shape table, mirrored from srd5e_rules.wild_shape_form_allowed
+export function wildShapeMaxCr(level: number): number {
+  return (level >= 8) ? 1 : (level >= 4) ? 0.5 : 0.25;
+}
+
+export function wildShapeFormAllowed(monster: SrdMonster, level: number): boolean {
+  if (!monster.wild_shape_eligible || monster.cr_num > wildShapeMaxCr(level)) {
+    return false;
+  }
+  if (level < 8 && monster.speed.includes('fly')) {
+    return false;
+  }
+  return !(level < 4 && monster.speed.includes('swim'));
 }
 
 export function canAttuneAnother(data: CharacterData): boolean {
@@ -79,6 +96,10 @@ export function computeClientDerived(data: CharacterData, compendium: SrdCompend
   const cls = compendium.classes.find((c) => c.id === data.class_id) ?? compendium.classes[0];
   const ancestry = compendium.ancestries.find((a) => a.id === data.ancestry_id) ?? compendium.ancestries[0];
   const bg = compendium.backgrounds.find((b) => b.id === data.background_id) ?? null;
+  const featsOwned = (data.feats ?? [])
+    .map((id) => compendium.feats.find((f) => f.id === id))
+    .filter((f): f is SrdFeat => Boolean(f));
+  const featBonus = (key: string): number => featsOwned.reduce((sum, f) => sum + (typeof f.bonuses[key] === 'number' ? f.bonuses[key] as number : 0), 0);
 
   const baseAbilities: Record<AbilityKey, number> = {
     str: data.abilities?.str ?? 10,
@@ -162,6 +183,7 @@ export function computeClientDerived(data: CharacterData, compendium: SrdCompend
   if (cls?.id === 'sorcerer' && data.subclass_id === 'draconic') {
     hpMax += level;
   }
+  hpMax += featBonus('hp_per_level') * level;
   if (data.active_buffs?.aid) {
     hpMax += 5;
   }
@@ -183,6 +205,11 @@ export function computeClientDerived(data: CharacterData, compendium: SrdCompend
       const dexContrib = (armor.dex_cap === null) ? modifiers.dex : Math.min(modifiers.dex, armor.dex_cap);
       ac = armor.base_ac + dexContrib;
       acSource = armor.name;
+      const armoredBonus = featBonus('armored_ac_bonus');
+      if (armoredBonus) {
+        ac += armoredBonus;
+        acSource += ` +${armoredBonus} Defense`;
+      }
     } else if (data.active_buffs?.mage_armor) {
       ac = 13 + modifiers.dex;
       acSource = 'Mage Armor';
@@ -237,7 +264,7 @@ export function computeClientDerived(data: CharacterData, compendium: SrdCompend
     skills[sk] = {ability: ab, bonus, proficient: isProf, expertise: isExp, label: skillLabel(sk)};
   }
 
-  const speed = subrace?.speed_override ?? ancestry?.speed ?? 30;
+  const speed = (subrace?.speed_override ?? ancestry?.speed ?? 30) + featBonus('speed_bonus');
   const activeWeapons: DerivedCharacterState['active_weapons'] = [];
   for (const slot of ['main_hand', 'off_hand'] as const) {
     const wid = activeSet[slot];
@@ -248,13 +275,14 @@ export function computeClientDerived(data: CharacterData, compendium: SrdCompend
     if (!wp) {
       continue;
     }
-    const useDex = wp.category.endsWith('_ranged') || (wp.properties.includes('finesse') && modifiers.dex >= modifiers.str);
+    const isRanged = wp.category.endsWith('_ranged');
+    const useDex = isRanged || (wp.properties.includes('finesse') && modifiers.dex >= modifiers.str);
     const statMod = useDex ? modifiers.dex : modifiers.str;
     activeWeapons.push({
       id: wp.id,
       slot,
       name: wp.name,
-      attack_bonus: prof + statMod,
+      attack_bonus: prof + statMod + (isRanged ? featBonus('ranged_attack_bonus') : 0),
       damage_expr: `${wp.damage}${statMod !== 0 ? formatMod(statMod) : ''}`,
       damage_type: wp.damage_type,
       range: wp.range,
@@ -337,7 +365,8 @@ export function computeClientDerived(data: CharacterData, compendium: SrdCompend
     hit_dice_remaining: Math.max(0, Math.min(level, data.hit_dice_remaining ?? level)),
     speed,
     speed_label: beast ? beast.speed : `${speed} ft.`,
-    initiative_bonus: modifiers.dex + (joat ? Math.floor(prof / 2) : 0),
+    initiative_bonus: modifiers.dex + (joat ? Math.floor(prof / 2) : 0) + featBonus('initiative_bonus')
+      + (featsOwned.some((f) => f.bonuses.initiative_add_prof === true) ? prof : 0),
     saving_throws: savingThrows,
     skills,
     passive_perception: 10 + (skills.perception?.bonus ?? modifiers.wis),

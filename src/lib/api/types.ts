@@ -1225,6 +1225,7 @@ export interface TabletopState {
   locked: boolean,
   master_volume: number,
   music: TabletopMusicState | null,
+  sfx_locked: boolean,
 }
 
 export type AudioGenerationPlatform = 'stable_audio' | 'elevenlabs';
@@ -1274,6 +1275,7 @@ export interface GuildTabletop {
   locked: boolean,
   mode: 'music' | 'tabletop',
   queue_tracks?: Array<TabletopQueueTrack>,
+  sfx_locked: boolean,
   starter_pack: {
     assets: Array<AudioAsset>,
     scenes: Array<AudioScene>,

@@ -9,6 +9,14 @@ import type {
   RollMode,
   SrdCompendiumBundle,
 } from '@/lib/api/characters';
+import type {
+  Campaign,
+  CampaignCharacterSummary,
+  CampaignDetail,
+  CampaignRole,
+  CampaignStatus,
+  CampaignTemplateKey,
+} from '@/lib/api/campaigns';
 import {
   buildStarterDraft,
   computeClientDerived,
@@ -574,6 +582,170 @@ export function registerCharacterMocks(route: RouteFn, mockUserId: string, makeE
 
   route('DELETE', '/users/@me/homebrew/(\\d+)', ([ , entryId ]) => {
     state.homebrew = state.homebrew.filter((h) => h.id !== entryId);
+    return undefined;
+  });
+
+  registerCampaignMocks(route, mockUserId, makeError, () => state.characters, genId);
+}
+
+
+// Realm Table server campaigns (notsobot.api views/me_campaigns.py), every server sharing one list of rosters. The
+// mock user runs one, sits in another as a player, and the third is someone else's they haven't joined
+function registerCampaignMocks(
+  route: RouteFn,
+  mockUserId: string,
+  makeError: ErrorFactory,
+  characters: () => Array<CharacterRecord>,
+  genId: () => string,
+): void {
+  type Row = Omit<CampaignDetail, 'member_count' | 'my_role' | 'my_character_id'> & {member_ids: Array<{user_id: string, username: string, role: CampaignRole, character_id: string | null, joined_at: number}>};
+  const day = 86_400_000;
+  const now = Date.now();
+  const heroId = (index: number) => characters()[index]?.id ?? null;
+  const campaigns: Array<Row> = [
+    {
+      id: '1400000000000000901', guild_id: '', gm_user_id: mockUserId, co_gm_ids: ['1200000000000000502'],
+      name: 'The Sunken Belfry', synopsis: 'Thursday nights. The chapel bell rang at midnight again, and the tide is coming in early.',
+      status: 'active', template_key: 'sunken_belfry', settings: {hp_visibility: 'tier', lighting_tint: 'torchlit'},
+      session_count: 4, created_at: now - 30 * day, updated_at: now - 2 * day, table_state: {tokens: []},
+      members: [],
+      member_ids: [
+        {user_id: mockUserId, username: 'mockuser', role: 'gm', character_id: null, joined_at: now - 30 * day},
+        {user_id: '1200000000000000502', username: 'brightwater', role: 'co_gm', character_id: null, joined_at: now - 29 * day},
+        {user_id: '1200000000000000503', username: 'oakenshield', role: 'player', character_id: null, joined_at: now - 28 * day},
+        {user_id: '1200000000000000504', username: 'quillfeather', role: 'player', character_id: null, joined_at: now - 27 * day},
+      ],
+    },
+    {
+      id: '1400000000000000902', guild_id: '', gm_user_id: '1200000000000000505', co_gm_ids: [],
+      name: 'Emberpeak Caravan Heist', synopsis: 'One-shot turned mini-campaign. Bring rope.',
+      status: 'paused', template_key: 'emberpeak_heist', settings: {},
+      session_count: 2, created_at: now - 60 * day, updated_at: now - 12 * day, table_state: null,
+      members: [],
+      member_ids: [
+        {user_id: '1200000000000000505', username: 'stormcaller', role: 'gm', character_id: null, joined_at: now - 60 * day},
+        {user_id: mockUserId, username: 'mockuser', role: 'player', character_id: heroId(0), joined_at: now - 59 * day},
+      ],
+    },
+    {
+      id: '1400000000000000903', guild_id: '', gm_user_id: '1200000000000000506', co_gm_ids: [],
+      name: 'Vault of the Ashen Wyrm', synopsis: '',
+      status: 'active', template_key: 'ashen_wyrm', settings: {},
+      session_count: 0, created_at: now - 3 * day, updated_at: now - 3 * day, table_state: null,
+      members: [],
+      member_ids: [
+        {user_id: '1200000000000000506', username: 'ashwarden', role: 'gm', character_id: null, joined_at: now - 3 * day},
+      ],
+    },
+  ];
+  const ACTIVE_LIMIT = 2;
+
+  const summary = (characterId: string | null): CampaignCharacterSummary | null => {
+    const c = characters().find((item) => item.id === characterId);
+    return (c) ? {id: c.id, name: c.name, class_id: c.class_id, ancestry_id: c.ancestry_id, level: c.level, dice_theme: c.dice_theme, portrait_url: c.portrait_url} : null;
+  };
+  const view = (row: Row, guildId: string, detail: boolean): Campaign | CampaignDetail => {
+    const mine = row.member_ids.find((m) => m.user_id === mockUserId);
+    const gm = row.gm_user_id === mockUserId || row.co_gm_ids.includes(mockUserId);
+    const { member_ids, members: _members, table_state, ...rest } = row;
+    const base: Campaign = {...rest, guild_id: guildId, member_count: member_ids.length, my_role: mine?.role ?? null, my_character_id: mine?.character_id ?? null};
+    if (!detail) {
+      return base;
+    }
+    return {
+      ...base,
+      table_state: (gm) ? table_state : null,
+      members: member_ids.map((m) => ({user_id: m.user_id, username: m.username, avatar: null, role: m.role, joined_at: m.joined_at, character: summary(m.character_id)})),
+    };
+  };
+  const find = (id: string) => {
+    const row = campaigns.find((c) => c.id === id);
+    if (!row) {
+      throw makeError(404, 10051, 'Unknown Campaign');
+    }
+    return row;
+  };
+  const activeCount = () => campaigns.filter((c) => c.status === 'active').length;
+  const ensureSlot = () => {
+    if (ACTIVE_LIMIT <= activeCount()) {
+      throw makeError(403, 30043, `This server already runs ${ACTIVE_LIMIT} active campaigns, pause or archive one first`, {limit: ACTIVE_LIMIT});
+    }
+  };
+  const base = '/users/@me/guilds/(\\d+)/campaigns';
+
+  route('GET', base, ([ , guildId ]) => ({
+    items: campaigns.map((c) => view(c, guildId, false)),
+    active_count: activeCount(),
+    active_limit: ACTIVE_LIMIT,
+    can_manage: true,
+  }));
+
+  route('POST', base, ([ , guildId ], { body }) => {
+    ensureSlot();
+    const at = Date.now();
+    const row: Row = {
+      id: genId(), guild_id: guildId, gm_user_id: mockUserId, co_gm_ids: [],
+      name: String(body.name || '').trim(), synopsis: String(body.synopsis || '').trim(), status: 'active',
+      template_key: (body.template_key as CampaignTemplateKey) || 'blank', settings: {}, session_count: 0,
+      created_at: at, updated_at: at, table_state: null, members: [],
+      member_ids: [{user_id: mockUserId, username: 'mockuser', role: 'gm', character_id: (body.character_id as string | null) ?? null, joined_at: at}],
+    };
+    campaigns.unshift(row);
+    return view(row, guildId, true);
+  });
+
+  route('GET', `${base}/(\\d+)`, ([ , guildId, campaignId ]) => view(find(campaignId), guildId, true));
+
+  route('PATCH', `${base}/(\\d+)`, ([ , guildId, campaignId ], { body }) => {
+    const row = find(campaignId);
+    if (body.status && body.status !== row.status) {
+      if (body.status === 'active') {
+        ensureSlot();
+      }
+      row.status = body.status as CampaignStatus;
+    }
+    row.updated_at = Date.now();
+    return view(row, guildId, true);
+  });
+
+  route('DELETE', `${base}/(\\d+)`, ([ , , campaignId ]) => {
+    campaigns.splice(campaigns.indexOf(find(campaignId)), 1);
+    return undefined;
+  });
+
+  route('POST', `${base}/(\\d+)/clone`, ([ , guildId, campaignId ]) => {
+    ensureSlot();
+    const source = find(campaignId);
+    const at = Date.now();
+    const row: Row = {
+      ...source, id: genId(), gm_user_id: mockUserId, co_gm_ids: [], name: `${source.name} (copy)`.slice(0, 64), status: 'active',
+      session_count: 0, created_at: at, updated_at: at,
+      member_ids: [{user_id: mockUserId, username: 'mockuser', role: 'gm', character_id: null, joined_at: at}],
+    };
+    campaigns.unshift(row);
+    return view(row, guildId, true);
+  });
+
+  route('POST', `${base}/(\\d+)/join`, ([ , guildId, campaignId ], { body }) => {
+    const row = find(campaignId);
+    const characterId = (body.character_id as string | null) ?? null;
+    const mine = row.member_ids.find((m) => m.user_id === mockUserId);
+    if (mine) {
+      mine.character_id = characterId;
+    } else {
+      if (row.status === 'archived') {
+        throw makeError(400, 50035, 'This campaign is archived');
+      }
+      row.member_ids.push({user_id: mockUserId, username: 'mockuser', role: 'player', character_id: characterId, joined_at: Date.now()});
+    }
+    return view(row, guildId, true);
+  });
+
+  route('DELETE', `${base}/(\\d+)/members/([@\\w]+)`, ([ , , campaignId, userId ]) => {
+    const row = find(campaignId);
+    const target = (userId === '@me') ? mockUserId : userId;
+    row.member_ids = row.member_ids.filter((m) => m.user_id !== target);
+    row.co_gm_ids = row.co_gm_ids.filter((id) => id !== target);
     return undefined;
   });
 }

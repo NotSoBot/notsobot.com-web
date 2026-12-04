@@ -38,6 +38,7 @@ export const Dashboard = {
   'server_tab.reminders': 'Reminders',
   'server_tab.tags': 'Tags',
   'server_tab.voices': 'Voices',
+  'server_tab.campaigns': 'Campaigns',
   'server_tab.fonts': 'Fonts',
   'server_tab.reports': 'Reports',
   'server_tab.rules': 'Rules',

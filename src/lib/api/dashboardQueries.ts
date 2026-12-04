@@ -1929,7 +1929,7 @@ export function useSetGuildMusicModeMutation(guildId: string) {
   const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
   const musicKey = queryKeys.guildMusic(token, scope, guildId);
   return useMutation({
-    mutationFn: (body: {mode: 'music' | 'tabletop', locked?: boolean, master_volume?: number}) => api.setGuildMusicMode(scope, guildId, body),
+    mutationFn: (body: {mode: 'music' | 'tabletop', locked?: boolean, master_volume?: number, sfx_locked?: boolean}) => api.setGuildMusicMode(scope, guildId, body),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({queryKey: tabletopKey});
       queryClient.setQueryData<GuildTabletop>(tabletopKey, data);

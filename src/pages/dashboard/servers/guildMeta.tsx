@@ -1,11 +1,13 @@
-import { AlarmClock, AtSign, AudioLines, ChartColumn, Coins, Hash, LayoutDashboard, ListChecks, MessageSquareWarning, Music, Server, Settings, Shield, Sparkles, Tags, TriangleAlert, Type } from 'lucide-react';
+import { AlarmClock, AtSign, AudioLines, ChartColumn, Coins, Hash, LayoutDashboard, ListChecks, MessageSquareWarning, Music, Server, Settings, Shield, Sparkles, Swords, Tags, TriangleAlert, Type } from 'lucide-react';
 
+import { useAuth } from '@/auth';
 import { DASHBOARD_SERVER_TABS, Routes } from '@/config';
 import { translate, translatePlural, useI18n, type TranslationKey } from '@/i18n';
 import type { GuildEditableArea, UserGuild } from '@/lib/api';
 import { useGuildScope } from '@/lib/api/dashboardQueries';
 import { discordChannelUrl, discordGuildUrl } from '@/lib/utils';
 
+import { characterVaultOpenTo } from '../characters/access';
 import type { Choice } from '../settings/botChoices';
 
 
@@ -18,6 +20,7 @@ export const SERVER_TAB_GROUPS = [
     {id: 'commands', icon: ChartColumn, color: '#00b0f4'},
   ]},
   {id: 'features', tabs: [
+    {id: 'campaigns', icon: Swords, color: '#cfb172'},
     {id: 'fonts', icon: Type, color: '#3ba55d'},
     {id: 'music', icon: Music, color: '#eb459e'},
     {id: 'notsoai', icon: Sparkles, color: '#a855f7'},
@@ -43,6 +46,16 @@ const ROUTED_TABS: ReadonlyArray<Exclude<ServerTab, 'home'>> = DASHBOARD_SERVER_
 const KNOWN_TABS: ReadonlyArray<(typeof DASHBOARD_SERVER_TABS)[number]> = SERVER_TAB_GROUPS.flatMap((group) => group.tabs.map((tab) => tab.id)).filter((id) => id !== 'home');
 void ROUTED_TABS;
 void KNOWN_TABS;
+
+// pages only some people get: Campaigns is behind the Character Vault beta (characters/access.ts)
+const BETA_TABS: ReadonlySet<ServerTab> = new Set<ServerTab>(['campaigns']);
+
+// `SERVER_TAB_GROUPS` with the pages this person can't open left out, for the sidebar and the Activity's tab strip
+export function useServerTabGroups() {
+  const { user } = useAuth();
+  const beta = characterVaultOpenTo(user);
+  return SERVER_TAB_GROUPS.map((group) => ({...group, tabs: group.tabs.filter((tab) => beta || !BETA_TABS.has(tab.id))}));
+}
 
 export function dashboardServerPath(guildId: string, tab: ServerTab = 'home'): string {
   const base = Routes.DASHBOARD_SERVER.replace(':guildId', guildId);

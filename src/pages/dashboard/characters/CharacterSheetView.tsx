@@ -38,6 +38,7 @@ import {
   type HomebrewKind,
   type RollMode,
   type SrdCompendiumBundle,
+  type SrdMonster,
   useCharacterRollMutation,
   useCreateHomebrewMutation,
   useDeleteCharacterMutation,
@@ -56,11 +57,15 @@ import {
   ABILITY_LABELS,
   DICE_THEMES,
   formatMod,
+  wildShapeFormAllowed,
+  wildShapeMaxCr,
 } from './characterClientRules';
 import { HeroMedallion } from './HeroMedallion';
 
 
 type SheetTab = 'overview' | 'gear' | 'spells' | 'homebrew';
+
+const MAGIC_RARITY_ORDER = ['common', 'uncommon', 'rare', 'very rare', 'legendary', 'artifact'] as const;
 
 
 export function CharacterSheetView({
@@ -258,7 +263,21 @@ export function CharacterSheetView({
     }
   }
 
-  const wildShapeBeasts = compendium.monsters.filter((m) => m.wild_shape_eligible);
+  // forms the druid's level allows, grouped by CR (low to high) for the picker
+  const wildShapeGroups = new Map<string, Array<SrdMonster>>();
+  for (const beast of compendium.monsters) {
+    if (wildShapeFormAllowed(beast, derived.level)) {
+      wildShapeGroups.set(beast.cr, [...(wildShapeGroups.get(beast.cr) ?? []), beast]);
+    }
+  }
+  const wildShapeLimit = [
+    t('chars.wild_shape_limit', {level: derived.level, cr: ({1: '1', 0.5: '1/2', 0.25: '1/4'} as Record<number, string>)[wildShapeMaxCr(derived.level)]}),
+    (derived.level < 8) ? t('chars.wild_shape_no_fly') : null,
+    (derived.level < 4) ? t('chars.wild_shape_no_swim') : null,
+  ].filter(Boolean).join(' · ');
+  const magicItemsByRarity = MAGIC_RARITY_ORDER
+    .map((rarity) => [rarity, compendium.equipment.magic_items.filter((m) => m.rarity === rarity)] as const)
+    .filter(([ , items ]) => items.length > 0);
   const attunedSet = new Set(data.attuned_items ?? []);
   const ownedMagicItems = data.gear
     .map((g) => compendium.equipment.magic_items.find((m) => m.id === g.id))
@@ -669,39 +688,27 @@ export function CharacterSheetView({
             {/* Druid Wild Shape Panel */}
             {character.class_id === 'druid' && derived.level >= 2 ? (
               <section className='card p-4'>
-                <div className='mb-2.5 flex items-center justify-between'>
-                  <h3 className='flex items-center gap-2 text-sm font-semibold text-white'>
-                    <PawPrint aria-hidden className='size-4 text-brand-text'/>
-                    {t('chars.wild_shape')}
-                  </h3>
-                  {derived.wild_shape.active ? (
-                    <button
-                      type='button'
-                      onClick={() => toggleWildShape(null)}
-                      className='text-xs font-medium text-brand-text hover:underline cursor-pointer'
-                    >
-                      Revert to Humanoid
-                    </button>
-                  ) : null}
-                </div>
-                <div className='flex flex-wrap gap-1.5'>
-                  {wildShapeBeasts.map((beast) => {
-                    const active = data.active_wild_shape === beast.id;
-                    return (
-                      <button
-                        key={beast.id}
-                        type='button'
-                        onClick={() => toggleWildShape(active ? null : beast.id)}
-                        className={cn(
-                          'rounded-md border px-2.5 py-1 text-xs cursor-pointer',
-                          active ? 'border-brand bg-surface-2 text-brand-text' : 'border-line bg-deep text-muted hover:text-fg',
-                        )}
-                      >
-                        {beast.name} (CR {beast.cr})
-                      </button>
-                    );
-                  })}
-                </div>
+                {/* reverting is the select's first option, so the header never grows a button (and never wraps) */}
+                <h3 className='mb-2.5 flex items-center gap-2 text-sm font-semibold text-white'>
+                  <PawPrint aria-hidden className='size-4 text-brand-text'/>
+                  {t('chars.wild_shape')}
+                </h3>
+                <select
+                  value={data.active_wild_shape ?? ''}
+                  onChange={(e) => toggleWildShape(e.target.value || null)}
+                  aria-label={t('chars.wild_shape')}
+                  className='input'
+                >
+                  <option value=''>{t('chars.wild_shape_own_form')}</option>
+                  {[...wildShapeGroups.entries()].map(([ cr, beasts ]) => (
+                    <optgroup key={cr} label={`CR ${cr}`}>
+                      {beasts.map((beast) => (
+                        <option key={beast.id} value={beast.id}>{beast.name}</option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+                <p className='mt-1.5 text-xs text-subtle'>{wildShapeLimit}</p>
               </section>
             ) : null}
 
@@ -863,8 +870,12 @@ export function CharacterSheetView({
                 className='input'
               >
                 <option value=''>+ Add SRD magic item to pack…</option>
-                {compendium.equipment.magic_items.map((m) => (
-                  <option key={m.id} value={m.id}>{m.name} ({m.rarity})</option>
+                {magicItemsByRarity.map(([ rarity, items ]) => (
+                  <optgroup key={rarity} label={rarity.charAt(0).toUpperCase() + rarity.slice(1)}>
+                    {items.map((m) => (
+                      <option key={m.id} value={m.id}>{m.name}{m.requires_attunement ? ' (attunement)' : ''}</option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
 

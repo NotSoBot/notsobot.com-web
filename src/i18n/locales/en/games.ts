@@ -53,7 +53,7 @@ export const Games = {
   'games.choice.music_progress': 'Track progress',
   'games.choice.music_tabletop': 'Tabletop Mixer',
   'games.choice.music_tabletop_badge': 'Tabletop Mode',
-  'games.choice.music_tabletop_active_description': 'Tabletop / D&D mixer is active. Normal music queue and TTS are paused.',
+  'games.choice.music_tabletop_active_description': 'Tabletop mixer is active. Normal music queue and TTS are paused.',
   // the mode choice's Server settings and its screen (src/activity-games/server), the server's dashboard pages inside the
   // Activity. The pages' own strings are the dashboard's
   'activity.server.title': 'Server settings',

@@ -54,7 +54,7 @@ export const Games: Record<keyof typeof English, string> = {
   'games.choice.music_progress': 'Progresso da faixa',
   'games.choice.music_tabletop': 'Mixer de mesa',
   'games.choice.music_tabletop_badge': 'Modo Mesa',
-  'games.choice.music_tabletop_active_description': 'O mixer de mesa / D&D está ativo. A fila normal e o TTS estão pausados.',
+  'games.choice.music_tabletop_active_description': 'O mixer de mesa está ativo. A fila normal e o TTS estão pausados.',
   'activity.server.title': 'Configurações do servidor',
   'activity.server.description': 'A música, o NotSoAI, as tags e tudo mais que o NotSoBot faz em {server}.',
   'activity.server.open_dashboard': 'Abrir o painel completo',

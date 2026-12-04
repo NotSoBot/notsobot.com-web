@@ -979,7 +979,7 @@ export const api = {
     return apiRequest<GuildTabletop>(guildEndpoints(scope, guildId).MUSIC_TABLETOP, {signal});
   },
 
-  setGuildMusicMode: (scope: GuildScope, guildId: string, body: {mode: 'music' | 'tabletop', locked?: boolean, master_volume?: number}) => {
+  setGuildMusicMode: (scope: GuildScope, guildId: string, body: {mode: 'music' | 'tabletop', locked?: boolean, master_volume?: number, sfx_locked?: boolean}) => {
     return apiRequest<GuildTabletop>(guildEndpoints(scope, guildId).MUSIC_MODE, {method: 'POST', body});
   },
 

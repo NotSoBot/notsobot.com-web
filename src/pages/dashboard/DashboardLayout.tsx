@@ -15,7 +15,7 @@ import { cn, formatNumber } from '@/lib/utils';
 import { CHARACTER_VAULT_PUBLIC } from './characters/access';
 import { premiumLabel } from './premium';
 import { GuildIcon } from './servers/GuildIcon';
-import { dashboardServerPath, SERVER_TAB_GROUPS } from './servers/guildMeta';
+import { dashboardServerPath, useServerTabGroups } from './servers/guildMeta';
 
 
 interface Section {
@@ -157,6 +157,7 @@ export function DashboardLayout() {
 // come from the page's own query (it's the same one, so it's only fetched once)
 function ServerSidebar({ guildId }: {guildId: string}) {
   const { t } = useI18n();
+  const tabGroups = useServerTabGroups();
   const { data: guild } = useMeGuildQuery(guildId);
   return (
     <>
@@ -177,7 +178,7 @@ function ServerSidebar({ guildId }: {guildId: string}) {
         </div>
       ) : null}
       <SectionMenu
-        groups={SERVER_TAB_GROUPS.map((group) => ({
+        groups={tabGroups.map((group) => ({
           label: `server_tab.group.${group.id}`,
           // alphabetical in the language on screen, Home stays first
           sections: [...group.tabs].sort((a, b) => {

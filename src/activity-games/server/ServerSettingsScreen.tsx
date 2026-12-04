@@ -9,7 +9,7 @@ import { ApiErrorCodes, ApiRequestError, type UserGuild } from '@/lib/api';
 import { errorMessage, useMeGuildQuery } from '@/lib/api/dashboardQueries';
 import { queryKeys } from '@/lib/api/queries';
 import { GuildIcon } from '@/pages/dashboard/servers/GuildIcon';
-import { dashboardServerPath, SERVER_TAB_GROUPS, type ServerTab } from '@/pages/dashboard/servers/guildMeta';
+import { dashboardServerPath, useServerTabGroups, type ServerTab } from '@/pages/dashboard/servers/guildMeta';
 import { HomeQueries, ServerNotices, YourStuffLinks, type ServerOutletContext } from '@/pages/dashboard/servers/ServerPage';
 import { SERVER_TAB_ROUTES } from '@/pages/dashboard/servers/tabs/routes';
 import { useDirtyGroups, type SettingsGroup } from '@/pages/dashboard/servers/useDirtyGroups';
@@ -126,10 +126,11 @@ function SettingsBody({ guild, home, setDirty }: {guild: UserGuild, home: boolea
 // first)
 function TabStrip({ guildId }: {guildId: string}) {
   const { t } = useI18n();
+  const tabGroups = useServerTabGroups();
   return (
     <SettingsTabStrip
       label={t('activity.server.pages')}
-      groups={SERVER_TAB_GROUPS.map((group) => [...group.tabs].sort((a, b) => {
+      groups={tabGroups.map((group) => [...group.tabs].sort((a, b) => {
         return Number(b.id === 'home') - Number(a.id === 'home') || t(`server_tab.${a.id}`).localeCompare(t(`server_tab.${b.id}`));
       }).map(({ id, icon, color }) => ({
         id,

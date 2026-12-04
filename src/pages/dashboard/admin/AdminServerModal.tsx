@@ -163,9 +163,10 @@ function ServerLoadError({ error, onRetry, retrying }: {error: Error | null, onR
 
 
 // the user dashboard's server pages (`SERVER_TAB_GROUPS`) as tabs, its Home as Information with what only staff see.
-// Reminders are left out, they're people's private notes (Information has how many there are)
-type ServerTab = Exclude<ServerPageTab, 'reminders'>;
-const SERVER_TABS = SERVER_TAB_GROUPS.flatMap((group) => group.tabs.map((tab) => tab.id)).filter((id): id is ServerTab => id !== 'reminders');
+// Reminders are left out, they're people's private notes (Information has how many there are), and so are Campaigns,
+// a beta for players' own tables
+type ServerTab = Exclude<ServerPageTab, 'reminders' | 'campaigns'>;
+const SERVER_TABS = SERVER_TAB_GROUPS.flatMap((group) => group.tabs.map((tab) => tab.id)).filter((id): id is ServerTab => id !== 'reminders' && id !== 'campaigns');
 
 // which tab each settings form is on, for the unsaved changes dot
 const SETTINGS_GROUP_TABS: Record<SettingsGroup, ServerTab> = {ai: 'notsoai', general: 'settings', moderation: 'settings', warnings: 'warnings'};

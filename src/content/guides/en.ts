@@ -2791,7 +2791,7 @@ export const GUIDES_ENGLISH: GuideBook = {
         'Tap the small cue ball under the table to put spin on your shot: high to follow through, low to draw back, to one side for side spin.',
         '**8-ball** (the default): the first ball you pot after the break makes you **solids** (1-7) or **stripes** (9-15). Pot all of yours, then call a pocket and pot the 8 in it.',
         '**9-ball**: always hit the lowest-numbered ball on the table first. Pot the 9 on a legal shot to win.',
-        'A foul (the cue ball potted, no ball hit, the wrong ball hit first, nothing reaching a cushion) gives the other side **ball in hand**: they put the cue ball anywhere.',
+        'A foul (the cue ball potted, no ball hit, the wrong ball hit first, nothing reaching a cushion) gives the other side **ball in hand**: in 8-ball they put the cue ball anywhere behind the head string (a room or solo setting can allow anywhere on the table), in 9-ball anywhere on the table.',
         'A win adds 12 to your [game points](guide:game-points), a tie 6, a loss 3. Games against NotSoBot add none.',
       ],
       ruleSets: {
@@ -2799,7 +2799,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           'You (or your team) and the other side take turns at the table: the white cue ball and 15 numbered balls. Your turn goes on while you pot one of yours.',
           'Drag on the cloth to aim the cue, then pull it back from the cue ball and let go (or drag the power bar). Your shot must hit one of your own balls first.',
           'After the break the table is open: the first ball you pot makes you **solids** (1-7, all one colour) or **stripes** (9-15, a band of colour), and the other side gets the rest.',
-          'Potting the cue ball, hitting nothing, or hitting one of theirs first is a foul: they get **ball in hand** and put the cue ball anywhere they like.',
+          'Potting the cue ball, hitting nothing, or hitting one of theirs first is a foul: they get **ball in hand** and put the cue ball behind the head string (or anywhere, if the match’s Ball in hand setting says so).',
           'Pot all of yours, then call a pocket and pot the black 8 in it to win. The 8 too early, in another pocket, or with the cue ball following it in loses.',
         ],
         '9ball': [
@@ -2897,7 +2897,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               'Nothing is potted and no ball reaches a cushion after the cue ball hits one.',
               'The shot clock runs out.',
             ]},
-            {kind: 'text', text: 'After a foul the other side has **ball in hand**: they put the cue ball anywhere on the table where it doesn’t touch another ball (for the break, behind the head string). Drag the cue ball where you want it; it shows faded where it can’t go, and the shot controls come back once it’s down. On a keyboard, **P** turns the arrows to moving it.'},
+            {kind: 'text', text: 'After a foul the other side has **ball in hand**: they put the cue ball down where it doesn’t touch another ball: in 8-ball behind the head string, the same line as the break, unless the **Ball in hand** house rule is set to Anywhere; in 9-ball anywhere on the table. Drag the cue ball where you want it; it shows faded where it can’t go, and the shot controls come back once it’s down. On a keyboard, **P** turns the arrows to moving it.'},
             {kind: 'text', text: 'Balls potted on a foul stay down, except that the 8 loses the rack, and in 9-ball the 9 comes back to its spot.'},
           ],
         },
@@ -2944,7 +2944,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'solo',
           title: 'Playing NotSoBot',
           blocks: [
-            {kind: 'text', text: '**Play solo** in the room list, with Pool picked, starts a match against NotSoBot right away: 8-ball or 9-ball, a single rack or a race to 2 or 3, and **Doubles** if you like (you and a NotSoBot partner against two NotSoBots). It runs in your browser: no room, no shot clock, and the aim guide always full. You break in your first match; after that, the side that lost does.'},
+            {kind: 'text', text: '**Play solo** in the room list, with Pool picked, starts a match against NotSoBot right away: 8-ball or 9-ball, a single rack or a race to 2 or 3, and **Doubles** if you like (you and a NotSoBot partner against two NotSoBots). It runs in your browser: no room, no shot clock, and **House rules** for the aim guide (Off is the Hard way) and 8-ball’s ball in hand. You break in your first match; after that, the side that lost does.'},
             {kind: 'list', items: [
               '**Easy** pots about a third of what it goes for. **Normal** pots about half and plays for its next shot. **Hard** pots three in four, tries banks off a rail, places the cue ball for its next shot, and plays a safety when nothing’s on.',
               'Its shots run on the same table as yours, with the same rules: fouls give you ball in hand.',
@@ -2963,6 +2963,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               {label: 'Race to', value: '**1** rack (the default), **2** or **3**.'},
               {label: 'Shot clock', value: 'None, 30, 45 (the default) or 60 seconds a shot.'},
               {label: 'Aim guide', value: '**Full** (the default), **Short** or **Off**.'},
+              {label: 'Ball in hand', value: '8-ball only. **Behind the line** (the default) or **Anywhere**: where the cue ball goes after a foul. 9-ball is always anywhere.'},
               {label: 'Doubles', value: 'Off by default. Two against two; it needs four seated.'},
             ]},
             {kind: 'text', text: 'Pull back or Power bar is your own setting, not the room’s: each player shoots their own way.'},
@@ -3561,9 +3562,10 @@ export const GUIDES_ENGLISH: GuideBook = {
       summary: 'Scratch holographic lottery and NotSoBot/Pip parody tickets on a cutting mat with coins, keys, and a metal scratcher stylus — solo or on a Live Scratch Table.',
       quick: [
         'Pick a tool from the dock (**Fingernail**, **Penny**, **Quarter**, **House Key**, **Metal Stylus**, **Squeegee**, **Brass Roller**, **Micro-Buffer**, or **Gold Medallion**) and drag to scratch.',
-        'Lighter tools need 2–3 passes on thick $20–$100 foil; the **Metal Stylus** and **Squeegee** slice cleanly in one pass.',
-        'Scratch the bottom barcode and press **Scan (S)** to validate your payout and bank your winnings.',
-        'Press **B** to brush curled foil shavings off the mat, or open the **Kiosk (K)** to switch between **Bankroll**, **Zen**, **Daily Ticket**, **Arcade** odds, and **Realistic** odds.',
+        'Scratch the barcode strip at the bottom of the ticket clear: **Scan (S)** only works once it’s uncovered. **Reveal Rest (R)** uncovers it too.',
+        'Once the barcode is clear, press **Scan (S)** to validate the ticket and bank your winnings.',
+        'Lighter tools need 2–3 passes on thick $20–$100 foil; the **House Key** and every tool after it cut much faster.',
+        'Press **B** to brush curled foil shavings off the mat, or open the **Kiosk (K)** in solo play to buy tickets and switch between **Bankroll** and **Zen**, **Arcade** and **Realistic** odds, mats, and the **Daily Ticket**.',
       ],
       sections: [
         {
@@ -3572,20 +3574,23 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Open a Scratch Offs table on notsogames.com or in Discord with `/games play`, join an open table, or click **Play solo** to jump straight onto the cutting mat.'},
             {kind: 'steps', items: [
-              'In **Bankroll** mode, start with **$30** play cash (with a free **Change Jar** refill if you ever hit $0) and unlock tools, mats, and higher-stakes rolls.',
-              'In **Zen Free Play**, all 8 cards, 9 tools, and 5 tabletop mats are unlocked right away.',
-              'Scratch the ticket and scan the bottom barcode to validate and bank any win.',
+              'In **Bankroll** mode, start with **$30** play cash, buy tickets in the Kiosk, and spend winnings on tools and mats. If you scan with under **$1** left, the free **Change Jar** adds **$10**.',
+              'In **Zen Free Play**, all 8 cards, 9 tools, and 5 tabletop mats are unlocked right away and there is no cash to track.',
+              'Scratch the ticket, then scratch the barcode strip at the bottom clear (or press **R** to reveal the rest). **Scan (S)** only works once the barcode is uncovered; until then the button is disabled and **S** shows “Scratch the barcode first”.',
+              'Press **Scan (S)** to validate the ticket and bank any win.',
             ]},
           ],
         },
         {
           id: 'tools',
-          title: 'Tools and barcode scanning',
+          title: 'Tools, mats and shortcuts',
           blocks: [
             {kind: 'facts', items: [
-              {label: 'Coins & Fingernail', value: 'Fingernail and Penny are unlocked from the start; Quarter and House Key unlock early.'},
-              {label: 'Metal Stylus & Squeegee', value: 'The angled stainless-steel scratcher pen slices thick $20–$100 foil in a single pass without scuffing the barcode.'},
-              {label: 'Dust & Barcode', value: 'Brush shavings off with **B** anytime. Rough tools scrubbed hard across the barcode trigger a playful scuff warning, never losing a real win.'},
+              {label: 'Free tools', value: 'Fingernail and Penny are unlocked from the start.'},
+              {label: 'Bankroll unlocks', value: 'Quarter $20, House Key $40, Metal Stylus $60, Squeegee $150, Brass Roller $350, Micro-Buffer $750, Gold Medallion $1,500. Zen and table play have every tool open.'},
+              {label: 'Mats', value: 'Green Cutting Mat is free; Bodega Counter $50, Emerald Felt $150, Walnut Desk $350, Obsidian Slate $750 in Bankroll mode.'},
+              {label: 'Dust & Barcode', value: 'Brush shavings off with **B** anytime. Rough tools (especially the House Key) scrubbed hard across the barcode can trigger a playful scuff warning; the ticket stays scannable and you never lose a real win.'},
+              {label: 'Keys', value: '**1–9** pick tools in dock order, **B** brush, **S** scan, **R** reveal rest, **N** next ticket, **K** Kiosk (solo only). **WASD** or the arrow keys move the scratch cursor and **Space** scratches; a gamepad stick plus A or RT works too.'},
             ]},
           ],
         },
@@ -3597,8 +3602,9 @@ export const GUIDES_ENGLISH: GuideBook = {
               '**$1 Lucky Pennies:** Classic Match 3.',
               '**$2 Pip’s Lily Luck:** Beat Pip’s roll across 6 rows or reveal a Crown.',
               '**$5 Cashword Classic & Mega Bingo:** Full 9×9 crossword and dual 5×5 caller Bingo.',
-              '**$10–$100 Multipliers:** **NotSoBot 10X Glitch**, **Holiday Bonus 200X**, **Vault Breaker**, and **Black Diamond VIP**.',
-              '**Arcade vs. Realistic Odds:** Arcade (~46% hit rate) is default; toggle Realistic (~26% hit rate) anytime.',
+              '**$10 NotSoBot 10X Glitch, $20 Holiday Bonus 200X, $50 Vault Breaker, $100 Black Diamond VIP:** Multiplier tickets with top prizes of $5,000, $25,000, $50,000, and $100,000.',
+              '**Arcade vs. Realistic Odds:** Arcade (~46% hit rate) is the default; Realistic (~26% hit rate, lower payout) is one toggle away. In solo play the toggle is in the Kiosk; at a table the host sets it.',
+              '**Daily Ticket:** Free in the Kiosk. The card changes every UTC day and always uses Arcade odds. Your first scan each day pays out; replays that day are practice and pay $0.',
             ]},
           ],
         },
@@ -3607,8 +3613,8 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Live Scratch Table & Pack Battle',
           blocks: [
             {kind: 'list', items: [
-              '**Live Scratch Table (Co-op):** Up to 6 seated players (plus unlimited watchers) share one cutting mat live, with optional **Host Spotlight** and reactions.',
-              '**Pack Battle (5x):** Everyone scratches the same seeded 5-ticket pack and races total winnings.',
+              '**Live Scratch Table (Co-op):** Up to 6 seated players (plus unlimited watchers) share one cutting mat live, with reactions and an optional **Host Spotlight** where only the host scratches.',
+              '**Pack Battle (5x):** Each player works through a 5-ticket pack of the table’s card and races on total winnings and best hit, with standings shown at the table.',
             ]},
           ],
         },
@@ -3616,7 +3622,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'rooms',
           title: 'Play cash & invites',
           blocks: [
-            {kind: 'text', text: 'Scratch Offs uses pure in-game play money with zero real-money wagering and zero global game points. Invite friends to your table directly from the lobby or table sheet.'},
+            {kind: 'text', text: 'Scratch Offs uses pure in-game play money with zero real-money wagering and zero global game points. Use the invite button on the table sheet to bring friends in.'},
           ],
         },
       ],
@@ -5421,6 +5427,115 @@ export const GUIDES_ENGLISH: GuideBook = {
       ],
     },
 
+    'realm-table': {
+      title: 'Realm Table',
+      summary: 'A 5E-compatible tabletop: run a campaign table from your Discord server, bring a Character Vault hero, or drop into a solo Dungeon Delve. Prepare maps with the scanner and play together in co-op.',
+      quick: [
+        '**Solo Dungeon Delve** and the **GM Sandbox** are for this sitting only. A **campaign table** belongs to a Discord server and saves itself.',
+        'Heroes come from your **Character Vault** on notsobot.com. Make a campaign in the hub or on the server\'s **Campaigns** page, then load its table.',
+        'The GM works in **Play** (the live table) or **Edit Map** (walls, fog, lighting, importing maps). Press `E` to switch.',
+        'In co-op the GM hosts a room and shares the invite link; players sit with a **Vault hero** from the Party tab.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting out',
+          blocks: [
+            {kind: 'text', text: 'The **Realm Hub** is where you begin. It lists the campaigns you play on your servers and the heroes in your Character Vault. Realm Table uses the 5E-compatible SRD 5.2 rules.'},
+            {kind: 'facts', items: [
+              {label: 'Solo Dungeon Delve', value: 'A four-stage dungeon run with a ready-made hero and no GM. Nothing is saved, so it is the quickest way to learn the controls.'},
+              {label: 'GM Sandbox', value: 'An empty table you run yourself, with every GM tool. Nothing is saved either, so import a map and try things freely.'},
+              {label: 'Campaign table', value: 'A table that belongs to a campaign on one of your Discord servers. Its GM loads it from the hub, and every change saves automatically a moment after you make it.'},
+            ]},
+            {kind: 'steps', items: [
+              'Make a hero in the **Character Vault** on [notsobot.com](https://notsobot.com), or press **New Hero** in the hub.',
+              'Make a campaign with **New Campaign** in the hub, or from the **Campaigns** page of your server\'s dashboard. Pick a starter and a server.',
+              'Bring a hero to the campaign from its card, then the GM presses **Load Table**.',
+            ]},
+            {kind: 'tip', text: 'The **Start Here** card on the hub gives you three ways in: Play Solo Delve, Open a Campaign, or Import Your Own Map. You can dismiss it once you know your way around.'},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Playing a turn',
+          blocks: [
+            {kind: 'steps', items: [
+              'Select your hero\'s token, or open the **Table** drawer\'s **Sheet** tab to see your abilities, spells and slots.',
+              'Click a lit square to move. Your remaining movement shows in the dock.',
+              'Click an enemy to attack with the weapon you picked, or choose a spell and click a target or a spot for an area. The hint line above the dock says what your next click will do.',
+              'Use your **Action** and **Bonus** action once each per turn. **End Turn** passes to the next in initiative.',
+            ]},
+            {kind: 'list', items: [
+              '**Advantage and disadvantage:** the **Std / Adv / Dis** switch in the dock sets how your next d20 roll is made. Pick **Adv** or **Dis** when the GM calls for it.',
+              '**Cover:** hover a target to see if a wall or a creature gives it half or three-quarters cover, which raises its AC.',
+              '**Rolls:** public rolls show to everyone, and the GM can roll blind. The **Log** tab keeps every roll and message.',
+              '**Rest:** the dock has a **Short Rest** button for when the GM calls one.',
+            ]},
+            {kind: 'text', text: 'A GM runs monsters from the **GM** tab of the Table drawer, in Play as well as in Edit Map: **Spawn** tokens, roll a **Batch AoE** or a **Squad Attack**, **Pause Tokens**, switch **Side Phases**, or **Show Everyone** the map.'},
+          ],
+        },
+        {
+          id: 'editing',
+          title: 'Editing the map',
+          blocks: [
+            {kind: 'text', text: 'Only the GM can switch from **Play** to **Edit Map**, with the switch in the top bar or the `E` key. The combat bar gives way to the **Map Prep dock**, and an **Editing Map** pill shows at the top. In a co-op room the players see that the GM is preparing the map, and the turn clock waits. Press **Done Editing** or `E` to go back.'},
+            {kind: 'facts', items: [
+              {label: 'Select', value: 'Click a token to move it. Nothing else on the map changes.'},
+              {label: 'Walls & Doors', value: 'Click or drag along grid edges to add or remove walls, and click an edge again to make it a door. This paints on the flat 2D map, so the board switches to 2D while the tool is in hand.'},
+              {label: 'Draw / Notes', value: 'Sketch and add labels. Choose whether the party or only you sees each mark.'},
+              {label: 'Fog of War', value: 'Paint to reveal or hide squares, or reveal or reset the whole map.'},
+              {label: 'Lighting & Theme', value: 'Pick Torchlit, Day, Dusk or Night, move the clock, or swap the ground for a themed map.'},
+              {label: 'Preview as Player', value: 'See the table the way the players do. Hold `V` for a quick look.'},
+              {label: 'Undo', value: '`Ctrl+Z` takes back your last map change.'},
+            ]},
+            {kind: 'list', items: [
+              '**Freezing tokens:** **Pause Tokens** in the GM tab locks every token in place so nobody wanders off while you edit or explain.',
+              '**View as Player:** in the ⋯ menu, to check what the party can and cannot see.',
+              '**Saving:** a campaign table says **Changes save automatically**. Solo Delve and the sandbox say they are not saved.',
+            ]},
+            {kind: 'tip', text: '`Esc` drops the tool in your hand, and the arrow keys move between the dock\'s tools, so you can prepare a map without the mouse.'},
+          ],
+        },
+        {
+          id: 'scanning',
+          title: 'Importing and scanning a map',
+          blocks: [
+            {kind: 'text', text: 'In Edit Map, press **Import / Scan Map**. The importer takes three steps: **Upload or pick** an image, **Check your map**, then **Place on table**.'},
+            {kind: 'steps', items: [
+              'Drop an image (PNG, JPG or WebP), paste an image link, or try the sample tavern. The free scan starts as soon as the image loads.',
+              'Choose the **map type**. A **Playable grid map** gets squares, walls and doors for tokens and movement. A **Reference / world map** is a picture to look at and draw on, with no grid.',
+              'Check that the squares line up with the picture. If the scan is a little off, use **Snap 1 Square** and drag from one corner of a printed square to the opposite corner, and the whole grid is re-measured from it.',
+              'Name the map, choose whether to reveal all the fog, let players draw, or show everyone now, then place it.',
+            ]},
+            {kind: 'list', items: [
+              '**Multi-floor sheets:** when a picture holds several floors, the importer finds them and shows a chip for each, plus **Whole sheet**. Pick one floor to import it by itself.',
+              '**Grid warning:** if the grid looks like it counts half squares or merges two, the importer says so and offers the size it read.',
+              '**Smart Scan (beta):** for beta testers, it reads room names, landmarks and off-limits areas, and can place labels on the map and mark zones for the GM only.',
+            ]},
+            {kind: 'tip', text: 'Clean maps with clear grid lines scan best. A photo or a map with no grid works too: choose Reference map, or use Snap 1 Square on a printed square.'},
+          ],
+        },
+        {
+          id: 'coop',
+          title: 'Playing together',
+          blocks: [
+            {kind: 'text', text: 'Press **Co-op** in the top bar (or **Host Co-op Room** when you start a table) to open a room, and send the **Invite** link to your party. Players join from the link, or from the room list in the same panel.'},
+            {kind: 'steps', items: [
+              'The host opens a table and chooses **Host Co-op Room** (or **Host Co-op Delve** for a delve).',
+              'Press **Invite** in the room and share the link.',
+              'Each player opens the **Table** drawer, goes to the **Party** tab, and picks one of their Vault heroes under **Play a Vault Hero**, then presses **Seat**. The table builds the seat from the hero\'s real sheet.',
+              'The GM presses **Start Table**. The top bar shows how many are seated.',
+            ]},
+            {kind: 'facts', items: [
+              {label: 'Drawing', value: 'The GM chooses whether players can draw on the map. Players\' marks go to the party, and the GM can also draw marks only they see.'},
+              {label: 'Map edits', value: 'Only the GM edits the map, walls and fog. Players see a small notice while the GM is in Edit Map.'},
+              {label: 'Rolls and log', value: 'Everyone sees public rolls in the **Log**. Whispers go to the GM only.'},
+            ]},
+            {kind: 'tip', text: 'A room table is for this sitting. To keep a table between sessions, run it as a campaign table from the hub, which saves for you.'},
+          ],
+        },
+      ],
+    },
     'tic-tac-toe': {
       title: 'Tic-Tac-Toe',
       summary: 'Three ways to line up three: Classic best-of series with an optional Vanish rule, Nested 3-size stacking cups, and Ultimate 9×9 meta-grids.',

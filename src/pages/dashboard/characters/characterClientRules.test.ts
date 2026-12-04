@@ -12,6 +12,7 @@ import {
   canAttuneAnother,
   computeClientDerived,
   proficiencyBonus,
+  wildShapeFormAllowed,
 } from './characterClientRules';
 
 
@@ -47,6 +48,31 @@ describe('characterClientRules', () => {
     const derived = computeClientDerived(cleric, MOCK_SRD_COMPENDIUM);
     expect(derived.effective_abilities.con).toBe(19);
     expect(derived.armor_class).toBeGreaterThanOrEqual(20);
+  });
+
+  it('applies Defense, Alert and Archery like the api rules engine', () => {
+    const fighter = buildStarterDraft(MOCK_SRD_COMPENDIUM, 'fighter');
+    const base = computeClientDerived(fighter, MOCK_SRD_COMPENDIUM);
+    fighter.feats = ['defense', 'alert'];
+    const boosted = computeClientDerived(fighter, MOCK_SRD_COMPENDIUM);
+    expect(boosted.armor_class).toBe(base.armor_class + 1);
+    expect(boosted.initiative_bonus).toBe(base.initiative_bonus + boosted.proficiency_bonus);
+
+    const ranger = buildStarterDraft(MOCK_SRD_COMPENDIUM, 'ranger');
+    const bow = computeClientDerived(ranger, MOCK_SRD_COMPENDIUM).active_weapons.find((w) => w.id === 'longbow');
+    ranger.feats = ['archery'];
+    const bowArchery = computeClientDerived(ranger, MOCK_SRD_COMPENDIUM).active_weapons.find((w) => w.id === 'longbow');
+    expect(bowArchery?.attack_bonus).toBe((bow?.attack_bonus ?? 0) + 2);
+  });
+
+  it('limits Wild Shape forms by druid level like the SRD table', () => {
+    const byId = (id: string) => MOCK_SRD_COMPENDIUM.monsters.find((m) => m.id === id)!;
+    expect(wildShapeFormAllowed(byId('wolf'), 2)).toBe(true);
+    expect(wildShapeFormAllowed(byId('brown_bear'), 2)).toBe(false);
+    expect(wildShapeFormAllowed(byId('giant_eagle'), 4)).toBe(false);
+    expect(wildShapeFormAllowed(byId('brown_bear'), 8)).toBe(true);
+    expect(wildShapeFormAllowed(byId('giant_eagle'), 8)).toBe(true);
+    expect(wildShapeFormAllowed(byId('goblin'), 20)).toBe(false);
   });
 
   it('gates Character Vault strictly to owners while CHARACTER_VAULT_PUBLIC is false', () => {

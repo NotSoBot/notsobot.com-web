@@ -85,6 +85,8 @@ export interface SrdBackground {
   id: string;
   name: string;
   source: string;
+  ability_options?: Array<AbilityKey>;
+  origin_feat?: string;
   skills: Array<string>;
   languages: number;
   tools: Array<string>;
@@ -98,6 +100,7 @@ export interface SrdFeat {
   id: string;
   name: string;
   source: string;
+  category?: 'origin' | 'general' | 'fighting_style' | 'epic_boon';
   prerequisite: string | null;
   summary: string;
   bonuses: Record<string, number | boolean>;
@@ -140,11 +143,14 @@ export interface SrdGearItem {
   charges_max?: number;
   weight: number;
   cost_gp: number;
+  summary?: string;
+  contents?: Array<{id: string, qty: number}>;
 }
 
 export interface SrdMagicItem {
   id: string;
   name: string;
+  item_type?: string;
   rarity: string;
   requires_attunement: boolean;
   ac_bonus?: number;
@@ -204,8 +210,30 @@ export interface SrdMonster {
   abilities: Record<AbilityKey, number>;
   skills: Record<string, number>;
   traits: Array<{name: string, summary: string}>;
-  actions: Array<{name: string, attack_bonus: number, damage: string, damage_type: string, note?: string}>;
+  actions: Array<{
+    name: string,
+    attack_bonus: number,
+    damage: string,
+    damage_type: string,
+    note?: string,
+    range?: string,
+    save?: {ability: AbilityKey, dc: number, on_success: string},
+  }>;
   gm_tactics_hint: string;
+  subtype?: string | null;
+  alignment?: string;
+  xp?: number;
+  saves?: Partial<Record<AbilityKey, number>>;
+  senses?: Record<string, string | number>;
+  languages?: string;
+  damage_immunities?: Array<string>;
+  resistances?: Array<string>;
+  vulnerabilities?: Array<string>;
+  condition_immunities?: Array<string>;
+  multiattack?: string | null;
+  utility_actions?: Array<{name: string, summary: string}>;
+  reactions?: Array<{name: string, summary: string}>;
+  legendary_actions?: Array<{name: string, summary: string}>;
 }
 
 export interface SrdCompendiumBundle {

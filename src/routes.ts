@@ -86,7 +86,7 @@ export const Routes = Object.freeze({
 // the worker knows them too, or a refresh on one would be served as a 404. src/pages/dashboard/servers/guildMeta.tsx
 // checks its tabs against this list
 export const DASHBOARD_SERVER_TABS = Object.freeze([
-  'commands', 'credits', 'fonts', 'music', 'notsoai', 'reminders', 'reports', 'rules', 'settings', 'tags', 'voices', 'warnings',
+  'campaigns', 'commands', 'credits', 'fonts', 'music', 'notsoai', 'reminders', 'reports', 'rules', 'settings', 'tags', 'voices', 'warnings',
 ] as const);
 
 

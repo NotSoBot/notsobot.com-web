@@ -6,6 +6,7 @@ import type { RouteObject } from 'react-router';
 // (src/activity-games/server) both mount them, under their own layout that provides `useServer()`'s context
 export const SERVER_TAB_ROUTES: Array<RouteObject> = [
   {index: true, lazy: async () => ({Component: (await import('./ServerHomePage')).ServerHomePage})},
+  {path: 'campaigns', lazy: async () => ({Component: (await import('./ServerCampaignsPage')).ServerCampaignsPage})},
   {path: 'commands', lazy: async () => ({Component: (await import('./ServerCommandsPage')).ServerCommandsPage})},
   {path: 'music', lazy: async () => ({Component: (await import('./ServerMusicPage')).ServerMusicPage})},
   {path: 'notsoai', lazy: async () => ({Component: (await import('./ServerNotSoAIPage')).ServerNotSoAIPage})},
