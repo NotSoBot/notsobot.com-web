@@ -1,8 +1,8 @@
-import type { Step } from '@/editor/hosts/activityPhase';
+import type { Step } from './phase';
 
 
 // What the Activity's loading frame says while it starts (./ActivityLoading): the startup's seven steps
-// (src/editor/hosts/activityPhase.ts) as the three people understand
+// (./phase.ts) as the three people understand
 
 export type LoadingStage = 'connecting' | 'signing_in' | 'opening';
 

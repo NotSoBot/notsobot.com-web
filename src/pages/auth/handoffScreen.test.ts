@@ -2,7 +2,20 @@ import { describe, expect, it } from 'vitest';
 
 import type { AuthStatus } from '@/auth/AuthContext';
 
-import { handoffLoginOptions, handoffScreen, handoffStep, type HandoffInput, type HandoffRequest } from './handoffScreen';
+import { handoffStateHash, readHandoffLink } from '@/auth/handoff';
+import { SiteIds, siteOrigin } from '@/sites';
+
+import {
+  HANDOFF_LOGIN_PLACES,
+  HANDOFF_SITE_NAMES,
+  handoffCodeBody,
+  handoffDestination,
+  handoffLoginOptions,
+  handoffScreen,
+  handoffStep,
+  type HandoffInput,
+  type HandoffRequest,
+} from './handoffScreen';
 
 
 const AUTH: ReadonlyArray<AuthStatus> = ['anonymous', 'loading', 'authenticated', 'error'];
@@ -68,5 +81,28 @@ describe('the handoff page', () => {
   it('asks for guilds only when reauthenticating for the server list', () => {
     expect(handoffLoginOptions(false)).toBeUndefined();
     expect(handoffLoginOptions(true)).toEqual({scopes: ['guilds']});
+  });
+});
+
+
+describe('the handoff page for each site', () => {
+  const state = 'e'.repeat(43);
+
+  it.each([
+    ['games', 'http://games.localhost:5175', 'NotSoGames', 'notsogames'],
+    ['studio', 'http://studio.localhost:5177', 'NotSoStudio', 'notsostudio'],
+  ] as const)('asks for a %s code and sends the tab back to that site', async (site, origin, name, place) => {
+    const link = {state, site, reauth: false};
+    expect(await handoffCodeBody(link)).toEqual({target: site, state_hash: await handoffStateHash(state)});
+    expect(siteOrigin(site)).toBe(origin);
+    expect(handoffDestination(link, 'es', 'abc')).toBe(`${origin}/es/auth/callback?code=abc&state=${state}`);
+    expect(HANDOFF_SITE_NAMES[site]).toBe(name);
+    expect(HANDOFF_LOGIN_PLACES[site]).toBe(place);
+  });
+
+  it('never takes the origin from the link', () => {
+    const link = readHandoffLink(`?state=${state}&site=studio&origin=https://evil.example&redirect_uri=https://evil.example`);
+    expect(link).toEqual({state, site: SiteIds.STUDIO, reauth: false});
+    expect(handoffDestination(link!, 'en', 'abc')).toBe(`${siteOrigin(SiteIds.STUDIO)}/auth/callback?code=abc&state=${state}`);
   });
 });

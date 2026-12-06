@@ -5757,7 +5757,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
               '`/editor template:` com o link ou o código de um modelo abre com esse modelo pronto.',
             ]},
             {kind: 'text', text: 'O NotSoBot costuma publicar também uma mensagem no canal com um botão **Entrar**, para os outros editarem com você.'},
-            {kind: 'tip', text: 'O editor também está na web, em [notsobot.com/editor](/editor). Os modelos funcionam nos dois.'},
+            {kind: 'tip', text: 'O editor também está na web, em [notsostudio.com/editor](https://notsostudio.com/editor). Os modelos funcionam nos dois.'},
           ],
         },
         {
@@ -5838,7 +5838,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
               '**Pedir às pessoas…** escolhe configurações que as pessoas preenchem ao usar, como a própria legenda.',
               '**Modelos** no cabeçalho carrega um dos seus na mídia aberta. Desfazer traz de volta o que você tinha.',
               '**Compartilhar no chat** publica um cartão com os efeitos do modelo, um exemplo e um botão para experimentar.',
-              'A **Galeria de modelos** tem os modelos que as pessoas publicaram. Abra **Explorar modelos** na tela inicial, ou [notsobot.com/editor/hub](/editor/hub). **Experimentar** começa uma edição com ele.',
+              'A **Galeria de modelos** tem os modelos que as pessoas publicaram. Abra **Explorar modelos** na tela inicial, ou [notsostudio.com/editor/hub](https://notsostudio.com/editor/hub). **Experimentar** começa uma edição com ele.',
               'Para publicar um seu, aperte **Publicar** na sua lista de modelos. Antes, o texto, os desenhos e uma renderização de teste são verificados. Modelos com senha não podem ser publicados.',
             ]},
           ],

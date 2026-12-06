@@ -2,7 +2,7 @@
 // worker (the html served to crawlers and embeds, which don't run javascript). Keep this file free of browser or
 // vite-only code (import.meta.env, DOM, React) so worker/index.ts can import it.
 
-import { Routes } from './routes';
+import { PAGE_ROUTES } from './routes';
 
 
 export interface PageMeta {
@@ -19,15 +19,15 @@ export const SITE_NAME = 'NotSoBot';
 const DASHBOARD_DESCRIPTION = 'Manage your NotSoBot tags, servers and settings.';
 const ADMIN_DESCRIPTION = 'NotSoBot staff tools.';
 
-// keyed by Routes, so adding a route without its metadata is a type error
-export const PAGES: Readonly<Record<keyof typeof Routes, PageMeta>> = Object.freeze({
+// keyed by the pages' routes (PAGE_ROUTES), so adding a page without its metadata is a type error
+export const PAGES: Readonly<Record<keyof typeof PAGE_ROUTES, PageMeta>> = Object.freeze({
   HOME: {
     description: 'NotSoBot is a Discord bot for media manipulation. Distort, deep fry, caption and convert images, gifs, videos and audio, plus search and server tools.',
     index: true,
   },
   AUTH_LOGIN: {title: 'Log In', description: 'Log in with Discord to manage your NotSoBot tags, servers and settings.'},
   AUTH_LOGIN_CALLBACK: {title: 'Log In', description: 'Finishing your Discord login.'},
-  AUTH_HANDOFF: {title: 'Sign In', description: 'Signing you in to NotSoGames with your NotSoBot login.'},
+  AUTH_HANDOFF: {title: 'Sign In', description: 'Signing you in to NotSoGames or NotSoStudio with your NotSoBot login.'},
   AUTH_REDIRECT: {description: 'Thanks for adding NotSoBot to your server.'},
   CHANGELOG: {
     title: 'Changelog',
@@ -83,16 +83,6 @@ export const PAGES: Readonly<Record<keyof typeof Routes, PageMeta>> = Object.fre
   DASHBOARD_OWNER_IDENTITIES: {title: 'Identities', description: ADMIN_DESCRIPTION},
   DASHBOARD_OWNER_STATS: {title: 'Stats', description: ADMIN_DESCRIPTION},
   DASHBOARD_OWNER_VOICE_NODES: {title: 'Voice Nodes', description: ADMIN_DESCRIPTION},
-  EDITOR: {title: 'Studio Editor', description: 'Stack effects on an image, GIF, video or audio file, preview every change, then render it at full quality.'},
-  // before EDITOR_DOCUMENT: the worker tests these in order, and `/editor/hub` matches `/editor/:documentId` too
-  EDITOR_HUB: {
-    title: 'Template Hub',
-    description: 'Browse Studio Editor templates people published on NotSoStudio: effects to try on your own image, GIF, video or audio, or run in a tag with MediaScript.',
-    index: true,
-  },
-  EDITOR_HUB_ITEM: {title: 'Template Hub', description: 'A NotSoStudio template to try on your own image, GIF, video or audio.'},
-  EDITOR_DOCUMENT: {title: 'Studio Editor', description: 'Stack effects on an image, GIF, video or audio file, preview every change, then render it at full quality.'},
-  EDITOR_TEMPLATE: {title: 'Studio Template', description: 'Apply a shared set of NotSoStudio effects to your own image, GIF, video or audio.'},
   FAQ: {
     title: 'FAQ',
     description: 'Answers to common NotSoBot questions: adding the bot, running commands, changing the prefix, limiting it to certain channels, premium and your data.',
@@ -101,12 +91,7 @@ export const PAGES: Readonly<Record<keyof typeof Routes, PageMeta>> = Object.fre
   FOXBOT: {title: 'Foxbot', description: 'Foxbot on Discord.'},
   GUIDES: {
     title: 'Guides',
-    description: 'How to use NotSoStudio\'s Studio Editor in NotSoBot\'s Discord Activity. The game guides are on notsogames.com.',
-    index: true,
-  },
-  GUIDE_MEDIA_EDITOR: {
-    title: 'Studio Editor Guide',
-    description: 'How to use Studio Editor in the Discord Activity: opening it, rooms, editing together, templates and posting what you make.',
+    description: 'How to open NotSoBot\'s Discord Activity. The Studio Editor guide is on notsostudio.com and the game guides are on notsogames.com.',
     index: true,
   },
   INVITE: {title: 'Invite', description: 'Add NotSoBot to your Discord server.'},
@@ -130,17 +115,12 @@ export const PAGES: Readonly<Record<keyof typeof Routes, PageMeta>> = Object.fre
     description: 'Learn to write your own NotSoBot tags: the TagScript syntax and every function.',
     index: true,
   },
-  TAG_DOCS_MEDIASCRIPT: {
-    title: 'MediaScript',
-    description: 'Edit images, audio and video from inside a NotSoBot tag with MediaScript: the syntax and every command.',
-    index: true,
-  },
   SUPPORT: {title: 'Support', description: 'Join the NotSoBot support server on Discord.'},
   SUPPORT_INVITE: {title: 'Support', description: 'Join the NotSoBot support server on Discord.'},
 });
 
 // paths src/router.tsx only redirects from, and the page each one lands on
-export const PAGE_ALIASES: Readonly<Record<string, keyof typeof Routes>> = Object.freeze({
+export const PAGE_ALIASES: Readonly<Record<string, keyof typeof PAGE_ROUTES>> = Object.freeze({
   '/docs': 'TAG_DOCS',
   '/privacy': 'LEGAL_PRIVACY',
   '/terms': 'LEGAL_TERMS_OF_SERVICE',
@@ -150,7 +130,7 @@ export const PAGE_ALIASES: Readonly<Record<string, keyof typeof Routes>> = Objec
 export const NOT_FOUND_PAGE: PageMeta = {title: 'Not Found', description: 'We couldn\'t find that page.'};
 
 
-export type PageKey = keyof typeof Routes;
+export type PageKey = keyof typeof PAGE_ROUTES;
 
 // a language's descriptions, by page. pages left out (the staff ones) keep their English description
 export type PageDescriptions = Readonly<Partial<Record<PageKey | 'NOT_FOUND', string>>>;

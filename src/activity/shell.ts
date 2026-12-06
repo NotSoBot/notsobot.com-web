@@ -1,23 +1,29 @@
 import type { DiscordSDK } from '@discord/embedded-app-sdk';
 
-import type { EditorRoom } from '@/editor/room';
+import type { EditorRoom, RoomEvent } from '@/editor/room';
 
 
-// THE CONTRACT BETWEEN THE TWO REPOS. notsobot.com-web/src/activity/shell.ts and notsogames.com-web/src/activity/shell.ts
-// are the same file: change both, bump `ACTIVITY_SHELL_VERSION` for anything that isn't only an addition.
+// THE CONTRACT BETWEEN THE THREE REPOS. notsobot.com-web/src/activity/shell.ts, notsogames.com-web/src/activity/shell.ts
+// and notsostudio.com-web/src/activity/shell.ts are the same file: change all three, bump `ACTIVITY_SHELL_VERSION` for
+// anything that isn't only an addition.
 //
-// The Discord Activity is one page that talks to Discord, notsobot.com's `/` (the shell: the editor, the mode choice,
-// the settings), with the games half in an iframe of it at `/games/` (notsogames.com's `/activity`, through the URL
-// mapping `/games` → `notsogames.com/activity`). Every mapping is the same `<app>.discordsays.com` origin, so the games
-// half uses the shell's objects directly instead of a Discord handshake of its own: Discord ignores a second page in
-// the frame (notsogames-split-plan.md step 0, the nested test) and the api allows 3 sockets a person
-// (`ROOM_MAX_USER_SOCKETS`), so it also shares the shell's one socket.
+// The Discord Activity is one page that talks to Discord, notsobot.com's `/` (the shell: the mode choice, the
+// settings), with two halves in iframes of it: the games half at `/games/` (notsogames.com's `/activity`, through the
+// URL mapping `/games` → `notsogames.com/activity`) and the studio half at `/studio/` (notsostudio.com's `/activity`,
+// through `/studio` → `notsostudio.com/activity`: the editor's room list, its start screen and the editor). Every
+// mapping is the same `<app>.discordsays.com` origin, so the halves use the shell's objects directly instead of a
+// Discord handshake of their own: Discord ignores a second page in the frame (notsogames-split-plan.md step 0, the
+// nested test) and the api allows 3 sockets a person (`ROOM_MAX_USER_SOCKETS`), so they also share the shell's one
+// socket.
 //
-// The shell puts it on `window.__nsbActivityShell` once it's signed in; the games half reads `window.parent`'s.
+// The shell puts it on `window.__nsbActivityShell` once it's signed in; each half reads `window.parent`'s.
 
 export const ACTIVITY_SHELL_VERSION = 1;
 // the games half's path in the Activity (the URL mapping's prefix), with the shell's query after it
 export const GAMES_HALF_PATH = '/games/';
+// the studio half's path in the Activity (the URL mapping `/studio`), with the shell's query after it (the studio half
+// reads Discord's `surface` from it: an App Channel's frame shares a render through `shareContent`)
+export const STUDIO_HALF_PATH = '/studio/';
 
 export interface PromoLaunchNotice {
   status: 'claimed' | 'already_claimed' | 'expired' | 'invalid',
@@ -56,6 +62,60 @@ export type GamesLaunch =
   | {screen: 'play', game: string}
   // a saved page restored after Discord popped the Activity out or reloaded its frame
   | {screen: 'restore', page: GamesSavedPage};
+
+// who a new edit is for (the studio half's start screen): just me, everyone in the Activity, everyone with the password
+export type StudioLobbyMode = 'solo' | 'public' | 'password';
+
+// a page inside the studio half that can be saved and restored across Discord pop-outs / reloads (`reportStudioPage`).
+// Each is also a `StudioLaunch`: the shell hands a saved one back as it is
+export type StudioSavedPage =
+  | {screen: 'lobbies'}
+  | {screen: 'start', mode: StudioLobbyMode}
+  | {screen: 'editor', documentId: string, solo: boolean};
+
+// what the studio half opens on, the shell worked it out from the launch (activityLaunch) and hands it over once
+export type StudioLaunch =
+  // the editor's room list (`notice`: why they're there: an invite that couldn't be opened, a room they couldn't get into)
+  | {screen: 'lobbies', notice?: string}
+  // a new edit, for `mode`
+  | {screen: 'start', mode: StudioLobbyMode}
+  // an edit. `solo: false` is a room (a lobby): the shell has entered it already when it was an invite or the mode
+  // choice's Join; when the socket isn't in it (a restored page), the studio half enters it and lands on the room list
+  // with why when that's refused. `fill`: made from a template just now, its questions are asked
+  | {screen: 'editor', documentId: string, solo: boolean, fill?: boolean}
+  // a template launched on (a shared template link's `custom_id` `template:<code>`, `/editor template:`): the start screen
+  // with its steps on whatever's picked. One that's gone opens the room list, as a launch whose template is gone always did
+  | {screen: 'template', code: string}
+  // Edit Media / Edit Avatar's media (the api's `launch.media_url`), suggested on the start screen. `surface`: the
+  // launch's (`edit_media`, `edit_avatar`: the dialog's wording). `template`: `/editor template:`'s code when the launch
+  // had both
+  | {screen: 'media', url: string, surface: string | null, template?: string};
+
+// Discord's `SHARE_CONTENT` (an App Channel's share dialog, the render attached: notsobot.com-web's shareContent.ts): its
+// answer comes back as a window message to the shell's page, so the shell sends it and the studio half calls this
+export interface ShellShareContentAttachment {
+  // base64, without a `data:` prefix
+  data: string,
+  filename: string,
+  content_type: string,
+}
+
+export interface ShellShareContentArgs {
+  content: string,
+  custom_id?: string,
+  attachments?: Array<ShellShareContentAttachment>,
+  preview_title?: string,
+  preview_subtitle?: string,
+}
+
+export interface ShellShareContentResult {
+  success: boolean,
+  didCopyLink: boolean,
+  didSendMessage: boolean,
+}
+
+// a running group edit as the room list shows it (the socket's `ready` lists them)
+export type ShellLobby = Extract<RoomEvent, {t: 'ready'}>['lobbies'][number];
 
 // the Discord profile line (`setActivity`'s activity) and what its timer counts from
 export interface ShellPresence {
@@ -164,6 +224,25 @@ export interface ActivityShell {
   hardwareAcceleration?: ActivitySignal<boolean | null>,
   // the games half's current page, saved for restoring after a Discord pop-out / reload. Optional: added within version 1
   reportPage?: (page: GamesSavedPage) => void,
+
+  // THE STUDIO HALF'S (all optional: added within version 1, the games half never reads them). `back`, `onShown`,
+  // `setPresence`, `log`, `layoutMode` above are the studio half's too while its frame is the one on screen; it never
+  // reads `takeLaunch`, `onLaunch` or `reportPage`
+  // what to open on, once (later calls answer null): the launch the shell sent it here for. A shell without it: the
+  // studio half opens on the room list
+  takeStudioLaunch?: () => StudioLaunch | null,
+  // a new launch while the studio half is on screen (a profile Join to an editor room the shell already entered, a
+  // room invite that couldn't be opened): it goes there now, leaving the room it's in when it's another
+  onStudioLaunch?: (listener: (launch: StudioLaunch) => void) => () => void,
+  // the studio half's current page, saved for restoring after a Discord pop-out / reload (handed back through
+  // `takeStudioLaunch`). Only taken while the studio half is on screen
+  reportStudioPage?: (page: StudioSavedPage) => void,
+  // Discord's `SHARE_CONTENT` from the shell's page (above). Rejects when Discord refused it (not an App Channel's frame,
+  // a file over their upload limit): the render's share goes on to its next way. A shell without it: that way's skipped
+  shareContent?: (args: ShellShareContentArgs) => Promise<ShellShareContentResult>,
+  // the room list as the socket last said (its `ready`, less the rooms closed or deleted since), what the studio half's
+  // room list shows while it asks for the current one. A shell without it: the room list starts empty and asking
+  lobbies?: () => ReadonlyArray<ShellLobby>,
 }
 
 declare global {
@@ -172,7 +251,7 @@ declare global {
   }
 }
 
-// the games half's side: the parent's shell, when it's the version this was built for
+// a half's side (games or studio): the parent's shell, when it's the version this was built for
 export function parentShell(): ActivityShell | null {
   try {
     if (window.parent === window) {
@@ -186,7 +265,7 @@ export function parentShell(): ActivityShell | null {
   }
 }
 
-// either half's: the shell's own page has it on its window, the games half reads its parent's
+// any page's: the shell's own page has it on its window, a half reads its parent's
 export function currentShell(): ActivityShell | null {
   if (typeof window === 'undefined') {
     return null;

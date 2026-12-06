@@ -5889,7 +5889,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               '`/editor template:` with a template’s link or code opens with that template ready to go.',
             ]},
             {kind: 'text', text: 'NotSoBot usually posts a message in the channel too, with a **Join** button, so others can come edit with you.'},
-            {kind: 'tip', text: 'The editor is on the web too, at [notsobot.com/editor](/editor). Templates work in both.'},
+            {kind: 'tip', text: 'The editor is on the web too, at [notsostudio.com/editor](https://notsostudio.com/editor). Templates work in both.'},
           ],
         },
         {
@@ -5970,7 +5970,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               '**Ask people for…** picks settings people fill in when they use it, like their own caption.',
               '**Templates** in the header loads one of yours onto the media you have open. Undo brings back what you had.',
               '**Share in chat** posts a card with the template’s effects, an example and a button to try it.',
-              'The **Template Hub** has templates people published. Open **Browse templates** on the start screen, or [notsobot.com/editor/hub](/editor/hub). **Try it** starts an edit with one.',
+              'The **Template Hub** has templates people published. Open **Browse templates** on the start screen, or [notsostudio.com/editor/hub](https://notsostudio.com/editor/hub). **Try it** starts an edit with one.',
               'To publish one of yours, press **Publish** in your template list. Its text, drawings and a sample render are checked first. Templates with a password can’t be published.',
             ]},
           ],

@@ -12,7 +12,7 @@ export interface ActivitySettingsHost {
   onBack: () => void,
 }
 
-// what the Activity hands a screen: the above, and whether it's renewing its token (src/editor/hosts/activityToken.ts),
+// what the Activity hands a screen: the above, and whether it's renewing its token (src/activity/activityToken.ts),
 // the session it had is kept meanwhile (./frameState `holdsSession`). Not in the context: the pages would render again
 // for it, and a page rendering during the renewal asks for its data without a token
 export interface ActivitySettingsScreenProps extends ActivitySettingsHost {

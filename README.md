@@ -28,7 +28,7 @@ npm run dev                  # http://localhost:5173
 
 ### Deploying
 
-The site runs on its own Cloudflare Worker (`notsobot-com-web`) with [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/). The config is in `wrangler.jsonc` and the code in `worker/index.ts`, which routes requests with [cf-worker-router](https://www.npmjs.com/package/cf-worker-router) like nsb.gg-web: notso.bot redirects, `/api` passes through, `/robots.txt` and `/sitemap.xml` are generated, and every other path is a page (`renderPage`).
+The site runs on its own Cloudflare Worker (`notsobot-com-web`) with [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/). The config is in `wrangler.jsonc` and the code in `worker/index.ts`, which routes requests with [cf-worker-router](https://www.npmjs.com/package/cf-worker-router) like nsb.gg-web: notso.bot redirects, `/editor/*`, `/docs/mediascript` and `/guides/media-editor` (any language) 301 to the same path on notsostudio.com, `/api` passes through, `/robots.txt` and `/sitemap.xml` are generated, and every other path is a page (`renderPage`).
 
 ```bash
 npx wrangler login       # once (on a server without a browser, put CLOUDFLARE_API_TOKEN/CLOUDFLARE_ACCOUNT_ID in .env instead, see .env.example)
@@ -75,6 +75,9 @@ cp .dev.vars.example .dev.vars.beta
 | `VITE_AUTH_ENABLED` | `true` in dev, `false` in prod builds | Shows the login/user menu in the navbar. The old site only showed it on beta. |
 | `VITE_DEV_API_PROXY` | *(empty)* | Dev server only: an origin serving the API under `/api` (e.g. local nginx) to proxy `/api/*` to. Empty proxies to a local notsobot.api instead |
 | `VITE_DEV_API_PORT` | `8080` | Dev server only: the local notsobot.api port used when `VITE_DEV_API_PROXY` is empty (`/api` is stripped, like nginx does) |
+| `VITE_STUDIO_API_BASE` | *(empty)* | Where the api's studio surface is (files, fonts, jobs, the editor's access and effects). Empty: `notsostudio.com/api` (beta's on beta) in builds, `/studio-api` on the dev server |
+| `VITE_DEV_STUDIO_API_PROXY` | *(empty)* | Dev server only: an origin serving the studio surface under `/api` to proxy `/studio-api/*` to. Empty proxies to a local notsobot.api instead |
+| `VITE_DEV_STUDIO_API_PORT` | `VITE_DEV_API_PORT`'s | Dev server only: the local notsobot.api port for `/studio-api` when `VITE_DEV_STUDIO_API_PROXY` is empty (prefix stripped) |
 
 ## Pages
 

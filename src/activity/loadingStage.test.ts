@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import markSvg from '@/assets/logos/NotSoMark.svg?raw';
-import type { Step } from '@/editor/hosts/activityPhase';
+import type { Step } from './phase';
 
 import { stageOfStep, STAGE_KEYS } from './loadingStage';
 import activityPage from '../../activity.html?raw';

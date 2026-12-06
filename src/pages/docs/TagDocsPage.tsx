@@ -1,46 +1,36 @@
 import { useQuery } from '@tanstack/react-query';
-import { BookOpen, Check, ChevronDown, Copy, Link2 } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Check, ChevronDown, Copy, Link2 } from 'lucide-react';
 import { Fragment, memo, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, NavigationType, useLocation, useMatch, useNavigate, useNavigation, useNavigationType, useSearchParams } from 'react-router';
+import { Link, NavigationType, useLocation, useNavigationType, useSearchParams } from 'react-router';
 
 import { PageHero } from '@/components/ui/PageHero';
-import { Segmented } from '@/components/ui/Segmented';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Spinner } from '@/components/ui/Spinner';
 import { QuarantineNotice, useQuarantineNoticeDismissed } from '@/components/ui/QuarantineNotice';
 import { Routes } from '@/config';
-// the docs themselves aren't imported: each view's are a chunk of their own, loaded by `tagDocsQuery`. these have no
-// content in them (importing from '@/content/tagDocs' would bring all of it into the page)
+// the docs themselves aren't imported: they're a chunk of their own per language, loaded by `tagDocsQuery`. these have
+// no content in them (importing from '@/content/tagDocs' would bring all of it into the page)
 import { loadedTagDocs, tagDocsQuery } from '@/content/tagDocs/load';
-import type { TagDocs, TagDocsView as DocsView } from '@/content/tagDocs/localize';
-import { mediaScriptCommandAnchor, mediaScriptCommandSearchText, tagFunctionAnchor, tagFunctionSearchText } from '@/content/tagDocs/lookup';
-import type { TagDocExample, TagDocFunction, TagDocGuideSection, TagDocMediaScriptCommand } from '@/content/tagDocs/types';
+import type { TagDocs } from '@/content/tagDocs/localize';
+import { tagFunctionAnchor, tagFunctionSearchText } from '@/content/tagDocs/lookup';
+import type { TagDocExample, TagDocFunction, TagDocGuideSection } from '@/content/tagDocs/types';
 import { useCopied } from '@/hooks/useCopied';
-import { Languages, splitLanguagePath, useI18n } from '@/i18n';
+import { Languages, languagePath, useI18n } from '@/i18n';
 import { cn, decodeHash } from '@/lib/utils';
+import { SiteIds, siteOrigin } from '@/sites';
 
 
-const VIEW_OPTIONS: Array<{value: DocsView, label: string}> = [
-  {value: 'tagscript', label: 'TagScript'},
-  {value: 'mediascript', label: 'MediaScript'},
-];
-
-const VIEW_PATHS: Readonly<Record<DocsView, string>> = {
-  tagscript: Routes.TAG_DOCS,
-  mediascript: Routes.TAG_DOCS_MEDIASCRIPT,
-};
-
-// MediaScript anchors are all prefixed with `ms-`, so they never collide with a TagScript one
-const MEDIASCRIPT_ANCHOR_PREFIX = 'ms-';
+// MediaScript's docs, on notsostudio.com since the domain split (their `#ms-<command>` anchors are the same there)
+const MEDIASCRIPT_DOCS_PATH = '/docs/mediascript';
 
 const HASH_SCROLL_DELAY_MS = 250;
 
-function guideAnchor(view: DocsView, section: TagDocGuideSection): string {
-  return (view === 'mediascript') ? `${MEDIASCRIPT_ANCHOR_PREFIX}guide-${section.id}` : `guide-${section.id}`;
+function guideAnchor(section: TagDocGuideSection): string {
+  return `guide-${section.id}`;
 }
 
-function categoryAnchor(view: DocsView, id: string): string {
-  return (view === 'mediascript') ? `${MEDIASCRIPT_ANCHOR_PREFIX}ref-${id}` : `ref-${id}`;
+function categoryAnchor(id: string): string {
+  return `ref-${id}`;
 }
 
 function guideSearchText(section: TagDocGuideSection): string {
@@ -58,12 +48,6 @@ function search<T>(items: ReadonlyArray<T>, needle: string, text: (item: T) => s
 }
 
 
-// the view a url is for (a navigation's location still has the language prefix), null for any other page
-function pathView(pathname: string): DocsView | null {
-  const { path } = splitLanguagePath(pathname);
-  return VIEW_OPTIONS.find((option) => VIEW_PATHS[option.value] === path)?.value ?? null;
-}
-
 // `?q=` set to the search text, the other params kept
 function withQuery(params: URLSearchParams, value: string): URLSearchParams {
   const next = new URLSearchParams(params);
@@ -76,24 +60,22 @@ function withQuery(params: URLSearchParams, value: string): URLSearchParams {
 }
 
 
-// A view's docs in the site's language. Each view is its own chunk per language (src/content/tagDocs/load.ts), which
-// is already in whenever the router brought the page here or the worker rendered it. After a language switch it's
-// fetched here: until it arrives (`ready` is false) the page shows a spinner instead of flashing the English text,
-// with the view's English docs standing in for what the header counts. If the overlay fails to load, the English
-// docs are shown.
-function useTagDocs(view: DocsView): {docs: TagDocs | undefined, ready: boolean} {
+// The docs in the site's language, a chunk per language (src/content/tagDocs/load.ts), which is already in whenever
+// the router brought the page here or the worker rendered it. After a language switch it's fetched here: until it
+// arrives (`ready` is false) the page shows a spinner instead of flashing the English text, with the English docs
+// standing in for what the header counts. If the overlay fails to load, the English docs are shown.
+function useTagDocs(): {docs: TagDocs | undefined, ready: boolean} {
   const { language } = useI18n();
   // without the English docs there's no page to show, the same as when the page's own code fails to load
-  const { data } = useQuery({...tagDocsQuery(view, language), throwOnError: true});
-  return {docs: data ?? loadedTagDocs(view, Languages.ENGLISH), ready: Boolean(data)};
+  const { data } = useQuery({...tagDocsQuery(language), throwOnError: true});
+  return {docs: data ?? loadedTagDocs(Languages.ENGLISH), ready: Boolean(data)};
 }
 
 
 export function TagDocsPage() {
   const { t } = useI18n();
-  const view: DocsView = (useMatch(Routes.TAG_DOCS_MEDIASCRIPT)) ? 'mediascript' : 'tagscript';
-  const { docs, ready } = useTagDocs(view);
-  // nothing of the view has loaded, not even in English (the router and the worker load it before they render this)
+  const { docs, ready } = useTagDocs();
+  // nothing has loaded, not even in English (the router and the worker load it before they render this)
   if (!docs) {
     return (
       <div className='container-page flex min-h-[70vh] justify-center py-24'>
@@ -105,15 +87,9 @@ export function TagDocsPage() {
 }
 
 
-// one view of the docs. which one comes with the docs, so what's shown always goes with its content
 function TagDocsContent({ docs, ready }: {docs: TagDocs, ready: boolean}) {
   const location = useLocation();
-  const navigate = useNavigate();
-  const { t, plural, rich } = useI18n();
-  const view = docs.view;
-  // the view picked in the switch while its docs load, so the switch shows it at once
-  const navigation = useNavigation();
-  const pendingView = (navigation.state === 'loading') ? pathView(navigation.location.pathname) : null;
+  const { t, plural, rich, language } = useI18n();
   // the search is in `?q=` like the tag directory's, so a reload or a shared link keeps it. The input's text is its own
   // state: the router changes the url in a transition, and an input driven by one drops keystrokes on a page this long
   const [ searchParams, setSearchParams ] = useSearchParams();
@@ -121,12 +97,6 @@ function TagDocsContent({ docs, ready }: {docs: TagDocs, ready: boolean}) {
   const [ query, setQueryText ] = useState(urlQuery);
   const setQuery = (value: string) => {
     setQueryText(value);
-    if (pendingView) {
-      // typed while the other view is still loading: changing this url would call the switch off, so the search goes
-      // into the url that's on its way in
-      void navigate({pathname: VIEW_PATHS[pendingView], search: withQuery(searchParams, value).toString()}, {replace: true});
-      return;
-    }
     setSearchParams((previous) => withQuery(previous, value), {replace: true, preventScrollReset: true});
   };
   // typing replaces the entry, so any other kind of navigation (a link to the docs, back/forward) is the url's search
@@ -139,12 +109,14 @@ function TagDocsContent({ docs, ready }: {docs: TagDocs, ready: boolean}) {
   }, [location.key, navigationType, urlQuery]);
 
   const hash = decodeHash(location.hash);
-  const setView = (value: string) => {
-    // the search carries over to the other one (the input's text, the url can be a keystroke behind it). The other
-    // view's docs may still have to be fetched: the router keeps this view up until they're in (its loader, see
-    // src/router.tsx), then scrolls to the top like it does for any new page
-    void navigate({pathname: VIEW_PATHS[value as DocsView], search: withQuery(searchParams, query).toString()}, {replace: true});
-  };
+  // MediaScript's docs on notsostudio.com, in this page's language, the search carried over
+  const mediaScriptSearch = withQuery(new URLSearchParams(), query.trim()).toString();
+  const mediaScriptUrl = `${siteOrigin(SiteIds.STUDIO)}${languagePath(language, MEDIASCRIPT_DOCS_PATH)}${(mediaScriptSearch) ? `?${mediaScriptSearch}` : ''}`;
+  const mediaScriptLink = (chunk: ReactNode) => (
+    <a href={mediaScriptUrl} className='inline-flex items-baseline gap-0.5 font-medium text-brand-text hover:underline'>
+      {chunk}<ArrowUpRight aria-hidden className='size-3.5 self-center'/>
+    </a>
+  );
   // the "On this page" menu below lg
   const mobileNav = useRef<HTMLDetailsElement>(null);
   // closed, the notice leaves a link under the description that brings it back, already open since they asked for it
@@ -160,13 +132,6 @@ function TagDocsContent({ docs, ready }: {docs: TagDocs, ready: boolean}) {
   }, [docs, needle]);
 
   const categories = useMemo(() => {
-    if (docs.view === 'mediascript') {
-      const commands = search(docs.commands, needle, mediaScriptCommandSearchText, (command) => [command.name, ...(command.aliases ?? [])]);
-      return docs.categories.map((category) => {
-        const items = commands.filter((command) => command.category === category.id);
-        return {...category, count: items.length, items: items.map((command) => <MediaScriptCard key={command.name} command={command} highlight={needle}/>)};
-      }).filter((category) => category.count);
-    }
     const functions = search(docs.functions, needle, tagFunctionSearchText, (fn) => fn.names);
     return docs.categories.map((category) => {
       const items = functions.filter((fn) => fn.category === category.id);
@@ -201,10 +166,11 @@ function TagDocsContent({ docs, ready }: {docs: TagDocs, ready: boolean}) {
         )}
         badge={<><BookOpen className='size-4'/>{t('tag_docs.badge')}</>}
         title={t('tag_docs.title')}
-        description={(docs.view === 'mediascript') ? (
-          rich('tag_docs.description_mediascript', {code}, {count: docs.commands.length})
-        ) : (
-          t('tag_docs.description_tagscript', {count: docs.functions.length})
+        description={(
+          <>
+            {t('tag_docs.description_tagscript', {count: docs.functions.length})}
+            <span className='mt-2 block text-base text-balance'>{rich('tag_docs.mediascript_link', {link: mediaScriptLink})}</span>
+          </>
         )}
         // closer to the link that brings the notice back, which then has the gap to the controls
         descriptionClassName={(quarantineDismissed) ? 'mb-2' : undefined}
@@ -221,20 +187,19 @@ function TagDocsContent({ docs, ready }: {docs: TagDocs, ready: boolean}) {
             {t('tag_docs.quarantine_link')}
           </button>
         ) : null}
-        <div className='flex max-w-3xl flex-col gap-3 sm:flex-row sm:items-center'>
-          <Segmented label={t('tag_docs.view_label')} value={pendingView ?? view} options={VIEW_OPTIONS} onChange={setView}/>
+        <div className='flex max-w-3xl'>
           <SearchInput
             className='min-w-0 flex-1'
             value={query}
             onValueChange={setQuery}
-            placeholder={(view === 'mediascript') ? t('tag_docs.search_placeholder_mediascript') : t('tag_docs.search_placeholder_tagscript')}
+            placeholder={t('tag_docs.search_placeholder_tagscript')}
             aria-label={t('tag_docs.search_label')}
           />
         </div>
         {(needle && ready) ? (
           <p className='mt-2 text-sm text-muted' aria-live='polite'>
             {t('tag_docs.results', {
-              items: plural((view === 'mediascript') ? 'tag_docs.commands' : 'tag_docs.functions', total),
+              items: plural('tag_docs.functions', total),
               sections: plural('tag_docs.sections', guide.length),
               query: shownQuery,
             })}
@@ -249,7 +214,6 @@ function TagDocsContent({ docs, ready }: {docs: TagDocs, ready: boolean}) {
             </summary>
             <nav aria-label={t('tag_docs.nav_label')} className='max-h-[60vh] overflow-y-auto border-t border-line p-2'>
               <SectionLinks
-                view={view}
                 guide={guide}
                 categories={categories}
                 onNavigate={(id) => {
@@ -268,20 +232,20 @@ function TagDocsContent({ docs, ready }: {docs: TagDocs, ready: boolean}) {
       {(ready) ? (
         <div className='container-page grid grid-cols-[minmax(0,1fr)] gap-8 py-10 lg:grid-cols-[230px_minmax(0,1fr)]'>
           <nav aria-label={t('tag_docs.nav_label')} className='hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto'>
-            <SectionLinks view={view} guide={guide} categories={categories} onNavigate={scrollTo}/>
+            <SectionLinks guide={guide} categories={categories} onNavigate={scrollTo}/>
           </nav>
 
           <div className='min-w-0 space-y-12'>
             {(guide.length) ? (
               <div className='space-y-6'>
-                {guide.map((section) => <GuideSection key={section.id} anchor={guideAnchor(view, section)} section={section} highlight={needle}/>)}
+                {guide.map((section) => <GuideSection key={section.id} anchor={guideAnchor(section)} section={section} highlight={needle}/>)}
               </div>
             ) : null}
 
             {categories.map((category) => (
-              <section key={category.id} id={categoryAnchor(view, category.id)} aria-labelledby={`${categoryAnchor(view, category.id)}-title`} className='scroll-mt-24'>
+              <section key={category.id} id={categoryAnchor(category.id)} aria-labelledby={`${categoryAnchor(category.id)}-title`} className='scroll-mt-24'>
                 <header className='mb-4'>
-                  <h2 id={`${categoryAnchor(view, category.id)}-title`} className='text-xl font-semibold text-white'>{category.title}</h2>
+                  <h2 id={`${categoryAnchor(category.id)}-title`} className='text-xl font-semibold text-white'>{category.title}</h2>
                   <p className='text-sm text-muted'>{category.description}</p>
                 </header>
                 <div className='space-y-4'>{category.items}</div>
@@ -292,7 +256,7 @@ function TagDocsContent({ docs, ready }: {docs: TagDocs, ready: boolean}) {
               <div className='card p-10 text-center'>
                 <p className='mb-1 text-lg text-white'>{t('tag_docs.empty_title', {query: shownQuery})}</p>
                 <p className='text-muted'>
-                  {rich((view === 'mediascript') ? 'tag_docs.empty_mediascript' : 'tag_docs.empty_tagscript', {code})}
+                  {rich('tag_docs.empty_tagscript', {code, link: mediaScriptLink})}
                 </p>
               </div>
             ) : null}
@@ -321,8 +285,7 @@ function TagDocsContent({ docs, ready }: {docs: TagDocs, ready: boolean}) {
 
 
 // the guide and reference links: the sidebar on wide screens, the "On this page" menu under the search below that
-function SectionLinks({ view, guide, categories, onNavigate }: {
-  view: DocsView,
+function SectionLinks({ guide, categories, onNavigate }: {
   guide: ReadonlyArray<TagDocGuideSection>,
   categories: ReadonlyArray<{id: string, title: string, count: number}>,
   onNavigate: (id: string) => void,
@@ -336,7 +299,7 @@ function SectionLinks({ view, guide, categories, onNavigate }: {
           <ul className='mb-6 space-y-0.5'>
             {guide.map((section) => (
               <li key={section.id}>
-                <SidebarButton onClick={() => onNavigate(guideAnchor(view, section))}>{section.title.replaceAll('`', '')}</SidebarButton>
+                <SidebarButton onClick={() => onNavigate(guideAnchor(section))}>{section.title.replaceAll('`', '')}</SidebarButton>
               </li>
             ))}
           </ul>
@@ -348,7 +311,7 @@ function SectionLinks({ view, guide, categories, onNavigate }: {
           <ul className='space-y-0.5'>
             {categories.map((category) => (
               <li key={category.id}>
-                <SidebarButton onClick={() => onNavigate(categoryAnchor(view, category.id))} count={category.count}>
+                <SidebarButton onClick={() => onNavigate(categoryAnchor(category.id))} count={category.count}>
                   {category.title}
                 </SidebarButton>
               </li>
@@ -375,7 +338,7 @@ function SidebarButton({ onClick, count, children }: {onClick: () => void, count
 }
 
 
-// memo, like the two cards below: only a search that has caught up with the input (`highlight`) renders them again
+// memo, like the card below: only a search that has caught up with the input (`highlight`) renders them again
 const GuideSection = memo(function GuideSection({ anchor, section, highlight }: {anchor: string, section: TagDocGuideSection, highlight: string}) {
   return (
     <section id={anchor} className='scroll-mt-24 rounded-lg border border-line bg-surface p-5 sm:p-6'>
@@ -469,68 +432,7 @@ const FunctionCard = memo(function FunctionCard({ fn, highlight }: {fn: TagDocFu
 });
 
 
-const MediaScriptCard = memo(function MediaScriptCard({ command, highlight }: {command: TagDocMediaScriptCommand, highlight: string}) {
-  const anchor = mediaScriptCommandAnchor(command);
-  return (
-    <article id={anchor} className='scroll-mt-24 rounded-lg border border-line bg-surface p-5'>
-      <header className='mb-2 flex flex-wrap items-center gap-x-3 gap-y-1.5'>
-        <h3 className='group flex items-center gap-2 font-mono text-lg font-semibold text-white'>
-          <span className='min-w-0 wrap-anywhere'><Highlight text={command.name} query={highlight}/></span>
-          <AnchorLink id={anchor}/>
-        </h3>
-        {(command.aliases?.length) ? (
-          <div className='flex flex-wrap gap-1.5'>
-            {command.aliases.map((alias) => (
-              <span key={alias} className='rounded bg-surface-3 px-1.5 py-0.5 font-mono text-xs text-muted'>
-                <Highlight text={alias} query={highlight}/>
-              </span>
-            ))}
-          </div>
-        ) : null}
-      </header>
-      <p className='mb-3 text-fg'><Inline text={command.summary} highlight={highlight}/></p>
-
-      <CodeBlock code={command.syntax}/>
-
-      {(command.args?.length) ? (
-        <dl className='mt-4 space-y-2 text-sm'>
-          {command.args.map((arg, i) => (
-            <div key={i} className='flex flex-col gap-0.5 sm:flex-row sm:gap-3'>
-              <dt className='shrink-0 font-mono text-code sm:w-40'>
-                {(arg.rest) ? '...' : null}{arg.name}
-                {(arg.default !== undefined) ? <span className='ml-1.5 text-xs text-subtle'>= {arg.default}</span> : null}
-              </dt>
-              <dd className='max-w-prose text-muted'>
-                {(arg.description) ? <Inline text={arg.description} highlight=''/> : null}
-                {(arg.range) ? (
-                  <span className={cn('text-xs text-subtle', arg.description && 'ml-2')}>
-                    <Inline text={`\`${arg.range}\``} highlight=''/>
-                  </span>
-                ) : null}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-
-      {(command.examples?.length) ? <Examples examples={command.examples}/> : null}
-
-      {(command.notes?.length) ? (
-        <ul className='mt-4 space-y-1.5 text-sm text-muted'>
-          {command.notes.map((note, i) => (
-            <li key={i} className='flex gap-2.5'>
-              <span aria-hidden className='mt-2 size-1.5 shrink-0 rounded-full bg-warning'/>
-              <span><Inline text={note} highlight=''/></span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </article>
-  );
-});
-
-
-// `level`: h3 under a guide section's h2, h4 under a function's or command's h3
+// `level`: h3 under a guide section's h2, h4 under a function's h3
 function Examples({ examples, level: Heading = 'h4' }: {examples: Array<TagDocExample>, level?: 'h3' | 'h4'}) {
   const { t } = useI18n();
   return (

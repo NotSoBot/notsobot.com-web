@@ -2,7 +2,7 @@ import { currentShell } from '@/activity/shell';
 import { tokenStorage } from '@/auth/tokenStorage';
 
 
-export type ConsoleFrameId = 'games' | 'shell';
+export type ConsoleFrameId = 'games' | 'studio' | 'shell';
 
 export interface ConsoleFrame {
   id: ConsoleFrameId,
@@ -29,7 +29,7 @@ export function discoverConsoleFrames(hostRole: ConsoleFrameId): Array<ConsoleFr
     return [];
   }
   const frames: Array<ConsoleFrame> = [{id: hostRole, label: hostRole, win: window}];
-  if (hostRole === 'games') {
+  if (hostRole === 'games' || hostRole === 'studio') {
     try {
       if (window.parent && window.parent !== window) {
         void window.parent.document;
@@ -46,9 +46,10 @@ export function discoverConsoleFrames(hostRole: ConsoleFrameId): Array<ConsoleFr
         const child = window.frames[i];
         void child.document;
         const path = child.location?.pathname ?? '';
-        if (path.startsWith('/games') || path.startsWith('/activity')) {
-          frames.push({id: 'games', label: 'games', win: child});
-          break;
+        const id: ConsoleFrameId | null = (path.startsWith('/studio')) ? 'studio'
+          : (path.startsWith('/games') || path.startsWith('/activity')) ? 'games' : null;
+        if (id && !frames.some((frame) => frame.id === id)) {
+          frames.push({id, label: id, win: child});
         }
       } catch {
         // cross-origin child frame

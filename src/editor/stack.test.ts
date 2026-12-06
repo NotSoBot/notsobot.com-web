@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { fileStepAllowed, overlaysVideo, stackKind } from './stack';
+import { evaluateFormula } from './formulas';
+import { applyStackChange, fileStepAllowed, overlaysVideo, stackKind } from './stack';
 import type { EditorAsset, EditorEffect, EditorStep } from './types';
 
 
@@ -57,6 +58,41 @@ describe('stackKind', () => {
   it.each(['join', 'overlayface'])('a picture with a %s video becomes a video, a Still Frame before it keeps a picture', (effect) => {
     expect(stackKind('image', [step(effect, 'clip')], [VIDEO])).toBe('video');
     expect(stackKind('video', [step('still'), step(effect, 'clip')], [VIDEO])).toBe('image');
+  });
+
+  it('animating effects like spin turn a picture into a video', () => {
+    expect(stackKind('image', [step('spin')])).toBe('video');
+  });
+});
+
+describe('applyHistoryChange & evaluateFormula audit', () => {
+  it('emits set_params for multi-param changes and set_param for single-param changes', () => {
+    const s: EditorStep = {id: 's1', effect: 'text', hidden: false, params: {width: 0.5, size: 0.1}};
+    const multi = applyStackChange([s], {
+      kind: 'params',
+      stepId: 's1',
+      before: {width: 0.4, size: 0.08},
+      after: {width: 0.5, size: 0.1},
+    }, 'undo');
+    expect(multi?.ops).toEqual([{op: 'set_params', step_id: 's1', values: {width: 0.4, size: 0.08}}]);
+
+    const single = applyStackChange([s], {
+      kind: 'params',
+      stepId: 's1',
+      before: {width: 0.4},
+      after: {width: 0.5},
+    }, 'undo');
+    expect(single?.ops).toEqual([{op: 'set_param', step_id: 's1', name: 'width', value: 0.4}]);
+  });
+
+  it('supports unary plus and enforces compiler function arities', () => {
+    const vals = new Map<string, number>();
+    expect(evaluateFormula('+2 * 3', vals)).toBe(6);
+    expect(evaluateFormula('min(3, 1)', vals)).toBe(1);
+    expect(evaluateFormula('min(3)', vals)).toBeNull();
+    expect(evaluateFormula('round(3.6)', vals)).toBe(4);
+    expect(evaluateFormula('round(3.6, 1)', vals)).toBeNull();
+    expect(evaluateFormula('abs(-5, 2)', vals)).toBeNull();
   });
 });
 

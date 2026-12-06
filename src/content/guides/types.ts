@@ -11,12 +11,10 @@
 export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'game-points', 'retro', 'linux', 'media-editor'] as const;
 export type GuideSlug = typeof GUIDE_SLUGS[number];
 
-// where each guide's page is (notsogames-plan.md): the games' on notsogames.com, the media editor's on notsobot.com. Both
-// sites put a guide at `/guides/<slug>`
+// where each guide's page is (notsogames-plan.md, domain-split-plan.md): the games' on notsogames.com, the media
+// editor's on notsostudio.com. Both sites put a guide at `/guides/<slug>`, notsobot.com's guides index links out to them
 export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
 export type GameGuideSlug = typeof GAME_GUIDE_SLUGS[number];
-export const SITE_GUIDE_SLUGS = ['media-editor'] as const satisfies ReadonlyArray<GuideSlug>;
-export type SiteGuideSlug = typeof SITE_GUIDE_SLUGS[number];
 
 export function isGameGuide(slug: GuideSlug): slug is GameGuideSlug {
   return (GAME_GUIDE_SLUGS as ReadonlyArray<string>).includes(slug);

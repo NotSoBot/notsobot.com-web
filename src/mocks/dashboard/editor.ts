@@ -181,7 +181,7 @@ export function registerEditorMocks(route: Route, error: MakeError): void {
   // `sessionStorage.setItem('dashboardMocks:editorPublic', '1')` (then reload) has it open to everyone like EDITOR_PUBLIC
   const access = () => (sessionStorage.getItem('dashboardMocks:editorPublic')) ? 'everyone' : 'owners';
   route('GET', '/editor/effects', () => ({...catalogue(), access: access()}));
-  // what the site's navbar and `/editor` guard ask (src/editor/hosts/access.tsx)
+  // what the site's navbar and `/editor` guard ask (notsostudio.com-web's src/editor/hosts/access.tsx)
   route('GET', '/editor/access', () => ({access: access()}));
 
   // the template hub: published samples, your templates in every hub state, publish/unpublish/report (./editorHub.ts)
@@ -497,8 +497,9 @@ export function registerEditorMocks(route: Route, error: MakeError): void {
       watch_only: Boolean(document?.watch_only),
     };
   });
-  route('POST', '/editor/activity/(\\d+)/post', (_, { body }) => {
-    if (body.kind === 'invite' && !invites.has(String(body.invite_code))) {
+  route('POST', '/editor/activity/(\\d+)/post', () => ({posted: true}));
+  route('POST', '/activity/invites/([\\w-]+)/post', (match) => {
+    if (!invites.has(match[1])) {
       throw error(404, 10047, 'Unknown Activity Invite');
     }
     return {posted: true};

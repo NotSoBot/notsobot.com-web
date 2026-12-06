@@ -3,12 +3,9 @@ import { createBrowserRouter, Navigate, type HydrationState, type RouteObject } 
 import { RequireAuth, RequireStaff } from '@/auth';
 import { BotInviteRedirect, ExternalRedirect } from '@/components/ExternalRedirect';
 import { SiteLayout } from '@/components/layout/SiteLayout';
-import { RequireEditorAccess } from '@/editor/hosts/access';
 import { Routes, Urls } from '@/config';
 import { loadGuides } from '@/content/guides/load';
-import { SITE_GUIDE_SLUGS } from '@/content/guides/types';
 import { loadTagDocs } from '@/content/tagDocs/load';
-import type { TagDocsView } from '@/content/tagDocs/localize';
 import { activeLanguage, loadDashboardText } from '@/i18n';
 import { ApiEndpoints, apiUrl } from '@/lib/api';
 import { loadMatchedRouteModules } from '@/lib/routeModules';
@@ -21,7 +18,6 @@ import { RouteErrorPage } from '@/pages/RouteErrorPage';
 import { AdminUserPeek } from '@/pages/dashboard/admin/AdminUserPeek';
 import { SERVER_TAB_ROUTES } from '@/pages/dashboard/servers/tabs/routes';
 import { DASHBOARD_USER_ROUTES } from '@/pages/dashboard/userRoutes';
-import { GUIDE_PAGE_KEYS } from '@/pages/guides/guideRoutes';
 import { NOT_FOUND_PAGE, PAGES, type PageMeta } from '@/seo';
 
 
@@ -33,15 +29,14 @@ export type RouteHandle = PageMeta;
 let active: ReturnType<typeof createBrowserRouter> | null = null;
 let swapped = false;
 
-// A docs view's content is its own chunk per language (src/content/tagDocs/load.ts). Its route loads it, so a
-// navigation waits for it like it does for a page's code: switching views keeps the one on screen up until the other
-// has arrived, and opening the docs from another page doesn't show their spinner first. The exception is a router made
-// for a language switch, which shows nothing until its first load is done: that one doesn't wait, the page mounts
-// and shows its own spinner while the docs load (TagDocsPage). Nothing is loaded here in the worker (the routes
-// load before it sets the language it renders in) or for a page it rendered (the router takes its state as loaded):
-// src/lib/pagePreload.ts loads the view for both
-function tagDocsLoader(view: TagDocsView) {
-  return contentLoader(() => loadTagDocs(view, activeLanguage()));
+// The docs' content is a chunk per language (src/content/tagDocs/load.ts). Their route loads it, so a navigation
+// waits for it like it does for a page's code: opening the docs from another page doesn't show their spinner first.
+// The exception is a router made for a language switch, which shows nothing until its first load is done: that one
+// doesn't wait, the page mounts and shows its own spinner while the docs load (TagDocsPage). Nothing is loaded here in
+// the worker (the routes load before it sets the language it renders in) or for a page it rendered (the router takes
+// its state as loaded): src/lib/pagePreload.ts loads the docs for both
+function tagDocsLoader() {
+  return contentLoader(() => loadTagDocs(activeLanguage()));
 }
 
 // the same for the guides (src/content/guides/load.ts), a chunk per language
@@ -85,14 +80,6 @@ export const routes: Array<RouteObject> = [
         ],
       },
       {path: Routes.CHANGELOG, lazy: async () => ({Component: (await import('@/pages/ChangelogPage')).ChangelogPage}), handle: PAGES.CHANGELOG},
-      // the editor's template hub, public (logged out can browse). A static segment, it outranks the editor's
-      // `/editor/:documentId`. A template's view opens over the list, which stays mounted
-      {
-        path: Routes.EDITOR_HUB,
-        lazy: async () => ({Component: (await import('@/pages/hub/HubPage')).HubPage}),
-        handle: PAGES.EDITOR_HUB,
-        children: [{index: true}, {path: ':templateCode', handle: PAGES.EDITOR_HUB_ITEM}],
-      },
       {path: Routes.FAQ, lazy: async () => ({Component: (await import('@/pages/FaqPage')).FaqPage}), handle: PAGES.FAQ},
       {path: Routes.PREMIUM, lazy: async () => ({Component: (await import('@/pages/PremiumPage')).PremiumPage}), handle: PAGES.PREMIUM},
       {path: Routes.STATUS, lazy: async () => ({Component: (await import('@/pages/status/StatusPage')).StatusPage}), handle: PAGES.STATUS},
@@ -104,30 +91,20 @@ export const routes: Array<RouteObject> = [
         // the tag is a modal over the directory, so the directory stays mounted underneath
         children: [{index: true}, {path: ':tagId', handle: PAGES.TAG_DIRECTORY_ITEM}],
       },
-      // the docs content is large, so it's only fetched when someone opens it, and only for the language opened
-      // (TagScript or MediaScript, see `tagDocsLoader`). both share one page, so switching between them keeps the search
+      // the docs content is large, so it's only fetched when someone opens it, and only for the language opened (see
+      // `tagDocsLoader`). MediaScript's docs are on notsostudio.com (the worker 301s the old `/docs/mediascript`)
       {
         lazy: async () => ({Component: (await import('@/pages/docs/TagDocsPage')).TagDocsPage}),
         children: [
-          // the page reads which one matched, they render nothing themselves (null keeps the router from warning).
-          // a view's content never changes while it stays matched, so typing in the search doesn't run its loader
-          {path: Routes.TAG_DOCS, element: null, handle: PAGES.TAG_DOCS, loader: tagDocsLoader('tagscript'), shouldRevalidate: () => false},
-          {path: Routes.TAG_DOCS_MEDIASCRIPT, element: null, handle: PAGES.TAG_DOCS_MEDIASCRIPT, loader: tagDocsLoader('mediascript'), shouldRevalidate: () => false},
+          // the page renders it, the route renders nothing itself (null keeps the router from warning). its content
+          // never changes while it stays matched, so typing in the search doesn't run its loader
+          {path: Routes.TAG_DOCS, element: null, handle: PAGES.TAG_DOCS, loader: tagDocsLoader(), shouldRevalidate: () => false},
         ],
       },
       {path: '/docs', element: <Navigate to={Routes.TAG_DOCS} replace/>},
-      // the guides' content is a chunk per language, loaded before a guide page shows like the docs' view. Every guide
-      // is one page (GuidePage reads which from the matched handle), so moving between them keeps it mounted
+      // the guides' index, its content a chunk per language loaded before it shows like the docs. The guides themselves
+      // are on notsostudio.com (the media editor's, the worker 301s the old `/guides/media-editor`) and notsogames.com
       {path: Routes.GUIDES, lazy: async () => ({Component: (await import('@/pages/guides/GuidesPage')).GuidesPage}), handle: PAGES.GUIDES, loader: guidesLoader, shouldRevalidate: () => false},
-      {
-        lazy: async () => ({Component: (await import('@/pages/guides/GuidePage')).GuidePage}),
-        loader: guidesLoader,
-        shouldRevalidate: () => false,
-        children: SITE_GUIDE_SLUGS.map((slug) => {
-          const key = GUIDE_PAGE_KEYS[slug];
-          return {path: Routes[key], element: null, handle: PAGES[key]};
-        }),
-      },
       {path: Routes.CHARACTER_SHOWCASE, lazy: async () => ({Component: (await import('@/pages/characters/CharacterShowcasePage')).CharacterShowcasePage}), handle: PAGES.CHARACTER_SHOWCASE},
       {path: Routes.LEGAL_PRIVACY, lazy: async () => ({Component: (await import('@/pages/legal/PrivacyPage')).PrivacyPage}), handle: PAGES.LEGAL_PRIVACY},
       {path: Routes.LEGAL_TERMS_OF_SERVICE, lazy: async () => ({Component: (await import('@/pages/legal/TermsPage')).TermsPage}), handle: PAGES.LEGAL_TERMS_OF_SERVICE},
@@ -153,37 +130,6 @@ export const routes: Array<RouteObject> = [
       {
         element: <RequireAuth/>,
         children: [
-          // the media editor (src/editor), full width under the navbar. its strings come with the dashboard's.
-          // whoever the api says it's open to (owners until its EDITOR_PUBLIC)
-          {
-            element: <RequireEditorAccess/>,
-            children: [
-              {
-                path: Routes.EDITOR,
-                lazy: async () => {
-                  const [ editor ] = await Promise.all([ import('@/editor/hosts/web'), loadDashboardText() ]);
-                  return {Component: editor.WebEditorPage};
-                },
-                handle: PAGES.EDITOR,
-              },
-              {
-                path: Routes.EDITOR_TEMPLATE,
-                lazy: async () => {
-                  const [ editor ] = await Promise.all([ import('@/editor/hosts/web'), loadDashboardText() ]);
-                  return {Component: editor.WebEditorPage};
-                },
-                handle: PAGES.EDITOR_TEMPLATE,
-              },
-              {
-                path: Routes.EDITOR_DOCUMENT,
-                lazy: async () => {
-                  const [ editor ] = await Promise.all([ import('@/editor/hosts/web'), loadDashboardText() ]);
-                  return {Component: editor.WebEditorPage};
-                },
-                handle: PAGES.EDITOR_DOCUMENT,
-              },
-            ],
-          },
           {
             path: Routes.DASHBOARD,
             // the dashboard's own strings come with it, every page under it renders after both are in

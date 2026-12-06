@@ -95,8 +95,9 @@ export function evaluateFormula(text: string, values: Map<string, number>): numb
       expect(')');
       return value;
     }
-    if (token.kind === 'op' && token.value === '-') {
-      return -primary();
+    if (token.kind === 'op' && (token.value === '-' || token.value === '+')) {
+      const next = primary();
+      return (token.value === '-') ? -next : next;
     }
     if (token.kind === 'name') {
       const next = peek();
@@ -109,10 +110,26 @@ export function evaluateFormula(text: string, values: Map<string, number>): numb
         }
         expect(')');
         switch (token.value) {
-          case 'min': return Math.min(...args);
-          case 'max': return Math.max(...args);
-          case 'abs': return Math.abs(args[0]);
-          case 'round': return (args.length > 1) ? Math.round(args[0] * 10 ** args[1]) / 10 ** args[1] : Math.round(args[0]);
+          case 'min':
+            if (args.length < 2) {
+              throw new Error('min');
+            }
+            return Math.min(...args);
+          case 'max':
+            if (args.length < 2) {
+              throw new Error('max');
+            }
+            return Math.max(...args);
+          case 'abs':
+            if (args.length !== 1) {
+              throw new Error('abs');
+            }
+            return Math.abs(args[0]);
+          case 'round':
+            if (args.length !== 1) {
+              throw new Error('round');
+            }
+            return Math.round(args[0]);
           default: throw new Error(token.value);
         }
       }

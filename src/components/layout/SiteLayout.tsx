@@ -52,8 +52,6 @@ export function SiteLayout() {
   // `data-auth` on the root is the login's `AuthStatus`: `loading` on the worker's page and while it hydrates too
   const { status } = useAuth();
   const mainRef = useRef<HTMLElement>(null);
-  const matches = useMatches();
-  const isEditorStage = matches.some((match) => match.handle === PAGES.EDITOR_DOCUMENT);
   const title = usePageTitle();
   useEffect(() => {
     document.title = title;
@@ -79,7 +77,7 @@ export function SiteLayout() {
       <main ref={mainRef} id={MAIN_ID} tabIndex={-1} className='flex-1 outline-none'>
         <Outlet/>
       </main>
-      {(!isEditorStage) ? <Footer/> : null}
+      <Footer/>
       {/* Normally each history entry keeps its own scroll position. Pages listed here keep one position per
           path instead, so coming back to them any way (link, sidebar, back button) lands where you left off. */}
       <ScrollRestoration getKey={(location) => (SCROLL_BY_PATH.has(location.pathname)) ? location.pathname : location.key}/>

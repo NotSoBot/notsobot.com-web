@@ -23,8 +23,7 @@ function matcherFor(path: string): RegExp {
 
 // every path src/router.tsx renders a page (or redirect) for, from the same metadata the client uses.
 // anything else gets the not-found page and a 404, like the client-side `*` route. The first match wins, so a static
-// route has to come before a `:param` one that also matches it (EDITOR_HUB before EDITOR_DOCUMENT), pages.test.ts
-// checks that
+// route has to come before a `:param` one that also matches it, pages.test.ts checks that
 export const PAGE_LIST: ReadonlyArray<Page> = [
   ...(Object.keys(PAGES) as Array<PageKey>).map((key) => ({
     key,

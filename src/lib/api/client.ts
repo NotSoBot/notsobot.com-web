@@ -42,8 +42,9 @@ export interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
 const DEFAULT_TIMEOUT = 15 * 1000;
 
 
-export function apiUrl(path: string, query?: ApiRequestOptions['query']): string {
-  let url = config.apiBase + path;
+// `base`: the api's own (`config.apiBase`) unless it's a studio surface route (`studioApiUrl`)
+export function apiUrl(path: string, query?: ApiRequestOptions['query'], base: string = config.apiBase): string {
+  let url = base + path;
   if (query) {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(query)) {
@@ -59,6 +60,12 @@ export function apiUrl(path: string, query?: ApiRequestOptions['query']): string
     }
   }
   return url;
+}
+
+// a route only the api's studio surface has (`config.studioApiBase`, notsostudio.com/api): the dashboard's files,
+// fonts and jobs, the editor's access and effects
+export function studioApiUrl(path: string, query?: ApiRequestOptions['query']): string {
+  return apiUrl(path, query, config.studioApiBase);
 }
 
 
@@ -82,7 +89,18 @@ export function botInviteUrl(guildId?: string | null, source?: string | null): s
  * - Aborts after `timeout` ms (default 15s).
  * - Clears the stored token when an authenticated request comes back 401 (except Discord-grant errors), so the UI falls back to logged-out.
  */
-export async function apiRequest<T = unknown>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+export function apiRequest<T = unknown>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  return request<T>(config.apiBase, path, options);
+}
+
+// `apiRequest` to the api's studio surface (`studioApiUrl`). A second origin: the same token as the `Authorization`
+// header, never a cookie, and nothing outside what its CORS allows (notsobot.api `app_cors.py`: GET, POST, PUT, PATCH
+// and DELETE, `authorization` and `content-type` headers, no credentials)
+export function studioApiRequest<T = unknown>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  return request<T>(config.studioApiBase, path, options);
+}
+
+async function request<T>(base: string, path: string, options: ApiRequestOptions): Promise<T> {
   const { auth = true, body, query, responseType, timeout = DEFAULT_TIMEOUT, headers: rawHeaders, signal, ...init } = options;
 
   const headers = new Headers(rawHeaders);
@@ -101,7 +119,7 @@ export async function apiRequest<T = unknown>(path: string, options: ApiRequestO
     requestBody = JSON.stringify(body);
   }
 
-  const response = await fetch(apiUrl(path, query), {
+  const response = await fetch(apiUrl(path, query, base), {
     ...init,
     headers,
     body: requestBody,

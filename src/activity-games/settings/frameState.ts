@@ -50,7 +50,7 @@ export function userFrameView(status: AuthStatus, hasUser: boolean): SettingsFra
 }
 
 
-// The Activity renewing its token (src/editor/hosts/activityToken.ts): the site's token is gone for a moment, which on
+// The Activity renewing its token (src/activity/activityToken.ts): the site's token is gone for a moment, which on
 // its own reads as signed out. Both screens keep the session they had (`had`: one was authenticated before) while the
 // renewal is on its way and while the new token's user loads, so nothing unmounts and the signed-out card never
 // flashes. A renewal that failed, or wasn't tried, lets go: the failure shows as before

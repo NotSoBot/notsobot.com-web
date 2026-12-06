@@ -78,7 +78,7 @@ export function useActivityLanguage(): ActivityLanguage {
 // only the latest answer lands, if a slow dictionary finishes after a later one
 let applying = 0;
 
-// The context's locales (`GET /editor/activity/<instance_id>`): switches the running Activity when the order lands on
+// The context's locales (`GET /activity/instances/<instance_id>`): switches the running Activity when the order lands on
 // another language than the one on screen. Components re-render through `useI18n` (it follows `setActiveLanguage`
 // without a provider). A dictionary that doesn't load keeps the language it started on, and says so here too
 export async function applyActivityLocales(locales: EditorActivityLocales | null): Promise<void> {

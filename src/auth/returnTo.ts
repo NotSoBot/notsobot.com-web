@@ -13,7 +13,7 @@ function unsafePath(value: string): boolean {
 
 // Only allow same-origin paths, never protocol-relative (`//evil.com`) or back-slash tricks,
 // and never the auth routes themselves (would loop). In any language (`/es/auth/login` too). The one exception is
-// notsogames.com's handoff (`/auth/handoff?state=…`), which logs in first and then carries on
+// the handoff for notsogames.com and notsostudio.com (`/auth/handoff?state=…&site=…`), which logs in first and then carries on
 export function sanitizeReturnTo(value: string | null | undefined): string | null {
   if (!value || unsafePath(value)) {
     return null;

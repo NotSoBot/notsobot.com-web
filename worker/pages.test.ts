@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { splitLanguagePath } from '../src/i18n/languages';
-import { DASHBOARD_SERVER_TABS, Routes } from '../src/routes';
+import { DASHBOARD_SERVER_TABS, MOVED_TO_STUDIO_ROUTES, PAGE_ROUTES } from '../src/routes';
 import { PAGE_ALIASES, type PageKey } from '../src/seo';
 import { findPage, looksLikeFile, PAGE_LIST, serveFile } from './pages';
 
@@ -11,11 +11,17 @@ const keyOf = (path: string) => findPage(PAGE_LIST, path)?.key ?? null;
 
 describe('findPage', () => {
   // the first match wins, so a `:param` route listed before a static one would take its path
-  // (EDITOR_DOCUMENT's /editor/:documentId and /editor/hub)
   it('resolves every route to its own page', () => {
-    for (const key of Object.keys(Routes) as Array<PageKey>) {
-      const path = Routes[key].replace(/:[A-Za-z]+/g, 'x1');
+    for (const key of Object.keys(PAGE_ROUTES) as Array<PageKey>) {
+      const path = PAGE_ROUTES[key].replace(/:[A-Za-z]+/g, 'x1');
       expect([ path, keyOf(path) ]).toEqual([ path, key ]);
+    }
+  });
+
+  // the worker 301s these to notsostudio.com before it looks for a page (worker/index.ts)
+  it('has no page for what moved to notsostudio.com', () => {
+    for (const route of [...Object.values(MOVED_TO_STUDIO_ROUTES), '/docs/mediascript']) {
+      expect(keyOf(route.replace(/:[A-Za-z]+/g, 'x1'))).toBeNull();
     }
   });
 
@@ -42,7 +48,6 @@ describe('findPage', () => {
   it('is null for anything else', () => {
     expect(keyOf('/nope')).toBeNull();
     expect(keyOf('/premium/extra')).toBeNull();
-    expect(keyOf('/editor/template/abc/extra')).toBeNull();
   });
 });
 
@@ -58,7 +63,6 @@ describe('unknown paths', () => {
 
   it.each([
     ['/tags/directory/999999', 'TAG_DIRECTORY_ITEM'],
-    ['/editor/template/missing', 'EDITOR_TEMPLATE'],
     ['/commands/not.a.command', 'COMMAND'],
   ])('%s stays its content page while its item is missing', (path, key) => {
     expect(keyOf(path)).toBe(key);

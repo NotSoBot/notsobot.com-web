@@ -1,9 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SITE_GUIDE_SLUGS } from '@/content/guides/types';
 import { Languages } from '@/i18n/languages';
-import { GUIDE_PAGE_KEYS } from '@/pages/guides/guideRoutes';
 import { PAGES } from '@/seo';
 
 
@@ -22,16 +20,16 @@ describe('what a page loads before it renders', () => {
     vi.mocked(loadTagDocs).mockClear();
   });
 
-  it.each([PAGES.GUIDES, ...SITE_GUIDE_SLUGS.map((slug) => PAGES[GUIDE_PAGE_KEYS[slug]])])('loads the guides for every guide page the router has (%#)', async (handle) => {
-    await preloadPage(new QueryClient(), [handle], Languages.SPANISH);
+  it('loads the guides for the guides index', async () => {
+    await preloadPage(new QueryClient(), [PAGES.GUIDES], Languages.SPANISH);
     expect(loadGuides).toHaveBeenCalledWith(Languages.SPANISH);
     expect(loadTagDocs).not.toHaveBeenCalled();
   });
 
-  it.each([[PAGES.TAG_DOCS, 'tagscript'], [PAGES.TAG_DOCS_MEDIASCRIPT, 'mediascript']] as const)('loads only the docs view that matched (%#)', async (handle, view) => {
-    await preloadPage(new QueryClient(), [handle], Languages.ENGLISH);
+  it('loads the tag docs for their page', async () => {
+    await preloadPage(new QueryClient(), [PAGES.TAG_DOCS], Languages.ENGLISH);
     expect(loadTagDocs).toHaveBeenCalledTimes(1);
-    expect(loadTagDocs).toHaveBeenCalledWith(view, Languages.ENGLISH);
+    expect(loadTagDocs).toHaveBeenCalledWith(Languages.ENGLISH);
     expect(loadGuides).not.toHaveBeenCalled();
   });
 

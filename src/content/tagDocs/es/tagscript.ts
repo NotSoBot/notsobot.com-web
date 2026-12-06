@@ -1,4 +1,4 @@
-// The Spanish TagScript docs: this half of the overlay (the guide, the categories and the functions) over the English
+// The Spanish TagScript docs: the overlay (the guide, the categories and the functions) over the English
 // docs. A chunk of its own (see ../load.ts), only fetched when the TagScript docs are opened in Spanish.
 
 import { TAGSCRIPT_DOCS_ENGLISH } from '../en/tagscript';

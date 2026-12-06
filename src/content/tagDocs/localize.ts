@@ -1,18 +1,16 @@
 // Translated tag docs. Each language is an overlay over the English docs (tagDocs/<language>/), keyed by function id,
-// MediaScript command name, guide section id and category id. Anything missing from an overlay (a new function, a new
-// note) falls back to English, per field.
+// guide section id and category id. Anything missing from an overlay (a new function, a new note) falls back to
+// English, per field.
 // Only prose is translated: names, syntax, example code, argument names, defaults and ranges always come from English.
-// The docs are two views, TagScript and MediaScript, and each is loaded on its own in every language (./load.ts). This
-// file has no content: it's the types, and how a view's half of an overlay is laid over that view's English docs
-// (done once by tagDocs/<language>/tagscript.ts and mediascript.ts, the chunk that holds the half).
+// The docs are TagScript's, loaded on their own in every language (./load.ts); MediaScript's are on notsostudio.com.
+// This file has no content: it's the types, and how an overlay is laid over the English docs (done once by
+// tagDocs/<language>/tagscript.ts, the chunk that holds it).
 
 import type {
   TagDocCategoryId,
   TagDocExample,
   TagDocFunction,
   TagDocGuideSection,
-  TagDocMediaScriptCategoryId,
-  TagDocMediaScriptCommand,
 } from './types';
 
 
@@ -50,30 +48,15 @@ export interface TagDocFunctionTranslation {
   notes?: ReadonlyArray<string>,
 }
 
-export interface TagDocMediaScriptCommandTranslation {
-  summary?: string,
-  // argument name -> description
-  args?: Readonly<Record<string, string>>,
-  results?: ReadonlyArray<string>,
-  notes?: ReadonlyArray<string>,
-}
-
 export interface TagDocsTranslation {
   categories: Readonly<Partial<Record<TagDocCategoryId, TagDocCategoryTranslation>>>,
   guide: Readonly<Record<string, TagDocGuideSectionTranslation>>,
   functions: Readonly<Record<string, TagDocFunctionTranslation>>,
-  mediaScriptCategories: Readonly<Partial<Record<TagDocMediaScriptCategoryId, TagDocCategoryTranslation>>>,
-  mediaScriptGuide: Readonly<Record<string, TagDocGuideSectionTranslation>>,
-  mediaScriptCommands: Readonly<Record<string, TagDocMediaScriptCommandTranslation>>,
 }
 
 
-// each view's half of an overlay
-export type TagScriptTranslation = Pick<TagDocsTranslation, 'categories' | 'guide' | 'functions'>;
-export type MediaScriptTranslation = Pick<TagDocsTranslation, 'mediaScriptCategories' | 'mediaScriptGuide' | 'mediaScriptCommands'>;
+export type TagScriptTranslation = TagDocsTranslation;
 
-
-export type TagDocsView = 'tagscript' | 'mediascript';
 
 export interface TagScriptDocs {
   view: 'tagscript',
@@ -82,15 +65,8 @@ export interface TagScriptDocs {
   functions: ReadonlyArray<TagDocFunction>,
 }
 
-export interface MediaScriptDocs {
-  view: 'mediascript',
-  categories: ReadonlyArray<TagDocCategory<TagDocMediaScriptCategoryId>>,
-  guide: ReadonlyArray<TagDocGuideSection>,
-  commands: ReadonlyArray<TagDocMediaScriptCommand>,
-}
-
-// what one view shows, in one language
-export type TagDocs = TagScriptDocs | MediaScriptDocs;
+// what the page shows, in one language
+export type TagDocs = TagScriptDocs;
 
 
 function pick(translated: string | undefined, english: string): string {
@@ -170,27 +146,6 @@ export function localizeTagScript(english: TagScriptDocs, translation: TagScript
         args: localizeArgs(fn.args, entry.args),
         examples: localizeExamples(fn.examples, entry.results),
         notes: localizeNotes(fn.notes, entry.notes),
-      };
-    }),
-  };
-}
-
-export function localizeMediaScript(english: MediaScriptDocs, translation: MediaScriptTranslation): MediaScriptDocs {
-  return {
-    view: english.view,
-    categories: localizeCategories(english.categories, translation.mediaScriptCategories),
-    guide: localizeGuide(english.guide, translation.mediaScriptGuide),
-    commands: english.commands.map((command) => {
-      const entry = translation.mediaScriptCommands[command.name];
-      if (!entry) {
-        return command;
-      }
-      return {
-        ...command,
-        summary: pick(entry.summary, command.summary),
-        args: localizeArgs(command.args, entry.args),
-        examples: localizeExamples(command.examples, entry.results),
-        notes: localizeNotes(command.notes, entry.notes),
       };
     }),
   };

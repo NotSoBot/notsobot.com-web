@@ -21,7 +21,7 @@ import { createSettingsRouter, settingsQueryClient, SettingsFrame, SettingsScree
 
 
 // The server's dashboard pages inside the Discord Activity (the mode choice's Server settings), loaded only when it's
-// opened (src/editor/hosts/activity.tsx imports it): the dashboard's own tab pages under a memory router
+// opened (src/activity/ActivityShell.tsx imports it): the dashboard's own tab pages under a memory router
 // (../settings/SettingsScreen), its server layout swapped for one that fits Discord's window
 
 

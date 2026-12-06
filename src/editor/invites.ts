@@ -68,6 +68,12 @@ export function createInvitesApi(request: EditorRequest) {
         body: {instance_id: instanceId, access_token: accessToken, locale},
       },
     ),
+    // "Post in chat": the bot posts their own invite's card in the activity's channel with a Join button (10/min),
+    // `posted: false` with why when it can't (dm, private, permissions, discord, too_big)
+    post: (code: string, instanceId: string, locale?: string) => request<{posted: boolean, reason?: string}>(
+      `/activity/invites/${pathId(code)}/post`,
+      {method: 'POST', body: {instance_id: instanceId, locale}, timeout: 60 * 1000},
+    ),
   };
 }
 

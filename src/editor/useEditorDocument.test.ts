@@ -700,6 +700,29 @@ describe('locks', () => {
     expect(state().steps).toHaveLength(0);
     expect(room.ops[0]?.op).toBe('replace');
   });
+
+  it('keeps renderLocked true until every active remote renderer finishes', async () => {
+    const { room, state } = roomWorld({steps: [ step('a') ]});
+    await advance();
+    room.emit({t: 'members', members: [
+      {user_id: 'bo', username: 'bo', avatar_url: null, screen: 'editor', editing: 'd1'},
+      {user_id: 'cy', username: 'cy', avatar_url: null, screen: 'editor', editing: 'd1'},
+    ]});
+    room.emit({t: 'render', user_id: 'bo', status: 'started', document_id: 'd1'});
+    room.emit({t: 'render', user_id: 'cy', status: 'started', document_id: 'd1'});
+    expect(state().renderLocked).toBe(true);
+    room.emit({t: 'render', user_id: 'bo', status: 'done', document_id: 'd1'});
+    expect(state().renderLocked).toBe(true);
+    room.emit({t: 'render', user_id: 'cy', status: 'done', document_id: 'd1'});
+    expect(state().renderLocked).toBe(false);
+  });
+
+  it('sends atomic set_params op when setParams updates multiple fields', async () => {
+    const { room, state } = roomWorld({steps: [ step('a') ]});
+    await advance();
+    user(() => state().setParams('a', {amount: 2, size: 4}));
+    expect(room.ops[0]).toMatchObject({op: 'set_params', step_id: 'a', values: {amount: 2, size: 4}});
+  });
 });
 
 

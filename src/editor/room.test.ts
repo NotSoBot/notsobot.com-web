@@ -1140,4 +1140,15 @@ describe('visibility / browser sleep', () => {
 
     expect(wakes).toEqual([]);
   });
+
+  it('times out password/invite joins as timeout and allows explicit sendOp documentId', async () => {
+    const { room, socket } = openRoom();
+    const join = room.setEditing('secret-lobby', 'pw123');
+    vi.advanceTimersByTime(8_000);
+    expect(await join).toEqual({result: 'timeout'});
+
+    room.sendOp({op: 'set_params', step_id: 's1', values: {width: 0.5, size: 0.2}}, 'explicit-doc');
+    expect(socket.sent.at(-1)).toMatchObject({op: 'set_params', document_id: 'explicit-doc', step_id: 's1'});
+    room.close();
+  });
 });

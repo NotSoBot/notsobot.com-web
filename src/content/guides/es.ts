@@ -5757,7 +5757,7 @@ export const GUIDES_SPANISH: GuideBook = {
               '`/editor template:` con el enlace o el código de una plantilla lo abre con esa plantilla lista.',
             ]},
             {kind: 'text', text: 'NotSoBot suele publicar también un mensaje en el canal con un botón **Unirse**, para que otros editen contigo.'},
-            {kind: 'tip', text: 'El editor también está en la web, en [notsobot.com/editor](/editor). Las plantillas funcionan en los dos.'},
+            {kind: 'tip', text: 'El editor también está en la web, en [notsostudio.com/editor](https://notsostudio.com/editor). Las plantillas funcionan en los dos.'},
           ],
         },
         {
@@ -5838,7 +5838,7 @@ export const GUIDES_SPANISH: GuideBook = {
               '**Pedir a la gente…** elige ajustes que la gente rellena al usarla, como su propio texto.',
               '**Plantillas** en la cabecera carga una de las tuyas en el archivo que tienes abierto. Deshacer recupera lo que tenías.',
               '**Compartir en el chat** publica una tarjeta con los efectos de la plantilla, un ejemplo y un botón para probarla.',
-              'La **Galería de plantillas** tiene las plantillas que la gente ha publicado. Abre **Explorar plantillas** en la pantalla de inicio, o [notsobot.com/editor/hub](/editor/hub). **Probarla** empieza una edición con ella.',
+              'La **Galería de plantillas** tiene las plantillas que la gente ha publicado. Abre **Explorar plantillas** en la pantalla de inicio, o [notsostudio.com/editor/hub](https://notsostudio.com/editor/hub). **Probarla** empieza una edición con ella.',
               'Para publicar una tuya, pulsa **Publicar** en tu lista de plantillas. Antes se revisan su texto, sus dibujos y un renderizado de prueba. Las plantillas con contraseña no se pueden publicar.',
             ]},
           ],

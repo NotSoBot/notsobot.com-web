@@ -75,7 +75,7 @@ import {
 import { applyFlagChanges } from '@/lib/api/userFlagsPatch';
 import { toDate } from '@/lib/utils';
 
-import { registerHandoffMocks } from '../handoff';
+import { HANDOFF_FAILS_KEY, registerHandoffMocks } from '../handoff';
 import { registerCharacterMocks } from './characters';
 import { registerEditorMocks } from './editor';
 
@@ -7486,6 +7486,7 @@ declare global {
       latency: (ms: number) => void,
       owner: (value: boolean) => void,
       moderator: (value: boolean) => void,
+      handoffFails: (value: boolean) => void,
     },
   }
 }
@@ -7702,7 +7703,7 @@ route('GET', '/home', (_match, { query }) => {
 
 registerEditorMocks(route, (status, code, message, metadata) => new MockError(status, code, message, metadata));
 registerCharacterMocks(route, mockUser.id, (status, code, message, metadata) => new MockError(status, code, message, metadata));
-// notsobot.com's half of the sign-in handoff to notsogames.com (../handoff.ts)
+// notsobot.com's half of the sign-in handoff to notsogames.com and notsostudio.com (../handoff.ts)
 registerHandoffMocks(route, (status, code, message, metadata) => new MockError(status, code, message, metadata));
 
 
@@ -7719,10 +7720,15 @@ export function installDashboardMocks({ signIn = true }: {signIn?: boolean} = {}
 
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     // read per request: the Activity's mock (`/activity?mockSettings=1`) moves the base to Discord's proxy path
-    const prefix = new URL(config.apiBase, window.location.origin).pathname.replace(/\/+$/, '');
+    // the api's studio surface (`config.studioApiBase`, `/studio-api` on the dev server) gets the same answers: one
+    // fake api, whichever host the route is on
+    const prefixes = [config.apiBase, config.studioApiBase].map((base) => new URL(base, window.location.origin))
+      .filter((base) => base.origin === window.location.origin)
+      .map((base) => base.pathname.replace(/\/+$/, ''));
     const url = new URL((input instanceof Request) ? input.url : String(input), window.location.origin);
     const method = (init?.method || ((input instanceof Request) ? input.method : 'GET')).toUpperCase();
-    if (url.origin !== window.location.origin || !url.pathname.startsWith(prefix + '/')) {
+    const prefix = (url.origin === window.location.origin) ? prefixes.find((base) => url.pathname.startsWith(base + '/')) : undefined;
+    if (prefix === undefined) {
       return realFetch(input, init);
     }
     const path = url.pathname.slice(prefix.length);
@@ -7828,6 +7834,14 @@ export function installDashboardMocks({ signIn = true }: {signIn?: boolean} = {}
       } else {
         sessionStorage.removeItem('dashboardMocks:moderator');
         sessionStorage.removeItem('dashboardMocks:notOwner');
+      }
+    },
+    // the handoff's code request fails (its page's `failed` screen), from the next try on
+    handoffFails: (value) => {
+      if (value) {
+        sessionStorage.setItem(HANDOFF_FAILS_KEY, '1');
+      } else {
+        sessionStorage.removeItem(HANDOFF_FAILS_KEY);
       }
     },
   };

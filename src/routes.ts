@@ -1,8 +1,10 @@
-export const Routes = Object.freeze({
+// the site's pages: src/router.tsx renders each, src/seo.ts gives each its metadata (`PAGES`)
+export const PAGE_ROUTES = Object.freeze({
   HOME: '/',
   AUTH_LOGIN: '/auth/login',
   AUTH_LOGIN_CALLBACK: '/auth/login/callback',
-  // notsogames.com's "Sign in with Discord" (src/sites.ts): logs in here if needed, then hands a one-time code back to it
+  // notsogames.com's and notsostudio.com's "Sign in with Discord" (src/auth/handoff.ts): logs in here if needed, then
+  // hands a one-time code back to the site that asked
   AUTH_HANDOFF: '/auth/handoff',
   AUTH_REDIRECT: '/auth/redirect',
   CHANGELOG: '/changelog',
@@ -52,20 +54,11 @@ export const Routes = Object.freeze({
   DASHBOARD_OWNER_IDENTITIES: '/dashboard/owner/identities',
   DASHBOARD_OWNER_STATS: '/dashboard/owner/stats',
   DASHBOARD_OWNER_VOICE_NODES: '/dashboard/owner/voice-nodes',
-  // the media editor, behind login. a document's id in the path so a reload keeps it
-  EDITOR: '/editor',
-  // the template hub, public: published templates anyone can browse (a template's details open over the list). Before
-  // EDITOR_DOCUMENT, whose `:documentId` would match `hub` too (the worker takes the first match)
-  EDITOR_HUB: '/editor/hub',
-  EDITOR_HUB_ITEM: '/editor/hub/:templateCode',
-  EDITOR_DOCUMENT: '/editor/:documentId',
-  // a shared template's link, the start screen with it applied to whatever's picked
-  EDITOR_TEMPLATE: '/editor/template/:templateCode',
   FAQ: '/faq',
   FOXBOT: '/foxbot',
-  // how-to guides, one page each (src/content/guides has their content). The games' are on notsogames.com (src/games)
+  // the guides' index (src/content/guides has their content). The guides themselves are on notsogames.com (the games')
+  // and notsostudio.com (the media editor's)
   GUIDES: '/guides',
-  GUIDE_MEDIA_EDITOR: '/guides/media-editor',
   INVITE: '/invite',
   LEGAL_PRIVACY: '/legal/privacy',
   CHARACTER_SHOWCASE: '/characters/:characterId',
@@ -75,11 +68,24 @@ export const Routes = Object.freeze({
   STATUS_VOICE: '/status/voice',
   TAG_DIRECTORY: '/tags/directory',
   TAG_DOCS: '/docs/tags',
-  TAG_DOCS_MEDIASCRIPT: '/docs/mediascript',
   TAG_DIRECTORY_ITEM: '/tags/directory/:tagId',
   SUPPORT: '/support',
   SUPPORT_INVITE: '/support/invite',
 });
+
+// Pages that moved to notsostudio.com (domain-split-plan.md decision 2): the worker answers them, and every other path
+// under `/editor`, `/docs/mediascript` and `/guides/media-editor`, with a 301 there. Nothing here renders them, they
+// aren't pages (worker/pages.test.ts checks no page takes them)
+export const MOVED_TO_STUDIO_ROUTES = Object.freeze({
+  EDITOR: '/editor',
+  EDITOR_HUB: '/editor/hub',
+  EDITOR_HUB_ITEM: '/editor/hub/:templateCode',
+  EDITOR_DOCUMENT: '/editor/:documentId',
+  EDITOR_TEMPLATE: '/editor/template/:templateCode',
+  GUIDE_MEDIA_EDITOR: '/guides/media-editor',
+});
+
+export const Routes = PAGE_ROUTES;
 
 
 // a server's pages under DASHBOARD_SERVER (`/dashboard/servers/:guildId/<tab>`, Home is the server's own url). here so

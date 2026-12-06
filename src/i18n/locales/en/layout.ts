@@ -58,11 +58,6 @@ export const Layout = {
   'page.DASHBOARD_COMMANDS': 'Command History',
   'page.DASHBOARD_FILES': 'Your Files',
   'page.DASHBOARD_FONTS': 'Your Fonts',
-  'page.EDITOR': 'Studio Editor',
-  'page.EDITOR_HUB': 'Template Hub',
-  'page.EDITOR_HUB_ITEM': 'Template Hub',
-  'page.EDITOR_DOCUMENT': 'Studio Editor',
-  'page.EDITOR_TEMPLATE': 'Studio Template',
   'page.DASHBOARD_AI_MEMORY': 'AI Memory',
   'page.DASHBOARD_CHARACTERS': 'Character Vault',
   'page.DASHBOARD_CHARACTER': 'Character Sheet',
@@ -73,7 +68,6 @@ export const Layout = {
   'page.DASHBOARD_VOICES': 'Your Voices',
   'page.FAQ': 'FAQ',
   'page.GUIDES': 'Guides',
-  'page.GUIDE_MEDIA_EDITOR': 'Studio Editor Guide',
   'page.INVITE': 'Invite',
   'page.LEGAL_PRIVACY': 'Privacy Policy',
   'page.LEGAL_TERMS_OF_SERVICE': 'Terms of Service',
@@ -109,11 +103,13 @@ export const Layout = {
   'login.failed_title': 'Login Failed',
   'login.failed_description': 'Discord didn\'t hand us a session. Give it another try.',
   'login.logging_in': 'Logging You In…',
-  // notsobot.com/auth/handoff, notsogames.com's sign-in (src/pages/auth/HandoffPage.tsx)
-  'handoff.working': 'Signing you in to NotSoGames…',
+  // notsobot.com/auth/handoff, notsogames.com's and notsostudio.com's sign-in (src/pages/auth/HandoffPage.tsx). `{site}`:
+  // NotSoGames or NotSoStudio (NotSoBot on a link without a site, only in `handoff.back`)
+  'handoff.working': 'Signing you in to {site}…',
   'handoff.bad_link_title': 'That Sign-In Link Doesn’t Work',
-  'handoff.bad_link_description': 'Start signing in from NotSoGames again.',
-  'handoff.failed_title': 'Couldn’t Sign You In to NotSoGames',
+  'handoff.bad_link_description': 'Start signing in from {site} again.',
+  'handoff.bad_link_no_site_description': 'Go back to the site you were signing in to and start again from there.',
+  'handoff.failed_title': 'Couldn’t Sign You In to {site}',
   'handoff.failed_description': 'Something went wrong handing your login over. Try again.',
-  'handoff.back': 'Back to NotSoGames',
+  'handoff.back': 'Back to {site}',
 } as const;

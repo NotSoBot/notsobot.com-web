@@ -241,19 +241,19 @@ export function createEditorApi(request: EditorRequest) {
       {method: 'PUT', body: {generator: input.generator, params: input.params, version}, timeout: 120 * 1000},
     ),
     // a template's overlay files onto the document, before its steps are loaded onto it
-    importTemplateAssets: (documentId: string, templateCode: string) => request<{assets: Array<EditorAsset>}>(
+    importTemplateAssets: (documentId: string, templateCode: string) => request<{assets: Array<EditorAsset>, asset_map?: Record<string, string>}>(
       `/editor/documents/${pathId(documentId)}/assets/template`,
       {method: 'POST', body: {template_code: templateCode}},
     ),
     // the visible steps as mediascript: `lines` on the key `media`, and `tag`, a whole tag running them on `{iv}`
     mediascript: (documentId: string) => request<{lines: Array<string>, tag: string, line_count: number, max_lines: number}>(`/editor/documents/${pathId(documentId)}/mediascript`),
     activity: (instanceId: string, options?: {referrerId?: string | null, customId?: string | null}) => request<EditorActivityContext>(
-      `/editor/activity/${pathId(instanceId)}`,
+      `/activity/instances/${pathId(instanceId)}`,
       {query: activityContextQuery(options)},
     ),
     // opened in an App Channel (no instance there): the same context, `instance_id` is the channel's stand-in for the rest
     appChannel: (options?: {referrerId?: string | null, customId?: string | null}) => request<EditorActivityContext>(
-      '/editor/app-channel',
+      '/activity/app-channel',
       {query: activityContextQuery(options)},
     ),
     createTemplate: (documentId: string, name: string, password?: string) => request<EditorTemplate>(
@@ -317,13 +317,12 @@ export type RenderShareOutcome =
   | {kind: 'opened', reason: PostReason | null};
 
 
-// `POST /editor/activity/<id>/post`: what the bot posts for them, `posted: false` with why when it can't. `invite`: a
-// room invite with a Join button (`invite_code`)
+// `POST /editor/activity/<id>/post`: what the bot posts for them, `posted: false` with why when it can't. A room
+// invite's is `api.invites.post` (./invites.ts)
 export interface ActivityPostBody {
-  kind: 'render' | 'template' | 'invite',
+  kind: 'render' | 'template',
   document_id?: string,
   template_code?: string,
-  invite_code?: string,
   url?: string,
   filename?: string,
   locale?: string,

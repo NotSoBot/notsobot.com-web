@@ -6,5 +6,20 @@
       "maxChars": 8000
     }
   },
-  "buildPath": "code"
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "activity.html"
+        ],
+        "createdAt": "2026-12-06T11:09:57.372Z",
+        "reason": "Claude triage: .nsb-load-bar is the Activity loading screen's 4rem indeterminate progress bar, not scrolling content; it has a prefers-reduced-motion fallback; file unchanged this session"
+      }
+    ]
+  }
 }

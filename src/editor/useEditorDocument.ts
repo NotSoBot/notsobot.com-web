@@ -39,6 +39,7 @@ const ROOM_PREVIEW_DELAY = 200;
 const SAVE_RETRY_DELAYS = [1000, 2500, 5000, 10000, 20000];
 // someone else's render locks the stack at most this long: its end can be lost (they closed Discord mid-render)
 const RENDER_LOCK_LIMIT = 5 * 60 * 1000;
+const MAX_PREVIEW_CACHE = 32;
 
 
 export type SaveState = 'saved' | 'saving' | 'error';
@@ -60,6 +61,24 @@ interface HistoryEntry {
 }
 
 type DonePreview = Extract<EditorPreview, {status: 'done'}>;
+
+
+function visiblePrefixForPreview(steps: Array<EditorStep>, upto: number | null): Array<EditorStep> {
+  if (upto === null) {
+    return steps.filter((step) => !step.hidden);
+  }
+  const out: Array<EditorStep> = [];
+  for (const step of steps) {
+    if (step.hidden) {
+      continue;
+    }
+    if (out.length >= upto) {
+      break;
+    }
+    out.push(step);
+  }
+  return out;
+}
 
 
 // the same steps with the same settings, in the same order (as json: a stack the api wrote differently isn't "the same")
@@ -146,6 +165,7 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
   // stack is reloaded with its notice
   const baseVersionRef = useRef<number | null>(null);
   const previewAbortRef = useRef<AbortController | null>(null);
+  const previewCacheRef = useRef<Map<string, DonePreview>>(new Map());
   const frameTimerRef = useRef<number | null>(null);
   // the editor's gone (or its document is being loaded again): nothing asks for a preview or takes a document after
   const disposedRef = useRef(false);
@@ -153,9 +173,19 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
   // ---- the activity's room (host.room), null on the web ----
   const room = host.room ?? null;
   const [ members, setMembers ] = useState<Array<RoomMember>>(room?.members ?? []);
+  const membersJsonRef = useRef<string>(JSON.stringify(room?.members ?? []));
+  const updateMembers = useCallback((next: Array<RoomMember>) => {
+    const encoded = JSON.stringify(next);
+    if (encoded === membersJsonRef.current) {
+      return;
+    }
+    membersJsonRef.current = encoded;
+    setMembers(next);
+  }, []);
   const [ locks, setLocks ] = useState<Record<string, string>>(room?.locks ?? {});
   // someone else is rendering, the stack is locked for everyone until it ends
-  const [ rendering, setRendering ] = useState<string | null>(null);
+  const [ renderingUsers, setRenderingUsers ] = useState<Array<string>>([]);
+  const rendering = renderingUsers[0] ?? null;
   const renderingRef = useRef<string | null>(null);
   renderingRef.current = rendering;
   // a watch-only room's watchers: everyone but its creator. Their changes go nowhere (the api refuses them anyway)
@@ -179,9 +209,9 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
   // an undo's or redo's ops still on their way, by op id: one the room refuses because its step is gone takes its
   // history entry with it, quietly
   const historyOpsRef = useRef(new Map<string, HistoryEntry>());
-  // dragged params waiting to go out (the latest value per step and param, in the order they first changed), and the
+  // dragged params waiting to go out (latest values per step id, in the order steps first changed), and the
   // timer that spaces them
-  const paramQueueRef = useRef(new Map<string, {stepId: string, name: string, value: unknown}>());
+  const paramQueueRef = useRef(new Map<string, Record<string, unknown>>());
   const paramTimerRef = useRef<number | null>(null);
   const lockTimersRef = useRef(new Map<string, {renewed: number, release: number}>());
   const roomPreviewTimerRef = useRef<number | null>(null);
@@ -220,17 +250,31 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
 
   // `superseded`: how many times in a row this preview was asked for again because someone else's replaced it
   // (SUPERSEDED_RETRY_DELAYS), 0 for a new request
-  const requestPreview = useCallback(async (superseded: number) => {
+  const requestPreview = useCallback(async (superseded: number, force: boolean = false) => {
     const current = documentRef.current;
     if (!current || disposedRef.current) {
       return;
+    }
+    const { mode: requestMode, frame: requestFrame, upto: requestUpto } = requestRef.current;
+    const prefixSteps = visiblePrefixForPreview(stepsRef.current, requestUpto);
+    const cacheKey = `${current.id}:${current.source.id}:${JSON.stringify(prefixSteps)}:${requestMode}:${requestFrame}:${requestUpto ?? 'all'}`;
+    if (!force && superseded === 0 && current.proxy) {
+      const hit = previewCacheRef.current.get(cacheKey);
+      if (hit) {
+        previewAbortRef.current?.abort();
+        previewCacheRef.current.delete(cacheKey);
+        previewCacheRef.current.set(cacheKey, hit);
+        setPreview(hit);
+        setPreviewError(null);
+        setPreviewState('idle');
+        return;
+      }
     }
     // (a request waiting to be asked again after it was replaced is one of these too: a newer one ends its wait)
     previewAbortRef.current?.abort();
     const controller = new AbortController();
     previewAbortRef.current = controller;
     const { signal } = controller;
-    const { mode: requestMode, frame: requestFrame, upto: requestUpto } = requestRef.current;
 
     setPreviewState('updating');
     setPreviewError(null);
@@ -245,6 +289,16 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
           setDocument(documentRef.current);
         }
         if (result.status === 'done') {
+          if (documentRef.current?.id === current.id && documentRef.current.source.id === current.source.id) {
+            previewCacheRef.current.delete(cacheKey);
+            previewCacheRef.current.set(cacheKey, result);
+            if (previewCacheRef.current.size > MAX_PREVIEW_CACHE) {
+              const oldest = previewCacheRef.current.keys().next().value;
+              if (oldest !== undefined) {
+                previewCacheRef.current.delete(oldest);
+              }
+            }
+          }
           setPreview(result);
           setPreviewState('idle');
           return;
@@ -269,7 +323,7 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
             return;
           }
           await sleep(SUPERSEDED_RETRY_DELAYS[superseded] * (1 + Math.random()), signal);
-          void requestPreview(superseded + 1);
+          void requestPreview(superseded + 1, force);
           return;
         }
         if (result.status === 'preparing') {
@@ -307,7 +361,7 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
         } catch {
           return;
         }
-        void requestPreview(0);
+        void requestPreview(0, force);
         return;
       }
       setPreviewState('failed');
@@ -316,7 +370,8 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
   }, [api, host]);
 
   // a preview of the stack as the api has it now, in place of whichever one was on its way
-  const runPreview = useCallback(() => requestPreview(0), [requestPreview]);
+  const runPreview = useCallback(() => requestPreview(0, false), [requestPreview]);
+  const retryPreview = useCallback(() => requestPreview(0, true), [requestPreview]);
 
   // ---- saving ----
 
@@ -536,6 +591,7 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
     setDocument(null);
     setLoadError(null);
     setPreview(null);
+    previewCacheRef.current.clear();
     historyRef.current = {past: [], future: []};
     setHistoryVersion((value) => value + 1);
     setSelectedId(null);
@@ -618,14 +674,14 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
     if (!room?.isOpen) {
       return null;
     }
-    const id = room.sendOp(op);
+    const id = room.sendOp(op, documentId);
     pendingOpsRef.current.set(id, opStepId(op));
     // the render (and "saved") waits until the room has every op from here
     setSaveState('saving');
     // (an op the room refused before this one has had its say: in a quiet room its message stayed until someone edited)
     setStepError(null);
     return id;
-  }, [room]);
+  }, [documentId, room]);
 
   useEffect(() => {
     // made watch-only while they had a step open: its settings and handles go
@@ -634,9 +690,16 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
     }
   }, [watching]);
 
+  const toParamOp = (stepId: string, values: Record<string, unknown>): RoomOp => {
+    const names = Object.keys(values);
+    return (names.length === 1)
+      ? {op: 'set_param', step_id: stepId, name: names[0], value: values[names[0]]}
+      : {op: 'set_params', step_id: stepId, values};
+  };
+
   // a dragged param goes out at most every ROOM_PARAM_INTERVAL (the last value always), and its step is soft-locked
   // while it moves so nobody else changes it at the same time
-  // the spacing timer: the next waiting param goes out and the wait starts over, with none waiting it's done
+  // the spacing timer: the next waiting step's params go out and the wait starts over, with none waiting it's done
   const flushParams = useCallback(function flush() {
     paramTimerRef.current = null;
     const next = paramQueueRef.current.entries().next();
@@ -649,37 +712,27 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
       // the socket went meanwhile: what's waiting goes with the http save its status change starts
       return;
     }
-    const [ key, entry ] = next.value;
-    paramQueueRef.current.delete(key);
-    sendOp({op: 'set_param', step_id: entry.stepId, name: entry.name, value: entry.value});
+    const [ stepId, values ] = next.value;
+    paramQueueRef.current.delete(stepId);
+    sendOp(toParamOp(stepId, values));
     paramTimerRef.current = window.setTimeout(flush, ROOM_PARAM_INTERVAL);
   }, [room, sendOp, settleRoom]);
 
   // `hold`: false leaves the step's soft lock alone (one finished change, a drawn stroke: nothing's being dragged)
-  const sendParam = useCallback((stepId: string, name: string, value: unknown, hold: boolean = true) => {
-    if (editLockRef.current) {
+  const queueParamSend = useCallback((stepId: string, values: Record<string, unknown>, hold: boolean = true) => {
+    if (editLockRef.current || !room?.isOpen) {
       return;
     }
-    if (!room?.isOpen) {
-      return;
-    }
-    // one `set_param` every ROOM_PARAM_INTERVAL for the whole socket, whatever's being dragged: the api takes 10 changes
-    // a second, and a text box's corner moves two params at once. (Each param used to have its own timer, and a waiting
-    // value went out right before the next move's: about 15 a second for a slider, 30 for a corner, refused after a few
-    // seconds of dragging)
-    // (Not while an http save is owed: `commit` put this change in that save, the whole stack goes with it. The step is
-    // still held below, they're dragging it all the same)
-    const key = `${stepId}:${name}`;
     if (!httpOwed()) {
       if (paramTimerRef.current !== null) {
-        const waiting = paramQueueRef.current.get(key);
+        const waiting = paramQueueRef.current.get(stepId);
         if (waiting) {
-          waiting.value = value;
+          Object.assign(waiting, values);
         } else {
-          paramQueueRef.current.set(key, {stepId, name, value});
+          paramQueueRef.current.set(stepId, {...values});
         }
       } else {
-        sendOp({op: 'set_param', step_id: stepId, name, value});
+        sendOp(toParamOp(stepId, values));
         paramTimerRef.current = window.setTimeout(flushParams, ROOM_PARAM_INTERVAL);
       }
     }
@@ -733,8 +786,8 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
     // owed after the socket's back (`httpOwed`): an op is only this one change, the room would answer with a stack
     // that has it and none of what that save was still to bring
     if (room?.isOpen && !httpOwed()) {
-      // set_param goes through `sendParam` (throttled), everything else at once
-      if (op && op.op !== 'set_param') {
+      // set_param/set_params go through `queueParamSend` (throttled), everything else at once
+      if (op && op.op !== 'set_param' && op.op !== 'set_params') {
         sendOp(op);
       }
       return;
@@ -780,8 +833,8 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
     }
     // a dragged setting's last value still waiting for its turn goes out first, or it would land after the undo
     if (room.isOpen) {
-      for (const queued of paramQueueRef.current.values()) {
-        sendOp({op: 'set_param', step_id: queued.stepId, name: queued.name, value: queued.value});
+      for (const [ stepId, values ] of paramQueueRef.current.entries()) {
+        sendOp(toParamOp(stepId, values));
       }
       paramQueueRef.current.clear();
     }
@@ -932,27 +985,28 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
       `${stepId}:${name}`,
       {op: 'set_param', step_id: stepId, name, value},
     );
-    sendParam(stepId, name, value, options?.lock !== false);
-  }, [commit, sendParam]);
+    queueParamSend(stepId, {[name]: value}, options?.lock !== false);
+  }, [commit, queueParamSend]);
 
   // several of a step's params from one gesture (a text box's corner is its width and its letters' size): one change,
-  // so a drag is one undo step. One at a time, each move pushed two (the two names never matched the one before)
+  // so a drag is one undo step and one atomic `set_params` op in rooms
   const setParams = useCallback((stepId: string, values: Record<string, unknown>) => {
     const names = Object.keys(values).sort();
     if (!names.length) {
       return;
     }
     const params = stepsRef.current.find((step) => step.id === stepId)?.params ?? {};
+    const op: RoomOp = (names.length === 1)
+      ? {op: 'set_param', step_id: stepId, name: names[0], value: values[names[0]]}
+      : {op: 'set_params', step_id: stepId, values};
     commit(
       stepsRef.current.map((step) => (step.id === stepId) ? {...step, params: {...step.params, ...values}} : step),
       {kind: 'params', stepId, before: Object.fromEntries(names.map((name) => [name, params[name]])), after: {...values}},
       `${stepId}:${names.join('+')}`,
-      {op: 'set_param', step_id: stepId, name: names[0], value: values[names[0]]},
+      op,
     );
-    for (const name of names) {
-      sendParam(stepId, name, values[name]);
-    }
-  }, [commit, sendParam]);
+    queueParamSend(stepId, values, true);
+  }, [commit, queueParamSend]);
 
   // ---- room events ----
 
@@ -1013,7 +1067,7 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
         return;
       }
       // whoever was rendering can't say it ended over a socket that's down
-      setRendering(null);
+      setRenderingUsers([]);
       // nor can who holds which step be heard of (the room dropped them too): none are shown as held until `editing`'s
       // answer on the next socket. A step someone was dragging as it went down stayed "X is adjusting this" until then
       setLocks((current) => (Object.keys(current).length) ? {} : current);
@@ -1055,11 +1109,11 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
     const unsubscribe = room.subscribe((event) => {
       switch (event.t) {
         case 'ready': {
-          setMembers(event.members);
+          updateMembers(event.members);
           // a new socket is in no lobby yet: the lobby's locks come with `editing`'s answer
           setLocks({});
           // a render that ended while the socket was down never said so here
-          setRendering(null);
+          setRenderingUsers([]);
           // a reconnect: what changed while the socket was down (the room only sends lobbies, not documents)
           void api.document(documentId).then((latest) => takeDocument(latest)).catch(() => undefined);
           break;
@@ -1103,7 +1157,7 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
           break;
         }
         case 'members':
-          setMembers(event.members);
+          updateMembers(event.members);
           break;
         case 'lobby_updated':
           // its name and lock, the steps and version are untouched
@@ -1132,11 +1186,11 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
           if (event.status === 'started') {
             // another lobby's renders don't lock this one
             if (event.document_id === documentId) {
-              setRendering(event.user_id);
+              setRenderingUsers((current) => current.includes(event.user_id) ? current : [...current, event.user_id]);
             }
           } else if (!event.document_id || event.document_id === documentId) {
             // only whoever holds it lets go of it (an end said after they left the lobby carries no document)
-            setRendering((current) => (current === event.user_id) ? null : current);
+            setRenderingUsers((current) => current.filter((uid) => uid !== event.user_id));
           }
           break;
         case 'cursor':
@@ -1170,10 +1224,10 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
         window.clearTimeout(paramTimerRef.current);
         paramTimerRef.current = null;
       }
-      // a drag's last value still waiting for its turn goes out now (leaving right after letting go)
+      // a drag's last values still waiting for their turn go out now (leaving right after letting go)
       if (room.isOpen && !watchingRef.current) {
-        for (const entry of paramQueueRef.current.values()) {
-          room.sendOp({op: 'set_param', step_id: entry.stepId, name: entry.name, value: entry.value});
+        for (const [ stepId, values ] of paramQueueRef.current.entries()) {
+          room.sendOp(toParamOp(stepId, values), documentId);
         }
       }
       paramQueueRef.current.clear();
@@ -1183,7 +1237,7 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
       }
       lockTimersRef.current.clear();
     };
-  }, [api, documentId, httpOwed, room, runPreview, save, scheduleSave, settleRoom]);
+  }, [api, documentId, httpOwed, room, runPreview, save, scheduleSave, settleRoom, updateMembers]);
 
   // who else holds a step's soft lock (they're dragging it), null when it's free or it's ours
   // Resolves once every edit is saved (true), or the save failed or took too long (false). The render waits on it, so
@@ -1191,6 +1245,7 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
   // a new source (Replace media): back to its first frame, the old preview goes
   const resetForSource = useCallback(() => {
     setPreview(null);
+    previewCacheRef.current.clear();
     setFrame(0);
     requestRef.current = {...requestRef.current, frame: 0};
   }, []);
@@ -1263,18 +1318,18 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
   // a render lock whose end never came (they left the room or closed Discord mid-render, its `done` went to another
   // lobby): it goes when they're no longer editing here, and at the latest after RENDER_LOCK_LIMIT. Everyone else
   // used to stay locked until they left and came back
-  const renderingHere = Boolean(rendering && editors.some((member) => member.user_id === rendering));
   useEffect(() => {
-    if (!rendering) {
+    if (!renderingUsers.length) {
       return;
     }
-    if (!renderingHere) {
-      setRendering(null);
+    const editorIds = new Set(editors.map((member) => member.user_id));
+    if (renderingUsers.some((uid) => !editorIds.has(uid))) {
+      setRenderingUsers((current) => current.filter((uid) => editorIds.has(uid)));
       return;
     }
-    const timer = window.setTimeout(() => setRendering(null), RENDER_LOCK_LIMIT);
+    const timer = window.setTimeout(() => setRenderingUsers([]), RENDER_LOCK_LIMIT);
     return () => window.clearTimeout(timer);
-  }, [rendering, renderingHere]);
+  }, [renderingUsers, editors]);
 
   // ---- playback / frames ----
 
@@ -1335,7 +1390,7 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
     scrubTo,
     playing,
     setPlaying,
-    retryPreview: runPreview,
+    retryPreview,
     room,
     members,
     editors,

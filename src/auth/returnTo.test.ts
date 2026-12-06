@@ -18,5 +18,6 @@ describe('sanitizeReturnTo', () => {
   it("keeps notsogames.com's handoff, which carries on after logging in", () => {
     expect(sanitizeReturnTo('/auth/handoff?state=abc')).toBe('/auth/handoff?state=abc');
     expect(sanitizeReturnTo('/pt/auth/handoff?state=abc')).toBe('/pt/auth/handoff?state=abc');
+    expect(sanitizeReturnTo('/auth/handoff?state=abc&site=studio')).toBe('/auth/handoff?state=abc&site=studio');
   });
 });

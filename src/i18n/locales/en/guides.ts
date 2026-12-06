@@ -3,7 +3,7 @@
 export const Guides = {
   'guides.badge': 'Activity guides',
   'guides.title': 'Guides',
-  'guides.description': 'How to use NotSoStudio’s Studio Editor in NotSoBot’s Discord Activity. The quick rules first, the details after.',
+  'guides.description': 'Guides for NotSoBot’s Discord Activity: Studio Editor’s is on NotSoStudio, the games’ are on NotSoGames, and how to open the Activity is below.',
   'guides.list_label': 'Guides',
   'guides.quick_rules': 'Quick rules',
   'guides.on_this_page': 'On this page',
@@ -12,7 +12,9 @@ export const Guides = {
   'guides.coming_soon': 'Coming soon',
   'guides.more': 'More guides',
   'guides.tip': 'Tip',
-  // notsobot.com's guides index: the game guides' card, they're on notsogames.com
+  // notsobot.com's guides index: the Studio Editor guide's card (it's on notsostudio.com) and the game guides' card
+  // (they're on notsogames.com)
+  'guides.studio_open': 'Open on notsostudio.com',
   'guides.games_title': 'Game guides',
   'guides.games_description': 'Flag Guesser, Letter Trail, Hold the Line, Loose Ends and game points have their guides on NotSoGames, where you can play the games in your browser too.',
   'guides.games_open': 'Open on notsogames.com',
@@ -21,7 +23,7 @@ export const Guides = {
   'guides.sheet.open_editor': 'How it works',
   'guides.sheet.guide': 'Guide',
   'guides.sheet.details': 'The details',
-  'guides.sheet.full': 'Full guide on notsobot.com',
+  'guides.sheet.full': 'Full guide on notsostudio.com',
   'guides.sheet.full_games': 'Full guide on notsogames.com',
   'guides.sheet.loading': 'Loading the guide',
   'guides.sheet.failed': 'Couldn’t load the guide.',

@@ -200,12 +200,25 @@ export function overlaysVideo(steps: Array<EditorStep>, assets: Array<EditorAsse
 
 // what the media is at the end of the stack, what the effect picker offers next (a Still Frame makes it an image, so
 // nothing that moves or plays sound can follow it, the api refuses those)
+const ANIMATES_STILL_EFFECTS = new Set([
+  'oldtv', 'datamosh', 'vegaswave', 'spin', 'triggered', 'shake', 'bounce',
+  'wiggle', 'wobble', 'rainbow', 'globe', 'magikanimated', 'glitchanimated',
+  'paintanimated', 'charcoalanimated', 'spin3d', 'prism', 'slide', 'orb',
+  'mitosis', 'adhd', 'explodeanimated', 'implodeanimated', 'flash', 'inout',
+  'outin', 'sidetoside', 'uptodown', 'seesaw', 'dance', 'parallax', 'waves',
+  'flies', 'vegastimecode', 'repeatduration', 'setframecount',
+]);
+
+function animatesStill(steps: Array<EditorStep>): boolean {
+  return steps.some((step) => !step.hidden && ANIMATES_STILL_EFFECTS.has(step.effect));
+}
+
 export function stackKind(sourceKind: EditorMediaKind, steps: Array<EditorStep>, assets: Array<EditorAsset> = []): EditorMediaKind {
   if (sourceKind === 'video' && hasStill(steps)) {
     return 'image';
   }
-  // Add Audio, or a video overlaid on it, makes a picture a video (neither can follow a Still Frame)
-  return (sourceKind === 'image' && (addsAudio(steps) || overlaysVideo(steps, assets))) ? 'video' : sourceKind;
+  // Add Audio, a video overlaid on it, or an animating effect makes a picture a video (none can follow a Still Frame)
+  return (sourceKind === 'image' && (addsAudio(steps) || overlaysVideo(steps, assets) || animatesStill(steps))) ? 'video' : sourceKind;
 }
 
 
@@ -362,7 +375,9 @@ export function applyStackChange(steps: Array<EditorStep>, change: StackChange, 
       return {
         steps: steps.map((item) => (item.id === change.stepId) ? {...item, params} : item),
         // (a setting it didn't have before goes back to nothing, the api wants a value either way)
-        ops: names.map((name) => ({op: 'set_param', step_id: change.stepId, name, value: values[name] ?? null})),
+        ops: (names.length === 1)
+          ? [{op: 'set_param', step_id: change.stepId, name: names[0], value: values[names[0]] ?? null}]
+          : [{op: 'set_params', step_id: change.stepId, values: Object.fromEntries(names.map((name) => [name, values[name] ?? null]))}],
       };
     }
     case 'toggle': {

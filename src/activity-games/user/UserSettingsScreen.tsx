@@ -18,7 +18,7 @@ import { createSettingsRouter, SettingsFrame, SettingsScreen, SettingsTabStrip, 
 
 
 // Your own dashboard pages inside the Discord Activity (the mode choice's Your settings), loaded only when it's opened
-// (src/editor/hosts/activity.tsx imports it): the dashboard's pages under a memory router (../settings/SettingsScreen),
+// (src/activity/ActivityShell.tsx imports it): the dashboard's pages under a memory router (../settings/SettingsScreen),
 // opening on Settings. Left out: Premium, which sells something (its tab and every link to it open the site's in the
 // browser), and Servers, which is the mode choice's Server settings here. Settings is the Activity's own
 // (./ActivityUserSettingsPage), without the data export and delete

@@ -20,8 +20,9 @@ export type LoginPlace =
   | 'navbar'
   // `/auth/login`, a link to it or a protected page sending someone there (its `page` is where it leads)
   | 'login-page'
-  // notsogames.com's "Sign in with Discord" handoff
+  // notsogames.com's and notsostudio.com's "Sign in with Discord" handoffs
   | 'notsogames'
+  | 'notsostudio'
   // a report button, or the "log in" in a logged out report dialog
   | 'report'
   | 'report-dialog'

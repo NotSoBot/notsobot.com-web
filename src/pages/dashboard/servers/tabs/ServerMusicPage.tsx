@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router';
 import { subscribeActivityMusicEvent } from '@/activity-games/voiceMusic';
 import { useAuth } from '@/auth/AuthContext';
 import { Segmented } from '@/components/ui/Segmented';
-import { usePublishPipStatus } from '@/editor/hosts/pip';
+import { usePublishPipStatus } from '@/activity/pip';
 import { useI18n } from '@/i18n';
 import { useGuildMusicQuery, useGuildScope, useGuildTabletopQuery } from '@/lib/api/dashboardQueries';
 import { queryKeys } from '@/lib/api/queries';

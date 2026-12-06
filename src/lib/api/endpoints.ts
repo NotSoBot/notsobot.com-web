@@ -1,4 +1,6 @@
-// Paths are relative to `config.apiBase` (`/api`), matching notsobot.api's blueprints.
+// Paths are relative to `config.apiBase` (`/api`), matching notsobot.api's blueprints. Files, fonts and jobs are on
+// the api's studio surface only: `studioApiRequest` sends them to `config.studioApiBase` (notsostudio.com/api,
+// domain-split-plan.md decision 21)
 export const ApiEndpoints = Object.freeze({
   AUTH_LOGIN: '/auth/login',
   AUTH_LOGOUT: '/auth/logout',

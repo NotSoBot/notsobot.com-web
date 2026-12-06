@@ -1,7 +1,7 @@
 import { DEFAULT_LANGUAGE, type Language } from '@/i18n/languages';
 
 import { ApiEndpoints, guildEndpoints, type AdminStatsArea, type GuildScope } from './endpoints';
-import { ApiRequestError, apiRequest } from './client';
+import { ApiRequestError, apiRequest, studioApiRequest } from './client';
 import { ApiErrorCodes, toTagDirectoryCategory } from './types';
 import type {
   AdminApplication,
@@ -650,7 +650,7 @@ export const api = {
 
   // `temporary`: only temporary uploads (true) or only the ones that stay (false), both when null
   fetchMeFiles: (params: {query?: string, sortBy?: UserFilesSortBy, temporary?: boolean | null, offset?: number, limit?: number}, signal?: AbortSignal) => {
-    return apiRequest<UserFilesPage>(ApiEndpoints.USER_ME_FILES, {
+    return studioApiRequest<UserFilesPage>(ApiEndpoints.USER_ME_FILES, {
       signal,
       query: {
         query: params.query || undefined,
@@ -663,12 +663,12 @@ export const api = {
   },
 
   deleteMeFile: (fileId: string) => {
-    return apiRequest<void>(ApiEndpoints.USER_ME_FILE(fileId), {method: 'DELETE'});
+    return studioApiRequest<void>(ApiEndpoints.USER_ME_FILE(fileId), {method: 'DELETE'});
   },
 
   // ids that aren't the caller's (or are already gone) are skipped
   deleteMeFiles: (fileIds: Array<string>) => {
-    return apiRequest<{deleted: number}>(ApiEndpoints.USER_ME_FILES_DELETE, {method: 'POST', body: {file_ids: fileIds}});
+    return studioApiRequest<{deleted: number}>(ApiEndpoints.USER_ME_FILES_DELETE, {method: 'POST', body: {file_ids: fileIds}});
   },
 
   fetchMeApplications: (signal?: AbortSignal) => {
@@ -755,7 +755,7 @@ export const api = {
   // whole list
   fetchSavedFonts: (scope: GuildScope, guildId: string | null, signal?: AbortSignal) => {
     const path = (guildId) ? guildEndpoints(scope, guildId).FONTS : ApiEndpoints.USER_ME_FONTS;
-    return apiRequest<SavedFontsPage>(path, {signal});
+    return studioApiRequest<SavedFontsPage>(path, {signal});
   },
 
   // the api runs the file through its font checks before keeping it
@@ -764,31 +764,31 @@ export const api = {
     body.append('name', name);
     body.append('file', file);
     const path = (guildId) ? guildEndpoints(scope, guildId).FONTS : ApiEndpoints.USER_ME_FONTS;
-    return apiRequest<SavedFontsPage>(path, {method: 'POST', body, timeout: 120_000});
+    return studioApiRequest<SavedFontsPage>(path, {method: 'POST', body, timeout: 120_000});
   },
 
   // a Default Font setting using it follows the new name
   renameSavedFont: (scope: GuildScope, guildId: string | null, fontId: string, name: string) => {
     const path = (guildId) ? guildEndpoints(scope, guildId).FONT(fontId) : ApiEndpoints.USER_ME_FONT(fontId);
-    return apiRequest<SavedFontsPage>(path, {method: 'PATCH', body: {name}});
+    return studioApiRequest<SavedFontsPage>(path, {method: 'PATCH', body: {name}});
   },
 
   // a Default Font setting using it goes back to none
   deleteSavedFont: (scope: GuildScope, guildId: string | null, fontId: string) => {
     const path = (guildId) ? guildEndpoints(scope, guildId).FONT(fontId) : ApiEndpoints.USER_ME_FONT(fontId);
-    return apiRequest<SavedFontsPage>(path, {method: 'DELETE'});
+    return studioApiRequest<SavedFontsPage>(path, {method: 'DELETE'});
   },
 
   // the file as it was uploaded, for the preview. Fetched with the token so it can't be linked to
   fetchSavedFontFile: (scope: GuildScope, guildId: string | null, fontId: string, signal?: AbortSignal) => {
     const path = (guildId) ? guildEndpoints(scope, guildId).FONT_FILE(fontId) : ApiEndpoints.USER_ME_FONT_FILE(fontId);
-    return apiRequest<Blob>(path, {signal, responseType: 'blob', timeout: 60_000});
+    return studioApiRequest<Blob>(path, {signal, responseType: 'blob', timeout: 60_000});
   },
 
   // a png of a sample line in the font (`SavedFont.thumbnail`), every font at the same size
   fetchSavedFontThumbnail: (scope: GuildScope, guildId: string | null, fontId: string, signal?: AbortSignal) => {
     const path = (guildId) ? guildEndpoints(scope, guildId).FONT_THUMBNAIL(fontId) : ApiEndpoints.USER_ME_FONT_THUMBNAIL(fontId);
-    return apiRequest<Blob>(path, {signal, responseType: 'blob', timeout: 60_000});
+    return studioApiRequest<Blob>(path, {signal, responseType: 'blob', timeout: 60_000});
   },
 
   fetchMeGuilds:(signal?: AbortSignal) => {
@@ -1414,12 +1414,12 @@ export const api = {
   },
 
   fetchJob: (jobId: string, signal?: AbortSignal) => {
-    return apiRequest<JobResponse>(ApiEndpoints.JOB(jobId), {signal});
+    return studioApiRequest<JobResponse>(ApiEndpoints.JOB(jobId), {signal});
   },
 
   // stops it if it's queued or running, then deletes it
   deleteJob: (jobId: string) => {
-    return apiRequest<void>(ApiEndpoints.JOB(jobId), {method: 'DELETE'});
+    return studioApiRequest<void>(ApiEndpoints.JOB(jobId), {method: 'DELETE'});
   },
 
   // one flag, for a link to it that isn't on the loaded list page

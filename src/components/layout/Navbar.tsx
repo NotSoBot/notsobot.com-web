@@ -97,7 +97,11 @@ export function Navbar() {
 
         <div className='ml-auto flex items-center gap-5'>
           <ul className='hidden items-center gap-5 md:flex'>
-            {links.map((link) => (
+            {links.map((link) => ('href' in link) ? (
+              <li key={link.href}>
+                <a href={link.href} className='text-sm text-muted transition-colors hover:text-white'>{t(link.label)}</a>
+              </li>
+            ) : (
               <li key={link.to}>
                 <NavLink
                   to={link.to}
@@ -116,7 +120,11 @@ export function Navbar() {
       {(mobileOpen) ? (
         <div ref={menuRef} className='animate-fade-in border-t border-line md:hidden'>
           <ul className='container-page flex flex-col gap-1 py-3'>
-            {links.map((link) => (
+            {links.map((link) => ('href' in link) ? (
+              <li key={link.href}>
+                <a href={link.href} className='block rounded-md px-3 py-2.5 text-base text-muted transition-colors hover:bg-surface-2 hover:text-white'>{t(link.label)}</a>
+              </li>
+            ) : (
               <li key={link.to}>
                 <NavLink
                   to={link.to}

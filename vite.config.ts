@@ -62,6 +62,17 @@ export default defineConfig(({ command, mode }) => {
   // mean to). Without it, requests go straight to a local notsobot.api (API_PORT in its .env.example) with the
   // `/api` prefix stripped like its nginx does, so dev never touches production by accident.
   const apiProxyTarget = env.VITE_DEV_API_PROXY || `http://localhost:${env.VITE_DEV_API_PORT || 8080}`;
+  // The api's studio surface (src/config.ts `studioApiBase`: files, fonts, jobs, the editor's access and effects) is
+  // `/studio-api` in dev, proxied the same way: to VITE_DEV_STUDIO_API_PROXY (an origin serving the studio surface under
+  // `/api`, its `/studio-api` becomes `/api`), else to a local notsobot.api with the prefix stripped (one local api
+  // serves every surface, so VITE_DEV_STUDIO_API_PORT defaults to VITE_DEV_API_PORT's). Never a real host by default
+  const studioApiProxyTarget = env.VITE_DEV_STUDIO_API_PROXY || `http://localhost:${env.VITE_DEV_STUDIO_API_PORT || env.VITE_DEV_API_PORT || 8080}`;
+  const studioApiPrefix = (env.VITE_DEV_STUDIO_API_PROXY) ? '/api' : '';
+  // The Activity's studio half at `/studio/` (src/activity/shell.ts `STUDIO_HALF_PATH`), same-origin with the shell's
+  // page like Discord's URL mapping `/studio` → notsostudio.com/activity: proxied to VITE_DEV_STUDIO_HALF_PROXY (an origin
+  // serving notsostudio.com-web's built Activity page under `/activity`, its bundles under `/activity/assets/`), only
+  // when it's set. Without it `/studio/` is this site's own page (the shell's "missing mapping" notice)
+  const studioHalfProxyTarget = env.VITE_DEV_STUDIO_HALF_PROXY || null;
   // `entryIconFiles`, worked out once per build (the module graph is complete by the time chunks are made)
   let activityIcons: Set<string> | null = null;
   const stripApiPrefix = !env.VITE_DEV_API_PROXY;
@@ -81,7 +92,10 @@ export default defineConfig(({ command, mode }) => {
         config: (command === 'serve') ? (worker) => {
           const runWorkerFirst = worker.assets?.run_worker_first;
           if (Array.isArray(runWorkerFirst)) {
-            runWorkerFirst.push('!/@*', '!/src/*', '!/node_modules/*', '!/api', '!/api/*');
+            runWorkerFirst.push('!/@*', '!/src/*', '!/node_modules/*', '!/api', '!/api/*', '!/studio-api', '!/studio-api/*');
+            if (studioHalfProxyTarget) {
+              runWorkerFirst.push('!/studio/*');
+            }
           }
         } : undefined,
       }),
@@ -102,6 +116,20 @@ export default defineConfig(({ command, mode }) => {
           ws: true,
           rewrite: (stripApiPrefix) ? (path) => path.replace(/^\/api(?=[/?]|$)/, '').replace(/^(?!\/)/, '/') : undefined,
         },
+        '/studio-api': {
+          target: studioApiProxyTarget,
+          changeOrigin: true,
+          secure: true,
+          rewrite: (path) => path.replace(/^\/studio-api(?=[/?]|$)/, studioApiPrefix).replace(/^(?!\/)/, '/'),
+        },
+        ...((studioHalfProxyTarget) ? {
+          '/studio/': {
+            target: studioHalfProxyTarget,
+            changeOrigin: true,
+            secure: true,
+            rewrite: (path: string) => path.replace(/^\/studio\//, '/activity/'),
+          },
+        } : {}),
       },
     },
     build: {

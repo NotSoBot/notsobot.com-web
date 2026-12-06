@@ -5,7 +5,8 @@ import { Link } from 'react-router';
 
 import { Spinner } from '@/components/ui/Spinner';
 import type { GuideLinkRenderer } from '@/components/guides/GuideBlocks';
-import { guidePath, guidesQuery, guideUrl, isGameGuide, parseGuideLink, type GuideSlug, type UpcomingGuideSlug } from '@/content/guides';
+import { guidePath, guidesQuery, guideUrl, parseGuideLink, type GuideSlug, type UpcomingGuideSlug } from '@/content/guides';
+import { guideSite } from '@/content/guides/urls';
 import { languagePath, useI18n } from '@/i18n';
 import { SiteIds, siteOrigin, type SiteId } from '@/sites';
 
@@ -98,7 +99,7 @@ export function useGuideLinkRenderer(site: SiteId): GuideLinkRenderer {
     const external = (url: string) => <a href={url} className={LINK_CLASS}>{children}</a>;
     if (guide) {
       const hash = (guide.section) ? `#${guide.section}` : '';
-      if (isGameGuide(guide.slug) === (site === SiteIds.GAMES)) {
+      if (guideSite(guide.slug) === site) {
         return <Link to={`${guidePath(guide.slug)}${hash}`} className={LINK_CLASS}>{children}</Link>;
       }
       return external(`${guideUrl(guide.slug, language)}${hash}`);

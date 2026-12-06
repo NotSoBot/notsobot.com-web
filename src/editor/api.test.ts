@@ -27,12 +27,12 @@ describe('activityContextQuery', () => {
     const api = createEditorApi(request);
 
     await api.activity('i-123', {referrerId: 'null', customId: ' invite:abc '});
-    expect(request).toHaveBeenLastCalledWith('/editor/activity/i-123', {
+    expect(request).toHaveBeenLastCalledWith('/activity/instances/i-123', {
       query: {referrer_id: undefined, custom_id: 'invite:abc'},
     });
 
     await api.appChannel({referrerId: ' 9876543210 ', customId: '   '});
-    expect(request).toHaveBeenLastCalledWith('/editor/app-channel', {
+    expect(request).toHaveBeenLastCalledWith('/activity/app-channel', {
       query: {referrer_id: '9876543210', custom_id: undefined},
     });
   });

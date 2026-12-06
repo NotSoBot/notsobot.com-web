@@ -1,5 +1,6 @@
-// The Discord Activity's entry (activity.html): only the media editor, no router, no site layout. The site's fonts and
-// styles, and its strings: the editor's are in the dashboard bundle, loaded before the first render
+// The Discord Activity's entry (activity.html): its shell (src/activity/ActivityShell.tsx: the mode choice, the settings,
+// the two halves' frames), no router, no site layout. The site's fonts and styles, and its strings: the shell's are in
+// the dashboard bundle, loaded before the first render
 import '@fontsource-variable/bricolage-grotesque/opsz.css';
 import '@fontsource-variable/figtree';
 import '@fontsource-variable/jetbrains-mono';
@@ -9,17 +10,19 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { fitToKeyboard } from '@/activity/keyboard';
-import { setApiBase } from '@/config';
-import { ActivityApp, API_BASE } from '@/editor/hosts/activity';
+import { ActivityApp, API_BASE, STUDIO_API_BASE } from '@/activity/ActivityShell';
+import { STUDIO_HALF_PATH } from '@/activity/shell';
+import { setApiBase, setStudioApiBase } from '@/config';
 import { DEFAULT_LANGUAGE, languageFromLocale } from '@/i18n';
 import { loadDashboardText, loadDictionary, setActiveLanguage } from '@/i18n/translate';
 import { applyActivityMotion } from '@/lib/activityPrefs';
 
 
-// This page inside the Activity's own games iframe (src/activity/shell.ts `GAMES_HALF_PATH`): the developer portal has
-// no URL mapping `/games` → `notsogames.com/activity`, so Discord's `/` mapping served notsobot.com's page at /games/
-// instead of the games half. Started anyway it would only send Discord a handshake of its own, which Discord ignores
-// from a second page, and time out (seen 2026-11-27). Says what's missing instead
+// This page inside one of the Activity's own iframes (src/activity/shell.ts `GAMES_HALF_PATH`, `STUDIO_HALF_PATH`): the
+// developer portal has no URL mapping `/games` → `notsogames.com/activity` (or `/studio` → `notsostudio.com/activity`),
+// so Discord's `/` mapping served notsobot.com's page there instead of the half. Started anyway it would only send
+// Discord a handshake of its own, which Discord ignores from a second page, and time out (seen 2026-11-27). Says what's
+// missing instead
 function insideOwnShell(): boolean {
   try {
     return window.parent !== window && Boolean(window.parent.__nsbActivityShell);
@@ -29,8 +32,10 @@ function insideOwnShell(): boolean {
   }
 }
 
-function showMissingGamesMapping(): void {
-  console.warn('[editor activity] notsobot.com\'s page loaded as the games half: the URL mapping /games → notsogames.com/activity is missing');
+function showMissingHalfMapping(): void {
+  const studio = window.location.pathname.startsWith(STUDIO_HALF_PATH);
+  const mapping = (studio) ? '/studio → notsostudio.com/activity' : '/games → notsogames.com/activity';
+  console.warn(`[editor activity] notsobot.com's page loaded as the ${(studio) ? 'studio' : 'games'} half: the URL mapping ${mapping} is missing`);
   const root = document.getElementById('root');
   if (!root) {
     return;
@@ -39,10 +44,10 @@ function showMissingGamesMapping(): void {
   box.className = 'flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center';
   const title = document.createElement('p');
   title.className = 'text-lg font-semibold text-white';
-  title.textContent = 'The games couldn’t load.';
+  title.textContent = (studio) ? 'The editor couldn’t load.' : 'The games couldn’t load.';
   const detail = document.createElement('p');
   detail.className = 'max-w-md font-mono text-xs text-subtle';
-  detail.textContent = 'This Activity’s URL mapping /games → notsogames.com/activity is missing (Discord Developer Portal → Activities → URL Mappings).';
+  detail.textContent = `This Activity’s URL mapping ${mapping} is missing (Discord Developer Portal → Activities → URL Mappings).`;
   box.append(title, detail);
   root.replaceChildren(box);
 }
@@ -50,12 +55,13 @@ function showMissingGamesMapping(): void {
 
 async function start(): Promise<void> {
   if (insideOwnShell()) {
-    showMissingGamesMapping();
+    showMissingHalfMapping();
     return;
   }
   // the site's api client (the Server and Your settings' dashboard pages) through Discord's proxy, like the Activity's own
-  // requests
+  // requests, and its studio surface (their files, fonts and jobs) through the `/studio-api` mapping
   setApiBase(API_BASE);
+  setStudioApiBase(STUDIO_API_BASE);
   // the Activity settings' Less motion, before anything animates
   applyActivityMotion();
   // a phone's keyboard: the page fits what's left above it
@@ -91,12 +97,31 @@ async function start(): Promise<void> {
     );
     return;
   }
-  // dev mocks only: `/activity?mockRooms=1` renders the Editor room browser & room controls without Discord
-  if (import.meta.env.DEV && import.meta.env.VITE_DASHBOARD_MOCKS === 'true' && params.has('mockRooms')) {
-    const { ActivityRoomsMockApp } = await import('@/mocks/activityRooms');
+  // dev mocks only: `/activity?mockShell=1` is the mode choice over a fake shell, Edit opening the studio half's frame
+  // (src/mocks/activityShell.tsx)
+  if (import.meta.env.DEV && import.meta.env.VITE_DASHBOARD_MOCKS === 'true' && params.has('mockShell')) {
+    const { ActivityShellMockApp } = await import('@/mocks/activityShell');
     createRoot(document.getElementById('root')!).render(
       <StrictMode>
-        <ActivityRoomsMockApp/>
+        <ActivityShellMockApp/>
+      </StrictMode>,
+    );
+    return;
+  }
+  // dev mocks only: `/activity?mockPip=choice|studio_frame|games_frame|server_settings|user_settings` is the shell's small
+  // view (the corner window, a call's tile) on that screen with nothing of its own to say: its fallback
+  if (import.meta.env.DEV && import.meta.env.VITE_DASHBOARD_MOCKS === 'true' && params.has('mockPip')) {
+    const [ { PipView }, phases ] = await Promise.all([ import('@/activity/pip'), Promise.resolve({
+      choice: {kind: 'choice'},
+      studio_frame: {kind: 'studio_frame', launch: {screen: 'lobbies'}},
+      games_frame: {kind: 'games_frame', launch: {screen: 'tab'}},
+      server_settings: {kind: 'server_settings', guildId: '1100000000000000001'},
+      user_settings: {kind: 'user_settings'},
+    } as const) ]);
+    const phase = phases[params.get('mockPip') as keyof typeof phases] ?? phases.choice;
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <PipView phase={phase}/>
       </StrictMode>,
     );
     return;

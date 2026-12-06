@@ -36,6 +36,7 @@ export const ROOM_MAX_EDITORS = 10;
 // how long joining the group edit waits for the room before going ahead (saves over http still check the cap)
 const EDITING_WAIT = 8000;
 // the api's lobby lock codes (`EDITOR_LOBBY_LOCKED`, `EDITOR_LOBBY_PASSWORD_INVALID`)
+const UNKNOWN_EDITOR_DOCUMENT = 10043;
 const EDITOR_LOBBY_LOCKED = 50060;
 const EDITOR_LOBBY_PASSWORD_INVALID = 50061;
 const EDITOR_LOBBY_KICKED = 50062;
@@ -52,7 +53,7 @@ export type RoomCursor =
 // how often a moving pointer goes out (the last position always does)
 const CURSOR_INTERVAL = 66;
 
-export type EditingResult = {result: 'ok' | 'full' | 'locked' | 'wrong' | 'kicked' | 'gone', message?: string};
+export type EditingResult = {result: 'ok' | 'full' | 'locked' | 'wrong' | 'kicked' | 'gone' | 'timeout', message?: string};
 
 // a kick or close: done, or why not
 export type ModerationResult = {ok: true} | {ok: false, message: string};
@@ -62,6 +63,7 @@ export type RoomOp =
   | {op: 'remove', step_id: string}
   | {op: 'move', step_id: string, to: number}
   | {op: 'set_param', step_id: string, name: string, value: unknown}
+  | {op: 'set_params', step_id: string, values: Record<string, unknown>}
   | {op: 'toggle', step_id: string, hidden: boolean}
   | {op: 'replace', steps: Array<EditorStep>};
 
@@ -133,7 +135,7 @@ const FATAL_CLOSE_CODES = new Set([4001, 4003, 4004]);
 // what the connection log (./activityLog) leaves out: every few seconds or every edit, nothing a hang turns on
 // shared Linux's relays and cursors (notsogames.com-web src/activity-games/linux/share.ts) are its terminal output, typing
 // and screen frames, many a second: never in the owners' log
-const UNLOGGED_SENDS = new Set(['ping', 'cursor', 'lock', 'unlock', 'add', 'remove', 'move', 'set_param', 'toggle', 'replace', 'screen', 'linux_send', 'linux_cursor']);
+const UNLOGGED_SENDS = new Set(['ping', 'cursor', 'lock', 'unlock', 'add', 'remove', 'move', 'set_param', 'set_params', 'toggle', 'replace', 'screen', 'linux_send', 'linux_cursor']);
 const UNLOGGED_EVENTS = new Set(['pong', 'cursor', 'lock', 'unlock', 'document', 'members', 'lobby_edited', 'render', 'linux.data', 'linux.cursor']);
 
 // the socket's last close, until it's open again
@@ -407,10 +409,10 @@ export class EditorRoom {
   }
 
   // a stack op, its `op_id` comes back on the document (or error) it caused
-  sendOp(op: RoomOp): string {
+  sendOp(op: RoomOp, documentId?: string): string {
     const opId = newOpId();
     // the lobby it's for, the api refuses ops on any other
-    this.send({...op, op_id: opId, document_id: this.editingDocument});
+    this.send({...op, op_id: opId, document_id: documentId ?? this.editingDocument});
     return opId;
   }
 
@@ -453,7 +455,9 @@ export class EditorRoom {
         done = true;
         window.clearTimeout(timer);
       }};
-      const timer = window.setTimeout(() => waiter.finish({result: 'ok'}), EDITING_WAIT);
+      const timer = window.setTimeout(() => {
+        waiter.finish((password !== undefined || invite !== undefined) ? {result: 'timeout'} : {result: 'ok'});
+      }, EDITING_WAIT);
       this.editingWaiters.push(waiter);
       this.send({op: 'editing', document_id: documentId, password, invite});
     });
@@ -638,9 +642,13 @@ export class EditorRoom {
         return;
       }
       this.heardAt = performance.now();
+      const raw = typeof message.data === 'string' ? message.data : '';
+      if (!raw || raw.length > 4 * 1024 * 1024) {
+        return;
+      }
       let event: RoomEvent | RoomGameMessage;
       try {
-        const decoded = decodeFrame(JSON.parse(String(message.data)));
+        const decoded = decodeFrame(JSON.parse(raw));
         if (!decoded) {
           return;
         }
@@ -847,8 +855,13 @@ export class EditorRoom {
         }
         break;
       }
-      case 'document':
       case 'error':
+        if (event.code === UNKNOWN_EDITOR_DOCUMENT || event.code === EDITOR_LOBBY_KICKED) {
+          this.wantEditing = null;
+          this.editingDocument = null;
+        }
+        break;
+      case 'document':
       case 'lobby_edited':
       case 'lobby_updated':
       case 'render':

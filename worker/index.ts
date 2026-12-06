@@ -21,15 +21,13 @@ import { ANALYTICS_BEFORE_SEND, encodeSource, SOURCE_CODE_PARAM } from '../src/l
 import { enabledCommandVariants } from '../src/lib/commandAvailability';
 import { commandTypeFromPath, compareCommandTypes } from '../src/lib/commandPaths';
 import { renderApp, type RenderedPage } from '../src/entry-server';
-import { LOCAL_SITE_HOSTS, REDIRECT_HOSTS, SITE_HOSTS, SiteIds } from '../src/sites';
+import { counterpartOrigin, LOCAL_SITE_HOSTS, REDIRECT_HOSTS, SITE_HOSTS, SiteIds, STUDIO_SITE_URL } from '../src/sites';
 import { DEFAULT_LANGUAGE, LANGUAGE_PREFIXES, languagePath, Languages, splitLanguagePath, type Language } from '../src/i18n/languages';
 import { Layout as EnglishLayout } from '../src/i18n/locales/en/layout';
 import { Layout as SpanishLayout } from '../src/i18n/locales/es/layout';
 import { Layout as PortugueseLayout } from '../src/i18n/locales/pt/layout';
 import { Tags as SpanishTags } from '../src/i18n/locales/es/tags';
 import { Tags as PortugueseTags } from '../src/i18n/locales/pt/tags';
-import type { HubTemplate } from '../src/editor/hub/types';
-import type { EditorCatalogue, EditorTemplate } from '../src/editor/types';
 import { Routes, TAG_ADD_PARAM, TAG_ADD_VALUE } from '../src/routes';
 import { PAGES, pageTitle, SITE_NAME, type PageKey, type PageMeta } from '../src/seo';
 import { localizedPage } from '../src/seoTranslations';
@@ -59,7 +57,7 @@ const UMAMI_SCRIPT_URL = 'https://oasis.notsocompany.com/drink.js';
 
 // pages the worker renders with react (src/entry-server.tsx) for the browser to hydrate, plus the not-found page.
 // every other page gets renderStaticBody until the browser renders it. most left out show data from the api, which
-// the worker doesn't load for them yet, so they would only render their loading state. CHANGELOG and TAG_DOCS(_MEDIASCRIPT)
+// the worker doesn't load for them yet, so they would only render their loading state. CHANGELOG and TAG_DOCS
 // show everything at once (~1 MB of html, 8-11 ms of cpu on an M-series mac), which needs the paid plan's cpu limit
 const SERVER_RENDERED_PAGES: ReadonlySet<string> = new Set<PageKey>([
   'HOME',
@@ -67,12 +65,10 @@ const SERVER_RENDERED_PAGES: ReadonlySet<string> = new Set<PageKey>([
   'PREMIUM',
   'CHANGELOG',
   'TAG_DOCS',
-  'TAG_DOCS_MEDIASCRIPT',
   'LEGAL_PRIVACY',
   'LEGAL_TERMS_OF_SERVICE',
-  // static text from src/content/guides, a few kB each
+  // static text from src/content/guides
   'GUIDES',
-  'GUIDE_MEDIA_EDITOR',
 ]);
 
 interface Embed {
@@ -104,10 +100,6 @@ type DiscordContainer = {type: 17, accent_color: number, components: Array<Disco
 // the option, so the embed shows the id to paste into it (`/tag show` also suggests tags linked in the channel)
 const TAG_GET_COMMAND_ID = 'tag.add';
 const TAG_SHOW_COMMAND_ID = 'tag.show';
-// the bot's `/editor` (notsobot.ts src/commands/interactions/slash/editor.ts), its `template` option takes the code
-const EDITOR_COMMAND_ID = 'editor';
-// a template link's code (notsobot.ts src/utils/editoractivity.ts TEMPLATE_CODE)
-const EDITOR_TEMPLATE_CODE = /^[A-Za-z]{1,12}$/;
 
 // discord drops the whole component embed past this, the og tags are used instead
 const COMPONENT_EMBED_MAX_BYTES = 3000;
@@ -151,11 +143,6 @@ interface EmbedText {
   usage: {prefix: string, mention: string, slash: string, userApp: string, messageApp: string, userMenu: string, messageMenu: string},
   commandFallback: (type: string) => string,
   commandSiteName: string,
-  // `editor` is a mention or code
-  templateHowTo: (editor: string, code: string) => string,
-  effects: (count: number) => string,
-  openEditor: string,
-  templateSiteName: string,
 }
 
 function countOf(language: Language, count: number, one: string, other: string): string {
@@ -220,10 +207,6 @@ const EMBED_TEXT: Readonly<Record<Language, EmbedText>> = {
     },
     commandFallback: (type) => `A NotSoBot ${type.toLowerCase()}.`,
     commandSiteName: `${SITE_NAME} Commands`,
-    templateHowTo: (editor, code) => `-# Run ${editor} with \`${code}\` as the template, or`,
-    effects: (count) => countOf(Languages.ENGLISH, count, 'effect', 'effects'),
-    openEditor: 'Open in Studio Editor',
-    templateSiteName: 'NotSoStudio · Studio Editor',
   },
   [Languages.SPANISH]: {
     ...tagLabels(SpanishTags),
@@ -251,10 +234,6 @@ const EMBED_TEXT: Readonly<Record<Language, EmbedText>> = {
     },
     commandFallback: (type) => `Un ${type.charAt(0).toLowerCase()}${type.slice(1)} de ${SITE_NAME}.`,
     commandSiteName: `Comandos de ${SITE_NAME}`,
-    templateHowTo: (editor, code) => `-# Usa ${editor} con \`${code}\` como plantilla, o`,
-    effects: (count) => countOf(Languages.SPANISH, count, 'efecto', 'efectos'),
-    openEditor: 'Abrir en Studio Editor',
-    templateSiteName: 'NotSoStudio · Studio Editor',
   },
   [Languages.PORTUGUESE]: {
     ...tagLabels(PortugueseTags),
@@ -282,10 +261,6 @@ const EMBED_TEXT: Readonly<Record<Language, EmbedText>> = {
     },
     commandFallback: (type) => `Um ${type.charAt(0).toLowerCase()}${type.slice(1)} do ${SITE_NAME}.`,
     commandSiteName: `Comandos do ${SITE_NAME}`,
-    templateHowTo: (editor, code) => `-# Use ${editor} com \`${code}\` como modelo, ou`,
-    effects: (count) => countOf(Languages.PORTUGUESE, count, 'efeito', 'efeitos'),
-    openEditor: 'Abrir no Studio Editor',
-    templateSiteName: 'NotSoStudio · Studio Editor',
   },
 };
 
@@ -384,159 +359,6 @@ function tagEmbed(
     siteName: words.tagSiteName,
     image,
     components,
-  };
-}
-
-
-// a shared template, null for a bad or unknown code (or while the api only answers logged in)
-async function fetchEditorTemplate(env: Env, code: string): Promise<EditorTemplate | null> {
-  if (!EDITOR_TEMPLATE_CODE.test(code)) {
-    return null;
-  }
-  return fetchApi<EditorTemplate>(env, `/editor/templates/${code}`, {}, 60);
-}
-
-
-async function fetchHubTemplate(env: Env, code: string): Promise<HubTemplate | null> {
-  if (!EDITOR_TEMPLATE_CODE.test(code)) {
-    return null;
-  }
-  return fetchApi<HubTemplate>(env, `/editor/hub/${code}`, {}, 60);
-}
-
-
-const EDITOR_CATALOGUE_CACHE_TTL = 5 * 60;
-const EDITOR_CATALOGUE_REFRESH_HOLD = 10;
-let cachedCatalogue: {catalogue: EditorCatalogue, expires: number} | null = null;
-
-async function loadEditorCatalogue(env: Env): Promise<EditorCatalogue | null> {
-  const catalogue = await fetchApi<EditorCatalogue>(env, '/editor/effects', {}, EDITOR_CATALOGUE_CACHE_TTL);
-  if (!catalogue || !Array.isArray(catalogue.effects)) {
-    return null;
-  }
-  cachedCatalogue = {catalogue, expires: Date.now() + EDITOR_CATALOGUE_CACHE_TTL * 1000};
-  return catalogue;
-}
-
-async function fetchEditorCatalogue(env: Env, context: ExecutionContext | null): Promise<EditorCatalogue | null> {
-  if (cachedCatalogue && Date.now() < cachedCatalogue.expires) {
-    return cachedCatalogue.catalogue;
-  }
-  if (!cachedCatalogue || !context) {
-    return loadEditorCatalogue(env);
-  }
-  cachedCatalogue.expires = Date.now() + EDITOR_CATALOGUE_REFRESH_HOLD * 1000;
-  context.waitUntil(loadEditorCatalogue(env));
-  return cachedCatalogue.catalogue;
-}
-
-
-// a template's effects in order, by their names in the catalogue (english, it has no translations). its id when the
-// catalogue didn't load or no longer has it
-function templateEffectNames(template: EditorTemplate, catalogue: EditorCatalogue | null): Array<string> {
-  const names = new Map((catalogue?.effects ?? []).map((effect) => [ effect.id, effect.name ]));
-  return template.steps.filter((step) => !step.hidden).map((step) => names.get(step.effect) ?? step.effect);
-}
-
-
-// like a directory tag's: name, effects, stats, then how to use it in discord beside a button that opens it on the site.
-// the thumbnail is the first effect's preview from the commands page, the template itself has no media
-function templateEmbed(
-  env: Env,
-  language: Language,
-  template: EditorTemplate,
-  catalogue: EditorCatalogue | null,
-  editorMention: string | null,
-): Embed {
-  const words = EMBED_TEXT[language];
-  const name = template.name.trim();
-  const effects = templateEffectNames(template, catalogue);
-  const stats = [
-    ...(template.locked && template.steps.length === 0 ? [] : [words.effects(effects.length)]),
-    words.uses(template.uses),
-    words.by(template.user.username),
-  ];
-  const effectList = truncate(effects.join(' → '), EMBED_DESCRIPTION_MAX_LENGTH);
-
-  const firstVisible = template.steps.find((step) => !step.hidden);
-  const thumbnail = catalogue?.effects.find((effect) => effect.id === firstVisible?.effect)?.thumbnail;
-  const image = (thumbnail?.mimetype.startsWith('image/')) ? thumbnail.url : null;
-
-  const text: Array<DiscordTextDisplay> = [{type: 10, content: `## ${escapeMarkdown(name)}`}];
-  if (effectList) {
-    text.push({type: 10, content: escapeMarkdown(effectList)});
-  }
-  text.push({type: 10, content: `-# ${escapeMarkdown(stats.join(' • '))}`});
-
-  const openUrl = new URL(languagePath(language, Routes.EDITOR_TEMPLATE.replace(':templateCode', template.code)), `https://${env.SITE_DOMAIN}`);
-  openUrl.searchParams.set(SOURCE_CODE_PARAM, encodeSource('embed-template'));
-
-  return {
-    meta: {
-      title: name,
-      description: [ effectList || null, stats.join(' • ') ].filter(Boolean).join('\n\n'),
-    },
-    siteName: words.templateSiteName,
-    image,
-    components: {
-      type: 17,
-      accent_color: EMBED_ACCENT_COLOR,
-      components: [
-        ...((image) ? [{type: 9, components: text, accessory: {type: 11, media: {url: image}}} as const] : text),
-        {
-          type: 9,
-          components: [{type: 10, content: words.templateHowTo(editorMention ?? '`/editor`', template.code)}],
-          accessory: {type: 2, style: 5, label: words.openEditor, url: openUrl.toString()},
-        },
-      ],
-    },
-  };
-}
-
-
-function hubTemplateEmbed(
-  env: Env,
-  language: Language,
-  item: HubTemplate,
-  catalogue: EditorCatalogue | null,
-  editorMention: string | null,
-): Embed {
-  const words = EMBED_TEXT[language];
-  const name = item.name.trim();
-  const names = new Map((catalogue?.effects ?? []).map((effect) => [ effect.id, effect.name ]));
-  const effectList = truncate(item.effects.map((id) => names.get(id) ?? id).join(' → '), EMBED_DESCRIPTION_MAX_LENGTH);
-  const summary = item.description?.trim() ? truncate(item.description.trim(), EMBED_DESCRIPTION_MAX_LENGTH) : effectList;
-  const stats = [ words.effects(item.step_count), words.uses(item.uses), words.by(item.user.username) ];
-  const image = (item.preview?.mimetype.startsWith('image/')) ? item.preview.url : null;
-
-  const text: Array<DiscordTextDisplay> = [{type: 10, content: `## ${escapeMarkdown(name)}`}];
-  if (summary) {
-    text.push({type: 10, content: escapeMarkdown(summary)});
-  }
-  text.push({type: 10, content: `-# ${escapeMarkdown(stats.join(' • '))}`});
-
-  const openUrl = new URL(languagePath(language, Routes.EDITOR_HUB_ITEM.replace(':templateCode', item.code)), `https://${env.SITE_DOMAIN}`);
-  openUrl.searchParams.set(SOURCE_CODE_PARAM, encodeSource('embed-template'));
-
-  return {
-    meta: {
-      title: name,
-      description: [ summary || null, stats.join(' • ') ].filter(Boolean).join('\n\n'),
-    },
-    siteName: words.templateSiteName,
-    image,
-    components: {
-      type: 17,
-      accent_color: EMBED_ACCENT_COLOR,
-      components: [
-        ...((image) ? [{type: 9, components: text, accessory: {type: 11, media: {url: image}}} as const] : text),
-        {
-          type: 9,
-          components: [{type: 10, content: words.templateHowTo(editorMention ?? '`/editor`', item.code)}],
-          accessory: {type: 2, style: 5, label: words.openEditor, url: openUrl.toString()},
-        },
-      ],
-    },
   };
 }
 
@@ -714,6 +536,10 @@ const FRAME_POLICY = 'frame-ancestors \'none\'; object-src \'none\'; base-uri \'
 // into Content-Security-Policy (and add a report endpoint to hear about breakage)
 // cloudflare turnstile (the captcha on the report forms when logged out) loads its script and renders in an iframe
 const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
+// the api's studio surface (src/config.ts `studioApiBase`): the dashboard's files, fonts and jobs, and the editor's
+// access and effects, fetched from notsostudio.com/api (beta's from beta's). Fetched only, the files themselves load
+// from cdn.nsb.gg and a font's file and thumbnail come back as blobs
+const STUDIO_API_ORIGINS = [STUDIO_SITE_URL, STUDIO_SITE_URL.replace('https://', 'https://beta.')].join(' ');
 const CONTENT_POLICY = [
   'default-src \'self\'',
   `script-src 'self' ${new URL(UMAMI_SCRIPT_URL).origin} ${TURNSTILE_ORIGIN}`,
@@ -721,7 +547,7 @@ const CONTENT_POLICY = [
   'font-src \'self\'',
   'img-src \'self\' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://cdn.nsb.gg',
   'media-src \'self\' blob: https://cdn.nsb.gg https://cdn.discordapp.com https://cdn.opus.rip',
-  `connect-src 'self' https://cdn.nsb.gg https://cdn.discordapp.com ${new URL(UMAMI_SCRIPT_URL).origin}`,
+  `connect-src 'self' ${STUDIO_API_ORIGINS} https://cdn.nsb.gg https://cdn.discordapp.com ${new URL(UMAMI_SCRIPT_URL).origin}`,
   `frame-src ${TURNSTILE_ORIGIN}`,
   'form-action \'self\'',
 ].join('; ');
@@ -931,24 +757,6 @@ async function renderPage(request: Request, env: Env, context: ExecutionContext 
           tagShow: slashCommandMention(commands?.find((command) => command.id === TAG_SHOW_COMMAND_ID)),
         });
       }
-    } else if (page?.meta === PAGES.EDITOR_TEMPLATE) {
-      const [ template, catalogue, commands ] = await Promise.all([
-        fetchEditorTemplate(env, segments[3] ?? ''),
-        fetchEditorCatalogue(env, context),
-        fetchCommands(env, context, language),
-      ]);
-      if (template) {
-        embed = templateEmbed(env, language, template, catalogue, slashCommandMention(commands?.find((command) => command.id === EDITOR_COMMAND_ID)));
-      }
-    } else if (page?.meta === PAGES.EDITOR_HUB_ITEM) {
-      const [ hubItem, catalogue, commands ] = await Promise.all([
-        fetchHubTemplate(env, segments[3] ?? ''),
-        fetchEditorCatalogue(env, context),
-        fetchCommands(env, context, language),
-      ]);
-      if (hubItem) {
-        embed = hubTemplateEmbed(env, language, hubItem, catalogue, slashCommandMention(commands?.find((command) => command.id === EDITOR_COMMAND_ID)));
-      }
     } else if (page?.meta === PAGES.COMMAND || page?.meta === PAGES.COMMAND_TYPE) {
       let commandId = segments[2] ?? '';
       try {
@@ -1079,6 +887,22 @@ async function renderPage(request: Request, env: Env, context: ExecutionContext 
 }
 
 
+// The pages that moved to notsostudio.com (domain-split-plan.md decisions 2-4): the media editor and everything under
+// it (its template hub, documents, template links), the MediaScript docs and the media editor's guide, in every
+// language (`/es/editor/...`). Their links are posted where nobody can edit them, so they get a 301 to the same path and
+// query on the studio site in the same environment: production's for production's, beta's for beta's, the studio's dev
+// server for a dev server (src/sites.ts). The fragment is the browser's, a `#ms-caption` stays on the new url
+const MOVED_TO_STUDIO = /^\/(?:editor(?:\/.*)?|docs\/mediascript\/*|guides\/media-editor\/*)$/i;
+
+function studioRedirect(url: URL): ApiRedirect | null {
+  if (!MOVED_TO_STUDIO.test(splitLanguagePath(url.pathname).path)) {
+    return null;
+  }
+  const origin = counterpartOrigin(url.origin, SiteIds.STUDIO) ?? STUDIO_SITE_URL;
+  return new ApiRedirect(`${origin}${url.pathname}${url.search}`, {status: 301});
+}
+
+
 const router = new FetchRouter();
 
 // notsobot.com's hosts (src/sites.ts). production's routes catch every subdomain of notsobot.com (wrangler.jsonc),
@@ -1105,13 +929,17 @@ for (const host of [...SITE_HOSTS[SiteIds.NOTSOBOT], ...LOCAL_SITE_HOSTS[SiteIds
   }, {priority: 1});
 
   // the Discord Activity's shell page (its url mapping in the developer portal). Its games are notsogames.com's, in
-  // an iframe at /games/ (the url mapping `/games` → notsogames.com/activity)
+  // an iframe at /games/ (the url mapping `/games` → notsogames.com/activity), and its editor notsostudio.com's, at
+  // /studio/ (`/studio` → notsostudio.com/activity)
   domain.route(['/activity', '/activity/:path...'], [HttpMethods.GET, HttpMethods.HEAD], (event) => {
     return serveActivity(event.request, getEnv(event));
   }, {priority: 1});
 
-  // every other path, the routes above win by priority (a catch-all listing every method would otherwise sort first)
-  domain.route('/:path...', '*', (event) => renderPage(event.request, getEnv(event), event.context, NOTSOBOT_SITE));
+  // every other path, the routes above win by priority (a catch-all listing every method would otherwise sort first).
+  // What moved to notsostudio.com is redirected there first
+  domain.route('/:path...', '*', (event) => {
+    return studioRedirect(event.url) ?? renderPage(event.request, getEnv(event), event.context, NOTSOBOT_SITE);
+  });
   router.addRouter(domain);
 }
 

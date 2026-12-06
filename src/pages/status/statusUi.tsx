@@ -19,7 +19,7 @@ const VIEW_PATHS: Readonly<Record<StatusView, string>> = {
 };
 
 
-// the status pages' switcher, like the docs' TagScript/MediaScript one
+// the status pages' switcher
 export function StatusSwitcher() {
   const { t } = useI18n();
   const navigate = useNavigate();
