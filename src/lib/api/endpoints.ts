@@ -257,4 +257,4 @@ export function guildEndpoints(scope: GuildScope, guildId: string) {
 
 
 // the owner Stats page's sections, a route each so they load on their own
-export type AdminStatsArea = 'api' | 'commands' | 'content' | 'files' | 'growth' | 'moderation' | 'premium' | 'uploads';
+export type AdminStatsArea = 'activity-launches' | 'ai' | 'api' | 'commands' | 'content' | 'files' | 'growth' | 'jobs' | 'moderation' | 'premium' | 'referrals' | 'tools' | 'uploads';

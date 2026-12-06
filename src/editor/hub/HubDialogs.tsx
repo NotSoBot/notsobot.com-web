@@ -1,7 +1,8 @@
-import { Check, LogIn } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useId, useState } from 'react';
 
 import { DialogError } from '@/components/ui/DialogError';
+import { DiscordLogo } from '@/components/ui/DiscordLogo';
 import { Modal } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/Spinner';
 import { useI18n } from '@/i18n';
@@ -22,7 +23,7 @@ export function HubLoginDialog({ intent, onLogin, onClose }: {intent: HubLoginIn
   const { t } = useI18n();
   const titleId = useId();
   return (
-    <Modal labelledBy={titleId} onClose={onClose} className='max-w-md'>
+    <Modal anchor='top' labelledBy={titleId} onClose={onClose} className='max-w-md'>
       <div className='flex flex-col gap-4 p-5 sm:p-6'>
         <div>
           <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>{t(`hub.login.${intent}_title`)}</h2>
@@ -30,8 +31,8 @@ export function HubLoginDialog({ intent, onLogin, onClose }: {intent: HubLoginIn
         </div>
         <div className='flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
           <button type='button' className='btn btn-secondary' onClick={onClose}>{t('common.cancel')}</button>
-          <button type='button' className='btn btn-primary' onClick={onLogin} data-autofocus>
-            <LogIn aria-hidden className='size-4'/>{t('hub.login.button')}
+          <button type='button' className='btn btn-discord' onClick={onLogin} data-autofocus>
+            <DiscordLogo aria-hidden className='size-4'/>{t('hub.login.button')}
           </button>
         </div>
       </div>
@@ -53,7 +54,7 @@ export function HubReportDialog({ host, template, onClose }: {host: Pick<EditorH
   const [ error, setError ] = useState<string | null>(null);
 
   return (
-    <Modal labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-md'>
+    <Modal anchor='top' labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-md'>
       {(sent) ? (
         <div data-state='sent' className='flex flex-col gap-4 p-5 sm:p-6'>
           <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>{t('hub.report.title', {name: template.name})}</h2>

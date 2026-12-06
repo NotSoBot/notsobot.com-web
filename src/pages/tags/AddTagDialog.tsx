@@ -159,7 +159,7 @@ export function AddTagDialog({ tag, verified, onClose }: {tag: Pick<Tag, 'id' | 
                       <button
                         type='button'
                         className='cursor-pointer text-brand-text hover:underline'
-                        onClick={() => login(undefined, {scopes: ['guilds']})}
+                        onClick={() => login('tag-add-servers', undefined, {scopes: ['guilds']})}
                       >
                         {t('tags.add.allow')}
                       </button>
@@ -175,7 +175,7 @@ export function AddTagDialog({ tag, verified, onClose }: {tag: Pick<Tag, 'id' | 
                   <button
                     type='button'
                     className='cursor-pointer text-brand-text hover:underline'
-                    onClick={() => login(undefined, {scopes: ['guilds']})}
+                    onClick={() => login('tag-add-servers', undefined, {scopes: ['guilds']})}
                   >
                     {t('tags.add.allow')}
                   </button>

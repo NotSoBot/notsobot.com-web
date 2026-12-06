@@ -3454,6 +3454,28 @@ route('GET', '/admin/stats/commands', (_match, { query }) => {
     duration: {count: Math.round(count * 0.98), p50: 840, p95: 9_600},
     edited: Math.round(count * 0.018),
     tip: {shown: Math.round(count * 0.021), users: Math.round(count / 60), switched: Math.round(count / 410)},
+    components: {
+      count: Math.round(count * 0.31),
+      auto_embed_undo: {poster: Math.round(count * 0.0016), other: Math.round(count * 0.0004)},
+      top: ([
+        ['game.flag', 'play-again', 0.06], ['music-controls', 'skip', 0.05], ['tag.list', 'next', 0.04], ['music-controls', 'pause', 0.03],
+        ['help', 'page', 0.02], ['stale', '', 0.012], ['auto-embed-undo', 'poster', 0.0016], ['music-controls', 'queue', 0.0012],
+        ['auto-embed-undo', 'other', 0.0004], ['ai', '', 0.0003],
+      ] as Array<[string, string, number]>).map(([ name, detail, share ]) => ({name, detail, count: Math.round(count * share)})),
+    },
+    unknown_commands: {
+      count: Math.round(count * 0.045),
+      top: ([['hi', 0.006], ['play', 0.004], ['rank', 0.003], ['magic', 0.002], ['ban', 0.0018], ['help me', 0], ['p', 0.0012], ['skip', 0.001], ['daily', 0.0009], ['lyrics', 0.0007]] as Array<[string, number]>)
+        .filter(([ , share ]) => share)
+        .map(([ word, share ]) => ({word, count: Math.round(count * share)})),
+    },
+    upsells: {
+      count: Math.round(count * 0.012),
+      top: ([
+        ['job_queue', 'magik', 0.004], ['file_size', 'download', 0.003], ['command', 'imagine', 0.002], ['job_time', 'deepfry', 0.0012],
+        ['credits', 'ai', 0.0008], ['music_premium_server', 'music.stay', 0.0004], ['download_quality', 'download', 0.0003],
+      ] as Array<[string, string, number]>).map(([ feature, command, share ]) => ({feature, command, count: Math.round(count * share)})),
+    },
   };
 });
 
@@ -3531,6 +3553,53 @@ route('GET', '/admin/stats/growth', (_match, { query }) => {
   };
 });
 
+route('GET', '/admin/stats/referrals', (_match, { query }) => {
+  requireBotOwner();
+  const { days, starts_at, dates } = statsWindow(query);
+  const referralSeries = dates.map((date) => {
+    const staged = daily(date, 'ref-staged', 26);
+    const completed = Math.min(staged, daily(date, 'ref-completed', 14));
+    return {date, staged, completed};
+  });
+  const promoSeries = dates.map((date) => ({date, claims: daily(date, 'promo-claims', 38)}));
+  const windowStaged = sumOf(referralSeries, (x) => x.staged);
+  const windowCompleted = sumOf(referralSeries, (x) => x.completed);
+  const windowClaims = sumOf(promoSeries, (x) => x.claims);
+  return {
+    days,
+    starts_at,
+    referrals: {
+      total_staged: windowStaged + 412,
+      pending: 184,
+      completed: windowCompleted + 228,
+      window_staged: windowStaged,
+      window_completed: windowCompleted,
+      referred_tickets: windowCompleted * 100,
+      referrer_tickets: Math.round(windowCompleted * 0.88) * 100,
+      top_games: [
+        {game: 'pool', count: Math.max(1, Math.round(windowCompleted * 0.28))},
+        {game: 'drop_four', count: Math.max(1, Math.round(windowCompleted * 0.21))},
+        {game: 'poker', count: Math.max(1, Math.round(windowCompleted * 0.16))},
+        {game: 'darts', count: Math.max(1, Math.round(windowCompleted * 0.12))},
+        {game: 'blackjack', count: Math.max(1, Math.round(windowCompleted * 0.09))},
+      ],
+      series: referralSeries,
+    },
+    promos: {
+      total_claims: windowClaims + 640,
+      window_claims: windowClaims,
+      unique_users: Math.max(1, Math.round(windowClaims * 0.92)),
+      tickets_granted: windowClaims * 100,
+      campaigns: [
+        {slug: 'discord_play', active: true, total_claims: Math.round(windowClaims * 0.72) + 490, window_claims: Math.round(windowClaims * 0.72), tickets_granted: Math.round(windowClaims * 0.72) * 100},
+        {slug: 'launch_pin', active: true, total_claims: Math.round(windowClaims * 0.22) + 90, window_claims: Math.round(windowClaims * 0.22), tickets_granted: Math.round(windowClaims * 0.22) * 25},
+        {slug: 'winter_beta', active: false, total_claims: Math.round(windowClaims * 0.06) + 60, window_claims: Math.round(windowClaims * 0.06), tickets_granted: Math.round(windowClaims * 0.06) * 50},
+      ],
+      series: promoSeries,
+    },
+  };
+});
+
 route('GET', '/admin/stats/premium', (_match, { query }) => {
   requireBotOwner();
   const { days, starts_at, dates } = statsWindow(query);
@@ -3557,6 +3626,12 @@ route('GET', '/admin/stats/premium', (_match, { query }) => {
     series,
     events: [['start', 11], ['upgrade', 2], ['downgrade', 1], ['end', 7], ['purchase', 13], ['cancel', 6], ['resume', 0], ['refund', 1]]
       .map(([ kind, perDay ]) => ({kind: kind as string, count: Math.round((perDay as number) * days * 1.04), users: (perDay as number) * days})),
+    slot_events: [['add', 'ok', 9], ['remove', 'ok', 4], ['add', 'limit', 2], ['remove', 'cooldown', 1], ['add', 'not_plus', 1], ['add', 'already', 0.3]]
+      .map(([ kind, result, perDay ]) => {
+        const count = Math.round((perDay as number) * days);
+        return {kind: kind as string, result: result as string, count, users: Math.round(count * 0.8), servers: Math.round(count * 0.9)};
+      })
+      .filter((item) => item.count),
   };
 });
 
@@ -3634,6 +3709,265 @@ route('GET', '/admin/stats/content', (_match, { query }) => {
       new: 1,
       disabled: state.applications.filter((item) => item.flags & 2).length,
     },
+  };
+});
+
+
+// the growth metrics' second tier: made up from the day count, shaped like `GET /admin/stats/ai`, `/jobs` and `/tools`
+route('GET', '/admin/stats/ai', (_match, { query }) => {
+  requireBotOwner();
+  const { days, starts_at, dates } = statsWindow(query);
+  const series = dates.map((date) => ({date, ok: daily(date, 'ai-ok', 21_400), failed: daily(date, 'ai-failed', 610)}));
+  const spentSeries = dates.map((date) => ({date, spent: daily(date, 'credits-spent', 96_000)}));
+  const count = sumOf(series, (x) => x.ok + x.failed);
+  const ok = sumOf(series, (x) => x.ok);
+  const spent = sumOf(spentSeries, (x) => x.spent);
+  const models = [['claude-haiku-5-5', 0.62], ['gemini-3-flash', 0.21], ['deepseek-v4', 0.11], ['grok-5-fast', 0.06]] as const;
+  return {
+    days,
+    starts_at,
+    generations: {
+      count,
+      ok,
+      users: Math.round(count * 0.11),
+      voice: Math.round(count * 0.04),
+      with_errors: Math.round(ok * 0.06),
+      latency_p50: 3_840,
+      latency_p95: 11_200,
+      tokens: {input: count * 2_100, cache_read: count * 7_900, cache_write: count * 600, output: count * 540, reasoning: count * 90},
+      results: [
+        {result: 'ok', error: '', count: ok, users: Math.round(ok * 0.11)},
+        {result: 'provider_error', error: 'APITimeoutError', count: Math.round((count - ok) * 0.45), users: Math.round((count - ok) * 0.4)},
+        {result: 'cancelled', error: 'CancelledError', count: Math.round((count - ok) * 0.3), users: Math.round((count - ok) * 0.28)},
+        {result: 'refusal', error: 'ApiError_400', count: Math.round((count - ok) * 0.2), users: Math.round((count - ok) * 0.15)},
+        {result: 'max_tokens', error: 'ApiError_400', count: Math.round((count - ok) * 0.05), users: Math.round((count - ok) * 0.05)},
+      ],
+      models: models.map(([ model, share ]) => ({
+        model,
+        count: Math.round(count * share),
+        ok: Math.round(ok * share),
+        tokens_input: Math.round(count * share * 10_600),
+        tokens_output: Math.round(count * share * 540),
+        latency_p95: 9_000 + Math.round(share * 6_000),
+      })),
+      repairs: [
+        {outcome: 'not_needed', count: Math.round(ok * 0.91)},
+        {outcome: 'improved', count: Math.round(ok * 0.06)},
+        {outcome: 'worse', count: Math.round(ok * 0.02)},
+        {outcome: 'failed', count: Math.round(ok * 0.01)},
+      ],
+      series,
+    },
+    credits: {
+      spent,
+      reasons: [['ai', 0.58], ['voice_reply', 0.14], ['tts', 0.12], ['music', 0.08], ['sfx', 0.05], ['tabletop_scene', 0.02], ['mediascript_tts', 0.01]]
+        .map(([ reason, share ]) => ({
+          reason: reason as string,
+          spent: Math.round(spent * (share as number)),
+          count: Math.round(spent * (share as number) / 4),
+          denied: Math.round(spent * (share as number) / 90),
+          users: Math.round(spent * (share as number) / 40),
+          servers: Math.round(spent * (share as number) / 400),
+        })),
+      parts: [
+        {scope: 'server', week: Math.round(spent * 0.12), rollover: Math.round(spent * 0.03), refill: 0},
+        {scope: 'user', week: Math.round(spent * 0.71), rollover: Math.round(spent * 0.09), refill: Math.round(spent * 0.05)},
+      ],
+      series: spentSeries,
+    },
+  };
+});
+
+route('GET', '/admin/stats/jobs', (_match, { query }) => {
+  requireBotOwner();
+  const { days, starts_at, dates } = statsWindow(query);
+  const codeSeries = dates.map((date) => ({date, ran: daily(date, 'code-ran', 3_900), failed: daily(date, 'code-failed', 130)}));
+  const jobSeries = dates.map((date) => ({
+    date, runs: daily(date, 'job-runs', 388_000), failures: daily(date, 'job-failures', 240), errors: daily(date, 'job-errors', 5_100),
+  }));
+  const count = sumOf(codeSeries, (x) => x.ran + x.failed);
+  const ran = sumOf(codeSeries, (x) => x.ran);
+  const languages = [['python', 0.48], ['javascript', 0.22], ['rust', 0.08], ['c', 0.07], ['go', 0.06], ['bash', 0.05], ['lua', 0.04]] as const;
+  const extractors = [['Youtube', 0.41], ['TikTok', 0.22], ['Instagram', 0.14], ['Twitter', 0.11], ['Generic', 0.08], ['Reddit', 0.04]] as const;
+  const downloads = days * 61_000;
+  return {
+    days,
+    starts_at,
+    code: {
+      count,
+      ok: Math.round(ran * 0.82),
+      error: Math.round(ran * 0.18),
+      timeout: Math.round((count - ran) * 0.8),
+      failed: Math.round((count - ran) * 0.2),
+      oom: Math.round(count * 0.004),
+      users: Math.round(count * 0.18),
+      took_p50: 640,
+      took_p95: 4_300,
+      languages: languages.map(([ language, share ]) => {
+        const total = Math.round(count * share);
+        return {
+          language, count: total, ok: Math.round(total * 0.8), error: Math.round(total * 0.17), timeout: Math.round(total * 0.025),
+          failed: Math.round(total * 0.005), oom: Math.round(total * 0.004), took_p95: (language === 'rust') ? 9_800 : 3_900,
+        };
+      }),
+      series: codeSeries,
+    },
+    jobs: {
+      functions: [['ImageGifResize', 0.3], ['VideoReverse', 0.22], ['AudioTTS', 0.18], ['MediaScript', 0.17], ['OrbBase', 0.13]].map(([ name, share ]) => ({
+        function: name as string,
+        runs: Math.round(sumOf(jobSeries, (x) => x.runs) * (share as number) / 3),
+        failures: Math.round(sumOf(jobSeries, (x) => x.failures) * (share as number)),
+        errors: Math.round(sumOf(jobSeries, (x) => x.errors) * (share as number)),
+      })),
+      reasons: [
+        {kind: 'error' as const, reason: 'MEDIA_TIMEOUT', count: Math.round(sumOf(jobSeries, (x) => x.errors) * 0.6)},
+        {kind: 'error' as const, reason: 'MEDIA_TOO_LARGE', count: Math.round(sumOf(jobSeries, (x) => x.errors) * 0.3)},
+        {kind: 'failure' as const, reason: 'killed_at_timeout', count: Math.round(sumOf(jobSeries, (x) => x.failures) * 0.55)},
+        {kind: 'failure' as const, reason: 'MemoryError', count: Math.round(sumOf(jobSeries, (x) => x.failures) * 0.3)},
+        {kind: 'failure' as const, reason: 'killed_9', count: Math.round(sumOf(jobSeries, (x) => x.failures) * 0.15)},
+      ],
+      series: jobSeries,
+    },
+    ytdlp: {
+      extractors: extractors.map(([ extractor, share ]) => ({
+        extractor, count: Math.round(downloads * share), ok: Math.round(downloads * share * ((extractor === 'Instagram') ? 0.81 : 0.95)),
+      })),
+      outcomes: [['ok', 0.93], ['content', 0.04], ['transient', 0.02], ['ip_flagged', 0.01]].map(([ outcome, share ]) => ({
+        outcome: outcome as string, count: Math.round(downloads * (share as number)),
+      })),
+      sites: [['streamable.com', 0.3], ['twitch.tv', 0.22], ['vimeo.com', 0.18], ['bsky.app', 0.12], ['other', 0.08]].map(([ host, share ]) => ({
+        host: host as string, count: Math.round(downloads * 0.08 * (share as number)), ok: Math.round(downloads * 0.08 * (share as number) * 0.9),
+      })),
+    },
+  };
+});
+
+route('GET', '/admin/stats/tools', (_match, { query }) => {
+  requireBotOwner();
+  const { days, starts_at, dates } = statsWindow(query);
+  const warningSeries = dates.map((date) => ({date, created: daily(date, 'warnings-created', 2_900), deleted: daily(date, 'warnings-deleted', 2_300)}));
+  const reminderSeries = dates.map((date) => ({date, created: daily(date, 'reminders-created', 9_100 / 30), sent: daily(date, 'reminders-sent', 8_400 / 30)}));
+  const created = sumOf(warningSeries, (x) => x.created);
+  const deleted = sumOf(warningSeries, (x) => x.deleted);
+  return {
+    days,
+    starts_at,
+    warnings: {
+      created,
+      deleted,
+      items: [
+        ...[['decoy', 0.46], ['manual', 0.31], ['automod', 0.14], ['mentions', 0.06], ['blocked_command', 0.03]].map(([ source, share ]) => ({
+          kind: 'create', source: source as string, count: Math.round(created * (share as number)),
+          weight: Math.round(created * (share as number) * 1.2), servers: Math.round(created * (share as number) / 9),
+        })),
+        ...[['expire', 'tasker', 0.7], ['clear', 'bot', 0.18], ['remove', 'bot', 0.08], ['clear', 'dashboard', 0.04]].map(([ kind, source, share ]) => ({
+          kind: kind as string, source: source as string, count: Math.round(deleted * (share as number)),
+          weight: Math.round(deleted * (share as number)), servers: Math.round(deleted * (share as number) / 8),
+        })),
+      ],
+      series: warningSeries,
+    },
+    timed_bans: {
+      created: days * 240, replaced: days * 11, lifted: days * 205, removed: days * 22, servers: days * 61, duration_p50: 86_400, late_p95: 38,
+    },
+    reminders: {
+      created: sumOf(reminderSeries, (x) => x.created),
+      created_dm: Math.round(sumOf(reminderSeries, (x) => x.created) * 0.34),
+      sent: sumOf(reminderSeries, (x) => x.sent),
+      deleted: Math.round(sumOf(reminderSeries, (x) => x.created) * 0.05),
+      users: Math.round(sumOf(reminderSeries, (x) => x.created) * 0.62),
+      ahead_p50: 6 * 60 * 60,
+      late_p95: 21,
+      deleted_by: [
+        {source: 'bot', count: Math.round(sumOf(reminderSeries, (x) => x.created) * 0.04)},
+        {source: 'dashboard', count: Math.round(sumOf(reminderSeries, (x) => x.created) * 0.009)},
+        {source: 'moderator', count: Math.round(sumOf(reminderSeries, (x) => x.created) * 0.001)},
+      ],
+      series: reminderSeries,
+    },
+  };
+});
+
+route('GET', '/admin/stats/activity-launches', (_match, { query }) => {
+  requireBotOwner();
+  const { days, starts_at, dates } = statsWindow(query);
+  const series = dates.map((date) => ({date, ok: daily(date, 'activity-ok', 1_840), failed: daily(date, 'activity-failed', 42)}));
+  const ok = sumOf(series, (x) => x.ok);
+  const failed = sumOf(series, (x) => x.failed);
+  const launches = ok + failed;
+  const consentFallbacks = Math.round(launches * 0.035);
+  const preSigninFailed = Math.round(failed * 0.35);
+  const proxySignins = Math.max(0, launches - consentFallbacks - preSigninFailed);
+  const desktopCount = Math.round(launches * 0.62);
+  const mobileCount = Math.max(0, launches - desktopCount - preSigninFailed);
+  const allTimings = {
+    total: {p50: 890, p95: 2_640},
+    splash: {p50: 290, p95: 760},
+    sdk: {p50: 45, p95: 140},
+    ready: {p50: 145, p95: 520},
+    signin: {p50: 190, p95: 430},
+    authorize: {p50: 1_120, p95: 3_400},
+    login: {p50: 230, p95: 580},
+    authenticate: {p50: 150, p95: 390},
+    context: {p50: 170, p95: 410},
+  };
+  const desktopTimings = {
+    total: {p50: 680, p95: 1_850},
+    splash: {p50: 230, p95: 540},
+    sdk: {p50: 35, p95: 95},
+    ready: {p50: 110, p95: 340},
+    signin: {p50: 155, p95: 330},
+    authorize: {p50: 960, p95: 2_750},
+    login: {p50: 195, p95: 460},
+    authenticate: {p50: 120, p95: 290},
+    context: {p50: 145, p95: 320},
+  };
+  const mobileTimings = {
+    total: {p50: 1_420, p95: 4_100},
+    splash: {p50: 470, p95: 1_180},
+    sdk: {p50: 70, p95: 210},
+    ready: {p50: 260, p95: 890},
+    signin: {p50: 270, p95: 620},
+    authorize: {p50: 1_480, p95: 4_400},
+    login: {p50: 310, p95: 740},
+    authenticate: {p50: 210, p95: 520},
+    context: {p50: 230, p95: 560},
+  };
+  return {
+    days,
+    starts_at,
+    launches,
+    ok,
+    failed,
+    users: Math.round(launches * 0.31),
+    restored: Math.round(ok * 0.14),
+    consent_fallbacks: consentFallbacks,
+    consent_fallback_rate: (launches) ? Math.round((consentFallbacks / launches) * 10_000) / 10_000 : 0,
+    paths: [
+      {path: 'signin', count: proxySignins, ok: Math.max(0, proxySignins - Math.round(failed * 0.45))},
+      {path: 'authorize', count: consentFallbacks, ok: Math.max(0, consentFallbacks - Math.round(failed * 0.2))},
+      {path: '', count: preSigninFailed, ok: 0},
+    ],
+    platforms: [
+      {platform: 'desktop', os: 'windows', count: Math.round(desktopCount * 0.64), ok: Math.round(desktopCount * 0.64 * 0.985)},
+      {platform: 'mobile', os: 'ios', count: Math.round(mobileCount * 0.56), ok: Math.round(mobileCount * 0.56 * 0.965)},
+      {platform: 'mobile', os: 'android', count: Math.round(mobileCount * 0.44), ok: Math.round(mobileCount * 0.44 * 0.96)},
+      {platform: 'desktop', os: 'mac', count: Math.round(desktopCount * 0.24), ok: Math.round(desktopCount * 0.24 * 0.99)},
+      {platform: 'desktop', os: 'linux', count: Math.round(desktopCount * 0.12), ok: Math.round(desktopCount * 0.12 * 0.98)},
+      {platform: '', os: 'other', count: preSigninFailed, ok: 0},
+    ],
+    failures: [
+      {failed_step: 'ready', failure: 'timeout', count: Math.round(failed * 0.41)},
+      {failed_step: 'context', failure: '502', count: Math.round(failed * 0.27)},
+      {failed_step: 'sdk', failure: 'not_in_discord', count: Math.round(failed * 0.19)},
+      {failed_step: 'authorize', failure: '4001', count: Math.round(failed * 0.13)},
+    ],
+    timings: allTimings,
+    timings_by_platform: [
+      {platform: 'desktop', count: desktopCount, ...desktopTimings},
+      {platform: 'mobile', count: mobileCount, ...mobileTimings},
+    ],
+    series,
   };
 });
 

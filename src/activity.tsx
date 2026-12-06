@@ -66,6 +66,21 @@ async function start(): Promise<void> {
   const language = languageFromLocale(langParam ?? navigator.language) ?? DEFAULT_LANGUAGE;
   setActiveLanguage(language, await loadDictionary(language));
   await loadDashboardText();
+  // dev mocks only: `/activity?mockLoading=connecting|signing|consent|opening|slow|failed|handoff` holds the loading
+  // frame on a state (with optional `&splashHold=<ms>` to keep `#root` empty so the inline splash can be inspected)
+  if (import.meta.env.DEV && import.meta.env.VITE_DASHBOARD_MOCKS === 'true' && params.has('mockLoading')) {
+    const splashHoldMs = Math.min(5000, Math.max(0, Number(params.get('splashHold')) || 0));
+    if (splashHoldMs > 0) {
+      await new Promise((resolve) => window.setTimeout(resolve, splashHoldMs));
+    }
+    const { ActivityLoadingMockApp, mockLoadingState } = await import('@/mocks/activityLoading');
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <ActivityLoadingMockApp state={mockLoadingState(params.get('mockLoading'))}/>
+      </StrictMode>,
+    );
+    return;
+  }
   // dev mocks only: `/activity?mockChoice=1` renders the Activity home choice screen without Discord
   if (import.meta.env.DEV && import.meta.env.VITE_DASHBOARD_MOCKS === 'true' && params.has('mockChoice')) {
     const { ActivityChoiceMockApp } = await import('@/mocks/activityChoice');

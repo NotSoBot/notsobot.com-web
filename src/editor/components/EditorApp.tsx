@@ -1,36 +1,40 @@
-import { ArrowLeft, Eye, Lock, MessageCircleQuestion, Plus, Redo2, Undo2, X } from 'lucide-react';
+import { ArrowLeft, BookmarkPlus, Code2, Eye, GitFork, LayoutTemplate, Lock, MoreHorizontal, Plus, Redo2, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { Chip } from '@/components/ui/Chip';
 import { FullPageMessage } from '@/components/ui/FullPageMessage';
 import { Modal, openModalCount } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/Spinner';
+import { useDismiss } from '@/hooks/useDismiss';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 import { EditorErrorCodes, type EditorHost } from '../api';
-import { FormulaContext, valuesBefore, VALUE_EFFECT_ID, type FormulaContextValue } from '../formulas';
+import { valuesBefore, VALUE_EFFECT_ID, type FormulaContextValue } from '../formulas';
 import { addsAudio, newStep, overlaysVideo, stackKind, stepTimeline } from '../stack';
 import type { EditorCatalogue, EditorEffect, EditorTemplate } from '../types';
 import { useEditorDocument } from '../useEditorDocument';
 import { usePublishPipStatus } from '../hosts/pip';
 import { EffectPicker } from './EffectPicker';
-import { ForkButton } from './ForkRoom';
+import { ForkButton, ForkDialog } from './ForkRoom';
 import { LobbyPeople } from './LobbyPeople';
 import { LeaveRoomDialog } from './RoomModeration';
-import { isAudioMimetype } from './media';
-import { MediaScriptButton } from './MediaScriptCopy';
+import { isAudioMimetype, prefersReducedMotion } from './media';
+import { MediaScriptDialog } from './MediaScriptCopy';
 import { PreviewStage } from './PreviewStage';
 import { ChangeGeneratedButton, ReplaceMediaButton } from './ReplaceMedia';
 import { RoomInviteButton } from './RoomInvite';
 import { RenderPanel } from './RenderPanel';
 import { CursorProvider } from './RoomCursors';
-import { SaveTemplateButton } from './SaveTemplate';
+import { SaveTemplateDialog } from './SaveTemplate';
 import { askedInputs, FillInputsDialog } from './TemplateInputs';
 import { StepList } from './StepList';
-import { StepSettings, type TimeContext } from './StepSettings';
-import { SaveLoadedTemplateButton, TemplatesButton } from './TemplatePicker';
+import type { TimeContext } from './StepSettings';
+import { SaveLoadedTemplateButton, TemplatePickerDialog } from './TemplatePicker';
 import type { PenSettings } from './SpatialOverlay';
+
+
+type ToolsDialog = 'templates' | 'save-template' | 'fork' | 'mediascript' | null;
 
 
 function mediaChip(
@@ -76,8 +80,12 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
   // Back out of a group room they made asks first: close and delete it, or leave it open
   const [ leaving, setLeaving ] = useState(false);
   // narrow screens: the effects are a sheet from the Add effect bar at the bottom, the preview stays the page's top
-  // (they used to be under the steps and Render, every pick changed a preview scrolled out of sight)
   const [ pickerOpen, setPickerOpen ] = useState(false);
+  // Tools & templates popover menu in the top bar, and whichever secondary dialog it opens
+  const [ toolsOpen, setToolsOpen ] = useState(false);
+  const [ activeDialog, setActiveDialog ] = useState<ToolsDialog>(null);
+  const toolsRef = useRef<HTMLDivElement>(null);
+  useDismiss(toolsRef, toolsOpen, () => setToolsOpen(false));
   const pickerTitleId = useId();
   const previewRef = useRef<HTMLDivElement>(null);
   const launchedRef = useRef(false);
@@ -191,26 +199,30 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
     fps: sourceFps,
     current: (scrubbed !== null && 0 <= scrubbed && scrubbed < timeline.duration) ? Math.round(scrubbed * 1000) / 1000 : null,
   } : null;
-  const selectedEffect = (selectedStep) ? effectsById.get(selectedStep.effect) : undefined;
   const addEffect = (effect: EditorEffect) => state.addStep(newStep(effect));
-  // why nothing can be changed right now, if anything: a watch-only room they didn't make, or someone else's render
   const editLock = state.editLock;
-  // a group room (the Activity's) whose creator this is. A server moderator's Back just leaves, it isn't theirs
   const ownsRoom = Boolean(state.room?.you && document.user_id === state.room.you);
   const saveLabel = (state.saveState === 'saving') ? t('editor.save.saving') : (state.saveState === 'error') ? t('editor.save.error') : t('editor.save.saved');
+  const hasVisibleSteps = state.steps.some((step) => !step.hidden);
+  const stackSaved = Boolean(state.steps.length) && state.saveState === 'saved';
+
+  const openTool = (dialog: Exclude<ToolsDialog, null>) => {
+    setToolsOpen(false);
+    setActiveDialog(dialog);
+  };
 
   return (
     <CursorProvider room={state.room ?? null} documentId={document.id} editors={state.editors}>
     {/* on wide screens the editor is the window's height (under the site's navbar on the web) and each column scrolls on
         its own, so a long effect list never pushes Render out of reach. narrow screens scroll as one page */}
     <div data-state='ready' data-edit-lock={editLock ?? 'none'} data-save-state={state.saveState} className={cn('flex flex-col bg-bg text-fg', (host.fullscreen) ? 'min-h-[var(--editor-height,100dvh)] lg:h-[var(--editor-height,100dvh)]' : 'min-h-[calc(100dvh-4rem)] lg:h-[calc(100dvh-4rem-1px)]')}>
-      <div className='flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line-strong bg-deep px-4 py-2.5 sm:px-5'>
+      <div className='flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line-strong bg-deep px-3 py-2 sm:px-5 sm:py-2.5'>
         {(host.onLeave) ? (
           <button type='button' onClick={(ownsRoom) ? () => setLeaving(true) : host.onLeave} className='inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-muted hover:bg-surface hover:text-fg'>
-            <ArrowLeft aria-hidden className='size-4'/>{t(host.leaveLabel ?? 'editor.new')}
+            <ArrowLeft aria-hidden className='size-4'/>{t(host.leaveLabel ?? 'editor.back_edits')}
           </button>
         ) : null}
-        <div className='flex min-w-0 flex-[1_1_240px] flex-wrap items-center gap-x-2 gap-y-1.5'>
+        <div className='flex min-w-0 flex-[1_1_220px] flex-wrap items-center gap-x-2 gap-y-1.5'>
           <h1 className='min-w-0 max-w-full truncate text-sm font-semibold text-white'>{document.lobby_name || document.source.filename}</h1>
           <span className='rounded-full border border-line-strong bg-surface px-2 py-0.5 font-mono text-xs whitespace-nowrap text-muted'>{mediaChip(meta, (count) => plural('editor.chip.frames', count))}</span>
           {(state.room && document.locked) ? (
@@ -230,29 +242,76 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
         </div>
         {(state.room) ? <LobbyPeople editors={state.editors} room={state.room} documentId={document.id} ownerId={document.user_id} roomName={document.lobby_name || document.source.filename} lobbyName={document.lobby_name ?? null} locked={Boolean(document.locked)} watchOnly={Boolean(document.watch_only)}/> : null}
         <span role='status' className={cn('min-w-[4.5rem] text-right text-xs tabular-nums', (state.saveState === 'error') ? 'text-danger-text' : 'text-subtle')}>{saveLabel}</span>
-        {/* a save that failed is tried again by itself a few times, this is for after that (or sooner) */}
         {(state.saveState === 'error') ? (
           <button type='button' onClick={state.retrySave} className='text-xs font-semibold text-brand-text underline hover:text-white'>{t('editor.preview.retry')}</button>
         ) : null}
         <div className='flex items-center gap-1'>
-          {/* a group room's Invite (the Activity's, never a solo edit) */}
           {(state.room && host.inviter) ? <RoomInviteButton inviter={host.inviter(document.id)}/> : null}
-          {/* the saved steps are what a template copies, so not while a change is still saving */}
-          {(host.fork && !state.watching) ? <ForkButton host={host} state={state}/> : null}
-          {((state.room && host.inviter) || (host.fork && !state.watching)) ? (
-            <span aria-hidden className='mx-1 hidden h-5 w-px bg-line-strong sm:block'/>
-          ) : null}
-          <MediaScriptButton host={host} documentId={document.id} disabled={!state.steps.length || state.saveState !== 'saved'}/>
-          {(!state.watching) ? (
-            <TemplatesButton host={host} state={state} onLoad={(template) => {
-              setLoadedTemplate(template);
-              if (template.steps.some((step) => step.inputs && Object.keys(step.inputs).length)) {
-                setFilling(true);
-              }
-            }}/>
-          ) : null}
           {(loadedTemplate && !state.watching) ? <SaveLoadedTemplateButton host={host} state={state} documentId={document.id} template={loadedTemplate}/> : null}
-          <SaveTemplateButton host={host} state={state} documentId={document.id} exampleUrl={(state.preview && !state.preview.unedited) ? state.preview.url : null} disabled={!state.steps.length || state.saveState !== 'saved'}/>
+          <div ref={toolsRef} className='relative'>
+            <button
+              type='button'
+              aria-expanded={toolsOpen}
+              aria-haspopup='menu'
+              onClick={() => setToolsOpen((value) => !value)}
+              className={cn(
+                'inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold transition-colors hover:bg-surface hover:text-fg',
+                (toolsOpen) ? 'bg-surface text-white' : 'text-muted',
+              )}
+            >
+              <MoreHorizontal aria-hidden className='size-4'/>
+              <span>{t('editor.tools')}</span>
+            </button>
+            {(toolsOpen) ? (
+              <div role='menu' className='absolute right-0 z-40 mt-1.5 flex w-56 flex-col gap-0.5 rounded-xl border border-line-strong bg-surface-2 p-1.5 shadow-xl shadow-black/50'>
+                {(!state.watching) ? (
+                  <button
+                    type='button'
+                    role='menuitem'
+                    disabled={state.renderLocked}
+                    onClick={() => openTool('templates')}
+                    className='flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium text-fg hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40'
+                  >
+                    <LayoutTemplate aria-hidden className='size-4 shrink-0 text-muted'/>
+                    {t('editor.templates.button')}
+                  </button>
+                ) : null}
+                <button
+                  type='button'
+                  role='menuitem'
+                  disabled={!stackSaved}
+                  onClick={() => openTool('save-template')}
+                  className='flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium text-fg hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40'
+                >
+                  <BookmarkPlus aria-hidden className='size-4 shrink-0 text-muted'/>
+                  {t('editor.template.save')}
+                </button>
+                {(host.fork && !state.watching) ? (
+                  <button
+                    type='button'
+                    role='menuitem'
+                    disabled={!state.document}
+                    onClick={() => openTool('fork')}
+                    className='flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium text-fg hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40'
+                  >
+                    <GitFork aria-hidden className='size-4 shrink-0 text-muted'/>
+                    {t('editor.fork.button')}
+                  </button>
+                ) : null}
+                <div role='separator' className='my-1 h-px bg-line'/>
+                <button
+                  type='button'
+                  role='menuitem'
+                  disabled={!stackSaved}
+                  onClick={() => openTool('mediascript')}
+                  className='flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium text-muted hover:bg-surface-3 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40'
+                >
+                  <Code2 aria-hidden className='size-4 shrink-0'/>
+                  {t('editor.mediascript.title')}
+                </button>
+              </div>
+            ) : null}
+          </div>
           <button type='button' aria-label={t('editor.undo')} title={t('editor.undo')} disabled={!state.canUndo} onClick={undo} className='flex size-10 items-center justify-center rounded-lg text-fg hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40'>
             <Undo2 aria-hidden className='size-5'/>
           </button>
@@ -280,10 +339,6 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
         <p role='status' className='border-b border-warning/40 bg-warning/10 px-5 py-2 text-sm text-warning-text'>{t('editor.reloaded')}</p>
       ) : null}
 
-      {/* another person's final render locks the stack for everyone in the activity until it's done: the picker and the
-          steps with their settings. The preview's own controls (zoom, the original, play, frames) and a finished render's
-          Share and Copy link change nothing in the stack and stay on (one fieldset around all three columns turned
-          those off too) */}
       <div className='flex flex-1 flex-col lg:min-h-0 lg:flex-row'>
         <div className='order-3 w-full shrink-0 border-line bg-surface p-4 max-lg:hidden lg:order-1 lg:w-[300px] lg:overflow-y-auto lg:border-r xl:w-[340px]'>
           {(state.watching) ? <p className='mb-3 text-xs text-subtle'>{t('editor.room.watching_picker')}</p> : null}
@@ -295,51 +350,24 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
           <PreviewStage state={state} pen={pen} maxStrokes={catalogue.limits.max_strokes} maxPoints={catalogue.limits.max_stroke_points} maxTextLength={catalogue.limits.max_text_length}/>
         </div>
         <aside aria-label={t('editor.edits')} className='order-2 flex w-full shrink-0 flex-col gap-3 border-line bg-surface p-4 lg:order-3 lg:min-h-0 lg:w-[320px] lg:border-l xl:w-[360px]'>
-          {/* the steps and their settings scroll, Render stays at the bottom */}
+          {/* the steps and their inline settings scroll, Render stays docked at the bottom on desktop */}
           <div className='flex flex-col gap-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto'>
           <fieldset disabled={editLock !== null} className='contents'>
           <div className='flex items-baseline justify-between'>
             <h2 className='font-display text-lg font-semibold text-white'>{t('editor.edits')}</h2>
-            <span className='font-mono text-xs text-muted'>{state.steps.length}</span>
+            <span className='font-mono text-xs text-muted tabular-nums'>{state.steps.length}</span>
           </div>
-          <StepList state={state}/>
-          {(selectedStep?.inputs && Object.keys(selectedStep.inputs).length && !state.watching) ? (
-            <div className='flex flex-col gap-1.5 rounded-lg border border-brand/30 bg-brand/10 p-2.5'>
-              <span className='text-xs text-muted'>{t('editor.inputs.step_asks')}</span>
-              {Object.entries(selectedStep.inputs).map(([ name, question ]) => (
-                <span key={name} className='flex items-center gap-1.5 text-sm text-fg'>
-                  <MessageCircleQuestion aria-hidden className='size-3.5 shrink-0 text-brand-text'/>
-                  <span className='min-w-0 flex-1 truncate'>{question}</span>
-                  <button
-                    type='button'
-                    aria-label={t('editor.inputs.remove', {question})}
-                    title={t('editor.inputs.remove', {question})}
-                    onClick={() => {
-                      const { [name]: _, ...rest } = selectedStep.inputs!;
-                      state.setStepInputs({[selectedStep.id]: (Object.keys(rest).length) ? rest : undefined});
-                    }}
-                    className='flex size-7 items-center justify-center rounded text-muted hover:text-fg'
-                  >
-                    <X aria-hidden className='size-3.5'/>
-                  </button>
-                </span>
-              ))}
-            </div>
-          ) : null}
-          <FormulaContext.Provider value={formulaContext}>
-          {(selectedStep && selectedEffect && !state.watching) ? (
-            <StepSettings
-              state={state}
-              effect={selectedEffect}
-              step={selectedStep}
-              pen={pen}
-              setPen={setPen}
-              maxStrokes={catalogue.limits.max_strokes}
-              duration={(meta.kind === 'video' && meta.mimetype.startsWith('video/')) ? meta.duration : 0}
-              time={time}
-            />
-          ) : null}
-          </FormulaContext.Provider>
+          <StepList
+            state={state}
+            settings={{
+              pen,
+              setPen,
+              maxStrokes: catalogue.limits.max_strokes,
+              duration: (meta.kind === 'video' && meta.mimetype.startsWith('video/')) ? meta.duration : 0,
+              time,
+              formulaContext,
+            }}
+          />
           </fieldset>
           </div>
           <RenderPanel
@@ -348,38 +376,76 @@ export function EditorApp({ host, documentId, catalogue, addEffectId = null, ask
             documentFilename={document.source.filename}
             formats={document.render_formats ?? []}
             sourceKind={document.source_meta.kind}
-            empty={!state.steps.some((step) => !step.hidden)}
+            empty={!hasVisibleSteps}
             locked={state.renderLocked}
             waitForSave={state.whenSaved}
             preview={state.preview}
           />
         </aside>
       </div>
-      {/* narrow screens: Add effect in the thumb's reach, over the page's bottom while it scrolls */}
+      {/* narrow screens: Add effect paired with Render in the thumb dock, flush at bottom */}
       {(!state.watching) ? (
-        <div className='sticky bottom-0 z-30 border-t border-line-strong bg-deep/95 px-4 pt-3 pb-[max(0.75rem,var(--saib,0px))] backdrop-blur lg:hidden'>
-          <button type='button' onClick={() => setPickerOpen(true)} disabled={editLock !== null} className='btn btn-primary w-full'>
+        <div className='sticky bottom-0 z-30 grid grid-cols-2 gap-2 border-t border-line-strong bg-deep/95 px-4 pt-3 pb-[max(0.75rem,var(--saib,0px))] backdrop-blur lg:hidden'>
+          <button type='button' onClick={() => setPickerOpen(true)} disabled={editLock !== null} className='btn btn-secondary w-full'>
             <Plus aria-hidden className='size-4'/>{t('editor.add_effect')}
+          </button>
+          <button
+            type='button'
+            disabled={!hasVisibleSteps}
+            onClick={() => window.document.getElementById('editor-render-panel')?.scrollIntoView({block: 'start', behavior: (prefersReducedMotion()) ? 'auto' : 'smooth'})}
+            className='btn btn-primary w-full'
+          >
+            {t('editor.render.short')}
           </button>
         </div>
       ) : null}
       {(pickerOpen) ? (
-        <Modal anchor='top' labelledBy={pickerTitleId} onClose={() => setPickerOpen(false)} className='max-w-lg'>
-          <div className='flex max-h-[85dvh] flex-col gap-3 overflow-y-auto p-4'>
-            <h2 id={pickerTitleId} className='pr-10 font-display text-lg font-semibold text-white'>{t('editor.add_effect')}</h2>
-            <fieldset disabled={editLock !== null} className='contents'>
-            <EffectPicker effects={catalogue.effects} kind={pickerKind} hasAudio={hasAudio && pickerKind !== 'image'} onAdd={(effect) => {
-              addEffect(effect);
-              setPickerOpen(false);
-              // the new step's look, where they can see it
-              window.requestAnimationFrame(() => previewRef.current?.scrollIntoView({block: 'start', behavior: (window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth'}));
-            }}/>
-            </fieldset>
+        <Modal anchor='top' labelledBy={pickerTitleId} onClose={() => setPickerOpen(false)} className='max-w-lg overflow-hidden'>
+          <div className='flex max-h-[85dvh] flex-col'>
+            <div className='shrink-0 border-b border-line bg-bg px-4 py-3.5'>
+              <h2 id={pickerTitleId} className='pr-10 font-display text-lg font-semibold text-white'>{t('editor.add_effect')}</h2>
+            </div>
+            <div className='min-h-0 flex-1 overflow-y-auto p-4 pb-6'>
+              <fieldset disabled={editLock !== null} className='contents'>
+              <EffectPicker effects={catalogue.effects} kind={pickerKind} hasAudio={hasAudio && pickerKind !== 'image'} onAdd={(effect) => {
+                addEffect(effect);
+                setPickerOpen(false);
+              }}/>
+              </fieldset>
+            </div>
           </div>
         </Modal>
       ) : null}
-      {/* its answers are edits: not for someone only watching, and Use waits out someone else's render (it stays open
-          with what was typed, closing it then lost the answers) */}
+      {(activeDialog === 'templates') ? (
+        <TemplatePickerDialog
+          host={host}
+          state={state}
+          onLoad={(template) => {
+            setLoadedTemplate(template);
+            setActiveDialog(null);
+            if (template.steps.some((step) => step.inputs && Object.keys(step.inputs).length)) {
+              setFilling(true);
+            }
+          }}
+          onClose={() => setActiveDialog(null)}
+        />
+      ) : null}
+      {(activeDialog === 'save-template') ? (
+        <SaveTemplateDialog
+          host={host}
+          state={state}
+          documentId={document.id}
+          exampleUrl={(state.preview && !state.preview.unedited) ? state.preview.url : null}
+          onClose={() => setActiveDialog(null)}
+        />
+      ) : null}
+      {(activeDialog === 'fork' && host.fork) ? (
+        <ForkDialog host={host} state={state} onClose={() => setActiveDialog(null)}/>
+      ) : null}
+      {(activeDialog === 'mediascript') ? (
+        <MediaScriptDialog host={host} documentId={document.id} onClose={() => setActiveDialog(null)}/>
+      ) : null}
+      {/* its answers are edits: not for someone only watching, and Use waits out someone else's render */}
       {(filling && editLock !== 'watching') ? <FillInputsDialog state={state} locked={editLock !== null} onClose={() => setFilling(false)}/> : null}
       {(leaving && ownsRoom && state.room && host.onLeave) ? (
         <LeaveRoomDialog

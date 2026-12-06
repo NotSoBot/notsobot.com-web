@@ -543,15 +543,22 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
       try {
         const loaded = await api.document(documentId, controller.signal);
         const known = documentRef.current;
+        let initialSteps = loaded.steps;
         if (known?.id === loaded.id && loaded.version < known.version) {
           // the room already sent a newer one while this was on its way (someone was editing as they joined)
           setDocument(known);
           setSteps(stepsRef.current);
+          initialSteps = stepsRef.current;
         } else {
           documentRef.current = loaded;
           stepsRef.current = loaded.steps;
           setDocument(loaded);
           setSteps(loaded.steps);
+        }
+        const watchOnly = Boolean(room && loaded.watch_only && room.you && loaded.user_id !== room.you);
+        const lastVisible = [...initialSteps].reverse().find((step) => !step.hidden);
+        if (!watchOnly && lastVisible && !spatialTool(effectsById.get(lastVisible.effect))) {
+          setSelectedId(lastVisible.id);
         }
         void runPreview();
       } catch (error) {

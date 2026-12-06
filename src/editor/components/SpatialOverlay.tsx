@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 
 import { clamp, roundFraction, type SpatialTool } from '../stack';
 import type { EditorAsset, EditorBox, EditorPoint, EditorStep, EditorStroke } from '../types';
+import { prefersReducedMotion } from './media';
 import { useFieldDraft } from './ParamControls';
 
 
@@ -397,11 +398,11 @@ function PointTool({ step, param, onParam, onParams, label, resizeLabel, widthLa
                 role='presentation'
                 title={widthLabel}
                 {...handlers(side)}
-                className={cn(HANDLE, 'top-1/2 h-6 w-2.5 -translate-y-1/2 cursor-ew-resize', (side === 'left') ? '-left-1.5' : '-right-1.5')}
+                className={cn(HANDLE, 'top-1/2 h-6 w-2.5 -translate-y-1/2 cursor-ew-resize after:absolute after:-inset-3', (side === 'left') ? '-left-1.5' : '-right-1.5')}
               />
             ))}
             {(['-top-2 -left-2 cursor-nwse-resize', '-top-2 -right-2 cursor-nesw-resize', '-bottom-2 -left-2 cursor-nesw-resize', '-right-2 -bottom-2 cursor-nwse-resize']).map((place) => (
-              <span key={place} role='presentation' title={resizeLabel} {...handlers('corner')} className={cn(HANDLE, 'size-3.5', place)}/>
+              <span key={place} role='presentation' title={resizeLabel} {...handlers('corner')} className={cn(HANDLE, 'size-3.5 after:absolute after:-inset-3', place)}/>
             ))}
           </>
         ) : null}
@@ -625,7 +626,7 @@ function BoxTool({ step, param, onChange, label, dim, fill }: {
       >
         {(fill) ? (
           (fill.mimetype.startsWith('video/')) ? (
-            <video aria-hidden src={fill.url} muted autoPlay loop playsInline className='pointer-events-none size-full object-fill' style={{opacity: fill.opacity}}/>
+            <video aria-hidden src={fill.url} muted autoPlay={!prefersReducedMotion()} loop={!prefersReducedMotion()} playsInline className='pointer-events-none size-full object-fill' style={{opacity: fill.opacity}}/>
           ) : (
             <img aria-hidden src={fill.url} alt='' draggable={false} className='pointer-events-none size-full object-fill' style={{opacity: fill.opacity}}/>
           )
@@ -638,7 +639,7 @@ function BoxTool({ step, param, onChange, label, dim, fill }: {
           onPointerDown={start(handle)}
           onPointerMove={move}
           onPointerUp={end}
-          className='absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-sm border-2 border-brand bg-white'
+          className='absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-sm border-2 border-brand bg-white after:absolute after:-inset-3'
           style={{left: `${x * 100}%`, top: `${y * 100}%`, cursor}}
         />
       ))}

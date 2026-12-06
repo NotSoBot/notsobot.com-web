@@ -1,38 +1,41 @@
 import { FileUp, ImagePlus, QrCode, Square, X } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { ColorPicker } from '@/components/ui/ColorPicker';
 import { DialogError } from '@/components/ui/DialogError';
 import { CharCounter } from '@/components/ui/form';
 import { Modal } from '@/components/ui/Modal';
+import { SearchInput } from '@/components/ui/SearchInput';
 import { Spinner } from '@/components/ui/Spinner';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 import { defaultParams, paramLabel } from '../stack';
 import type { EditorGenerator, EditorParam } from '../types';
+import { prefersReducedMotion } from './media';
 import { isSafePreviewUrl } from './StartScreen';
 
 
-const INPUT = 'w-full rounded-lg border border-line-strong bg-deep px-2.5 text-sm text-fg outline-none focus:border-brand';
+const INPUT = 'w-full rounded-lg border border-line-strong bg-deep px-2.5 text-base text-fg outline-none focus:border-brand sm:text-sm';
 
 
 // The start screen's "Make one": generators whose media is the new document's start, its commands page preview as the
 // tile (the same sample under each, like the effect tiles)
-export function GeneratorGrid({ generators, disabled, onPick, compact = false, phoneLimit }: {
+export function GeneratorGrid({ generators, disabled, onPick, compact = false, limit }: {
   generators: Array<EditorGenerator>,
   disabled: boolean,
   onPick: (generator: EditorGenerator) => void,
   // in a dialog (Replace media): smaller tiles, more to a row
   compact?: boolean,
-  // on a phone only these many show (three rows), the rest after Show all. Wider screens fit them all in three rows
-  phoneLimit?: number,
+  // capped at this many featured starters until Show all is clicked
+  limit?: number,
 }) {
   const { t } = useI18n();
+  const visible = (limit !== undefined) ? generators.slice(0, limit) : generators;
   return (
-    <ul className={cn('grid gap-2.5', (compact) ? 'grid-cols-3 gap-2 min-[420px]:grid-cols-4 sm:grid-cols-5' : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-6')}>
-      {generators.map((generator, index) => (
-        <li key={generator.id} className={(phoneLimit !== undefined && index >= phoneLimit) ? 'max-sm:hidden' : undefined}>
+    <ul className={cn('grid gap-2.5', (compact) ? 'grid-cols-3 gap-2 min-[420px]:grid-cols-4 sm:grid-cols-5' : 'grid-cols-3 sm:grid-cols-6')}>
+      {visible.map((generator) => (
+        <li key={generator.id}>
           <button
             type='button'
             disabled={disabled}
@@ -60,9 +63,10 @@ export function GeneratorGrid({ generators, disabled, onPick, compact = false, p
 }
 
 
-function GeneratorField({ param, multiline, value, onChange }: {
+function GeneratorField({ param, multiline, alpha = false, value, onChange }: {
   param: EditorParam,
   multiline: boolean,
+  alpha?: boolean,
   value: unknown,
   onChange: (value: unknown) => void,
 }) {
@@ -74,7 +78,7 @@ function GeneratorField({ param, multiline, value, onChange }: {
       const max = param.max_length ?? 200;
       return (
         <div className='flex flex-col gap-1.5'>
-          <label htmlFor={id} className='flex justify-between gap-2 text-[13px] text-muted'>
+          <label htmlFor={id} className='flex justify-between gap-2 text-sm text-muted'>
             {(param.name !== 'text') ? paramLabel(param) : (multiline) ? t('editor.generate.lines') : t('editor.generate.text')}
             <CharCounter length={text.length} max={max}/>
           </label>
@@ -90,7 +94,7 @@ function GeneratorField({ param, multiline, value, onChange }: {
     case 'number':
       return (
         <div className='flex items-center justify-between gap-2'>
-          <label htmlFor={id} className='text-[13px] text-muted'>{paramLabel(param)}</label>
+          <label htmlFor={id} className='text-sm text-muted'>{paramLabel(param)}</label>
           <span className='flex items-center gap-1.5'>
           <input
             id={id}
@@ -105,8 +109,29 @@ function GeneratorField({ param, multiline, value, onChange }: {
           </span>
         </div>
       );
-    case 'color':
-      return <ColorPicker label={paramLabel(param)} value={String(value ?? param.default)} onChange={onChange}/>;
+    case 'color': {
+      const current = String(value ?? param.default);
+      const baseRgb = /^#[0-9a-f]{6}/i.test(current) ? current.slice(0, 7) : '#ffffff';
+      const isTransparent = alpha && /^#[0-9a-f]{6}00$/i.test(current);
+      return (
+        <ColorPicker label={paramLabel(param)} value={current} onChange={onChange} alpha={alpha}>
+          {(alpha) ? (
+            <button
+              type='button'
+              aria-pressed={isTransparent}
+              onClick={() => onChange((isTransparent) ? baseRgb : `${baseRgb}00`)}
+              className={cn(
+                'ml-auto inline-flex h-10 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors',
+                (isTransparent) ? 'border-brand bg-brand/15 text-white' : 'border-line-strong text-muted hover:bg-surface-3 hover:text-fg',
+              )}
+            >
+              <span aria-hidden className='size-3.5 rounded-sm border border-white/25' style={{background: 'repeating-conic-gradient(rgb(255 255 255 / 0.14) 0% 25%, rgb(255 255 255 / 0.34) 0% 50%) 50% / 7px 7px'}}/>
+              {t('editor.generate.transparent')}
+            </button>
+          ) : null}
+        </ColorPicker>
+      );
+    }
     case 'boolean':
     case 'choice':
     case 'point':
@@ -163,7 +188,7 @@ function PortraitField({ value, onChange }: {value: GeneratorPortrait | null, on
             // (a picked file's url is there a moment after the file is)
             <span aria-hidden className='size-14 shrink-0 rounded-md bg-deep'/>
           ) : (isVideo) ? (
-            <video src={safePreview} muted autoPlay loop playsInline className='size-14 shrink-0 rounded-md bg-deep object-cover'/>
+            <video src={safePreview} muted autoPlay={!prefersReducedMotion()} loop={!prefersReducedMotion()} controls={prefersReducedMotion()} playsInline className='size-14 shrink-0 rounded-md bg-deep object-cover'/>
           ) : (
             <img src={safePreview} alt='' className='size-14 shrink-0 rounded-md bg-deep object-cover'/>
           )}
@@ -212,7 +237,7 @@ function PortraitField({ value, onChange }: {value: GeneratorPortrait | null, on
               setLink('');
             }
           }}
-          className='h-9 min-w-0 flex-1 rounded-md border border-line-strong bg-deep px-2.5 text-sm text-fg outline-none focus:border-brand'
+          className='h-9 min-w-0 flex-1 rounded-md border border-line-strong bg-deep px-2.5 text-base text-fg outline-none focus:border-brand sm:text-sm'
         />
       </div>
     </div>
@@ -302,6 +327,7 @@ export function GeneratorForm({ generator, onCancel, onMake, titleId, replacing 
           key={param.name}
           param={param}
           multiline={generator.multiline}
+          alpha={generator.id === 'canvas'}
           value={params[param.name]}
           onChange={(value) => setParams((current) => ({...current, [param.name]: value}))}
         />
@@ -320,20 +346,70 @@ export function GeneratorForm({ generator, onCancel, onMake, titleId, replacing 
 }
 
 
-export function GeneratorDialog({ generator, onClose, onMake }: {
+export function GeneratorPickerModal({ generators, onPick, onClose }: {
+  generators: Array<EditorGenerator>,
+  onPick: (generator: EditorGenerator) => void,
+  onClose: () => void,
+}) {
+  const { t } = useI18n();
+  const titleId = useId();
+  const [ query, setQuery ] = useState('');
+  const normalized = query.trim().toLowerCase();
+  const filtered = useMemo(() => (
+    (!normalized)
+      ? generators
+      : generators.filter((generator) => (
+        generator.name.toLowerCase().includes(normalized) || generator.id.toLowerCase().includes(normalized)
+      ))
+  ), [generators, normalized]);
+
+  return (
+    <Modal anchor='top' labelledBy={titleId} onClose={onClose} className='max-w-xl'>
+      <div className='flex flex-col'>
+        <div className='flex flex-col gap-3 border-b border-line p-4 sm:px-5 sm:pt-5 sm:pb-4'>
+          <div>
+            <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>{t('editor.generate.modal_title')}</h2>
+            <p className='mt-0.5 text-sm text-muted'>{t('editor.generate.description')}</p>
+          </div>
+          {(generators.length > 6) ? (
+            <SearchInput
+              size='sm'
+              value={query}
+              onValueChange={setQuery}
+              placeholder={t('editor.generate.search')}
+            />
+          ) : null}
+        </div>
+        <div className='max-h-[min(62dvh,480px)] overflow-y-auto p-4 sm:p-5'>
+          {(filtered.length) ? (
+            <GeneratorGrid compact generators={filtered} disabled={false} onPick={onPick}/>
+          ) : (
+            <p className='py-6 text-center text-sm text-muted'>{t('editor.generate.no_match', {query: query.trim()})}</p>
+          )}
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+
+export function GeneratorDialog({ generator, onClose, onBack, onMake }: {
   generator: EditorGenerator,
   onClose: () => void,
+  onBack?: () => void,
   onMake: (params: Record<string, unknown>, portrait: GeneratorPortrait | null) => Promise<string | null>,
 }) {
+  const { t } = useI18n();
   const titleId = useId();
   const [ busy, setBusy ] = useState(false);
   return (
-    <Modal labelledBy={titleId} onClose={() => !busy && onClose()} className='max-w-md'>
+    <Modal anchor='top' labelledBy={titleId} onClose={() => !busy && onClose()} className='max-w-md'>
       <div className='p-5 sm:p-6'>
         <GeneratorForm
           generator={generator}
           titleId={titleId}
-          onCancel={onClose}
+          cancelLabel={(onBack) ? t('editor.replace.back') : undefined}
+          onCancel={onBack ?? onClose}
           onMake={async (params, portrait) => {
             setBusy(true);
             const failure = await onMake(params, portrait);

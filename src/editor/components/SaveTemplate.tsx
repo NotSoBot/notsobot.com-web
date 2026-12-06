@@ -127,7 +127,7 @@ export function TemplateShareActions({ host, template, exampleUrl }: {host: Edit
 
 // "Save as template": the document's saved steps under a name, optionally locked with a password, then its share link.
 // Unlisted, only people with the link find it (and with a lock, only those who also have the password see its steps)
-function SaveTemplateDialog({ host, state, documentId, exampleUrl, onClose }: {
+export function SaveTemplateDialog({ host, state, documentId, exampleUrl, onClose }: {
   host: EditorHost,
   state?: EditorDocumentState,
   documentId: string,
@@ -192,7 +192,7 @@ function SaveTemplateDialog({ host, state, documentId, exampleUrl, onClose }: {
   };
 
   return (
-    <Modal labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-md'>
+    <Modal anchor='top' labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-md'>
       <form
         className='p-5 sm:p-6'
         data-state={(saved) ? 'saved' : (pending) ? 'pending' : (error) ? 'error' : 'idle'}

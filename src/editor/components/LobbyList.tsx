@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 
 import type { EditorHost } from '../api';
 import { ROOM_MAX_EDITORS, type EditingResult, type EditorRoom, type RoomMember } from '../room';
+import { formatEffectId } from '../stack';
 import type { EditorLobby } from '../types';
 import { useCatalogue } from '../useCatalogue';
 import { MemberAvatar, MemberFaces } from './LobbyPeople';
@@ -33,7 +34,7 @@ const SHOWN_STEPS = 3;
 
 const ROOM_KINDS = ['all', 'image', 'video', 'audio'] as const;
 type RoomKind = typeof ROOM_KINDS[number];
-const ROOM_SORTS = ['newest', 'people'] as const;
+const ROOM_SORTS = ['active', 'newest', 'people'] as const;
 type RoomSort = typeof ROOM_SORTS[number];
 const ROOM_VISIBILITIES = ['all', 'public', 'password'] as const;
 type RoomVisibility = typeof ROOM_VISIBILITIES[number];
@@ -74,7 +75,7 @@ export function LobbyList({ host, room, instanceId, initial, notice, onJoin, onN
   const [ kind, setKind ] = useState<RoomKind>('all');
   const [ openOnly, setOpenOnly ] = useState(false);
   const [ mineOnly, setMineOnly ] = useState(false);
-  const [ sort, setSort ] = useState<RoomSort>('newest');
+  const [ sort, setSort ] = useState<RoomSort>('active');
   const [ visibility, setVisibility ] = useState<RoomVisibility>('all');
   // hidden until asked for, like the site's other lists
   const [ filtersOpen, setFiltersOpen ] = useState(false);
@@ -269,7 +270,15 @@ export function LobbyList({ host, room, instanceId, initial, notice, onJoin, onN
     ];
     return haystack.some((value) => value && value.toLowerCase().includes(search));
   });
-  if (sort === 'people') {
+  if (sort === 'active') {
+    const rank = (lobby: EditorLobby) => {
+      const count = editorsOf(lobby).length;
+      if (count > 0 && count < lobby.limit) return 0;
+      if (count === 0) return 1;
+      return 2;
+    };
+    shown.sort((a, b) => rank(a) - rank(b) || editorsOf(b).length - editorsOf(a).length || b.created - a.created);
+  } else if (sort === 'people') {
     shown.sort((a, b) => editorsOf(b).length - editorsOf(a).length || b.created - a.created);
   }
   const publicRooms = shown.filter((lobby) => !lobby.locked);
@@ -281,7 +290,7 @@ export function LobbyList({ host, room, instanceId, initial, notice, onJoin, onN
   ];
 
   // filters off their default, shown on the Filters button while its panel is closed
-  const activeFilters = [visibility !== 'all', kind !== 'all', openOnly, mineOnly, sort !== 'newest'].filter(Boolean).length;
+  const activeFilters = [visibility !== 'all', kind !== 'all', openOnly, mineOnly, sort !== 'active'].filter(Boolean).length;
   const filtering = Boolean(search) || activeFilters > 0;
   const clearFilters = () => {
     setQuery('');
@@ -289,7 +298,7 @@ export function LobbyList({ host, room, instanceId, initial, notice, onJoin, onN
     setKind('all');
     setOpenOnly(false);
     setMineOnly(false);
-    setSort('newest');
+    setSort('active');
   };
 
   // total live editors currently inside the listed lobbies
@@ -311,8 +320,8 @@ export function LobbyList({ host, room, instanceId, initial, notice, onJoin, onN
   if (mineOnly) {
     activeFilterTags.push({key: 'mine', label: t('editor.session.filter_mine'), clear: () => setMineOnly(false)});
   }
-  if (sort !== 'newest') {
-    activeFilterTags.push({key: 'sort', label: t(`editor.session.sort_${sort}`), clear: () => setSort('newest')});
+  if (sort !== 'active') {
+    activeFilterTags.push({key: 'sort', label: t(`editor.session.sort_${sort}`), clear: () => setSort('active')});
   }
 
   return (
@@ -806,7 +815,7 @@ function LobbyCard({ lobby, editors, room, effectNames, reducedMotion, joining, 
   const full = editors.length >= lobby.limit;
   const needsPassword = lobby.locked && !isOwner;
   const watchMode = Boolean(lobby.watch_only && !isOwner);
-  const steps = lobby.steps.map((id) => effectNames.get(id) ?? id);
+  const steps = lobby.steps.map((id) => effectNames.get(id) ?? formatEffectId(id));
   const shownSteps = steps.slice(0, SHOWN_STEPS);
   const extraSteps = Math.max(0, steps.length - shownSteps.length);
   const name = lobby.name || lobby.filename || t('editor.session.untitled');
@@ -887,7 +896,20 @@ function LobbyCard({ lobby, editors, room, effectNames, reducedMotion, joining, 
               </p>
             ) : null}
           </div>
-          {(isOwner) ? <Chip tone='brand' className='shrink-0'>{t('editor.session.yours')}</Chip> : null}
+          <div className='flex shrink-0 items-center gap-1'>
+            {(isOwner) ? <Chip tone='brand' className='shrink-0'>{t('editor.session.yours')}</Chip> : null}
+            {(moderates) ? (
+              <button
+                type='button'
+                onClick={() => onClose(name)}
+                aria-label={t('editor.room.close_or_delete')}
+                title={t('editor.room.close_or_delete')}
+                className='flex size-8 cursor-pointer items-center justify-center rounded-lg text-subtle transition-colors hover:bg-danger/15 hover:text-danger-text'
+              >
+                <DoorClosed aria-hidden className='size-4'/>
+              </button>
+            ) : null}
+          </div>
         </div>
 
         <div className='flex min-h-[1.625rem] items-center gap-1 overflow-hidden'>
@@ -926,17 +948,6 @@ function LobbyCard({ lobby, editors, room, effectNames, reducedMotion, joining, 
           )}
         </div>
         <div className='flex shrink-0 items-center gap-1.5'>
-          {(moderates) ? (
-            <button
-              type='button'
-              onClick={() => onClose(name)}
-              aria-label={t('editor.room.close_or_delete')}
-              title={t('editor.room.close_or_delete')}
-              className='flex size-9 cursor-pointer items-center justify-center rounded-lg text-subtle transition-colors hover:bg-danger/15 hover:text-danger-text sm:size-8'
-            >
-              <DoorClosed aria-hidden className='size-4'/>
-            </button>
-          ) : null}
           <button
             type='button'
             className='btn btn-secondary btn-sm min-h-9 min-w-[4.75rem] whitespace-nowrap'

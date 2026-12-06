@@ -19,7 +19,8 @@ export function LoginPage() {
   const shouldRedirect = config.authEnabled && (status === 'anonymous' || status === 'error');
   useEffect(() => {
     if (shouldRedirect) {
-      login(next);
+      // counted as the page it leads to, `/auth/login` itself says nothing
+      login('login-page', next, {page: next});
     }
   }, [shouldRedirect, login, next]);
 

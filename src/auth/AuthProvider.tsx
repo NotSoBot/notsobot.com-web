@@ -4,11 +4,12 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type R
 import { config } from '@/config';
 import { splitLanguagePath } from '@/i18n/languages';
 import { AnalyticsEvents, trackEvent } from '@/lib/analytics';
+import { eventPath } from '@/lib/analyticsData';
 import { api, ApiEndpoints, ApiRequestError, apiUrl } from '@/lib/api';
 import { removeStored } from '@/hooks/usePersistentState';
 import { SAVED_GUILDS_KEY, queryKeys } from '@/lib/api/queries';
 
-import { AuthContext, type AuthContextValue, type AuthStatus, type LoginOptions } from './AuthContext';
+import { AuthContext, type AuthContextValue, type AuthStatus, type LoginOptions, type LoginPlace } from './AuthContext';
 import { markLoginPending, saveReturnTo } from './returnTo';
 import { confirmPendingScopes, forgetGrantedScopes, grantedScopes, markScopesPending } from './scopes';
 import { tokenStorage } from './tokenStorage';
@@ -57,7 +58,7 @@ export function AuthProvider({ children }: {children: ReactNode}) {
     }
   }, [queryClient, token]);
 
-  const login = useCallback((returnTo?: string, options?: LoginOptions) => {
+  const login = useCallback((place: LoginPlace, returnTo?: string, options?: LoginOptions) => {
     // with auth off nothing may start the Discord OAuth flow, whatever button or route asked for it
     if (!config.authEnabled) {
       return;
@@ -69,8 +70,8 @@ export function AuthProvider({ children }: {children: ReactNode}) {
     markLoginPending();
     const scopes = Array.from(new Set([...grantedScopes(), ...(options?.scopes ?? [])]));
     markScopesPending(scopes);
-    // with `LoginDone` (the callback page) it's how many of the people sent to discord come back logged in
-    trackEvent(AnalyticsEvents.LOGIN_START);
+    // with `LoginDone` (the callback page) it's how many of the people sent to discord come back logged in, and from where
+    trackEvent(AnalyticsEvents.LOGIN_START, {place, page: eventPath((options?.page ?? window.location.pathname).split(/[?#]/)[0])});
     window.location.assign(apiUrl(ApiEndpoints.AUTH_LOGIN, (scopes.length) ? {scopes: scopes.join(',')} : undefined));
   }, []);
 

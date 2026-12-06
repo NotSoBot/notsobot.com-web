@@ -26,6 +26,8 @@ export type EditorRequest = <T>(path: string, options?: {
   query?: Record<string, string | number | boolean | undefined>,
   timeout?: number,
   signal?: AbortSignal,
+  // the request outlives the page (a summary sent as the Activity closes)
+  keepalive?: boolean,
 }) => Promise<T>;
 
 

@@ -1,4 +1,4 @@
-import { Music, Play, Sparkles } from 'lucide-react';
+import { Music, Play } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { SearchInput } from '@/components/ui/SearchInput';
@@ -49,9 +49,9 @@ function TileThumbnail({ effect, active }: {effect: EditorEffect, active: boolea
 
   if (!thumbnail) {
     return (
-      <div className='flex aspect-video flex-col items-center justify-center gap-0.5 rounded-md border border-dashed border-[#4f545c] bg-deep px-2 text-center'>
-        <span className='font-display text-[15px] font-semibold text-fg'>{effect.name}</span>
-        <span className='text-[11px] text-subtle'>{t('editor.tile.no_preview')}</span>
+      <div className='flex aspect-video flex-col items-center justify-center gap-0.5 rounded-md border border-dashed border-line-strong bg-deep px-2 text-center'>
+        <span className='font-display text-sm font-semibold text-fg'>{effect.name}</span>
+        <span className='text-xs text-subtle'>{t('editor.tile.no_preview')}</span>
       </div>
     );
   }
@@ -61,7 +61,7 @@ function TileThumbnail({ effect, active }: {effect: EditorEffect, active: boolea
     return (
       <div className='flex aspect-video flex-col items-center justify-center gap-1 rounded-md bg-deep px-2 text-center'>
         <Music aria-hidden className='size-6 text-muted'/>
-        <span className='font-display text-[13px] font-semibold text-fg'>{effect.name}</span>
+        <span className='font-display text-xs font-semibold text-fg'>{effect.name}</span>
       </div>
     );
   }
@@ -98,11 +98,11 @@ function EffectTile({ effect, tab, onAdd }: {effect: EditorEffect, tab: string, 
       className='relative flex flex-col gap-1.5 rounded-[10px] border border-line-strong bg-bg p-1.5 text-left transition-colors hover:border-subtle/50 focus-visible:border-brand'
     >
       <TileThumbnail effect={effect} active={active}/>
-      <span className='flex items-center gap-1.5 px-0.5 pb-0.5 text-[13px] font-semibold text-fg'>
+      <span className='flex items-center justify-between gap-1.5 px-0.5 pb-0.5 text-xs font-semibold text-fg'>
         <span className='min-w-0 truncate'>{effect.name}</span>
         {(effect.ml) ? (
-          <span className='inline-flex shrink-0 items-center gap-0.5 rounded bg-surface-3 px-1 text-[11px] font-semibold text-brand-text'>
-            <Sparkles aria-hidden className='size-2.5'/>{t('editor.tile.ml')}
+          <span className='inline-flex shrink-0 items-center rounded bg-surface-3 px-1.5 py-0.5 text-xs font-semibold text-brand-text ring-1 ring-brand/30'>
+            {t('editor.tile.ml')}
           </span>
         ) : null}
       </span>
@@ -145,8 +145,8 @@ export function EffectPicker({ effects, kind, hasAudio, onAdd, notes = true }: {
   return (
     <section aria-label={t('editor.tabs')} className='flex min-w-0 flex-col gap-3.5' onPointerLeave={() => sendCursor?.(null)}>
       <SearchInput size='sm' value={query} onValueChange={setQuery} placeholder={t('editor.search')} aria-label={t('editor.search')}/>
-      {/* ten tabs: two rows of five, every label fits a narrow sidebar */}
-      <div role='group' aria-label={t('editor.tabs')} className='grid grid-cols-5 gap-1 rounded-lg bg-deep p-1'>
+      {/* category pills: natural width wraps cleanly without truncating labels */}
+      <div role='group' aria-label={t('editor.tabs')} className='flex flex-wrap gap-1 rounded-xl bg-deep p-1.5'>
         {groups.map((group) => {
           const enabled = enabledGroups.includes(group);
           const selected = !search && tab === group;
@@ -162,8 +162,8 @@ export function EffectPicker({ effects, kind, hasAudio, onAdd, notes = true }: {
                 sendCursor?.({at: 'picker', tab: group, effect: null});
               }}
               className={cn(
-                'relative min-h-9 min-w-0 truncate rounded-md px-0.5 text-xs font-semibold transition-colors',
-                (selected) ? 'bg-brand font-semibold text-brand-ink' : (enabled) ? 'text-muted hover:text-fg' : 'cursor-not-allowed text-[#72767d]',
+                'relative min-h-8 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition-colors',
+                (selected) ? 'bg-surface-3 text-white ring-1 ring-brand/60' : (enabled) ? 'text-muted hover:text-fg' : 'cursor-not-allowed text-subtle/50',
               )}
             >
               {t(TAB_LABELS[group])}
@@ -178,7 +178,7 @@ export function EffectPicker({ effects, kind, hasAudio, onAdd, notes = true }: {
           {shown.map((effect) => <EffectTile key={effect.id} effect={effect} tab={page} onAdd={onAdd}/>)}
         </div>
       ) : (
-        <p className='text-[13px] text-muted'>{t('editor.no_match', {query})}</p>
+        <p className='text-sm text-muted'>{t('editor.no_match', {query})}</p>
       )}
     </section>
   );

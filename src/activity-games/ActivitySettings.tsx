@@ -479,6 +479,15 @@ function SoundAndFeelTab({
             />
           </div>
         ) : null}
+        {/* Bingo's spoken ball calls (src/lib/activityPrefs.ts `voice`): only heard with Game sounds on */}
+        {(prefs.sound) ? (
+          <Toggle
+            checked={prefs.voice}
+            onChange={(voice) => updatePrefs({voice})}
+            label={t('games.settings.voice')}
+            description={t('games.settings.voice_hint')}
+          />
+        ) : null}
         <div className='border-t border-line pt-3'>
           <Toggle
             checked={prefs.music}

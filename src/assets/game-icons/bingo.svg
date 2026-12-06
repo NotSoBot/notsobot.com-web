@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <filter id="s" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.38"/>
+    </filter>
+    <clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#5b3f9a"/>
+    <rect x="0" y="0" width="512" height="256" fill="#6a4bb0"/>
+    <!-- Bingo card corner: 3x3 cells with daubed marks -->
+    <rect x="64" y="84" width="288" height="320" rx="30" fill="#f4ede0" filter="url(#s)"/>
+    <rect x="64" y="84" width="288" height="70" rx="30" fill="#d9503f"/>
+    <rect x="64" y="124" width="288" height="30" fill="#d9503f"/>
+    <g fill="#f4ede0" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="46" text-anchor="middle">
+      <text x="108" y="138">B</text><text x="180" y="138">I</text><text x="252" y="138">N</text><text x="324" y="138">G</text>
+    </g>
+    <g stroke="#cdbfa6" stroke-width="4" fill="none">
+      <path d="M64 224H352M64 294H352M64 364H352"/>
+      <path d="M136 154V404M208 154V404M280 154V404"/>
+    </g>
+    <!-- Daubed cells -->
+    <circle cx="100" cy="189" r="26" fill="#3b6fd8" opacity="0.88"/>
+    <circle cx="244" cy="259" r="26" fill="#3b6fd8" opacity="0.88"/>
+    <circle cx="172" cy="329" r="26" fill="#3b6fd8" opacity="0.88"/>
+    <circle cx="316" cy="189" r="26" fill="#3b6fd8" opacity="0.88"/>
+    <!-- Called ball -->
+    <g transform="translate(362 372)" filter="url(#s)">
+      <circle r="84" fill="#f4c542"/>
+      <circle r="52" fill="#f4ede0"/>
+      <circle cx="-26" cy="-30" r="14" fill="#fff" opacity="0.55"/>
+      <text y="26" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="68" fill="#2a2147">37</text>
+    </g>
+  </g>
+</svg>

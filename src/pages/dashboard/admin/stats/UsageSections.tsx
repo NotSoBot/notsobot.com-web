@@ -7,6 +7,7 @@ import { useAdminStatsQuery } from '@/lib/api/dashboardQueries';
 import { cn, formatNumber } from '@/lib/utils';
 
 import { COMMAND_TYPE_LABELS, resultInfo, TONE_FILLS } from '../../commands/commandLabels';
+import { BotUsageDetails } from './BotUsageDetails';
 import { compact, DailyBars, dayLabel, Metric, MetricGrid, percent, plural, RankedList, STAT_COLORS, StatsSection, SubHeading } from './statsUi';
 
 
@@ -77,6 +78,7 @@ export function CommandsSection({ days }: {days: number}) {
             </div>
 
             <UseDetails data={data}/>
+            <BotUsageDetails data={data}/>
           </>
         );
       }}

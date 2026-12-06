@@ -38,7 +38,7 @@ export function WebEditorPage() {
     shareTemplate: (typeof navigator !== 'undefined' && typeof navigator.share === 'function') ? async (template) => {
       const url = `${window.location.origin}${Routes.EDITOR_TEMPLATE.replace(':templateCode', template.code)}`;
       try {
-        await navigator.share({title: template.name, text: `${template.name}, a NotSoBot editor template`, url});
+        await navigator.share({title: template.name, text: `${template.name}, a NotSoStudio template`, url});
       } catch (error) {
         // closing the share sheet isn't a failure
         if (!(error instanceof DOMException && error.name === 'AbortError')) {

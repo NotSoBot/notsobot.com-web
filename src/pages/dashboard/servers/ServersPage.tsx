@@ -255,7 +255,7 @@ function AddServerCard({ guild }: {guild: UserGuildSummary}) {
 export function MissingServersNotice({ className, compact = false }: {className?: string, compact?: boolean}) {
   const { login } = useAuth();
   const { t } = useI18n();
-  const allow = () => login(undefined, {scopes: ['guilds']});
+  const allow = () => login('servers-missing', undefined, {scopes: ['guilds']});
   if (compact) {
     return (
       <p className={cn('text-xs text-subtle', className)}>
@@ -295,7 +295,7 @@ export function ScopeMismatchCard({ reason = 'scope' }: {reason?: 'scope' | 'gra
           {t((reason === 'grant') ? 'servers.grant_description' : 'servers.scope_description')}
         </p>
       </div>
-      <button type='button' className='btn btn-discord' onClick={() => login(undefined, {scopes: ['guilds']})}>
+      <button type='button' className='btn btn-discord' onClick={() => login('servers-scope', undefined, {scopes: ['guilds']})}>
         {t((reason === 'grant') ? 'servers.relogin' : 'servers.allow')}
       </button>
     </div>

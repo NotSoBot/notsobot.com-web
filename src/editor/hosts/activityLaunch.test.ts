@@ -57,6 +57,8 @@ describe('launchSharedGame', () => {
   it('opens a game result\'s Play in its game, on the games side', () => {
     expect(launchScreen('game_post', false)).toBe('games');
     expect(launchSharedGame({surface: 'game_post', game: 'hold_line'})).toBe('hold_line');
+    expect(launchSharedGame({surface: 'game_post', game: 'loose_ends'})).toBe('loose_ends');
+    expect(launchSharedGame({surface: 'game_post', game: 'lily_pads'})).toBe('lily_pads');
   });
 
   it('opens on the Games tab without the game, or one this build does not know', () => {

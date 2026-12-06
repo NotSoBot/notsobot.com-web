@@ -26,7 +26,7 @@ function HubPanel({ host, onPick, onClose }: {host: EditorHost, onPick: (templat
     };
   }, []);
   return (
-    <Modal labelledBy={titleId} onClose={onClose} className='max-w-5xl' stickyClose>
+    <Modal anchor='top' labelledBy={titleId} onClose={onClose} className='max-w-5xl' stickyClose>
       <div className='flex flex-col gap-4 p-4 sm:p-6'>
         <div>
           <h2 id={titleId} className='pr-10 font-display text-2xl font-semibold text-white'>{t('hub.title')}</h2>

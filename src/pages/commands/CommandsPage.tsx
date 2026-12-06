@@ -10,6 +10,8 @@ import { Routes } from '@/config';
 import { Segmented } from '@/components/ui/Segmented';
 import { readStored, writeStored } from '@/hooks/usePersistentState';
 import { useI18n } from '@/i18n';
+import { AnalyticsEvents, trackEvent } from '@/lib/analytics';
+import { eventText } from '@/lib/analyticsData';
 import type { CommandType } from '@/lib/api';
 import { useCommandsQuery, useCommandStatsQuery } from '@/lib/api/queries';
 import { cn, formatCompact, formatNumber } from '@/lib/utils';
@@ -44,6 +46,9 @@ const STORAGE_FILTERS = 'commands:filters';
 
 const PAGE_SIZE = 60;
 const TRENDING_COUNT = 8;
+// how long a search that found nothing has to stay put before it's counted, so the letters typed on the way to a
+// real command (`d`, `de`, `dee`) aren't
+const EMPTY_SEARCH_DELAY = 1500;
 
 
 type Sort = 'popular' | 'az';
@@ -225,6 +230,22 @@ export function CommandsPage() {
   const activeFilterCount = Number(typeOption.types !== null) + Number(!!category) + Number(dmOnly) + Number(access !== 'all');
   // the ones in the toolbar's panel, the category is picked in the sidebar and stays visible
   const panelFilterCount = Number(typeOption.types !== null) + Number(dmOnly) + Number(access !== 'all') + Number(sort !== 'popular');
+
+  // a search that found nothing (once the list has loaded), as the event sends it: what people look for that isn't
+  // there. once per query per visit, typing it again or going back to it isn't another
+  const emptySearch = (commands && deferredQuery.trim() && !filtered.length) ? eventText(deferredQuery) : '';
+  const narrowed = activeFilterCount !== 0;
+  const sentEmptySearches = useRef(new Set<string>());
+  useEffect(() => {
+    if (!emptySearch || sentEmptySearches.current.has(emptySearch)) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      sentEmptySearches.current.add(emptySearch);
+      trackEvent(AnalyticsEvents.COMMAND_SEARCH_EMPTY, {query: emptySearch, filters: narrowed});
+    }, EMPTY_SEARCH_DELAY);
+    return () => window.clearTimeout(timer);
+  }, [emptySearch, narrowed]);
 
   return (
     <>

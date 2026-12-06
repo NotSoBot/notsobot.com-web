@@ -28,6 +28,26 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-12-06',
+    title: 'Studio Editor & Blank Canvas transparency, guild tag slash commands, Bingo, Achievements & Subscriber Vault, and homepage redesign',
+    items: [
+      {kind: 'new', text: '**Guild tag slash commands**: server tag custom commands automatically register as Discord slash commands, including `/group subcommand` groups when a tag command name contains a space.'},
+      {kind: 'new', text: '**Bingo & Clear Ground Unlimited timer**: play **Bingo** with custom card sets, calling modes, and spoken ball calls in English, Spanish, and Portuguese, plus an **Unlimited** timer option in **Clear Ground** versus rooms.'},
+      {kind: 'new', text: '**Game Progression, Achievements & Subscriber Vault**: unlock cross-game achievements, equip profile titles and up to 5 showcase pins, and claim **NotSoPremium Subscriber Vault** cosmetics.'},
+      {kind: 'improved', text: '**Studio Editor & Blank Canvas transparency**: renamed the media editor to **Studio Editor** (`NotSoStudio`) and added full RGBA alpha transparency on **Blank Canvas** with a one-click **Transparent** toggle and checkerboard stage preview.'},
+      {kind: 'improved', text: '**Redesigned notsobot.com homepage & Activity launch screen**: refreshed `notsobot.com` with an interactive `#general` Discord channel preview and added a staged Discord Activity loading screen with retry diagnostics.'},
+      {kind: 'improved', text: '**In-game player colors & icons, Shared Linux on notsogames.com & controller rumble**: carried custom seat colors and icons onto boards, HUDs, and scorecards, brought **Shared Linux** to `notsogames.com` with 15 fps WebCodecs video and relay-only WebRTC, and added gamepad rumble and haptic cues across NotSoGames.'},
+      {kind: 'fixed', text: '**Multiplayer room hardening**: tightened room state privacy, move validation, and rate limits across multiplayer games and retro netplay.'},
+    ],
+  },
+  {
+    date: '2026-12-05',
+    title: 'Voice message replies',
+    items: [
+      {kind: 'fixed', text: '**Voice message replies**: commands that reply with a voice message no longer fail when NotSoBot would have added its slash command tip or the "used your selected media" line, which Discord doesn\'t allow on voice messages.'},
+    ],
+  },
+  {
     date: '2026-12-03',
     title: '5e character sheets & /roll, Tabletop Mixer upgrades, ElevenLabs SFX, NotSoPremium badges, and Activity Quick Links',
     items: [

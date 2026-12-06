@@ -293,7 +293,7 @@ export function AddTagButton({ tag, verified, size = 'sm', openFromUrl = false }
     if (status === 'anonymous') {
       // comes back to this same url, param included, so the dialog opens after logging in. the callback only
       // returns here on success, so a failed login can't loop
-      login();
+      login('tag-add-link');
       return;
     }
     // dropped so closing the dialog, or stepping to another tag, doesn't open it again
@@ -323,7 +323,7 @@ export function AddTagButton({ tag, verified, size = 'sm', openFromUrl = false }
     // after logging in instead of landing on the bare list
     const params = new URLSearchParams(searchParams);
     params.set(TAG_ADD_PARAM, TAG_ADD_VALUE);
-    login(`${tagDirectoryItemPath(tag.id)}?${params}`);
+    login('tag-add', `${tagDirectoryItemPath(tag.id)}?${params}`);
   };
 
   return (

@@ -48,8 +48,27 @@ export function launchScreen(surface: string | null, launchedOn: boolean): Activ
 
 // the games a result can be posted of and opened into (notsobot.api `SharedGame`), the games half's `GamesLaunch`
 // `solo` screen
-export type SharedGame = 'hold_line';
-const SHARED_GAMES: ReadonlyArray<SharedGame> = ['hold_line'];
+export type SharedGame =
+  | 'hold_line'
+  | 'loose_ends'
+  | 'lily_pads'
+  | 'mahjong_solitaire'
+  | 'pecking_order'
+  | 'pull_through'
+  | 'head_count'
+  | 'pond_patrol'
+  | 'chute_sort';
+const SHARED_GAMES: ReadonlyArray<SharedGame> = [
+  'hold_line',
+  'loose_ends',
+  'lily_pads',
+  'mahjong_solitaire',
+  'pecking_order',
+  'pull_through',
+  'head_count',
+  'pond_patrol',
+  'chute_sort',
+];
 
 // the game a result's Play opens in (`game_post` with `game`, only while it's their own fresh launch: the api leaves
 // it out otherwise), none for any other launch or a game this build doesn't know

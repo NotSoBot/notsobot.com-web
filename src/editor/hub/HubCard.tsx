@@ -1,4 +1,4 @@
-import { Check, Flag, Terminal, Users, Wand2, X } from 'lucide-react';
+import { Check, Terminal, Users, Wand2, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { PremiumBadge } from '@/components/ui/PremiumBadge';
@@ -7,6 +7,7 @@ import { useCopied } from '@/hooks/useCopied';
 import { useI18n } from '@/i18n';
 import { cn, formatCompact } from '@/lib/utils';
 
+import { formatEffectId } from '../stack';
 import { HubMedia } from './HubMedia';
 import { templateLine } from './mediascript';
 import type { HubTemplate } from './types';
@@ -53,16 +54,26 @@ export function HubAuthorLine({ template, className }: {template: HubTemplate, c
 }
 
 
+function collapseEffectNames(names: Array<string>): Array<string> {
+  const counts = new Map<string, number>();
+  for (const name of names) {
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  return Array.from(counts.entries(), ([name, count]) => (count > 1) ? `${name} ×${count}` : name);
+}
+
+
 export function EffectChips({ names, limit, className }: {names: Array<string>, limit?: number, className?: string}) {
   const { t } = useI18n();
-  const shown = (limit) ? names.slice(0, limit) : names;
+  const collapsed = collapseEffectNames(names);
+  const shown = (limit) ? collapsed.slice(0, limit) : collapsed;
   return (
     <ul className={cn('flex flex-wrap gap-1.5', className)}>
       {shown.map((name, index) => (
         <li key={`${name}-${index}`} className='rounded-md bg-surface-3 px-2 py-0.5 text-xs text-fg'>{name}</li>
       ))}
-      {(names.length > shown.length) ? (
-        <li className='px-1 py-0.5 text-xs text-subtle'>{t('hub.more', {count: names.length - shown.length})}</li>
+      {(collapsed.length > shown.length) ? (
+        <li className='px-1 py-0.5 text-xs text-subtle'>{t('hub.more', {count: collapsed.length - shown.length})}</li>
       ) : null}
     </ul>
   );
@@ -110,7 +121,7 @@ export function CopyLineButton({ template, labelled = false }: {template: HubTem
 }
 
 
-export function HubCard({ template, effectNames, trying, tryDisabled, tryError, onOpen, onTry, onReport }: {
+export function HubCard({ template, effectNames, trying, tryDisabled, tryError, onOpen, onTry }: {
   template: HubTemplate,
   effectNames: Map<string, string>,
   // its Try is loading the template (the Activity fetches it before putting it on the start screen)
@@ -121,10 +132,9 @@ export function HubCard({ template, effectNames, trying, tryDisabled, tryError, 
   tryError: string | null,
   onOpen: () => void,
   onTry: () => void,
-  onReport: () => void,
 }) {
   const { t } = useI18n();
-  const names = hubEffectIds(template).map((id) => effectNames.get(id) ?? id);
+  const names = hubEffectIds(template).map((id) => effectNames.get(id) ?? formatEffectId(id));
   return (
     <article data-state={(trying) ? 'trying' : (tryError) ? 'error' : 'idle'} className='flex min-w-0 flex-col overflow-hidden rounded-xl border border-line-strong bg-surface transition-colors hover:border-subtle/50'>
       {/* the title's button is the keyboard's way in, this one is for pointers */}
@@ -146,20 +156,11 @@ export function HubCard({ template, effectNames, trying, tryDisabled, tryError, 
         {(names.length) ? <EffectChips names={names} limit={SHOWN_EFFECTS}/> : null}
         <AsksChips template={template}/>
         <div className='mt-auto flex gap-2 pt-1'>
-          <button type='button' className='btn btn-secondary min-w-0 flex-1' onClick={onTry} disabled={tryDisabled}>
+          <button type='button' className='btn btn-secondary min-w-0 flex-1 border border-line-strong text-white hover:border-brand/50' onClick={onTry} disabled={tryDisabled}>
             {(trying) ? <Spinner className='size-4 border-white/40 border-t-white'/> : <Wand2 aria-hidden className='size-4'/>}
             {t('hub.try')}
           </button>
           <CopyLineButton template={template}/>
-          <button
-            type='button'
-            aria-label={t('hub.report_named', {name: template.name})}
-            title={t('hub.report')}
-            onClick={onReport}
-            className='flex size-10 shrink-0 items-center justify-center rounded-md border border-line-strong text-muted hover:bg-surface-3 hover:text-danger-text'
-          >
-            <Flag aria-hidden className='size-4'/>
-          </button>
         </div>
         {(tryError) ? <p role='alert' className='text-xs text-danger-text'>{tryError}</p> : null}
       </div>

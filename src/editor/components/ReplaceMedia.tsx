@@ -91,7 +91,7 @@ function ReplaceMediaDialog({ state, generators, onClose }: {state: EditorDocume
 
   if (making) {
     return (
-      <Modal labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-md'>
+      <Modal anchor='top' labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-md'>
         <div className='p-5 sm:p-6'>
           <GeneratorForm
             generator={making}
@@ -112,7 +112,7 @@ function ReplaceMediaDialog({ state, generators, onClose }: {state: EditorDocume
   }
 
   return (
-    <Modal labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-lg'>
+    <Modal anchor='top' labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-lg'>
       <div data-state={(pending) ? 'pending' : (error) ? 'error' : 'idle'} className='flex max-h-[90dvh] flex-col gap-4 overflow-y-auto p-5 sm:p-6'>
         <div>
           <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>{t('editor.replace.title')}</h2>
@@ -179,7 +179,7 @@ function ReplaceMediaDialog({ state, generators, onClose }: {state: EditorDocume
               disabled={pending}
               placeholder={t('editor.start.url_placeholder')}
               onChange={(event) => setLink(event.target.value)}
-              className='h-10 min-w-0 flex-1 rounded-lg border border-line-strong bg-deep px-2.5 text-sm text-fg placeholder:text-muted outline-none focus:border-brand'
+              className='h-10 min-w-0 flex-1 rounded-lg border border-line-strong bg-deep px-2.5 text-base text-fg placeholder:text-muted outline-none focus:border-brand sm:text-sm'
             />
             <button type='submit' disabled={!link.trim() || pending} className='btn btn-secondary min-h-10'>
               <Link2 aria-hidden className='size-4'/>{t('editor.replace.use_link')}
@@ -253,7 +253,7 @@ export function ChangeGeneratedButton({ state, generators }: {state: EditorDocum
         <PencilLine aria-hidden className='size-3.5'/>{label}
       </button>
       {(open) ? (
-        <Modal labelledBy={titleId} onClose={() => !pending && setOpen(false)} className='max-w-md'>
+        <Modal anchor='top' labelledBy={titleId} onClose={() => !pending && setOpen(false)} className='max-w-md'>
           <div className='p-5 sm:p-6'>
             <GeneratorForm
               generator={generator}

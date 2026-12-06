@@ -6,6 +6,8 @@ import { useI18n } from '@/i18n';
 import { COLOR_FORMATS, formatColor, hslToRgba, hsvaToRgba, parseColor, rgbaToHsl, rgbaToHsva, toHex, type ColorFormat, type Hsva, type Rgba } from '@/lib/color';
 import { cn } from '@/lib/utils';
 
+import { Select } from './Select';
+
 
 // Our own color picker, the browser's (`<input type=color>`) can't be styled and looks different everywhere. A swatch
 // button opens a floating panel by it (in a portal, fixed: nothing under it moves, a scrolling sidebar can't clip it): a
@@ -375,7 +377,7 @@ export function ColorPicker({ value, onChange, label, alpha = false, children }:
               }
             }}
             {...dragHandlers((x, y) => emit({...hsva, s: x, v: 1 - y}))}
-            className='relative h-36 cursor-crosshair touch-none overflow-hidden rounded-md outline-none focus-visible:ring-2 focus-visible:ring-brand'
+            className='relative h-36 cursor-crosshair touch-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-brand'
             style={{background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), ${hueColor}`}}
           >
             <span
@@ -410,14 +412,14 @@ export function ColorPicker({ value, onChange, label, alpha = false, children }:
 
           <div className='flex items-start gap-2'>
             <label htmlFor={formatId} className='sr-only'>{t('ui.color.format')}</label>
-            <select
+            <Select
               id={formatId}
+              size='sm'
+              className='w-24 shrink-0'
               value={format}
-              onChange={(event) => setFormat(event.target.value as ColorFormat)}
-              className='h-9 shrink-0 rounded-md border border-line-strong bg-surface px-2 text-[13px] text-fg outline-none focus:border-brand'
-            >
-              {COLOR_FORMATS.map((item) => <option key={item} value={item}>{t(`ui.color.formats.${item}`)}</option>)}
-            </select>
+              onChange={(next) => setFormat(next as ColorFormat)}
+              options={COLOR_FORMATS.map((item) => ({value: item, label: t(`ui.color.formats.${item}`)}))}
+            />
             {(format === 'rgb' || format === 'hsl') ? (
               // one box per channel, labeled under it: the numbers people actually change
               <div className='grid min-w-0 flex-1 gap-1.5' style={{gridTemplateColumns: `repeat(${channels.length}, minmax(0, 1fr))`}}>

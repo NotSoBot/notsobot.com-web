@@ -37,7 +37,7 @@ export function AuthControls({ compact = false }: {compact?: boolean}) {
   }
 
   return (
-    <button type='button' className='btn btn-outline-discord shrink-0 font-medium whitespace-nowrap max-[28rem]:size-10 max-[28rem]:px-0' onClick={() => login()}>
+    <button type='button' className='btn btn-outline-discord shrink-0 font-medium whitespace-nowrap max-[28rem]:size-10 max-[28rem]:px-0' onClick={() => login('navbar')}>
       <DiscordLogo className='size-4 shrink-0'/>
       <span className={cn(compact && 'max-[28rem]:sr-only')}>{t('account.login_discord')}</span>
     </button>

@@ -8,12 +8,13 @@ import { useI18n } from '@/i18n';
 import { evaluateFormula, isFormula, MAX_FORMULA_LENGTH, useFormulaContext } from '../formulas';
 import { paramLabel } from '../stack';
 import type { EditorParam } from '../types';
+import { EditorSelect } from './EditorSelect';
 
 
 // The controls for an effect's plain settings (numbers, toggles, choices, colors, text), shared by a step's settings and
 // the effects on an uploaded file
 
-export const INPUT = 'h-10 w-full rounded-lg border border-line-strong bg-deep px-2.5 text-sm text-fg outline-none focus:border-brand';
+export const INPUT = 'h-10 w-full rounded-lg border border-line-strong bg-deep px-2.5 text-base text-fg outline-none focus:border-brand sm:text-sm';
 
 
 // A field's `data-state`: `synced` shows the step's value, `typing` what's being typed, `refused` the same while the
@@ -85,7 +86,7 @@ function FormulaNumberControl({ param, value, onChange, refused }: {param: Edito
           onChange({expr: [...values.keys()][0] ?? String(value ?? param.default)});
         }
       }}
-      className={(formula) ? 'flex size-8 items-center justify-center rounded-md bg-brand text-brand-ink' : 'flex size-8 items-center justify-center rounded-md border border-line-strong text-muted hover:text-fg'}
+      className={(formula) ? 'flex size-9 items-center justify-center rounded-md bg-surface-3 text-brand-text ring-1 ring-brand/60 sm:size-8' : 'flex size-9 items-center justify-center rounded-md border border-line-strong text-muted hover:text-fg sm:size-8'}
     >
       <Sigma aria-hidden className='size-4'/>
     </button>
@@ -96,9 +97,9 @@ function FormulaNumberControl({ param, value, onChange, refused }: {param: Edito
   return (
     <div data-state={draft.state} className='flex flex-col gap-1.5'>
       <div className='flex items-center justify-between gap-2'>
-        <label htmlFor={id} className='text-[13px] text-muted'>{paramLabel(param)}</label>
+        <label htmlFor={id} className='text-sm text-muted'>{paramLabel(param)}</label>
         <span className='flex items-center gap-1.5'>
-          <span className={(result === null) ? 'font-mono text-[13px] text-danger-text' : 'font-mono text-[13px] text-fg tabular-nums'}>
+          <span className={(result === null) ? 'font-mono text-xs text-danger-text' : 'font-mono text-xs text-fg tabular-nums'}>
             {(result === null) ? t('editor.formula.invalid') : `= ${Math.round(clamp(result) * 1000) / 1000}`}
           </span>
           {toggle}
@@ -162,7 +163,7 @@ function NumberControl({ param, value, onChange, extra = null, refused = false }
   return (
     <div data-state={draft.state} className='flex flex-col gap-1.5'>
       <div className='flex items-center justify-between gap-2'>
-        <label htmlFor={id} className='text-[13px] text-muted'>
+        <label htmlFor={id} className='text-sm text-muted'>
           {paramLabel(param)}{(ofWidth) ? <span className='text-subtle'> · {t('editor.settings.of_width')}</span> : null}
         </label>
         <span className='flex items-center gap-1'>
@@ -189,9 +190,9 @@ function NumberControl({ param, value, onChange, extra = null, refused = false }
                 draft.drop();
               }
             }}
-            className='h-8 w-20 rounded-md border border-line-strong bg-deep px-2 text-right font-mono text-[13px] text-fg tabular-nums outline-none focus:border-brand'
+            className='h-9 w-20 rounded-md border border-line-strong bg-deep px-2 text-right font-mono text-base text-fg tabular-nums outline-none focus:border-brand sm:h-8 sm:text-xs'
           />
-          {(percent) ? <span aria-hidden className='font-mono text-[13px] text-muted'>%</span> : null}
+          {(percent) ? <span aria-hidden className='font-mono text-xs text-muted'>%</span> : null}
           {extra}
         </span>
       </div>
@@ -219,7 +220,7 @@ function NumberControl({ param, value, onChange, extra = null, refused = false }
               draft.drop();
               set(Math.floor(minimum + Math.random() * (Math.min(maximum, 1_000_000) - minimum + 1)));
             }}
-            className='inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line-strong px-2.5 text-[13px] font-semibold text-fg hover:bg-surface-3'
+            className='inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line-strong px-2.5 text-sm font-semibold text-fg hover:bg-surface-3'
           >
             <Shuffle aria-hidden className='size-3.5'/>{t('editor.settings.shuffle')}
           </button>
@@ -235,7 +236,7 @@ function TextControl({ param, value, onChange, refused }: {param: EditorParam, v
   const draft = useFieldDraft(String(value ?? ''), refused);
   const max = param.max_length ?? 200;
   return (
-    <label data-state={draft.state} className='flex flex-col gap-1.5 text-[13px] text-muted'>
+    <label data-state={draft.state} className='flex flex-col gap-1.5 text-sm text-muted'>
       <span className='flex justify-between gap-2'>{paramLabel(param)}<CharCounter length={draft.text.length} max={max}/></span>
       <textarea
         rows={2}
@@ -246,9 +247,26 @@ function TextControl({ param, value, onChange, refused }: {param: EditorParam, v
           onChange(event.target.value);
         }}
         onBlur={draft.drop}
-        className='min-h-10 w-full resize-y rounded-lg border border-line-strong bg-deep px-2.5 py-2 text-sm text-fg outline-none focus:border-brand'
+        className='min-h-10 w-full resize-y rounded-lg border border-line-strong bg-deep px-2.5 py-2 text-base text-fg outline-none focus:border-brand sm:text-sm'
       />
     </label>
+  );
+}
+
+
+// a discrete choice parameter rendered with EditorSelect
+function ChoiceControl({ param, value, onChange }: {param: EditorParam, value: unknown, onChange: (value: unknown) => void}) {
+  const id = useId();
+  return (
+    <div className='flex flex-col gap-1.5'>
+      <label htmlFor={id} className='text-sm text-muted'>{paramLabel(param)}</label>
+      <EditorSelect
+        id={id}
+        value={String(value)}
+        onChange={onChange}
+        options={(param.choices ?? []).map((item) => ({value: item, label: item.charAt(0) + item.slice(1).toLowerCase()}))}
+      />
+    </div>
   );
 }
 
@@ -263,14 +281,7 @@ export function SimpleParamControl({ param, value, onChange, refused = false }: 
     case 'boolean':
       return <Toggle checked={Boolean(value)} onChange={onChange} label={paramLabel(param)}/>;
     case 'choice':
-      return (
-        <label className='flex flex-col gap-1.5 text-[13px] text-muted'>
-          {paramLabel(param)}
-          <select value={String(value)} onChange={(event) => onChange(event.target.value)} className={INPUT}>
-            {(param.choices ?? []).map((item) => <option key={item} value={item}>{item.charAt(0) + item.slice(1).toLowerCase()}</option>)}
-          </select>
-        </label>
-      );
+      return <ChoiceControl param={param} value={value} onChange={onChange}/>;
     case 'color':
       return <ColorPicker label={paramLabel(param)} value={String(value ?? param.default)} onChange={onChange}/>;
     case 'text':

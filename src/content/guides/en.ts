@@ -26,13 +26,13 @@ export const GUIDES_ENGLISH: GuideBook = {
     id: 'opening',
     title: 'Opening the Activity',
     blocks: [
-      {kind: 'text', text: 'NotSoBot’s Discord Activity has the media editor and the games. It opens right inside a channel, and everyone there can join.'},
+      {kind: 'text', text: 'NotSoBot’s Discord Activity has Studio Editor (NotSoStudio) and the games. It opens right inside a channel, and everyone there can join.'},
       {kind: 'list', items: [
-        'Use `/games play` to go straight to the games, or `/editor` for the media editor.',
-        'Or press **Mess Around** on NotSoBot in Discord’s app launcher, then pick **Edit media** or **Games**.',
+        'Use `/games play` to go straight to the games, or `/editor` for Studio Editor.',
+        'Or press **Mess Around** on NotSoBot in Discord’s app launcher, then pick **Studio Editor** or **Games**.',
         'Someone already in it? Press **Join** on the message NotSoBot posts in the channel.',
       ]},
-      {kind: 'tip', text: 'Each game and the media editor has a question mark button that opens its guide right in the Activity.'},
+      {kind: 'tip', text: 'Each game and Studio Editor has a question mark button that opens its guide right in the Activity.'},
     ],
   },
 
@@ -2778,6 +2778,131 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Rooms & points',
           blocks: [
             {kind: 'text', text: 'Room matches against human players or global NotSoBots award [game points](guide:game-points) by finishing place once at least **4 scored throws** are played.'},
+          ],
+        },
+      ],
+    },
+    'bingo': {
+      title: 'Bingo',
+      summary: 'Everyone plays their own cards against one caller. Daub the numbers as they are drawn and call BINGO first: 75-ball cards with a pattern to complete, or 90-ball tickets with lines and a full house.',
+      quick: [
+        'A caller draws numbered balls from the blower one at a time. **Tap a number on your cards** when it is called to daub it. Called numbers stay marked on the rail so you can check.',
+        'Complete the round\'s pattern on any card, then press **BINGO!** The first valid call opens a short claim window that anyone else who finished in time can join.',
+        'A round win is worth **3 points** in 75-ball. In 90-ball, one line is worth **1**, two lines **2** and a full house **3**.',
+        'Calling BINGO on a card that is not finished is a **false call**: with the lock on, that card sits out the next **3 balls**.',
+        'Play up to **4 cards** at once. Choose how many before the match in the lobby, and swipe or tap between them in the round.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a game',
+          blocks: [
+            {kind: 'steps', items: [
+              'Open **Games** in NotSoBot or visit **Rooms** on notsogames.com and pick **Bingo**.',
+              'Choose **75-ball** or **90-ball**, the **Pattern** mode, the number of **Rounds** and the **Call speed**, then press **Start game**.',
+              'Pick how many cards you want (**1 to 4**). Everyone chooses their own count, and NotSoBots fill the hall.',
+            ]},
+            {kind: 'text', text: 'Rooms hold up to **32 players**. Tap **Play solo** to play a hall of NotSoBots in your browser or the **Daily Card**.'},
+          ],
+        },
+        {
+          id: 'variants',
+          title: '75-ball and 90-ball',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: '75-ball', value: 'A 5×5 card under B-I-N-G-O (B 1-15, I 16-30, N 31-45, G 46-60, O 61-75). The centre square is free. The round names a pattern and the first card to complete it wins.'},
+              {label: '90-ball', value: 'A 3×9 ticket with 15 numbers and blanks, one number range per column. The round plays three prizes in order: **one line**, **two lines**, then **full house**. Play carries on after each prize until the full house is won.'},
+            ]},
+          ],
+        },
+        {
+          id: 'patterns',
+          title: 'Patterns (75-ball)',
+          blocks: [
+            {kind: 'list', items: [
+              '**Line:** any row, column or diagonal.',
+              '**Four Corners:** the four corner squares.',
+              '**X:** both diagonals.',
+              '**Frame:** the 16 squares around the edge.',
+              '**Postage Stamp:** any 2×2 block in a corner.',
+              '**Blackout:** every square on the card.',
+            ]},
+            {kind: 'text', text: 'The free centre always counts as daubed. The small counter on each card shows how many squares are still **to go** for the current pattern.'},
+          ],
+        },
+        {
+          id: 'draft',
+          title: 'Pattern Draft',
+          blocks: [
+            {kind: 'text', text: 'With **Pattern Draft** on (the default), round 1 plays a **line**. After that, **the player who claimed first in a round picks the next round\'s pattern** from a short list during the reveal, and cannot repeat the pattern just played. If the picker runs out of the 10 seconds, the next pattern in the rotation is used instead.'},
+            {kind: 'text', text: '**Rotating** plays Line, Four Corners, X, Frame, Postage Stamp and Blackout in that order, then starts over. **Fixed** plays one pattern every round, chosen under **House rules**.'},
+          ],
+        },
+        {
+          id: 'daubing',
+          title: 'Daubing',
+          blocks: [
+            {kind: 'text', text: 'Tap (or press `Enter` on) a square whose number has been called to daub it. A square that has **not** been called will not take a daub. You can daub late as long as the number has been called, but the round will not wait for you.'},
+            {kind: 'text', text: 'With **Auto-daub** (a house rule, off by default) every called number is daubed for you on every card, so only the BINGO call is up to you.'},
+          ],
+        },
+        {
+          id: 'claiming',
+          title: 'Calling BINGO',
+          blocks: [
+            {kind: 'text', text: 'Press **BINGO!** on a card that completes the pattern. The first valid call opens a **claim window** that lasts until the next ball is due. Any other card that was complete at that ball joins the same win, and every winner scores the full points.'},
+            {kind: 'text', text: 'A call is checked against the balls called when the window opened, so a number called after that cannot rescue it. If **False call lock** is on, a call on an unfinished card locks that card for the next 3 balls. Your other cards keep playing.'},
+          ],
+        },
+        {
+          id: 'speed',
+          title: 'Call speed',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Relaxed', value: 'A ball every 6 seconds.'},
+              {label: 'Normal', value: 'A ball every 4 seconds.'},
+              {label: 'Quick', value: 'A ball every 2.5 seconds.'},
+            ]},
+            {kind: 'text', text: 'If nobody claims by the last ball, the round ends 15 seconds later with no winner.'},
+          ],
+        },
+        {
+          id: 'voice',
+          title: 'Voice calls',
+          blocks: [
+            {kind: 'text', text: 'Each ball is called out loud in your language (English, Spanish or Portuguese). Turn it off with **Sound > Voice calls** in Settings. The balls still show on the rail and the called board.'},
+          ],
+        },
+        {
+          id: 'house-rules',
+          title: 'House rules',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Fixed pattern', value: 'The pattern played every round when Pattern is **Fixed**.'},
+              {label: 'Auto-daub', value: 'Called numbers are daubed for you on every card. Off by default.'},
+              {label: 'False call lock', value: 'A false BINGO locks that card for 3 balls. On by default.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {kind: 'text', text: 'Choose **Bingo hall** to play 5 to 20 NotSoBots of mixed skill with the same rules and settings as a room, or the **Daily Card**. NotSoBots daub at their own speed, miss the odd number on Easy, and call BINGO the moment they finish.'},
+          ],
+        },
+        {
+          id: 'daily',
+          title: 'Daily Card',
+          blocks: [
+            {kind: 'text', text: 'Every UTC day brings one **75-ball blackout** card, the same for everyone, at Normal speed. Daub all 24 numbers in as **few balls** as you can. Your best, your daub accuracy and your daily streak are saved to your account.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [
+            {kind: 'text', text: 'Room matches award [game points](guide:game-points) by your final score. Bingo\'s records track rounds won, blackouts, full houses, your fastest BINGO and your daub accuracy.'},
           ],
         },
       ],
@@ -5742,7 +5867,7 @@ export const GUIDES_ENGLISH: GuideBook = {
     },
 
     'media-editor': {
-      title: 'Media editor',
+      title: 'Studio Editor',
       summary: 'Edit pictures, GIFs, videos and sounds right in Discord, on your own or together in a room.',
       quick: [
         'Open it with `/editor`, with **Edit Media** or **Edit Avatar**, or from Mess Around in Discord’s app launcher.',

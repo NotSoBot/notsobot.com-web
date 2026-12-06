@@ -3294,6 +3294,20 @@ export interface AdminCommandStats extends AdminStatsWindow {
   duration?: {count: number, p50: number, p95: number},
   edited?: number,
   tip?: {shown: number, users: number, switched: number},
+  // what the bot counts besides command uses since 2026-12-05 (missing from an api from before then), no ids, counts
+  // only. `components` are button and select menu presses: `name` a static button's id (`auto-embed-undo`,
+  // `music-controls`) or the command whose reply had it (`stale` when nothing listened anymore), `detail` which button
+  // when it has a name (`skip`, `play-again`, `poster`/`other` for who undid an auto-embed). `unknown_commands` are the
+  // first words of prefixed messages no command matched, `upsells` premium links shown (impressions only) by what they
+  // were for, with the command they were shown on most. `auto_embed_undo` is auto-embed's Undo by its poster and by
+  // anyone else (moderators can, the rest are refused)
+  components?: {
+    count: number,
+    auto_embed_undo: {poster: number, other: number},
+    top: Array<{name: string, detail: string, count: number}>,
+  },
+  unknown_commands?: {count: number, top: Array<{word: string, count: number}>},
+  upsells?: {count: number, top: Array<{feature: string, command: string, count: number}>},
 }
 
 // `/users/@me/guilds/<id>/commands/stats` (Manage Server): commands run in one server over the window, counts only.
@@ -3377,6 +3391,10 @@ export interface AdminPremiumStats extends AdminStatsWindow {
   // entitlements (`purchase`, `cancel`, `resume`, `refund`). `users` is who it happened to, the same change can be
   // recorded twice. recorded since 2026-11-22, missing from an api from before then
   events?: Array<{kind: string, count: number, users: number}>,
+  // premium server slots given (`add`) and taken back (`remove`) in the window, by how it went: `ok`, or why it didn't
+  // (`not_plus`, `already`, `limit` for an add, `unknown`, `cooldown` for a remove). recorded since 2026-12-05, missing
+  // from an api from before then
+  slot_events?: Array<{kind: string, result: string, count: number, users: number, servers: number}>,
 }
 
 // `/admin/stats/moderation`: what's waiting on staff (pending flags leave out blocked users', like the flags page),
@@ -3411,4 +3429,148 @@ export interface AdminContentStats extends AdminStatsWindow {
   voices: {total: number, users: number, new: number},
   ai_memories: {total: number, users: number, new: number},
   applications: {total: number, users: number, new: number, disabled: number},
+}
+
+// `/admin/stats/ai`: NotSoAI generations (no prompts or answers, only how they went) and NotSoCredits spent, both
+// recorded since 2026-12-05. A generation's `result` is `ok`, `refusal`, `max_tokens` (the model stopped with nothing
+// usable), `provider_error`, `cancelled` (the bot hung up) or `error` (it answered, storing it failed); `error` is the
+// exception's name. latencies in ms, of the generations that went through
+export interface AdminAIStats extends AdminStatsWindow {
+  generations: {
+    count: number,
+    ok: number,
+    users: number,
+    voice: number,
+    // went through with problems the checks found (after the repair attempt)
+    with_errors: number,
+    latency_p50: number,
+    latency_p95: number,
+    tokens: {input: number, cache_read: number, cache_write: number, output: number, reasoning: number},
+    results: Array<{result: string, error: string, count: number, users: number}>,
+    models: Array<{model: string, count: number, ok: number, tokens_input: number, tokens_output: number, latency_p95: number}>,
+    // `not_needed`, `improved`, `worse`, `failed`, of the ones that went through
+    repairs: Array<{outcome: string, count: number}>,
+    series: DailySeries<{ok: number, failed: number}>,
+  },
+  credits: {
+    // spends less their refunds
+    spent: number,
+    // `ai`, `tts`, `music`, `sfx`, `voice_reply`, `mediascript_tts`, `tabletop_<kind>`; `denied` were refused for lack of credits
+    reasons: Array<{reason: string, spent: number, count: number, denied: number, users: number, servers: number}>,
+    // what paid, per pool scope (`user`, `server`): the week's credits, the rollover, refills
+    parts: Array<{scope: string, week: number, rollover: number, refill: number}>,
+    series: DailySeries<{spent: number}>,
+  },
+}
+
+// `/admin/stats/jobs`: code runs (since 2026-12-05) and the daily rollups of the job and yt-dlp counters (from the first
+// rollup after it). A code run's result is `ok`, `error` (exit code not 0), `timeout` or `failed` (notsocode didn't answer)
+export interface AdminJobStats extends AdminStatsWindow {
+  code: {
+    count: number,
+    ok: number,
+    error: number,
+    timeout: number,
+    failed: number,
+    // the kernel killed it for going over its memory
+    oom: number,
+    users: number,
+    took_p50: number,
+    took_p95: number,
+    languages: Array<{language: string, count: number, ok: number, error: number, timeout: number, failed: number, oom: number, took_p95: number}>,
+    series: DailySeries<{ran: number, failed: number}>,
+  },
+  jobs: {
+    // functions that failed or errored, with how many ran
+    functions: Array<{function: string, runs: number, failures: number, errors: number}>,
+    // `failure`: why it crashed (the exception, killed_<signal>, killed_at_timeout, stopped); `error`: the api error code's name
+    reasons: Array<{kind: 'failure' | 'error', reason: string, count: number}>,
+    series: DailySeries<{runs: number, failures: number, errors: number}>,
+  },
+  ytdlp: {
+    extractors: Array<{extractor: string, count: number, ok: number}>,
+    // `ok`, `transient`, `content`, `proxy_down`, `ip_flagged`, `cookie_suspect`, `cookie_dead`
+    outcomes: Array<{outcome: string, count: number}>,
+    // what the `Generic` (and refused) downloads were, by site
+    sites: Array<{host: string, count: number, ok: number}>,
+  },
+}
+
+// `/admin/stats/tools`: server warnings, timed bans and reminders over the window, recorded since 2026-12-05 (their
+// rows are deleted once done). Durations in seconds
+export interface AdminToolStats extends AdminStatsWindow {
+  warnings: {
+    created: number,
+    deleted: number,
+    // `kind` create (`source`: `manual` or the auto-warn trigger) or remove/clear/expire (`source`: `bot`, `dashboard`,
+    // `staff`, `tasker`)
+    items: Array<{kind: string, source: string, count: number, weight: number, servers: number}>,
+    series: DailySeries<{created: number, deleted: number}>,
+  },
+  timed_bans: {created: number, replaced: number, lifted: number, removed: number, servers: number, duration_p50: number, late_p95: number},
+  reminders: {
+    created: number,
+    // in DMs
+    created_dm: number,
+    sent: number,
+    deleted: number,
+    users: number,
+    // how far ahead they're set, how late the 95th percentile was delivered
+    ahead_p50: number,
+    late_p95: number,
+    // `bot`, `dashboard`, `moderator`
+    deleted_by: Array<{source: string, count: number}>,
+    series: DailySeries<{created: number, sent: number}>,
+  },
+}
+
+export type ActivityLaunchStep = 'sdk' | 'ready' | 'signin' | 'authorize' | 'login' | 'authenticate' | 'context';
+export type ActivityLaunchTimingKey = 'total' | 'splash' | ActivityLaunchStep;
+export type ActivityLaunchPercentiles = {p50: number, p95: number};
+export type ActivityLaunchTimings = Record<ActivityLaunchTimingKey, ActivityLaunchPercentiles>;
+
+// `/admin/stats/activity-launches`: one row per Discord Activity launch reported by the page since 2026-12-05
+export interface AdminActivityLaunchStats extends AdminStatsWindow {
+  launches: number,
+  ok: number,
+  failed: number,
+  users: number,
+  restored: number,
+  consent_fallbacks: number,
+  consent_fallback_rate: number,
+  paths: Array<{path: string, count: number, ok: number}>,
+  platforms: Array<{platform: string, os: string, count: number, ok: number}>,
+  failures: Array<{failed_step: string, failure: string, count: number}>,
+  timings: ActivityLaunchTimings,
+  timings_by_platform: Array<{platform: string, count: number} & ActivityLaunchTimings>,
+  series: DailySeries<{ok: number, failed: number}>,
+}
+
+// `/admin/stats/referrals`: passive Discord Activity referrals (`activity_referrals`) and `promo:<slug>` claims (`activity_promo_claims`)
+export interface AdminReferralStats extends AdminStatsWindow {
+  referrals: {
+    total_staged: number,
+    pending: number,
+    completed: number,
+    window_staged: number,
+    window_completed: number,
+    referred_tickets: number,
+    referrer_tickets: number,
+    top_games: Array<{game: string, count: number}>,
+    series: DailySeries<{staged: number, completed: number}>,
+  },
+  promos: {
+    total_claims: number,
+    window_claims: number,
+    unique_users: number,
+    tickets_granted: number,
+    campaigns: Array<{
+      slug: string,
+      active: boolean,
+      total_claims: number,
+      window_claims: number,
+      tickets_granted: number,
+    }>,
+    series: DailySeries<{claims: number}>,
+  },
 }

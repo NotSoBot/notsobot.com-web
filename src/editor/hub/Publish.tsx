@@ -189,7 +189,7 @@ export function PublishDialog({ host, template, onChange, onClose }: {
 
   const submitLabel = (error?.retry) ? t('common.retry') : (status === 'rejected' || (status === 'none' && unpublished)) ? t('hub.publish.again') : (listed) ? t('hub.publish.save') : t('hub.publish.submit');
   return (
-    <Modal labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-lg'>
+    <Modal anchor='top' labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-lg'>
       <form
         className='flex flex-col gap-4 p-5 sm:p-6'
         data-state={pending ?? ((error) ? 'error' : 'idle')}

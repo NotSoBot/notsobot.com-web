@@ -41,7 +41,7 @@ export function HandoffPage() {
     }
     started.current = true;
     if (step === 'login') {
-      login(`${Routes.AUTH_HANDOFF}?state=${encodeURIComponent(state)}`, handoffLoginOptions(reauth));
+      login('notsogames', `${Routes.AUTH_HANDOFF}?state=${encodeURIComponent(state)}`, handoffLoginOptions(reauth));
       return;
     }
     setRequest('sending');

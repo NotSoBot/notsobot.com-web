@@ -43,7 +43,7 @@ export function FileSteps({ state, step, asset, forAudio, generic = false }: {
 
   return (
     <div className='flex flex-col gap-2 rounded-lg border border-line-strong p-2.5'>
-      <span className='flex items-center justify-between text-[13px] text-muted'>
+      <span className='flex items-center justify-between text-sm text-muted'>
         {(forAudio) ? t('editor.file_steps.title_audio') : (generic) ? t('editor.file_steps.title_file') : t('editor.file_steps.title')}
         <span className='text-xs text-subtle'>{fileSteps.length}/{MAX_FILE_STEPS}</span>
       </span>
@@ -61,13 +61,13 @@ export function FileSteps({ state, step, asset, forAudio, generic = false }: {
                 >
                   {index + 1}. {name}
                 </button>
-                <button type='button' aria-label={t('editor.file_steps.up', {name})} disabled={!index} onClick={() => set(fileSteps.map((other, at) => (at === index - 1) ? item : (at === index) ? fileSteps[index - 1] : other))} className='flex size-8 items-center justify-center rounded text-muted hover:text-fg disabled:opacity-30'>
+                <button type='button' aria-label={t('editor.file_steps.up', {name})} disabled={!index} onClick={() => set(fileSteps.map((other, at) => (at === index - 1) ? item : (at === index) ? fileSteps[index - 1] : other))} className='flex size-9 items-center justify-center rounded text-muted hover:text-fg disabled:opacity-30 sm:size-8'>
                   <ArrowUp aria-hidden className='size-3.5'/>
                 </button>
-                <button type='button' aria-label={t('editor.file_steps.down', {name})} disabled={index === fileSteps.length - 1} onClick={() => set(fileSteps.map((other, at) => (at === index + 1) ? item : (at === index) ? fileSteps[index + 1] : other))} className='flex size-8 items-center justify-center rounded text-muted hover:text-fg disabled:opacity-30'>
+                <button type='button' aria-label={t('editor.file_steps.down', {name})} disabled={index === fileSteps.length - 1} onClick={() => set(fileSteps.map((other, at) => (at === index + 1) ? item : (at === index) ? fileSteps[index + 1] : other))} className='flex size-9 items-center justify-center rounded text-muted hover:text-fg disabled:opacity-30 sm:size-8'>
                   <ArrowDown aria-hidden className='size-3.5'/>
                 </button>
-                <button type='button' aria-label={(item.hidden) ? t('editor.step.show', {name}) : t('editor.step.hide', {name})} onClick={() => update(item.id, (old) => ({...old, hidden: !old.hidden}))} className='flex size-8 items-center justify-center rounded text-muted hover:text-fg'>
+                <button type='button' aria-label={(item.hidden) ? t('editor.step.show', {name}) : t('editor.step.hide', {name})} onClick={() => update(item.id, (old) => ({...old, hidden: !old.hidden}))} className='flex size-9 items-center justify-center rounded text-muted hover:text-fg sm:size-8'>
                   {(item.hidden) ? <EyeOff aria-hidden className='size-3.5'/> : <Eye aria-hidden className='size-3.5'/>}
                 </button>
                 <button
@@ -79,7 +79,7 @@ export function FileSteps({ state, step, asset, forAudio, generic = false }: {
                       setSelected(null);
                     }
                   }}
-                  className='flex size-8 items-center justify-center rounded text-muted hover:text-danger-text'
+                  className='flex size-9 items-center justify-center rounded text-muted hover:text-danger-text sm:size-8'
                 >
                   <X aria-hidden className='size-3.5'/>
                 </button>
@@ -109,7 +109,7 @@ export function FileSteps({ state, step, asset, forAudio, generic = false }: {
         <Plus aria-hidden className='size-4'/>{(full) ? t('editor.file_steps.full', {count: MAX_FILE_STEPS}) : t('editor.file_steps.add')}
       </button>
       {(picking) ? (
-        <Modal labelledBy={titleId} onClose={() => setPicking(false)} className='max-w-lg'>
+        <Modal anchor='top' labelledBy={titleId} onClose={() => setPicking(false)} className='max-w-lg'>
           <div className='flex max-h-[80vh] flex-col gap-3 overflow-y-auto p-5'>
             <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>{(forAudio) ? t('editor.file_steps.pick_audio') : (generic) ? t('editor.file_steps.pick_file') : t('editor.file_steps.pick')}</h2>
             <EffectPicker

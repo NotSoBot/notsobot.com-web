@@ -3,7 +3,7 @@
 export const Guides = {
   'guides.badge': 'Activity guides',
   'guides.title': 'Guides',
-  'guides.description': 'How to use NotSoBot’s media editor in its Discord Activity. The quick rules first, the details after.',
+  'guides.description': 'How to use NotSoStudio’s Studio Editor in NotSoBot’s Discord Activity. The quick rules first, the details after.',
   'guides.list_label': 'Guides',
   'guides.quick_rules': 'Quick rules',
   'guides.on_this_page': 'On this page',

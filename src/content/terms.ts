@@ -3,7 +3,7 @@ import type { LegalDocument } from './legal';
 export const TERMS_OF_SERVICE: LegalDocument = {
   title: "Terms of Service",
   effective: "November 12, 2026",
-  lastUpdated: "November 28, 2026",
+  lastUpdated: "December 5, 2026",
   intro: "Please read these Terms of Service carefully before using NotSoBot. They explain what you can and can't do with the Service, what we store when you use it, and how to reach us. Changed on November 28, 2026: the Service now includes the games website at notsogames.com and Retro, Retro has its own rules for the game files You load, and Section 11 names Our copyright agent and how to send a copyright notice. Changes that limit what You can do take effect on December 28, 2026.",
   sections: [
     {
@@ -75,7 +75,8 @@ export const TERMS_OF_SERVICE: LegalDocument = {
           "Server information and settings for servers NotSoBot is in: server ID, name, icon, features, language, timezone, custom prefixes, default font, AI settings, and the rules for who can use which commands along with who added each rule.",
           "Logging settings: if a server enables logging, the channel and webhook used to post logs, including the webhook token. Log events are sent to that webhook and are not kept by Us.",
           "Command replies: the IDs of your command message, its channel, the command used, and NotSoBot's reply, so that editing or deleting your command can update or remove the reply. The text of your command message is not stored.",
-          "Command usage statistics: which command was used, when, how it was started, how it ended and how long it took, the language of the reply, and the server, channel and user IDs involved.",
+          "Command usage statistics: which command was used, when, how it was started, how it ended and how long it took, the language of the reply, and the server, channel and user IDs involved. Separately, and without any IDs: hourly counts of which buttons were pressed, how often a premium store link was shown and on which command, and of the first word (up to 32 characters) of messages that used a prefix but matched no command.",
+          "Feature usage statistics, kept without the content involved: for each NotSoAI reply, the model, the token counts, how long it took, how it ended (it went through, was refused or failed, and why) and whether it was a voice reply, but never the prompt or the reply; for each code run, the language, how it ended (its exit code, a timeout, or running out of memory) and how long it took, but not the code or its output; each time NotSoCredits are spent or refunded, what they were for and which credits paid; when reminders are set, delivered or deleted, but not their text; and when premium server slots are added or removed. These come with the user and server IDs involved. Server warnings and timed bans are counted without any user IDs: when they're given and removed, and what gave or removed them. Separately, and without any IDs: daily counts of background jobs that failed and of downloads by the website they came from.",
           "Tags: names, content, variables, attached media, usage counts and directory listings for tags You create.",
           "Reminders: reminder text, times, and the channel and message they belong to.",
           "Reports You send with the report command, including the text, the server, channel and message IDs involved, and Our review notes.",
@@ -115,7 +116,7 @@ export const TERMS_OF_SERVICE: LegalDocument = {
           "Links between your command messages and NotSoBot's replies are deleted after 14 days of inactivity.",
           "Temporary files are deleted automatically when they expire.",
           "Media editor documents are deleted 14 days after their last edit (28 with premium), and their preview copies after a day or two.",
-          "AI requests, including any messages You replied to, are deleted after 30 days.",
+          "AI requests, including any messages You replied to, are deleted after 30 days. Their usage statistics, which never include the prompt or the reply, are kept like other usage statistics.",
           "Tags, reminders, cloned voices and saved fonts are deleted when You delete them. A server's saved fonts are deleted with the server's data.",
           "Server settings are kept if NotSoBot is removed from a server, so they still apply if it is added back. A server owner can ask Us to delete them.",
           "If We place a legal hold on an account, for example while We report it to the authorities, its data is kept past the times above and can't be deleted until the hold is lifted, and We keep copies of what's changed or deleted while it lasts. We may not tell You.",

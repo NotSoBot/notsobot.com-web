@@ -8,10 +8,12 @@ import { Segmented } from '@/components/ui/Segmented';
 import { useSearchParamState } from '@/hooks/useSearchParamState';
 
 import { DashboardHeader } from '../ui';
+import { ActivitySection } from './stats/ActivitySection';
 import { FilesSection } from './stats/FilesSection';
 import { ApiSection, CommandsSection } from './stats/UsageSections';
-import { GrowthSection, PremiumSection } from './stats/GrowthSections';
+import { GrowthSection, PremiumSection, ReferralsSection } from './stats/GrowthSections';
 import { ContentSection, ModerationSection } from './stats/QueueSections';
+import { AISection, JobsSection, ToolsSection } from './stats/ServiceSections';
 
 
 const RANGES = [
@@ -27,8 +29,13 @@ const SECTIONS = [
   {id: 'moderation', label: 'Moderation'},
   {id: 'commands', label: 'Commands'},
   {id: 'api', label: 'API'},
+  {id: 'activity', label: 'Activity'},
   {id: 'growth', label: 'Growth'},
+  {id: 'referrals', label: 'Referrals & promos'},
   {id: 'premium', label: 'Premium'},
+  {id: 'ai', label: 'AI and credits'},
+  {id: 'jobs', label: 'Jobs'},
+  {id: 'tools', label: 'Tools'},
   {id: 'content', label: 'Content'},
   {id: 'files', label: 'Files'},
 ];
@@ -75,8 +82,13 @@ export function OwnerStatsPage() {
         <ModerationSection days={days}/>
         <CommandsSection days={days}/>
         <ApiSection days={days}/>
+        <ActivitySection days={days}/>
         <GrowthSection days={days}/>
+        <ReferralsSection days={days}/>
         <PremiumSection days={days}/>
+        <AISection days={days}/>
+        <JobsSection days={days}/>
+        <ToolsSection days={days}/>
         <ContentSection days={days}/>
         <FilesSection days={days}/>
       </div>

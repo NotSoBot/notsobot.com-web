@@ -16,7 +16,7 @@ type MediaScriptView = 'tag' | 'lines';
 
 // "Copy as MediaScript": the steps as the api compiles them, a whole tag (runs on what the tag's used on) or just the
 // lines (on the key `media`, to paste into a script of your own)
-function MediaScriptDialog({ host, documentId, onClose }: {host: EditorHost, documentId: string, onClose: () => void}) {
+export function MediaScriptDialog({ host, documentId, onClose }: {host: EditorHost, documentId: string, onClose: () => void}) {
   const { t } = useI18n();
   const titleId = useId();
   const [ view, setView ] = useState<MediaScriptView>('tag');
@@ -43,7 +43,7 @@ function MediaScriptDialog({ host, documentId, onClose }: {host: EditorHost, doc
 
   const text = (!result) ? '' : (view === 'tag') ? result.tag : result.lines.join('\n');
   return (
-    <Modal labelledBy={titleId} onClose={onClose} className='max-w-2xl'>
+    <Modal anchor='top' labelledBy={titleId} onClose={onClose} className='max-w-2xl'>
       <div data-state={(error) ? 'error' : (!result) ? 'loading' : 'ready'} className='flex flex-col gap-4 p-5 sm:p-6'>
         <div>
           <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>{t('editor.mediascript.title')}</h2>

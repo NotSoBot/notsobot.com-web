@@ -1,6 +1,6 @@
-import { LayoutTemplate } from 'lucide-react';
+import { LayoutTemplate, Wand2 } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
-import { useHref, useLocation, useNavigate, useParams } from 'react-router';
+import { Link, useHref, useLocation, useNavigate, useParams } from 'react-router';
 
 import { useAuth } from '@/auth';
 import { PageHero } from '@/components/ui/PageHero';
@@ -71,6 +71,12 @@ export function HubPage() {
         badge={<><LayoutTemplate aria-hidden className='size-4'/>{t('hub.badge')}</>}
         title={t('hub.title')}
         description={t('hub.description')}
+        aside={(
+          <Link to={Routes.EDITOR} className='btn btn-secondary shrink-0 self-start sm:self-end'>
+            <Wand2 aria-hidden className='size-4'/>
+            {t('hub.open_editor')}
+          </Link>
+        )}
       />
       <div className='container-page py-8 sm:py-10'>
         {/* the cards' titles are h3s, like in the editor's hub dialog under its h2 */}
@@ -84,7 +90,7 @@ export function HubPage() {
           openCode={templateCode ?? null}
           onOpenCode={onOpenCode}
           onTry={(template) => navigate(Routes.EDITOR_TEMPLATE.replace(':templateCode', template.code))}
-          onLogin={(template, intent) => login((intent === 'try') ? Routes.EDITOR_TEMPLATE.replace(':templateCode', template.code) : hubItemPath(template.code))}
+          onLogin={(template, intent) => (intent === 'try') ? login('hub-try', Routes.EDITOR_TEMPLATE.replace(':templateCode', template.code)) : login('hub-report', hubItemPath(template.code))}
         />
       </div>
     </>

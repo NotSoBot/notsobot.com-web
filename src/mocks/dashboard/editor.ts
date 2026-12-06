@@ -6,6 +6,7 @@
 
 import type { EditorCatalogue, EditorDocument, EditorJob, EditorStep, EditorTemplate } from '@/editor/types';
 import { defaultParams } from '@/editor/stack';
+import { parseColor } from '@/lib/color';
 
 import { MOCK_COMMAND_PREVIEWS } from './commandPreviews';
 import catalogueJson from './editorCatalogue.json';
@@ -242,8 +243,12 @@ export function registerEditorMocks(route: Route, error: MakeError): void {
       canvas.width = width;
       canvas.height = height;
       const context = canvas.getContext('2d')!;
-      context.fillStyle = String(params.color ?? '#ffffff');
-      context.fillRect(0, 0, width, height);
+      const rgba = parseColor(String(params.color ?? '#ffffff')) ?? {r: 255, g: 255, b: 255, a: 1};
+      context.clearRect(0, 0, width, height);
+      if (rgba.a > 0) {
+        context.fillStyle = `rgba(${rgba.r}, ${rgba.g}, ${rgba.b}, ${rgba.a})`;
+        context.fillRect(0, 0, width, height);
+      }
       url = canvas.toDataURL('image/png');
     }
     return {generator, url, width, height};

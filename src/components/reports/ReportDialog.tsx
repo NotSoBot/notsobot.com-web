@@ -167,7 +167,7 @@ export function ReportDialog({ subject, onClose }: {subject: ReportSubject, onCl
               <span>
                 {t('report.anonymous')}{' '}
                 {(config.authEnabled) ? (
-                  <button type='button' className='cursor-pointer text-brand-text hover:underline' onClick={() => login()}>{t('common.log_in')}</button>
+                  <button type='button' className='cursor-pointer text-brand-text hover:underline' onClick={() => login('report-dialog')}>{t('common.log_in')}</button>
                 ) : null}
                 {(config.authEnabled) ? t('report.hear_back') : null}
               </span>

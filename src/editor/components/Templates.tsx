@@ -175,7 +175,7 @@ function LockDialog({ host, template, onSaved, onClose }: {
   };
 
   return (
-    <Modal labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-md'>
+    <Modal anchor='top' labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-md'>
       <form
         className='flex flex-col gap-4 p-5 sm:p-6'
         data-state={pending ?? ((error) ? 'error' : 'idle')}

@@ -36,6 +36,15 @@ export function PreviewStage({ state, pen, maxStrokes, maxPoints, maxTextLength 
   const [ fitWidth, setFitWidth ] = useState(0);
   const figureRef = useRef<HTMLElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  // auto-exit "Viewing original" when the user modifies steps so they always see their new edit
+  const stepsSig = JSON.stringify(state.steps);
+  const lastStepsRef = useRef(stepsSig);
+  useEffect(() => {
+    if (lastStepsRef.current !== stepsSig) {
+      lastStepsRef.current = stepsSig;
+      setShowOriginal(false);
+    }
+  }, [stepsSig]);
   // the others in the lobby see where on the picture this pointer is
   const previewPointer = usePreviewPointer();
   const figureShown = Boolean(preview || proxy);
@@ -105,39 +114,39 @@ export function PreviewStage({ state, pen, maxStrokes, maxPoints, maxTextLength 
   const aspect = (shown && shown.width && shown.height) ? shown.height / shown.width : 1;
 
   return (
-    <section aria-label={t('editor.preview')} data-preview-state={previewState} data-save-state={state.saveState} data-stage={stage} className='flex min-h-[420px] min-w-0 flex-col gap-3.5 bg-deep p-4 select-none sm:p-5 lg:min-h-full'>
+    <section aria-label={t('editor.preview')} data-preview-state={previewState} data-save-state={state.saveState} data-stage={stage} className='flex min-h-[260px] min-w-0 flex-col gap-3 bg-deep p-3.5 select-none sm:min-h-[360px] sm:p-5 lg:min-h-full'>
       <div className='flex min-h-9 flex-wrap items-center gap-2'>
         {(proxy) ? (
-          <span className='rounded-md bg-surface px-2 py-1 font-mono text-xs text-muted'>
-            {t('editor.preview.size', {width: proxy.width || '?', height: proxy.height || '?'})}
+          <span className='hidden rounded-md bg-surface px-2 py-1 font-mono text-xs text-muted tabular-nums xl:inline-block'>
+            {`${proxy.width || '?'}×${proxy.height || '?'}`}
           </span>
         ) : null}
         <span
           role='status'
           className={cn(
             // one line, it changes on every edit and mustn't change the row's height (the preview under it would jump)
-            'inline-flex items-center gap-1.5 text-[13px] whitespace-nowrap',
+            'inline-flex min-w-0 items-center gap-1.5 truncate text-xs whitespace-nowrap xl:text-sm',
             (statusTone === 'success') ? 'text-success-text' : (statusTone === 'danger') ? 'text-danger-text' : (statusTone === 'warning') ? 'text-warning-text' : 'text-muted',
           )}
         >
-          {(statusTone === 'busy') ? <Spinner className='size-3'/> : <span aria-hidden className={cn('size-2 rounded-full', (statusTone === 'success') ? 'bg-success' : (statusTone === 'danger') ? 'bg-danger' : 'bg-warning')}/>}
+          {(statusTone === 'busy') ? <Spinner className='size-3 shrink-0'/> : <span aria-hidden className={cn('size-2 shrink-0 rounded-full', (statusTone === 'success') ? 'bg-success' : (statusTone === 'danger') ? 'bg-danger' : 'bg-warning')}/>}
           {statusLabel}
         </span>
         {(badge.retry) ? (
-          <button type='button' onClick={() => void state.retryPreview()} className='inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-[13px] font-semibold text-brand-text hover:text-white'>
+          <button type='button' onClick={() => void state.retryPreview()} className='inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-brand-text hover:text-white sm:text-sm'>
             <RotateCw aria-hidden className='size-3.5'/>{t('editor.preview.retry')}
           </button>
         ) : null}
         <span className='flex-1'/>
         {(shown && !isAudioMimetype(shown.mimetype)) ? (
-          <div role='group' aria-label={t('editor.preview.zoom')} className='inline-flex items-center rounded-lg border border-line-strong'>
-            <button type='button' aria-label={t('editor.preview.zoom_out')} title={t('editor.preview.zoom_out')} disabled={zoom <= ZOOMS[0]} onClick={() => zoomBy(-1)} className='flex size-9 items-center justify-center rounded-l-lg text-muted hover:bg-surface hover:text-fg disabled:opacity-40'>
+          <div role='group' aria-label={t('editor.preview.zoom')} className='inline-flex shrink-0 items-center rounded-lg border border-line-strong'>
+            <button type='button' aria-label={t('editor.preview.zoom_out')} title={t('editor.preview.zoom_out')} disabled={zoom <= ZOOMS[0]} onClick={() => zoomBy(-1)} className='flex size-8 items-center justify-center rounded-l-lg text-muted hover:bg-surface hover:text-fg disabled:opacity-40 xl:size-9'>
               <ZoomOut aria-hidden className='size-4'/>
             </button>
-            <button type='button' title={t('editor.preview.zoom_reset')} onClick={() => setZoom(1)} className='min-h-9 min-w-14 px-1 font-mono text-xs text-fg tabular-nums hover:bg-surface'>
+            <button type='button' title={t('editor.preview.zoom_reset')} onClick={() => setZoom(1)} className='min-h-8 min-w-12 px-1 font-mono text-xs text-fg tabular-nums hover:bg-surface xl:min-h-9 xl:min-w-12'>
               {Math.round(zoom * 100)}%
             </button>
-            <button type='button' aria-label={t('editor.preview.zoom_in')} title={t('editor.preview.zoom_in')} disabled={zoom >= ZOOMS[ZOOMS.length - 1]} onClick={() => zoomBy(1)} className='flex size-9 items-center justify-center rounded-r-lg text-muted hover:bg-surface hover:text-fg disabled:opacity-40'>
+            <button type='button' aria-label={t('editor.preview.zoom_in')} title={t('editor.preview.zoom_in')} disabled={zoom >= ZOOMS[ZOOMS.length - 1]} onClick={() => zoomBy(1)} className='flex size-8 items-center justify-center rounded-r-lg text-muted hover:bg-surface hover:text-fg disabled:opacity-40 xl:size-9'>
               <ZoomIn aria-hidden className='size-4'/>
             </button>
           </div>
@@ -146,9 +155,14 @@ export function PreviewStage({ state, pen, maxStrokes, maxPoints, maxTextLength 
           type='button'
           aria-pressed={showOriginal}
           onClick={() => setShowOriginal((value) => !value)}
-          className={cn('inline-flex min-h-9 items-center gap-2 rounded-lg border border-line-strong px-3 text-[13px] font-semibold text-white transition-colors', (showOriginal) ? 'bg-surface-3' : 'hover:bg-surface')}
+          className={cn(
+            'inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors xl:min-h-9 xl:px-3 xl:text-sm',
+            (showOriginal) ? 'border-brand/60 bg-brand/15 text-brand-text' : 'border-line-strong text-white hover:bg-surface',
+          )}
         >
-          <Columns2 aria-hidden className='size-4'/>{t('editor.preview.show_original')}
+          <Columns2 aria-hidden className='size-4'/>
+          <span className='hidden xl:inline'>{t('editor.preview.show_original')}</span>
+          <span className='xl:hidden'>{t('editor.preview.original')}</span>
         </button>
       </div>
 
@@ -167,8 +181,17 @@ export function PreviewStage({ state, pen, maxStrokes, maxPoints, maxTextLength 
             <figure
               ref={figureRef}
               {...previewPointer}
-              className={cn('relative m-0 shrink-0 overflow-hidden rounded-md shadow-[0_8px_24px_rgba(0,0,0,0.35)]', (zoom > 1) ? 'block' : 'inline-block max-w-full')}
+              className={cn('relative m-0 shrink-0 overflow-hidden rounded-md shadow-[0_6px_16px_rgb(0_0_0_/_0.5)]', (zoom > 1) ? 'block' : 'inline-block max-w-full')}
+              style={{backgroundImage: 'repeating-conic-gradient(#1b1b20 0% 25%, #25252c 0% 50%)', backgroundSize: '16px 16px'}}
             >
+              {(showOriginal) ? (
+                <div className='absolute top-2.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-brand/50 bg-deep/90 py-1 pr-1.5 pl-3 text-xs whitespace-nowrap text-fg shadow-md backdrop-blur'>
+                  <span className='font-medium text-brand-text'>{t('editor.preview.viewing_original')}</span>
+                  <button type='button' onClick={() => setShowOriginal(false)} className='rounded-full bg-surface-3 px-2 py-0.5 font-semibold text-white hover:bg-line-strong'>
+                    {t('editor.preview.back_to_edits')}
+                  </button>
+                </div>
+              ) : null}
               <MediaView
                 key={shown.url}
                 url={shown.url}
@@ -195,7 +218,7 @@ export function PreviewStage({ state, pen, maxStrokes, maxPoints, maxTextLength 
               ) : null}
               <PreviewCursors/>
               {(stoppedAt && !showOriginal) ? (
-                <figcaption className='absolute inset-x-0 bottom-0 bg-black/70 px-3 py-1.5 text-center text-[13px] text-white'>
+                <figcaption className='absolute inset-x-0 bottom-0 bg-black/70 px-3 py-1.5 text-center text-xs text-white sm:text-sm'>
                   {(preview?.stopped_cut) ? t('editor.preview.cut', {name: stoppedAt}) : t('editor.preview.stopped', {name: stoppedAt})}
                 </figcaption>
               ) : null}
@@ -207,7 +230,7 @@ export function PreviewStage({ state, pen, maxStrokes, maxPoints, maxTextLength 
           ) : (stage === 'failed') ? (
             <div className='flex flex-col items-center gap-2'>
               <p className='text-sm text-danger-text'>{failedLabel}</p>
-              <button type='button' onClick={() => void state.retryPreview()} className='inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-[13px] font-semibold text-brand-text hover:text-white'>
+              <button type='button' onClick={() => void state.retryPreview()} className='inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-brand-text hover:text-white'>
                 <RotateCw aria-hidden className='size-3.5'/>{t('editor.preview.retry')}
               </button>
             </div>
@@ -238,10 +261,10 @@ export function PreviewStage({ state, pen, maxStrokes, maxPoints, maxTextLength 
                 onChange={(event) => state.scrubTo(Number(event.target.value))}
                 className='min-w-0 flex-1 accent-brand'
               />
-              <span className='font-mono text-[13px] whitespace-nowrap text-muted tabular-nums'>{frame + 1} / {framecount}</span>
+              <span className='font-mono text-xs whitespace-nowrap text-muted tabular-nums sm:text-sm'>{frame + 1} / {framecount}</span>
             </>
           ) : (
-            <span className='text-[13px] text-muted'>{(preview?.framecount) ? `${preview.framecount} × ${Math.round(preview.fps || fps)} fps` : null}</span>
+            <span className='text-xs text-muted sm:text-sm'>{(preview?.framecount) ? `${preview.framecount} × ${Math.round(preview.fps || fps)} fps` : null}</span>
           )}
         </div>
       ) : null}

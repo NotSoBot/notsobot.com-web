@@ -12,7 +12,7 @@ Discord friends and server members/admins using NotSoBot's Discord Activity (`"M
 
 ## Product Purpose
 
-NotSoBot's web home, command & tag directory, server/account dashboard, real-time multiplayer & solo Media Editor, and the Discord Activity shell uniting media editing with NotSoGames (`/games/`). Success in the Activity is friends opening it and jumping straight into a shared edit or game (or switching modes independently) in seconds.
+NotSoBot's web home, command & tag directory, server/account dashboard, real-time multiplayer & solo Studio Editor (NotSoStudio), and the Discord Activity shell uniting Studio Editor with NotSoGames (`/games/`). Success in the Activity is friends opening it and jumping straight into a shared edit or game (or switching modes independently) in seconds.
 
 ## Positioning
 
@@ -32,7 +32,7 @@ Stackable live media manipulation (70+ image, GIF, video, and audio effects, gen
 
 ## Brand Commitments
 
-- Names: NotSoBot (`notsobot.com`), NotSoGames (`notsogames.com`).
+- Names: NotSoBot (`notsobot.com`), NotSoStudio / Studio Editor (`notsostudio.com`, `notso.studio`), NotSoGames (`notsogames.com`).
 - Voice: plain, friendly, direct, sentence-case headings and labels (no uppercase tracked kickers or eyebrows).
 
 ## Evidence on Hand

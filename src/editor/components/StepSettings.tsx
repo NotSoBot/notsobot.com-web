@@ -1,11 +1,11 @@
-import { Crosshair, Image as ImageIcon, Scissors, Sparkles, Timer, Undo2, Trash2 } from 'lucide-react';
+import { Crosshair, Image as ImageIcon, RotateCcw, Scissors, Timer, Trash2, Undo2, Wand2 } from 'lucide-react';
 import { useId } from 'react';
 
 import { ColorPicker } from '@/components/ui/ColorPicker';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 
-import { formatSeconds, paramLabel, STILL_EFFECT_ID, TRIM_EFFECT_ID } from '../stack';
+import { defaultParams, formatSeconds, paramLabel, STILL_EFFECT_ID, TRIM_EFFECT_ID } from '../stack';
 import type { EditorEffect, EditorParam, EditorStep, EditorStroke } from '../types';
 import type { EditorDocumentState } from '../useEditorDocument';
 import type { PenSettings } from './SpatialOverlay';
@@ -27,7 +27,7 @@ function OptionalTimeControl({ param, value, onChange, maximum }: {
   const label = (param.name === 'start') ? t('editor.settings.start') : t('editor.settings.end');
   return (
     <div className='flex min-w-0 flex-1 flex-col gap-1.5'>
-      <label htmlFor={id} className='text-[13px] text-muted'>{label}</label>
+      <label htmlFor={id} className='text-sm text-muted'>{label}</label>
       <input
         id={id}
         type='number'
@@ -82,11 +82,11 @@ function TimeControl({ param, value, onChange, context }: {
     }
   };
   const frame = (context.fps > 0) ? Math.min(Math.round(shown * context.fps), Math.max(Math.round(maximum * context.fps) - 1, 0)) + 1 : null;
-  const SMALL = 'inline-flex min-h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-brand-text hover:bg-surface-3 hover:text-white disabled:cursor-not-allowed disabled:opacity-50';
+  const SMALL = 'inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-xs font-semibold text-brand-text hover:bg-surface-3 hover:text-white disabled:cursor-not-allowed disabled:opacity-50';
   return (
     <div className='flex flex-col gap-1.5'>
       <div className='flex items-center justify-between gap-2'>
-        <label htmlFor={id} className='text-[13px] text-muted'>{paramLabel(param)}</label>
+        <label htmlFor={id} className='text-sm text-muted'>{paramLabel(param)}</label>
         <input
           type='number'
           aria-label={`${paramLabel(param)} (${t('editor.settings.seconds')})`}
@@ -105,7 +105,7 @@ function TimeControl({ param, value, onChange, context }: {
             }
             set(Number(event.target.value));
           }}
-          className='h-8 w-24 rounded-md border border-line-strong bg-deep px-2 text-right font-mono text-[13px] text-fg tabular-nums outline-none focus:border-brand'
+          className='h-9 w-24 rounded-md border border-line-strong bg-deep px-2 text-right font-mono text-base text-fg tabular-nums outline-none focus:border-brand sm:h-8 sm:text-xs'
         />
       </div>
       <input
@@ -146,7 +146,7 @@ function DrawControls({ strokes, onChange, pen, setPen, maxStrokes }: {
   const { t } = useI18n();
   return (
     <div className='flex flex-col gap-3'>
-      <p className='text-[13px] text-muted'>{t('editor.settings.draw')}</p>
+      <p className='text-sm text-muted'>{t('editor.settings.draw')}</p>
       <div className='flex flex-wrap items-end gap-3'>
         <div className='min-w-0 flex-1 basis-full'>
           <ColorPicker label={t('editor.settings.pen_color')} value={pen.color} onChange={(color) => setPen({...pen, color})} alpha/>
@@ -160,9 +160,9 @@ function DrawControls({ strokes, onChange, pen, setPen, maxStrokes }: {
               aria-checked={pen.width === width}
               aria-label={`${t('editor.settings.pen_width')} ${Math.round(width * 1000) / 10}%`}
               onClick={() => setPen({...pen, width})}
-              className={cn('flex size-8 items-center justify-center rounded-md', (pen.width === width) ? 'bg-brand' : 'hover:bg-surface-3')}
+              className={cn('flex size-9 items-center justify-center rounded-md transition-colors', (pen.width === width) ? 'bg-surface-3 ring-1 ring-brand/60' : 'hover:bg-surface-3/60')}
             >
-              <span aria-hidden className='rounded-full bg-white' style={{width: 4 + width * 300, height: 4 + width * 300}}/>
+              <span aria-hidden className={cn('rounded-full', (pen.width === width) ? 'bg-brand-text' : 'bg-white')} style={{width: 4 + width * 300, height: 4 + width * 300}}/>
             </button>
           ))}
         </div>
@@ -173,7 +173,7 @@ function DrawControls({ strokes, onChange, pen, setPen, maxStrokes }: {
           type='button'
           disabled={!strokes.length}
           onClick={() => onChange(strokes.slice(0, -1))}
-          className='inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line-strong px-3 text-[13px] font-semibold text-fg hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-50'
+          className='inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line-strong px-3 text-sm font-semibold text-fg hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-50'
         >
           <Undo2 aria-hidden className='size-3.5'/>{t('editor.settings.undo_stroke')}
         </button>
@@ -181,7 +181,7 @@ function DrawControls({ strokes, onChange, pen, setPen, maxStrokes }: {
           type='button'
           disabled={!strokes.length}
           onClick={() => onChange([])}
-          className='inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line-strong px-3 text-[13px] font-semibold text-danger-text hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-50'
+          className='inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line-strong px-3 text-sm font-semibold text-danger-text hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-50'
         >
           <Trash2 aria-hidden className='size-3.5'/>{t('editor.settings.clear_drawing')}
         </button>
@@ -191,7 +191,18 @@ function DrawControls({ strokes, onChange, pen, setPen, maxStrokes }: {
 }
 
 
-export function StepSettings({ state, effect, step, pen, setPen, maxStrokes, duration, time }: {
+// default parameter map plus whether the current step differs from those defaults
+export function stepResetInfo(effect: EditorEffect, step: EditorStep): {defaults: Record<string, unknown>, modified: boolean} {
+  const defaults = defaultParams(effect);
+  if (effect.id === 'text') {
+    defaults.text = 'Text';
+  }
+  const modified = effect.params.length > 0 && JSON.stringify(step.params) !== JSON.stringify(defaults);
+  return {defaults, modified};
+}
+
+
+export function StepSettings({ state, effect, step, pen, setPen, maxStrokes, duration, time, inline = false }: {
   state: EditorDocumentState,
   effect: EditorEffect,
   step: EditorStep,
@@ -202,6 +213,7 @@ export function StepSettings({ state, effect, step, pen, setPen, maxStrokes, dur
   duration: number,
   // Trim and Still Frame's clip, null where the step has none (after a Still Frame)
   time: TimeContext | null,
+  inline?: boolean,
 }) {
   const { t } = useI18n();
   const set = (name: string) => (value: unknown) => state.setParam(step.id, name, value);
@@ -212,14 +224,28 @@ export function StepSettings({ state, effect, step, pen, setPen, maxStrokes, dur
   const refused = state.steps.findIndex((item) => item.id === step.id) === state.stepError?.index;
   // someone else is adjusting it, or the whole stack is off (someone's render)
   const locked = Boolean(lockedBy) || Boolean(state.editLock);
+  const { defaults, modified: hasReset } = stepResetInfo(effect, step);
 
   return (
     <section
       aria-label={t('editor.settings', {name: effect.name})}
       data-locked={locked}
-      className='flex flex-col gap-3 rounded-[10px] border border-line-strong bg-bg p-3.5'
+      className={cn('flex flex-col gap-3', (!inline) && 'rounded-[10px] border border-line-strong bg-bg p-3.5')}
     >
-      <h3 className='text-sm font-semibold text-white'>{effect.name}</h3>
+      {(!inline) ? (
+        <div className='flex items-center justify-between gap-2'>
+          <h3 className='text-sm font-semibold text-white'>{effect.name}</h3>
+          {(hasReset && !locked) ? (
+            <button
+              type='button'
+              onClick={() => state.setParams(step.id, defaults)}
+              className='inline-flex min-h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-muted hover:bg-surface hover:text-fg'
+            >
+              <RotateCcw aria-hidden className='size-3'/>{t('editor.step.reset')}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {(lockedBy) ? <p role='status' className='text-xs text-warning-text'>{t('editor.room.adjusting', {name: lockedBy.username})}</p> : null}
       {/* someone else is dragging it in the activity: their soft lock, it's theirs until they let go */}
       <fieldset disabled={Boolean(lockedBy)} className='contents'>
@@ -227,7 +253,7 @@ export function StepSettings({ state, effect, step, pen, setPen, maxStrokes, dur
         <p className='flex gap-1.5 text-xs text-subtle'><Timer aria-hidden className='mt-px size-3.5 shrink-0'/>{t('editor.settings.temporal')}</p>
       ) : null}
       {(effect.ml) ? (
-        <p className='flex gap-1.5 text-xs text-subtle'><Sparkles aria-hidden className='mt-px size-3.5 shrink-0'/>{t('editor.settings.ml')}</p>
+        <p className='flex gap-1.5 text-xs text-subtle'><Wand2 aria-hidden className='mt-px size-3.5 shrink-0 text-brand-text'/>{t('editor.settings.ml')}</p>
       ) : null}
       {/* FFmpeg (2026-11-26): the `.ffmpeg` command's options, on this media only */}
       {(effect.id === 'ffmpeg') ? <p className='text-xs text-subtle'>{t('editor.settings.ffmpeg_note')}</p> : null}
@@ -244,7 +270,7 @@ export function StepSettings({ state, effect, step, pen, setPen, maxStrokes, dur
           </p>
         );
       })() : null}
-      {(!effect.params.length) ? <p className='text-[13px] text-muted'>{t('editor.settings.none')}</p> : null}
+      {(!effect.params.length) ? <p className='text-sm text-muted'>{t('editor.settings.none')}</p> : null}
       {shown.map((param) => {
         const value = step.params[param.name];
         switch (param.kind) {
@@ -272,10 +298,10 @@ export function StepSettings({ state, effect, step, pen, setPen, maxStrokes, dur
               />
             );
           case 'point':
-            return <p key={param.name} className='text-[13px] text-muted'>{t('editor.settings.place_point')}</p>;
+            return <p key={param.name} className='text-sm text-muted'>{t('editor.settings.place_point')}</p>;
           case 'box':
             // an overlay's own control says where to place it
-            return (effect.params.some((item) => item.kind === 'media')) ? null : <p key={param.name} className='text-[13px] text-muted'>{t('editor.settings.place_box')}</p>;
+            return (effect.params.some((item) => item.kind === 'media')) ? null : <p key={param.name} className='text-sm text-muted'>{t('editor.settings.place_box')}</p>;
           case 'media':
             // its own per step: an upload still running, its error and the link box aren't the next step's
             return <OverlayMediaControl key={`${step.id}:${param.name}`} state={state} step={step} value={(typeof value === 'string') ? value : null}/>;

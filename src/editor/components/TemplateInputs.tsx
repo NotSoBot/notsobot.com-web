@@ -34,7 +34,7 @@ const INPUT_KINDS: Record<EditorParamKind, boolean> = {
 export const MAX_INPUT_LABEL_LENGTH = 60;
 export const MAX_TEMPLATE_INPUTS = 10;
 
-const INPUT = 'w-full rounded-lg border border-line-strong bg-deep px-2.5 text-sm text-fg outline-none focus:border-brand';
+const INPUT = 'w-full rounded-lg border border-line-strong bg-deep px-2.5 text-base text-fg outline-none focus:border-brand sm:text-sm';
 
 
 export interface InputCandidate {
@@ -274,7 +274,7 @@ export function FillInputsDialog({ state, locked = false, onClose }: {state: Edi
     onClose();
   };
   return (
-    <Modal labelledBy={titleId} onClose={onClose} className='max-w-md'>
+    <Modal anchor='top' labelledBy={titleId} onClose={onClose} className='max-w-md'>
       <form
         className='flex max-h-[90dvh] flex-col gap-4 overflow-y-auto p-5 sm:p-6'
         data-state={(uploading) ? 'uploading' : 'idle'}

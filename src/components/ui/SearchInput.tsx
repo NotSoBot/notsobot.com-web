@@ -26,7 +26,7 @@ export function SearchInput({ className, value, onValueChange, size = 'md', ...p
         value={value}
         onChange={(event) => onValueChange(event.target.value)}
         className={cn(
-          'w-full border border-line bg-surface-3 text-fg placeholder:text-muted',
+          'w-full truncate border border-line bg-surface-3 text-fg placeholder:text-muted',
           'transition-colors outline-none focus:border-brand [&::-webkit-search-cancel-button]:hidden',
           // room for the clear button only while it's shown, so placeholders get the full width
           (size === 'sm') ? ((value) ? 'pr-9' : 'pr-3') : (value) ? 'pr-11' : 'pr-4',

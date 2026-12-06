@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore, type PointerEvent, type ReactNode } from 'react';
 
+import { cn } from '@/lib/utils';
+
 import type { EditorRoom, RoomCursor, RoomMember } from '../room';
 
 
@@ -11,6 +13,7 @@ import type { EditorRoom, RoomCursor, RoomMember } from '../room';
 const CURSOR_STALE = 60 * 1000;
 // a color per person, the same for everyone looking
 const CURSOR_COLORS = ['#f04747', '#faa61a', '#43b581', '#1abc9c', '#3498db', '#9b59b6', '#e91e63', '#e67e22'];
+const LIGHT_CURSORS = new Set(['#faa61a', '#43b581', '#1abc9c', '#e67e22']);
 
 
 export function cursorColor(userId: string): string {
@@ -291,7 +294,7 @@ function Arrow({ color, name, x, y }: {color: string, name: string, x: number, y
       <svg width='16' height='18' viewBox='0 0 16 18' className='drop-shadow-[0_1px_1px_rgba(0,0,0,0.6)]'>
         <path d='M1 1 L1 15 L5 11 L8 17 L10.5 16 L7.5 10 L13 10 Z' fill={color} stroke='white' strokeWidth='1.2' strokeLinejoin='round'/>
       </svg>
-      <span className='absolute top-4 left-3 max-w-28 truncate rounded px-1.5 py-0.5 text-xs leading-tight font-semibold whitespace-nowrap text-white' style={{backgroundColor: color}}>
+      <span className={cn('absolute top-4 left-3 max-w-28 truncate rounded px-1.5 py-0.5 text-xs leading-tight font-semibold whitespace-nowrap', LIGHT_CURSORS.has(color) ? 'text-cta-ink' : 'text-white')} style={{backgroundColor: color}}>
         {name}
       </span>
     </span>

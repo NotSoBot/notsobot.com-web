@@ -83,16 +83,16 @@ export const PAGES: Readonly<Record<keyof typeof Routes, PageMeta>> = Object.fre
   DASHBOARD_OWNER_IDENTITIES: {title: 'Identities', description: ADMIN_DESCRIPTION},
   DASHBOARD_OWNER_STATS: {title: 'Stats', description: ADMIN_DESCRIPTION},
   DASHBOARD_OWNER_VOICE_NODES: {title: 'Voice Nodes', description: ADMIN_DESCRIPTION},
-  EDITOR: {title: 'Media Editor', description: 'Stack effects on an image, GIF, video or audio file, preview every change, then render it at full quality.'},
+  EDITOR: {title: 'Studio Editor', description: 'Stack effects on an image, GIF, video or audio file, preview every change, then render it at full quality.'},
   // before EDITOR_DOCUMENT: the worker tests these in order, and `/editor/hub` matches `/editor/:documentId` too
   EDITOR_HUB: {
     title: 'Template Hub',
-    description: 'Browse media editor templates people published: effects to try on your own image, GIF, video or audio, or run in a tag with MediaScript.',
+    description: 'Browse Studio Editor templates people published on NotSoStudio: effects to try on your own image, GIF, video or audio, or run in a tag with MediaScript.',
     index: true,
   },
-  EDITOR_HUB_ITEM: {title: 'Template Hub', description: 'A media editor template to try on your own image, GIF, video or audio.'},
-  EDITOR_DOCUMENT: {title: 'Media Editor', description: 'Stack effects on an image, GIF, video or audio file, preview every change, then render it at full quality.'},
-  EDITOR_TEMPLATE: {title: 'Editor Template', description: 'Apply a shared set of NotSoBot editor effects to your own image, GIF, video or audio.'},
+  EDITOR_HUB_ITEM: {title: 'Template Hub', description: 'A NotSoStudio template to try on your own image, GIF, video or audio.'},
+  EDITOR_DOCUMENT: {title: 'Studio Editor', description: 'Stack effects on an image, GIF, video or audio file, preview every change, then render it at full quality.'},
+  EDITOR_TEMPLATE: {title: 'Studio Template', description: 'Apply a shared set of NotSoStudio effects to your own image, GIF, video or audio.'},
   FAQ: {
     title: 'FAQ',
     description: 'Answers to common NotSoBot questions: adding the bot, running commands, changing the prefix, limiting it to certain channels, premium and your data.',
@@ -101,12 +101,12 @@ export const PAGES: Readonly<Record<keyof typeof Routes, PageMeta>> = Object.fre
   FOXBOT: {title: 'Foxbot', description: 'Foxbot on Discord.'},
   GUIDES: {
     title: 'Guides',
-    description: 'How to use NotSoBot\'s media editor in its Discord Activity. The game guides are on notsogames.com.',
+    description: 'How to use NotSoStudio\'s Studio Editor in NotSoBot\'s Discord Activity. The game guides are on notsogames.com.',
     index: true,
   },
   GUIDE_MEDIA_EDITOR: {
-    title: 'Media Editor Guide',
-    description: 'How to use NotSoBot\'s media editor in the Discord Activity: opening it, rooms, editing together, templates and posting what you make.',
+    title: 'Studio Editor Guide',
+    description: 'How to use Studio Editor in the Discord Activity: opening it, rooms, editing together, templates and posting what you make.',
     index: true,
   },
   INVITE: {title: 'Invite', description: 'Add NotSoBot to your Discord server.'},

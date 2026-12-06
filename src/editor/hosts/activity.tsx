@@ -2,6 +2,8 @@ import { Common, DiscordSDK, Platform, RPCErrorCodes, patchUrlMappings } from '@
 import { Component, Suspense, useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import { ModeChoice } from '@/activity-games/ModeChoice';
+import { ActivityLoading, loadingMountedAt, useLoadingHandoff } from '@/activity/ActivityLoading';
+import { stageOfStep } from '@/activity/loadingStage';
 import { emitActivityMusicEvent, useActivityVoiceMusic } from '@/activity-games/voiceMusic';
 import {
   ACTIVITY_SHELL_VERSION,
@@ -68,6 +70,7 @@ import {
   type SavedActivityPage,
 } from './activityPage';
 import { isSamePhase, nextPhase, PHASE_SCREENS, type Phase, type Step } from './activityPhase';
+import { LaunchRecorder, launchMetricsBody, launchOs, sendLaunchMetrics } from './launchMetrics';
 
 
 // The media editor as a Discord Activity (activity.html). Discord loads it through its proxy with the url mapping
@@ -256,6 +259,7 @@ function createActivityRequest(getToken: () => string | null): EditorRequest {
       headers,
       body,
       signal: (options.signal) ? anySignal([options.signal, timeout]) : timeout,
+      keepalive: options.keepalive,
     });
     if (!response.ok) {
       let data: Record<string, unknown> | null = null;
@@ -539,6 +543,8 @@ function ActivityScreens() {
     }
   }, []);
   const [ setup, setSetup ] = useState<ActivitySetup | null>(null);
+  // the loading frame fading out over the first screen
+  const handoff = useLoadingHandoff(phase.kind === 'loading');
   // refs and state, not memos: the startup effect below runs again if one of these is ever made anew
   // the api token (./activityToken): set at sign-in, in `tokenStorage` too, signed in again when the site's api client
   // drops it
@@ -666,8 +672,37 @@ function ActivityScreens() {
     const hwAccelStore = createSignalStore<boolean | null>(null);
     let stopHardwareEvents = () => {};
     let applyOrientationLock: (lock: ActivityOrientationLockOptions) => void = () => {};
-    const fail = (message: Extract<Phase, {kind: 'failed'}>['message'], detail?: string) => {
+    // when each step began and ended (./launchMetrics), page start = 0; the owners' log gets each step's time
+    const recorder = new LaunchRecorder((done, ms) => activityLog.add('startup', `step ${done} took ${ms} ms`));
+    let sdkPlatform: string | null = null;
+    let launchSurface: string | null = null;
+    let restored = false;
+    // the launch's one summary to the api: the first screen or the failure, whichever comes first. Nothing in the dev mocks
+    // or outside Discord (no api to ask there)
+    const report = (failure: string | null) => {
+      if (recorder.finished) {
+        return;
+      }
+      recorder.finish(performance.now(), failure !== null);
+      if (import.meta.env.VITE_DASHBOARD_MOCKS === 'true' || failure === 'not_in_discord') {
+        return;
+      }
+      const body = launchMetricsBody({
+        recorder,
+        failure,
+        platform: sdkPlatform,
+        os: launchOs(),
+        surface: launchSurface,
+        splashMs: loadingMountedAt(),
+        restored,
+        shellVersion: ACTIVITY_SHELL_VERSION,
+      });
+      activityLog.add('startup', `launch ${body.outcome} in ${body.total_ms} ms (${body.path ?? 'no sign-in'})`);
+      sendLaunchMetrics(createActivityRequest(token.get), body);
+    };
+    const fail = (message: Extract<Phase, {kind: 'failed'}>['message'], detail?: string, tag?: string) => {
       if (alive) {
+        report(`${message.slice(FAILURE_PREFIX.length)}${(tag) ? `:${tag}` : ''}`);
         setPhase({kind: 'failed', message, detail});
       }
     };
@@ -683,6 +718,7 @@ function ActivityScreens() {
     const enter = (next: Step) => {
       live();
       step = next;
+      recorder.enter(next, performance.now());
       changePhase({step: next});
     };
 
@@ -700,6 +736,7 @@ function ActivityScreens() {
         // throws without the `frame_id` query Discord adds, the page was opened outside Discord
         sdk = new DiscordSDK(clientId);
         traceOutgoing(sdk);
+        sdkPlatform = sdk.platform;
       } catch (error) {
         activityLog.add('startup', `no SDK: ${String((error as Error)?.message ?? error)}`);
         return fail('editor.activity.not_in_discord');
@@ -988,6 +1025,7 @@ function ActivityScreens() {
           status.sync(profileStatusChoice(context.profile_status));
         }
         activityLog.add('startup', `context ok, instance ${instanceId}, launch ${String(context.launch?.surface ?? 'none')}`);
+        launchSurface = (typeof context.launch?.surface === 'string') ? context.launch.surface : null;
 
         // the Activity's one socket (activity-plan.md "One Activity socket"): the editor's rooms and the flag game
         room = new EditorRoom(`${(window.location.protocol === 'https:') ? 'wss:' : 'ws:'}//${window.location.host}${API_BASE}/activity/${pathId(instanceId)}/socket`, token.get);
@@ -1400,6 +1438,7 @@ function ActivityScreens() {
         const hasPendingJoin = Boolean(pendingJoin);
         const restorable = loadRestorableActivityPage({scope, stamp, hasPendingJoin}, bootAt);
         const restoredPhase = (restorable) ? await restoreSavedPage(restorable.page) : null;
+        restored = Boolean(restorable && restoredPhase);
         if (restorable && restoredPhase) {
           activityLog.add('startup', `restored page ${restoredPhase.kind} (${restorable.matchedBy}, ${Math.max(0, Math.round(restorable.ageMs / 1000))}s old)`);
         }
@@ -1422,6 +1461,7 @@ function ActivityScreens() {
             }
             : firstPhase({surface, launchedOn: Boolean(mediaUrl || template), carry: carriedFlagGameOf(context.launch), game: launchSharedGame(context.launch)}));
         if (alive) {
+          report(null);
           setPhase(first);
         }
         // the failure screen's log for the next start that fails before sign-in, and the trace's done
@@ -1441,14 +1481,16 @@ function ActivityScreens() {
         console.error('[editor activity] startup failed', step, error);
         const validationDetail = formatValidationErrors(apiError?.body?.errors);
         activityLog.add('startup', (validationDetail) ? `failed ${detail} [${validationDetail}]` : `failed ${detail}`);
+        // what the summary says went wrong: the api's status, or the sdk's error code
+        const tag = (apiError) ? String(apiError.status) : String(raw?.code ?? 'error');
         if (apiError?.status === 403 && step === 'context') {
           // owner-only while it rolls out (and a user who left the activity)
-          return fail('editor.activity.not_ready', detail);
+          return fail('editor.activity.not_ready', detail, tag);
         }
         if (apiError?.code === EditorErrorCodes.UNKNOWN_ACTIVITY_INSTANCE) {
-          return fail('editor.activity.denied', detail);
+          return fail('editor.activity.denied', detail, tag);
         }
-        return fail('editor.activity.failed', detail);
+        return fail('editor.activity.failed', detail, tag);
       }
     })();
 
@@ -1480,7 +1522,7 @@ function ActivityScreens() {
   if (phase.kind === 'loading') {
     return (
       <div className='contents' data-state={phase.kind} data-step={phase.step}>
-        <FullPageMessage title={t('editor.activity.loading')}><Spinner/></FullPageMessage>
+        <ActivityLoading stage={stageOfStep(phase.step)} consent={phase.step === 'authorize'}/>
         {/* before sign-in it can't ask the api who's there: the device's last sign-in (../activityLog) */}
         {(isOwnerDevice()) ? <ActivityLogCorner/> : null}
       </div>
@@ -1489,16 +1531,20 @@ function ActivityScreens() {
   if (phase.kind === 'failed') {
     return (
       <div className='contents' data-state={phase.kind} data-failure={phase.message.slice(FAILURE_PREFIX.length)}>
-        <FullPageMessage title={t(phase.message)}>
-          {(phase.detail) ? <p className='max-w-xl font-mono text-xs break-words text-subtle'>{phase.detail}</p> : null}
-          {/* starting over is the way out of a launch that failed and of a socket that was turned away (outside
-              Discord there's nothing to start over) */}
-          {(phase.message === 'editor.activity.failed' || phase.message === 'editor.activity.denied') ? (
-            <button type='button' className='btn btn-secondary' onClick={() => window.location.reload()}>{t('common.reload')}</button>
-          ) : null}
-          {/* owners' devices only: what startup and the SDK did */}
-          <StartupLog/>
-        </FullPageMessage>
+        {/* the loading frame's own layout: the mark where it was, the message in the words' place. Starting over is the
+            way out of a launch that failed and of a socket that was turned away (outside Discord there's nothing to
+            start over) */}
+        <ActivityLoading
+          stage='opening'
+          failure={{
+            message: t(phase.message),
+            detail: phase.detail,
+            retryLabel: t('common.try_again'),
+            onRetry: (phase.message === 'editor.activity.failed' || phase.message === 'editor.activity.denied') ? () => window.location.reload() : undefined,
+          }}
+          // owners' devices only: what startup and the SDK did
+          below={<StartupLog/>}
+        />
         {(isOwnerDevice()) ? <ActivityLogCorner/> : null}
       </div>
     );
@@ -1506,7 +1552,7 @@ function ActivityScreens() {
   if (!setup) {
     return (
       <div className='contents' data-state={phase.kind}>
-        <FullPageMessage><Spinner/></FullPageMessage>
+        <ActivityLoading stage='opening'/>
         {(isOwnerDevice()) ? <ActivityLogCorner/> : null}
       </div>
     );
@@ -1679,6 +1725,8 @@ function ActivityScreens() {
         {(compact && phase.kind !== 'games_frame') ? <PipView phase={phase}/> : null}
         {/* the owners' connection logs on every screen; the games half has its own corner button, with these beside it */}
         {(setup.owner && phase.kind !== 'games_frame') ? <ActivityLogCorner/> : null}
+        {/* the loading frame, fading out over the first screen */}
+        {(handoff === 'leaving') ? <ActivityLoading stage='opening' leaving/> : null}
       </GuideLinksProvider>
     </div>
   );
@@ -1699,6 +1747,8 @@ function GamesFrame({ shown }: {shown: boolean}) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [ ready, setReady ] = useState(false);
   const [ loaded, setLoaded ] = useState(false);
+  // the loading frame over it until its first screen is drawn, then fading out
+  const handoff = useLoadingHandoff(!ready);
   useEffect(() => {
     if (ready) {
       return;
@@ -1720,11 +1770,7 @@ function GamesFrame({ shown }: {shown: boolean}) {
   }, [ready, loaded]);
   return (
     <div hidden={!shown} data-frame={(ready) ? 'ready' : 'loading'} className='relative h-[var(--editor-height,100dvh)] w-full overflow-hidden'>
-      {(ready) ? null : (
-        <div className='absolute inset-0 flex items-center justify-center'>
-          <Spinner/>
-        </div>
-      )}
+      {(handoff === 'gone') ? null : <ActivityLoading stage='opening' inFrame leaving={handoff === 'leaving'}/>}
       <iframe
         ref={frame}
         title='NotSoGames'

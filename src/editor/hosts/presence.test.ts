@@ -53,9 +53,9 @@ describe('presenceOf', () => {
 
   it('says a password room is private and a solo one is solo, never their names', () => {
     const locked = presenceOf(PHASES.editor, editor({room: {name: 'secret edit', locked: true, solo: false}}), translate);
-    expect(locked?.details).toBe('Media Editor • Private room');
+    expect(locked?.details).toBe('Studio Editor • Private room');
     expect(JSON.stringify(locked)).not.toContain('secret');
-    expect(presenceOf(PHASES.editor, editor({room: {name: null, locked: false, solo: true}}), translate)?.details).toBe('Media Editor • Solo');
+    expect(presenceOf(PHASES.editor, editor({room: {name: null, locked: false, solo: true}}), translate)?.details).toBe('Studio Editor • Solo');
   });
 
   it('leaves the party out when they are alone', () => {
@@ -63,12 +63,12 @@ describe('presenceOf', () => {
   });
 
   it('says editing or watching an edit and the lobby’s name, never the file name', () => {
-    expect(presenceOf(PHASES.editor, editor({people: 3}), translate)).toEqual({type: 0, details: 'Media Editor', state: 'Editing', party: {size: [3, 10]}});
-    expect(presenceOf(PHASES.editor, editor({room: {name: 'Meme lab', locked: false, solo: false}}), translate)?.details).toBe('Media Editor • Meme lab');
+    expect(presenceOf(PHASES.editor, editor({people: 3}), translate)).toEqual({type: 0, details: 'Studio Editor', state: 'Editing', party: {size: [3, 10]}});
+    expect(presenceOf(PHASES.editor, editor({room: {name: 'Meme lab', locked: false, solo: false}}), translate)?.details).toBe('Studio Editor • Meme lab');
     expect(presenceOf(PHASES.editor, editor({watching: true}), translate)).toEqual({
       type: 3,
       status_display_type: 2,
-      details: 'Media Editor',
+      details: 'Studio Editor',
       state: 'Watching an edit',
     });
     expect(JSON.stringify(presenceOf(PHASES.editor, editor(), translate))).not.toContain('private');
@@ -76,7 +76,7 @@ describe('presenceOf', () => {
 
   it('goes by the screen when the status is a leftover from another one', () => {
     // the edit's status is still there for a render after leaving it
-    expect(presenceOf(PHASES.lobbies, editor(), translate)).toEqual({type: 0, details: 'Media Editor', state: 'Starting an edit'});
+    expect(presenceOf(PHASES.lobbies, editor(), translate)).toEqual({type: 0, details: 'Studio Editor', state: 'Starting an edit'});
   });
 
   it('says nothing while the games half is on: it says its own through the shell', () => {
@@ -254,13 +254,13 @@ describe('PresenceSender', () => {
     });
     const flaky = new PresenceSender(send, () => now);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    flaky.update({type: 0, details: 'Media Editor'});
+    flaky.update({type: 0, details: 'Studio Editor'});
     // the rejection's handler runs
     await Promise.resolve();
     await Promise.resolve();
     fail = false;
     advance(PRESENCE_MIN_GAP);
-    flaky.update({type: 0, details: 'Media Editor'});
+    flaky.update({type: 0, details: 'Studio Editor'});
     expect(send).toHaveBeenCalledTimes(2);
     flaky.close();
     warn.mockRestore();
@@ -271,7 +271,7 @@ describe('PresenceSender', () => {
     sender.update({type: 0, details: 'Flag Guesser', state: 'Flag 2 of 10'});
     sender.close();
     advance(PRESENCE_MIN_GAP * 2);
-    sender.update({type: 0, details: 'Media Editor'});
+    sender.update({type: 0, details: 'Studio Editor'});
     expect(sent).toHaveLength(1);
   });
 

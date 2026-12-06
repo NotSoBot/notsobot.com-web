@@ -2,12 +2,12 @@
 // tier, users' premium, subscriptions that started or ended).
 
 import { Routes } from '@/config';
-import type { AdminGrowthStats, AdminPremiumStats } from '@/lib/api';
+import type { AdminGrowthStats, AdminPremiumStats, AdminReferralStats } from '@/lib/api';
 import { useAdminStatsQuery } from '@/lib/api/dashboardQueries';
 import { formatNumber } from '@/lib/utils';
 
 import { premiumLabel } from '../../premium';
-import { compact, DailyBars, dayLabel, Metric, MetricGrid, plural, RankedList, STAT_COLORS, StatsSection, SubHeading } from './statsUi';
+import { compact, DailyBars, dayLabel, Metric, MetricGrid, percent, plural, RankedList, STAT_COLORS, StatsSection, SubHeading } from './statsUi';
 
 
 function signed(value: number): string {
@@ -198,11 +198,42 @@ export function PremiumSection({ days }: {days: number}) {
               }))}
             />
           </section> : null}
+
+          {/* an api from before they were recorded has no `slot_events`, the section is left out then */}
+          {(data.slot_events) ? <section className='mt-6'>
+            <SubHeading>Server slots</SubHeading>
+            <p className='mb-3 text-sm text-muted'>
+              Premium server slots given and taken back in this window, and the tries that didn't go through. Recorded since
+              December 5, 2026.
+            </p>
+            <RankedList
+              empty='No slot changes recorded in this window.'
+              items={data.slot_events.map((item) => ({
+                key: `${item.kind}:${item.result}`,
+                label: SLOT_EVENT_LABELS[`${item.kind}:${item.result}`] ?? `${item.kind}: ${item.result}`,
+                value: item.count,
+                display: formatNumber(item.count),
+                detail: `${plural(item.users, 'user')} • ${plural(item.servers, 'server')}`,
+              }))}
+            />
+          </section> : null}
         </>
       )}
     </StatsSection>
   );
 }
+
+
+// the api's `PremiumServerEvent` kind and result
+const SLOT_EVENT_LABELS: Record<string, string> = {
+  'add:already': 'Not given: already has one (below max)',
+  'add:limit': 'Not given: no slots left',
+  'add:not_plus': 'Not given: no premium',
+  'add:ok': 'Given',
+  'remove:cooldown': 'Not taken back: on cooldown',
+  'remove:ok': 'Taken back',
+  'remove:unknown': 'Not taken back: no slot there',
+};
 
 
 // the api's `PremiumEvent.kind`: a user's tier changing, then one of discord's entitlements changing
@@ -227,3 +258,94 @@ const PREMIUM_EVENT_DETAILS: Record<string, string> = {
   start: 'from none to a tier',
   upgrade: 'to a higher tier',
 };
+
+
+export function ReferralsSection({ days }: {days: number}) {
+  const query = useAdminStatsQuery<AdminReferralStats>('referrals', days);
+  return (
+    <StatsSection id='referrals' title='Referrals & promos' accent='#23a55a' query={query}>
+      {({ referrals, promos, days: windowDays }) => {
+        const ticketsTotal = referrals.referred_tickets + referrals.referrer_tickets + promos.tickets_granted;
+        return (
+          <>
+            <MetricGrid>
+              <Metric
+                label='Completed referrals'
+                value={compact(referrals.completed)}
+                detail={`${formatNumber(referrals.pending)} pending • ${compact(referrals.total_staged)} staged`}
+              />
+              <Metric
+                label='Window referrals'
+                value={formatNumber(referrals.window_completed)}
+                detail={`${formatNumber(referrals.window_staged)} staged (${percent(referrals.window_completed, referrals.window_staged)})`}
+                color={STAT_COLORS.secondary}
+              />
+              <Metric
+                label='Promo claims'
+                value={formatNumber(promos.window_claims)}
+                detail={`${formatNumber(promos.unique_users)} users • ${compact(promos.total_claims)} all time`}
+                color={STAT_COLORS.primary}
+              />
+              <Metric
+                label='Tickets awarded'
+                value={compact(ticketsTotal)}
+                detail={`${compact(referrals.referred_tickets + referrals.referrer_tickets)} ref • ${compact(promos.tickets_granted)} promo in ${plural(windowDays, 'day')}`}
+              />
+            </MetricGrid>
+
+            <div className='mt-4 grid gap-4 lg:grid-cols-2'>
+              <section>
+                <SubHeading>Referrals staged and completed</SubHeading>
+                <DailyBars
+                  items={referrals.series}
+                  series={[
+                    {label: 'Completed', color: STAT_COLORS.secondary, value: (item) => item.completed},
+                    {label: 'Staged', color: STAT_COLORS.neutral, value: (item) => Math.max(0, item.staged - item.completed)},
+                  ]}
+                  describe={(item) => `${dayLabel(item.date)}: ${plural(item.staged, 'staged')}, ${plural(item.completed, 'completed')}`}
+                />
+              </section>
+              <section>
+                <SubHeading>Promo claims</SubHeading>
+                <DailyBars
+                  items={promos.series}
+                  series={[{label: 'Claims', color: STAT_COLORS.primary, value: (item) => item.claims}]}
+                  describe={(item) => `${dayLabel(item.date)}: ${plural(item.claims, 'promo claim')}`}
+                />
+              </section>
+            </div>
+
+            <div className='mt-6 grid gap-6 lg:grid-cols-2'>
+              <section>
+                <SubHeading>Promo campaigns</SubHeading>
+                <RankedList
+                  empty='No promo campaigns recorded.'
+                  items={promos.campaigns.map((campaign) => ({
+                    key: campaign.slug,
+                    label: `promo:${campaign.slug}`,
+                    value: campaign.window_claims,
+                    display: formatNumber(campaign.window_claims),
+                    detail: `${campaign.active ? 'Active' : 'Inactive'} • ${formatNumber(campaign.total_claims)} all time • ${compact(campaign.tickets_granted)} tickets`,
+                  }))}
+                />
+              </section>
+              <section>
+                <SubHeading>First match games</SubHeading>
+                <RankedList
+                  empty='No completed referrals in this window.'
+                  items={referrals.top_games.map((row) => ({
+                    key: row.game,
+                    label: row.game.replace(/_/g, ' '),
+                    value: row.count,
+                    display: formatNumber(row.count),
+                    detail: 'completed first match',
+                  }))}
+                />
+              </section>
+            </div>
+          </>
+        );
+      }}
+    </StatsSection>
+  );
+}

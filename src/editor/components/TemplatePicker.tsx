@@ -120,7 +120,7 @@ function summarizeApplicableTemplate(template: EditorTemplate, effectsById: Map<
 
 
 // "Templates": their own templates, one loaded replaces the effects on this media (undo brings them back)
-function TemplatePickerDialog({ host, state, onLoad, onClose }: {
+export function TemplatePickerDialog({ host, state, onLoad, onClose }: {
   host: EditorHost,
   state: EditorState,
   onLoad: (template: EditorTemplate) => void,
@@ -158,7 +158,7 @@ function TemplatePickerDialog({ host, state, onLoad, onClose }: {
   }, [host, t]);
 
   return (
-    <Modal labelledBy={titleId} onClose={() => !loading && onClose()} className='max-w-lg'>
+    <Modal anchor='top' labelledBy={titleId} onClose={() => !loading && onClose()} className='max-w-lg'>
       <div data-state={(error) ? 'error' : (!templates) ? 'loading' : (loading) ? 'applying' : 'ready'} className='flex flex-col gap-4 p-5 sm:p-6'>
         <div>
           <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>{t('editor.templates.title')}</h2>

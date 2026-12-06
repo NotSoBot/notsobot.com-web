@@ -12,7 +12,7 @@ import { RoomSettingsFields, roomSettingsReady, type LobbyMode } from './RoomSet
 
 
 // "Fork": the media and its steps as they are now, into a new room (or their own edit), with its own settings
-function ForkDialog({ host, state, onClose }: {host: EditorHost, state: ReturnType<typeof useEditorDocument>, onClose: () => void}) {
+export function ForkDialog({ host, state, onClose }: {host: EditorHost, state: ReturnType<typeof useEditorDocument>, onClose: () => void}) {
   const { t, plural } = useI18n();
   const titleId = useId();
   const document = state.document!;

@@ -9,9 +9,19 @@ export const AnalyticsEvents = Object.freeze({
   // a link to the bot's invite was clicked, or `/invite` was opened (a link from the bot, nsb.gg, the FAQ). `src` is
   // the button, the same one `BotAdded` comes back with
   INVITE_CLICK: 'InviteClick',
-  // the visitor was sent to discord to log in, and came back logged in
+  // the commands page's search found nothing: `query` is what was typed (eventText in analyticsData.ts: shortened, no
+  // ids, emails or ips) and `filters` whether a category/type/access/dm filter was narrowing the list too. sent once
+  // typing stops, once per query per visit
+  COMMAND_SEARCH_EMPTY: 'CommandSearchEmpty',
+  // the footer's language picker was changed: `from` and `to` are languages (`en`, `es`, `pt`), `auto` whether `from`
+  // was picked for them (url, NotSoBot setting, browser) rather than chosen in the picker before
+  LANGUAGE_PICK: 'LanguagePick',
+  // the visitor was sent to discord to log in, and came back logged in. `LoginStart` has `place`, the button or page
+  // that started it (LoginPlace in src/auth/AuthContext.ts), and `page`, the page it was on (eventPath)
   LOGIN_START: 'LoginStart',
   LOGIN_DONE: 'LoginDone',
+  // the not-found page was shown, `path` is the address without its language prefix (eventPath: no ids, emails or ips)
+  NOT_FOUND: 'NotFound',
   // a link to discord's store was clicked (the checkout is on discord, so the click is all we see)
   STORE_CLICK: 'StoreClick',
 });

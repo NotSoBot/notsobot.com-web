@@ -24,6 +24,8 @@ export interface ActivityPrefs {
   sound: boolean,
   // every game's volume, 0-100 (the default 100: the full mix): the synthesized table sounds and Retro's emulator alike
   volume: number,
+  // Bingo's spoken ball calls (the pre-rendered en/es/pt clips), on by default and only ever heard with Sound on
+  voice: boolean,
   // background music in games and room lobbies (notsogames.com-web src/lib/gameMusic.ts), on by default
   music: boolean,
   // background music volume, 0-100 (default 35: sits gently under game sounds and voice chat)
@@ -48,6 +50,9 @@ export interface ActivityPrefs {
   connectionStats: ConnectionStatsPref,
   // Ping threshold (ms) for `connectionStats: 'high'`, 50-500 (default 150)
   connectionPingThreshold: number,
+  // Preferred player color & icon in game lobbies (used as join hints, persisted for guests too)
+  playerColor: string | null,
+  playerIcon: string | null,
 }
 
 export type CupTossThrowPref = 'pull' | 'flick';
@@ -66,7 +71,7 @@ export const MUSIC_VOLUME_DEFAULT = 35;
 
 const STORAGE_KEY = 'nsb.activity.prefs';
 
-export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, music: true, musicVolume: MUSIC_VOLUME_DEFAULT, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', cornholeThrowStyle: 'flick', connectionStats: 'high', connectionPingThreshold: CONNECTION_PING_THRESHOLD_DEFAULT};
+export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, voice: true, music: true, musicVolume: MUSIC_VOLUME_DEFAULT, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', cornholeThrowStyle: 'flick', connectionStats: 'high', connectionPingThreshold: CONNECTION_PING_THRESHOLD_DEFAULT, playerColor: null, playerIcon: null};
 
 const LOBBY_RULES: ReadonlyArray<LobbyRulesPref> = ['until_played', 'always', 'never'];
 const CUP_TOSS_THROWS: ReadonlyArray<CupTossThrowPref> = ['flick', 'pull'];
@@ -76,6 +81,8 @@ const SCB_ROLLS: ReadonlyArray<StarClusterBallRollPref> = ['sling', 'flick'];
 const BOWLING_ROLLS: ReadonlyArray<BowlingRollPref> = ['flick', 'meter'];
 const CORNHOLE_THROWS: ReadonlyArray<CornholeThrowPref> = ['flick', 'meter'];
 const CONNECTION_STATS: ReadonlyArray<ConnectionStatsPref> = ['high', 'always', 'off'];
+const PLAYER_COLORS: ReadonlyArray<string> = ['bone', 'plum', 'rose', 'cyan', 'lime', 'lavender', 'crimson', 'cobalt', 'amber', 'emerald', 'coral', 'slate', 'seat_ink.obsidian', 'seat_ink.jade', 'seat_ink.gilded', 'seat_ink.prismatic'];
+const PLAYER_ICONS: ReadonlyArray<string> = ['ring', 'dot', 'diamond', 'triangle', 'hex', 'star', 'shield', 'crown', 'cross', 'bolt', 'moon', 'clover', 'flame', 'heart', 'spade', 'paw', 'player_icon.comet', 'player_icon.skull', 'player_icon.laurel', 'player_icon.trophy'];
 
 
 // what's saved, null when storage can't be read at all (a value that isn't ours reads as the defaults)
@@ -103,6 +110,7 @@ function readStored(): ActivityPrefs | null {
     autoDone: (typeof stored.autoDone === 'boolean') ? stored.autoDone : DEFAULT_ACTIVITY_PREFS.autoDone,
     sound: (typeof stored.sound === 'boolean') ? stored.sound : DEFAULT_ACTIVITY_PREFS.sound,
     volume: (typeof stored.volume === 'number' && Number.isFinite(stored.volume)) ? Math.max(0, Math.min(100, Math.round(stored.volume))) : DEFAULT_ACTIVITY_PREFS.volume,
+    voice: (typeof stored.voice === 'boolean') ? stored.voice : DEFAULT_ACTIVITY_PREFS.voice,
     music: (typeof stored.music === 'boolean') ? stored.music : DEFAULT_ACTIVITY_PREFS.music,
     musicVolume: (typeof stored.musicVolume === 'number' && Number.isFinite(stored.musicVolume)) ? Math.max(0, Math.min(100, Math.round(stored.musicVolume))) : DEFAULT_ACTIVITY_PREFS.musicVolume,
     vibration: (typeof stored.vibration === 'boolean') ? stored.vibration : DEFAULT_ACTIVITY_PREFS.vibration,
@@ -117,6 +125,8 @@ function readStored(): ActivityPrefs | null {
     connectionPingThreshold: (typeof stored.connectionPingThreshold === 'number' && Number.isFinite(stored.connectionPingThreshold))
       ? Math.max(CONNECTION_PING_THRESHOLD_MIN, Math.min(CONNECTION_PING_THRESHOLD_MAX, Math.round(stored.connectionPingThreshold)))
       : DEFAULT_ACTIVITY_PREFS.connectionPingThreshold,
+    playerColor: (typeof stored.playerColor === 'string' && PLAYER_COLORS.includes(stored.playerColor)) ? stored.playerColor : DEFAULT_ACTIVITY_PREFS.playerColor,
+    playerIcon: (typeof stored.playerIcon === 'string' && PLAYER_ICONS.includes(stored.playerIcon)) ? stored.playerIcon : DEFAULT_ACTIVITY_PREFS.playerIcon,
   };
 }
 

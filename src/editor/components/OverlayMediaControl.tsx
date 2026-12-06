@@ -60,7 +60,7 @@ function ClipRange({ state, step, duration }: {state: EditorDocumentState, step:
   const round = (value: number) => Math.round(value * 100) / 100;
   return (
     <div className='flex flex-col gap-1.5 rounded-lg border border-line-strong p-2.5'>
-      <span className='flex justify-between text-[13px] text-muted'>
+      <span className='flex justify-between text-sm text-muted'>
         {t('editor.clip.part')}
         <span className='font-mono text-xs text-subtle tabular-nums'>{formatLength(start)} – {formatLength(end)} · {formatLength(end - start)}</span>
       </span>
@@ -201,7 +201,7 @@ export function OverlayMediaControl({ state, step, value }: {state: EditorDocume
 
   return (
     <div data-state={status.kind} className='flex flex-col gap-2.5'>
-      <span className='text-[13px] text-muted'>{(forAudio) ? t('editor.audio.file') : (isOverlay) ? t('editor.overlay.file') : t('editor.file.file')}</span>
+      <span className='text-sm text-muted'>{(forAudio) ? t('editor.audio.file') : (isOverlay) ? t('editor.overlay.file') : t('editor.file.file')}</span>
       {(current) ? (
         <div className='flex items-center gap-2.5 rounded-lg border border-line-strong bg-deep p-2'>
           <AssetThumb asset={current} className='size-12 shrink-0 rounded'/>
@@ -270,7 +270,7 @@ export function OverlayMediaControl({ state, step, value }: {state: EditorDocume
           value={link}
           placeholder={t('editor.overlay.link')}
           onChange={(event) => setLink(event.target.value)}
-          className='h-9 min-w-0 flex-1 rounded-md border border-line-strong bg-deep px-2.5 text-sm text-fg outline-none focus:border-brand'
+          className='h-9 min-w-0 flex-1 rounded-md border border-line-strong bg-deep px-2.5 text-base text-fg outline-none focus:border-brand sm:text-sm'
         />
         <button type='submit' aria-label={t('editor.overlay.add_link')} title={t('editor.overlay.add_link')} disabled={!link.trim() || pending} className='flex size-9 shrink-0 items-center justify-center rounded-md border border-line-strong text-muted hover:text-fg disabled:opacity-40'>
           <Link2 aria-hidden className='size-4'/>

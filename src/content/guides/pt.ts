@@ -10,13 +10,13 @@ export const GUIDES_PORTUGUESE: GuideBook = {
     id: 'opening',
     title: 'Abrir a Atividade',
     blocks: [
-      {kind: 'text', text: 'A Atividade do Discord do NotSoBot tem o editor de mídia e os jogos. Ela abre dentro de um canal, e todo mundo ali pode entrar.'},
+      {kind: 'text', text: 'A Atividade do Discord do NotSoBot tem o Studio Editor (NotSoStudio) e os jogos. Ela abre dentro de um canal, e todo mundo ali pode entrar.'},
       {kind: 'list', items: [
-        'Use `/games play` para ir direto aos jogos, ou `/editor` para o editor de mídia.',
-        'Ou abra o NotSoBot pelo inicializador de apps do Discord e escolha **Editar mídia** ou **Jogos**.',
+        'Use `/games play` para ir direto aos jogos, ou `/editor` para o Studio Editor.',
+        'Ou abra o NotSoBot pelo inicializador de apps do Discord e escolha **Studio Editor** ou **Jogos**.',
         'Alguém já está nela? Aperte **Entrar** na mensagem que o NotSoBot publica no canal.',
       ]},
-      {kind: 'tip', text: 'Cada jogo e o editor de mídia têm um botão de ponto de interrogação que abre o guia dentro da Atividade.'},
+      {kind: 'tip', text: 'Cada jogo e o Studio Editor têm um botão de ponto de interrogação que abre o guia dentro da Atividade.'},
     ],
   },
 
@@ -2762,6 +2762,131 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           title: 'Salas e pontos',
           blocks: [
             {kind: 'text', text: 'Partidas em sala contra jogadores humanos ou NotSoBots globais rendem [pontos de jogo](guide:game-points) pela colocação após pelo menos **4 arremessos válidos**.'},
+          ],
+        },
+      ],
+    },
+    'bingo': {
+      title: 'Bingo',
+      summary: 'Cada um joga as próprias cartelas contra um mesmo sorteio. Marque os números conforme saem e cante BINGO primeiro: cartelas de 75 bolas com uma figura para completar, ou cartelas de 90 com linhas e cartela cheia.',
+      quick: [
+        'O sorteador tira bolas numeradas do globo uma a uma. **Toque num número das suas cartelas** quando for cantado para marcá-lo. Os números cantados ficam no trilho para você conferir.',
+        'Complete a figura da rodada em qualquer cartela e aperte **BINGO!** A primeira chamada válida abre uma janela curta em que entram os outros que terminaram a tempo.',
+        'Vencer uma rodada de 75 bolas vale **3 pontos**. Em 90 bolas, uma linha vale **1**, duas linhas **2** e a cartela cheia **3**.',
+        'Cantar BINGO com uma cartela incompleta é um **BINGO falso**: com o bloqueio ligado, essa cartela fica de fora das próximas **3 bolas**.',
+        'Jogue até **4 cartelas** ao mesmo tempo. Escolha quantas no lobby e passe de uma para outra deslizando ou tocando durante a rodada.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começar uma partida',
+          blocks: [
+            {kind: 'steps', items: [
+              'Abra **Jogos** no NotSoBot ou visite **Salas** em notsogames.com e escolha **Bingo**.',
+              'Escolha **75 bolas** ou **90 bolas**, o modo de **Figura**, o número de **Rodadas** e a **Velocidade do sorteio**, e aperte **Iniciar jogo**.',
+              'Escolha quantas cartelas quer (**de 1 a 4**). Cada jogador escolhe as suas e os NotSoBots completam o salão.',
+            ]},
+            {kind: 'text', text: 'As salas comportam até **32 jogadores**. Toque em **Jogar solo** para um salão de NotSoBots no navegador ou para a **Cartela diária**.'},
+          ],
+        },
+        {
+          id: 'variants',
+          title: '75 bolas e 90 bolas',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: '75 bolas', value: 'Uma cartela 5×5 sob B-I-N-G-O (B 1-15, I 16-30, N 31-45, G 46-60, O 61-75). O centro é livre. A rodada define uma figura e vence a primeira cartela que a completar.'},
+              {label: '90 bolas', value: 'Uma cartela 3×9 com 15 números e espaços vazios, uma faixa de números por coluna. A rodada distribui três prêmios em ordem: **uma linha**, **duas linhas** e **cartela cheia**. O jogo continua depois de cada prêmio até alguém completar a cartela.'},
+            ]},
+          ],
+        },
+        {
+          id: 'patterns',
+          title: 'Figuras (75 bolas)',
+          blocks: [
+            {kind: 'list', items: [
+              '**Linha:** qualquer fileira, coluna ou diagonal.',
+              '**Quatro cantos:** as quatro casas dos cantos.',
+              '**X:** as duas diagonais.',
+              '**Moldura:** as 16 casas da borda.',
+              '**Selo postal:** qualquer bloco 2×2 num canto.',
+              '**Cartela cheia:** todas as casas da cartela.',
+            ]},
+            {kind: 'text', text: 'O centro livre sempre conta como marcado. O contador de cada cartela mostra quantas casas **faltam** para a figura atual.'},
+          ],
+        },
+        {
+          id: 'draft',
+          title: 'Escolha da figura',
+          blocks: [
+            {kind: 'text', text: 'Com a **Escolha da figura** ligada (o padrão), a rodada 1 joga uma **linha**. Depois disso, **quem cantou primeiro numa rodada escolhe a figura da próxima** numa lista curta durante o resumo, sem poder repetir a que acabou de ser jogada. Se os 10 segundos acabarem, vale a próxima figura da rotação.'},
+            {kind: 'text', text: '**Rotativa** joga Linha, Quatro cantos, X, Moldura, Selo postal e Cartela cheia, nessa ordem, e recomeça. **Fixa** joga a mesma figura em toda rodada, escolhida em **Regras da casa**.'},
+          ],
+        },
+        {
+          id: 'daubing',
+          title: 'Marcar',
+          blocks: [
+            {kind: 'text', text: 'Toque numa casa (ou aperte `Enter` nela) cujo número já foi cantado para marcá-la. Uma casa **não** cantada não aceita marca. Dá para marcar atrasado enquanto o número já tiver saído, mas a rodada não espera por você.'},
+            {kind: 'text', text: 'Com a **Marcação automática** (uma regra da casa, desligada por padrão) cada número cantado é marcado sozinho em todas as cartelas e só resta cantar BINGO.'},
+          ],
+        },
+        {
+          id: 'claiming',
+          title: 'Cantar BINGO',
+          blocks: [
+            {kind: 'text', text: 'Aperte **BINGO!** numa cartela que complete a figura. A primeira chamada válida abre uma **janela de reivindicação** que dura até a próxima bola. Qualquer outra cartela que já estivesse completa nessa bola entra na mesma vitória, e cada vencedor recebe os pontos inteiros.'},
+            {kind: 'text', text: 'A chamada é conferida com as bolas cantadas quando a janela abriu, então um número posterior não a salva. Se o **Bloqueio por BINGO falso** estiver ligado, cantar com uma cartela incompleta a bloqueia por 3 bolas. Suas outras cartelas continuam jogando.'},
+          ],
+        },
+        {
+          id: 'speed',
+          title: 'Velocidade do sorteio',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Tranquila', value: 'Uma bola a cada 6 segundos.'},
+              {label: 'Normal', value: 'Uma bola a cada 4 segundos.'},
+              {label: 'Rápida', value: 'Uma bola a cada 2,5 segundos.'},
+            ]},
+            {kind: 'text', text: 'Se ninguém cantar até a última bola, a rodada termina 15 segundos depois sem vencedor.'},
+          ],
+        },
+        {
+          id: 'voice',
+          title: 'Voz do sorteio',
+          blocks: [
+            {kind: 'text', text: 'Cada bola é cantada em voz alta no seu idioma (inglês, espanhol ou português). Desligue em **Som > Voz do sorteio** nos Ajustes. As bolas continuam aparecendo no trilho e no quadro de números.'},
+          ],
+        },
+        {
+          id: 'house-rules',
+          title: 'Regras da casa',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Figura fixa', value: 'A figura jogada em toda rodada quando Figura é **Fixa**.'},
+              {label: 'Marcação automática', value: 'Os números cantados são marcados sozinhos em todas as cartelas. Desligada por padrão.'},
+              {label: 'Bloqueio por BINGO falso', value: 'Um BINGO falso bloqueia essa cartela por 3 bolas. Ligado por padrão.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jogar solo',
+          blocks: [
+            {kind: 'text', text: 'Escolha **Salão de bingo** para jogar contra de 5 a 20 NotSoBots de níveis variados com as mesmas regras e ajustes de uma sala, ou a **Cartela diária**. Os NotSoBots marcam no próprio ritmo, deixam passar um número ou outro no Fácil e cantam BINGO assim que terminam.'},
+          ],
+        },
+        {
+          id: 'daily',
+          title: 'Cartela diária',
+          blocks: [
+            {kind: 'text', text: 'Cada dia UTC traz uma **cartela cheia de 75 bolas**, igual para todos e na velocidade Normal. Marque os 24 números com o **menor número de bolas** possível. Seu melhor resultado, sua precisão ao marcar e sua sequência diária ficam salvos na sua conta.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas e pontos',
+          blocks: [
+            {kind: 'text', text: 'Partidas em sala dão [pontos de jogo](guide:game-points) pela sua pontuação final. Os recordes do Bingo registram rodadas vencidas, cartelas cheias totais, seu BINGO mais rápido e sua precisão ao marcar.'},
           ],
         },
       ],
@@ -5610,7 +5735,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
     },
 
     'media-editor': {
-      title: 'Editor de mídia',
+      title: 'Studio Editor',
       summary: 'Edite imagens, GIFs, vídeos e sons dentro do Discord, sozinho ou junto em uma sala.',
       quick: [
         'Abra com `/editor`, com **Editar mídia** ou **Editar avatar**, ou pelo inicializador de apps.',

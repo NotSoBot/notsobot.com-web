@@ -222,8 +222,8 @@ const EMBED_TEXT: Readonly<Record<Language, EmbedText>> = {
     commandSiteName: `${SITE_NAME} Commands`,
     templateHowTo: (editor, code) => `-# Run ${editor} with \`${code}\` as the template, or`,
     effects: (count) => countOf(Languages.ENGLISH, count, 'effect', 'effects'),
-    openEditor: 'Open in Editor',
-    templateSiteName: `${SITE_NAME} Media Editor`,
+    openEditor: 'Open in Studio Editor',
+    templateSiteName: 'NotSoStudio · Studio Editor',
   },
   [Languages.SPANISH]: {
     ...tagLabels(SpanishTags),
@@ -253,8 +253,8 @@ const EMBED_TEXT: Readonly<Record<Language, EmbedText>> = {
     commandSiteName: `Comandos de ${SITE_NAME}`,
     templateHowTo: (editor, code) => `-# Usa ${editor} con \`${code}\` como plantilla, o`,
     effects: (count) => countOf(Languages.SPANISH, count, 'efecto', 'efectos'),
-    openEditor: 'Abrir en el editor',
-    templateSiteName: `Editor multimedia de ${SITE_NAME}`,
+    openEditor: 'Abrir en Studio Editor',
+    templateSiteName: 'NotSoStudio · Studio Editor',
   },
   [Languages.PORTUGUESE]: {
     ...tagLabels(PortugueseTags),
@@ -284,8 +284,8 @@ const EMBED_TEXT: Readonly<Record<Language, EmbedText>> = {
     commandSiteName: `Comandos do ${SITE_NAME}`,
     templateHowTo: (editor, code) => `-# Use ${editor} com \`${code}\` como modelo, ou`,
     effects: (count) => countOf(Languages.PORTUGUESE, count, 'efeito', 'efeitos'),
-    openEditor: 'Abrir no editor',
-    templateSiteName: `Editor de mídia do ${SITE_NAME}`,
+    openEditor: 'Abrir no Studio Editor',
+    templateSiteName: 'NotSoStudio · Studio Editor',
   },
 };
 

@@ -32,6 +32,7 @@ export const GUIDE_ICONS: Readonly<Record<GuideSlug | UpcomingGuideSlug, LucideI
   'star-cluster-ball': CircleDot,
   'bowling': CircleDot,
   'cornhole': Target,
+  'bingo': Grid2x2Check,
   'pool': Disc,
   'poker': Diamond,
   'blackjack': Spade,

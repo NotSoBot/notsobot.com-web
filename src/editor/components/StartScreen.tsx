@@ -1,18 +1,21 @@
-import { ArrowLeft, FileUp, ImageIcon, Music, Trash2, Wand2 } from 'lucide-react';
+import { ArrowLeft, BookOpen, FileUp, ImageIcon, Music, Trash2, Wand2 } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
 
+import notSoStudioLogo from '@/assets/logos/NotSoStudioLogo.svg';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DialogError } from '@/components/ui/DialogError';
 import { Modal } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/Spinner';
-import { intlLocale, useI18n } from '@/i18n';
+import { Routes } from '@/config';
+import { intlLocale, languagePath, useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 import type { EditorHost } from '../api';
 import type { EditorDocument, EditorDocumentSummary, EditorGenerator, EditorTemplate, EditorThumbnail } from '../types';
 import { useCatalogue } from '../useCatalogue';
 import { defaultParams, newStep } from '../stack';
-import { GeneratorDialog, GeneratorGrid } from './Generators';
+import { GeneratorDialog, GeneratorPickerModal } from './Generators';
+import { prefersReducedMotion } from './media';
 import { RoomSettingsFields, roomSettingsReady, type LobbyMode } from './RoomSettings';
 import { MIN_PASSWORD_LENGTH } from './SaveTemplate';
 import { TemplateBanner, TemplateList, templateNeedsPassword } from './Templates';
@@ -26,7 +29,8 @@ export type { LobbyMode } from './RoomSettings';
 // the Try it effect's look, its commands page preview (a still frame of a video)
 function EffectThumb({ thumbnail }: {thumbnail: EditorThumbnail}) {
   if (thumbnail.mimetype.startsWith('video/')) {
-    return <video src={thumbnail.url} muted autoPlay loop playsInline className='size-14 shrink-0 rounded-md bg-deep object-cover'/>;
+    const reduced = prefersReducedMotion();
+    return <video src={thumbnail.url} muted autoPlay={!reduced} loop={!reduced} controls={reduced} playsInline className='size-14 shrink-0 rounded-md bg-deep object-cover'/>;
   }
   if (thumbnail.mimetype.startsWith('audio/')) {
     return <Music aria-hidden className='size-6 shrink-0 text-brand-text'/>;
@@ -89,9 +93,8 @@ function fileNameOfUrl(url: string): string {
 }
 
 
-// how many recent edits show before Show all, and generators on a phone (three rows of three)
+// how many recent edits show before Show all
 const RECENT_SHOWN = 3;
-const GENERATORS_SHOWN = 9;
 
 
 // the first picture, gif, video or sound on the clipboard (a screenshot, an image copied from a page or Discord)
@@ -153,7 +156,7 @@ function LaunchMediaDialog({ url, surface, uploading, error, blocked, settings, 
               {(filename) ? <span className='max-w-full truncate font-mono text-xs'>{filename}</span> : null}
             </span>
           ) : (kind === 'video') ? (
-            <video src={url} muted autoPlay loop playsInline onError={() => setBroken(true)} className='max-h-[40dvh] w-full object-contain'/>
+            <video src={url} muted autoPlay={!prefersReducedMotion()} loop={!prefersReducedMotion()} controls={prefersReducedMotion()} playsInline onError={() => setBroken(true)} className='max-h-[40dvh] w-full object-contain'/>
           ) : (
             <img src={url} alt='' onError={() => setBroken(true)} className={cn('object-contain', (avatar) ? 'size-full object-cover' : 'max-h-[40dvh] w-full')}/>
           )}
@@ -256,7 +259,8 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
   const [ recent, setRecent ] = useState<Array<EditorDocumentSummary> | null>(null);
   // the latest few, the rest behind Show all (they used to be under every generator, screens down on a phone)
   const [ allRecent, setAllRecent ] = useState(false);
-  const [ allGenerators, setAllGenerators ] = useState(false);
+  const [ pickerOpen, setPickerOpen ] = useState(false);
+  const [ pickedFromModal, setPickedFromModal ] = useState(false);
   // the edit asked about, as it was when its bin was pressed
   const [ deleting, setDeleting ] = useState<{item: EditorDocumentSummary, pending: boolean, error: string | null} | null>(null);
   // the catalogue's generators, fetched once per page load (the editor reuses it)
@@ -344,7 +348,7 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
   // or with a dialog over the page: Make's fields, the launch's)
   const pasteRef = useRef<(file: File) => void>(() => undefined);
   pasteRef.current = (file) => void open({file});
-  const pasteOff = uploading || sourcesOff || generating !== null || (launchDialog && Boolean(suggestedUrl));
+  const pasteOff = uploading || sourcesOff || pickerOpen || generating !== null || (launchDialog && Boolean(suggestedUrl));
   useEffect(() => {
     if (pasteOff) {
       return;
@@ -399,7 +403,7 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
       data-blocked={blockedBy ?? 'none'}
       className='mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-10 sm:py-14'
     >
-      <header className='flex flex-col gap-2'>
+      <header className='flex flex-col gap-2.5'>
         {(onBack || headerAside) ? (
           <div className='flex items-center justify-between gap-2'>
             {(onBack) ? (
@@ -410,8 +414,24 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
             {headerAside}
           </div>
         ) : null}
-        <h1 className='font-display text-3xl font-semibold text-white sm:text-4xl'>{t('editor.title')}</h1>
-        <p className='text-muted'>{t('editor.start.description')}</p>
+        <div className='flex flex-wrap items-center justify-between gap-3'>
+          <div className='flex items-center gap-3'>
+            <img src={notSoStudioLogo} alt={t('editor.brand')} className='h-8 w-auto shrink-0 sm:h-9'/>
+            <div className='min-w-0'>
+              <h1 className='font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl'>{t('editor.title')}</h1>
+            </div>
+          </div>
+          {(!instanceId && !headerAside) ? (
+            <a
+              href={languagePath(language, Routes.GUIDE_MEDIA_EDITOR)}
+              className='inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-xs font-semibold text-muted transition-colors hover:border-muted hover:text-fg'
+            >
+              <BookOpen aria-hidden className='size-3.5'/>
+              {t('guides.sheet.open_editor')}
+            </a>
+          ) : null}
+        </div>
+        <p className='text-sm text-muted sm:text-base'>{t('editor.start.description')}</p>
       </header>
 
       {(launchDialog && suggestedUrl) ? (
@@ -448,9 +468,14 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
         />
       ) : null}
 
+      {/* the Activity: who the new edit is for comes BEFORE the instant-submit intake card */}
+      {(mode && !launchDialog) ? (
+        <section className='rounded-2xl border border-line-strong bg-surface p-3.5 sm:p-4'>{roomSettings}</section>
+      ) : null}
+
       {/* a locked template waits for its password, a file picked before then would start without its steps */}
       {(waitingForPassword) ? <p className='-mt-4 text-sm text-warning-text'>{t('editor.template.unlock_first')}</p> : null}
-      <fieldset disabled={sourcesOff} className={cn('flex flex-col gap-8', sourcesOff && 'pointer-events-none opacity-50')}>
+      <fieldset disabled={sourcesOff} className={cn('flex flex-col gap-3 rounded-2xl border border-line-strong bg-surface p-4 sm:p-5', sourcesOff && 'pointer-events-none opacity-50')}>
       <div
         onDragOver={(event) => {
           event.preventDefault();
@@ -460,8 +485,8 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
         onDragLeave={() => setDragOver(false)}
         onDrop={onDrop}
         className={cn(
-          'flex flex-col items-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors',
-          (dragOver) ? 'border-brand bg-brand/10' : 'border-line-strong bg-surface',
+          'flex flex-col items-center gap-3 rounded-xl border-2 border-dashed px-5 py-8 text-center transition-colors',
+          (dragOver) ? 'border-brand bg-brand/10' : 'border-line-strong bg-deep/60',
         )}
       >
         {(uploading) ? (
@@ -471,8 +496,11 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
           </>
         ) : (
           <>
-            <FileUp aria-hidden className='size-8 text-muted'/>
-            <p className='font-semibold text-white'>{t('editor.start.drop')}</p>
+            <FileUp aria-hidden className='size-7 text-muted'/>
+            <p className='font-semibold text-white'>
+              <span className='hidden sm:inline'>{t('editor.start.drop')}</span>
+              <span className='sm:hidden'>{t('editor.start.choose_mobile')}</span>
+            </p>
             <input
               ref={fileRef}
               type='file'
@@ -489,13 +517,13 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
             />
             <button type='button' className='btn btn-primary' onClick={() => fileRef.current?.click()}>{t('editor.start.choose')}</button>
             <p className='text-xs text-subtle'>
-              {t('editor.start.formats')}<span className='pointer-coarse:hidden'> {t('editor.start.paste')}</span>
+              {t('editor.start.formats')}<span className='hidden sm:inline'> {t('editor.start.paste')}</span>
             </p>
           </>
         )}
       </div>
 
-      <form onSubmit={onSubmit} className='flex flex-col gap-1.5'>
+      <form onSubmit={onSubmit} className='flex flex-col gap-1.5 border-t border-line pt-3'>
         <label htmlFor={inputId} className='text-sm font-medium text-fg'>{t('editor.start.url_label')}</label>
         <div className='flex gap-2'>
           <input
@@ -506,19 +534,37 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
             disabled={uploading}
             placeholder={t('editor.start.url_placeholder')}
             onChange={(event) => setUrl(event.target.value)}
-            className='h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface-3 px-3 text-fg placeholder:text-muted outline-none focus:border-brand'
+            className='h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface-3 px-3 text-base text-fg placeholder:text-muted outline-none focus:border-brand sm:text-sm'
           />
           <button type='submit' className='btn btn-secondary' disabled={uploading || !url.trim()}>{t('editor.start.open')}</button>
         </div>
       </form>
+      {(generators.length > 0) ? (
+        <div className='flex flex-col gap-2.5 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between'>
+          <div className='min-w-0'>
+            <p className='text-sm font-medium text-fg'>{t('editor.generate.title')}</p>
+            <p className='mt-0.5 text-xs text-muted'>{t('editor.generate.description')}</p>
+          </div>
+          <button
+            type='button'
+            className='btn btn-secondary shrink-0'
+            disabled={uploading || sourcesOff}
+            onClick={() => {
+              if (blockedBy === 'lobby_password') {
+                setStart({status: 'failed', message: t('editor.session.password_first', {count: MIN_PASSWORD_LENGTH})});
+                return;
+              }
+              setPickerOpen(true);
+            }}
+          >
+            <Wand2 aria-hidden className='size-4'/>
+            {t('editor.generate.browse')}
+          </button>
+        </div>
+      ) : null}
       </fieldset>
       {/* (the launch's dialog shows its own, this one would be a second copy under it) */}
       {(error && !(launchDialog && suggestedUrl)) ? <p role='alert' className='-mt-5 text-sm text-danger-text'>{error}</p> : null}
-
-      {/* the Activity: who the new edit is for, under what it's made from (the name and watch only folded away) */}
-      {(mode && !launchDialog) ? (
-        <section className='-mt-2 rounded-xl border border-line-strong bg-surface p-3 sm:p-4'>{roomSettings}</section>
-      ) : null}
 
       {/* their recent edits right under the ways in (only once there are some: nothing moves the drop zone when they load) */}
       {(!instanceId && recent?.length) ? (
@@ -567,24 +613,29 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
       {/* the template hub: its page on the site, a panel in the Activity whose Try puts the template here */}
       <HubEntry host={host} picked={hubTemplate} onPick={(next) => setPicked({template: next, from: 'hub'})} onUnpick={() => setPicked(null)} disabled={uploading}/>
 
-      {(generators.length) ? (
-        <section className='flex flex-col gap-3'>
-          <div className='flex flex-col gap-1'>
-            <h2 className='font-display text-lg font-semibold text-white'>{t('editor.generate.title')}</h2>
-            <p className='text-sm text-muted'>{t('editor.generate.description')}</p>
-          </div>
-          <GeneratorGrid generators={generators} phoneLimit={(allGenerators) ? undefined : GENERATORS_SHOWN} disabled={uploading || sourcesOff} onPick={setGenerating}/>
-          {(generators.length > GENERATORS_SHOWN) ? (
-            <button type='button' onClick={() => setAllGenerators((value) => !value)} aria-expanded={allGenerators} className='btn btn-secondary self-center sm:hidden'>
-              {(allGenerators) ? t('editor.start.show_less') : t('editor.generate.show_all', {count: generators.length})}
-            </button>
-          ) : null}
-        </section>
+      {(pickerOpen && !generating) ? (
+        <GeneratorPickerModal
+          generators={generators}
+          onClose={() => setPickerOpen(false)}
+          onPick={(generator) => {
+            setPickerOpen(false);
+            setPickedFromModal(true);
+            setGenerating(generator);
+          }}
+        />
       ) : null}
       {(generating) ? (
         <GeneratorDialog
           generator={generating}
-          onClose={() => setGenerating(null)}
+          onClose={() => {
+            setGenerating(null);
+            setPickedFromModal(false);
+          }}
+          onBack={(pickedFromModal) ? () => {
+            setGenerating(null);
+            setPickedFromModal(false);
+            setPickerOpen(true);
+          } : undefined}
           onMake={async (params, portrait) => {
             const blocked = blockedMessage();
             if (blocked) {
@@ -625,6 +676,7 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
                 return null;
               }
               setGenerating(null);
+              setPickedFromModal(false);
               onOpen(document, {template: Boolean(template)});
               return null;
             } catch (failure) {
@@ -646,7 +698,7 @@ export function StartScreen({ host, onOpen, suggestedUrl, launchSurface = null, 
           onUse={(next) => {
             setPicked({template: next, from: 'yours'});
             // its banner is at the top, with what goes on next
-            window.scrollTo({top: 0, behavior: 'smooth'});
+            window.scrollTo({top: 0, behavior: (prefersReducedMotion()) ? 'auto' : 'smooth'});
           }}
         />
       ) : null}

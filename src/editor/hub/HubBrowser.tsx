@@ -1,6 +1,7 @@
 import { LayoutTemplate } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
+import { Chip } from '@/components/ui/Chip';
 import { FiltersButton } from '@/components/ui/FiltersButton';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Segmented } from '@/components/ui/Segmented';
@@ -12,6 +13,7 @@ import type { EditorHost } from '../api';
 import type { EditorGroup } from '../types';
 import { useCatalogue } from '../useCatalogue';
 import { isHubCode } from './api';
+import { EditorSelect } from '../components/EditorSelect';
 import { HubCard, HubCardSkeleton } from './HubCard';
 import { HubDetailDialog } from './HubDetail';
 import { HubLoginDialog, HubReportDialog, type HubLoginIntent } from './HubDialogs';
@@ -64,8 +66,8 @@ function FilterToggle({ pressed, onChange, label }: {pressed: boolean, onChange:
       aria-pressed={pressed}
       onClick={() => onChange(!pressed)}
       className={cn(
-        'min-h-9 rounded-full border px-3 text-sm font-semibold transition-colors',
-        (pressed) ? 'border-brand bg-brand/20 text-white' : 'border-line-strong text-muted hover:text-fg',
+        'min-h-9 cursor-pointer rounded-lg border px-3 text-xs font-semibold transition-colors',
+        (pressed) ? 'border-brand/60 bg-brand/15 text-brand-text' : 'border-line-strong bg-deep text-muted hover:text-fg',
       )}
     >
       {label}
@@ -94,6 +96,7 @@ export function HubBrowser({ host, loggedIn, onTry, onLogin, openCode, onOpenCod
   const tRef = useRef(t);
   tRef.current = t;
   const filtersId = useId();
+  const groupId = useId();
   const { catalogue } = useCatalogue(host);
   const effectNames = useMemo(() => new Map((catalogue?.effects ?? []).map((effect) => [effect.id, effect.name])), [catalogue]);
   const groups = (catalogue?.groups?.length) ? catalogue.groups : GROUPS;
@@ -239,7 +242,13 @@ export function HubBrowser({ host, loggedIn, onTry, onLogin, openCode, onOpenCod
     setKind('all');
     setGroup('all');
     setAsks(false);
+    setSort('popular');
   };
+  const activeFilterTags: Array<{key: string, label: string}> = [];
+  if (kind !== 'all') activeFilterTags.push({key: 'kind', label: t(`hub.kind.${kind}`)});
+  if (group !== 'all') activeFilterTags.push({key: 'group', label: t(`hub.group.${group}`)});
+  if (asks) activeFilterTags.push({key: 'asks', label: t('hub.filter_asks')});
+  if (sort !== 'popular') activeFilterTags.push({key: 'sort', label: t(`hub.sort.${sort}`)});
 
   return (
     <div data-state={list.status} data-more={(list.status === 'ready') ? list.more.status : undefined} className={cn('flex flex-col gap-5', className)}>
@@ -248,10 +257,20 @@ export function HubBrowser({ host, loggedIn, onTry, onLogin, openCode, onOpenCod
           <SearchInput className='min-w-0 flex-1' value={query} onValueChange={setQuery} placeholder={t('hub.search')} aria-label={t('hub.search')}/>
           <FiltersButton open={filtersOpen} onToggle={() => setFiltersOpen((value) => !value)} active={activeFilters} controls={filtersId}/>
         </div>
-        <div id={filtersId} hidden={!filtersOpen} className='mt-3 rounded-lg border border-line bg-deep/60 p-4'>
+        {(!filtersOpen && activeFilterTags.length > 0) ? (
+          <div className='mt-2 flex flex-wrap items-center gap-1.5'>
+            {activeFilterTags.map((tag) => (
+              <Chip key={tag.key} tone='brand'>{tag.label}</Chip>
+            ))}
+            <button type='button' onClick={clear} className='ml-1 cursor-pointer text-xs font-semibold text-brand-text hover:text-white'>
+              {t('hub.clear_filters')}
+            </button>
+          </div>
+        ) : null}
+        <div id={filtersId} hidden={!filtersOpen} className='mt-2.5 rounded-xl border border-line-strong bg-surface p-3.5 sm:p-4'>
           <div className='flex flex-col gap-4'>
             <div className='flex flex-col gap-1.5'>
-              <span className='text-sm font-medium text-subtle'>{t('hub.sort')}</span>
+              <span className='text-xs font-medium text-muted'>{t('hub.sort')}</span>
               <div className='w-fit max-w-full overflow-x-auto'>
                 <Segmented
                   label={t('hub.sort')}
@@ -262,7 +281,7 @@ export function HubBrowser({ host, loggedIn, onTry, onLogin, openCode, onOpenCod
               </div>
             </div>
             <div className='flex flex-col gap-1.5'>
-              <span className='text-sm font-medium text-subtle'>{t('hub.filter_kind')}</span>
+              <span className='text-xs font-medium text-muted'>{t('hub.filter_kind')}</span>
               {/* chips that wrap: five kinds don't fit a phone's width as one bar */}
               <div role='group' aria-label={t('hub.filter_kind')} className='flex flex-wrap gap-2'>
                 {(['all', ...HUB_KINDS] as const).map((value) => (
@@ -271,14 +290,25 @@ export function HubBrowser({ host, loggedIn, onTry, onLogin, openCode, onOpenCod
               </div>
             </div>
             <div className='flex flex-wrap items-end gap-3'>
-              <label className='flex flex-col gap-1.5'>
-                <span className='text-sm font-medium text-subtle'>{t('hub.filter_group')}</span>
-                <select value={group} onChange={(event) => setGroup(event.target.value as EditorGroup | 'all')} className='input w-auto py-2'>
-                  <option value='all'>{t('hub.group.all')}</option>
-                  {groups.map((value) => <option key={value} value={value}>{t(`hub.group.${value}`)}</option>)}
-                </select>
-              </label>
+              <div className='flex flex-col gap-1.5'>
+                <label htmlFor={groupId} className='text-xs font-medium text-muted'>{t('hub.filter_group')}</label>
+                <EditorSelect
+                  id={groupId}
+                  className='min-w-40'
+                  value={group}
+                  onChange={(next) => setGroup(next as EditorGroup | 'all')}
+                  options={[
+                    {value: 'all', label: t('hub.group.all')},
+                    ...groups.map((value) => ({value, label: t(`hub.group.${value}`)})),
+                  ]}
+                />
+              </div>
               <FilterToggle pressed={asks} onChange={setAsks} label={t('hub.filter_asks')}/>
+              {(activeFilters > 0) ? (
+                <button type='button' onClick={clear} className='btn btn-ghost btn-sm ml-auto'>
+                  {t('hub.clear_filters')}
+                </button>
+              ) : null}
             </div>
           </div>
         </div>
@@ -312,7 +342,6 @@ export function HubBrowser({ host, loggedIn, onTry, onLogin, openCode, onOpenCod
                   tryError={tryError(template.code)}
                   onOpen={() => onOpenCode(template.code)}
                   onTry={() => void tryTemplate(template)}
-                  onReport={() => report(template)}
                 />
               </li>
             ))}

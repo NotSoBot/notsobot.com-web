@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import type { EditorHost, PostReason } from '../api';
 import { nsbPageUrl } from '../nsbLinks';
 import type { EditorJob } from '../types';
+import { EditorSelect } from './EditorSelect';
 import { cdnThumbnailUrl, isAudioMimetype, isVideoMimetype } from './media';
 
 
@@ -16,7 +17,6 @@ const JOB_POLL = 1500;
 // a status poll that fails this many times in a row is the render failing, fewer is the network (the job runs on)
 const JOB_POLL_FAILURES = 4;
 const JOB_DONE = new Set<EditorJob['status']>(['finished', 'failed', 'stopped', 'canceled']);
-const SELECT = 'h-10 w-full rounded-lg border border-line-strong bg-deep px-2.5 text-sm text-fg outline-none focus:border-brand disabled:opacity-60';
 
 // `audio/mp3` → MP3, the names people know a format by (WebP and WebM aren't all capitals)
 const FORMAT_NAMES: Record<string, string> = {webp: 'WebP', webm: 'WebM', mpeg: 'MP3', 'x-wav': 'WAV'};
@@ -197,21 +197,29 @@ export function RenderPanel({ host, documentId, documentFilename, formats, sourc
 
   return (
     <div
+      id='editor-render-panel'
       data-state={state.status}
       data-job-status={(state.status === 'running' && state.job) ? state.job.status : undefined}
       className='flex shrink-0 flex-col gap-2 border-t border-line-strong pt-3.5'
     >
       {(formats.length) ? (
         <div className='flex items-center gap-2'>
-          <label htmlFor={formatId} className='shrink-0 text-[13px] text-muted'>{t('editor.render.format')}</label>
-          <select id={formatId} value={(formats.includes(format)) ? format : ''} disabled={running || locked} onChange={(event) => setFormat(event.target.value)} className={SELECT}>
-            <option value=''>{t('editor.render.format_auto')}</option>
-            {formats.map((mimetype) => (
-              <option key={mimetype} value={mimetype}>
-                {(sourceKind !== 'audio' && mimetype.startsWith('audio/')) ? t('editor.render.format_audio_only', {format: formatName(mimetype)}) : formatName(mimetype)}
-              </option>
-            ))}
-          </select>
+          <label htmlFor={formatId} className='shrink-0 text-sm text-muted'>{t('editor.render.format')}</label>
+          <EditorSelect
+            id={formatId}
+            className='flex-1'
+            placement='up'
+            disabled={running || locked}
+            value={(formats.includes(format)) ? format : ''}
+            onChange={setFormat}
+            options={[
+              {value: '', label: t('editor.render.format_auto')},
+              ...formats.map((mimetype) => ({
+                value: mimetype,
+                label: (sourceKind !== 'audio' && mimetype.startsWith('audio/')) ? t('editor.render.format_audio_only', {format: formatName(mimetype)}) : formatName(mimetype),
+              })),
+            ]}
+          />
         </div>
       ) : null}
       <button type='button' className='btn btn-primary min-h-11 w-full' disabled={empty || running || locked} onClick={() => void start()}>
@@ -397,11 +405,11 @@ function RenderResult({ host, documentId, url, thumbnail, filename, shareName, m
           target='_blank'
           rel='noreferrer'
           onClick={onExternal(downloadUrl)}
-          className={cn(ACTION, (host.share) ? 'bg-surface-3 text-fg hover:bg-[#4f545c]' : 'bg-cta text-cta-ink hover:bg-cta-hover')}
+          className={cn(ACTION, (host.share) ? 'bg-surface-3 text-fg hover:bg-line-strong' : 'bg-cta text-cta-ink hover:bg-cta-hover')}
         >
           <Download aria-hidden className='size-4'/>{t('editor.render.download')}
         </a>
-        <button type='button' onClick={() => void onCopy()} className={cn(ACTION, 'bg-surface-3 text-fg hover:bg-[#4f545c]')}>
+        <button type='button' onClick={() => void onCopy()} className={cn(ACTION, 'bg-surface-3 text-fg hover:bg-line-strong')}>
           {(copyFailed) ? <X aria-hidden className='size-4 text-danger-text'/> : (copied) ? <Check aria-hidden className='size-4 text-success-text'/> : <Link aria-hidden className='size-4'/>}
           {(copyFailed) ? t('editor.render.copy_failed') : (copied) ? t('editor.render.copied') : t('editor.render.copy')}
         </button>

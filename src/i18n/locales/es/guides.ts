@@ -4,7 +4,7 @@ import type { Guides as English } from '../en/guides';
 export const Guides: Record<keyof typeof English, string> = {
   'guides.badge': 'Guías de la Actividad',
   'guides.title': 'Guías',
-  'guides.description': 'Cómo usar el editor multimedia de NotSoBot en su Actividad de Discord. Primero las reglas rápidas, después los detalles.',
+  'guides.description': 'Cómo usar Studio Editor de NotSoStudio en la Actividad de Discord de NotSoBot. Primero las reglas rápidas, después los detalles.',
   'guides.list_label': 'Guías',
   'guides.quick_rules': 'Reglas rápidas',
   'guides.on_this_page': 'En esta página',

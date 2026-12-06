@@ -51,6 +51,18 @@ export function paramLabel(param: EditorParam): string {
 }
 
 
+const UPPER_EFFECT_WORDS = new Set(['rgb', 'crt', 'vhs', 'ai', '3d', 'hd', 'sd', 'qr', 'gif', 'png', 'mp4', 'mp3', 'fps', 'ui', 'tv', 'bsod', 'rtx']);
+
+// Fallback display label when an effect id isn't resolved from the catalogue yet (`rgb_split` -> `RGB Split`)
+export function formatEffectId(id: string): string {
+  return id
+    .split(/[_-]+/)
+    .filter(Boolean)
+    .map((word) => (UPPER_EFFECT_WORDS.has(word.toLowerCase()) ? word.toUpperCase() : word.charAt(0).toUpperCase() + word.slice(1)))
+    .join(' ') || id;
+}
+
+
 export type SpatialTool =
   | {kind: 'point', param: string}
   | {kind: 'box', param: string}

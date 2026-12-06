@@ -52,7 +52,7 @@ export function ReportButton({ subject, className, children }: {subject: ReportS
         onClick={() => {
           if (mode === 'login') {
             if (!checking) {
-              login();
+              login('report');
             }
           } else {
             setOpen(true);
