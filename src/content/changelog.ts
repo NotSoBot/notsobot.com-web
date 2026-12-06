@@ -38,6 +38,7 @@ export const CHANGELOG: Array<ChangelogDay> = [
       {kind: 'improved', text: '**Redesigned notsobot.com homepage & Activity launch screen**: refreshed `notsobot.com` with an interactive `#general` Discord channel preview and added a staged Discord Activity loading screen with retry diagnostics.'},
       {kind: 'improved', text: '**In-game player colors & icons, Shared Linux on notsogames.com & controller rumble**: carried custom seat colors and icons onto boards, HUDs, and scorecards, brought **Shared Linux** to `notsogames.com` with 15 fps WebCodecs video and relay-only WebRTC, and added gamepad rumble and haptic cues across NotSoGames.'},
       {kind: 'fixed', text: '**Multiplayer room hardening**: tightened room state privacy, move validation, and rate limits across multiplayer games and retro netplay.'},
+      {kind: 'fixed', text: '**Studio Editor loading**: the Studio Editor on notsostudio.com failing to load your fonts, effects and files.'},
       {kind: 'removed', text: '**Studio Editor moved to notsostudio.com**: Studio Editor, the Template Hub, the MediaScript docs and the Studio Editor guide left notsobot.com for notsostudio.com. Old `notsobot.com/editor`, `/docs/mediascript` and `/guides/media-editor` links take you to the same page there.'},
     ],
   },
