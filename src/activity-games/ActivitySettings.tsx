@@ -25,7 +25,6 @@ import {
   type PoolShotPref,
   type StarClusterBallRollPref,
 } from '@/lib/activityPrefs';
-import { supportsSwitchHaptics, triggerSwitchHapticInDocument } from '@/lib/switchHaptic';
 import { cn } from '@/lib/utils';
 
 import { forgetPlayedGames } from './howTo';
@@ -522,8 +521,6 @@ function SoundAndFeelTab({
             try {
               if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
                 navigator.vibrate(vibration ? 12 : 0);
-              } else if (vibration && supportsSwitchHaptics()) {
-                triggerSwitchHapticInDocument();
               }
             } catch {
               // ignore host/browser refusals

@@ -344,7 +344,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Dropping discs',
           blocks: [
             {kind: 'text', text: 'On your turn, tap anywhere in a column (or click it) and your disc falls to the lowest empty well in it. With a mouse, your disc waits above the column you point at. On a keyboard, **Tab** moves between columns and **Enter** drops.'},
-            {kind: 'text', text: 'Your disc is shown on your name at the top: cream with a ring, or purple with a dot. Whose turn it is lights up there, with their clock under it.'},
+            {kind: 'text', text: 'Your disc is shown on your name at the top: cream with a ring, or red-brown with a dot. Whose turn it is lights up there, with their clock under it.'},
             {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu; on a gamepad, **Start**), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
           ],
         },
@@ -408,7 +408,7 @@ export const GUIDES_ENGLISH: GuideBook = {
     },
     'mancala': {
       title: 'Mancala',
-      summary: 'Two players sow seeds around a board of pits. The most seeds in your store wins. Three rule sets: Relay (the default), Kalah and Oware.',
+      summary: 'Two players sow seeds around a board of pits. The most seeds in your store wins. Four rule sets: Relay (the default), Kalah, Oware and Mangala.',
       quick: [
         'On your turn, pick one of your six pits. Its seeds are sown one per pit, counter-clockwise round the board.',
         'Relay, the default: if your last seed lands on other seeds, that’s a pickup. You take them all and keep sowing.',
@@ -440,6 +440,13 @@ export const GUIDES_ENGLISH: GuideBook = {
           'If your last seed lands on their row and makes 2 or 3 there, you capture them, along with any 2s and 3s in the pits just before it on their row.',
           'Never leave them with nothing: a capture of their whole row takes nothing, and if their row is empty you have to sow into it.',
           'More than half of all the seeds wins at once. The match also ends when their empty row can’t be reached, or after 60 moves with no capture: each side then keeps the seeds on its own row.',
+        ],
+        mangala: [
+          'You each have a row of six small pits, and a store: the long pit at the end of your row. Whoever ends with the most seeds in their store wins.',
+          'On your turn, pick one of your pits. Put one seed back in that pit, then drop the rest one at a time into the next pits, counter-clockwise, into your store too but never theirs. A pit with one seed moves it to the next pit.',
+          'Last seed in your store: you get an extra turn. On their row, making that pit’s count even: you take that pit into your store.',
+          'Last seed in an empty pit of yours, across from seeds: both go into your store.',
+          'When either row runs out, the player whose row is empty takes every seed left on the other row, and the match ends.',
         ],
       },
       sections: [
@@ -506,6 +513,19 @@ export const GUIDES_ENGLISH: GuideBook = {
           ],
         },
         {
+          id: 'mangala',
+          title: 'Mangala',
+          blocks: [
+            {kind: 'text', text: 'Mangala is the Turkish game. You sow into your own store and skip the other player’s, as in Kalah, but the first seed always goes back into the pit you picked (a pit with one seed moves it on to the next pit instead).'},
+            {kind: 'list', items: [
+              'Ending in your store: you go again.',
+              'Ending on their row and making that pit’s count even (2, 4, 6…): that pit goes into your store.',
+              'Ending in an empty pit of yours, with seeds in the pit across from it: both go into your store.',
+              'When either row is empty, the player whose row ran out takes every seed left on the other row, and the match is over. A full row is a risk near the end.',
+            ]},
+          ],
+        },
+        {
           id: 'winning',
           title: 'Winning',
           blocks: [
@@ -530,7 +550,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Only the host changes these, before a match starts or after one ends.'},
             {kind: 'facts', items: [
-              {label: 'Rules', value: '**Relay** (the default), **Kalah** or **Oware**.'},
+              {label: 'Rules', value: '**Relay** (the default), **Kalah**, **Oware** or **Mangala**.'},
               {label: 'Seeds per pit', value: '3, 4 (the default), 5 or 6 at the start.'},
               {label: 'Starting seeds', value: '**Even** (the default): every pit starts with the same number. **Random**: the same seeds spread unevenly, at least one a pit, and both rows get the same spread, so neither side starts ahead.'},
               {label: 'Sowing trail', value: '**Show** (the default) or **Hide**. Hidden, holding a pit shows nothing: you count for yourself.'},
@@ -543,7 +563,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'solo',
           title: 'Playing NotSoBot',
           blocks: [
-            {kind: 'text', text: '**Play solo** in the room list, with Mancala picked, starts a match against NotSoBot right away, with any of the three rule sets. It runs in your browser: no room, no turn clock, and it keeps working on a slow connection.'},
+            {kind: 'text', text: '**Play solo** in the room list, with Mancala picked, starts a match against NotSoBot right away, with any of the four rule sets. It runs in your browser: no room, no turn clock, and it keeps working on a slow connection.'},
             {kind: 'list', items: [
               '**Easy** looks a move or two ahead and sometimes plays at random. **Normal** plans a few moves ahead. **Hard** plans much further, extra turns included.',
               'Matches against NotSoBot don’t add to your game points, your win record or your Mancala stats. Your wins against each level, for each rule set, are saved to your account when you’re signed in.',
@@ -1638,7 +1658,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Your side is always at the bottom of the board. On your turn, tap one of your pieces: it lifts, and the squares it can go to show a dot (a step) or a ring (a jump). Tap one to move there. You can also drag a piece to its square.'},
             {kind: 'text', text: 'On a keyboard or a gamepad, the arrow keys (or the d-pad) move between the wells, **Enter** or **Space** (or **A**) picks a piece and puts it down, and **Escape** (or **B**) puts it back.'},
-            {kind: 'text', text: 'Your pieces are shown on your name at the top, with how many you have left: cream with a ring, or purple with a dot. Whoever moves first plays cream.'},
+            {kind: 'text', text: 'Your pieces are shown on your name at the top, with how many you have left: cream with a ring, or red-brown with a dot. Whoever moves first plays cream.'},
             {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu; on a gamepad, **Start**), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
           ],
         },
@@ -3528,6 +3548,94 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Scoring and points',
           blocks: [
             {kind: 'text', text: 'Duel rewards solving cleanly with fewer guesses (`8 − guesses` plus first/second speed bonuses). Sprint awards points per solved word. Finishing matches in rooms awards [game points](guide:game-points).'},
+          ],
+        },
+      ],
+    },
+    'press-run': {
+      title: 'Press Run',
+      summary: 'A typing race on the print shop floor. Everyone sets the same passage, and the fastest clean copy goes to press first.',
+      quick: [
+        'Everyone gets the same passage, shown during the **3, 2, 1** so you can read ahead.',
+        'Type it on the proof. Your lane on the track fills as you set each letter.',
+        'In **Clean Copy** a typo stops you until you type the right letter. In **Rough Draft** it stays and costs **1 second**.',
+        'Once someone is across the line, the rest have **15 seconds** to finish.',
+        'Accents are optional unless the host turns on **Exact accents**. Opening `¿` and `¡` fill in on their own.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting',
+          blocks: [
+            {kind: 'text', text: 'Press Run is a race for 1 to 8 racers. Pick **Press Run** from the Games tab, then make a room or choose **Play solo**.'},
+            {kind: 'steps', items: [
+              'The host picks a mode, a text and a length in the lobby, and can add NotSoBot pacers.',
+              'Everyone taps **Ready**, and the host starts the race.',
+              'The passage appears with a **3, 2, 1** countdown. Type from the first letter when it says go.',
+            ]},
+          ],
+        },
+        {
+          id: 'typing',
+          title: 'Typing and the track',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'The proof', value: 'The passage on card paper. Letters you set turn dark, the brass caret shows the next one, and the proof scrolls a line at a time.'},
+              {label: 'The track', value: 'One lane for each racer. Each lane fills with type as its racer goes, so you can see who is ahead.'},
+              {label: 'Speed', value: 'Words a minute, with a word counted as **5 characters** in every language. Accuracy is the share of keys that were right.'},
+              {label: 'Backspace', value: 'Takes one letter back. Pasting is turned off.'},
+            ]},
+            {kind: 'tip', text: 'On a phone the keyboard takes about half the screen. The track shrinks and the proof keeps your line in view.'},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Modes',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Clean Copy (default)', value: 'A typo stops your caret until you type the right letter. First across the line wins.'},
+              {label: 'Rough Draft', value: 'Typos stay on the line. Each one left in adds **1 second** to your time, and under **85%** accuracy you take no place.'},
+              {label: 'Knockout', value: 'Clean Copy rules over a series. The last racer in each race is out, until one is left.'},
+              {label: 'Misprint', value: 'Some words come out of the press wrong: reversed, in capitals, smudged or with a letter doubled. Type them as they look.'},
+            ]},
+            {kind: 'text', text: '**Sudden death** (Clean Copy, Knockout and Misprint): your first typo ends your run.'},
+          ],
+        },
+        {
+          id: 'accents',
+          title: 'Accents and languages',
+          blocks: [
+            {kind: 'text', text: 'Passages come in English, Spanish and Portuguese, and the whole room types the same language. A plain letter counts for an accented one (`a` for `á`) unless the host turns on **Exact accents**. The opening `¿` and `¡` fill in by themselves.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Practice', value: 'Race up to 3 NotSoBot pacers (**Easy**, **Normal** or **Hard**) in any mode, as often as you like.'},
+              {label: 'Daily Edition', value: 'One passage a day (UTC) for everyone in each language. Your first run of the day counts on its board.'},
+              {label: 'Ghost Run', value: 'Race your own best run on a passage, or a run from today’s board, drawn beside you as a ghost.'},
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Room settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Text', value: '**Passage** (short original passages with punctuation) or **Word sprint** (common words, no punctuation).'},
+              {label: 'Length', value: '**Short** (about 30 words), **Medium** (about 60) or **Long** (about 100).'},
+              {label: 'Races', value: '1, 3 or 5 races in a series. Knockout always runs one race fewer than there are racers.'},
+              {label: 'Language', value: 'English, Spanish or Portuguese. A new room starts in its maker’s language.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Scoring and points',
+          blocks: [
+            {kind: 'text', text: 'Each race pays by place: **10, 7, 5, 4, 3, 2, 1**. The race clock is the server’s, and a run faster than any person could type does not count. A race with two or more people earns [game points](guide:game-points).'},
           ],
         },
       ],
@@ -5747,6 +5855,224 @@ export const GUIDES_ENGLISH: GuideBook = {
       ],
     },
 
+    'president': {
+      title: 'President',
+      summary: 'Shed your hand in sets of one rank that climb. First out is president next hand; last out is the intern.',
+      quick: [
+        'The 3 of clubs leads the first hand: play a single, a pair, three or four of one rank.',
+        'Follow with the same number of cards of a higher rank, or pass. A pass lasts until the trick ends.',
+        'When everyone else passes, the cards clear and the last player leads anything.',
+        'Places pay points each hand: one for every seat you finish ahead of. Most points after the last hand wins.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [{kind: 'text', text: 'Three to six play; NotSoBot seats fill the table. Every card is dealt, so some seats hold one more. The 2 is the highest rank, then ace down to 3.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Playing a trick',
+          blocks: [{kind: 'steps', items: ['Select the cards you want in your hand (tap or drag across), then press Play.', 'Beat the table with as many cards of a higher rank, or pass.', 'A trick ends when everyone still holding cards has passed. Its last player leads the next one; if they just went out, the next seat with cards leads.']}],
+        },
+        {
+          id: 'exchange',
+          title: 'Titles and the exchange',
+          blocks: [
+            {kind: 'text', text: 'From the second hand the order out gives titles: President, Vice president, Citizen, Clerk and Intern. Before play the intern gives the president their two highest cards and the president gives back any two; with four or more seats the clerk and vice president swap one card the same way. The intern leads.'},
+            {kind: 'tip', text: 'Titles carry into a rematch, so its first hand starts with an exchange too.'},
+          ],
+        },
+        {
+          id: 'revolution',
+          title: 'Revolution (house rule)',
+          blocks: [{kind: 'text', text: 'With Revolution on, playing four of a kind turns the ranks upside down: 3 beats 4 and 2 is lowest. Another four of a kind turns them back; the next hand starts the right way up.'}],
+        },
+        {
+          id: 'helper',
+          title: 'The play helper',
+          blocks: [{kind: 'text', text: 'The row over your hand steps through the plays you can make now, cheapest first. Stepping selects a play; it never plays it. The line above the table says why a selection can\'t go.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys and gamepad',
+          blocks: [{kind: 'facts', items: [{label: 'Arrows', value: 'Move along your hand, up and down between its rows'}, {label: 'Space or A', value: 'Select or unselect a card'}, {label: 'Enter or X', value: 'Play the selection'}, {label: 'P or Y', value: 'Pass'}, {label: '[ and ] or LB and RB', value: 'Previous and next play'}, {label: 'S or Select', value: 'Sort by rank or by combination'}, {label: 'Escape or B', value: 'Clear the selection'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Hands', value: '3, 5 (default) or 7'}, {label: 'Turn clock', value: '30s default, 15s, 60s, or off in server rooms. A turn that runs out passes, or leads your lowest card'}, {label: 'Revolution', value: 'Off by default'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'Places pay game points by the match\'s final totals. NotSoBot never earns points for people.'}],
+        },
+      ],
+    },
+
+    'big-two': {
+      title: 'Big Two',
+      summary: 'Climb with singles, pairs, threes and five-card hands. Every card you hold when someone goes out is a penalty.',
+      quick: [
+        'The 3 of diamonds leads and must be in the first play.',
+        'Beat the table with the same kind of play, higher. Five-card hands beat lower five-card hands.',
+        'Suits break ties: diamonds, clubs, hearts, spades (highest). The 2 is the top rank.',
+        'The hand ends when someone goes out; everyone else takes a penalty point per card left. Lowest total wins.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [{kind: 'text', text: 'Two to four play; NotSoBot seats fill the table. Everyone gets 13 cards; with fewer than four seats the rest stay undealt and unseen. If the 3 of diamonds wasn\'t dealt, the lowest card dealt leads instead. Later hands are led by the last hand\'s winner.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Playing a trick',
+          blocks: [{kind: 'steps', items: ['Lead a single, a pair, three of a kind or a five-card hand.', 'Follow with the same kind and number of cards that beats it, or pass. A pass lasts until the trick ends.', 'When everyone else passes, the last player leads anything.']}],
+        },
+        {
+          id: 'five-card',
+          title: 'Five-card hands',
+          blocks: [
+            {kind: 'list', items: ['Straight: five ranks in a row, 3-4-5-6-7 up to 10-J-Q-K-A. No straight holds a 2.', 'Flush: five of one suit, compared by suit first (spades highest), then by the top card and down the cards.', 'Full house: three of a kind and a pair, compared by the three.', 'Four of a kind plus any card, compared by the four.', 'Straight flush: compared by the top card, then its suit.']},
+            {kind: 'text', text: 'Each kind beats every kind above it in this list.'},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Penalties',
+          blocks: [{kind: 'facts', items: [{label: '1 to 9 cards left', value: 'One point each'}, {label: '10 to 12 cards left', value: 'Two points each'}, {label: '13 cards left', value: 'Three points each'}]}],
+        },
+        {
+          id: 'helper',
+          title: 'The play helper',
+          blocks: [{kind: 'text', text: 'The row over your hand steps through the plays you can make now, cheapest first. Stepping selects a play; it never plays it. The line above the table says why a selection can\'t go.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys and gamepad',
+          blocks: [{kind: 'facts', items: [{label: 'Arrows', value: 'Move along your hand, up and down between its rows'}, {label: 'Space or A', value: 'Select or unselect a card'}, {label: 'Enter or X', value: 'Play the selection'}, {label: 'P or Y', value: 'Pass'}, {label: '[ and ] or LB and RB', value: 'Previous and next play'}, {label: 'S or Select', value: 'Sort by rank or by combination'}, {label: 'Escape or B', value: 'Clear the selection'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Hands', value: '1 (default), 3 or 5'}, {label: 'Turn clock', value: '30s default, 15s, 60s, or off in server rooms. A turn that runs out passes, or leads your lowest card'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'One hand places seats by fewest cards left; more hands by the lowest penalty total. Places pay game points; NotSoBot never earns points for people.'}],
+        },
+      ],
+    },
+
+    'whist': {
+      title: 'Whist',
+      summary: 'The classic partnership trick game: the dealer\'s last card names trump, and every trick past six scores.',
+      quick: [
+        'Four play in two teams; partners sit across from each other.',
+        'The dealer\'s last card is turned face up: its suit is trump for the hand.',
+        'Follow the suit that was led if you can. Otherwise play anything, a trump to win it.',
+        'Your team scores a point for every trick past six. First team to 5 points wins.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [{kind: 'text', text: 'Whist needs four seats: Start fills the empty ones with NotSoBots. Seats across from each other are partners, marked with the same star or moon. Everyone gets 13 cards. The dealer\'s last card shows in the trump well until the dealer plays it.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Playing a trick',
+          blocks: [{kind: 'steps', items: ['The player on the dealer\'s left leads any card.', 'Each player in turn follows the suit led if they can, otherwise plays any card.', 'The highest trump wins the trick, or the highest card of the suit led if no trump was played.', 'The trick\'s winner leads the next one.']}],
+        },
+        {
+          id: 'scoring',
+          title: 'Scoring',
+          blocks: [{kind: 'text', text: 'After 13 tricks, each team counts its tricks. The first six are the book and score nothing; each trick past six is one point. The scores show between hands, then the next player deals.'}],
+        },
+        {
+          id: 'winning',
+          title: 'Winning',
+          blocks: [{kind: 'text', text: 'The first team to reach the target (5, or 7) wins the game. In a best of three, the scores reset after each game and two games win the match.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys and gamepad',
+          blocks: [{kind: 'facts', items: [{label: 'Arrows', value: 'Move along your hand, up and down between its rows'}, {label: 'Enter, Space or A', value: 'Lift a card, then play it'}, {label: 'L or Y', value: 'Hold to see the last trick'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Play to', value: '5 (default) or 7 points'}, {label: 'Match', value: 'One game (default) or best of three, in House rules'}, {label: 'Turn clock', value: '30s default, 15s, 60s, or off in server rooms. A turn that runs out plays your lowest legal card'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'Places pay game points as a two-team match. A team of NotSoBots never earns points for people.'}],
+        },
+      ],
+    },
+
+    'tien-len': {
+      title: 'Tiến Lên',
+      summary: 'The Vietnamese climbing game: singles, sets, runs and pairs in a row, with chops that cut down a 2.',
+      quick: [
+        'The 3 of spades leads and must be in the first play.',
+        'Beat the table with the same kind and length of play, higher. The top card decides, rank first, then suit.',
+        'Suits from low to high: spades, clubs, diamonds, hearts. The 2 is the top rank and never sits in a run.',
+        'Chops beat 2s: three pairs in a row or four of a kind beat a single 2; four pairs in a row beat a pair of 2s.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [{kind: 'text', text: 'Two to four play; NotSoBot seats fill the table. Everyone gets 13 cards. If the 3 of spades wasn\'t dealt, the lowest card dealt leads instead. Later hands are led by the last hand\'s winner.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Playing a trick',
+          blocks: [{kind: 'steps', items: ['Lead a single, a pair, three or four of a kind, a run of three or more ranks, or three or more pairs in a row.', 'Follow with the same kind and length that beats it, or pass. A pass lasts until the trick ends.', 'When everyone else passes, the last player leads anything.']}],
+        },
+        {
+          id: 'chops',
+          title: 'Chops',
+          blocks: [{kind: 'list', items: ['Three pairs in a row beat a single 2.', 'Four of a kind beats a single 2, or three pairs in a row.', 'Four pairs in a row beat a single 2, a pair of 2s, four of a kind, three pairs in a row, or lower four pairs in a row.']}],
+        },
+        {
+          id: 'instant',
+          title: 'Instant wins',
+          blocks: [{kind: 'text', text: 'With Instant wins on, a deal of four 2s, a dragon (one card of every rank from 3 to ace) or six pairs wins the hand at once: its holder places first and everyone else ties behind.'}],
+        },
+        {
+          id: 'scoring',
+          title: 'Scoring',
+          blocks: [{kind: 'text', text: 'Each hand pays places: one point for every seat you finish ahead of. Most points after the last hand wins.'}],
+        },
+        {
+          id: 'helper',
+          title: 'The play helper',
+          blocks: [{kind: 'text', text: 'The row over your hand steps through the plays you can make now, cheapest first. Stepping selects a play; it never plays it. The line above the table says why a selection can\'t go.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys and gamepad',
+          blocks: [{kind: 'facts', items: [{label: 'Arrows', value: 'Move along your hand, up and down between its rows'}, {label: 'Space or A', value: 'Select or unselect a card'}, {label: 'Enter or X', value: 'Play the selection'}, {label: 'P or Y', value: 'Pass'}, {label: '[ and ] or LB and RB', value: 'Previous and next play'}, {label: 'S or Select', value: 'Sort by rank or by combination'}, {label: 'Escape or B', value: 'Clear the selection'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Hands', value: '1, 3 (default) or 5'}, {label: 'Turn clock', value: '30s default, 15s, 60s, or off in server rooms. A turn that runs out passes, or leads your lowest card'}, {label: 'Instant wins', value: 'On by default'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'Places pay game points by the match\'s final totals. NotSoBot never earns points for people.'}],
+        },
+      ],
+    },
+
     'martial-grid': {
       title: '5×5 Martial Grid',
       summary: 'Tactical 5×5 arena duel with a 5-card rotating Stance pool: capture the enemy Master or step onto their Shrine.',
@@ -5862,6 +6188,299 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'daily',
           title: 'Daily challenge',
           blocks: [{kind: 'text', text: 'A shared deterministic Classic puzzle rotates every UTC midnight with streak & star tracking.'}],
+        },
+      ],
+    },
+
+    'peg-solitaire': {
+      title: 'Peg Solitaire',
+      summary: 'Jump pegs over each other and take them off the board until one is left, on the 15-hole triangle or the 33-hole cross.',
+      quick: [
+        'Jump a peg over a neighbouring peg, in a straight line, into the empty hole right behind it.',
+        'The jumped peg comes off. The run ends when no jump is left.',
+        'One peg left is a solve.',
+        'Several jumps in a row by the same peg make one **sweep**. Par counts sweeps.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Jumping',
+          blocks: [{kind: 'text', text: 'Pick a peg, then jump it over a neighbouring peg in a straight line into the empty hole right behind it. The jumped peg comes off the board. When no jump is left, the run ends: one peg left is a solve. **Undo** is unlimited.'}],
+        },
+        {
+          id: 'boards',
+          title: 'The two boards',
+          blocks: [
+            {kind: 'facts', items: [{label: 'Triangle', value: '15 holes in rows of 1 to 5, jumps in six directions'}, {label: 'Cross', value: '33 holes, jumps in four directions, starts with the centre empty'}]},
+            {kind: 'text', text: 'Every start on the triangle can be solved. The three inner starts can only finish in one hole each, and never in their own.'},
+          ],
+        },
+        {
+          id: 'sweeps',
+          title: 'Sweeps & par',
+          blocks: [
+            {kind: 'text', text: 'A sweep is several jumps in a row by the same peg, and par counts sweeps. On the triangle, the fewest sweeps depend on the hole that starts empty:'},
+            {kind: 'facts', items: [{label: 'Middle of a side', value: '9 sweeps'}, {label: 'Corner or beside a corner', value: '10 sweeps'}, {label: 'One of the inner three', value: '11 sweeps'}]},
+          ],
+        },
+        {
+          id: 'goals',
+          title: 'Goals',
+          blocks: [{kind: 'facts', items: [{label: 'Solve', value: 'One peg left, from each start'}, {label: 'Call the hole', value: 'Finish in the hole it names'}, {label: 'Home again', value: 'Finish in the hole that started empty'}, {label: 'Gridlock', value: 'Leave as many pegs stuck as you can: 8 from a corner, 10 from an inner start'}, {label: 'In par', value: 'Reach the goal within par'}]}],
+        },
+        {
+          id: 'help',
+          title: 'Stars, the lamp & hints',
+          blocks: [
+            {kind: 'list', items: ['One star for reaching the goal.', 'One for no hints, with the lamp off.', 'One for finishing in par.']},
+            {kind: 'text', text: 'The **Assist** switch turns on the lamp, which shows whether the run can still reach its goal. With it on, a run earns at most two stars. **Hint** shows a jump that keeps the goal alive, and costs the no-hints star.'},
+          ],
+        },
+        {
+          id: 'daily',
+          title: 'Daily goal',
+          blocks: [{kind: 'text', text: 'A new Daily goal every UTC day, the same for everyone.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys',
+          blocks: [{kind: 'facts', items: [{label: 'Arrows', value: 'Move over the holes'}, {label: 'Enter or Space', value: 'Pick a peg, then jump'}, {label: 'Esc', value: 'Put the peg down'}, {label: 'Z', value: 'Undo'}, {label: 'H', value: 'Hint'}, {label: 'R', value: 'Restart'}]}],
+        },
+      ],
+    },
+
+    'patience': {
+      title: 'Patience',
+      summary: 'Three solitaire games on one table: Klondike, Spider and FreeCell. Every deal is checked winnable by our solver before you get it.',
+      quick: [
+        'Pick a game, its setting and how hard, then **Play**.',
+        'Tap a card to lift it and the cards on it. Every place it can go gets a dashed outline: tap one to move there.',
+        'Tap the lifted card again to send it to its best place: a foundation first, else the only place it fits.',
+        '**Undo** is unlimited. **Hint** never looks at face-down cards.',
+        'Get every card home to win.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Picking a game',
+          blocks: [
+            {kind: 'facts', items: [{label: 'Klondike', value: 'Seven columns, a stock to draw from. Draw 1 or Draw 3'}, {label: 'Spider', value: 'Two decks, ten columns, eight runs to complete. 1 or 2 suits'}, {label: 'FreeCell', value: 'Every card open from the start, with 4, 3 or 2 free cells'}]},
+            {kind: 'text', text: 'Klondike and Spider deals come in three bands: **Calm**, **Normal** and **Tricky**. Every one can be won; the band says how often a player who cannot see the face-down cards still wins it. Where a setting\'s deals do not spread over the bands, it has one pool instead.'},
+          ],
+        },
+        {
+          id: 'klondike',
+          title: 'Klondike',
+          blocks: [{kind: 'list', items: ['Build columns down in alternating colours: a red 6 on a black 7.', 'Any open run in order moves together. A face-down card left on top turns over by itself.', 'Only a king, or a run headed by a king, goes into an empty column.', 'Tap the stock to turn 1 or 3 cards onto the waste. Only the top of the waste plays. An empty stock turns the waste back over, as often as you like.', 'Build the four foundations up by suit, ace to king. A foundation\'s top card may come back down.']}],
+        },
+        {
+          id: 'spider',
+          title: 'Spider',
+          blocks: [{kind: 'list', items: ['Any card goes on a card one rank higher, whatever its suit.', 'Only a run of one suit, in order, moves together. An empty column takes any card or run.', 'Tap the stock to deal one card onto every column. You can\'t deal while a column is empty.', 'A full king-to-ace run of one suit leaves the table by itself. Complete all eight to win.']}],
+        },
+        {
+          id: 'freecell',
+          title: 'FreeCell',
+          blocks: [{kind: 'list', items: ['Build columns down in alternating colours. An empty column takes any card.', 'A free cell holds one card.', 'A run moves as one move when there is room to move it card by card through the free cells and empty columns.']}],
+        },
+        {
+          id: 'help',
+          title: 'Safe sends, hints & Finish',
+          blocks: [
+            {kind: 'text', text: '**Safe sends** (on by default, in More) move a card to its foundation by itself once nothing left in play could need it. They never count as moves.'},
+            {kind: 'text', text: '**Hint** outlines a good move, or says to draw or deal. **Finish** plays the rest for you once it is only foundation moves. In FreeCell the **lamp** (in More) says whether the deal can still be won; with it on, a win is not clean.'},
+          ],
+        },
+        {
+          id: 'records',
+          title: 'Records',
+          blocks: [{kind: 'text', text: 'Each game, setting and band keeps its wins, best time, fewest moves, clean wins (no hint, no undo) and best streak. Moves count each move, draw and deal you make; time starts on your first move.'}],
+        },
+        {
+          id: 'daily',
+          title: 'Daily deal',
+          blocks: [{kind: 'text', text: 'One deal a day, the same for everyone, the game changing by the day of the week. It turns over at midnight UTC.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys',
+          blocks: [{kind: 'facts', items: [{label: 'Arrows', value: 'Move over the piles'}, {label: 'Enter or Space', value: 'Lift, then drop on a marked place'}, {label: 'Esc', value: 'Put back'}, {label: 'Z', value: 'Undo'}, {label: 'H', value: 'Hint'}, {label: 'D', value: 'Draw or deal'}, {label: 'F', value: 'Finish'}]}],
+        },
+      ],
+    },
+
+    'rummy': {
+      title: 'Rummy',
+      summary: 'Draw, discard and build sets and runs. Three rule sets: Gin (the default), Rummy 500 and Indian Rummy.',
+      quick: [
+        'Melds are sets (three or four of a rank) and runs (three or more in a row of one suit).',
+        'On your turn, draw from the stock or the pile, then discard one card.',
+        'Gin: knock when your loose cards add up to 10 or less, or go gin with none. 500: lay melds on the table and score them. Indian: declare with two runs, one of them pure.',
+        'Each step of a turn has a clock. When it runs out the move is made for you.',
+        'Play solo against NotSoBots on Easy, Normal or Hard.',
+        'Places pay [game points](guide:game-points): one for every seat you finish ahead of. NotSoBots never earn points for people.',
+      ],
+      ruleSets: {
+        gin: [
+          'Two players, ten cards each. Build sets (three or four of a rank) and runs (three or more in a row of one suit). Aces are low.',
+          'The first upcard is offered: take it or pass. Then each turn, draw from the stock or take the top of the pile, and discard one card.',
+          'Cards not in a meld are deadwood: number cards count their value, face cards 10, aces 1.',
+          'With 10 or less deadwood, knock: the other player lays off what fits your melds, and the lower deadwood scores the difference. No deadwood at all is gin, worth 25 more.',
+          'Knock and get beaten on deadwood and it is an undercut: they score 25 more. First to the target wins.',
+        ],
+        '500': [
+          'Two to four players. Build sets and runs and lay them on the table during your turn. Aces go low or high, never both.',
+          'Draw from the stock, or take any card in the spread pile along with every card on top of it. The deepest card you take must be played at once.',
+          'Lay down melds and add single cards to anyone\'s melds, then discard. Playing your last card ends the hand.',
+          'You score what you laid down: aces 15, number cards their face value, tens and faces 10. Cards still in hand count against you.',
+          'The first to the target wins.',
+        ],
+        indian: [
+          'Two to six players, thirteen cards each, two decks with jokers. A card turned up at the deal is the cut joker: every card of its rank is wild.',
+          'Each turn, draw from the stock or the pile and discard one card.',
+          'To declare, arrange all thirteen into melds with at least two runs. One run must be pure, with no wild in it.',
+          'Once someone declares, everyone else counts their loose cards, up to 80. A low count is good.',
+          'Drop a bad hand on your turn for a fixed count instead. In a pool, reach the limit and you are out. The last one in wins.',
+        ],
+      },
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [{kind: 'text', text: 'The host picks the rule set in the lobby: Gin for two, Rummy 500 for two to four, Indian Rummy for two to six. Start fills empty seats with NotSoBots. Everyone is dealt a hand, one card goes face up to start the pile, and the rest is the stock.'}],
+        },
+        {
+          id: 'melds',
+          title: 'Sets and runs',
+          blocks: [
+            {kind: 'list', items: ['A **set** is three or four cards of one rank, every suit different.', 'A **run** is three or more cards in a row in one suit, like 4, 5, 6 of hearts.', 'Gin plays aces low only. 500 and Indian let an ace sit below the 2 or above the king, never both in one run.']},
+            {kind: 'tip', text: 'With the meld helper on, cards that already make a meld are underlined in their meld\'s colour. Tidy sorts them into their groups.'},
+          ],
+        },
+        {
+          id: 'gin',
+          title: 'Gin',
+          blocks: [
+            {kind: 'steps', items: ['The first upcard is offered to the player who did not deal, then the dealer. Take it or pass.', 'Each turn, draw from the stock or take the top of the pile, then discard. You cannot throw back the card you just took from the pile.', 'With deadwood at or under the knock limit, pick a card and press Knock: it goes face down and your hand is shown.', 'The other player lays off any cards that fit your melds. Lower deadwood scores the difference.']},
+            {kind: 'facts', items: [{label: 'Deadwood', value: 'Aces 1, number cards their value, tens and faces 10'}, {label: 'Gin', value: 'No deadwood: 25 bonus, and no laying off'}, {label: 'Big gin', value: 'All eleven melded after your draw, if the host turns it on: 31 bonus'}, {label: 'Undercut', value: 'The knocker\'s deadwood is not lower: the other player scores the difference plus 25'}, {label: 'Dead hand', value: 'Only two cards left in the stock: nobody scores'}]},
+          ],
+        },
+        {
+          id: 'five-hundred',
+          title: 'Rummy 500',
+          blocks: [
+            {kind: 'steps', items: ['Draw from the stock, or tap a card in the spread pile to take it and everything above it.', 'The deepest card you took must go into a meld or onto a meld right away.', 'Pick three or more cards and press Meld, or pick one card and press Lay off to add it to a meld on the table.', 'Discard to end your turn. Playing your last card, by melding or discarding, ends the hand.']},
+            {kind: 'facts', items: [{label: 'Aces', value: '15, or 1 at the low end of a run'}, {label: '2 to 9', value: 'Their face value'}, {label: '10, J, Q, K', value: '10 each'}, {label: 'Score', value: 'Cards you laid down, minus the cards left in your hand'}, {label: 'Empty stock', value: 'Take from the pile, or end the hand there'}]},
+          ],
+        },
+        {
+          id: 'indian',
+          title: 'Indian Rummy',
+          blocks: [
+            {kind: 'text', text: 'Two decks and two printed jokers. After the deal a card is cut from the stock: its rank is wild for this hand, in every suit. If the cut card is a printed joker, aces are wild. Printed jokers are always wild.'},
+            {kind: 'steps', items: ['Draw, then discard. When your hand is ready, pick the card to finish with and press Declare.', 'Your other thirteen cards must make melds with at least two runs, one of them pure (no wild standing in). A declare that does not work is refused, so nothing is lost.', 'Everyone else counts their loose cards at their best arrangement, up to 80. The declarer counts 0.']},
+            {kind: 'facts', items: [{label: 'Count', value: 'Aces and faces 10, number cards their value, wilds 0'}, {label: 'Drop', value: 'Before your first draw 20, after it 40 (Pool 201: 25 and 50)'}, {label: 'Pool 101 / 201', value: 'Reach the limit and you are out. The last one in wins'}, {label: 'One deal', value: 'A single hand: the lowest count wins'}]},
+          ],
+        },
+        {
+          id: 'helper',
+          title: 'Meld helper',
+          blocks: [{kind: 'text', text: 'On by default. It underlines your melds, shows your deadwood or count as you play, and adds Tidy, which sorts your hand into its melds. The host can turn it off in House rules for a harder game.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys and gamepad',
+          blocks: [{kind: 'facts', items: [{label: 'Arrows', value: 'Move along your hand'}, {label: 'Space or A', value: 'Pick a card, or pick more for a meld'}, {label: 'Enter', value: 'The lit button: draw, discard, knock and the rest'}, {label: 'Esc', value: 'Clear the picked cards'}, {label: 'T', value: 'Tidy your hand'}]}],
+        },
+        {
+          id: 'clock',
+          title: 'Turn clock',
+          blocks: [{kind: 'text', text: 'Every step of a turn runs on the clock. When it runs out the upcard is passed, a card is drawn from the stock, or the card that helps you least is discarded. The clock never knocks, declares or drops for you.'}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Rule set', value: 'Gin (default), Rummy 500 or Indian Rummy'}, {label: 'Match', value: 'Gin: 100 (default), 50 or one hand. 500: 500 (default), 250 or one hand. Indian: Pool 101 (default), Pool 201 or one deal'}, {label: 'Knock at', value: 'Gin: 10 or less (default), or the first upcard\'s value'}, {label: 'Big gin', value: 'Gin, off by default, in House rules'}, {label: 'Meld helper', value: 'On by default, in House rules'}, {label: 'Turn clock', value: '30s default, 15s, 60s, or off in server rooms'}]}],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [{kind: 'text', text: 'Play any rule set in your browser against NotSoBots on Easy, Normal or Hard, with the seats the rule set allows. Hard plays Gin more carefully, watching what you take and throw. Solo matches have no clock and earn no points, but your wins are kept.'}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'Places pay [game points](guide:game-points): one for every seat you finish ahead of. NotSoBots never earn points for people.'}],
+        },
+      ],
+    },
+
+    'chinchon': {
+      title: 'Chinchón',
+      summary: 'The Spanish rummy with forty cards. Close with few points loose, stay under 100, or win at once with a Chinchón.',
+      quick: [
+        'Seven cards each from a forty-card Spanish deck. Melds are sets of three or four of a rank and runs of three or more in one suit.',
+        'On your turn, draw from the stock or the pile, then discard.',
+        'With 5 points or less loose, close: everyone else lays off what fits and counts what is left. All seven melded scores minus 10.',
+        'Over 100 and you are out. The last one in wins. All seven in one run of one suit is a Chinchón and wins the match.',
+        'Play solo against NotSoBots on Easy, Normal or Hard.',
+        'Places pay [game points](guide:game-points): one for every seat you finish ahead of. NotSoBots never earn points for people.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [{kind: 'text', text: 'Two to four players. Start fills empty seats with NotSoBots. The deck is the Spanish forty: 1 to 7, then sota, caballo and rey in four suits. Everyone gets seven cards, one card starts the pile face up, and the rest is the stock.'}],
+        },
+        {
+          id: 'melds',
+          title: 'Sets and runs',
+          blocks: [{kind: 'list', items: ['A **set** is three or four cards of one rank.', 'A **run** is three or more cards in a row in one suit. The order is 1 to 7, then sota, caballo, rey.', 'Runs never wrap: the rey is never followed by the 1.']}],
+        },
+        {
+          id: 'playing',
+          title: 'Your turn',
+          blocks: [{kind: 'steps', items: ['Draw from the stock or take the top card of the pile.', 'Discard one card, or close if your hand allows it.', 'When the stock runs out, the pile is turned over to make a new one, keeping its top card.']}],
+        },
+        {
+          id: 'closing',
+          title: 'Closing',
+          blocks: [{kind: 'text', text: 'With the close limit or less loose after your draw (5 by default), pick a card and press Close. That card goes face down and your melds are shown. Everyone else lays off any cards that fit your melds, then counts what is left in hand.'}],
+        },
+        {
+          id: 'scoring',
+          title: 'Scoring',
+          blocks: [{kind: 'facts', items: [{label: '1 to 7', value: 'Their face value'}, {label: 'Sota, caballo, rey', value: '10, 11 and 12'}, {label: 'Closer', value: 'Their loose cards, or minus 10 with all seven melded'}, {label: 'Out', value: 'Over 100 points. The last one in wins'}]}],
+        },
+        {
+          id: 'chinchon',
+          title: 'Chinchón',
+          blocks: [{kind: 'text', text: 'Close with all seven cards in one run of one suit, with no joker, and that is a Chinchón: you win the match on the spot, whatever the scores.'}],
+        },
+        {
+          id: 'jokers',
+          title: 'Jokers',
+          blocks: [{kind: 'text', text: 'Off by default. With jokers on, two join the deck. A joker stands in for any card in a meld, but one caught loose in your hand counts 50.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys and gamepad',
+          blocks: [{kind: 'facts', items: [{label: 'Arrows', value: 'Move along your hand'}, {label: 'Space or A', value: 'Pick a card'}, {label: 'Enter', value: 'The lit button: draw, discard or close'}, {label: 'Esc', value: 'Clear the picked card'}, {label: 'T', value: 'Tidy your hand'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Turn clock', value: '30s default, 15s, 60s, or off in server rooms'}, {label: 'Close at', value: '5 or less (default), or 3 or less, in House rules'}, {label: 'Jokers', value: 'Off by default, in House rules'}, {label: 'Cards', value: 'Spanish suits (default) or French suits. Only the drawing changes'}, {label: 'Meld helper', value: 'On by default, in House rules'}]}],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [{kind: 'text', text: 'Play in your browser against one to three NotSoBots on Easy, Normal or Hard. Solo matches have no clock and earn no points, but your wins are kept.'}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'Places pay [game points](guide:game-points): one for every seat you finish ahead of. NotSoBots never earn points for people.'}],
         },
       ],
     },

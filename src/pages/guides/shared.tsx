@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { CircleDot, Club, Crosshair, Crown, Diamond, Dices, Disc, Ellipsis, Flag, Gamepad2, Grid2x2Check, GripVertical, Layers2, LetterText, PaintBucket, PenLine, Pin, Rows3, Scissors, Search, Spade, Spool, Swords, Target, Terminal, Ticket, TrendingUp, Trophy, Users, Wand2, Waves, type LucideIcon } from 'lucide-react';
+import { CircleDot, Club, Crosshair, Crown, Diamond, Dices, Disc, Ellipsis, Flag, Gamepad2, Grid2x2Check, GripVertical, Keyboard, Layers, Layers2, LetterText, PaintBucket, PenLine, Pin, Rows3, Scissors, Search, Spade, Spool, Swords, Target, Terminal, Triangle, Ticket, TrendingUp, Trophy, Users, Wand2, Waves, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
@@ -43,6 +43,7 @@ export const GUIDE_ICONS: Readonly<Record<GuideSlug | UpcomingGuideSlug, LucideI
   'riichi': Layers2,
   'rummage': Search,
   'word-duel': LetterText,
+  'press-run': Keyboard,
   'hangman': PenLine,
   'lentil-sort': CircleDot,
   'scratch-offs': Ticket,
@@ -63,6 +64,14 @@ export const GUIDE_ICONS: Readonly<Record<GuideSlug | UpcomingGuideSlug, LucideI
   'martial-grid': Swords,
   'wall-maze': Grid2x2Check,
   'chute-sort': Rows3,
+  'peg-solitaire': Triangle,
+  'patience': Layers,
+  'president': Crown,
+  'big-two': Spade,
+  'tien-len': TrendingUp,
+  'whist': Spade,
+  'rummy': Layers,
+  'chinchon': Layers2,
   'retro': Gamepad2,
   'linux': Terminal,
 });

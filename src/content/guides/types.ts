@@ -8,12 +8,12 @@
 // Each language is a whole book (en.ts, es.ts, pt.ts), so a guide or section missing in one is a type error.
 
 
-export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'game-points', 'retro', 'linux', 'media-editor'] as const;
+export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'press-run', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'peg-solitaire', 'patience', 'president', 'big-two', 'tien-len', 'whist', 'rummy', 'chinchon', 'game-points', 'retro', 'linux', 'media-editor'] as const;
 export type GuideSlug = typeof GUIDE_SLUGS[number];
 
 // where each guide's page is (notsogames-plan.md, domain-split-plan.md): the games' on notsogames.com, the media
 // editor's on notsostudio.com. Both sites put a guide at `/guides/<slug>`, notsobot.com's guides index links out to them
-export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
+export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'press-run', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'peg-solitaire', 'patience', 'president', 'big-two', 'tien-len', 'whist', 'rummy', 'chinchon', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
 export type GameGuideSlug = typeof GAME_GUIDE_SLUGS[number];
 
 export function isGameGuide(slug: GuideSlug): slug is GameGuideSlug {
@@ -21,7 +21,7 @@ export function isGameGuide(slug: GuideSlug): slug is GameGuideSlug {
 }
 
 // Guides for a game behind an owners-only switch while playtested
-export const PRERELEASE_GUIDE_SLUGS = ['tide-clash', 'realm-table'] as const satisfies ReadonlyArray<GuideSlug>;
+export const PRERELEASE_GUIDE_SLUGS = ['tide-clash', 'realm-table', 'president', 'big-two', 'tien-len', 'press-run', 'whist', 'rummy', 'chinchon', 'patience'] as const satisfies ReadonlyArray<GuideSlug>;
 
 // `slugs` as a list shows them: without the prerelease guides unless `open`
 export function listedGuides<Slug extends GuideSlug>(slugs: ReadonlyArray<Slug>, open: boolean): Array<Slug> {
@@ -38,7 +38,7 @@ export interface GuideSectionIds {
   'flag-guesser': 'starting' | 'solo' | 'rooms' | 'host' | 'settings' | 'scoring' | 'hints' | 'watching' | 'invites' | 'chat',
   'letter-trail': 'starting' | 'playing' | 'scoring' | 'only-you' | 'bonus' | 'settings' | 'solo' | 'rooms',
   'drop-four': 'starting' | 'playing' | 'winning' | 'clock' | 'settings' | 'solo' | 'rooms',
-  'mancala': 'starting' | 'playing' | 'kalah' | 'oware' | 'relay' | 'winning' | 'clock' | 'settings' | 'solo' | 'rooms',
+  'mancala': 'starting' | 'playing' | 'kalah' | 'oware' | 'relay' | 'mangala' | 'winning' | 'clock' | 'settings' | 'solo' | 'rooms',
   'spill': 'starting' | 'playing' | 'colours' | 'winning' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
   'durak': 'starting' | 'playing' | 'beating' | 'throwing' | 'transfer' | 'ending' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
   'crazy-eights': 'starting' | 'playing' | 'eights' | 'drawing' | 'actions' | 'last-card' | 'ending' | 'race' | 'teams' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
@@ -64,6 +64,7 @@ export interface GuideSectionIds {
   'riichi': 'starting' | 'tiles' | 'playing' | 'riichi' | 'yaku' | 'furiten' | 'dora' | 'scoring' | 'helper' | 'settings' | 'solo' | 'rooms',
   'rummage': 'starting' | 'modes' | 'clues' | 'controls' | 'hints' | 'solo' | 'settings' | 'rooms',
   'word-duel': 'starting' | 'modes' | 'clues' | 'hard-mode' | 'controls' | 'solo' | 'settings' | 'rooms',
+  'press-run': 'starting' | 'typing' | 'modes' | 'accents' | 'solo' | 'settings' | 'rooms',
   'hangman': 'starting' | 'modes' | 'guessing' | 'scoring' | 'controls' | 'solo' | 'settings' | 'rooms',
   'lentil-sort': 'starting' | 'controls' | 'modes' | 'solo' | 'rooms',
   'scratch-offs': 'starting' | 'tools' | 'cards' | 'modes' | 'rooms',
@@ -84,6 +85,14 @@ export interface GuideSectionIds {
   'martial-grid': 'starting' | 'stances' | 'winning' | 'passing' | 'settings' | 'rooms',
   'wall-maze': 'starting' | 'moving' | 'walls' | 'settings' | 'rooms',
   'chute-sort': 'starting' | 'sliding' | 'pockets' | 'presets' | 'daily',
+  'president': 'starting' | 'playing' | 'exchange' | 'revolution' | 'helper' | 'keys' | 'settings' | 'rooms',
+  'big-two': 'starting' | 'playing' | 'five-card' | 'scoring' | 'helper' | 'keys' | 'settings' | 'rooms',
+  'tien-len': 'starting' | 'playing' | 'chops' | 'instant' | 'scoring' | 'helper' | 'keys' | 'settings' | 'rooms',
+  'whist': 'starting' | 'playing' | 'scoring' | 'winning' | 'keys' | 'settings' | 'rooms',
+  'rummy': 'starting' | 'melds' | 'gin' | 'five-hundred' | 'indian' | 'helper' | 'keys' | 'clock' | 'settings' | 'solo' | 'rooms',
+  'chinchon': 'starting' | 'melds' | 'playing' | 'closing' | 'scoring' | 'chinchon' | 'jokers' | 'keys' | 'settings' | 'solo' | 'rooms',
+  'peg-solitaire': 'starting' | 'boards' | 'sweeps' | 'goals' | 'help' | 'daily' | 'keys',
+  'patience': 'starting' | 'klondike' | 'spider' | 'freecell' | 'help' | 'records' | 'daily' | 'keys',
   'game-points': 'earning' | 'daily-limit' | 'commands' | 'activity',
   'retro': 'starting' | 'loading' | 'your-games' | 'controls' | 'touch' | 'menu' | 'saves' | 'together' | 'storage' | 'sound' | 'source',
   'linux': 'starting' | 'desktop' | 'apps' | 'terminals' | 'files' | 'screen' | 'saving' | 'network' | 'sharing' | 'settings' | 'requirements' | 'source',
@@ -134,9 +143,10 @@ export interface Guide<Slug extends GuideSlug = GuideSlug> {
 // a game whose room picks a rule set (its settings' `rules`, the api's ids, the same in every language): the lobby's How
 // to play card shows the room's set's own steps, each set's written for someone who's never played
 export interface GuideRuleSetIds {
-  'mancala': 'relay' | 'kalah' | 'oware',
+  'mancala': 'relay' | 'kalah' | 'oware' | 'mangala',
   'checkers': 'american' | 'flying' | 'international',
   'pool': '8ball' | '9ball',
+  'rummy': 'gin' | '500' | 'indian',
 }
 
 // what a game with rule sets adds to its guide: each set's lobby steps, instead of the `quick` rules the catalog picks

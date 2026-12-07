@@ -328,7 +328,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           title: 'Soltar fichas',
           blocks: [
             {kind: 'text', text: 'Na sua vez, toque em qualquer parte de uma coluna (ou clique) e sua ficha cai no espaço livre mais baixo. Com mouse, sua ficha espera acima da coluna que você aponta. No teclado, **Tab** passa de coluna em coluna e **Enter** solta.'},
-            {kind: 'text', text: 'Sua ficha aparece junto ao seu nome no topo: creme com um anel ou roxo com um ponto. Ali se acende de quem é a vez, com o relógio embaixo.'},
+            {kind: 'text', text: 'Sua ficha aparece junto ao seu nome no topo: creme com um anel ou marrom-avermelhado com um ponto. Ali se acende de quem é a vez, com o relógio embaixo.'},
             {kind: 'tip', text: '**Desistir**, a bandeira no alto da tela (no celular, no menu ⋮; no controle, **Start**), encerra a partida como derrota sua. Antes pergunta, numa caixa com **Continuar jogando**.'},
           ],
         },
@@ -392,7 +392,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
     },
     'mancala': {
       title: 'Mancala',
-      summary: 'Dois jogadores semeiam sementes por um tabuleiro de covas. Ganha quem tiver mais sementes no seu depósito. Três regras: Revezamento (o padrão), Kalah e Oware.',
+      summary: 'Dois jogadores semeiam sementes por um tabuleiro de covas. Ganha quem tiver mais sementes no seu depósito. Quatro regras: Revezamento (o padrão), Kalah, Oware e Mangala.',
       quick: [
         'Na sua vez, escolha uma das suas seis covas. As sementes dela são semeadas uma por cova, no sentido anti-horário pelo tabuleiro.',
         'Revezamento, o padrão: se a sua última semente cair sobre outras, é uma coleta. Você pega todas e continua semeando.',
@@ -424,6 +424,13 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           'Se a sua última semente cair na fileira do adversário e deixar 2 ou 3 naquela cova, você leva essas sementes, junto com os 2 e 3 das covas logo antes na fileira dele.',
           'Nunca deixe o adversário sem nada: uma captura da fileira inteira dele não leva nada, e se a fileira dele estiver vazia, você precisa semear nela.',
           'Mais da metade de todas as sementes ganha na hora. A partida também acaba se ninguém consegue chegar à fileira vazia dele, ou depois de 60 jogadas sem captura: aí cada lado fica com as sementes da sua fileira.',
+        ],
+        mangala: [
+          'Cada um tem uma fileira de seis covas pequenas e um depósito: a cova comprida no fim da sua fileira. Ganha quem terminar com mais sementes no depósito.',
+          'Na sua vez, escolha uma das suas covas. Deixe uma semente nessa mesma cova e o resto uma de cada vez nas covas seguintes, no sentido anti-horário, também no seu depósito mas nunca no dele. Uma cova com uma só semente passa ela para a cova seguinte.',
+          'Última semente no seu depósito: você joga de novo. Na fileira do adversário, deixando um número par naquela cova: você leva essa cova para o seu depósito.',
+          'Última semente numa cova vazia sua, em frente a sementes: as duas vão para o seu depósito.',
+          'Quando uma fileira fica sem sementes, quem ficou com a fileira vazia leva todas as sementes que sobram na outra, e a partida acaba.',
         ],
       },
       sections: [
@@ -490,6 +497,19 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           ],
         },
         {
+          id: 'mangala',
+          title: 'Mangala',
+          blocks: [
+            {kind: 'text', text: 'Mangala é o jogo turco. Você semeia no seu depósito e pula o do adversário, como no Kalah, mas a primeira semente sempre volta para a cova que você escolheu (uma cova com uma só semente passa ela para a cova seguinte).'},
+            {kind: 'list', items: [
+              'Terminou no seu depósito: você joga de novo.',
+              'Terminou na fileira do adversário deixando um número par naquela cova (2, 4, 6…): essa cova vai para o seu depósito.',
+              'Terminou numa cova vazia sua, com sementes na cova da frente: as duas vão para o seu depósito.',
+              'Quando uma fileira fica vazia, quem ficou sem sementes leva todas as que sobram na outra fileira, e a partida acaba. Uma fileira cheia é um risco no fim.',
+            ]},
+          ],
+        },
+        {
           id: 'winning',
           title: 'Vencer',
           blocks: [
@@ -514,7 +534,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Só o anfitrião muda isso, antes de uma partida começar ou depois que ela acaba.'},
             {kind: 'facts', items: [
-              {label: 'Regras', value: '**Revezamento** (o padrão), **Kalah** ou **Oware**.'},
+              {label: 'Regras', value: '**Revezamento** (o padrão), **Kalah**, **Oware** ou **Mangala**.'},
               {label: 'Sementes por cova', value: '3, 4 (o padrão), 5 ou 6 no começo.'},
               {label: 'Sementes no início', value: '**Iguais** (o padrão): todas as covas começam com o mesmo número. **Aleatórias**: as mesmas sementes espalhadas de forma desigual, pelo menos uma por cova, e as duas fileiras recebem a mesma distribuição, então ninguém começa na frente.'},
               {label: 'Rastro da semeadura', value: '**Mostrar** (o padrão) ou **Ocultar**. Oculto, segurar uma cova não mostra nada: você conta sozinho.'},
@@ -527,7 +547,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'solo',
           title: 'Jogar contra o NotSoBot',
           blocks: [
-            {kind: 'text', text: '**Jogar sozinho** na lista de salas, com Mancala escolhido, começa na hora uma partida contra o NotSoBot, com qualquer uma das três regras. Ela roda no seu navegador: sem sala, sem relógio da vez, e funciona mesmo com conexão lenta.'},
+            {kind: 'text', text: '**Jogar sozinho** na lista de salas, com Mancala escolhido, começa na hora uma partida contra o NotSoBot, com qualquer uma das quatro regras. Ela roda no seu navegador: sem sala, sem relógio da vez, e funciona mesmo com conexão lenta.'},
             {kind: 'list', items: [
               '**Fácil** olha uma ou duas jogadas à frente e às vezes joga ao acaso. **Normal** planeja algumas jogadas à frente. **Difícil** planeja muito mais, turnos extras incluídos.',
               'Partidas contra o NotSoBot não somam aos seus pontos de jogo, ao seu histórico nem às suas estatísticas de Mancala. Suas vitórias contra cada nível, em cada regra, ficam salvas na sua conta quando você está conectado.',
@@ -1622,7 +1642,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'text', text: 'O seu lado fica sempre embaixo no tabuleiro. Na sua vez, toque numa das suas peças: ela levanta, e as casas para onde pode ir mostram um ponto (um passo) ou um anel (um pulo). Toque numa para mover. Também dá para arrastar a peça até a casa.'},
             {kind: 'text', text: 'No teclado ou no controle, as setas (ou o direcional) andam pelas cavidades, **Enter** ou **Espaço** (ou **A**) pegam a peça e a soltam, e **Esc** (ou **B**) a devolve.'},
-            {kind: 'text', text: 'As suas peças aparecem junto ao seu nome no alto, com quantas sobram: creme com um anel, ou roxo com um ponto. Quem move primeiro joga de creme.'},
+            {kind: 'text', text: 'As suas peças aparecem junto ao seu nome no alto, com quantas sobram: creme com um anel, ou marrom-avermelhado com um ponto. Quem move primeiro joga de creme.'},
             {kind: 'tip', text: '**Desistir**, a bandeira no alto da tela (no celular, no menu ⋮; no controle, **Start**), encerra a partida como derrota para você. Antes pergunta, numa caixa com **Continuar jogando**.'},
           ],
         },
@@ -3511,6 +3531,94 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           title: 'Pontuação',
           blocks: [
             {kind: 'text', text: 'Duelo premia acertos com menos tentativas e rapidez (`8 − tentativas` mais bônus). Sprint soma por palavra resolvida. Partidas em sala rendem [pontos de jogo](guide:game-points).'},
+          ],
+        },
+      ],
+    },
+    'press-run': {
+      title: 'Press Run',
+      summary: 'Uma corrida de digitação na gráfica. Todos compõem o mesmo texto, e a cópia limpa mais rápida vai primeiro para a prensa.',
+      quick: [
+        'Todos recebem o mesmo texto, que aparece durante o **3, 2, 1** para você ler antes.',
+        'Digite na prova. Sua raia na pista se enche a cada letra composta.',
+        'Em **Cópia limpa** um erro trava você até digitar a letra certa. Em **Rascunho** ele fica e custa **1 segundo**.',
+        'Quando alguém cruza a linha, o resto tem **15 segundos** para terminar.',
+        'Acentos são opcionais, a não ser que o anfitrião ligue **Acentos exatos**. Os sinais `¿` e `¡` de abertura entram sozinhos.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Como começar',
+          blocks: [
+            {kind: 'text', text: 'Press Run é uma corrida de 1 a 8 jogadores. Escolha **Press Run** na aba Jogos e crie uma sala ou escolha **Jogar sozinho**.'},
+            {kind: 'steps', items: [
+              'O anfitrião escolhe modo, texto e tamanho no saguão, e pode adicionar ritmistas do NotSoBot.',
+              'Todos tocam em **Pronto**, e o anfitrião começa a corrida.',
+              'O texto aparece com uma contagem de **3, 2, 1**. Digite desde a primeira letra assim que der a largada.',
+            ]},
+          ],
+        },
+        {
+          id: 'typing',
+          title: 'A prova e a pista',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'A prova', value: 'O texto em papel. As letras compostas escurecem, o cursor de latão marca a próxima e a prova avança uma linha por vez.'},
+              {label: 'A pista', value: 'Uma raia por jogador. Cada raia se enche de tipos conforme o jogador avança, para você ver quem está na frente.'},
+              {label: 'Velocidade', value: 'Palavras por minuto, contando cada palavra como **5 caracteres** em todos os idiomas. A precisão é a parte das teclas que estavam certas.'},
+              {label: 'Backspace', value: 'Apaga uma letra. Colar texto está desligado.'},
+            ]},
+            {kind: 'tip', text: 'No celular o teclado ocupa metade da tela. A pista encolhe e a prova mantém sua linha à vista.'},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Modos',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Cópia limpa (padrão)', value: 'Um erro trava seu cursor até você digitar a letra certa. Ganha quem cruza primeiro.'},
+              {label: 'Rascunho', value: 'Os erros ficam na linha. Cada um soma **1 segundo** ao seu tempo, e com menos de **85%** de precisão você fica sem posição.'},
+              {label: 'Eliminação', value: 'Regras de Cópia limpa em uma série. O último de cada corrida sai, até sobrar um.'},
+              {label: 'Errata', value: 'Algumas palavras saem erradas da prensa: invertidas, em maiúsculas, borradas ou com uma letra dobrada. Digite como aparecem.'},
+            ]},
+            {kind: 'text', text: '**Morte súbita** (Cópia limpa, Eliminação e Errata): seu primeiro erro encerra sua corrida.'},
+          ],
+        },
+        {
+          id: 'accents',
+          title: 'Acentos e idiomas',
+          blocks: [
+            {kind: 'text', text: 'Há textos em inglês, espanhol e português, e a sala toda digita no mesmo idioma. A letra sem acento vale pela acentuada (`a` por `á`), a não ser que o anfitrião ligue **Acentos exatos**. Os sinais `¿` e `¡` de abertura entram sozinhos.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jogar sozinho',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Treino', value: 'Corra contra até 3 ritmistas do NotSoBot (**Fácil**, **Normal** ou **Difícil**) em qualquer modo, quantas vezes quiser.'},
+              {label: 'Edição do dia', value: 'Um texto por dia (UTC) para todos em cada idioma. Sua primeira corrida do dia conta no placar.'},
+              {label: 'Corrida fantasma', value: 'Corra contra sua melhor corrida em um texto, ou uma do placar de hoje, que avança ao seu lado como um fantasma.'},
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes da sala',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Texto', value: '**Trecho** (trechos originais curtos com pontuação) ou **Palavras soltas** (palavras comuns, sem pontuação).'},
+              {label: 'Tamanho', value: '**Curto** (cerca de 30 palavras), **Médio** (cerca de 60) ou **Longo** (cerca de 100).'},
+              {label: 'Corridas', value: '1, 3 ou 5 corridas em uma série. Eliminação sempre tem uma corrida a menos que o número de jogadores.'},
+              {label: 'Idioma', value: 'Inglês, espanhol ou português. Uma sala nova começa no idioma de quem a cria.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Pontuação e pontos',
+          blocks: [
+            {kind: 'text', text: 'Cada corrida paga pela posição: **10, 7, 5, 4, 3, 2, 1**. O relógio da corrida é o do servidor, e uma corrida mais rápida do que qualquer pessoa digita não conta. Uma corrida com duas ou mais pessoas dá [pontos de jogo](guide:game-points).'},
           ],
         },
       ],
@@ -5679,6 +5787,224 @@ export const GUIDES_PORTUGUESE: GuideBook = {
       ],
     },
 
+    'president': {
+      title: 'Presidente',
+      summary: 'Descarte sua mão em grupos de um mesmo valor que sobem. Quem sai primeiro é presidente na mão seguinte; quem sai por último, o estagiário.',
+      quick: [
+        'O 3 de paus abre a primeira mão: jogue uma carta, um par, uma trinca ou uma quadra de um valor.',
+        'Responda com o mesmo número de cartas de um valor mais alto, ou passe. Um passe vale até a vaza acabar.',
+        'Quando todos os outros passam, as cartas saem da mesa e quem jogou por último abre com o que quiser.',
+        'Cada mão paga colocações: um ponto por cada lugar que você termina à frente. Vence quem somar mais após a última mão.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começar uma partida',
+          blocks: [{kind: 'text', text: 'Jogam de três a seis; lugares do NotSoBot completam a mesa. Todas as cartas são distribuídas, então alguns lugares ficam com uma a mais. O 2 é o valor mais alto, depois o ás e assim até o 3.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Jogar uma vaza',
+          blocks: [{kind: 'steps', items: ['Selecione as cartas na sua mão (toque ou arraste por cima) e aperte Jogar.', 'Supere a mesa com a mesma quantidade de cartas de um valor mais alto, ou passe.', 'Uma vaza acaba quando todos que têm cartas passaram. Quem jogou por último abre a próxima; se acabou de sair, abre o próximo lugar com cartas.']}],
+        },
+        {
+          id: 'exchange',
+          title: 'Títulos e troca',
+          blocks: [
+            {kind: 'text', text: 'A partir da segunda mão a ordem de saída dá títulos: Presidente, Vice-presidente, Cidadão, Escriturário e Estagiário. Antes de jogar, o estagiário dá ao presidente suas duas cartas mais altas e o presidente devolve duas quaisquer; com quatro ou mais lugares, o escriturário e o vice-presidente trocam uma carta do mesmo jeito. O estagiário abre.'},
+            {kind: 'tip', text: 'Os títulos passam para a revanche, então a primeira mão dela também começa com troca.'},
+          ],
+        },
+        {
+          id: 'revolution',
+          title: 'Revolução (regra da casa)',
+          blocks: [{kind: 'text', text: 'Com Revolução ligada, jogar uma quadra inverte os valores: o 3 vence o 4 e o 2 é o mais baixo. Outra quadra desfaz; a mão seguinte começa na ordem normal.'}],
+        },
+        {
+          id: 'helper',
+          title: 'A ajuda de jogadas',
+          blocks: [{kind: 'text', text: 'A fileira sobre sua mão percorre as jogadas que você pode fazer agora, da mais barata à mais cara. Percorrer seleciona uma jogada; nunca a joga. A linha acima da mesa diz por que uma seleção não vale.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Teclas e controle',
+          blocks: [{kind: 'facts', items: [{label: 'Setas', value: 'Percorrem sua mão; para cima e para baixo trocam de fileira'}, {label: 'Espaço ou A', value: 'Seleciona ou tira uma carta'}, {label: 'Enter ou X', value: 'Joga a seleção'}, {label: 'P ou Y', value: 'Passa'}, {label: '[ e ] ou LB e RB', value: 'Jogada anterior e seguinte'}, {label: 'S ou Select', value: 'Ordena por valor ou por combinação'}, {label: 'Escape ou B', value: 'Limpa a seleção'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Configurações',
+          blocks: [{kind: 'facts', items: [{label: 'Mãos', value: '3, 5 (padrão) ou 7'}, {label: 'Relógio da vez', value: '30 s por padrão, 15 s, 60 s, ou sem relógio em salas de servidor. Se o tempo acabar, você passa ou abre com sua carta mais baixa'}, {label: 'Revolução', value: 'Desligada por padrão'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas e pontos',
+          blocks: [{kind: 'text', text: 'As colocações pagam pontos de jogo pelos totais finais. O NotSoBot nunca ganha pontos para pessoas.'}],
+        },
+      ],
+    },
+
+    'big-two': {
+      title: 'Big Two',
+      summary: 'Suba com cartas únicas, pares, trincas e jogadas de cinco. Cada carta que sobrar quando alguém sai vira penalidade.',
+      quick: [
+        'O 3 de ouros abre e precisa estar na primeira jogada.',
+        'Supere a mesa com o mesmo tipo de jogada, mais alta. Jogadas de cinco vencem jogadas de cinco mais baixas.',
+        'Os naipes desempatam: ouros, paus, copas, espadas (o mais alto). O 2 é o valor mais alto.',
+        'A mão acaba quando alguém sai; os outros somam um ponto de penalidade por carta. Vence o menor total.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começar uma partida',
+          blocks: [{kind: 'text', text: 'Jogam de dois a quatro; lugares do NotSoBot completam a mesa. Cada um recebe 13 cartas; com menos de quatro lugares o resto fica sem distribuir e sem ver. Se o 3 de ouros não foi distribuído, abre a carta mais baixa distribuída. Nas mãos seguintes abre quem venceu a anterior.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Jogar uma vaza',
+          blocks: [{kind: 'steps', items: ['Abra com uma carta, um par, uma trinca ou uma jogada de cinco.', 'Responda com o mesmo tipo e número de cartas que a supere, ou passe. Um passe vale até a vaza acabar.', 'Quando todos os outros passam, quem jogou por último abre com o que quiser.']}],
+        },
+        {
+          id: 'five-card',
+          title: 'Jogadas de cinco',
+          blocks: [
+            {kind: 'list', items: ['Sequência: cinco valores seguidos, de 3-4-5-6-7 até 10-J-Q-K-A. Nenhuma sequência tem um 2.', 'Flush: cinco de um naipe, comparado primeiro pelo naipe (espadas o mais alto) e depois pela carta mais alta e pelas seguintes.', 'Full house: uma trinca e um par, comparado pela trinca.', 'Quadra e mais uma carta qualquer, comparada pela quadra.', 'Straight flush: comparado pela carta mais alta e depois pelo naipe.']},
+            {kind: 'text', text: 'Cada tipo vence todos os que estão acima dele nesta lista.'},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Penalidades',
+          blocks: [{kind: 'facts', items: [{label: 'De 1 a 9 cartas', value: 'Um ponto cada'}, {label: 'De 10 a 12 cartas', value: 'Dois pontos cada'}, {label: '13 cartas', value: 'Três pontos cada'}]}],
+        },
+        {
+          id: 'helper',
+          title: 'A ajuda de jogadas',
+          blocks: [{kind: 'text', text: 'A fileira sobre sua mão percorre as jogadas que você pode fazer agora, da mais barata à mais cara. Percorrer seleciona uma jogada; nunca a joga. A linha acima da mesa diz por que uma seleção não vale.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Teclas e controle',
+          blocks: [{kind: 'facts', items: [{label: 'Setas', value: 'Percorrem sua mão; para cima e para baixo trocam de fileira'}, {label: 'Espaço ou A', value: 'Seleciona ou tira uma carta'}, {label: 'Enter ou X', value: 'Joga a seleção'}, {label: 'P ou Y', value: 'Passa'}, {label: '[ e ] ou LB e RB', value: 'Jogada anterior e seguinte'}, {label: 'S ou Select', value: 'Ordena por valor ou por combinação'}, {label: 'Escape ou B', value: 'Limpa a seleção'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Configurações',
+          blocks: [{kind: 'facts', items: [{label: 'Mãos', value: '1 (padrão), 3 ou 5'}, {label: 'Relógio da vez', value: '30 s por padrão, 15 s, 60 s, ou sem relógio em salas de servidor. Se o tempo acabar, você passa ou abre com sua carta mais baixa'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas e pontos',
+          blocks: [{kind: 'text', text: 'Com uma mão, as colocações vão por quem tem menos cartas; com mais, pelo menor total de penalidade. As colocações pagam pontos de jogo; o NotSoBot nunca ganha pontos para pessoas.'}],
+        },
+      ],
+    },
+
+    'whist': {
+      title: 'Whist',
+      summary: 'O clássico jogo de vazas em duplas: a última carta de quem dá define o trunfo, e cada vaza além da sexta pontua.',
+      quick: [
+        'Quatro jogam em duas duplas; os parceiros sentam de frente.',
+        'A última carta de quem dá fica virada para cima: o naipe dela é o trunfo da mão.',
+        'Siga o naipe de saída se puder. Se não, jogue qualquer carta, um trunfo para ganhar.',
+        'Sua dupla marca um ponto por vaza além da sexta. Vence a primeira dupla a chegar a 5.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começar uma partida',
+          blocks: [{kind: 'text', text: 'O Whist precisa de quatro lugares: Começar preenche os vazios com NotSoBots. Lugares de frente são parceiros, marcados com a mesma estrela ou lua. Cada um recebe 13 cartas. A última carta de quem dá aparece no espaço do trunfo até ser jogada.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Jogar uma vaza',
+          blocks: [{kind: 'steps', items: ['Sai o jogador à esquerda de quem dá, com qualquer carta.', 'Na sua vez, cada um segue o naipe de saída se puder; se não, joga qualquer carta.', 'Ganha a vaza o trunfo mais alto ou, sem trunfo, a carta mais alta do naipe de saída.', 'Quem ganha a vaza sai na próxima.']}],
+        },
+        {
+          id: 'scoring',
+          title: 'Pontuação',
+          blocks: [{kind: 'text', text: 'Depois de 13 vazas, cada dupla conta as suas. As seis primeiras não pontuam; cada vaza além da sexta vale um ponto. O placar aparece entre as mãos e o próximo dá as cartas.'}],
+        },
+        {
+          id: 'winning',
+          title: 'Vencer',
+          blocks: [{kind: 'text', text: 'A primeira dupla a chegar ao alvo (5 ou 7) vence o jogo. Na melhor de três, o placar zera depois de cada jogo e dois jogos vencem a partida.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Teclas e controle',
+          blocks: [{kind: 'facts', items: [{label: 'Setas', value: 'Andar pela sua mão, para cima e para baixo entre as fileiras'}, {label: 'Enter, Espaço ou A', value: 'Levantar uma carta e depois jogá-la'}, {label: 'L ou Y', value: 'Segure para ver a última vaza'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes',
+          blocks: [{kind: 'facts', items: [{label: 'Jogar até', value: '5 (padrão) ou 7 pontos'}, {label: 'Partida', value: 'Um jogo (padrão) ou melhor de três, em Regras da casa'}, {label: 'Relógio da vez', value: '30 s por padrão, 15 s, 60 s ou sem relógio em salas de servidor. Se acabar, sai a sua carta válida mais baixa'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas e pontos',
+          blocks: [{kind: 'text', text: 'As colocações dão pontos de jogo como uma partida de duas duplas. Uma dupla de NotSoBots nunca ganha pontos para pessoas.'}],
+        },
+      ],
+    },
+
+    'tien-len': {
+      title: 'Tiến Lên',
+      summary: 'O jogo vietnamita de subir: cartas únicas, grupos, sequências e pares seguidos, com cortes que derrubam um 2.',
+      quick: [
+        'O 3 de espadas abre e precisa estar na primeira jogada.',
+        'Supere a mesa com o mesmo tipo e tamanho de jogada, mais alta. Decide a carta mais alta, primeiro o valor e depois o naipe.',
+        'Naipes do menor ao maior: espadas, paus, ouros, copas. O 2 é o valor mais alto e nunca entra numa sequência.',
+        'Cortes vencem 2: três pares seguidos ou uma quadra vencem um 2 sozinho; quatro pares seguidos vencem um par de 2.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começar uma partida',
+          blocks: [{kind: 'text', text: 'Jogam de dois a quatro; lugares do NotSoBot completam a mesa. Cada um recebe 13 cartas. Se o 3 de espadas não foi distribuído, abre a carta mais baixa distribuída. Nas mãos seguintes abre quem venceu a anterior.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Jogar uma vaza',
+          blocks: [{kind: 'steps', items: ['Abra com uma carta, um par, uma trinca, uma quadra, uma sequência de três ou mais valores, ou três ou mais pares seguidos.', 'Responda com o mesmo tipo e tamanho que a supere, ou passe. Um passe vale até a vaza acabar.', 'Quando todos os outros passam, quem jogou por último abre com o que quiser.']}],
+        },
+        {
+          id: 'chops',
+          title: 'Cortes',
+          blocks: [{kind: 'list', items: ['Três pares seguidos vencem um 2 sozinho.', 'Uma quadra vence um 2 sozinho ou três pares seguidos.', 'Quatro pares seguidos vencem um 2 sozinho, um par de 2, uma quadra, três pares seguidos ou quatro pares seguidos mais baixos.']}],
+        },
+        {
+          id: 'instant',
+          title: 'Vitórias na distribuição',
+          blocks: [{kind: 'text', text: 'Com esta regra ligada, receber quatro 2, um dragão (uma carta de cada valor do 3 ao ás) ou seis pares vence a mão na hora: quem tem fica em primeiro e os outros empatam atrás.'}],
+        },
+        {
+          id: 'scoring',
+          title: 'Pontuação',
+          blocks: [{kind: 'text', text: 'Cada mão paga colocações: um ponto por cada lugar que você termina à frente. Vence quem somar mais após a última mão.'}],
+        },
+        {
+          id: 'helper',
+          title: 'A ajuda de jogadas',
+          blocks: [{kind: 'text', text: 'A fileira sobre sua mão percorre as jogadas que você pode fazer agora, da mais barata à mais cara. Percorrer seleciona uma jogada; nunca a joga. A linha acima da mesa diz por que uma seleção não vale.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Teclas e controle',
+          blocks: [{kind: 'facts', items: [{label: 'Setas', value: 'Percorrem sua mão; para cima e para baixo trocam de fileira'}, {label: 'Espaço ou A', value: 'Seleciona ou tira uma carta'}, {label: 'Enter ou X', value: 'Joga a seleção'}, {label: 'P ou Y', value: 'Passa'}, {label: '[ e ] ou LB e RB', value: 'Jogada anterior e seguinte'}, {label: 'S ou Select', value: 'Ordena por valor ou por combinação'}, {label: 'Escape ou B', value: 'Limpa a seleção'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Configurações',
+          blocks: [{kind: 'facts', items: [{label: 'Mãos', value: '1, 3 (padrão) ou 5'}, {label: 'Relógio da vez', value: '30 s por padrão, 15 s, 60 s, ou sem relógio em salas de servidor. Se o tempo acabar, você passa ou abre com sua carta mais baixa'}, {label: 'Vitórias na distribuição', value: 'Ligadas por padrão'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas e pontos',
+          blocks: [{kind: 'text', text: 'As colocações pagam pontos de jogo pelos totais finais. O NotSoBot nunca ganha pontos para pessoas.'}],
+        },
+      ],
+    },
+
     'martial-grid': {
       title: 'Tabuleiro Marcial 5×5',
       summary: 'Duelo tático em 5×5 com 5 cartas de postura rotativas: capture o Mestre ou pise no Santuário.',
@@ -5731,6 +6057,271 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         {id: 'pockets', title: 'Bolsos e Desfazer', blocks: [{kind: 'text', text: 'Desfaça lances à vontade ou peça uma Dica do resolvedor.'}]},
         {id: 'presets', title: 'Modos e Par', blocks: [{kind: 'facts', items: [{label: 'Rápido', value: '7×8, 6 tipos, 2 bolsos'}, {label: 'Clássico', value: '10×12, 9 tipos, 2 bolsos'}, {label: 'Justo', value: '10×12, 9 tipos, 1 bolso'}]}]},
         {id: 'daily', title: 'Desafio diário UTC', blocks: [{kind: 'text', text: 'Um novo quebra-cabeça Clássico igual para todos à meia-noite UTC.'}]},
+      ],
+    },
+
+    'peg-solitaire': {
+      title: 'Resta Um',
+      summary: 'Salte pinos uns sobre os outros e tire-os do tabuleiro até sobrar um, no triângulo de 15 furos ou na cruz de 33.',
+      quick: [
+        'Salte com um pino sobre um vizinho, em linha reta, até o furo vazio logo atrás.',
+        'O pino saltado sai do tabuleiro. A partida acaba quando não resta nenhum salto.',
+        'Se sobrar um só pino, está resolvido.',
+        'Vários saltos seguidos com o mesmo pino são uma **varrida**. O par conta varridas.',
+      ],
+      sections: [
+        {id: 'starting', title: 'Saltar', blocks: [{kind: 'text', text: 'Escolha um pino e salte com ele sobre um vizinho, em linha reta, até o furo vazio logo atrás. O pino saltado sai do tabuleiro. Quando não resta nenhum salto, a partida acaba: se sobrar um só pino, está resolvido. **Desfazer** não tem limite.'}]},
+        {id: 'boards', title: 'Os dois tabuleiros', blocks: [
+          {kind: 'facts', items: [{label: 'Triângulo', value: '15 furos em fileiras de 1 a 5, saltos em seis direções'}, {label: 'Cruz', value: '33 furos, saltos em quatro direções, começa com o centro vazio'}]},
+          {kind: 'text', text: 'Todo começo no triângulo tem solução. Os três começos internos só podem terminar em um furo cada, e nunca no próprio.'},
+        ]},
+        {id: 'sweeps', title: 'Varridas e par', blocks: [
+          {kind: 'text', text: 'Uma varrida são vários saltos seguidos com o mesmo pino, e o par conta varridas. No triângulo, o mínimo depende do furo que começa vazio:'},
+          {kind: 'facts', items: [{label: 'No meio de um lado', value: '9 varridas'}, {label: 'Um canto ou ao lado de um', value: '10 varridas'}, {label: 'Um dos três internos', value: '11 varridas'}]},
+        ]},
+        {id: 'goals', title: 'Objetivos', blocks: [{kind: 'facts', items: [{label: 'Resolver', value: 'Sobrar um pino, a partir de cada começo'}, {label: 'Diga o furo', value: 'Termine no furo indicado'}, {label: 'De volta para casa', value: 'Termine no furo que começou vazio'}, {label: 'Travado', value: 'Deixe o máximo de pinos presos: 8 a partir de um canto, 10 a partir de um começo interno'}, {label: 'No par', value: 'Cumpra o objetivo dentro do par'}]}]},
+        {id: 'help', title: 'Estrelas, a lâmpada e as dicas', blocks: [
+          {kind: 'list', items: ['Uma estrela por cumprir o objetivo.', 'Outra por não usar dicas, com a lâmpada apagada.', 'Outra por terminar no par.']},
+          {kind: 'text', text: 'A chave **Ajuda** acende a lâmpada, que mostra se a partida ainda pode cumprir o objetivo. Com ela acesa, uma partida ganha no máximo duas estrelas. **Dica** mostra um salto que mantém o objetivo vivo, e custa a estrela de não usar dicas.'},
+        ]},
+        {id: 'daily', title: 'Objetivo diário', blocks: [{kind: 'text', text: 'Um objetivo diário novo a cada dia UTC, o mesmo para todo mundo.'}]},
+        {id: 'keys', title: 'Teclas', blocks: [{kind: 'facts', items: [{label: 'Setas', value: 'Andar pelos furos'}, {label: 'Enter ou Espaço', value: 'Escolher um pino e saltar'}, {label: 'Esc', value: 'Soltar o pino'}, {label: 'Z', value: 'Desfazer'}, {label: 'H', value: 'Dica'}, {label: 'R', value: 'Reiniciar'}]}]},
+      ],
+    },
+
+    'patience': {
+      title: 'Paciência',
+      summary: 'Três paciências numa mesa: Klondike, Aranha e Células livres. Nosso programa confere que cada distribuição pode ser vencida antes de você recebê-la.',
+      quick: [
+        'Escolha um jogo, o ajuste e a dificuldade, e toque em **Jogar**.',
+        'Toque numa carta para levantá-la com as que estão em cima. Cada lugar para onde ela pode ir fica marcado: toque num para mover.',
+        'Toque de novo na carta levantada para mandá-la ao melhor lugar: primeiro uma base, senão o único lugar onde cabe.',
+        '**Desfazer** não tem limite. A **dica** nunca olha as cartas viradas para baixo.',
+        'Leve todas as cartas para o lugar para vencer.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Escolher um jogo',
+          blocks: [
+            {kind: 'facts', items: [{label: 'Klondike', value: 'Sete colunas e um monte para comprar. De 1 ou de 3'}, {label: 'Aranha', value: 'Dois baralhos, dez colunas e oito sequências para completar. 1 ou 2 naipes'}, {label: 'Células livres', value: 'Todas as cartas à vista desde o começo, com 4, 3 ou 2 células'}]},
+            {kind: 'text', text: 'As distribuições de Klondike e Aranha vêm em três níveis: **Tranquilo**, **Normal** e **Difícil**. Todas podem ser vencidas; o nível diz com que frequência vence quem não vê as cartas viradas. Quando as distribuições de um ajuste não se espalham pelos níveis, há um grupo só.'},
+          ],
+        },
+        {
+          id: 'klondike',
+          title: 'Klondike',
+          blocks: [{kind: 'list', items: ['Desça nas colunas alternando cores: um 6 vermelho sobre um 7 preto.', 'Qualquer sequência aberta e em ordem se move junta. Uma carta virada que fica por cima se vira sozinha.', 'Só um rei, ou uma sequência que começa num rei, vai para uma coluna vazia.', 'Toque no monte para virar 1 ou 3 cartas no descarte. Só a de cima do descarte joga. Com o monte vazio, o descarte volta a ser o monte, quantas vezes quiser.', 'Suba as quatro bases por naipe, do ás ao rei. A carta de cima de uma base pode voltar para a mesa.']}],
+        },
+        {
+          id: 'spider',
+          title: 'Aranha',
+          blocks: [{kind: 'list', items: ['Qualquer carta vai sobre outra um valor acima, seja do naipe que for.', 'Só se move junta uma sequência de um naipe só e em ordem. Uma coluna vazia aceita qualquer carta ou sequência.', 'Toque no monte para distribuir uma carta em cada coluna. Não dá para distribuir com uma coluna vazia.', 'Uma sequência completa do rei ao ás de um naipe só sai da mesa sozinha. Complete as oito para vencer.']}],
+        },
+        {
+          id: 'freecell',
+          title: 'Células livres',
+          blocks: [{kind: 'list', items: ['Desça nas colunas alternando cores. Uma coluna vazia aceita qualquer carta.', 'Cada célula livre guarda uma carta.', 'Uma sequência se move numa jogada só quando há espaço para movê-la carta por carta pelas células e colunas vazias.']}],
+        },
+        {
+          id: 'help',
+          title: 'Envios seguros, dicas e Terminar',
+          blocks: [
+            {kind: 'text', text: 'Os **envios seguros** (ligados de início, em Mais) levam uma carta para a base sozinhos quando nada em jogo pode precisar dela. Nunca contam como jogadas.'},
+            {kind: 'text', text: 'A **dica** marca uma boa jogada ou diz para comprar ou distribuir. **Terminar** joga o resto por você quando só faltam jogadas para as bases. Em Células livres a **lâmpada** (em Mais) diz se a distribuição ainda pode ser vencida; com ela acesa, a vitória não é limpa.'},
+          ],
+        },
+        {
+          id: 'records',
+          title: 'Recordes',
+          blocks: [{kind: 'text', text: 'Cada jogo, ajuste e nível guarda as vitórias, o melhor tempo, menos jogadas, vitórias limpas (sem dica nem desfazer) e a melhor sequência. Conta como jogada cada movimento, compra ou distribuição que você faz; o tempo começa na sua primeira jogada.'}],
+        },
+        {
+          id: 'daily',
+          title: 'Distribuição diária',
+          blocks: [{kind: 'text', text: 'Uma distribuição por dia, a mesma para todos, e o jogo muda conforme o dia da semana. Vira à meia-noite UTC.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Teclas',
+          blocks: [{kind: 'facts', items: [{label: 'Setas', value: 'Andar pelos montes'}, {label: 'Enter ou Espaço', value: 'Levantar e depois soltar num lugar marcado'}, {label: 'Esc', value: 'Devolver'}, {label: 'Z', value: 'Desfazer'}, {label: 'H', value: 'Dica'}, {label: 'D', value: 'Comprar ou distribuir'}, {label: 'F', value: 'Terminar'}]}],
+        },
+      ],
+    },
+
+    'rummy': {
+      title: 'Rummy',
+      summary: 'Compre, descarte e forme trincas e sequências. Três regras: Gin (o padrão), Rummy 500 e Rummy indiano.',
+      quick: [
+        'Os jogos são trincas (três ou quatro do mesmo valor) e sequências (três ou mais seguidas do mesmo naipe).',
+        'Na sua vez, compre do monte ou do lixo e depois descarte uma carta.',
+        'Gin: bata quando suas cartas soltas somarem 10 ou menos, ou faça gin sem nenhuma. 500: baixe jogos na mesa e marque-os. Indiano: declare com duas sequências, uma delas pura.',
+        'Cada passo da vez tem relógio. Se acabar, a jogada é feita por você.',
+        'Jogue sozinho contra NotSoBots no Fácil, Normal ou Difícil.',
+        'As colocações pagam [pontos de jogo](guide:game-points): um por cada lugar que você termina à frente. NotSoBots nunca ganham pontos para pessoas.',
+      ],
+      ruleSets: {
+        gin: [
+          'Dois jogadores, dez cartas cada. Forme trincas (três ou quatro do mesmo valor) e sequências (três ou mais seguidas do mesmo naipe). Os ases são baixos.',
+          'A primeira carta virada é oferecida: pegue ou passe. Depois, em cada vez, compre do monte ou pegue a de cima do lixo, e descarte uma carta.',
+          'Cartas fora de jogos são soltas: números valem seu valor, figuras 10, ases 1.',
+          'Com 10 ou menos soltas, bata: o outro encaixa o que couber nos seus jogos e a contagem mais baixa marca a diferença. Nenhuma solta é gin, que vale 25 a mais.',
+          'Se você bate e perde nas soltas, é um contragolpe: o outro marca 25 a mais. Vence quem chega primeiro à meta.',
+        ],
+        '500': [
+          'De dois a quatro jogadores. Forme trincas e sequências e baixe-as na mesa durante a sua vez. Os ases vão embaixo ou em cima, nunca os dois.',
+          'Compre do monte, ou pegue qualquer carta do lixo aberto junto com todas as que estão por cima. A mais funda que pegar tem de ser jogada na hora.',
+          'Baixe jogos e encaixe cartas nos jogos de qualquer um, depois descarte. Jogar sua última carta encerra a mão.',
+          'Você marca o que baixou: ases 15, números seu valor, dez e figuras 10. O que ficar na mão desconta.',
+          'Vence quem chega primeiro à meta.',
+        ],
+        indian: [
+          'De dois a seis jogadores, treze cartas cada, dois baralhos com curingas. Uma carta virada na distribuição é o curinga cortado: todas do seu valor são curingas.',
+          'Em cada vez, compre do monte ou do lixo e descarte uma carta.',
+          'Para declarar, organize as treze em jogos com pelo menos duas sequências. Uma tem de ser pura, sem curinga.',
+          'Quando alguém declara, os outros contam suas cartas soltas, até 80. Uma contagem baixa é boa.',
+          'Na sua vez, desista de uma mão ruim por uma contagem fixa. Num pool, chegue ao limite e você está fora. Vence o último que resta.',
+        ],
+      },
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começar uma partida',
+          blocks: [{kind: 'text', text: 'O anfitrião escolhe as regras na sala: Gin para dois, Rummy 500 para dois a quatro, Rummy indiano para dois a seis. Começar preenche os lugares vazios com NotSoBots. Cada um recebe uma mão, uma carta virada abre o lixo e o resto é o monte.'}],
+        },
+        {
+          id: 'melds',
+          title: 'Trincas e sequências',
+          blocks: [
+            {kind: 'list', items: ['Uma **trinca** são três ou quatro cartas do mesmo valor, cada uma de um naipe diferente.', 'Uma **sequência** são três ou mais cartas seguidas do mesmo naipe, como 4, 5 e 6 de copas.', 'No Gin os ases só vão embaixo. No 500 e no Indiano um ás pode ficar antes do 2 ou depois do rei, nunca os dois numa sequência.']},
+            {kind: 'tip', text: 'Com a ajuda de jogos ligada, as cartas que já formam um jogo ficam sublinhadas na cor dele. Organizar as agrupa.'},
+          ],
+        },
+        {
+          id: 'gin',
+          title: 'Gin',
+          blocks: [
+            {kind: 'steps', items: ['A primeira carta virada é oferecida ao jogador que não deu as cartas e depois a quem deu. Pegue ou passe.', 'Em cada vez, compre do monte ou pegue a de cima do lixo e depois descarte. Você não pode devolver a carta que acabou de pegar do lixo.', 'Com as soltas no limite ou abaixo, escolha uma carta e toque em Bater: ela vai virada para baixo e sua mão é mostrada.', 'O outro jogador encaixa as cartas que couberem nos seus jogos. A contagem mais baixa marca a diferença.']},
+            {kind: 'facts', items: [{label: 'Soltas', value: 'Ases 1, números seu valor, dez e figuras 10'}, {label: 'Gin', value: 'Sem soltas: 25 a mais, e ninguém encaixa'}, {label: 'Gin grande', value: 'As onze em jogos depois de comprar, se o anfitrião ligar: 31 a mais'}, {label: 'Contragolpe', value: 'As soltas de quem bateu não são menores: o outro marca a diferença mais 25'}, {label: 'Mão nula', value: 'Só restam duas cartas no monte: ninguém marca'}]},
+          ],
+        },
+        {
+          id: 'five-hundred',
+          title: 'Rummy 500',
+          blocks: [
+            {kind: 'steps', items: ['Compre do monte, ou toque numa carta do lixo aberto para pegá-la com tudo o que está por cima.', 'A carta mais funda que você pegou tem de ir logo para um jogo ou para cima de um jogo da mesa.', 'Escolha três ou mais cartas e toque em Baixar, ou escolha uma e toque em Encaixar para colocá-la num jogo da mesa.', 'Descarte para terminar sua vez. Jogar sua última carta, baixando ou descartando, encerra a mão.']},
+            {kind: 'facts', items: [{label: 'Ases', value: '15, ou 1 na ponta baixa de uma sequência'}, {label: '2 a 9', value: 'Seu valor'}, {label: '10, J, Q, K', value: '10 cada'}, {label: 'Pontos', value: 'As cartas que você baixou, menos as que ficaram na mão'}, {label: 'Monte vazio', value: 'Pegue do lixo, ou encerre a mão ali'}]},
+          ],
+        },
+        {
+          id: 'indian',
+          title: 'Rummy indiano',
+          blocks: [
+            {kind: 'text', text: 'Dois baralhos e dois curingas impressos. Depois da distribuição uma carta é cortada do monte: seu valor é curinga nesta mão, em todos os naipes. Se a carta cortada for um curinga impresso, os ases são curingas. Curingas impressos sempre são.'},
+            {kind: 'steps', items: ['Compre e depois descarte. Quando sua mão estiver pronta, escolha a carta para terminar e toque em Declarar.', 'Suas outras treze cartas têm de formar jogos com pelo menos duas sequências, uma delas pura (sem curinga no lugar). Uma declaração que não fecha é recusada, então você não perde nada.', 'Os outros contam suas cartas soltas no melhor arranjo, até 80. Quem declarou conta 0.']},
+            {kind: 'facts', items: [{label: 'Contagem', value: 'Ases e figuras 10, números seu valor, curingas 0'}, {label: 'Desistir', value: 'Antes da sua primeira compra 20, depois 40 (Pool 201: 25 e 50)'}, {label: 'Pool 101 / 201', value: 'Chegue ao limite e você está fora. Vence o último que resta'}, {label: 'Uma distribuição', value: 'Uma só mão: vence a contagem mais baixa'}]},
+          ],
+        },
+        {
+          id: 'helper',
+          title: 'Ajuda de jogos',
+          blocks: [{kind: 'text', text: 'Ligada por padrão. Sublinha seus jogos, mostra suas soltas ou sua contagem enquanto joga e acrescenta Organizar, que agrupa sua mão nos jogos dela. O anfitrião pode desligá-la em Regras da casa para uma partida mais difícil.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Teclas e controle',
+          blocks: [{kind: 'facts', items: [{label: 'Setas', value: 'Mover pela sua mão'}, {label: 'Espaço ou A', value: 'Escolher uma carta, ou mais para um jogo'}, {label: 'Enter', value: 'O botão aceso: comprar, descartar, bater e o resto'}, {label: 'Esc', value: 'Soltar as cartas escolhidas'}, {label: 'T', value: 'Organizar sua mão'}]}],
+        },
+        {
+          id: 'clock',
+          title: 'Relógio da vez',
+          blocks: [{kind: 'text', text: 'Cada passo da vez corre no relógio. Quando acaba, a carta virada é passada, uma carta é comprada do monte ou a carta que menos ajuda é descartada. O relógio nunca bate, declara nem desiste por você.'}],
+        },
+        {
+          id: 'settings',
+          title: 'Configurações',
+          blocks: [{kind: 'facts', items: [{label: 'Regras', value: 'Gin (padrão), Rummy 500 ou Rummy indiano'}, {label: 'Partida', value: 'Gin: 100 (padrão), 50 ou uma mão. 500: 500 (padrão), 250 ou uma mão. Indiano: Pool 101 (padrão), Pool 201 ou uma distribuição'}, {label: 'Bater com', value: 'Gin: 10 ou menos (padrão), ou o valor da primeira carta virada'}, {label: 'Gin grande', value: 'Gin, desligado por padrão, em Regras da casa'}, {label: 'Ajuda de jogos', value: 'Ligada por padrão, em Regras da casa'}, {label: 'Relógio da vez', value: '30 s por padrão, 15 s, 60 s, ou sem relógio em salas de servidor'}]}],
+        },
+        {
+          id: 'solo',
+          title: 'Jogar sozinho',
+          blocks: [{kind: 'text', text: 'Jogue qualquer uma das regras no seu navegador contra NotSoBots no Fácil, Normal ou Difícil, com os lugares que essas regras permitem. O Difícil joga o Gin com mais cuidado, de olho no que você pega e joga fora. Partidas sozinho não têm relógio nem dão pontos, mas suas vitórias ficam guardadas.'}],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas e pontos',
+          blocks: [{kind: 'text', text: 'As colocações pagam [pontos de jogo](guide:game-points): um por cada lugar que você termina à frente. NotSoBots nunca ganham pontos para pessoas.'}],
+        },
+      ],
+    },
+
+    'chinchon': {
+      title: 'Chinchón',
+      summary: 'O rummy espanhol de quarenta cartas. Feche com poucos pontos soltos, fique abaixo de 100, ou vença de uma vez com um Chinchón.',
+      quick: [
+        'Sete cartas cada de um baralho espanhol de quarenta. Os jogos são trincas de três ou quatro do mesmo valor e sequências de três ou mais do mesmo naipe.',
+        'Na sua vez, compre do monte ou do lixo e depois descarte.',
+        'Com 5 pontos soltos ou menos, feche: os outros encaixam o que couber e contam o que sobrou. As sete em jogos marcam menos 10.',
+        'Passe de 100 e você está fora. Vence o último que resta. As sete numa sequência do mesmo naipe é um Chinchón e vence a partida.',
+        'Jogue sozinho contra NotSoBots no Fácil, Normal ou Difícil.',
+        'As colocações pagam [pontos de jogo](guide:game-points): um por cada lugar que você termina à frente. NotSoBots nunca ganham pontos para pessoas.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começar uma partida',
+          blocks: [{kind: 'text', text: 'De dois a quatro jogadores. Começar preenche os lugares vazios com NotSoBots. O baralho é o espanhol de quarenta: do 1 ao 7, depois sota, cavalo e rei em quatro naipes. Cada um recebe sete cartas, uma carta virada abre o lixo e o resto é o monte.'}],
+        },
+        {
+          id: 'melds',
+          title: 'Trincas e sequências',
+          blocks: [{kind: 'list', items: ['Uma **trinca** são três ou quatro cartas do mesmo valor.', 'Uma **sequência** são três ou mais cartas seguidas do mesmo naipe. A ordem é do 1 ao 7, depois sota, cavalo, rei.', 'As sequências não dão a volta: depois do rei nunca vem o 1.']}],
+        },
+        {
+          id: 'playing',
+          title: 'Sua vez',
+          blocks: [{kind: 'steps', items: ['Compre do monte ou pegue a carta de cima do lixo.', 'Descarte uma carta, ou feche se sua mão permitir.', 'Quando o monte acaba, o lixo é virado para formar um novo, mantendo a carta de cima.']}],
+        },
+        {
+          id: 'closing',
+          title: 'Fechar',
+          blocks: [{kind: 'text', text: 'Com o limite de fechamento ou menos soltas depois de comprar (5 por padrão), escolha uma carta e toque em Fechar. Essa carta vai virada para baixo e seus jogos são mostrados. Os outros encaixam as cartas que couberem nos seus jogos e contam o que sobrou na mão.'}],
+        },
+        {
+          id: 'scoring',
+          title: 'Pontos',
+          blocks: [{kind: 'facts', items: [{label: '1 a 7', value: 'Seu valor'}, {label: 'Sota, cavalo, rei', value: '10, 11 e 12'}, {label: 'Quem fecha', value: 'Suas cartas soltas, ou menos 10 com as sete em jogos'}, {label: 'Fora', value: 'Mais de 100 pontos. Vence o último que resta'}]}],
+        },
+        {
+          id: 'chinchon',
+          title: 'Chinchón',
+          blocks: [{kind: 'text', text: 'Feche com as sete cartas numa sequência do mesmo naipe, sem curinga, e é um Chinchón: você vence a partida na hora, sejam quais forem os pontos.'}],
+        },
+        {
+          id: 'jokers',
+          title: 'Curingas',
+          blocks: [{kind: 'text', text: 'Desligados por padrão. Com curingas, dois entram no baralho. Um curinga substitui qualquer carta num jogo, mas um que fique solto na sua mão vale 50.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Teclas e controle',
+          blocks: [{kind: 'facts', items: [{label: 'Setas', value: 'Mover pela sua mão'}, {label: 'Espaço ou A', value: 'Escolher uma carta'}, {label: 'Enter', value: 'O botão aceso: comprar, descartar ou fechar'}, {label: 'Esc', value: 'Soltar a carta escolhida'}, {label: 'T', value: 'Organizar sua mão'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Configurações',
+          blocks: [{kind: 'facts', items: [{label: 'Relógio da vez', value: '30 s por padrão, 15 s, 60 s, ou sem relógio em salas de servidor'}, {label: 'Fechar com', value: '5 ou menos (padrão), ou 3 ou menos, em Regras da casa'}, {label: 'Curingas', value: 'Desligados por padrão, em Regras da casa'}, {label: 'Cartas', value: 'Naipes espanhóis (padrão) ou franceses. Só o desenho muda'}, {label: 'Ajuda de jogos', value: 'Ligada por padrão, em Regras da casa'}]}],
+        },
+        {
+          id: 'solo',
+          title: 'Jogar sozinho',
+          blocks: [{kind: 'text', text: 'Jogue no seu navegador contra um a três NotSoBots no Fácil, Normal ou Difícil. Partidas sozinho não têm relógio nem dão pontos, mas suas vitórias ficam guardadas.'}],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas e pontos',
+          blocks: [{kind: 'text', text: 'As colocações pagam [pontos de jogo](guide:game-points): um por cada lugar que você termina à frente. NotSoBots nunca ganham pontos para pessoas.'}],
+        },
       ],
     },
 

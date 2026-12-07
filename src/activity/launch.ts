@@ -58,7 +58,8 @@ export type SharedGame =
   | 'pull_through'
   | 'head_count'
   | 'pond_patrol'
-  | 'chute_sort';
+  | 'chute_sort'
+  | 'peg_solitaire';
 const SHARED_GAMES: ReadonlyArray<SharedGame> = [
   'hold_line',
   'loose_ends',
@@ -69,6 +70,7 @@ const SHARED_GAMES: ReadonlyArray<SharedGame> = [
   'head_count',
   'pond_patrol',
   'chute_sort',
+  'peg_solitaire',
 ];
 
 // the game a result's Play opens in (`game_post` with `game`, only while it's their own fresh launch: the api leaves

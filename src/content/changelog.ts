@@ -28,6 +28,16 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-12-07',
+    title: 'Haiku for NotSoAI, cleaner sentence mixes, and the Peg Solitaire guide',
+    items: [
+      {kind: 'new', text: '**Peg Solitaire guide**: how to play the new Peg Solitaire puzzle on notsogames.com, in English, Spanish and Portuguese.'},
+      {kind: 'improved', text: '**NotSoAI model**: `.ai` uses Claude Haiku 5.5 again by default. A model picked with `/settings set ai-model` is kept.'},
+      {kind: 'improved', text: '**Sentence mix**: words are cut at the edges of their sounds, "don\'t" and "do not" can stand in for each other, and pieces are evened out in loudness.'},
+      {kind: 'improved', text: '**Game guides**: the Drop Four and Checkers guides describe the second player\'s pieces as red-brown, and the Mancala guide covers the new Mangala rule set.'},
+    ],
+  },
+  {
     date: '2026-12-06',
     title: 'Studio Editor & Blank Canvas transparency, guild tag slash commands, Bingo, Achievements & Subscriber Vault, and homepage redesign',
     items: [

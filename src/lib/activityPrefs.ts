@@ -81,7 +81,7 @@ const SCB_ROLLS: ReadonlyArray<StarClusterBallRollPref> = ['sling', 'flick'];
 const BOWLING_ROLLS: ReadonlyArray<BowlingRollPref> = ['flick', 'meter'];
 const CORNHOLE_THROWS: ReadonlyArray<CornholeThrowPref> = ['flick', 'meter'];
 const CONNECTION_STATS: ReadonlyArray<ConnectionStatsPref> = ['high', 'always', 'off'];
-const PLAYER_COLORS: ReadonlyArray<string> = ['bone', 'plum', 'rose', 'cyan', 'lime', 'lavender', 'crimson', 'cobalt', 'amber', 'emerald', 'coral', 'slate', 'seat_ink.obsidian', 'seat_ink.jade', 'seat_ink.gilded', 'seat_ink.prismatic'];
+const PLAYER_COLORS: ReadonlyArray<string> = ['bone', 'clay', 'rose', 'cyan', 'lime', 'lavender', 'teal', 'cobalt', 'amber', 'emerald', 'coral', 'slate', 'seat_ink.obsidian', 'seat_ink.jade', 'seat_ink.gilded', 'seat_ink.prismatic'];
 const PLAYER_ICONS: ReadonlyArray<string> = ['ring', 'dot', 'diamond', 'triangle', 'hex', 'star', 'shield', 'crown', 'cross', 'bolt', 'moon', 'clover', 'flame', 'heart', 'spade', 'paw', 'player_icon.comet', 'player_icon.skull', 'player_icon.laurel', 'player_icon.trophy'];
 
 

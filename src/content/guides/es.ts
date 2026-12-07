@@ -328,7 +328,7 @@ export const GUIDES_SPANISH: GuideBook = {
           title: 'Soltar fichas',
           blocks: [
             {kind: 'text', text: 'En tu turno, toca cualquier parte de una columna (o haz clic) y tu ficha cae al hueco libre más bajo. Con ratón, tu ficha espera sobre la columna que señalas. Con teclado, **Tab** pasa de columna en columna y **Enter** suelta.'},
-            {kind: 'text', text: 'Tu ficha aparece junto a tu nombre arriba: crema con un aro o morado con un punto. Ahí se ilumina de quién es el turno, con su reloj debajo.'},
+            {kind: 'text', text: 'Tu ficha aparece junto a tu nombre arriba: crema con un aro o marrón rojizo con un punto. Ahí se ilumina de quién es el turno, con su reloj debajo.'},
             {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla (en un teléfono, en el menú ⋮; con mando, **Start**), termina la partida como derrota tuya. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
           ],
         },
@@ -392,7 +392,7 @@ export const GUIDES_SPANISH: GuideBook = {
     },
     'mancala': {
       title: 'Mancala',
-      summary: 'Dos jugadores siembran semillas por un tablero de hoyos. Gana quien tenga más semillas en su almacén. Tres reglas: Relevo (por defecto), Kalah y Oware.',
+      summary: 'Dos jugadores siembran semillas por un tablero de hoyos. Gana quien tenga más semillas en su almacén. Cuatro reglas: Relevo (por defecto), Kalah, Oware y Mangala.',
       quick: [
         'En tu turno, elige uno de tus seis hoyos. Sus semillas se siembran una por hoyo, en sentido antihorario por el tablero.',
         'Relevo, por defecto: si tu última semilla cae sobre otras, es una recogida. Te las llevas todas y sigues sembrando.',
@@ -424,6 +424,13 @@ export const GUIDES_SPANISH: GuideBook = {
           'Si tu última semilla cae en la fila rival y deja 2 o 3 en ese hoyo, te las llevas, junto con los 2 y 3 de los hoyos justo anteriores en su fila.',
           'Nunca dejes al rival sin nada: una captura de toda su fila no se lleva nada, y si su fila está vacía tienes que sembrar en ella.',
           'Más de la mitad de todas las semillas gana al instante. La partida también termina si no se puede llegar a su fila vacía, o tras 60 jugadas sin capturas: entonces cada lado se queda con las semillas de su fila.',
+        ],
+        mangala: [
+          'Cada uno tiene una fila de seis hoyos pequeños y un almacén: el hoyo largo al final de tu fila. Gana quien termine con más semillas en su almacén.',
+          'En tu turno, elige uno de tus hoyos. Deja una semilla en ese mismo hoyo y el resto de una en una en los hoyos siguientes, en sentido antihorario, también en tu almacén pero nunca en el suyo. Un hoyo con una sola semilla la pasa al hoyo siguiente.',
+          'Última semilla en tu almacén: juegas otra vez. En su fila, dejando un número par en ese hoyo: te llevas ese hoyo a tu almacén.',
+          'Última semilla en un hoyo vacío tuyo, frente a semillas: ambas van a tu almacén.',
+          'Cuando una fila se queda sin semillas, quien tiene la fila vacía se lleva todas las semillas que quedan en la otra, y la partida termina.',
         ],
       },
       sections: [
@@ -490,6 +497,19 @@ export const GUIDES_SPANISH: GuideBook = {
           ],
         },
         {
+          id: 'mangala',
+          title: 'Mangala',
+          blocks: [
+            {kind: 'text', text: 'Mangala es el juego turco. Siembras en tu almacén y te saltas el del rival, como en Kalah, pero la primera semilla siempre vuelve al hoyo que elegiste (un hoyo con una sola semilla la pasa al hoyo siguiente).'},
+            {kind: 'list', items: [
+              'Si terminas en tu almacén: juegas otra vez.',
+              'Si terminas en su fila dejando un número par en ese hoyo (2, 4, 6…): ese hoyo va a tu almacén.',
+              'Si terminas en un hoyo vacío tuyo, con semillas en el hoyo de enfrente: ambas van a tu almacén.',
+              'Cuando una fila se vacía, quien se quedó sin semillas se lleva todas las que quedan en la otra fila, y la partida termina. Una fila llena es un riesgo al final.',
+            ]},
+          ],
+        },
+        {
           id: 'winning',
           title: 'Ganar',
           blocks: [
@@ -514,7 +534,7 @@ export const GUIDES_SPANISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Solo el anfitrión los cambia, antes de que empiece una partida o después de que termine.'},
             {kind: 'facts', items: [
-              {label: 'Reglas', value: '**Relevo** (por defecto), **Kalah** u **Oware**.'},
+              {label: 'Reglas', value: '**Relevo** (por defecto), **Kalah**, **Oware** o **Mangala**.'},
               {label: 'Semillas por hoyo', value: '3, 4 (por defecto), 5 o 6 al empezar.'},
               {label: 'Semillas al empezar', value: '**Iguales** (por defecto): todos los hoyos empiezan con las mismas. **Al azar**: las mismas semillas repartidas de forma desigual, al menos una por hoyo, y las dos filas reciben el mismo reparto, así que nadie empieza con ventaja.'},
               {label: 'Rastro de siembra', value: '**Mostrar** (por defecto) u **Ocultar**. Oculto, mantener pulsado un hoyo no muestra nada: cuentas tú.'},
@@ -527,7 +547,7 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'solo',
           title: 'Jugar contra NotSoBot',
           blocks: [
-            {kind: 'text', text: '**Jugar solo** en la lista de salas, con Mancala elegido, empieza al momento una partida contra NotSoBot, con cualquiera de las tres reglas. Se juega en tu navegador: sin sala, sin reloj del turno, y funciona aunque tu conexión sea lenta.'},
+            {kind: 'text', text: '**Jugar solo** en la lista de salas, con Mancala elegido, empieza al momento una partida contra NotSoBot, con cualquiera de las cuatro reglas. Se juega en tu navegador: sin sala, sin reloj del turno, y funciona aunque tu conexión sea lenta.'},
             {kind: 'list', items: [
               '**Fácil** mira una o dos jugadas por delante y a veces juega al azar. **Normal** planea unas jugadas por delante. **Difícil** planea mucho más, turnos extra incluidos.',
               'Las partidas contra NotSoBot no suman a tus puntos de juego, tu historial ni tus estadísticas de Mancala. Tus victorias contra cada nivel, con cada regla, se guardan en tu cuenta si has iniciado sesión.',
@@ -1622,7 +1642,7 @@ export const GUIDES_SPANISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Tu lado siempre está abajo del tablero. En tu turno, toca una de tus fichas: se levanta, y las casillas adonde puede ir muestran un punto (un paso) o un anillo (un salto). Toca una para moverla allí. También puedes arrastrar la ficha a su casilla.'},
             {kind: 'text', text: 'Con teclado o mando, las flechas (o la cruceta) van por los huecos, **Intro** o **Espacio** (o **A**) cogen una ficha y la dejan, y **Escape** (o **B**) la devuelve.'},
-            {kind: 'text', text: 'Tus fichas se ven junto a tu nombre arriba, con cuántas te quedan: crema con un anillo, o morado con un punto. Quien mueve primero juega con las fichas crema.'},
+            {kind: 'text', text: 'Tus fichas se ven junto a tu nombre arriba, con cuántas te quedan: crema con un anillo, o marrón rojizo con un punto. Quien mueve primero juega con las fichas crema.'},
             {kind: 'tip', text: '**Rendirse**, la bandera de arriba de la pantalla (en un teléfono, en el menú ⋮; con mando, **Start**), termina la partida como derrota para ti. Antes te lo pregunta, en un cuadro con **Seguir jugando**.'},
           ],
         },
@@ -3511,6 +3531,94 @@ export const GUIDES_SPANISH: GuideBook = {
           title: 'Puntuación',
           blocks: [
             {kind: 'text', text: 'Duelo premia resolver en menos intentos y velocidad (`8 − intentos` más bonos de podio). Sprint suma puntos por palabra. Terminar salas suma [puntos de juego](guide:game-points).'},
+          ],
+        },
+      ],
+    },
+    'press-run': {
+      title: 'Press Run',
+      summary: 'Una carrera de mecanografía en la imprenta. Todos componen el mismo texto y la copia limpia más rápida va primero a la prensa.',
+      quick: [
+        'Todos reciben el mismo texto, que aparece durante el **3, 2, 1** para que lo leas antes.',
+        'Escríbelo en la prueba. Tu carril en la pista se llena con cada letra que compones.',
+        'En **Copia limpia** un error te detiene hasta que escribes la letra correcta. En **Borrador** se queda y cuesta **1 segundo**.',
+        'Cuando alguien cruza la meta, el resto tiene **15 segundos** para terminar.',
+        'Las tildes son opcionales salvo que el anfitrión active **Tildes exactas**. Los signos `¿` y `¡` de apertura se ponen solos.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Cómo empezar',
+          blocks: [
+            {kind: 'text', text: 'Press Run es una carrera de 1 a 8 jugadores. Elige **Press Run** en la pestaña Juegos y crea una sala o elige **Jugar solo**.'},
+            {kind: 'steps', items: [
+              'El anfitrión elige modo, texto y largo en la sala de espera, y puede añadir marcadores de NotSoBot.',
+              'Todos tocan **Listo** y el anfitrión empieza la carrera.',
+              'El texto aparece con una cuenta atrás de **3, 2, 1**. Escribe desde la primera letra en cuanto dé la salida.',
+            ]},
+          ],
+        },
+        {
+          id: 'typing',
+          title: 'La prueba y la pista',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'La prueba', value: 'El texto sobre papel. Las letras que compones se oscurecen, el cursor de latón marca la siguiente y la prueba avanza línea a línea.'},
+              {label: 'La pista', value: 'Un carril por jugador. Cada carril se llena de tipos a medida que avanza, así ves quién va delante.'},
+              {label: 'Velocidad', value: 'Palabras por minuto, contando cada palabra como **5 caracteres** en todos los idiomas. La precisión es la parte de las teclas que fueron correctas.'},
+              {label: 'Retroceso', value: 'Borra una letra. Pegar texto está desactivado.'},
+            ]},
+            {kind: 'tip', text: 'En el móvil el teclado ocupa media pantalla. La pista se encoge y la prueba mantiene tu línea a la vista.'},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Modos',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Copia limpia (por defecto)', value: 'Un error detiene tu cursor hasta que escribes la letra correcta. Gana quien cruza primero.'},
+              {label: 'Borrador', value: 'Los errores se quedan en la línea. Cada uno suma **1 segundo** a tu tiempo y con menos de **85%** de precisión no tienes puesto.'},
+              {label: 'Eliminación', value: 'Reglas de Copia limpia en una serie. El último de cada carrera queda fuera hasta que queda uno.'},
+              {label: 'Errata', value: 'Algunas palabras salen mal de la prensa: al revés, en mayúsculas, manchadas o con una letra doble. Escríbelas como se ven.'},
+            ]},
+            {kind: 'text', text: '**Muerte súbita** (Copia limpia, Eliminación y Errata): tu primer error termina tu carrera.'},
+          ],
+        },
+        {
+          id: 'accents',
+          title: 'Tildes e idiomas',
+          blocks: [
+            {kind: 'text', text: 'Hay textos en inglés, español y portugués, y toda la sala escribe en el mismo idioma. La letra sin tilde vale por la que la lleva (`a` por `á`) salvo que el anfitrión active **Tildes exactas**. Los signos `¿` y `¡` de apertura se ponen solos.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Jugar solo',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Práctica', value: 'Corre contra hasta 3 marcadores de NotSoBot (**Fácil**, **Normal** o **Difícil**) en cualquier modo, las veces que quieras.'},
+              {label: 'Edición del día', value: 'Un texto al día (UTC) para todos en cada idioma. Tu primera carrera del día cuenta en su tabla.'},
+              {label: 'Carrera fantasma', value: 'Corre contra tu mejor carrera en un texto o una de la tabla de hoy, que avanza a tu lado como un fantasma.'},
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes de la sala',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Texto', value: '**Fragmento** (fragmentos originales cortos con puntuación) o **Palabras sueltas** (palabras comunes, sin puntuación).'},
+              {label: 'Largo', value: '**Corto** (unas 30 palabras), **Medio** (unas 60) o **Largo** (unas 100).'},
+              {label: 'Carreras', value: '1, 3 o 5 carreras en una serie. Eliminación siempre tiene una carrera menos que jugadores.'},
+              {label: 'Idioma', value: 'Inglés, español o portugués. Una sala nueva empieza en el idioma de quien la crea.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Puntuación y puntos',
+          blocks: [
+            {kind: 'text', text: 'Cada carrera paga por puesto: **10, 7, 5, 4, 3, 2, 1**. El reloj de la carrera es el del servidor, y una carrera más rápida de lo que nadie puede escribir no cuenta. Una carrera con dos o más personas da [puntos de juego](guide:game-points).'},
           ],
         },
       ],
@@ -5679,6 +5787,224 @@ export const GUIDES_SPANISH: GuideBook = {
       ],
     },
 
+    'president': {
+      title: 'Presidente',
+      summary: 'Suelta tu mano en grupos de un mismo valor que suben. Quien sale primero es presidente la mano siguiente; quien sale último, el becario.',
+      quick: [
+        'El 3 de tréboles sale en la primera mano: juega una carta, una pareja, un trío o un póker de un valor.',
+        'Responde con el mismo número de cartas de un valor más alto, o pasa. Un pase dura hasta que acaba la baza.',
+        'Cuando todos los demás pasan, las cartas se retiran y quien jugó último sale con lo que quiera.',
+        'Cada mano paga puestos: un punto por cada asiento que terminas por delante. Gana quien más sume tras la última mano.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una partida',
+          blocks: [{kind: 'text', text: 'Juegan de tres a seis; los asientos de NotSoBot completan la mesa. Se reparten todas las cartas, así que algunos asientos tienen una más. El 2 es el valor más alto, luego el as y así hasta el 3.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Jugar una baza',
+          blocks: [{kind: 'steps', items: ['Selecciona las cartas en tu mano (toca o arrastra por encima) y pulsa Jugar.', 'Gana a la mesa con tantas cartas de un valor más alto, o pasa.', 'Una baza acaba cuando todos los que tienen cartas han pasado. Quien jugó último sale en la siguiente; si acaba de salir, sale el siguiente asiento con cartas.']}],
+        },
+        {
+          id: 'exchange',
+          title: 'Títulos e intercambio',
+          blocks: [
+            {kind: 'text', text: 'Desde la segunda mano el orden de salida da títulos: Presidente, Vicepresidente, Ciudadano, Secretario y Becario. Antes de jugar, el becario da al presidente sus dos cartas más altas y el presidente le devuelve dos cualesquiera; con cuatro o más asientos, el secretario y el vicepresidente cambian una carta igual. Sale el becario.'},
+            {kind: 'tip', text: 'Los títulos pasan a la revancha, así que su primera mano también empieza con intercambio.'},
+          ],
+        },
+        {
+          id: 'revolution',
+          title: 'Revolución (regla de la casa)',
+          blocks: [{kind: 'text', text: 'Con Revolución activada, jugar un póker da la vuelta a los valores: el 3 gana al 4 y el 2 es el más bajo. Otro póker los devuelve; la mano siguiente empieza en el orden normal.'}],
+        },
+        {
+          id: 'helper',
+          title: 'La ayuda de jugadas',
+          blocks: [{kind: 'text', text: 'La fila sobre tu mano recorre las jugadas que puedes hacer ahora, de la más barata a la más cara. Recorrerlas selecciona una jugada; nunca la juega. La línea sobre la mesa dice por qué una selección no vale.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Teclas y mando',
+          blocks: [{kind: 'facts', items: [{label: 'Flechas', value: 'Recorre tu mano; arriba y abajo cambian de fila'}, {label: 'Espacio o A', value: 'Selecciona o quita una carta'}, {label: 'Intro o X', value: 'Juega la selección'}, {label: 'P o Y', value: 'Pasa'}, {label: '[ y ] o LB y RB', value: 'Jugada anterior y siguiente'}, {label: 'S o Select', value: 'Ordena por valor o por combinación'}, {label: 'Escape o B', value: 'Quita la selección'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes',
+          blocks: [{kind: 'facts', items: [{label: 'Manos', value: '3, 5 (por defecto) o 7'}, {label: 'Reloj de turno', value: '30 s por defecto, 15 s, 60 s, o sin reloj en salas de servidor. Un turno agotado pasa, o sale con tu carta más baja'}, {label: 'Revolución', value: 'Desactivada por defecto'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas y puntos',
+          blocks: [{kind: 'text', text: 'Los puestos pagan puntos de juego según los totales finales. NotSoBot nunca gana puntos para las personas.'}],
+        },
+      ],
+    },
+
+    'big-two': {
+      title: 'Big Two',
+      summary: 'Sube con cartas sueltas, parejas, tríos y jugadas de cinco. Cada carta que tengas cuando alguien sale es penalización.',
+      quick: [
+        'El 3 de diamantes sale y debe ir en la primera jugada.',
+        'Gana a la mesa con el mismo tipo de jugada, más alta. Las jugadas de cinco ganan a jugadas de cinco más bajas.',
+        'Los palos desempatan: diamantes, tréboles, corazones, picas (el más alto). El 2 es el valor más alto.',
+        'La mano acaba cuando alguien sale; los demás suman un punto de penalización por carta. Gana el total más bajo.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una partida',
+          blocks: [{kind: 'text', text: 'Juegan de dos a cuatro; los asientos de NotSoBot completan la mesa. Cada uno recibe 13 cartas; con menos de cuatro asientos el resto queda sin repartir y sin ver. Si el 3 de diamantes no se repartió, sale la carta más baja repartida. En las manos siguientes sale quien ganó la anterior.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Jugar una baza',
+          blocks: [{kind: 'steps', items: ['Sal con una carta, una pareja, un trío o una jugada de cinco.', 'Responde con el mismo tipo y número de cartas que le gane, o pasa. Un pase dura hasta que acaba la baza.', 'Cuando todos los demás pasan, quien jugó último sale con lo que quiera.']}],
+        },
+        {
+          id: 'five-card',
+          title: 'Jugadas de cinco',
+          blocks: [
+            {kind: 'list', items: ['Escalera: cinco valores seguidos, de 3-4-5-6-7 a 10-J-Q-K-A. Ninguna escalera lleva un 2.', 'Color: cinco de un palo, comparado primero por el palo (picas el más alto) y luego por la carta más alta y las siguientes.', 'Full: un trío y una pareja, comparado por el trío.', 'Póker y una carta cualquiera, comparado por el póker.', 'Escalera de color: comparada por la carta más alta y luego su palo.']},
+            {kind: 'text', text: 'Cada tipo gana a todos los que están por encima en esta lista.'},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Penalizaciones',
+          blocks: [{kind: 'facts', items: [{label: 'De 1 a 9 cartas', value: 'Un punto cada una'}, {label: 'De 10 a 12 cartas', value: 'Dos puntos cada una'}, {label: '13 cartas', value: 'Tres puntos cada una'}]}],
+        },
+        {
+          id: 'helper',
+          title: 'La ayuda de jugadas',
+          blocks: [{kind: 'text', text: 'La fila sobre tu mano recorre las jugadas que puedes hacer ahora, de la más barata a la más cara. Recorrerlas selecciona una jugada; nunca la juega. La línea sobre la mesa dice por qué una selección no vale.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Teclas y mando',
+          blocks: [{kind: 'facts', items: [{label: 'Flechas', value: 'Recorre tu mano; arriba y abajo cambian de fila'}, {label: 'Espacio o A', value: 'Selecciona o quita una carta'}, {label: 'Intro o X', value: 'Juega la selección'}, {label: 'P o Y', value: 'Pasa'}, {label: '[ y ] o LB y RB', value: 'Jugada anterior y siguiente'}, {label: 'S o Select', value: 'Ordena por valor o por combinación'}, {label: 'Escape o B', value: 'Quita la selección'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes',
+          blocks: [{kind: 'facts', items: [{label: 'Manos', value: '1 (por defecto), 3 o 5'}, {label: 'Reloj de turno', value: '30 s por defecto, 15 s, 60 s, o sin reloj en salas de servidor. Un turno agotado pasa, o sale con tu carta más baja'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas y puntos',
+          blocks: [{kind: 'text', text: 'Con una mano, los puestos van por quién tiene menos cartas; con más, por el total de penalización más bajo. Los puestos pagan puntos de juego; NotSoBot nunca gana puntos para las personas.'}],
+        },
+      ],
+    },
+
+    'whist': {
+      title: 'Whist',
+      summary: 'El clásico juego de bazas por parejas: la última carta del que reparte marca el triunfo y cada baza pasada la sexta puntúa.',
+      quick: [
+        'Juegan cuatro en dos equipos; los compañeros se sientan enfrente.',
+        'La última carta del que reparte se pone boca arriba: su palo es el triunfo de la mano.',
+        'Sigue el palo de salida si puedes. Si no, juega cualquier carta, un triunfo para ganarla.',
+        'Tu equipo suma un punto por cada baza pasada la sexta. Gana el primer equipo que llegue a 5.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una partida',
+          blocks: [{kind: 'text', text: 'El Whist necesita cuatro asientos: Empezar llena los vacíos con NotSoBots. Los asientos de enfrente son compañeros, marcados con la misma estrella o luna. Cada uno recibe 13 cartas. La última carta del que reparte se ve en el hueco del triunfo hasta que la juega.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Jugar una baza',
+          blocks: [{kind: 'steps', items: ['Sale el jugador a la izquierda del que reparte, con cualquier carta.', 'Por turno, cada uno sigue el palo de salida si puede; si no, juega cualquier carta.', 'Gana la baza el triunfo más alto o, si no hay triunfo, la carta más alta del palo de salida.', 'Quien gana la baza sale en la siguiente.']}],
+        },
+        {
+          id: 'scoring',
+          title: 'Puntuación',
+          blocks: [{kind: 'text', text: 'Tras 13 bazas, cada equipo cuenta las suyas. Las seis primeras no puntúan; cada baza pasada la sexta vale un punto. La puntuación se ve entre manos y reparte el siguiente.'}],
+        },
+        {
+          id: 'winning',
+          title: 'Ganar',
+          blocks: [{kind: 'text', text: 'El primer equipo que llega al objetivo (5 o 7) gana el juego. Al mejor de tres, la puntuación vuelve a cero tras cada juego y dos juegos ganan la partida.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Teclas y mando',
+          blocks: [{kind: 'facts', items: [{label: 'Flechas', value: 'Moverse por tu mano, arriba y abajo entre sus filas'}, {label: 'Intro, Espacio o A', value: 'Levantar una carta y luego jugarla'}, {label: 'L o Y', value: 'Mantener para ver la última baza'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes',
+          blocks: [{kind: 'facts', items: [{label: 'Jugar a', value: '5 (por defecto) o 7 puntos'}, {label: 'Partida', value: 'Un juego (por defecto) o al mejor de tres, en Reglas de la casa'}, {label: 'Reloj del turno', value: '30 s por defecto, 15 s, 60 s o sin reloj en salas de servidor. Si se acaba, se juega tu carta válida más baja'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas y puntos',
+          blocks: [{kind: 'text', text: 'Los puestos dan puntos de juego como una partida de dos equipos. Un equipo de NotSoBots nunca gana puntos para las personas.'}],
+        },
+      ],
+    },
+
+    'tien-len': {
+      title: 'Tiến Lên',
+      summary: 'El juego vietnamita de subir: sueltas, grupos, escaleras y parejas seguidas, con cortes que tumban un 2.',
+      quick: [
+        'El 3 de picas sale y debe ir en la primera jugada.',
+        'Gana a la mesa con el mismo tipo y largo de jugada, más alta. Decide la carta más alta, primero el valor y luego el palo.',
+        'Palos de menor a mayor: picas, tréboles, diamantes, corazones. El 2 es el valor más alto y nunca va en una escalera.',
+        'Los cortes ganan a los 2: tres parejas seguidas o un póker ganan a un 2 suelto; cuatro parejas seguidas ganan a una pareja de 2.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una partida',
+          blocks: [{kind: 'text', text: 'Juegan de dos a cuatro; los asientos de NotSoBot completan la mesa. Cada uno recibe 13 cartas. Si el 3 de picas no se repartió, sale la carta más baja repartida. En las manos siguientes sale quien ganó la anterior.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Jugar una baza',
+          blocks: [{kind: 'steps', items: ['Sal con una carta, una pareja, un trío, un póker, una escalera de tres o más valores, o tres o más parejas seguidas.', 'Responde con el mismo tipo y largo que le gane, o pasa. Un pase dura hasta que acaba la baza.', 'Cuando todos los demás pasan, quien jugó último sale con lo que quiera.']}],
+        },
+        {
+          id: 'chops',
+          title: 'Cortes',
+          blocks: [{kind: 'list', items: ['Tres parejas seguidas ganan a un 2 suelto.', 'Un póker gana a un 2 suelto o a tres parejas seguidas.', 'Cuatro parejas seguidas ganan a un 2 suelto, a una pareja de 2, a un póker, a tres parejas seguidas o a cuatro parejas seguidas más bajas.']}],
+        },
+        {
+          id: 'instant',
+          title: 'Victorias al repartir',
+          blocks: [{kind: 'text', text: 'Con esta regla activada, recibir cuatro 2, un dragón (una carta de cada valor del 3 al as) o seis parejas gana la mano al momento: quien lo tiene queda primero y los demás empatan detrás.'}],
+        },
+        {
+          id: 'scoring',
+          title: 'Puntuación',
+          blocks: [{kind: 'text', text: 'Cada mano paga puestos: un punto por cada asiento que terminas por delante. Gana quien más sume tras la última mano.'}],
+        },
+        {
+          id: 'helper',
+          title: 'La ayuda de jugadas',
+          blocks: [{kind: 'text', text: 'La fila sobre tu mano recorre las jugadas que puedes hacer ahora, de la más barata a la más cara. Recorrerlas selecciona una jugada; nunca la juega. La línea sobre la mesa dice por qué una selección no vale.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Teclas y mando',
+          blocks: [{kind: 'facts', items: [{label: 'Flechas', value: 'Recorre tu mano; arriba y abajo cambian de fila'}, {label: 'Espacio o A', value: 'Selecciona o quita una carta'}, {label: 'Intro o X', value: 'Juega la selección'}, {label: 'P o Y', value: 'Pasa'}, {label: '[ y ] o LB y RB', value: 'Jugada anterior y siguiente'}, {label: 'S o Select', value: 'Ordena por valor o por combinación'}, {label: 'Escape o B', value: 'Quita la selección'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes',
+          blocks: [{kind: 'facts', items: [{label: 'Manos', value: '1, 3 (por defecto) o 5'}, {label: 'Reloj de turno', value: '30 s por defecto, 15 s, 60 s, o sin reloj en salas de servidor. Un turno agotado pasa, o sale con tu carta más baja'}, {label: 'Victorias al repartir', value: 'Activadas por defecto'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas y puntos',
+          blocks: [{kind: 'text', text: 'Los puestos pagan puntos de juego según los totales finales. NotSoBot nunca gana puntos para las personas.'}],
+        },
+      ],
+    },
+
     'martial-grid': {
       title: 'Tablero Marcial 5×5',
       summary: 'Duelo táctico en 5×5 con 5 cartas de postura rotatorias: captura al Maestro o pisa su Santuario.',
@@ -5731,6 +6057,271 @@ export const GUIDES_SPANISH: GuideBook = {
         {id: 'pockets', title: 'Bolsillos y Deshacer', blocks: [{kind: 'text', text: 'Deshaz libremente o solicita una Pista.'}]},
         {id: 'presets', title: 'Modos y Par', blocks: [{kind: 'facts', items: [{label: 'Rápido', value: '7×8, 6 tipos, 2 bolsillos'}, {label: 'Clásico', value: '10×12, 9 tipos, 2 bolsillos'}, {label: 'Ajustado', value: '10×12, 9 tipos, 1 bolsillo'}]}]},
         {id: 'daily', title: 'Reto diario UTC', blocks: [{kind: 'text', text: 'Un nuevo tablero Clásico compartido cada medianoche UTC.'}]},
+      ],
+    },
+
+    'peg-solitaire': {
+      title: 'Solitario de clavijas',
+      summary: 'Salta clavijas unas sobre otras y quítalas del tablero hasta que quede una, en el triángulo de 15 agujeros o en la cruz de 33.',
+      quick: [
+        'Salta con una clavija sobre otra vecina, en línea recta, hasta el agujero vacío justo detrás.',
+        'La clavija saltada sale del tablero. La partida acaba cuando no queda ningún salto.',
+        'Si queda una sola clavija, está resuelto.',
+        'Varios saltos seguidos con la misma clavija son un **barrido**. El par cuenta barridos.',
+      ],
+      sections: [
+        {id: 'starting', title: 'Saltar', blocks: [{kind: 'text', text: 'Elige una clavija y sáltala sobre otra vecina, en línea recta, hasta el agujero vacío justo detrás. La clavija saltada sale del tablero. Cuando no queda ningún salto, la partida acaba: si queda una sola clavija, está resuelto. **Deshacer** no tiene límite.'}]},
+        {id: 'boards', title: 'Los dos tableros', blocks: [
+          {kind: 'facts', items: [{label: 'Triángulo', value: '15 agujeros en filas de 1 a 5, saltos en seis direcciones'}, {label: 'Cruz', value: '33 agujeros, saltos en cuatro direcciones, empieza con el centro vacío'}]},
+          {kind: 'text', text: 'Todos los comienzos del triángulo tienen solución. Los tres comienzos interiores solo pueden acabar en un agujero cada uno, y nunca en el suyo.'},
+        ]},
+        {id: 'sweeps', title: 'Barridos y par', blocks: [
+          {kind: 'text', text: 'Un barrido son varios saltos seguidos con la misma clavija, y el par cuenta barridos. En el triángulo, el mínimo depende del agujero que empieza vacío:'},
+          {kind: 'facts', items: [{label: 'En medio de un lado', value: '9 barridos'}, {label: 'Una esquina o junto a una', value: '10 barridos'}, {label: 'Uno de los tres interiores', value: '11 barridos'}]},
+        ]},
+        {id: 'goals', title: 'Objetivos', blocks: [{kind: 'facts', items: [{label: 'Resolver', value: 'Que quede una clavija, desde cada comienzo'}, {label: 'Di el agujero', value: 'Acaba en el agujero que se indica'}, {label: 'De vuelta a casa', value: 'Acaba en el agujero que empezó vacío'}, {label: 'Atasco', value: 'Deja atascadas tantas clavijas como puedas: 8 desde una esquina, 10 desde un comienzo interior'}, {label: 'En par', value: 'Cumple el objetivo dentro del par'}]}]},
+        {id: 'help', title: 'Estrellas, la lámpara y las pistas', blocks: [
+          {kind: 'list', items: ['Una estrella por cumplir el objetivo.', 'Otra por no usar pistas, con la lámpara apagada.', 'Otra por acabar en par.']},
+          {kind: 'text', text: 'El interruptor **Ayuda** enciende la lámpara, que muestra si la partida aún puede cumplir su objetivo. Con ella encendida, una partida gana dos estrellas como máximo. **Pista** muestra un salto que mantiene vivo el objetivo, y cuesta la estrella de no usar pistas.'},
+        ]},
+        {id: 'daily', title: 'Objetivo diario', blocks: [{kind: 'text', text: 'Un objetivo diario nuevo cada día UTC, el mismo para todos.'}]},
+        {id: 'keys', title: 'Teclas', blocks: [{kind: 'facts', items: [{label: 'Flechas', value: 'Moverse por los agujeros'}, {label: 'Intro o Espacio', value: 'Elegir una clavija y saltar'}, {label: 'Esc', value: 'Soltar la clavija'}, {label: 'Z', value: 'Deshacer'}, {label: 'H', value: 'Pista'}, {label: 'R', value: 'Reiniciar'}]}]},
+      ],
+    },
+
+    'patience': {
+      title: 'Solitario',
+      summary: 'Tres solitarios en una mesa: Klondike, Araña y Celdas libres. Nuestro programa comprueba que cada reparto se puede ganar antes de dártelo.',
+      quick: [
+        'Elige un juego, su ajuste y la dificultad, y pulsa **Jugar**.',
+        'Toca una carta para levantarla con las que tiene encima. Cada sitio adonde puede ir queda marcado: toca uno para moverla.',
+        'Toca otra vez la carta levantada para enviarla a su mejor sitio: primero una base, si no, el único sitio donde cabe.',
+        '**Deshacer** no tiene límite. La **pista** nunca mira las cartas boca abajo.',
+        'Lleva todas las cartas a su sitio para ganar.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Elegir un juego',
+          blocks: [
+            {kind: 'facts', items: [{label: 'Klondike', value: 'Siete columnas y un mazo para robar. De 1 o de 3'}, {label: 'Araña', value: 'Dos barajas, diez columnas y ocho escaleras que completar. 1 o 2 palos'}, {label: 'Celdas libres', value: 'Todas las cartas a la vista desde el principio, con 4, 3 o 2 celdas'}]},
+            {kind: 'text', text: 'Los repartos de Klondike y Araña vienen en tres niveles: **Tranquilo**, **Normal** y **Difícil**. Todos se pueden ganar; el nivel dice con qué frecuencia los gana alguien que no ve las cartas boca abajo. Cuando los repartos de un ajuste no se reparten entre los niveles, hay un solo grupo.'},
+          ],
+        },
+        {
+          id: 'klondike',
+          title: 'Klondike',
+          blocks: [{kind: 'list', items: ['Baja en las columnas alternando colores: un 6 rojo sobre un 7 negro.', 'Cualquier escalera abierta y en orden se mueve junta. Una carta boca abajo que queda arriba se da la vuelta sola.', 'Solo un rey, o una escalera que empieza en rey, va a una columna vacía.', 'Toca el mazo para pasar 1 o 3 cartas al descarte. Solo se juega la de arriba del descarte. Con el mazo vacío, el descarte vuelve a darse la vuelta, todas las veces que quieras.', 'Sube las cuatro bases por palo, del as al rey. La carta de arriba de una base puede volver a la mesa.']}],
+        },
+        {
+          id: 'spider',
+          title: 'Araña',
+          blocks: [{kind: 'list', items: ['Cualquier carta va sobre otra de un valor más, sea del palo que sea.', 'Solo se mueve junta una escalera de un solo palo y en orden. Una columna vacía acepta cualquier carta o escalera.', 'Toca el mazo para repartir una carta en cada columna. No se puede repartir con una columna vacía.', 'Una escalera completa del rey al as de un solo palo sale de la mesa sola. Completa las ocho para ganar.']}],
+        },
+        {
+          id: 'freecell',
+          title: 'Celdas libres',
+          blocks: [{kind: 'list', items: ['Baja en las columnas alternando colores. Una columna vacía acepta cualquier carta.', 'Cada celda libre guarda una carta.', 'Una escalera se mueve en una sola jugada cuando hay sitio para moverla carta a carta por las celdas y las columnas vacías.']}],
+        },
+        {
+          id: 'help',
+          title: 'Envíos seguros, pistas y Terminar',
+          blocks: [
+            {kind: 'text', text: 'Los **envíos seguros** (activados de serie, en Más) llevan una carta a su base solos cuando nada en juego puede necesitarla. Nunca cuentan como jugadas.'},
+            {kind: 'text', text: 'La **pista** marca una buena jugada o te dice que robes o repartas. **Terminar** juega el resto por ti cuando ya solo quedan jugadas a las bases. En Celdas libres la **lámpara** (en Más) dice si el reparto aún se puede ganar; con ella encendida, la victoria no es limpia.'},
+          ],
+        },
+        {
+          id: 'records',
+          title: 'Récords',
+          blocks: [{kind: 'text', text: 'Cada juego, ajuste y nivel guarda sus victorias, mejor tiempo, menos jugadas, victorias limpias (sin pistas ni deshacer) y mejor racha. Cuenta como jugada cada movimiento, robo o reparto que haces; el tiempo empieza con tu primera jugada.'}],
+        },
+        {
+          id: 'daily',
+          title: 'Reparto diario',
+          blocks: [{kind: 'text', text: 'Un reparto al día, el mismo para todos, y el juego cambia según el día de la semana. Cambia a medianoche UTC.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Teclas',
+          blocks: [{kind: 'facts', items: [{label: 'Flechas', value: 'Recorrer los montones'}, {label: 'Intro o Espacio', value: 'Levantar y luego dejar en un sitio marcado'}, {label: 'Esc', value: 'Devolver'}, {label: 'Z', value: 'Deshacer'}, {label: 'H', value: 'Pista'}, {label: 'D', value: 'Robar o repartir'}, {label: 'F', value: 'Terminar'}]}],
+        },
+      ],
+    },
+
+    'rummy': {
+      title: 'Rummy',
+      summary: 'Roba, descarta y forma tríos y escaleras. Tres reglas: Gin (por defecto), Rummy 500 y Rummy indio.',
+      quick: [
+        'Las combinaciones son tríos (tres o cuatro del mismo número) y escaleras (tres o más seguidas del mismo palo).',
+        'En tu turno, roba del mazo o del descarte y luego descarta una carta.',
+        'Gin: llama cuando tus cartas sueltas sumen 10 o menos, o haz gin sin ninguna. 500: baja combinaciones a la mesa y súmalas. Indio: declara con dos escaleras, una de ellas pura.',
+        'Cada paso del turno tiene reloj. Si se acaba, la jugada se hace por ti.',
+        'Juega a solas contra NotSoBots en Fácil, Normal o Difícil.',
+        'Los puestos dan [puntos de juego](guide:game-points): uno por cada asiento que terminas por delante. Los NotSoBots nunca ganan puntos para las personas.',
+      ],
+      ruleSets: {
+        gin: [
+          'Dos jugadores, diez cartas cada uno. Forma tríos (tres o cuatro del mismo número) y escaleras (tres o más seguidas del mismo palo). Los ases son bajos.',
+          'Se ofrece la primera carta vista: tómala o pasa. Luego, en cada turno, roba del mazo o toma la de arriba del descarte, y descarta una carta.',
+          'Las cartas fuera de combinación son sueltas: los números valen su número, las figuras 10, los ases 1.',
+          'Con 10 o menos sueltas, llama: el otro coloca lo que encaje en tus combinaciones y la cuenta más baja suma la diferencia. Sin ninguna suelta es gin, que vale 25 más.',
+          'Si llamas y te ganan en sueltas, es un contragolpe: suman 25 más. Gana quien llega primero a la meta.',
+        ],
+        '500': [
+          'De dos a cuatro jugadores. Forma tríos y escaleras y bájalos a la mesa durante tu turno. Los ases van abajo o arriba, nunca las dos cosas.',
+          'Roba del mazo, o toma cualquier carta del descarte abierto junto con todas las que tiene encima. La más profunda que tomes se juega en el acto.',
+          'Baja combinaciones y añade cartas sueltas a las combinaciones de cualquiera, luego descarta. Jugar tu última carta termina la mano.',
+          'Sumas lo que bajaste: ases 15, números su valor, dieces y figuras 10. Lo que te quede en la mano resta.',
+          'Gana quien llega primero a la meta.',
+        ],
+        indian: [
+          'De dos a seis jugadores, trece cartas cada uno, dos barajas con comodines. Una carta que se voltea al repartir es el comodín cortado: todas las de su número son comodines.',
+          'En cada turno, roba del mazo o del descarte y descarta una carta.',
+          'Para declarar, ordena las trece en combinaciones con al menos dos escaleras. Una debe ser pura, sin comodín.',
+          'Cuando alguien declara, los demás cuentan sus cartas sueltas, hasta 80. Una cuenta baja es buena.',
+          'En tu turno puedes retirarte de una mala mano con una cuenta fija. En un pool, llega al límite y quedas fuera. Gana el último que queda.',
+        ],
+      },
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una partida',
+          blocks: [{kind: 'text', text: 'El anfitrión elige las reglas en la sala: Gin para dos, Rummy 500 para dos a cuatro, Rummy indio para dos a seis. Empezar llena los asientos vacíos con NotSoBots. Se reparte una mano a cada uno, una carta boca arriba abre el descarte y el resto es el mazo.'}],
+        },
+        {
+          id: 'melds',
+          title: 'Tríos y escaleras',
+          blocks: [
+            {kind: 'list', items: ['Un **trío** son tres o cuatro cartas del mismo número, cada una de un palo distinto.', 'Una **escalera** son tres o más cartas seguidas del mismo palo, como 4, 5 y 6 de corazones.', 'En Gin los ases solo van abajo. En 500 e Indio un as puede ir antes del 2 o después del rey, nunca las dos cosas en una escalera.']},
+            {kind: 'tip', text: 'Con la ayuda de combinaciones activada, las cartas que ya forman combinación se subrayan con su color. Ordenar las agrupa.'},
+          ],
+        },
+        {
+          id: 'gin',
+          title: 'Gin',
+          blocks: [
+            {kind: 'steps', items: ['La primera carta vista se ofrece al jugador que no repartió y luego al que repartió. Tómala o pasa.', 'En cada turno, roba del mazo o toma la de arriba del descarte y luego descarta. No puedes devolver la carta que acabas de tomar del descarte.', 'Con las sueltas en el límite o por debajo, elige una carta y pulsa Llamar: va boca abajo y se muestra tu mano.', 'El otro jugador coloca las cartas que encajen en tus combinaciones. La cuenta más baja suma la diferencia.']},
+            {kind: 'facts', items: [{label: 'Sueltas', value: 'Ases 1, números su valor, dieces y figuras 10'}, {label: 'Gin', value: 'Sin sueltas: 25 extra, y no se colocan cartas'}, {label: 'Gran gin', value: 'Las once combinadas tras robar, si el anfitrión lo activa: 31 extra'}, {label: 'Contragolpe', value: 'Las sueltas del que llama no son más bajas: el otro suma la diferencia más 25'}, {label: 'Mano nula', value: 'Solo quedan dos cartas en el mazo: nadie suma'}]},
+          ],
+        },
+        {
+          id: 'five-hundred',
+          title: 'Rummy 500',
+          blocks: [
+            {kind: 'steps', items: ['Roba del mazo, o toca una carta del descarte abierto para tomarla con todo lo que tiene encima.', 'La carta más profunda que tomaste debe ir enseguida a una combinación o sobre una de la mesa.', 'Elige tres o más cartas y pulsa Bajar, o elige una y pulsa Colocar para añadirla a una combinación de la mesa.', 'Descarta para terminar tu turno. Jugar tu última carta, bajando o descartando, termina la mano.']},
+            {kind: 'facts', items: [{label: 'Ases', value: '15, o 1 en la parte baja de una escalera'}, {label: '2 a 9', value: 'Su valor'}, {label: '10, J, Q, K', value: '10 cada una'}, {label: 'Puntos', value: 'Las cartas que bajaste, menos las que te quedan en la mano'}, {label: 'Mazo vacío', value: 'Toma del descarte o termina la mano ahí'}]},
+          ],
+        },
+        {
+          id: 'indian',
+          title: 'Rummy indio',
+          blocks: [
+            {kind: 'text', text: 'Dos barajas y dos comodines impresos. Tras repartir se corta una carta del mazo: su número es comodín en esta mano, en todos los palos. Si la carta cortada es un comodín impreso, los ases son comodines. Los comodines impresos siempre lo son.'},
+            {kind: 'steps', items: ['Roba y luego descarta. Cuando tu mano esté lista, elige la carta con la que terminas y pulsa Declarar.', 'Tus otras trece cartas deben formar combinaciones con al menos dos escaleras, una de ellas pura (sin comodín en su lugar). Una declaración que no sirve se rechaza, así que no pierdes nada.', 'Los demás cuentan sus cartas sueltas con su mejor orden, hasta 80. Quien declara cuenta 0.']},
+            {kind: 'facts', items: [{label: 'Cuenta', value: 'Ases y figuras 10, números su valor, comodines 0'}, {label: 'Retirarse', value: 'Antes de tu primer robo 20, después 40 (Pool 201: 25 y 50)'}, {label: 'Pool 101 / 201', value: 'Llega al límite y quedas fuera. Gana el último que queda'}, {label: 'Un reparto', value: 'Una sola mano: gana la cuenta más baja'}]},
+          ],
+        },
+        {
+          id: 'helper',
+          title: 'Ayuda de combinaciones',
+          blocks: [{kind: 'text', text: 'Activada por defecto. Subraya tus combinaciones, muestra tus sueltas o tu cuenta mientras juegas y añade Ordenar, que agrupa tu mano en sus combinaciones. El anfitrión puede desactivarla en Reglas de la casa para una partida más difícil.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Teclas y mando',
+          blocks: [{kind: 'facts', items: [{label: 'Flechas', value: 'Moverte por tu mano'}, {label: 'Espacio o A', value: 'Elegir una carta, o más para una combinación'}, {label: 'Enter', value: 'El botón encendido: robar, descartar, llamar y lo demás'}, {label: 'Esc', value: 'Soltar las cartas elegidas'}, {label: 'T', value: 'Ordenar tu mano'}]}],
+        },
+        {
+          id: 'clock',
+          title: 'Reloj de turno',
+          blocks: [{kind: 'text', text: 'Cada paso del turno corre con el reloj. Si se acaba, se pasa la carta vista, se roba del mazo o se descarta la carta que menos te ayuda. El reloj nunca llama, declara ni se retira por ti.'}],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes',
+          blocks: [{kind: 'facts', items: [{label: 'Reglas', value: 'Gin (por defecto), Rummy 500 o Rummy indio'}, {label: 'Partida', value: 'Gin: 100 (por defecto), 50 o una mano. 500: 500 (por defecto), 250 o una mano. Indio: Pool 101 (por defecto), Pool 201 o un reparto'}, {label: 'Llamar con', value: 'Gin: 10 o menos (por defecto), o el valor de la primera carta vista'}, {label: 'Gran gin', value: 'Gin, desactivado por defecto, en Reglas de la casa'}, {label: 'Ayuda de combinaciones', value: 'Activada por defecto, en Reglas de la casa'}, {label: 'Reloj de turno', value: '30 s por defecto, 15 s, 60 s, o sin reloj en salas de servidor'}]}],
+        },
+        {
+          id: 'solo',
+          title: 'Jugar a solas',
+          blocks: [{kind: 'text', text: 'Juega cualquiera de las reglas en tu navegador contra NotSoBots en Fácil, Normal o Difícil, con los asientos que permiten esas reglas. Difícil juega el Gin con más cuidado, fijándose en lo que tomas y tiras. Las partidas a solas no tienen reloj ni dan puntos, pero se guardan tus victorias.'}],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas y puntos',
+          blocks: [{kind: 'text', text: 'Los puestos dan [puntos de juego](guide:game-points): uno por cada asiento que terminas por delante. Los NotSoBots nunca ganan puntos para las personas.'}],
+        },
+      ],
+    },
+
+    'chinchon': {
+      title: 'Chinchón',
+      summary: 'El rummy español de cuarenta cartas. Cierra con pocos puntos sueltos, no pases de 100, o gana de golpe con un Chinchón.',
+      quick: [
+        'Siete cartas cada uno de una baraja española de cuarenta. Las combinaciones son tríos de tres o cuatro del mismo número y escaleras de tres o más del mismo palo.',
+        'En tu turno, roba del mazo o del descarte y luego descarta.',
+        'Con 5 puntos sueltos o menos, cierra: los demás colocan lo que encaje y cuentan lo que les queda. Las siete combinadas suman menos 10.',
+        'Pasa de 100 y quedas fuera. Gana el último que queda. Las siete en una escalera del mismo palo es un Chinchón y gana la partida.',
+        'Juega a solas contra NotSoBots en Fácil, Normal o Difícil.',
+        'Los puestos dan [puntos de juego](guide:game-points): uno por cada asiento que terminas por delante. Los NotSoBots nunca ganan puntos para las personas.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar una partida',
+          blocks: [{kind: 'text', text: 'De dos a cuatro jugadores. Empezar llena los asientos vacíos con NotSoBots. La baraja es la española de cuarenta: del 1 al 7, luego sota, caballo y rey en cuatro palos. Cada uno recibe siete cartas, una carta abre el descarte boca arriba y el resto es el mazo.'}],
+        },
+        {
+          id: 'melds',
+          title: 'Tríos y escaleras',
+          blocks: [{kind: 'list', items: ['Un **trío** son tres o cuatro cartas del mismo número.', 'Una **escalera** son tres o más cartas seguidas del mismo palo. El orden es del 1 al 7, luego sota, caballo, rey.', 'Las escaleras no dan la vuelta: después del rey nunca va el 1.']}],
+        },
+        {
+          id: 'playing',
+          title: 'Tu turno',
+          blocks: [{kind: 'steps', items: ['Roba del mazo o toma la carta de arriba del descarte.', 'Descarta una carta, o cierra si tu mano lo permite.', 'Cuando se acaba el mazo, se da la vuelta al descarte para formar uno nuevo, dejando su carta de arriba.']}],
+        },
+        {
+          id: 'closing',
+          title: 'Cerrar',
+          blocks: [{kind: 'text', text: 'Con el límite de cierre o menos sueltas tras robar (5 por defecto), elige una carta y pulsa Cerrar. Esa carta va boca abajo y se muestran tus combinaciones. Los demás colocan las cartas que encajen en tus combinaciones y cuentan lo que les queda en la mano.'}],
+        },
+        {
+          id: 'scoring',
+          title: 'Puntos',
+          blocks: [{kind: 'facts', items: [{label: '1 a 7', value: 'Su valor'}, {label: 'Sota, caballo, rey', value: '10, 11 y 12'}, {label: 'Quien cierra', value: 'Sus cartas sueltas, o menos 10 con las siete combinadas'}, {label: 'Fuera', value: 'Más de 100 puntos. Gana el último que queda'}]}],
+        },
+        {
+          id: 'chinchon',
+          title: 'Chinchón',
+          blocks: [{kind: 'text', text: 'Cierra con las siete cartas en una escalera del mismo palo, sin comodín, y es un Chinchón: ganas la partida al momento, sean cuales sean los puntos.'}],
+        },
+        {
+          id: 'jokers',
+          title: 'Comodines',
+          blocks: [{kind: 'text', text: 'Desactivados por defecto. Con comodines, entran dos al mazo. Un comodín sustituye a cualquier carta en una combinación, pero si te pillan con uno suelto en la mano vale 50.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Teclas y mando',
+          blocks: [{kind: 'facts', items: [{label: 'Flechas', value: 'Moverte por tu mano'}, {label: 'Espacio o A', value: 'Elegir una carta'}, {label: 'Enter', value: 'El botón encendido: robar, descartar o cerrar'}, {label: 'Esc', value: 'Soltar la carta elegida'}, {label: 'T', value: 'Ordenar tu mano'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Ajustes',
+          blocks: [{kind: 'facts', items: [{label: 'Reloj de turno', value: '30 s por defecto, 15 s, 60 s, o sin reloj en salas de servidor'}, {label: 'Cerrar con', value: '5 o menos (por defecto), o 3 o menos, en Reglas de la casa'}, {label: 'Comodines', value: 'Desactivados por defecto, en Reglas de la casa'}, {label: 'Cartas', value: 'Baraja española (por defecto) o francesa. Solo cambia el dibujo'}, {label: 'Ayuda de combinaciones', value: 'Activada por defecto, en Reglas de la casa'}]}],
+        },
+        {
+          id: 'solo',
+          title: 'Jugar a solas',
+          blocks: [{kind: 'text', text: 'Juega en tu navegador contra uno a tres NotSoBots en Fácil, Normal o Difícil. Las partidas a solas no tienen reloj ni dan puntos, pero se guardan tus victorias.'}],
+        },
+        {
+          id: 'rooms',
+          title: 'Salas y puntos',
+          blocks: [{kind: 'text', text: 'Los puestos dan [puntos de juego](guide:game-points): uno por cada asiento que terminas por delante. Los NotSoBots nunca ganan puntos para las personas.'}],
+        },
       ],
     },
 
