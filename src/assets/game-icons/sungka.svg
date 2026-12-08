@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.3"/></filter><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#3a2414"/>
+    <!-- the sungkaan on end: a long carved hull, a head at each tapered end, two rows of holes -->
+    <g filter="url(#s)"><path d="M256 40C326 40 352 84 352 120V392C352 428 326 472 256 472C186 472 160 428 160 392V120C160 84 186 40 256 40Z" fill="#9a5a2c"/></g>
+    <path d="M256 40C326 40 352 84 352 120V392C352 428 326 472 256 472C186 472 160 428 160 392V120C160 84 186 40 256 40Z" fill="none" stroke="#3e1f0b" stroke-width="5"/>
+    <g stroke="#6e3a17" stroke-width="3" opacity="0.45" fill="none">
+      <path d="M192 96C196 200 188 320 194 420"/><path d="M320 92C316 200 324 320 318 420"/><path d="M256 60V452"/>
+    </g>
+    <g fill="#4d2810">
+      <ellipse cx="256" cy="98" rx="62" ry="34"/><ellipse cx="256" cy="414" rx="62" ry="34"/>
+      <circle cx="216" cy="168" r="18"/><circle cx="216" cy="214" r="18"/><circle cx="216" cy="260" r="18"/><circle cx="216" cy="306" r="18"/><circle cx="216" cy="352" r="18"/>
+      <circle cx="296" cy="168" r="18"/><circle cx="296" cy="214" r="18"/><circle cx="296" cy="260" r="18"/><circle cx="296" cy="306" r="18"/><circle cx="296" cy="352" r="18"/>
+    </g>
+    <!-- cowries in the near head and a hole -->
+    <g>
+      <ellipse cx="236" cy="104" rx="13" ry="18" fill="#efe3cc" stroke="#c2a985" stroke-width="3" transform="rotate(-30 236 104)"/>
+      <path d="M232 92C230 100 231 110 236 116" stroke="#7a5a3a" stroke-width="3" fill="none" transform="rotate(-30 236 104)"/>
+      <ellipse cx="270" cy="96" rx="13" ry="18" fill="#efe3cc" stroke="#c2a985" stroke-width="3" transform="rotate(40 270 96)"/>
+      <path d="M266 84C264 92 265 102 270 108" stroke="#7a5a3a" stroke-width="3" fill="none" transform="rotate(40 270 96)"/>
+      <ellipse cx="296" cy="214" rx="10" ry="14" fill="#efe3cc" stroke="#c2a985" stroke-width="3" transform="rotate(20 296 214)"/>
+    </g>
+  </g>
+</svg>

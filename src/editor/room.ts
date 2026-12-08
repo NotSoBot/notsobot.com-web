@@ -135,7 +135,7 @@ const FATAL_CLOSE_CODES = new Set([4001, 4003, 4004]);
 // what the connection log (./activityLog) leaves out: every few seconds or every edit, nothing a hang turns on
 // shared Linux's relays and cursors (notsogames.com-web src/activity-games/linux/share.ts) are its terminal output, typing
 // and screen frames, many a second: never in the owners' log
-const UNLOGGED_SENDS = new Set(['ping', 'cursor', 'lock', 'unlock', 'add', 'remove', 'move', 'set_param', 'set_params', 'toggle', 'replace', 'screen', 'linux_send', 'linux_cursor']);
+const UNLOGGED_SENDS = new Set(['ping', 'cursor', 'lock', 'unlock', 'add', 'remove', 'move', 'set_param', 'set_params', 'toggle', 'replace', 'screen', 'music_subscribe', 'linux_send', 'linux_cursor']);
 const UNLOGGED_EVENTS = new Set(['pong', 'cursor', 'lock', 'unlock', 'document', 'members', 'lobby_edited', 'render', 'linux.data', 'linux.cursor']);
 
 // the socket's last close, until it's open again
@@ -222,6 +222,8 @@ export class EditorRoom {
   private wantEditing: {documentId: string, password?: string, invite?: string} | null = null;
   // what this socket last said it's on, said again on every new socket
   private screen: RoomScreen | null = null;
+  // additional server whose live music/tabletop events this socket subscribes to (when voice is in another server)
+  private musicGuildId: string | null = null;
   // joins waiting for the api's answer, with the lobby each asked for
   // (`cancel`: its wait is over without an answer, `close()`)
   private editingWaiters: Array<{documentId: string, finish: (result: EditingResult) => void, cancel: () => void}> = [];
@@ -310,6 +312,16 @@ export class EditorRoom {
     this.screen = screen;
     if (this.isOpen) {
       this.send({op: 'screen', screen});
+    }
+  }
+
+  setMusicGuild(guildId: string | null): void {
+    if (guildId === this.musicGuildId) {
+      return;
+    }
+    this.musicGuildId = guildId;
+    if (this.isOpen) {
+      this.send({op: 'music_subscribe', guild_id: guildId});
     }
   }
 
@@ -759,6 +771,9 @@ export class EditorRoom {
         this.pingTimer = window.setInterval(() => this.ping(), PING_INTERVAL);
         if (this.screen !== null) {
           this.send({op: 'screen', screen: this.screen});
+        }
+        if (this.musicGuildId !== null) {
+          this.send({op: 'music_subscribe', guild_id: this.musicGuildId});
         }
         if (this.wantEditing) {
           this.send({op: 'editing', document_id: this.wantEditing.documentId, password: this.wantEditing.password, invite: this.wantEditing.invite});

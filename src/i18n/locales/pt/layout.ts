@@ -19,12 +19,15 @@ export const Layout: Record<keyof typeof English, string> = {
 
   'footer.label': 'Rodapé',
   'footer.links': 'Links',
+  'footer.explore': 'Explorar',
+  'footer.resources': 'Recursos',
+  'footer.legal': 'Legal',
   'footer.tag_docs': 'Docs de tags',
   'footer.report_bug': 'Reportar um bug',
   'footer.privacy': 'Política de privacidade',
   'footer.terms': 'Termos de serviço',
   'footer.support_server': 'Servidor de suporte',
-  'footer.rights': '© 2016–{year} NotSoCompany. Todos os direitos reservados.',
+  'footer.rights': '© 2016–{year} <company>NotSoCompany</company>. Todos os direitos reservados.',
   'footer.language': 'Idioma',
 
   'account.loading': 'Carregando conta',

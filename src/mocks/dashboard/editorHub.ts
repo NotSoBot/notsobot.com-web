@@ -140,6 +140,7 @@ export function registerHubMocks(route: Route, error: MakeError, templates: Map<
       step_count: visible.length,
       inputs: template.inputs ?? [],
       uses: template.uses,
+      renders: Math.round((template.hub?.users ?? 0) * 2.7),
       created: template.created,
       description: template.hub?.description ?? null,
       preview: template.hub?.preview ?? null,

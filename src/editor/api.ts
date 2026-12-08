@@ -5,6 +5,7 @@ import { createInvitesApi, type RoomInviter } from './invites';
 import type { EditorRoom } from './room';
 import type {
   EditorActivityContext,
+  EditorActivityVoiceChannel,
   EditorAsset,
   EditorCatalogue,
   EditorDocument,
@@ -250,6 +251,10 @@ export function createEditorApi(request: EditorRequest) {
     activity: (instanceId: string, options?: {referrerId?: string | null, customId?: string | null}) => request<EditorActivityContext>(
       `/activity/instances/${pathId(instanceId)}`,
       {query: activityContextQuery(options)},
+    ),
+    activityVoice: (instanceId: string, signal?: AbortSignal) => request<{voice_channel: EditorActivityVoiceChannel | null}>(
+      `/activity/instances/${pathId(instanceId)}/voice`,
+      {signal},
     ),
     // opened in an App Channel (no instance there): the same context, `instance_id` is the channel's stand-in for the rest
     appChannel: (options?: {referrerId?: string | null, customId?: string | null}) => request<EditorActivityContext>(

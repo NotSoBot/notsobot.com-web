@@ -10,7 +10,9 @@ import { LiveDiscordChannel } from '@/components/home/LiveDiscordChannel';
 import { PrefixSunsetNotice } from '@/components/ui/PrefixSunsetNotice';
 import { QuarantineNotice, useQuarantineNoticeDismissed } from '@/components/ui/QuarantineNotice';
 import { ReportUpdatesNotice } from '@/components/ui/ReportUpdatesNotice';
+import { YouTubeVideo } from '@/components/ui/YouTubeVideo';
 import { config, Routes } from '@/config';
+import { FEATURED_COMMUNITY_VIDEO, youtubeWatchUrl } from '@/content/communityVideos';
 import { languagePath, useI18n } from '@/i18n';
 import { useHomeQuery } from '@/lib/api/queries';
 import { displayLocale, formatCompact } from '@/lib/utils';
@@ -30,6 +32,7 @@ export function HomePage() {
   const formattedGuilds = (counts?.guilds != null) ? formatCompact(counts.guilds) : '';
   const formattedCommands = (counts?.commands) ? counts.commands.toLocaleString(displayLocale()) : '';
   const gamesUrl = `${siteOrigin(SiteIds.GAMES)}${languagePath(language, '/')}`;
+  const video = FEATURED_COMMUNITY_VIDEO;
 
   return (
     <>
@@ -186,6 +189,58 @@ export function HomePage() {
               ))}
             </div>
           </a>
+        </div>
+      </section>
+
+      <section aria-labelledby='home-community-title' className='container-page pt-8 sm:pt-10'>
+        <div className='mx-auto grid max-w-6xl gap-3 rounded-xl border border-line-strong bg-surface p-4 sm:p-5 md:grid-cols-2 md:gap-x-6 md:gap-y-1 lg:gap-x-8'>
+          {/* phones: heading, video, links. wider: the video on the left, the text centred beside it */}
+          <div className='min-w-0 md:col-start-2 md:self-end'>
+            <h2 id='home-community-title' className='font-display text-lg font-semibold text-white'>
+              {t('home.community.title')}
+            </h2>
+            <p className='mt-2 font-mono text-code'>{video.title}</p>
+            <p className='mt-1 max-w-prose text-sm text-muted'>
+              {rich(
+                'home.community.credit',
+                {
+                  author: (chunk) => (
+                    <a href={video.authorUrl} target='_blank' rel='noopener noreferrer' className='font-medium text-fg hover:text-white hover:underline'>
+                      {chunk}
+                    </a>
+                  ),
+                },
+                {author: video.author, year: video.year},
+              )}
+            </p>
+          </div>
+          <YouTubeVideo
+            videoId={video.id}
+            title={video.title}
+            poster={video.poster}
+            className='md:col-start-1 md:row-span-2 md:row-start-1 md:self-center'
+          />
+          <div className='min-w-0 md:col-start-2 md:self-start'>
+            <div className='flex flex-wrap gap-x-5'>
+              <Link
+                to={Routes.COMMAND.replace(':commandId', video.commandId)}
+                className='inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-white sm:min-h-9'
+              >
+                <span>{t('home.community.command')}</span>
+                <ArrowRight aria-hidden className='size-3.5'/>
+              </Link>
+              <a
+                href={youtubeWatchUrl(video.id)}
+                target='_blank'
+                rel='noopener noreferrer'
+                className='inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-white sm:min-h-9'
+              >
+                <span>{t('home.community.watch')}</span>
+                <ArrowUpRight aria-hidden className='size-3.5'/>
+              </a>
+            </div>
+            <p className='mt-1 text-xs text-subtle'>{t('home.community.note')}</p>
+          </div>
         </div>
       </section>
     </>

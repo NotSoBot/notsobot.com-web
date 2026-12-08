@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity="0.3"/></filter><filter id="c" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.45"/></filter><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#4b3f72"/>
+    <circle cx="430" cy="70" r="180" fill="#5a4d86"/>
+    <g filter="url(#s)"><rect x="64" y="96" width="384" height="320" rx="44" fill="#1b1c20"/></g>
+    <rect x="64" y="96" width="384" height="320" rx="44" fill="none" stroke="#2b2d33" stroke-width="4"/>
+    <!-- the two bowers leaning together over the turned card: a jack of hearts and a jack of diamonds -->
+    <g filter="url(#c)">
+      <rect x="204" y="176" width="104" height="146" rx="12" fill="#f6f2e8" opacity="0.55"/>
+      <g transform="rotate(-14 200 268)">
+        <rect x="136" y="160" width="112" height="160" rx="12" fill="#f6f2e8"/>
+        <text x="150" y="204" font-family="sans-serif" font-weight="700" font-size="38" fill="#c42a38">J</text>
+        <path transform="translate(168 236) scale(2)" d="M12 20.8 4.1 11.75A4.5 4.5 0 1 1 12 7.44a4.5 4.5 0 1 1 7.9 4.31Z" fill="#c42a38"/>
+      </g>
+      <g transform="rotate(14 312 268)">
+        <rect x="264" y="160" width="112" height="160" rx="12" fill="#f6f2e8" stroke="#ffffff" stroke-width="6"/>
+        <text x="278" y="204" font-family="sans-serif" font-weight="700" font-size="38" fill="#c42a38">J</text>
+        <path transform="translate(296 236) scale(2)" d="M12 2.5 20.5 12 12 21.5 3.5 12Z" fill="#c42a38"/>
+      </g>
+    </g>
+  </g>
+</svg>

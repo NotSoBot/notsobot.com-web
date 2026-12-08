@@ -8,7 +8,9 @@ import { isOwner, useAuth } from '@/auth';
 import { formatPrefixCommandsEnd, prefixCommandsEnded } from '@/components/ui/PrefixSunsetNotice';
 import { NotSoPremiumIcon } from '@/components/ui/PremiumBadge';
 import { Hint } from '@/components/ui/Tooltip';
+import { YouTubeVideo } from '@/components/ui/YouTubeVideo';
 import { Routes } from '@/config';
+import { communityVideoFor } from '@/content/communityVideos';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { useI18n } from '@/i18n';
 import { CommandTypes, studioApiRequest, type CommandArgChoice, type CommandType } from '@/lib/api';
@@ -38,11 +40,13 @@ export function CommandDrawer({ entry, type, siblings, entries, totalRanked, sta
   onSelect: (entry: Entry, type?: CommandType) => void,
   onClose: () => void,
 }) {
-  const { t } = useI18n();
+  const { t, rich } = useI18n();
   const closeRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const { metadata } = entry.variants.find((variant) => variant.metadata.type === type) || entry.variants[0];
   const prefix = PREFIXES[metadata.type] ?? '';
+  // a video someone made with this command (magik's)
+  const fanVideo = communityVideoFor(entry.command.id);
 
   // the other commands counting toward the same limit, most used first. its other variants and context menus share it
   // too, but those are the same command (the tabs and "also available as")
@@ -174,6 +178,25 @@ export function CommandDrawer({ entry, type, siblings, entries, totalRanked, sta
                   command={entry.command}
                   example={(entry.command.preview_example) ? `${PREFIXES[CommandTypes.MENTION]}${entry.command.preview_example}` : null}
                 />
+              </Section>
+            ) : null}
+
+            {(fanVideo) ? (
+              <Section title={t('commands.drawer.fan_video')}>
+                <YouTubeVideo videoId={fanVideo.id} title={fanVideo.title} poster={fanVideo.poster}/>
+                <p className='mt-2 text-sm text-muted'>
+                  {rich(
+                    'commands.drawer.fan_video_credit',
+                    {
+                      author: (chunk) => (
+                        <a href={fanVideo.authorUrl} target='_blank' rel='noopener noreferrer' className='font-medium text-fg hover:text-white hover:underline'>
+                          {chunk}
+                        </a>
+                      ),
+                    },
+                    {author: fanVideo.author, title: fanVideo.title, year: fanVideo.year},
+                  )}
+                </p>
               </Section>
             ) : null}
 

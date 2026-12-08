@@ -116,13 +116,14 @@ function createMockGuildMusic(mode: string): GuildMusic {
 }
 
 // Dev-only interactive mock host for `/activity?mockChoice=1`
-// (`&empty=1`, `&dm=1`, `&notice=1`, `&count=1|2|3`, `&voice=1|idle|paused|readonly|loading`).
+// (`&empty=1`, `&dm=1`, `&crossServer=1`, `&notice=1`, `&count=1|2|3`, `&voice=1|idle|paused|tabletop|readonly|loading`).
 export function ActivityChoiceMockApp() {
   const params = new URLSearchParams(window.location.search);
   const empty = params.get('empty') === '1';
   const dm = params.get('dm') === '1';
+  const crossServer = params.get('crossServer') === '1';
   const hasNotice = params.get('notice') === '1';
-  const voiceMode = (!dm) ? params.get('voice') : null;
+  const voiceMode = params.get('voice');
   const count = Number(params.get('count') ?? (empty ? 0 : 2));
   const [ clicked, setClicked ] = useState<string | null>(null);
   const [ mockMusic, setMockMusic ] = useState<GuildMusic>(() => createMockGuildMusic(voiceMode ?? '1'));
@@ -153,7 +154,8 @@ export function ActivityChoiceMockApp() {
 
   const voiceMusic: VoiceMusicProps | null = (voiceMode) ? {
     channelName: 'Tavern Voice',
-    guildName: 'NotSoServer',
+    guildName: (crossServer) ? 'Campaign Server' : 'NotSoServer',
+    crossServer: dm || crossServer,
     music: (voiceMode === 'loading') ? null : mockMusic,
     loading: voiceMode === 'loading',
     fetchedAt,

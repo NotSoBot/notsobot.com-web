@@ -28,6 +28,17 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-12-08',
+    title: '31 new NotSoGames, Studio Editor template previews & render counts, and command fan videos',
+    items: [
+      {kind: 'new', text: '**31 new NotSoGames & guides**: **Patience**, **Letter Heap**, **Crossings**, **Chinese Checkers**, **Chinese Chess**, **Four Field Kono**, **Sungka**, **President**, **Big Two**, **Tien Len**, **Dou Dizhu**, **Rummy**, **Chinchón**, **Press Run**, **Whist**, **Spades**, **Hearts**, **Euchre**, **Truco**, **Cribbage**, **Scopa**, **Go Fish**, **Cheat**, **Palace**, **Spoons**, **War**, **Old Maid**, **Pai Gow**, **Teen Patti**, **Baccarat**, and **Andar Bahar** are now live across NotSoGames, the Discord Activity, `/games points`, and the guides (alongside new **Keyboard and gamepad** guide sections).'},
+      {kind: 'new', text: '**Command fan videos**: command drawers on `/commands` can now feature community fan videos (loaded from `youtube-nocookie.com` only when you press play).'},
+      {kind: 'improved', text: '**Studio Editor template previews & render counts (`notsostudio.com`)**: saved templates automatically render a private sample preview after every save, and the Template Hub now tracks full renders made by other people alongside unique users.'},
+      {kind: 'improved', text: '**Anywhere Voice Music & Tabletop Mixer in the Activity**: opening NotSoBot\'s Discord Activity from a DM, another server, or an App Channel now finds the voice channel you\'re in with NotSoBot automatically and updates live when you join one.'},
+      {kind: 'improved', text: '**Redesigned footer & language picker**: updated the site footer into categorized columns linking NotSoBot, NotSoGames, NotSoStudio, and NotSoCompany, and replaced the native language dropdown with a custom selector.'},
+    ],
+  },
+  {
     date: '2026-12-07',
     title: 'Haiku for NotSoAI, cleaner sentence mixes, and the Peg Solitaire guide',
     items: [

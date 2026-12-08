@@ -50,8 +50,11 @@ export interface HubTemplate {
   // how many visible steps it has
   step_count: number,
   inputs?: Array<EditorTemplateInput>,
-  // every use, `users` (unique people) is what it's ranked by
+  // documents started from it
   uses: number,
+  // full renders made with it (the editor's Render on a document that holds it, a `template` line in MediaScript),
+  // its owner's own not counted. `users` (unique people) is what it's ranked by
+  renders: number,
   // unix ms
   created: number,
   description: string | null,

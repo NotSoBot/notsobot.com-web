@@ -20,4 +20,10 @@ export const Home = {
   'home.destinations.premium.description': '24/7 music, bigger queues, AI memory & server perks.',
   'home.destinations.games.title': 'NotSoGames',
   'home.destinations.games.description': '30+ games in Discord voice & your browser.',
+
+  'home.community.title': 'From the community',
+  'home.community.credit': 'A fan video by <author>{author}</author> from {year}, made with the magik command.',
+  'home.community.command': 'See the magik command',
+  'home.community.watch': 'Watch on YouTube',
+  'home.community.note': 'Pressing play loads the video from YouTube.',
 } as const;

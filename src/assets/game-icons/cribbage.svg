@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity="0.3"/></filter><filter id="c" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.45"/></filter><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#6b4a2e"/>
+    <circle cx="430" cy="90" r="190" fill="#7a5636"/>
+    <!-- the slab with the peg board's street carved along its top: two lanes of holes in fives -->
+    <g filter="url(#s)"><rect x="56" y="96" width="400" height="330" rx="44" fill="#1b1c20"/></g>
+    <rect x="56" y="96" width="400" height="330" rx="44" fill="none" stroke="#2b2d33" stroke-width="4"/>
+    <rect x="84" y="124" width="344" height="104" rx="26" fill="#111215" stroke="#2b2d33" stroke-width="3"/>
+    <g fill="#2f3138">
+      <circle cx="116" cy="154" r="7"/><circle cx="146" cy="154" r="7"/><circle cx="176" cy="154" r="7"/><circle cx="206" cy="154" r="7"/><circle cx="236" cy="154" r="7"/>
+      <circle cx="276" cy="154" r="7"/><circle cx="306" cy="154" r="7"/><circle cx="336" cy="154" r="7"/><circle cx="366" cy="154" r="7"/><circle cx="396" cy="154" r="7"/>
+      <circle cx="116" cy="198" r="7"/><circle cx="146" cy="198" r="7"/><circle cx="176" cy="198" r="7"/><circle cx="206" cy="198" r="7"/><circle cx="236" cy="198" r="7"/>
+      <circle cx="276" cy="198" r="7"/><circle cx="306" cy="198" r="7"/><circle cx="336" cy="198" r="7"/><circle cx="366" cy="198" r="7"/><circle cx="396" cy="198" r="7"/>
+    </g>
+    <!-- two pegs: a square one on its corner in the far lane, a round one ahead in the near lane -->
+    <g filter="url(#c)">
+      <rect x="191" y="139" width="30" height="30" rx="5" transform="rotate(45 206 154)" fill="#c9734f"/>
+      <circle cx="336" cy="198" r="17" fill="#ece5d3"/>
+    </g>
+    <!-- a seven and an eight laid under it: fifteen -->
+    <g filter="url(#c)">
+      <rect x="150" y="262" width="96" height="134" rx="12" fill="#f6f2e8"/>
+      <rect x="266" y="252" width="96" height="134" rx="12" fill="#f6f2e8"/>
+    </g>
+    <g font-family="sans-serif" font-weight="800" font-size="64" text-anchor="middle">
+      <text x="198" y="352" fill="#1d1f24">7</text><text x="314" y="342" fill="#c42a38">8</text>
+    </g>
+  </g>
+</svg>

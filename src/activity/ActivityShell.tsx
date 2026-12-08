@@ -99,6 +99,8 @@ const STATUS_SCOPES: Array<'identify' | typeof PROFILE_STATUS_SCOPE> = [...SCOPE
 
 // how long a half's frame stays loaded, hidden, after they leave it (`GamesFrame`, `StudioFrame`, ./keptFrame)
 const FRAME_KEEP = 5 * 60 * 1000;
+const VOICE_RECHECK_COOLDOWN_MS = 4 * 1000;
+const VOICE_RECHECK_INTERVAL_MS = 15 * 1000;
 
 
 // The server's dashboard pages (the mode choice's Server settings) and your own (Your settings), only downloaded when
@@ -572,12 +574,16 @@ function ActivityScreens() {
   const studioFrameRef = useCallback((element: HTMLIFrameElement | null) => {
     frameElements.current.studio = element;
   }, []);
-  // the server as they see it on the dashboard: `activityGuild` lets any guild member open the server's Music panel
-  // from a voice channel, while `settingsGuild` keeps the mode choice's footer `Server settings` button gated to
-  // servers where they have at least one editable permission (`PRODUCT.md`). Asked once after startup, non-blocking
+  // the server as they see it on the dashboard: `activityGuild` lets any guild member open the launch server's
+  // `Server settings` when editable, while `voiceGuild` resolves the voice channel's server (which may differ from the
+  // launch server — e.g. DMs, Group DMs, or another server). Asked non-blocking right after startup.
   const setupGuildId = setup?.guildId ?? null;
   const setupVoiceChannel = setup?.voiceChannel ?? null;
+  const voiceGuildId = setupVoiceChannel?.guild_id ?? setupGuildId;
   const [ activityGuild, setActivityGuild ] = useState<UserGuild | null>(null);
+  const [ voiceGuild, setVoiceGuild ] = useState<UserGuild | null>(null);
+  const lastVoiceCheckAtRef = useRef(0);
+  const voiceCheckingRef = useRef(false);
   useEffect(() => {
     if (!setupGuildId) {
       setActivityGuild(null);
@@ -593,10 +599,107 @@ function ActivityScreens() {
       alive = false;
     };
   }, [setupGuildId, token]);
+  useEffect(() => {
+    if (!voiceGuildId || voiceGuildId === setupGuildId) {
+      setVoiceGuild(null);
+      return;
+    }
+    let alive = true;
+    createActivityRequest(token.get)<UserGuild>(`/users/@me/guilds/${pathId(voiceGuildId)}`).then((guild) => {
+      if (alive) {
+        setVoiceGuild(guild);
+      }
+    }).catch((error) => console.warn('[editor activity] voice server lookup failed', error));
+    return () => {
+      alive = false;
+    };
+  }, [voiceGuildId, setupGuildId, token]);
+  useEffect(() => {
+    if (!setup) {
+      return;
+    }
+    const dynamicMusicGuild = (voiceGuildId && voiceGuildId !== setupGuildId) ? voiceGuildId : null;
+    setup.room.setMusicGuild(dynamicMusicGuild);
+  }, [setup, voiceGuildId, setupGuildId]);
+  useEffect(() => {
+    if (!setup || phase.kind !== 'choice') {
+      return;
+    }
+    let alive = true;
+    let activeController: AbortController | null = null;
+    const recheckVoice = (force: boolean) => {
+      if (!alive || voiceCheckingRef.current) {
+        return;
+      }
+      if (!force && Date.now() - lastVoiceCheckAtRef.current < VOICE_RECHECK_COOLDOWN_MS) {
+        return;
+      }
+      voiceCheckingRef.current = true;
+      const controller = new AbortController();
+      activeController = controller;
+      api.activityVoice(setup.instanceId, controller.signal).then(({ voice_channel }) => {
+        if (!alive || controller.signal.aborted) {
+          return;
+        }
+        lastVoiceCheckAtRef.current = Date.now();
+        const next = (voice_channel && typeof voice_channel.id === 'string') ? voice_channel : null;
+        setSetup((current) => {
+          if (!current) {
+            return current;
+          }
+          const prev = current.voiceChannel;
+          if (
+            (prev?.id ?? null) === (next?.id ?? null)
+            && (prev?.name ?? null) === (next?.name ?? null)
+            && (prev?.guild_id ?? null) === (next?.guild_id ?? null)
+          ) {
+            return current;
+          }
+          return {...current, voiceChannel: next};
+        });
+      }).catch((error) => {
+        if (!controller.signal.aborted) {
+          console.warn('[editor activity] voice channel recheck failed', error);
+        }
+      }).finally(() => {
+        if (activeController === controller) {
+          activeController = null;
+        }
+        voiceCheckingRef.current = false;
+      });
+    };
+    recheckVoice(false);
+    const onFocus = () => recheckVoice(false);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        recheckVoice(false);
+      }
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    const interval = window.setInterval(() => {
+      if (document.visibilityState !== 'hidden') {
+        recheckVoice(false);
+      }
+    }, VOICE_RECHECK_INTERVAL_MS);
+    return () => {
+      alive = false;
+      activeController?.abort();
+      voiceCheckingRef.current = false;
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.clearInterval(interval);
+    };
+  }, [setup, phase.kind, api]);
   const settingsGuild = (activityGuild && Object.values(activityGuild.editable).some(Boolean)) ? activityGuild : null;
+  const activeVoiceGuild = (!setupVoiceChannel || !voiceGuildId)
+    ? null
+    : (voiceGuildId === setupGuildId)
+      ? activityGuild
+      : (voiceGuild?.id === voiceGuildId ? voiceGuild : null);
   const voiceMusic = useActivityVoiceMusic({
-    enabled: phase.kind === 'choice' && Boolean(setupVoiceChannel) && Boolean(activityGuild),
-    guildId: activityGuild?.id ?? null,
+    enabled: phase.kind === 'choice' && Boolean(setupVoiceChannel) && Boolean(voiceGuildId),
+    guildId: voiceGuildId,
     request: createActivityRequest(token.get),
   });
 
@@ -1124,6 +1227,7 @@ function ActivityScreens() {
         const surface = (typeof context.launch?.surface === 'string') ? context.launch.surface : null;
         const joinedUserId = (typeof context.launch?.joined_user_id === 'string') ? context.launch.joined_user_id : null;
         const voiceChannel = (context.voice_channel && typeof context.voice_channel.id === 'string') ? context.voice_channel : null;
+        lastVoiceCheckAtRef.current = Date.now();
         setSetup({instanceId, guildId: context.guild_id, voiceChannel, room, lobbies: context.lobbies, hasLobbies: () => lobbyIds.size > 0, joinedUserId, enterRoom, owner: context.owner, openExternal});
         // The halves' way into this page (./shell.ts, the contract with notsogames.com-web and notsostudio.com-web): each
         // lives in an iframe (/games/, /studio/) and uses this page's SDK, socket and token instead of a handshake of its
@@ -1261,7 +1365,7 @@ function ActivityScreens() {
 
         const hasPendingJoin = Boolean(pendingJoin);
         const restorable = loadRestorableActivityPage({scope, stamp, hasPendingJoin}, bootAt);
-        const restoredPhase = (restorable) ? phaseOfSavedPage(restorable.page, context.guild_id ?? null) : null;
+        const restoredPhase = (restorable) ? phaseOfSavedPage(restorable.page, context.guild_id ?? null, voiceChannel?.guild_id ?? null) : null;
         restored = Boolean(restorable && restoredPhase);
         if (restorable && restoredPhase) {
           activityLog.add('startup', `restored page ${restoredPhase.kind} (${restorable.matchedBy}, ${Math.max(0, Math.round(restorable.ageMs / 1000))}s old)`);
@@ -1426,18 +1530,19 @@ function ActivityScreens() {
             }}
             onYourSettings={() => setPhase({kind: 'user_settings'})}
             server={(settingsGuild) ? {guild: settingsGuild, onOpen: () => setPhase({kind: 'server_settings', guildId: settingsGuild.id})} : null}
-            voiceMusic={(setupVoiceChannel && activityGuild) ? {
+            voiceMusic={(setupVoiceChannel && activeVoiceGuild) ? {
               channelName: setupVoiceChannel.name,
-              guildName: activityGuild.name,
+              guildName: activeVoiceGuild.name,
+              crossServer: activeVoiceGuild.id !== setupGuildId,
               music: voiceMusic.music,
               loading: voiceMusic.loading,
               fetchedAt: voiceMusic.fetchedAt,
               busyAction: voiceMusic.busyAction,
               error: voiceMusic.error,
-              editable: activityGuild.editable.music,
+              editable: activeVoiceGuild.editable.music,
               onControl: voiceMusic.control,
-              onOpen: () => setPhase({kind: 'server_settings', guildId: activityGuild.id, initialTab: 'music'}),
-              onOpenTabletop: () => setPhase({kind: 'server_settings', guildId: activityGuild.id, initialTab: 'music', initialMusicView: 'tabletop'}),
+              onOpen: () => setPhase({kind: 'server_settings', guildId: activeVoiceGuild.id, initialTab: 'music'}),
+              onOpenTabletop: () => setPhase({kind: 'server_settings', guildId: activeVoiceGuild.id, initialTab: 'music', initialMusicView: 'tabletop'}),
             } : null}
           />
         );
@@ -1447,7 +1552,7 @@ function ActivityScreens() {
             {(ServerSettingsScreen) => (
               <ServerSettingsScreen
                 guildId={phase.guildId}
-                guild={(activityGuild?.id === phase.guildId) ? activityGuild : null}
+                guild={(activityGuild?.id === phase.guildId) ? activityGuild : (voiceGuild?.id === phase.guildId) ? voiceGuild : null}
                 initialTab={phase.initialTab}
                 initialMusicView={phase.initialMusicView}
                 initialPath={phase.initialPath}

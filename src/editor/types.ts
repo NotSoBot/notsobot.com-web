@@ -249,6 +249,7 @@ export interface EditorJob {
 export interface EditorActivityVoiceChannel {
   id: string,
   name: string,
+  guild_id?: string | null,
 }
 
 export interface EditorActivityContext {

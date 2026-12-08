@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity="0.3"/></filter><filter id="c" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.45"/></filter><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#1f2f4f"/>
+    <circle cx="430" cy="70" r="180" fill="#2b4066"/>
+    <g filter="url(#s)"><rect x="64" y="96" width="384" height="320" rx="44" fill="#1b1c20"/></g>
+    <rect x="64" y="96" width="384" height="320" rx="44" fill="none" stroke="#2b2d33" stroke-width="4"/>
+    <!-- the compass: four card wells round the middle, a trick laid in them, the winning ace ringed -->
+    <g fill="#101114">
+      <rect x="216" y="112" width="80" height="112" rx="10"/>
+      <rect x="216" y="288" width="80" height="112" rx="10"/>
+      <rect x="112" y="200" width="80" height="112" rx="10"/>
+      <rect x="320" y="200" width="80" height="112" rx="10"/>
+    </g>
+    <g filter="url(#c)">
+      <rect x="216" y="112" width="80" height="112" rx="10" fill="#f6f2e8"/>
+      <text x="228" y="150" font-family="sans-serif" font-weight="700" font-size="34" fill="#1d1f24">9</text>
+      <rect x="112" y="200" width="80" height="112" rx="10" fill="#f6f2e8"/>
+      <text x="124" y="238" font-family="sans-serif" font-weight="700" font-size="34" fill="#1d1f24">K</text>
+      <rect x="320" y="200" width="80" height="112" rx="10" fill="#f6f2e8"/>
+      <text x="332" y="238" font-family="sans-serif" font-weight="700" font-size="34" fill="#c42a38">4</text>
+      <rect x="216" y="288" width="80" height="112" rx="10" fill="#f6f2e8" stroke="#ffffff" stroke-width="6"/>
+      <text x="228" y="326" font-family="sans-serif" font-weight="700" font-size="34" fill="#1d1f24">A</text>
+    </g>
+    <g fill="#1d1f24">
+      <path transform="translate(238 160) scale(1.5)" d="M12 2.6 19.9 11.65A4.5 4.5 0 1 1 12 15.96a4.5 4.5 0 1 1-7.9-4.31ZM11.1 14.2h1.8l3 7.1H8.1Z"/>
+      <path transform="translate(134 248) scale(1.5)" d="M12 2.6 19.9 11.65A4.5 4.5 0 1 1 12 15.96a4.5 4.5 0 1 1-7.9-4.31ZM11.1 14.2h1.8l3 7.1H8.1Z"/>
+      <path transform="translate(238 336) scale(1.5)" d="M12 2.6 19.9 11.65A4.5 4.5 0 1 1 12 15.96a4.5 4.5 0 1 1-7.9-4.31ZM11.1 14.2h1.8l3 7.1H8.1Z"/>
+    </g>
+    <path transform="translate(342 248) scale(1.5)" d="M12 20.8 4.1 11.75A4.5 4.5 0 1 1 12 7.44a4.5 4.5 0 1 1 7.9 4.31Z" fill="#c42a38"/>
+  </g>
+</svg>

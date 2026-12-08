@@ -105,6 +105,8 @@ export const Commands = {
   'commands.ratelimit_group.other': 'Shared Commands',
   'commands.ratelimit_group.search': 'Search',
   'commands.drawer.credits': 'Made by',
+  'commands.drawer.fan_video': 'Fan video',
+  'commands.drawer.fan_video_credit': '{title} by <author>{author}</author>, {year}. Pressing play loads it from YouTube.',
 
   'commands.preview.made_with': 'Made with <code>{example}</code>',
   'commands.preview.before': 'Before',

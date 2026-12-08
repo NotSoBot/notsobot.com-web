@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity="0.3"/></filter><filter id="c" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.45"/></filter><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#3b6b4a"/>
+    <circle cx="80" cy="440" r="190" fill="#457a56"/>
+    <g filter="url(#s)"><rect x="64" y="96" width="384" height="320" rx="44" fill="#1b1c20"/></g>
+    <rect x="64" y="96" width="384" height="320" rx="44" fill="none" stroke="#2b2d33" stroke-width="4"/>
+    <!-- a run laid down: 7, 8, 9 of hearts, overlapped, with the meld's bar under it -->
+    <g filter="url(#c)">
+      <g transform="translate(108 132)"><rect width="104" height="146" rx="11" fill="#f6f2e8"/><text x="12" y="40" font-family="sans-serif" font-weight="700" font-size="36" fill="#c42a38">7</text></g>
+      <g transform="translate(168 132)"><rect width="104" height="146" rx="11" fill="#f6f2e8"/><text x="12" y="40" font-family="sans-serif" font-weight="700" font-size="36" fill="#c42a38">8</text></g>
+      <g transform="translate(228 132)"><rect width="104" height="146" rx="11" fill="#f6f2e8"/><text x="12" y="40" font-family="sans-serif" font-weight="700" font-size="36" fill="#c42a38">9</text>
+        <path transform="translate(34 70) scale(1.6)" d="M12 21s-7.5-4.6-9.4-9.1C1.3 8.6 3.3 5 6.8 5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.5 0 5.5 3.6 4.2 6.9C19.5 16.4 12 21 12 21Z" fill="#c42a38"/></g>
+    </g>
+    <rect x="116" y="292" width="208" height="10" rx="5" fill="#5fbf7f"/>
+    <!-- the card being drawn off the stock, face down -->
+    <g filter="url(#c)" transform="translate(338 248) rotate(10)">
+      <rect width="84" height="118" rx="10" fill="#2f5a3d"/>
+      <rect x="8" y="8" width="68" height="102" rx="7" fill="none" stroke="#5fbf7f" stroke-width="4"/>
+    </g>
+  </g>
+</svg>

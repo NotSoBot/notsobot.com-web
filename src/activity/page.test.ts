@@ -172,6 +172,17 @@ describe('phaseOfSavedPage', () => {
       guildId: '123',
       initialPath: '/dashboard/servers/123/music',
     });
+    expect(phaseOfSavedPage({kind: 'server_settings', guildId: '123', path: '/dashboard/servers/123/music?view=tabletop'}, null, '123')).toEqual({
+      kind: 'server_settings',
+      guildId: '123',
+      initialPath: '/dashboard/servers/123/music?view=tabletop',
+    });
+    expect(phaseOfSavedPage({kind: 'server_settings', guildId: '123', path: '/dashboard/servers/123/music?view=tabletop'}, '999', '123')).toEqual({
+      kind: 'server_settings',
+      guildId: '123',
+      initialPath: '/dashboard/servers/123/music?view=tabletop',
+    });
+    expect(phaseOfSavedPage({kind: 'server_settings', guildId: '123'}, '999', '888')).toBeNull();
     expect(phaseOfSavedPage({kind: 'server_settings', guildId: '123'}, '999')).toBeNull();
     expect(phaseOfSavedPage({kind: 'server_settings', guildId: '123'}, null)).toBeNull();
     expect(phaseOfSavedPage({kind: 'user_settings', path: '/dashboard/premium'}, null)).toEqual({kind: 'user_settings', initialPath: undefined});

@@ -107,6 +107,8 @@ export const Commands: Record<keyof typeof English, string> = {
   'commands.ratelimit_group.other': 'Comandos compartidos',
   'commands.ratelimit_group.search': 'Búsqueda',
   'commands.drawer.credits': 'Hecho por',
+  'commands.drawer.fan_video': 'Video de la comunidad',
+  'commands.drawer.fan_video_credit': '{title} de <author>{author}</author>, {year}. Al reproducirlo se carga desde YouTube.',
 
   'commands.preview.made_with': 'Hecho con <code>{example}</code>',
   'commands.preview.before': 'Antes',

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity="0.3"/></filter><filter id="c" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.45"/></filter><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#2f5d8a"/>
+    <circle cx="430" cy="70" r="180" fill="#3a6c9c"/>
+    <g filter="url(#s)"><rect x="64" y="96" width="384" height="320" rx="44" fill="#1b1c20"/></g>
+    <rect x="64" y="96" width="384" height="320" rx="44" fill="none" stroke="#2b2d33" stroke-width="4"/>
+    <!-- the table well cut into the slab -->
+    <rect x="96" y="150" width="320" height="220" rx="30" fill="#101114"/>
+    <!-- a five-card hand fanned, the 2 of spades played over it -->
+    <g filter="url(#c)" transform="translate(120 190) rotate(-14)">
+      <rect y="5" width="110" height="154" rx="12" fill="#bdb4a2"/>
+      <rect width="110" height="154" rx="12" fill="#f6f2e8"/>
+      <text x="14" y="46" font-family="sans-serif" font-weight="700" font-size="40" fill="#1d1f24">9</text>
+      <path transform="translate(29.0 67.0) scale(2.2)" d="M12 3a4 4 0 0 1 3.6 5.7A4 4 0 1 1 13 15.5l1.5 5.5h-5l1.5-5.5a4 4 0 1 1-2.6-6.8A4 4 0 0 1 12 3Z" fill="#1d1f24"/>
+    </g>
+    <g filter="url(#c)" transform="translate(168 176) rotate(-6)">
+      <rect y="5" width="110" height="154" rx="12" fill="#bdb4a2"/>
+      <rect width="110" height="154" rx="12" fill="#f6f2e8"/>
+      <text x="14" y="46" font-family="sans-serif" font-weight="700" font-size="40" fill="#c42a38">10</text>
+      <path transform="translate(29.0 67.0) scale(2.2)" d="M12 2 20 12 12 22 4 12Z" fill="#c42a38"/>
+    </g>
+    <g filter="url(#c)" transform="translate(216 172) rotate(2)">
+      <rect y="5" width="110" height="154" rx="12" fill="#bdb4a2"/>
+      <rect width="110" height="154" rx="12" fill="#f6f2e8"/>
+      <text x="14" y="46" font-family="sans-serif" font-weight="700" font-size="40" fill="#c42a38">J</text>
+      <path transform="translate(29.0 67.0) scale(2.2)" d="M12 20.8 4.1 11.75A4.5 4.5 0 1 1 12 7.44a4.5 4.5 0 1 1 7.9 4.31Z" fill="#c42a38"/>
+    </g>
+    <g filter="url(#c)" transform="translate(262 150) rotate(10)">
+      <rect y="5" width="130" height="182" rx="12" fill="#bdb4a2"/>
+      <rect width="130" height="182" rx="12" fill="#f6f2e8"/>
+      <text x="14" y="46" font-family="sans-serif" font-weight="700" font-size="40" fill="#1d1f24">2</text>
+      <path transform="translate(39.0 81.0) scale(2.2)" d="M12 2.6 19.9 11.65A4.5 4.5 0 1 1 12 15.96a4.5 4.5 0 1 1-7.9-4.31ZM11.1 14.2h1.8l3 7.1H8.1Z" fill="#1d1f24"/>
+    </g>
+  </g>
+</svg>

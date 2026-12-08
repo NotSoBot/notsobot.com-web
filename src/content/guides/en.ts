@@ -197,6 +197,16 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'tip', text: 'Want rounds with friends instead? **Open in Activity** takes the game into a room.'},
           ],
         },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'When you type the answer, write the country and press **Enter**. With four choices, press **1** to **4**, or move with the arrow keys and press **Enter** or **Space**.'},
+              {label: 'Gamepad', value: 'This game has no gamepad controls yet.'},
+            ]},
+          ],
+        },
       ],
     },
 
@@ -311,6 +321,16 @@ export const GUIDES_ENGLISH: GuideBook = {
             ]},
           ],
         },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'Type a word and the grid lights up its path. **Enter** sends it, **Backspace** takes a letter off and **Escape** clears it.'},
+              {label: 'Gamepad', value: 'This game has no gamepad controls yet.'},
+            ]},
+          ],
+        },
       ],
     },
 
@@ -343,7 +363,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'playing',
           title: 'Dropping discs',
           blocks: [
-            {kind: 'text', text: 'On your turn, tap anywhere in a column (or click it) and your disc falls to the lowest empty well in it. With a mouse, your disc waits above the column you point at. On a keyboard, **Tab** moves between columns and **Enter** drops.'},
+            {kind: 'text', text: 'On your turn, tap anywhere in a column (or click it) and your disc falls to the lowest empty well in it. With a mouse, your disc waits above the column you point at. On a keyboard, **Left** and **Right** move between columns and **Enter** drops.'},
             {kind: 'text', text: 'Your disc is shown on your name at the top: cream with a ring, or red-brown with a dot. Whose turn it is lights up there, with their clock under it.'},
             {kind: 'tip', text: '**Give up**, the flag at the top of the screen (on a phone, in the ⋮ menu; on a gamepad, **Start**), ends the match as a loss for you. It asks first, in a box with **Keep playing**.'},
           ],
@@ -401,6 +421,16 @@ export const GUIDES_ENGLISH: GuideBook = {
               'A room has two seats. Everyone else watches the match live.',
               'When the match ends, a win adds **12** to your [game points](guide:game-points), a tie **6** and a loss **3**. A match that ends in fewer than 8 moves adds none, but still counts in your record. So does a match against a guest (someone playing without signing in): no points for either player, and the signed-in player’s record still counts it.',
               'If the room’s creator or a moderator removes a player mid-match, the other player wins, and nobody gets points for it. The removed player gets no record for it either. You can’t remove your own opponent: give up or close the room instead.',
+            ]},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: '**Left** and **Right** move between columns, **Home** and **End** jump to the first and last, and **Enter** or **Space** drops your disc.'},
+              {label: 'Gamepad', value: '**Start** is **Give up**, which asks first. Nothing else is on the gamepad yet.'},
             ]},
           ],
         },
@@ -582,6 +612,16 @@ export const GUIDES_ENGLISH: GuideBook = {
             ]},
           ],
         },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'The arrow keys move between your pits, **Home** and **End** jump to the first and last one you can sow, and **Enter** or **Space** sows.'},
+              {label: 'Gamepad', value: 'The d-pad or left stick moves between your pits and **A** sows. **Start** is **Give up**, which asks first.'},
+            ]},
+          ],
+        },
       ],
     },
     'spill': {
@@ -696,6 +736,16 @@ export const GUIDES_ENGLISH: GuideBook = {
               'A room has up to four seats. Everyone else watches the match live.',
               'With two players, a win adds **12** to your [game points](guide:game-points), a tie **6** and a loss **3**. With three, **12**, **8** and **3** by place; with four, **12**, **9**, **6** and **3**. Players tied for a place share the better one, and a match where everyone ties gives **6** each. A match that ends in fewer than 8 moves adds none, but still counts in your record. So does a match with a guest in any seat (someone playing without signing in): nobody gets points, and the signed-in players’ records still count it.',
               'If the room’s creator or a moderator removes a player mid-match, that player is out, and nobody gets points for the match. You can’t remove a player you’re playing against: give up or close the room instead.',
+            ]},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: '**Left** and **Right** walk the colours, **Home** and **End** jump to the first and last, and **Enter** or **Space** picks one.'},
+              {label: 'Gamepad', value: 'The d-pad or left stick walks the colours and **A** picks one. **Start** is **Give up**, which asks first.'},
             ]},
           ],
         },
@@ -853,6 +903,16 @@ export const GUIDES_ENGLISH: GuideBook = {
               'A room has up to six seats. Everyone else watches the match live, without seeing anyone’s hand.',
               'With two players, not being the fool adds **12** to your [game points](guide:game-points) and the fool gets **3**; a draw gives **6** each. With three or more, places run from **12** for going out first down to **3** for the fool. A match that ends in fewer than 8 moves adds none, but still counts in your record.',
               'Your Durak record counts your places, the times you were the fool, went out first, beat off a bout as the defender and sent it on, and your longest run of matches without the cap.',
+            ]},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: '**Tab** reaches your hand and the arrow keys walk it. **Enter** or **Space** lifts a card and a second press plays it; when it beats more than one card, that press moves to the ringed cards. **Escape** puts a lifted card back. **T** takes and **D** is Done.'},
+              {label: 'Gamepad', value: '**Start** is **Give up**, which asks first. Nothing else is on the gamepad yet.'},
             ]},
           ],
         },
@@ -1062,6 +1122,16 @@ export const GUIDES_ENGLISH: GuideBook = {
             ]},
           ],
         },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: '**Tab** reaches your hand and the arrow keys walk it. **Enter** or **Space** lifts a card and a second press plays it; **Escape** puts it back. **D** draws, **P** passes, **L** is Last card and **C** catches. To pick a colour, press **1** to **4**, or use the arrow keys and Enter.'},
+              {label: 'Gamepad', value: 'The d-pad or left stick moves, **A** presses and **B** goes back. Up and down move between your hand and the buttons. **Start** is **Give up**, which asks first.'},
+            ]},
+          ],
+        },
       ],
     },
     'dominoes': {
@@ -1244,6 +1314,16 @@ export const GUIDES_ENGLISH: GuideBook = {
               'A room has up to four seats. Everyone else watches the match live, without seeing anyone’s hand.',
               'With two players or teams, first place adds **12** to your [game points](guide:game-points) and second **3**. With three or four, places run from **12** for first down to **3** for the last. A match with fewer than 6 tiles played adds none, but still counts in your record.',
               'Your Dominoes record counts your places, the hands you won, the times you went out, the blocked hands you won, your All Fives points and best scoring play, and your team wins.',
+            ]},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: '**Left** and **Right** walk your hand. **Enter** or **Space** lifts a tile and a second press plays it; when it fits both ends, choose the end with Left and Right, then Enter. **Escape** puts a lifted tile back. **D** draws and **P** passes.'},
+              {label: 'Gamepad', value: 'The d-pad or left stick moves, **A** presses and **B** goes back. Up and down move between your hand and the buttons. **Start** is **Give up**, which asks first.'},
             ]},
           ],
         },
@@ -1478,6 +1558,16 @@ export const GUIDES_ENGLISH: GuideBook = {
               'A room has up to four seats. Everyone else watches the match live, without seeing anyone’s rack.',
               'With two players, first place adds **12** to your [game points](guide:game-points) and second **3**. With three or four, places run from **12** for first down to **3** for the last. A match with fewer than 8 draws and throws adds none, but still counts in your record.',
               'Your Okey record counts your places, the hands you finished, your okey finishes and seven pairs finishes, the times you showed the indicator and your fastest finish in turns.',
+            ]},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'The arrow keys walk the shelves of your rack, and **Home** and **End** jump to a shelf’s ends. **Enter** or **Space** lifts a tile and drops it in the slot you move to; **Escape** puts it back. **D** draws from the centre, **L** takes the left tile, **T** throws the lifted tile, **F** finishes with it and **S** shows the indicator.'},
+              {label: 'Gamepad', value: 'The d-pad or left stick moves, **A** presses and **B** puts a tile back. **Start** is **Give up**, which asks first.'},
             ]},
           ],
         },
@@ -1776,6 +1866,16 @@ export const GUIDES_ENGLISH: GuideBook = {
             ]},
           ],
         },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'The arrow keys move between squares, **Enter** or **Space** picks up a piece and puts it down, and **Escape** puts it back.'},
+              {label: 'Gamepad', value: 'The d-pad moves between squares, **A** picks up a piece and puts it down, and **B** puts it back. **Start** is **Give up**, which asks first.'},
+            ]},
+          ],
+        },
       ],
     },
     'chess': {
@@ -1899,6 +1999,16 @@ export const GUIDES_ENGLISH: GuideBook = {
               'Each room has two player seats; additional visitors watch live.',
               'The host can fill an empty seat with a NotSoBot (Easy or Normal); games against a NotSoBot add no game points.',
               'A win adds 12 to your [game points](guide:game-points), a draw 6, and a loss 3. Matches under 10 plies add no points but still count in your stats.',
+            ]},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'The arrow keys move between squares, **Enter** or **Space** picks up a piece and puts it down, and **Escape** cancels. When a pawn promotes, **Up** and **Down** choose the piece.'},
+              {label: 'Gamepad', value: 'The d-pad or left stick moves between squares, **A** picks up a piece and puts it down, and **B** cancels. **Start** is **Give up**, which asks first.'},
             ]},
           ],
         },
@@ -2059,6 +2169,16 @@ export const GUIDES_ENGLISH: GuideBook = {
             ]},
           ],
         },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: '**Left** and **Right** (or **A** and **D**) aim. Hold **Space** or **Enter** to charge and let go to throw; **Escape** cancels the charge. **R** is Rerack and **I** calls Island. When picking a cup, Left and Right move between cups and Enter or Space chooses.'},
+              {label: 'Gamepad', value: 'The left stick or d-pad aims. Hold **A** to charge and let go to throw. **Y** is Rerack and **X** calls Island. When picking a cup, the stick moves, **A** chooses and **B** stops. **Start** is **Give up**, which asks first.'},
+            ]},
+          ],
+        },
       ],
     },
     'dots-and-boxes': {
@@ -2184,6 +2304,16 @@ export const GUIDES_ENGLISH: GuideBook = {
               'A room has up to four seats. Everyone else watches the match live.',
               'With two players, a win adds **12** to your [game points](guide:game-points), a tie **6** and a loss **3**. With three, **12**, **8** and **3** by place; with four, **12**, **9**, **6** and **3**. Players tied for a place share the better one, and a match where everyone ties gives **6** each. A match with under half the board’s lines drawn adds none, but still counts in your record. So does a match with a guest in any seat (someone playing without signing in): nobody gets points, and the signed-in players’ records still count it.',
               'If the room’s creator or a moderator removes a player mid-match, that player is out, and nobody gets points for the match. You can’t remove a player you’re playing against: give up or close the room instead.',
+            ]},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'The arrow keys move between the gaps, **Enter** or **Space** draws a line, and **Home** jumps to a box you can close.'},
+              {label: 'Gamepad', value: 'The d-pad or left stick moves between the gaps and **A** draws. **Start** is **Give up**, which asks first.'},
             ]},
           ],
         },
@@ -2332,6 +2462,16 @@ export const GUIDES_ENGLISH: GuideBook = {
             ]},
           ],
         },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'The arrow keys aim, **Enter** or **Space** fires and **Tab** moves between the grids. In a Salvo room, **F** fires the salvo. While placing, Enter or Space picks up a ship and drops it, **R** turns it, **S** shuffles and **Escape** puts a held ship back.'},
+              {label: 'Gamepad', value: 'The d-pad or left stick aims and **A** fires. On a narrow screen, **LB** and **RB** swap the grids. In a Salvo room, **X** fires the salvo. While placing, **Y** turns a ship and **X** shuffles. **Start** is **Give up**, which asks first.'},
+            ]},
+          ],
+        },
       ],
     },
     'darts': {
@@ -2369,7 +2509,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               {label: 'Flick (default)', value: 'Swipe upward toward the board. Your swipe angle aims left or right, and your swipe speed sets elevation and velocity.'},
               {label: 'Aim', value: 'Press on the board to bring up the sight, hold steady to let your hand settle, drag onto the segment you want, and let go to release.'},
             ]},
-            {kind: 'text', text: 'Switch between **Flick** and **Aim** anytime with the control under the board or in **Settings**. On a keyboard, arrow keys nudge aim and holding **Space** steadies and releases the dart.'},
+            {kind: 'text', text: 'Switch between **Flick** and **Aim** anytime with the control under the board or in **Settings**. The keys for each are under [Keyboard and gamepad](guide:darts#keys).'},
             {kind: 'tip', text: '**Give up** (the flag button, or **Start** on a controller) concedes the match after confirmation.'},
           ],
         },
@@ -2457,6 +2597,16 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'Win: **12**, tie: **6**, loss: **3** [game points](guide:game-points) when the match reaches at least **12 scored darts** against another human player. Games against NotSoBots or solo matches do not award points.'},
           ],
         },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'With **Flick**, **Left** and **Right** (or **A** and **D**) aim; hold **Space** or **Enter** to build power and let go to throw. With **Aim**, the arrow keys (or **WASD**) move the sight; hold Space or Enter to steady it and let go to throw. **Escape** cancels either.'},
+              {label: 'Gamepad', value: 'The left stick or d-pad aims (up and down too with **Aim**). Hold **A** and let go to throw. **Start** is **Give up**, which asks first.'},
+            ]},
+          ],
+        },
       ],
     },
     'star-cluster-ball': {
@@ -2495,7 +2645,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               {label: 'Flick', value: 'Swipe upward toward the cradles; your swipe angle sets the path and swipe speed sets power.'},
               {label: 'Top view (V)', value: 'Tap the view toggle under the score strip (or press V) to tilt down over the 21 pockets when eyeing tight gaps.'},
             ]},
-            {kind: 'text', text: 'On a keyboard, `←` / `→` shift your lane position, `↑` / `↓` adjust angle or press **Space** to release. Switch between **Sling** and **Flick** anytime below the board or in Settings.'},
+            {kind: 'text', text: 'On a keyboard, `←` / `→` shift your lane position, **Q** / **E** turn the angle, and you hold **Space** to charge and let go to roll. Switch between **Sling** and **Flick** anytime below the board or in Settings.'},
             {kind: 'tip', text: 'Hosts can set the **Aim guide** to **Short line** (default), **Full arc** (previews the gravity curve), or **Off**.'},
           ],
         },
@@ -2575,6 +2725,16 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Rooms & points',
           blocks: [
             {kind: 'text', text: 'Win: **12**, tie: **6**, loss: **3** [game points](guide:game-points) when at least **8 rolls** have been played against another human player. Global rooms against NotSoBots adjust points by difficulty; server bot games and offline solo add none.'},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: '**Left** and **Right** (or **A** and **D**) move you along your lane, and **Q** and **E** turn the angle. Hold **Space** or **Enter** to charge and let go to roll. **V** switches the camera.'},
+              {label: 'Gamepad', value: 'The left stick or d-pad moves you along your lane, and the right stick or **LB** and **RB** turn the angle. Hold **A** to charge and let go to roll. **Start** is **Give up**, which asks first.'},
+            ]},
           ],
         },
       ],
@@ -2696,6 +2856,16 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Rooms & points',
           blocks: [
             {kind: 'text', text: 'Standard room matches without bumpers award [game points](guide:game-points) by finishing place once at least **4 scored rolls** are played. Matches with **Bumpers** enabled or played offline solo award `0` points.'},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: '**Left** and **Right** (or **A** and **D**) move your starting board, **Up** and **Down** change the angle, and **Q** and **E** change the spin. Hold **Space** or **Enter** to charge and let go to roll. **V** switches the pin deck view.'},
+              {label: 'Gamepad', value: 'The left stick or d-pad moves your starting board, the right stick changes the angle, and **LB** and **RB** change the spin. Hold **A** to charge and let go to roll. **Start** is **Give up**, which asks first.'},
+            ]},
           ],
         },
       ],
@@ -2925,6 +3095,16 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'Room matches award [game points](guide:game-points) by your final score. Bingo\'s records track rounds won, blackouts, full houses, your fastest BINGO and your daub accuracy.'},
           ],
         },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'The arrow keys move over your card and **Space** or **Enter** daubs the square. **Tab** and **Shift+Tab** go to the next and previous card. **B** calls BINGO! and **C** opens the called board.'},
+              {label: 'Gamepad', value: 'The d-pad or left stick moves over your card and **A** daubs. **B** or **Y** calls BINGO!, **X** opens the called board, and **LB** and **RB** go to the previous and next card.'},
+            ]},
+          ],
+        },
       ],
     },
     'pool': {
@@ -3127,6 +3307,16 @@ export const GUIDES_ENGLISH: GuideBook = {
             ]},
           ],
         },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: '**Left** and **Right** aim, finely with **Shift**. Hold **Space** or **Enter** to charge and let go to shoot; **Escape** cancels. **S** opens spin, where the arrows move the cue tip and Space or Enter goes back. **P** moves the ball in hand: the arrows move it and Space or Enter puts it down. To call a pocket, press **1** to **6**, or **Up** and **Down**.'},
+              {label: 'Gamepad', value: 'The left stick or d-pad aims, and the right stick aims finely. Hold **A** to charge and let go to shoot; **B** cancels. **X** opens spin and **Y** picks the next pocket when calling. With ball in hand, **B** starts moving it and **A** puts it down. **Start** is **Give up**, which asks first.'},
+            ]},
+          ],
+        },
       ],
     },
     'mahjong': {
@@ -3242,6 +3432,16 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Rooms and game points',
           blocks: [
             {kind: 'text', text: 'All rooms seat 4 players (bots can fill open seats). Game points award **12 / 9 / 6 / 3** by finishing place when at least two human players sit at the table.'},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: '**Left** and **Right** move along your hand. **Enter** or **Space** picks a tile and a second press discards it; **Escape** lets it go. When a call is offered, **W** wins, **K** is Kong, **P** is Pung, **C** is Chow, and **Space** or **Escape** passes. On your turn, **W** wins on your own draw and **K** declares a Kong.'},
+              {label: 'Gamepad', value: 'On your turn, the d-pad or left stick moves, **A** presses and **B** goes back. **Start** is **Give up**, which asks first.'},
+            ]},
           ],
         },
       ],
@@ -3368,6 +3568,16 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Rooms and game points',
           blocks: [
             {kind: 'text', text: 'All rooms seat 4 players (bots can fill empty seats). Game points award **12 / 9 / 6 / 3** by finishing place when at least two human players sit at the table.'},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: '**Left** and **Right** move along your hand. **Enter** or **Space** picks a tile and a second press discards it; **Escape** lets it go. When a call is offered, **R** is Ron, **K** is Kan, **P** is Pon, **C** is Chi, and **Space** or **Escape** passes. On your turn, **T** is Tsumo, **R** turns Riichi on or off and **K** is Kan.'},
+              {label: 'Gamepad', value: 'On your turn, the d-pad or left stick moves, **A** presses and **B** goes back. **Start** is **Give up**, which asks first.'},
+            ]},
           ],
         },
       ],
@@ -3638,6 +3848,16 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'Each race pays by place: **10, 7, 5, 4, 3, 2, 1**. The race clock is the server’s, and a run faster than any person could type does not count. A race with two or more people earns [game points](guide:game-points).'},
           ],
         },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'Type the passage as it’s written. **Backspace** takes a letter back. Pasting is turned off.'},
+              {label: 'Gamepad', value: 'This game is played on a keyboard and has no gamepad controls.'},
+            ]},
+          ],
+        },
       ],
     },
     'hangman': {
@@ -3823,7 +4043,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               {label: 'Bankroll unlocks', value: 'Quarter $20, House Key $40, Metal Stylus $60, Squeegee $150, Brass Roller $350, Micro-Buffer $750, Gold Medallion $1,500. Zen and table play have every tool open.'},
               {label: 'Mats', value: 'Green Cutting Mat is free; Bodega Counter $50, Emerald Felt $150, Walnut Desk $350, Obsidian Slate $750 in Bankroll mode.'},
               {label: 'Dust & Barcode', value: 'Brush shavings off with **B** anytime. Rough tools (especially the House Key) scrubbed hard across the barcode can trigger a playful scuff warning; the ticket stays scannable and you never lose a real win.'},
-              {label: 'Keys', value: '**1–9** pick tools in dock order, **B** brush, **S** scan, **R** reveal rest, **N** next ticket, **K** Kiosk (solo only). **WASD** or the arrow keys move the scratch cursor and **Space** scratches; a gamepad stick plus A or RT works too.'},
+              {label: 'Keys', value: '**1–9** pick tools in dock order, **B** brush, **S** scan, **R** reveal rest, **N** next ticket, **K** Kiosk (solo only). The arrow keys move the scratch cursor, and holding **Space** while you move scratches; a gamepad stick plus A or RT works too.'},
             ]},
           ],
         },
@@ -3856,6 +4076,16 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Play cash & invites',
           blocks: [
             {kind: 'text', text: 'Scratch Offs uses pure in-game play money with zero real-money wagering and zero global game points. Use the invite button on the table sheet to bring friends in.'},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'The arrow keys move the scratch cursor, and holding **Space** while you move scratches. **1** to **9** pick a tool. **B** brushes the dust off, **S** scans the barcode, **R** reveals the rest, **N** is the next ticket and **K** opens the Kiosk.'},
+              {label: 'Gamepad', value: 'The left stick moves the scratch cursor, and holding **A** or **RT** scratches. **X** reveals the rest, and **Y** scans the ticket and then moves to the next one.'},
+            ]},
           ],
         },
       ],
@@ -3989,6 +4219,16 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'list', items: [
               '**Shared Tray:** Up to 16 seats share one 3D tray under **Free Roll**, **Pass Turn**, or **Host Only**.',
               '**Table Cups:** All 1–16 seated players hold independent private cups simultaneously — tap any seat crest chip in the top strip to inspect their cup, peeking indicator, or revealed dice. Unscored fun with zero Game Points wagering.',
+            ]},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: '**Space** rolls, or lifts the cup when it’s down. **1** to **9** keep that die. **C** switches between the tray and the cup, holding **P** peeks and **L** reveals. **R** clears the tray.'},
+              {label: 'Gamepad', value: 'This game has no gamepad controls yet.'},
             ]},
           ],
         },
@@ -4428,6 +4668,16 @@ export const GUIDES_ENGLISH: GuideBook = {
             ]},
           ],
         },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'The arrow keys step through the highlighted spots and **Enter** or **Space** picks one. **Escape** cancels a build or puts the tool down. **R** is Ready and **E** ends your turn.'},
+              {label: 'Gamepad', value: '**Start** is **Give up**, which asks first. Nothing else is on the gamepad yet.'},
+            ]},
+          ],
+        },
       ],
     },
     'hold-the-line': {
@@ -4572,6 +4822,16 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'list', items: [
               '**Signed in:** your stars are kept on your account, so they follow you to other devices and between notsogames.com and the Activity. In the Activity you’re always signed in.',
               '**Not signed in:** they’re kept in this browser. Sign in on it later and they move onto your account.',
+            ]},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: '**Space** or **Enter** is Go, **Z** is Undo, **R** is Restart and **Escape** goes back to the trail. On the trail, the arrow keys walk the stops, **Home** and **End** jump to its ends, and **Page Up** and **Page Down** change slate.'},
+              {label: 'Gamepad', value: 'This game has no gamepad controls yet.'},
             ]},
           ],
         },
@@ -5061,6 +5321,16 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'Your highest stage and best stars per level save in this browser and sync to your account whenever you’re signed in.'},
           ],
         },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: '**Left** and **Right** (or **A** and **D**) steer, and the first press starts the run. **R** replays the level and **Escape** goes back to the trail.'},
+              {label: 'Gamepad', value: 'The left stick or d-pad steers and starts the run. **Y** or **Select** replays the level.'},
+            ]},
+          ],
+        },
       ],
     },
 
@@ -5136,6 +5406,16 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Your progress',
           blocks: [
             {kind: 'text', text: 'Your highest stage, best stars, lifetime shells, and Shell Shop upgrades save in this browser and sync to your account whenever you’re signed in.'},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: '**Left** and **Right** (or **A** and **D**) steer and aim; shooting is automatic. **Space**, **Enter** or the first steer starts the run. **R** replays the level and **Escape** goes back to the trail.'},
+              {label: 'Gamepad', value: 'The left stick or d-pad steers and starts the run. **Y** or **Select** replays the level. In the Shell Shop the d-pad moves, **A** buys and **B** closes it.'},
+            ]},
           ],
         },
       ],
@@ -5767,6 +6047,16 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'tip', text: 'A room table is for this sitting. To keep a table between sessions, run it as a campaign table from the hub, which saves for you.'},
           ],
         },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'For the GM, **E** switches between **Play** and **Edit Map**, **Ctrl+Z** (**Cmd+Z** on a Mac) takes back the last change, and holding **V** shows the map as a player sees it. **Escape** drops the tool in your hand, and the arrow keys move between the tools in a bar.'},
+              {label: 'Gamepad', value: 'The d-pad moves between tools, **A** presses the one in focus and **B** drops the tool in your hand. For the GM, **Y** switches between **Play** and **Edit Map**.'},
+            ]},
+          ],
+        },
       ],
     },
     'tic-tac-toe': {
@@ -5808,6 +6098,16 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'rooms',
           title: 'Rooms & points',
           blocks: [{kind: 'text', text: 'Scored matches require at least 8 total moves in series/Ultimate or 5 in Best of 1.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'The arrow keys move between cells, **Home** and **End** jump to the first and last, and **Enter** or **Space** plays the cell. **Escape** lets go of a picked piece in Nested, and leaves the small board in Ultimate.'},
+              {label: 'Gamepad', value: 'The d-pad or left stick moves between cells and **A** places your mark. In Nested, down from the board reaches your cups, where left and right choose a size and **A** takes it. **Start** is **Give up**, which asks first.'},
+            ]},
+          ],
         },
       ],
     },
@@ -5852,6 +6152,16 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Rooms & points',
           blocks: [{kind: 'text', text: 'Scored matches need at least 14 moves on 8×8 or 10 on 6×6.'}],
         },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'The arrow keys move between squares and **Enter** or **Space** places a disc.'},
+              {label: 'Gamepad', value: 'The d-pad or left stick moves between squares and **A** places your disc. **Start** is **Give up**, which asks first.'},
+            ]},
+          ],
+        },
       ],
     },
 
@@ -5860,8 +6170,8 @@ export const GUIDES_ENGLISH: GuideBook = {
       summary: 'Shed your hand in sets of one rank that climb. First out is president next hand; last out is the intern.',
       quick: [
         'The 3 of clubs leads the first hand: play a single, a pair, three or four of one rank.',
-        'Follow with the same number of cards of a higher rank, or pass. A pass lasts until the trick ends.',
-        'When everyone else passes, the cards clear and the last player leads anything.',
+        'Follow with the same number of cards of a higher rank, or pass. After a pass you can still play when the turn comes round again.',
+        'When everyone else passes in a row, the cards clear and the last player leads anything.',
         'Places pay points each hand: one for every seat you finish ahead of. Most points after the last hand wins.',
       ],
       sections: [
@@ -5873,7 +6183,7 @@ export const GUIDES_ENGLISH: GuideBook = {
         {
           id: 'playing',
           title: 'Playing a trick',
-          blocks: [{kind: 'steps', items: ['Select the cards you want in your hand (tap or drag across), then press Play.', 'Beat the table with as many cards of a higher rank, or pass.', 'A trick ends when everyone still holding cards has passed. Its last player leads the next one; if they just went out, the next seat with cards leads.']}],
+          blocks: [{kind: 'steps', items: ['Select the cards you want in your hand (tap or drag across), then press Play.', 'Beat the table with as many cards of a higher rank, or pass. A pass is not final: if someone plays after you, the turn comes round to you again.', 'A trick ends when everyone else still holding cards has passed in a row since the last play. Its last player leads the next one; if they just went out, the next seat with cards leads.']}],
         },
         {
           id: 'exchange',
@@ -5901,7 +6211,7 @@ export const GUIDES_ENGLISH: GuideBook = {
         {
           id: 'settings',
           title: 'Settings',
-          blocks: [{kind: 'facts', items: [{label: 'Hands', value: '3, 5 (default) or 7'}, {label: 'Turn clock', value: '30s default, 15s, 60s, or off in server rooms. A turn that runs out passes, or leads your lowest card'}, {label: 'Revolution', value: 'Off by default'}]}],
+          blocks: [{kind: 'facts', items: [{label: 'Hands', value: '3, 5 (default) or 7'}, {label: 'Turn clock', value: '30s default, 15s, 60s, or off in server rooms. A turn that runs out passes, or leads your lowest card'}, {label: 'Revolution', value: 'Off by default'}, {label: 'A pass is final', value: 'Off by default. On, a player who passes sits out the rest of the trick'}]}],
         },
         {
           id: 'rooms',
@@ -5929,7 +6239,7 @@ export const GUIDES_ENGLISH: GuideBook = {
         {
           id: 'playing',
           title: 'Playing a trick',
-          blocks: [{kind: 'steps', items: ['Lead a single, a pair, three of a kind or a five-card hand.', 'Follow with the same kind and number of cards that beats it, or pass. A pass lasts until the trick ends.', 'When everyone else passes, the last player leads anything.']}],
+          blocks: [{kind: 'steps', items: ['Lead a single, a pair, three of a kind or a five-card hand.', 'Follow with the same kind and number of cards that beats it, or pass. If someone plays after you, you can play again when the turn comes round.', 'When everyone else passes in a row, the last player leads anything.']}],
         },
         {
           id: 'five-card',
@@ -5957,7 +6267,7 @@ export const GUIDES_ENGLISH: GuideBook = {
         {
           id: 'settings',
           title: 'Settings',
-          blocks: [{kind: 'facts', items: [{label: 'Hands', value: '1 (default), 3 or 5'}, {label: 'Turn clock', value: '30s default, 15s, 60s, or off in server rooms. A turn that runs out passes, or leads your lowest card'}]}],
+          blocks: [{kind: 'facts', items: [{label: 'Hands', value: '1 (default), 3 or 5'}, {label: 'Turn clock', value: '30s default, 15s, 60s, or off in server rooms. A turn that runs out passes, or leads your lowest card'}, {label: 'A pass is final', value: 'Off by default. On, a player who passes sits out the rest of the trick'}]}],
         },
         {
           id: 'rooms',
@@ -6011,6 +6321,150 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'rooms',
           title: 'Rooms & points',
           blocks: [{kind: 'text', text: 'Places pay game points as a two-team match. A team of NotSoBots never earns points for people.'}],
+        },
+      ],
+    },
+
+    'truco': {
+      title: 'Truco',
+      summary: 'Three cards, the best of three tricks, and calls that raise the hand. Bluff, raise or fold in Argentino or Paulista.',
+      quick: [
+        'Two players head to head, or four as two teams sitting across from each other.',
+        'Everyone gets three cards. There is no following suit: play any card on your turn, and take two of the three tricks to win the hand.',
+        'Raise the hand\'s stakes on your turn with Truco, or fold to keep what you have hidden.',
+        'Argentino uses Spanish cards with envido on the side; Paulista turns a vira card to name the four manilhas.',
+        'Play solo against NotSoBot on Easy, Normal or Hard.',
+        'Places pay [game points](guide:game-points) as a head-to-head or two-team match. NotSoBots never earn points for people.',
+      ],
+      ruleSets: {
+        argentino: [
+          'Three Spanish cards each. Play any card: there is no following suit, and two of three tricks win the hand.',
+          'Highest cards: 1♠, 1♣, 7♠, 7♦, then 3s, 2s, 1♥/1♦, 12s, 11s, 10s, 7♥/7♣, 6s, 5s, 4s.',
+          'On your first turn, open Envido for extra points on your best two cards of one suit (10, 11 and 12 count 0, plus 20 for a pair).',
+          'Call Truco on your turn to raise the hand to 2, Retruco to 3, Vale cuatro to 4. Answer Quiero, No quiero or raise back.',
+          'First side to 30 points (or 15) wins the match.',
+        ],
+        paulista: [
+          'Three French cards each, and one vira turned face up. The rank right above the vira is the four manilhas (♣ > ♥ > ♠ > ♦).',
+          'Other cards rank from 3 (high) down through 2, A, K, J, Q, 7, 6, 5, 4.',
+          'There is no envido. Two of three tricks win the hand.',
+          'Call Truco on your turn to raise the hand to 3, Seis to 6, Nove to 9, Doze to 12. Answer Aceitar, Correr or raise back.',
+          'First side to 12 points wins the game. At 11 points, look at your cards and pick Jogar for 3 or Correr for 1.',
+        ],
+      },
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [{kind: 'text', text: 'Truco plays with two players or four in teams, with partners sitting across. Unlike most card rooms, Start never adds bots on its own: invite players or add NotSoBots in the lobby. Both rule sets use a 40-card deck, deal three cards each, and never require following suit.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Playing a hand',
+          blocks: [{kind: 'steps', items: ['The player after the dealer (mano) leads any card, and play goes round.', 'Each trick goes to the highest card. If both sides tie for the top card, the trick is tied (parda).', 'Win two tricks to take the hand. If the first trick ties, the second decides; if a later trick ties, the winner of the first trick takes the hand.', 'If all three tricks tie, mano\'s side takes the hand in Argentino; in Paulista nobody scores.']}],
+        },
+        {
+          id: 'argentino',
+          title: 'Truco Argentino',
+          blocks: [{kind: 'list', items: ['Spanish cards rank top to bottom: **1♠ > 1♣ > 7♠ > 7♦ > 3s > 2s > 1♥/1♦ > 12s > 11s > 10s > 7♥/7♣ > 6s > 5s > 4s**.', 'A plain hand is worth 1 point. On your turn, call **Truco** (2), then the other side answers **Quiero**, **No quiero** (gives up the hand for the current points), or raises with **Retruco** (3) and **Vale cuatro** (4).', 'The side that raised cannot raise again until the other side calls back. Calling **Mazo** on your turn folds the hand at its current value.', 'First side to reach 30 points (or 15) wins the match.']}],
+        },
+        {
+          id: 'envido',
+          title: 'Envido and Flor',
+          blocks: [{kind: 'list', items: ['In Argentino, before playing a card on the first trick and before Truco is answered, you can open **Envido** (2), **Real envido** (3) or **Falta envido** (the points the leader still needs to win).', 'Your envido count is your best two cards of the same suit added plus 20 (10, 11 and 12 count 0), or your highest single card if all three suits differ. Ties go to the player nearest mano.', 'If Truco was just called before any envido, the answering side may call envido first: the envido settles before the Truco continues.', 'With **Flor** turned on in House rules, three cards of one suit score 3 points (or 6 if both sides hold a flor) in place of envido.']}],
+        },
+        {
+          id: 'paulista',
+          title: 'Truco Paulista',
+          blocks: [{kind: 'list', items: ['Uses 40 French cards ranked **3 > 2 > A > K > J > Q > 7 > 6 > 5 > 4**, plus the **vira** turned in the table well each hand.', 'The rank immediately above the vira (wrapping 3 to 4) becomes the four **manilhas**, ordered by suit: **clubs (♣) > hearts (♥) > spades (♠) > diamonds (♦)**.', 'Raises jump by threes: **Truco** (3), **Seis** (6), **Nove** (9) and **Doze** (12), answered with **Aceitar** or **Correr**. There is no envido.', 'Games play to 12 points, either one game or best of three.']}],
+        },
+        {
+          id: 'eleven',
+          title: 'Mão de onze',
+          blocks: [{kind: 'text', text: 'In Paulista, when one side reaches 11 points, that side looks at its cards before play begins and picks **Jogar** (play the hand for 3 points) or **Correr** (give the other side 1 point). When both sides reach 11 together, the hand plays for 1 point with no truco calls.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys and gamepad',
+          blocks: [{kind: 'facts', items: [{label: 'Arrows or D-pad', value: 'Move along your hand and across the call bar'}, {label: 'Enter, Space or A', value: 'Lift a card, then play it'}, {label: 'T', value: 'Call Truco or raise'}, {label: 'Q', value: 'Quiero or Aceitar'}, {label: 'N', value: 'No quiero, Correr or Mazo'}, {label: 'E, then 1, 2 or 3', value: 'Open Envido calls (E or Esc goes back)'}, {label: 'F', value: 'Sing Flor (when on)'}, {label: 'L or Y', value: 'Hold to see the last trick'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Rule set', value: 'Argentino (default) or Paulista'}, {label: 'Points to win', value: 'Argentino: 30 (default) or 15'}, {label: 'Match', value: 'Paulista: one game to 12 (default) or best of three'}, {label: 'Flor', value: 'Argentino only: off by default, in House rules'}, {label: 'Turn clock', value: '30s default, 15s, 60s, or off in server rooms'}]}],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [{kind: 'text', text: 'Play head to head in your browser against NotSoBot on Easy, Normal or Hard, with either rule set. Solo matches have no clock and earn no points, but your wins are kept.'}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'Places pay [game points](guide:game-points) as a head-to-head or two-team match. NotSoBots never earn points for people.'}],
+        },
+      ],
+    },
+
+    'dou-dizhu': {
+      title: 'Dou Dizhu',
+      summary: 'Three players, one landlord against two farmers: bid for three extra cards, then race to shed your hand.',
+      quick: [
+        'Each player bids once, 1, 2 or 3, or passes. The highest bidder is the landlord and takes the three kitty cards, shown to everyone.',
+        'The landlord leads. Beat the table with the same kind and size of play, higher, or pass.',
+        'A bomb (four of a kind) beats anything but a higher bomb or the rocket. The rocket (both jokers) beats everything.',
+        'The landlord wins by going out first; the farmers win together when either of them does.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [{kind: 'text', text: 'Exactly three play; NotSoBot seats fill the table. The deck is 54 cards with two jokers. Everyone gets 17 cards and three stay face down as the kitty. Cards rank from 3 (low) up to ace, then 2, the small joker and the big joker. Suits never matter.'}],
+        },
+        {
+          id: 'auction',
+          title: 'The auction',
+          blocks: [{kind: 'steps', items: ['The first bidder changes every deal. Going round once, each player bids 1, 2 or 3, higher than the bid before, or passes.', 'A bid of 3 ends the auction at once. Otherwise the highest bid wins it.', 'The winner is the landlord: the kitty turns face up and joins their hand, 20 cards against 17 and 17.', 'If all three pass, the cards are dealt again. After three deals thrown in, the first bidder becomes the landlord at 1.']}],
+        },
+        {
+          id: 'playing',
+          title: 'Playing a trick',
+          blocks: [{kind: 'steps', items: ['The landlord leads any combination.', 'In turn, each player beats it with the same kind and the same number of cards, higher, or passes. A pass is not final: you may play when the turn comes back.', 'When the other two pass in a row, the last player to play leads anything.', 'The deal ends the moment someone plays their last card.']}],
+        },
+        {
+          id: 'combos',
+          title: 'Combinations',
+          blocks: [{kind: 'list', items: ['Single card, pair, three of a kind.', 'Three with one card, or three with a pair. The three decides the rank.', 'Run of five or more single cards; three or more pairs in a row. No 2s or jokers in a run.', 'Airplane: two or more threes in a row, alone, with one single card each, or with one pair each.', 'Four with two single cards, or four with two pairs. Not a bomb.']}],
+        },
+        {
+          id: 'bombs',
+          title: 'Bombs and the rocket',
+          blocks: [{kind: 'text', text: 'Four of a kind is a bomb: it beats any play that is not a bomb, and a higher bomb beats a lower one. Both jokers together are the rocket, which beats everything. Every bomb and the rocket double the deal.'}],
+        },
+        {
+          id: 'scoring',
+          title: 'Scoring',
+          blocks: [{kind: 'list', items: ['The deal is worth the winning bid, doubled by each bomb and by the rocket.', 'Spring: the landlord goes out and neither farmer played a card. The deal doubles.', 'Anti-spring: a farmer goes out and the landlord played only their first lead. The deal doubles.', 'If the landlord wins they score twice the deal and each farmer loses it once. If the farmers win, each scores it once and the landlord loses it twice.', 'The highest total after the last deal wins.']}],
+        },
+        {
+          id: 'helper',
+          title: 'The play helper',
+          blocks: [{kind: 'text', text: 'The row over your hand steps through the plays you can make now. Tap one or two cards first and it steps only through the plays that hold those ranks, biggest first, so an airplane with its wings takes a couple of taps. Stepping selects a play; it never plays it. The line above the table says why a selection can\'t go.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys and gamepad',
+          blocks: [{kind: 'facts', items: [{label: 'Arrows', value: 'Move along your hand, up and down between its rows'}, {label: 'Space or A', value: 'Select or unselect a card'}, {label: 'Enter or X', value: 'Play the selection'}, {label: 'P or Y', value: 'Pass'}, {label: '[ and ] or LB and RB', value: 'Previous and next play'}, {label: 'S or Select', value: 'Sort by rank or by combination'}, {label: 'Escape or B', value: 'Clear the selection'}, {label: '1, 2 or 3', value: 'Bid in the auction (P passes)'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Deals', value: '3, 6 (default) or 9'}, {label: 'Turn clock', value: '30s default, 15s, 60s, or off in server rooms. A turn that runs out passes, or leads your lowest card'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'Places pay game points by the match\'s final totals. NotSoBot never earns points for people.'}],
         },
       ],
     },
@@ -6113,6 +6567,16 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Rooms & bots',
           blocks: [{kind: 'text', text: 'Supports room matches, NotSoBot AI in three difficulties, and Pass & Play.'}],
         },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'The arrow keys move between squares, **Enter** or **Space** picks a piece, a square or a stance card, and **Escape** lets the piece go.'},
+              {label: 'Gamepad', value: 'The d-pad or left stick moves between squares and **A** picks a piece, then the square it goes to. Down from the board reaches your stance cards, where left and right choose one and **A** takes it. **Start** is **Give up**, which asks first.'},
+            ]},
+          ],
+        },
       ],
     },
 
@@ -6151,6 +6615,16 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Rooms & points',
           blocks: [{kind: 'text', text: 'Matches need at least 6 total moves to score.'}],
         },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'The arrow keys step your pawn, or move the wall while you’re placing one. **W** switches between moving and placing a wall, **R** turns the wall, **Enter** confirms it and **Escape** goes back to moving.'},
+              {label: 'Gamepad', value: '**X** switches between moving and placing a wall, **Y** turns the wall, **A** confirms it and **B** goes back to moving. **Start** is **Give up**, which asks first.'},
+            ]},
+          ],
+        },
       ],
     },
 
@@ -6188,6 +6662,16 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'daily',
           title: 'Daily challenge',
           blocks: [{kind: 'text', text: 'A shared deterministic Classic puzzle rotates every UTC midnight with streak & star tracking.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: '**1** to **9** and **0** pick a chute or move to it, and **P** is the pocket. The arrow keys move the cursor and **Enter** or **Space** acts. **Z** or **Backspace** undoes, **H** is a hint, **R** restarts and **Escape** clears what you picked.'},
+              {label: 'Gamepad', value: 'This game has no gamepad controls yet.'},
+            ]},
+          ],
         },
       ],
     },
@@ -6421,7 +6905,7 @@ export const GUIDES_ENGLISH: GuideBook = {
       quick: [
         'Seven cards each from a forty-card Spanish deck. Melds are sets of three or four of a rank and runs of three or more in one suit.',
         'On your turn, draw from the stock or the pile, then discard.',
-        'With 5 points or less loose, close: everyone else lays off what fits and counts what is left. All seven melded scores minus 10.',
+        'Close when your hand allows it: everyone else lays off what fits and counts what is left. All seven melded scores minus 10.',
         'Over 100 and you are out. The last one in wins. All seven in one run of one suit is a Chinchón and wins the match.',
         'Play solo against NotSoBots on Easy, Normal or Hard.',
         'Places pay [game points](guide:game-points): one for every seat you finish ahead of. NotSoBots never earn points for people.',
@@ -6445,7 +6929,11 @@ export const GUIDES_ENGLISH: GuideBook = {
         {
           id: 'closing',
           title: 'Closing',
-          blocks: [{kind: 'text', text: 'With the close limit or less loose after your draw (5 by default), pick a card and press Close. That card goes face down and your melds are shown. Everyone else lays off any cards that fit your melds, then counts what is left in hand.'}],
+          blocks: [
+            {kind: 'text', text: 'After your draw, pick a card and press Close when your hand allows it. That card goes face down and your melds are shown. Everyone else lays off any cards that fit your melds, then counts what is left in hand.'},
+            {kind: 'facts', items: [{label: 'One card under 5', value: 'Everything melded but at most one card, worth 4 or less. The usual rule in Spain, and the default for rooms made in Spanish'}, {label: 'Points loose', value: 'Your loose cards add up to the limit or less (5, or 3), however many there are. The default in other languages'}]},
+            {kind: 'tip', text: 'The host picks the close rule in House rules. The chip by the stock shows the one in play.'},
+          ],
         },
         {
           id: 'scoring',
@@ -6470,7 +6958,7 @@ export const GUIDES_ENGLISH: GuideBook = {
         {
           id: 'settings',
           title: 'Settings',
-          blocks: [{kind: 'facts', items: [{label: 'Turn clock', value: '30s default, 15s, 60s, or off in server rooms'}, {label: 'Close at', value: '5 or less (default), or 3 or less, in House rules'}, {label: 'Jokers', value: 'Off by default, in House rules'}, {label: 'Cards', value: 'Spanish suits (default) or French suits. Only the drawing changes'}, {label: 'Meld helper', value: 'On by default, in House rules'}]}],
+          blocks: [{kind: 'facts', items: [{label: 'Turn clock', value: '30s default, 15s, 60s, or off in server rooms'}, {label: 'Close rule', value: 'One card under 5, or points loose. A new room starts on its maker\'s language: one card in Spanish, points otherwise'}, {label: 'Close at', value: 'Points rule only: 5 or less (default), or 3 or less, in House rules'}, {label: 'Jokers', value: 'Off by default, in House rules'}, {label: 'Cards', value: 'Spanish suits (default) or French suits. Only the drawing changes'}, {label: 'Meld helper', value: 'On by default, in House rules'}]}],
         },
         {
           id: 'solo',
@@ -6481,6 +6969,2302 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'rooms',
           title: 'Rooms & points',
           blocks: [{kind: 'text', text: 'Places pay [game points](guide:game-points): one for every seat you finish ahead of. NotSoBots never earn points for people.'}],
+        },
+      ],
+    },
+
+    'canasta': {
+      title: 'Canasta',
+      summary: 'Two decks, wild twos and jokers. Build melds of seven, fight over the pile, and reach the target before the other side.',
+      quick: [
+        'Two players head to head, or four as two sides. Start fills empty seats with NotSoBots.',
+        'On your turn, draw from the stock or take the whole pile, meld if you like, then discard one card.',
+        'A meld is three or more cards of one rank. Twos and jokers are wild. Seven or more cards make a canasta.',
+        'Your side needs a canasta before anyone on it can go out. With two players you need two.',
+        'First side to 2,500 wins. Play solo against NotSoBots on Easy, Normal or Hard.',
+        'Places pay [game points](guide:game-points): one for every seat you finish ahead of. Partners share a place. NotSoBots never earn points for people.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [{kind: 'text', text: 'Canasta uses 108 cards: two decks and four jokers. With four players everyone gets 11 cards and partners sit across from each other. With two players each gets 15 cards and draws two from the stock each turn. One card starts the pile face up.'}],
+        },
+        {
+          id: 'melds',
+          title: 'Melds and canastas',
+          blocks: [{kind: 'list', items: ['A **meld** is three or more cards of one rank, from fours up to aces. Suits do not matter.', '**Twos and jokers are wild.** A meld needs at least two natural cards and holds at most three wilds.', 'Your side has one meld per rank. More cards of that rank join it, from you or your partner.', 'Seven or more cards is a **canasta**: clean with no wilds (a ring by its count), mixed with any (a dot).']}, {kind: 'tip', text: 'Your hand is stacked by rank. Tap a stack to pick one card from it, and again to pick another. Meld lays down everything you picked, one meld per rank. Tap one of your melds on the table to add the picked cards to it.'}],
+        },
+        {
+          id: 'first-meld',
+          title: 'Your first meld',
+          blocks: [{kind: 'text', text: 'The first time your side melds in a hand, the cards you lay in that one move must add up to a minimum that grows with your score.'}, {kind: 'facts', items: [{label: 'Score below 0', value: '15 points'}, {label: '0 to 1,495', value: '50 points'}, {label: '1,500 to 2,995', value: '90 points'}, {label: '3,000 or more', value: '120 points'}]}],
+        },
+        {
+          id: 'pile',
+          title: 'Taking the pile',
+          blocks: [{kind: 'list', items: ['You may take the whole pile if you can meld its top card right away: with two natural cards of that rank from your hand, or with one natural and a wild, or onto a meld of that rank your side already has.', 'The pile is **frozen** when it holds a wild or a red three, and for your side until you have melded. A frozen pile takes two natural cards of the top rank from your hand.', 'A wild or a black three on top blocks the pile for the next player.']}, {kind: 'tip', text: 'Tap the pile to take it. With nothing picked, the game uses your natural cards of that rank. Pick other ranks first to lay them down in the same move when your first meld needs more points.'}],
+        },
+        {
+          id: 'threes',
+          title: 'Red and black threes',
+          blocks: [{kind: 'list', items: ['**Red threes** go face up on the table as soon as you get one, and you draw a replacement. Each scores 100 for your side, all four 800. They count against you if your side never melds.', '**Black threes** block the pile when discarded. They can only be melded by the player going out, three or four together with no wilds.']}],
+        },
+        {
+          id: 'going-out',
+          title: 'Going out',
+          blocks: [{kind: 'text', text: 'You go out by playing your last card, by melding it or discarding it. Your side needs a canasta first, or two canastas in a two-player match. You may never drop to one card or none without that. Going out scores 100, or 200 if you lay your whole hand in one turn having put nothing down before, with a canasta among it.'}, {kind: 'text', text: 'When the stock runs out, the player on turn takes the pile or ends the hand. If the top card fits a meld of theirs and the pile is not frozen, they must take it.'}],
+        },
+        {
+          id: 'scoring',
+          title: 'Scoring',
+          blocks: [{kind: 'facts', items: [{label: 'Joker', value: '50'}, {label: 'Two, ace', value: '20'}, {label: 'King to eight', value: '10'}, {label: 'Seven to four, black three', value: '5'}, {label: 'Clean canasta', value: '500'}, {label: 'Mixed canasta', value: '300'}, {label: 'Going out', value: '100, or 200 concealed'}, {label: 'Red three', value: '100 each, 800 for all four'}]}, {kind: 'text', text: 'A hand scores your melds and bonuses less the cards left in your side\'s hands.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys and gamepad',
+          blocks: [{kind: 'facts', items: [{label: 'Arrows', value: 'Move along your hand'}, {label: 'Space or A', value: 'Pick a card from the stack'}, {label: 'Enter', value: 'The lit button: draw, take, meld or discard'}, {label: 'M, D', value: 'Meld, discard'}, {label: 'Esc', value: 'Put the picked cards back'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Match', value: 'To 2,500 (default), to 5,000, or one hand'}, {label: 'Turn clock', value: '60s default, 15s, 30s, or off in server rooms'}]}],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [{kind: 'text', text: 'Play in your browser against a NotSoBot, or with four seats and a NotSoBot as your partner, on Easy, Normal or Hard. Solo matches have no clock and earn no points, but your wins are kept.'}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'Places pay [game points](guide:game-points): one for every seat you finish ahead of. Partners share a place. NotSoBots never earn points for people.'}],
+        },
+      ],
+    },
+
+    'buraco': {
+      title: 'Buraco',
+      summary: 'Brazil\'s rummy for pairs. Lay runs by suit, empty your hand to pick up the morto, and close a clean canastra to go out.',
+      quick: [
+        'Two players head to head, or four as two sides. Start fills empty seats with NotSoBots.',
+        'On your turn, draw from the stock or take the whole pile, lay down runs if you like, then discard one card. The pile is yours only when its top card goes straight into a run.',
+        'A run is three or more cards in a row in one suit. Twos are wild, one per run. Seven or more is a canastra.',
+        'Empty your hand and you pick up your side\'s morto, a spare hand of eleven cards.',
+        'Go out with your morto taken and a clean canastra down. First side to 1,500 wins.',
+        'Places pay [game points](guide:game-points): one for every seat you finish ahead of. Partners share a place. NotSoBots never earn points for people.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [{kind: 'text', text: 'Buraco uses 104 cards: two decks with no jokers. Everyone gets 11 cards. Two more hands of 11, the mortos, wait face down beside the stock. The pile starts empty and is always open: every card in it is known.'}],
+        },
+        {
+          id: 'runs',
+          title: 'Runs and canastras',
+          blocks: [{kind: 'list', items: ['A **run** is three or more cards in a row in one suit. There are no sets.', 'The ace sits low before the two or high after the king, and a full run can hold one at each end.', '**Twos are wild**, at most one in a run. The two of the run\'s own suit can also sit in its natural place under the three.', 'Seven or more cards is a **canastra**: clean with no wild (a ring by its count), dirty with one (a dot). A dirty run turns clean if the card its two stood for arrives and the two is of the same suit.']}, {kind: 'tip', text: 'Pick the cards in your hand and press Meld to lay a new run. Tap one of your runs on the table to add the picked cards to it.'}],
+        },
+        {
+          id: 'pile',
+          title: 'Taking the pile',
+          blocks: [{kind: 'text', text: 'Instead of drawing, you may take the whole pile into your hand, but only when its top card goes into a run at once. That run is a new one, made with cards from your hand or from deeper in the pile, or one your side already has on the table. A two on top only starts a new run.'}, {kind: 'list', items: ['Take pile is off, and the line above your hand says why, when the top card fits no run of yours.', 'After you take the pile its top card is picked for you. It has to go down before you meld anything else or discard.', 'If your time runs out first, the card is melded for you.']}],
+        },
+        {
+          id: 'morto',
+          title: 'The morto',
+          blocks: [{kind: 'list', items: ['The first player on a side to play their last card takes one morto. Each side takes only one.', 'Empty your hand by melding and you pick it up at once and keep playing.', 'Empty it by discarding and you play from the morto on your next turn.', 'If the stock runs out while a morto is waiting, that morto becomes the new stock.']}],
+        },
+        {
+          id: 'going-out',
+          title: 'Going out',
+          blocks: [{kind: 'text', text: 'You go out by playing your last card once your side has taken its morto and has a clean canastra on the table. Until then you may never drop to one card or none unless a morto is waiting for you. The hand also ends when the stock and the mortos are gone.'}],
+        },
+        {
+          id: 'scoring',
+          title: 'Scoring',
+          blocks: [{kind: 'facts', items: [{label: 'Ace', value: '15'}, {label: 'Two, king to eight', value: '10'}, {label: 'Seven to three', value: '5'}, {label: 'Clean canastra', value: '200'}, {label: 'Dirty canastra', value: '100'}, {label: 'Clean run of 13 or 14', value: '500 or 1,000'}, {label: 'Going out', value: '100'}, {label: 'Morto never taken', value: 'Minus 100'}]}, {kind: 'text', text: 'A hand scores your runs and bonuses less the cards left in your side\'s hands.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys and gamepad',
+          blocks: [{kind: 'facts', items: [{label: 'Arrows', value: 'Move along your hand'}, {label: 'Space or A', value: 'Pick a card'}, {label: 'Enter', value: 'The lit button: draw, take, meld or discard'}, {label: 'M, D', value: 'Meld, discard'}, {label: 'Esc', value: 'Put the picked cards back'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Match', value: 'To 1,500 (default) or to 3,000'}, {label: 'Turn clock', value: '60s default, 15s, 30s, or off in server rooms'}, {label: 'Clean canastra to go out', value: 'On by default. Off, any canastra will do, in House rules'}, {label: 'Jokers', value: 'Off by default. On, four jokers join as wilds, in House rules'}]}],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [{kind: 'text', text: 'Play in your browser against a NotSoBot, or with four seats and a NotSoBot as your partner, on Easy, Normal or Hard. Solo matches have no clock and earn no points, but your wins are kept.'}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'Places pay [game points](guide:game-points): one for every seat you finish ahead of. Partners share a place. NotSoBots never earn points for people.'}],
+        },
+      ],
+    },
+
+    'spades': {
+      title: 'Spades',
+      summary: 'Bid the tricks your team will take, spades always trump. Make your contract, risk a Nil, watch your bags—or play Call Break solo.',
+      quick: [
+        'Four players in two teams across the table; spades are always trump.',
+        'Each player bids 1 to 13 tricks (or Nil for 0). Partners\' bids add together into the team contract.',
+        'Follow the led suit if you can; spades cannot be led until a spade is played, unless you hold only spades.',
+        'Make your contract for 10 points per bid trick plus 1 per overtrick (bag). First team to 300 wins; Call Break plays everyone for themselves.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a game',
+          blocks: [{kind: 'text', text: 'Spades sits four players: Start fills empty seats with NotSoBots. In Partners, opposite seats play together (marked with the same star or moon). All 52 cards are dealt out, 13 each, ranked from **2** (low) to **A** (high), with spades always trump.'}],
+        },
+        {
+          id: 'bidding',
+          title: 'Bidding',
+          blocks: [{kind: 'text', text: 'Bidding starts left of the dealer and goes round once. Choose **1** to **13** tricks, or **Nil** (**0**) when Nil is enabled in Partners (your hand shows a rough count of sure tricks). Non-Nil partner bids combine into the team contract; a Nil bid is scored on its own.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Playing a trick',
+          blocks: [{kind: 'steps', items: ['Left of the dealer leads any non-spade card—unless they hold only spades.', 'In turn, follow the led suit if you can; otherwise play any card, including a spade to trump.', 'Spades cannot be led until spades are broken (a spade has been played on a trick), unless the leader holds only spades.', 'The highest spade wins the trick, or the highest card of the led suit. The winner leads next.']}],
+        },
+        {
+          id: 'scoring',
+          title: 'Scoring (Partners)',
+          blocks: [{kind: 'list', items: ['**Making your contract:** Score **10 points** per bid trick plus **1 point** per overtrick (**bag**).', '**Set (falling short):** Lose **10 points** per bid trick.', '**Nil (0):** Score **+100** if the Nil bidder takes no tricks, or **-100** if they take one or more. Tricks taken by a Nil bidder do not help their partner\'s bid and still count as bags.', '**Bags:** When **Bags** is on, every 10 bags accumulated deducts **100 points** and subtracts 10 from your bag count.']}],
+        },
+        {
+          id: 'call-break',
+          title: 'Call Break',
+          blocks: [{kind: 'list', items: ['Switch **Game** to **Call Break** for a four-player solo game with no partners over **5** (default) or **10** hands.', 'Spades are always trump and can be led at any time. Each player bids **1** to **8**.', '**Must win if you can:** If you can beat the current best card of the led suit (with no spade played), you must do so. If void in the led suit, you must play a spade (beating any spade on the trick if able).', 'Making your bid scores **bid + 0.1** per overtrick; falling short scores **-bid**.']}],
+        },
+        {
+          id: 'winning',
+          title: 'Winning',
+          blocks: [{kind: 'text', text: 'In Partners, the first team to **300** (or **500**) wins; dropping to **-200** or lower loses immediately. If both teams reach the target on the same hand, the higher score wins (ties play another hand). In Call Break, the highest total after all hands wins.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys & controller',
+          blocks: [{kind: 'facts', items: [{label: 'Up / Down', value: 'Adjust your bid (N bids Nil in Partners; Enter confirms)'}, {label: 'Arrows or D-pad', value: 'Move along your hand, up and down between rows'}, {label: 'Enter, Space or A', value: 'Lift a card, then play it (Escape or B puts it back)'}, {label: 'L', value: 'Hold to view the last trick'}, {label: 'Start', value: 'Give up'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Game', value: 'Partners (default) or Call Break'}, {label: 'Play to', value: 'Partners: 300 (default) or 500 points'}, {label: 'Hands', value: 'Call Break: 5 (default) or 10 hands'}, {label: 'House rules (Partners)', value: 'Nil on by default; Bags on by default'}, {label: 'Turn clock', value: '30 s default, 15 s, 60 s, or off in server rooms. Timed-out bids use NotSoBot\'s sure-trick count; timed-out plays play your lowest legal card'}]}],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [{kind: 'text', text: 'Play against three NotSoBots (**Easy**, **Normal**, or **Hard**) in your browser under Partners or Call Break, with no turn clock and no game points. Resigning lets an Easy NotSoBot play out your hand and lets you skip to the end; your wins are kept per level.'}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'Partners pays [game points](guide:game-points) as a two-team match; Call Break pays per seat from 1st to 4th. Matches under 8 played cards add none, and NotSoBot never earns points for people.'}],
+        },
+      ],
+    },
+
+    'hearts': {
+      title: 'Hearts',
+      summary: 'Pass three cards, dodge every heart and the queen of spades, or take all 26 points to shoot the moon. Lowest score wins.',
+      quick: [
+        'Four players, every seat for itself. Every heart counts 1 penalty point and the queen of spades counts 13.',
+        'Before play, pass three cards (left, right, across, then no pass on every fourth hand).',
+        'The 2 of clubs leads trick one. No hearts or the queen of spades on the first trick, and hearts cannot be led until broken.',
+        'When someone reaches 100 points, the lowest score wins—unless you take all 26 points in a hand to shoot the moon.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a game',
+          blocks: [{kind: 'text', text: 'Hearts sits four players, each playing for themselves: Start fills empty seats with NotSoBots. All 52 cards are dealt out, 13 each, ranked from **2** (low) to **A** (high), with no trump suit.'}],
+        },
+        {
+          id: 'passing',
+          title: 'Passing',
+          blocks: [{kind: 'text', text: 'Before tricks begin, everyone chooses three cards simultaneously: hand 1 passes **left**, hand 2 **right**, hand 3 **across**, and hand 4 has **no pass** (repeating each cycle). Cards passed to you stay marked until the first trick is taken.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Playing a trick',
+          blocks: [{kind: 'steps', items: ['Whoever holds the **2♣** leads it to start the first trick.', 'On trick one, nobody may play a heart or the **Q♠** unless they hold only penalty cards.', 'Follow the led suit if you can; otherwise play any card.', 'Hearts cannot be led until a heart has been played on an earlier trick (broken), unless you hold only hearts. **Q♠** may be led any time.', 'The highest card of the led suit wins the trick and leads next.']}],
+        },
+        {
+          id: 'scoring',
+          title: 'Scoring & shooting the moon',
+          blocks: [{kind: 'list', items: ['Each **heart** taken adds **1 point**; the **queen of spades (Q♠)** adds **13 points** (26 total per hand).', '**Shooting the moon:** Taking all 26 points in a single hand avoids scoring them—by default every other player takes **26 points** instead, or with **26 off yours** in House rules, **26** is subtracted from your total.']}],
+        },
+        {
+          id: 'winning',
+          title: 'Winning',
+          blocks: [{kind: 'text', text: 'The match ends once any player reaches the target (**100** default, or **50**). The lowest total score wins; if first place is tied, another hand is played.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys & controller',
+          blocks: [{kind: 'facts', items: [{label: 'Passing', value: 'Arrows move along your hand; Space, Enter or A picks three cards (Escape or B clears); Enter passes'}, {label: 'Arrows or D-pad', value: 'Move along your hand, up and down between rows'}, {label: 'Enter, Space or A', value: 'Lift a card, then play it (Escape or B puts it back)'}, {label: 'L', value: 'Hold to view the last trick'}, {label: 'Start', value: 'Give up'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Ends at', value: '100 (default) or 50 points'}, {label: 'Shooting the moon', value: 'Others take 26 (default) or 26 off yours, in House rules'}, {label: 'Turn clock', value: '30 s default, 15 s, 60 s, or off in server rooms. Timed-out passes send NotSoBot\'s three cards; timed-out plays play your lowest legal card'}]}],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [{kind: 'text', text: 'Play against three NotSoBots (**Easy**, **Normal**, or **Hard**) in your browser with no turn clock and no game points. Resigning lets an Easy NotSoBot finish the hand and lets you skip to the end; your wins are kept per level.'}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'Places pay [game points](guide:game-points) per seat from 1st (lowest score) to 4th. Matches under 8 played cards add none, and NotSoBot never earns points for people.'}],
+        },
+      ],
+    },
+
+    'euchre': {
+      title: 'Euchre',
+      summary: 'Twenty-four cards, two bowers on top of trump. Order up the turned card, go alone, take three of five tricks.',
+      quick: [
+        'Four players in two teams across, using 24 cards (9 through A) dealt five each with one kitty card turned face up.',
+        'Bid to make trump: order up the turned suit in round one (dealer picks it up and discards), or name another suit in round two.',
+        'The Jack of trump (right bower) and the other Jack of the same colour (left bower) are the two highest trumps.',
+        'Take 3–4 tricks for 1 point, all 5 for 2 (4 if alone), or lose and give defenders 2. First team to 10 wins.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a game',
+          blocks: [{kind: 'text', text: 'Euchre sits four players: Start fills empty seats with NotSoBots. Opposite seats are partners, marked with the same star or moon. Only the **9, 10, J, Q, K, A** of each suit (24 cards) are used: five cards are dealt to each seat, leaving four in the kitty with the top card turned face up.'}],
+        },
+        {
+          id: 'trump',
+          title: 'Making trump',
+          blocks: [{kind: 'steps', items: ['Round 1 (starting left of the dealer): **Order up** the turned card\'s suit as trump, or **Pass**. If ordered up, the dealer adds the turned card to their hand and discards any card face down—unless their partner ordered up **Alone**, in which case the dealer sits out.', 'Round 2 (if all pass Round 1, the turned card goes face down): name any of the other three suits as trump, or **Pass**.', 'With **Stick the dealer** on (default), if the first three pass in Round 2, the dealer must name a suit. With it off, four passes redeal with the next dealer.', 'You can tick **Alone** when ordering or naming trump to play without your partner for double sweep points.']}],
+        },
+        {
+          id: 'ranks',
+          title: 'Card ranks & bowers',
+          blocks: [{kind: 'list', items: ['**Trump suit (high to low):** **Right bower** (Jack of trump) > **Left bower** (other Jack of the same colour: **♠↔♣** or **♥↔♦**) > **A > K > Q > 10 > 9**.', '**Left bower suit rule:** The Left bower counts as a **trump**, not its printed suit, both when following suit and when winning tricks.', '**Other suits:** **A > K > Q > J > 10 > 9**.']}],
+        },
+        {
+          id: 'playing',
+          title: 'Playing a trick',
+          blocks: [{kind: 'text', text: 'The player left of the dealer leads first (skipping a partner who is sitting out **Alone**). Follow the led suit if able (remembering the Left bower is trump), or play any card. The highest trump wins, or the highest card of the led suit; the winner leads the next of the five tricks.'}],
+        },
+        {
+          id: 'scoring',
+          title: 'Scoring',
+          blocks: [{kind: 'list', items: ['**Made (3 or 4 tricks):** Makers score **1 point**.', '**March (all 5 tricks):** Makers score **2 points**, or **4 points** if playing **Alone**.', '**Euchred (fewer than 3 tricks):** Defenders score **2 points**.']}],
+        },
+        {
+          id: 'winning',
+          title: 'Winning',
+          blocks: [{kind: 'text', text: 'The first team to **10** (or **5**) points wins. The deal passes clockwise after each hand.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys & controller',
+          blocks: [{kind: 'facts', items: [{label: 'Making trump', value: '1–4 pick suits (1 ♠, 2 ♥, 3 ♦, 4 ♣), G toggles Alone, P passes'}, {label: 'Arrows or D-pad', value: 'Move along your hand, up and down between rows'}, {label: 'Enter, Space or A', value: 'Select a discard, or lift and play a card (Escape or B puts it back)'}, {label: 'L', value: 'Hold to view the last trick'}, {label: 'Start', value: 'Give up'}]}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Play to', value: '10 (default) or 5 points'}, {label: 'Stick the dealer', value: 'On by default, in House rules'}, {label: 'Turn clock', value: '30 s default, 15 s, 60 s, or off in server rooms. Timed-out calls pass (or pick NotSoBot\'s suit if stuck); timed-out plays play your lowest legal card'}]}],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [{kind: 'text', text: 'Play against three NotSoBots (**Easy**, **Normal**, or **Hard**) in your browser with no turn clock and no game points. Resigning lets an Easy NotSoBot finish the hand and lets you skip to the end; your wins are kept per level.'}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'Places pay [game points](guide:game-points) as a two-team match. Matches under 8 played cards add none, and a team of NotSoBots never earns points for people.'}],
+        },
+      ],
+    },
+
+    'chinese-checkers': {
+      title: 'Chinese Checkers',
+      summary: 'Race your pegs across the six-point star. Step one hole, or hop over any peg and keep hopping. First to fill the point across wins.',
+      quick: [
+        'Two to six players start in a point of the six-point star and race to fill the point directly across.',
+        'On your turn, move one peg either one step to an empty adjacent hole or through a chain of hops.',
+        'A hop jumps over an adjacent peg of any colour into the empty hole right behind it. Keep hopping as long as you can, and stop wherever you like.',
+        'Nothing is captured, and you cannot finish a move inside another player\'s home point. First to fill their target point wins.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a game',
+          blocks: [{kind: 'text', text: 'Chinese Checkers plays **2 to 6** players around the star (**Full star**: 121 holes, 10 pegs each; **Small star**: 73 holes, 6 pegs each). Your home point is always drawn at the bottom and your target at the top. Each seat has its own colour and peg mark, and the host can fill empty seats with **Easy** or **Normal** NotSoBots.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Moving & hopping',
+          blocks: [{kind: 'steps', items: ['Pick one of your pegs to see every hole it can reach.', 'Either **step** one hole into an adjacent empty hole, or **hop** over an adjacent peg (any colour) into the empty hole straight beyond it.', 'Chain as many hops as you like without visiting any hole twice, and stop after any hop. Nothing is ever captured.', 'On small touchscreens, a first tap zooms into the star; finish your move or tap **Whole board** to zoom back out.']}],
+        },
+        {
+          id: 'rules',
+          title: 'House rules',
+          blocks: [{kind: 'list', items: ['**No parking:** A peg may pass through another player\'s home point mid-chain, but never stop inside it (unless it is your own target).', '**Blocked target:** Once every hole of your target is occupied and at least one of your pegs is inside, any opponent\'s pegs that have sat there for **3** of their own turns count toward filling it.', '**Must leave home:** After **30** turns, each peg still left in your own home adds a **10**-point distance penalty if the match stalls.']}],
+        },
+        {
+          id: 'winning',
+          title: 'Winning & stalls',
+          blocks: [{kind: 'text', text: 'The first player to fill their target point wins. With three or more players, the rest play on for places until one human (or only NotSoBots) remains. If all active players reach **150** turns, no legal moves remain, or the 25-minute match cap runs out, remaining seats are placed by total distance left to their target (plus any home penalty).'}],
+        },
+        {
+          id: 'clock',
+          title: 'Turn clock',
+          blocks: [{kind: 'text', text: 'Private rooms default to **30 s** per turn (or **None**, **15 s**, **60 s**; global rooms use **30 s** if set to None). Running out of time plays NotSoBot\'s move; two timeouts in a row forfeits.'}],
+        },
+        {
+          id: 'daily',
+          title: 'Daily puzzle',
+          blocks: [{kind: 'text', text: 'A new shared puzzle opens daily at midnight UTC on the full star: get all 10 pegs into the top point in as few moves as you can vs **Par**, hopping over grey blocker pegs (they never move). **Undo** (moves still count) and **Start over** are always available, and your streak and best count are saved.'}],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [{kind: 'text', text: 'Play in your browser with **2 to 6** players against **Easy**, **Normal**, or **Hard** NotSoBots on the Full or Small star. Solo matches have no turn clock and no game points; first-place finishes are saved per difficulty.'}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Board', value: 'Full star (121 holes, 10 pegs — default) or Small star (73 holes, 6 pegs)'}, {label: 'Turn clock', value: '30 s default, None, 15 s, or 60 s'}, {label: 'Solo options', value: 'Players (2–6) and NotSoBot (Easy, Normal, Hard)'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'Places pay [game points](guide:game-points) from 12 for 1st down to 3 for last (6 on a full tie). Matches under 8 moves add none, and NotSoBot never earns points for people.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys & controller',
+          blocks: [{kind: 'facts', items: [{label: 'Arrows or D-pad', value: 'Step between movable pegs and reachable holes (Down past the bottom leaves the board)'}, {label: 'Enter, Space or A', value: 'Pick a peg and move to the highlighted hole'}, {label: 'Escape or B', value: 'Cancel your picked peg'}, {label: 'Start', value: 'Give up'}]}],
+        },
+      ],
+    },
+
+    'chinese-chess': {
+      title: 'Chinese Chess',
+      summary: 'Generals, Chariots and Cannons on nine files and a central river. Checkmate wins, stalemate wins, and Reveal hides every piece but the Generals.',
+      quick: [
+        'Pieces sit on the line intersections of a 9×10 board divided by a river. Red moves first.',
+        'Keep your General and two Advisors inside the 3×3 palace, and never let the two Generals face each other on an open file.',
+        'Checkmate wins, and leaving your opponent with no legal move (stalemate) wins too.',
+        'Play Standard (all face up) or Reveal (every piece except the Generals starts face down and flips after its first move).',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a game',
+          blocks: [{kind: 'text', text: 'Chinese Chess (Xiangqi) pits two players across **9 files** and **10 ranks**, split by a central **river** and anchored by a **3×3 diagonal palace** on each back edge. Red moves first. Beside the board you can flip the view, switch locally between **Symbols** and **Characters**, track material and captures, and follow moves in **WXF notation** (like **H2+3**).'}],
+        },
+        {
+          id: 'pieces',
+          title: 'Pieces & moves',
+          blocks: [{kind: 'list', items: ['**General:** Moves 1 point orthogonally inside the palace. The two Generals may never face each other along an open file.', '**Advisor:** Moves 1 point diagonally inside the palace.', '**Elephant:** Moves 2 points diagonally, cannot jump a piece on the midpoint, and never crosses the river.', '**Horse:** Moves 1 point orthogonally then 1 diagonally outward; blocked by any piece sitting on that first orthogonal step.', '**Chariot:** Moves any distance orthogonally along a file or rank.', '**Cannon:** Moves any distance orthogonally, and captures by jumping over **exactly one** piece onto an enemy piece beyond it.', '**Soldier:** Steps 1 point forward; once across the river, may also step 1 point sideways (never backward).']}],
+        },
+        {
+          id: 'reveal',
+          title: 'Reveal (Jieqi)',
+          blocks: [{kind: 'text', text: 'In **Reveal**, every piece except the Generals starts face down, shuffled onto each side\'s 15 starting intersections. A face-down piece moves according to the starting point it occupies, then flips face up as its true piece. Once revealed, **Advisors** may leave the palace and **Elephants** may cross the river. Captured face-down pieces stay hidden from your opponent until the match ends.'}],
+        },
+        {
+          id: 'ending',
+          title: 'Checkmate, stalemate & perpetual check',
+          blocks: [{kind: 'list', items: ['**Checkmate** wins, and **stalemate** (leaving your opponent with no legal move) also wins.', '**Perpetual check:** Repeating a position a third time where one side gave check on every move in the cycle loses the game for the checking side.', '**Time out:** Running out of time loses—unless the opponent has no pieces left that can give check (a draw).']}],
+        },
+        {
+          id: 'draws',
+          title: 'Draws',
+          blocks: [{kind: 'text', text: 'A match ends in a draw on **threefold repetition** (without one-sided perpetual check), **60 moves** by each side with no capture, or **insufficient material** when neither side has any piece able to give check.'}],
+        },
+        {
+          id: 'clock',
+          title: 'Time control',
+          blocks: [{kind: 'text', text: 'Server rooms offer Bullet (**1|0**, **1|1**, **2|1**), Blitz (**3|0**, **3|2**, **5|0**, **5|3**), Rapid (**10|0**, **10|5**, **15|10** default), Classical (**30|0**, **30|20**), or **Untimed** in private rooms (global rooms use **15|10**). Clocks pause if an opponent leaves.'}],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [{kind: 'text', text: 'Play in your browser against NotSoBot (**Easy**, **Normal**, or **Hard**) as **Red**, **Black**, or **Random** in either Standard or Reveal, with **Undo** and saved unfinished matches (**Continue**), no clock, and no game points.'}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Variant', value: 'Standard (default) or Reveal'}, {label: 'Time control', value: '15|10 default, Bullet/Blitz/Rapid/Classical presets, or Untimed in private rooms'}, {label: 'Piece faces', value: 'Symbols (default) or Characters, saved on your screen'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'A win adds **12** [game points](guide:game-points), a draw **6**, and a loss **3**; matches under **10** moves add none. The host can invite a friend or add an Easy or Normal NotSoBot.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys & controller',
+          blocks: [{kind: 'facts', items: [{label: 'Arrows or D-pad', value: 'Move across the 9×10 intersections (Down past the bottom leaves the board)'}, {label: 'Enter, Space or A', value: 'Pick a piece and move to the highlighted intersection'}, {label: 'Escape or B', value: 'Cancel your picked piece'}, {label: 'Start', value: 'Give up'}]}],
+        },
+      ],
+    },
+
+    'four-field-kono': {
+      title: 'Four Field Kono',
+      summary: 'Sixteen intersections, eight pieces each, a full board. Jump over your own piece to take theirs, and leave them one piece or no move.',
+      quick: [
+        'All 16 points of the 4×4 grid start filled: eight Bone pieces at the bottom, eight Clay pieces at the top. Bone moves first.',
+        'Step one point orthogonally (up, down, left, or right) along a line onto an empty point—never diagonally.',
+        'Capture by jumping in a straight orthogonal line over an adjacent piece of your own onto an opponent\'s piece directly behind it.',
+        'Capturing is never forced. Win when your opponent has one piece left or no legal move.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a game',
+          blocks: [{kind: 'text', text: 'Two players meet on a **4×4 grid** of 16 intersections. **Bone** (bottom two rows) moves first against **Clay** (top two rows). Because all 16 points start occupied, the opening move is always a capture.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Stepping & capturing',
+          blocks: [{kind: 'list', items: ['**Step:** Move one piece orthogonally (up, down, left, or right) onto an adjacent empty point. Diagonal moves are never allowed.', '**Capture:** Jump orthogonally over one of your own adjacent pieces onto an opponent\'s piece directly behind it, removing their piece from the board.', 'Only one jump is made per turn (no chains), and capturing is never forced. **Capture marks** (on by default) show a small ring on pieces that can capture this turn.']}],
+        },
+        {
+          id: 'winning',
+          title: 'Winning & matches',
+          blocks: [{kind: 'text', text: 'You win a game when your opponent is left with **1 piece** or has **no legal move** on their turn. In **Match of three**, the first player to win **2 games** takes the match (first mover swaps every game, capped at 5 games).'}],
+        },
+        {
+          id: 'draws',
+          title: 'Count out & repetition',
+          blocks: [{kind: 'list', items: ['**Count out:** After the set number of turns each (**20** by default, or **12** / **30**) with no capture, the player with **more pieces** wins; equal pieces is a **draw**.', '**Repetition:** Reaching the exact same position with the same side to move **3 times** since the last capture also ends the game by piece count (most wins, equal draws).']}],
+        },
+        {
+          id: 'clock',
+          title: 'Turn clock',
+          blocks: [{kind: 'text', text: 'Private rooms default to **60 s** per turn (or **None**, **15 s**, **30 s**; global rooms use **60 s** if set to None). Timing out plays your safest legal move; two timeouts in a row loses.'}],
+        },
+        {
+          id: 'daily',
+          title: 'Daily puzzle',
+          blocks: [{kind: 'text', text: 'A daily UTC puzzle sets out a 4×4 endgame: playing **Bone** at the bottom, win within the stated move count. Exactly one first move works; wrong moves revert and tally as wrong tries (after three misses, **Show the piece** unlocks). Solved days and streaks are saved.'}],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [{kind: 'text', text: 'Play against NotSoBot (**Easy**, **Normal**, or **Hard**) in your browser as **One game** or **Match of three** (Count out fixed at 20), with no turn clock and no game points; wins are kept per level.'}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Match', value: 'One game (default) or Match of three'}, {label: 'Turn clock', value: '60 s default, None, 15 s, or 30 s'}, {label: 'Count out', value: '20 turns (default), 12 turns, or 30 turns, in House rules'}, {label: 'Capture marks', value: 'On (default) or Off, in House rules'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'A win adds **12** [game points](guide:game-points), a draw **6**, and a loss **3**. Matches under **6** moves add none, and a Match of three pays once. The host can add an Easy or Normal NotSoBot.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys & controller',
+          blocks: [{kind: 'facts', items: [{label: 'Arrows or D-pad', value: 'Move across the 16 points (Down past the bottom leaves the board)'}, {label: 'Enter, Space or A', value: 'Pick a piece and move to the highlighted point'}, {label: 'Escape or B', value: 'Cancel your picked piece'}, {label: 'Start', value: 'Give up'}]}],
+        },
+      ],
+    },
+
+    'sungka': {
+      title: 'Sungka',
+      summary: 'Clockwise relay sowing along seven-hole rows, a simultaneous blind opening, and Burnt holes across up to five games.',
+      quick: [
+        'Each player has seven holes and a head (large end bowl) on their left; every hole starts with seven shells.',
+        'Pick one of your holes and sow clockwise one shell per hole, dropping into your own head and skipping your opponent\'s head.',
+        'If your last shell lands in an occupied hole, pick up all its shells and keep sowing. If it lands in your head, go again.',
+        'If your last shell lands in an empty hole on your side opposite shells, capture both into your head. Most shells in your head wins.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a game',
+          blocks: [{kind: 'text', text: 'Two players face each other across a wooden sungkaan with **7 holes** per side and a **head** on each player\'s **left**. Every hole starts with **7 shells** (**98** in play), or an uneven mirrored spread with **Mixed start** enabled.'}],
+        },
+        {
+          id: 'opening',
+          title: 'Blind opening',
+          blocks: [{kind: 'text', text: 'With **Blind opening** on (default), both players pick their first hole at the same time without seeing the other\'s choice. Once both lock in, seat 0\'s opening sows first, followed by seat 1\'s (or an automatic pick if the first sow emptied seat 1\'s chosen hole). Turn it off to alternate from move one.'}],
+        },
+        {
+          id: 'playing',
+          title: 'Sowing, relay & captures',
+          blocks: [{kind: 'steps', items: ['Pick any non-empty hole on your row and sow **clockwise**, one shell per hole, into your own head and skipping your opponent\'s head (and any burnt holes).', '**Relay:** If your last shell lands in a hole that already holds shells (on either row), pick up all shells there and keep sowing from the next hole.', '**Extra turn:** If your last shell lands in your own head, go again.', '**Capture:** If your last shell lands in an empty hole on your side and the hole directly across holds shells, take that shell and all opposite shells into your head.', 'If your row has no shells when your turn begins, you pass and your opponent moves again. Holding or focusing a hole previews the **Sowing trail** when enabled.']}],
+        },
+        {
+          id: 'burnt-holes',
+          title: 'Burnt holes match',
+          blocks: [{kind: 'text', text: 'With **Match** set to **Burnt holes**, after each game both players refill their holes **7 shells** at a time from their head, starting next to the head. Any hole you cannot fill with 7 shells is **burnt** for the rest of the match and skipped by both sides (extra shells stay in the head). The previous game\'s loser moves first (or starter swaps on a tie). The match ends after up to **5 games**, or sooner if one side cannot fill a single hole.'}],
+        },
+        {
+          id: 'winning',
+          title: 'Winning',
+          blocks: [{kind: 'text', text: 'A single game ends when all holes are empty (or at **400** moves, when remaining shells sweep into their own side\'s head). Whoever has more shells in their head wins (**49–49** ties in a single game). In Burnt holes, the bigger head at the end of the match wins.'}],
+        },
+        {
+          id: 'clock',
+          title: 'Turn clock',
+          blocks: [{kind: 'text', text: 'Private rooms default to **30 s** per turn (or **None**, **15 s**, **60 s**; global rooms use **30 s** if set to None). Timing out sows automatically; two timeouts in a row forfeits.'}],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [{kind: 'text', text: 'Play in your browser against NotSoBot (**Easy**, **Normal**, or **Hard**) in One game or Burnt holes with no turn clock and no game points; wins and best captures/chains are saved locally.'}],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [{kind: 'facts', items: [{label: 'Match', value: 'One game (default) or Burnt holes (up to 5 games)'}, {label: 'House rules', value: 'Blind opening (On by default), Mixed start (Off by default), Sowing trail (On by default)'}, {label: 'Turn clock', value: '30 s default, None, 15 s, or 60 s'}]}],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [{kind: 'text', text: 'A win adds **12** [game points](guide:game-points), a tie **6**, and a loss **3**; matches under **8** moves add none. The host can add an Easy or Normal NotSoBot.'}],
+        },
+        {
+          id: 'keys',
+          title: 'Keys & controller',
+          blocks: [{kind: 'facts', items: [{label: 'Arrows or D-pad', value: 'Step along your open holes (Home and End jump to the first or last)'}, {label: 'Enter, Space or A', value: 'Sow the focused hole'}, {label: 'Start', value: 'Give up'}]}],
+        },
+      ],
+    },
+
+    'go-fish': {
+      title: 'Go Fish',
+      summary: 'Ask other seats for ranks you hold, draw from the pond on a miss, and lay down books of four to win.',
+      quick: [
+        'Deal 7 cards each with 2–3 players, or 5 each with 4–6; starting four-of-a-kinds drop as books right away.',
+        'Pick a player with cards and ask for a rank you hold: take all their matching cards and ask again.',
+        'If they have none, draw 1 from the pond; match the rank you asked for to keep going, or pass left.',
+        'Empty hands draw 1 from the pond; the match ends at 13 books and the most books wins.',
+        'Play solo vs 1–5 NotSoBots on Easy, Normal, or Hard, or in rooms for game points.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Setup',
+          blocks: [
+            {
+              kind: 'text',
+              text: '2 to 6 players share a 52-card deck. With 2 or 3 players each seat gets 7 cards; with 4 to 6 players each gets 5. The rest go face down in the pond.',
+            },
+            {
+              kind: 'text',
+              text: 'Any four of a rank dealt at the start drop face up as a book right away. Open seats in a room can be filled with NotSoBots.',
+            },
+          ],
+        },
+        {
+          id: 'asking',
+          title: 'Asking and fishing',
+          blocks: [
+            {
+              kind: 'steps',
+              items: [
+                'Pick a seat that still holds cards and a rank you hold at least one card of, then press Ask.',
+                'If that seat has any of that rank, they hand them all over and you ask again.',
+                'If they have none (go fish), press Draw to take 1 card from the pond.',
+                'If your draw matches the rank you asked for, it is shown to the table and you ask again; otherwise the turn passes left (an empty pond on a miss passes right away).',
+              ],
+            },
+            {
+              kind: 'text',
+              text: 'If your turn starts with an empty hand or nobody else holding cards, you draw 1 from the pond and keep going—unless the pond is empty too, which finishes your match with the books you already made.',
+            },
+          ],
+        },
+        {
+          id: 'books',
+          title: 'Books and big catches',
+          blocks: [
+            {
+              kind: 'list',
+              items: [
+                'Book: all 4 cards of a rank leave your hand and lay down face up automatically.',
+                'Big catch: holding 1 card of a rank and taking all 3 missing cards in a single ask awards a big catch (marked with a star).',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'winning',
+          title: 'Winning',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'The match ends once all 13 books are on the table, or when only NotSoBots remain in play. The most books wins; ties break on the most big catches, and seats level on both share the place.',
+            },
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keys and gamepad',
+          blocks: [
+            {
+              kind: 'facts',
+              items: [
+                {label: 'Pick seat', value: 'Up / Down arrows (Left / Right while focused on a seat)'},
+                {label: 'Pick rank', value: 'Left / Right arrows across your hand'},
+                {label: 'Ask or draw', value: 'Enter, Space, or gamepad A'},
+                {label: 'Gamepad', value: 'D-pad or left stick to step seats and cards, A to confirm, Start to give up'},
+              ],
+            },
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {
+              kind: 'facts',
+              items: [
+                {label: 'Turn clock', value: '20s by default, or 30s / None in server rooms (global rooms always use a clock). Timeouts draw when required, or ask the seat with the most cards for the rank you hold most of; two in a row put you out.'},
+                {label: 'Ask record', value: 'House rule, off by default. Turn it on to show everyone the last 6 asks.'},
+              ],
+            },
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Runs in your browser against 1 to 5 NotSoBots (2 by default) on Easy, Normal, or Hard, with Ask record selectable and no turn clock. Easy forgets half of what it sees and asks at random; Normal remembers every ask and shown card; Hard tracks probabilities for every rank in every hand. Once you finish or give up, Skip to the end jumps to the results. Solo games do not add game points.',
+            },
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Seats 2 to 6 players. Final places pay [game points](guide:game-points) by books made (12 for 1st down to 3 for last in 3–6 player games; 12 for a win, 6 for a tie, 3 for a loss in 2-player games). Matches with fewer than 8 moves add no points, and bots never earn points for people.',
+            },
+          ],
+        },
+      ],
+    },
+
+    'cheat': {
+      title: 'Cheat',
+      summary: 'Lay 1 to 4 cards face down, claim the next rank in order, and catch bluffs—or get away with your own.',
+      quick: [
+        'Deal all 52 cards to 3–6 players; claims step A through K and wrap back to A.',
+        'Play 1 to 4 cards face down and claim them as that turn\'s rank, true or bluff.',
+        'Others get 4 seconds to Doubt: wrong cards hand the pile to the claimer; all matching hands it to the doubter.',
+        'Empty your hand after an undoubted claim or true doubt to go out (by default play continues down to 2 seats).',
+        'Play solo vs 2–5 NotSoBots on Easy, Normal, or Hard, or in rooms for game points.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Deal and rank order',
+          blocks: [
+            {
+              kind: 'text',
+              text: '3 to 6 players share a 52-card deck dealt one card at a time until it runs out (some seats hold one extra card). Above 14 cards, your hand stacks by rank so everything stays in view.',
+            },
+            {
+              kind: 'text',
+              text: 'Every claim follows the rank wheel in order: A, 2, 3, 4, 5, 6, 7, 8, 9, 10, J, Q, K, then A again.',
+            },
+          ],
+        },
+        {
+          id: 'claiming',
+          title: 'Playing and claiming',
+          blocks: [
+            {
+              kind: 'steps',
+              items: [
+                'Select 1 to 4 cards from your hand and press Claim.',
+                'They go face down onto the pile as that turn\'s required rank—there is no passing.',
+                'Your cards can all match the rank or be any bluff.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'doubting',
+          title: 'Doubt window and Your count',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Every claim opens a 4-second window where every other seat still holding cards can press Doubt or Let it go. The window ends on the first Doubt, once everyone lets it go, or when the 4 seconds expire.',
+            },
+            {
+              kind: 'list',
+              items: [
+                'Wrong card (lie): the claimer takes the whole pile.',
+                'All match (truth): the doubter takes the whole pile.',
+                'Next turn: the next seat left still holding cards claims the next rank.',
+              ],
+            },
+            {
+              kind: 'tip',
+              text: 'With Your count on, the doubt window shows how many of the claimed rank you can account for (in hand, placed in the pile, or seen in earlier doubts) and flags "That\'s more than 4" when a claim cannot be true.',
+            },
+          ],
+        },
+        {
+          id: 'going-out',
+          title: 'Going out and places',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Emptying your hand when the doubt window closes undoubted—or after a true claim is doubted—takes you out of the match.',
+            },
+            {
+              kind: 'text',
+              text: 'By default, Play on for places keeps the table running until only 2 seats hold cards, then ranks them by fewest cards left. Turn it off so the first player out ends the match at once and everyone else places by fewest cards left.',
+            },
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keys and gamepad',
+          blocks: [
+            {
+              kind: 'facts',
+              items: [
+                {label: 'Move hand', value: 'Left / Right arrows (Up / Down between rows)'},
+                {label: 'Select cards', value: 'Space or gamepad A (1 to 4 cards)'},
+                {label: 'Claim', value: 'Enter or gamepad X'},
+                {label: 'Doubt / Let it go', value: 'D or gamepad RT to doubt; P or Y to let it go'},
+                {label: 'Clear / Give up', value: 'Esc or B clears selection; Start gives up'},
+              ],
+            },
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {
+              kind: 'facts',
+              items: [
+                {label: 'Turn clock', value: '30s by default, or 15s / 60s / None in server rooms (the 4s doubt window never times anyone out). Claim timeouts play 1 card of the target rank or your lowest card; two in a row put you out.'},
+                {label: 'Play on for places', value: 'House rule, on by default. Keeps going until 2 seats hold cards instead of stopping at the first winner.'},
+                {label: 'Your count', value: 'House rule, on by default. Shows seen cards of the claimed rank during the doubt window.'},
+              ],
+            },
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Runs in your browser against 2 to 5 NotSoBots (3 by default) on Easy, Normal, or Hard, with Play on for places toggleable and Your count on. Easy doubts occasionally and bluffs at random; Normal counts seen cards to catch impossible claims and risky last plays; Hard also tracks who was caught lying. Solo games do not add game points.',
+            },
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Seats 3 to 6 players. Final places pay [game points](guide:game-points) (12 for 1st down to 3 for last; matches with fewer than 8 moves add none).',
+            },
+          ],
+        },
+      ],
+    },
+
+    'palace': {
+      title: 'Palace',
+      summary: 'Climb the pile, reset on 2s, burn on 10s or four of a kind, and clear your hand, face-up, and face-down cards.',
+      quick: [
+        'Each player gets 3 face-down, 3 face-up on top, and 3 in hand, with 30 seconds to swap hand and face-up cards.',
+        'Play one or more cards of one rank equal to or higher than the pile, drawing back to 3 while the stock lasts.',
+        '2s reset the pile; 10s or four of a kind in a row burn the pile and give you another turn.',
+        'If you cannot play, pick up the pile—unless the same pile was already picked up in the last 4 pickups, which burns it.',
+        'Play through your face-up cards and then flip face-down cards one by one to empty your seat first.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Deal and swap',
+          blocks: [
+            {
+              kind: 'text',
+              text: '2 to 5 players share a 52-card deck. Everyone receives 3 face-down cards, 3 face-up cards laid on top of them, and 3 cards in hand; the rest form the stock.',
+            },
+            {
+              kind: 'steps',
+              items: [
+                'During the 30-second swap phase, everyone trades freely: pick a hand card and a face-up card to swap them (save 2s, 10s, and high cards face up).',
+                'Press Ready when finished. Once all seats are ready or 30 seconds pass, the lowest plain card in hand leads (3 up to A, then 2, then 10; ties break Clubs, Diamonds, Hearts, Spades).',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Playing and drawing',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Plain cards rank from 3 low up to Ace high; 2s and 10s are special. On your turn, play one or more cards of the same rank at or above the pile\'s top card (or anything onto an empty pile or a 2).',
+            },
+            {
+              kind: 'text',
+              text: 'Whenever you play from your hand while the stock still has cards, you draw back up to 3. Tap the pile anytime to peek at its top 5 cards.',
+            },
+          ],
+        },
+        {
+          id: 'specials',
+          title: 'Special cards and burns',
+          blocks: [
+            {
+              kind: 'list',
+              items: [
+                '2 (Reset): plays on anything and resets the pile so any card can follow.',
+                '10 (Burn): plays on anything, burns the pile out of the game, and gives you another turn.',
+                'Four of a kind: four cards of the same rank in a row on top of the pile—by one player or across turns—burn the pile, and whoever played the fourth card goes again.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'pickup',
+          title: 'Picking up and anti-stall burn',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'If nothing in your active zone can go on the pile, press Pick up to take the entire pile into your hand and pass the turn.',
+            },
+            {
+              kind: 'tip',
+              text: 'Anti-stall burn rule: if a pile of 2 or more cards has the exact same cards as one of the last 4 piles picked up, it burns out of play instead of going into a hand, and the turn passes (on a failed face-down flip, you still take the flipped card).',
+            },
+          ],
+        },
+        {
+          id: 'table',
+          title: 'Table cards and winning',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Once the stock and your hand are empty, play from your 3 face-up cards (still one or more of a rank). If you ever have to pick up the pile, clear your hand again before returning to your table cards.',
+            },
+            {
+              kind: 'text',
+              text: 'With face-up cards gone, turn over your 3 face-down cards one at a time from left to right using Turn over. If the flipped card fits, it plays (including 2s and 10s); if not, you pick up the card and pile. The first player to clear all three zones wins, and the match plays down to the last seat with cards.',
+            },
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keys and gamepad',
+          blocks: [
+            {
+              kind: 'facts',
+              items: [
+                {label: 'Move cards', value: 'Left / Right arrows'},
+                {label: 'Select cards', value: 'Space or gamepad A (one rank at a time, or 1 hand card during Swap)'},
+                {label: 'Play / Ready / Flip', value: 'Enter or gamepad X'},
+                {label: 'Pick up', value: 'P or gamepad Y'},
+                {label: 'Clear / Give up', value: 'Esc or B clears selection; Start gives up'},
+              ],
+            },
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {
+              kind: 'facts',
+              items: [
+                {label: 'Turn clock', value: '30s by default, or 15s / 60s / None in server rooms (Swap is always 30s). Timeouts play your lowest legal set (2 before 10) or pick up / flip; two in a row put you out.'},
+              ],
+            },
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Runs in your browser against 1 to 4 NotSoBots (2 by default) on Easy, Normal, or Hard with no turn clock. Easy readies at once and plays random legal sets; Normal saves 2s, 10s, and high cards face up and plays lowest plain sets first; Hard also pushes high plain sets when opponents get close to going out. Solo games do not add game points.',
+            },
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Seats 2 to 5 players. Final places pay [game points](guide:game-points) (12 for 1st down to 3 for last in 3–5 player games; 12 for a win and 3 for a loss in 2-player games; fewer than 8 moves add none).',
+            },
+          ],
+        },
+      ],
+    },
+
+    'scopa': {
+      title: 'Scopa',
+      summary: 'Capture cards from the table by matching values (Scopa) or summing to 15 (Escoba), score sweeps, and win majorities.',
+      quick: [
+        'Uses a 40-card Spanish deck (1–7, Sota 8, Caballo 9, Rey 10) for 2 or 3 players, 3 cards each and 4 on the table.',
+        'In Scopa, capture 1 card of the same value or cards summing to yours (single match is mandatory when possible).',
+        'In Escoba (default in Spanish and Portuguese), capture cards that sum to 15 with the card you play.',
+        'Emptying the table scores a sweep (except on the hand\'s last play); leftover table cards go to the last capturer.',
+        'Reach the target (11 in Scopa, 15 in Escoba) first with the lone high total to win.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Deck and deal',
+          blocks: [
+            {
+              kind: 'text',
+              text: '2 or 3 players use a 40-card Spanish deck across four suits: coins, cups, swords, and clubs. Cards 1–7 count at face value; Sota is 8, Caballo is 9, and Rey is 10. The 7 of coins is the Settebello.',
+            },
+            {
+              kind: 'text',
+              text: 'Deal 3 cards to each seat and 4 face up on the table. Players take turns playing 1 card; once all 3 are played, deal 3 more each until the stock runs out (6 deals for 2 players, 4 for 3). Leftover table cards after the final card go to the last player who captured, never as a sweep.',
+            },
+          ],
+        },
+        {
+          id: 'scopa',
+          title: 'Italian Scopa rules',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Default when rooms are created in English. Play to 11 points (or 21).',
+            },
+            {
+              kind: 'list',
+              items: [
+                'Capturing: take 1 table card matching your card\'s value, or multiple cards whose values add up to yours.',
+                'Mandatory take: if a capture exists you must take it, and if a single card matches your rank you must take a single match instead of a sum.',
+                'Scopa (sweep): clearing the last card off the table scores 1 point immediately, except on the final play of the hand (or an Ace sweep).',
+                'Optional house rules: Kings redeal (on by default—reshuffles if 3 or 4 kings land on the initial table) and Aces sweep (off by default—an Ace takes the whole table without scoring a scopa).',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'escoba',
+          title: 'Spanish & Portuguese Escoba rules',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Default when rooms are created in Spanish or Portuguese. Play to 15 points (or 21 / 31).',
+            },
+            {
+              kind: 'list',
+              items: [
+                'Dealer opening: if the initial 4 table cards sum to 15 (or 30), the dealer sweeps them at once for 1 escoba (or 2).',
+                'Capturing: take any set of table cards that add up to 15 together with the card you play.',
+                'Laying down: if you cannot make 15—or choose not to unless Must take is enabled—lay your card onto the table.',
+                'Escoba (sweep): clearing the table scores 1 point immediately, except on the hand\'s final play.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Hand scoring and winning',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'At the end of each hand, majority categories award 1 point only to a sole leader (0 on a tie):',
+            },
+            {
+              kind: 'facts',
+              items: [
+                {label: 'Sweeps', value: '1 point for each scopa or escoba scored during the hand.'},
+                {label: 'Cards', value: '1 point for the most captured cards.'},
+                {label: 'Coins', value: '1 point for the most coin-suit cards.'},
+                {label: 'Seven of coins', value: '1 point for capturing the 7 of coins (Settebello).'},
+                {label: 'Primiera (Scopa)', value: '1 point for the highest total from your best card in all 4 suits (7=21, 6=18, A=16, 5=15, 4=14, 3=13, 2=12, 8/9/10=10; missing any suit cannot win).'},
+                {label: 'Sevens (Escoba)', value: '1 point for the most captured 7s.'},
+              ],
+            },
+            {
+              kind: 'text',
+              text: 'After a hand finishes, whoever reaches the target score with the lone highest total wins; ties at or above the target play another hand.',
+            },
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keys and gamepad',
+          blocks: [
+            {
+              kind: 'facts',
+              items: [
+                {label: 'Walk hand', value: 'Left / Right arrows'},
+                {label: 'Lift or play', value: 'Enter, Space, or gamepad A'},
+                {label: 'Choose capture', value: 'When multiple captures exist, Up opens the choice band, Left / Right preview each option, Enter / Space / A plays it, and Down / Esc / B returns to your hand'},
+                {label: 'Give up', value: 'Start opens Give up'},
+              ],
+            },
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {
+              kind: 'facts',
+              items: [
+                {label: 'Rules', value: 'Scopa (EN default) or Escoba (ES / PT default).'},
+                {label: 'Play to', value: '11 (default) or 21 in Scopa; 15 (default), 21, or 31 in Escoba.'},
+                {label: 'Turn clock', value: '30s by default, or 15s / 60s / None in server rooms. Timeouts play a Normal bot move; two in a row put you out.'},
+                {label: 'House rules', value: 'Pile counts (on by default, toggles live pile counters), plus Aces sweep (off) and Kings redeal (on) in Scopa, or Must take (off) in Escoba.'},
+              ],
+            },
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Runs in your browser against 1 or 2 NotSoBots (1 by default) on Easy, Normal, or Hard with all rules and house toggles available and no clock. Easy takes random big captures; Normal weighs coins, sevens, Settebello, Primiera, and sweep risk; Hard simulates deals of unseen cards. In 3-seat solo, Skip to the end finishes if you give up. Solo games do not add game points.',
+            },
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Seats 2 or 3 players. Final places pay [game points](guide:game-points) (12 for 1st, 7 for 2nd, 3 for 3rd in 3-player games; 12 for a win and 3 for a loss in 2-player games; fewer than 8 moves add none).',
+            },
+          ],
+        },
+      ],
+    },
+
+    'spoons': {
+      title: 'Spoons',
+      summary: 'Pass cards rapidly with no turns, collect four of a kind, and grab a spoon before the tray empties.',
+      quick: [
+        'Everyone plays at once with 4 cards each and 1 fewer spoon than players on the table.',
+        'The dealer draws from the deck and everyone passes 1 card at a time around the circle toward the discard pile.',
+        'Hold four of a kind to grab a spoon first, then everyone else races for the remaining spoons.',
+        'A fumbled grab freezes your hands for 1.5s, and holding up the table triggers the stall limit.',
+        'Play Knockout (no spoon eliminates you) or 5-strike / 3-strike formats solo vs NotSoBots or in rooms.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Simultaneous setup',
+          blocks: [
+            {
+              kind: 'text',
+              text: '3 to 8 players share a 52-card deck in real time with no turns. Each seat starts with 4 cards, and 1 fewer spoon than players sits in the middle.',
+            },
+          ],
+        },
+        {
+          id: 'passing',
+          title: 'Drawing and passing',
+          blocks: [
+            {
+              kind: 'steps',
+              items: [
+                'The dealer draws from the deck into a temporary 5th slot and passes 1 card to the next seat clockwise.',
+                'Every other seat picks up from the pass pile fed by the player before them, then passes 1 card onward; the last seat passes to the discard pile, which the dealer reshuffles when the deck empties.',
+                'Auto pick-up (on by default on your device) pulls incoming cards into your hand automatically unless you already hold four of a kind.',
+              ],
+            },
+            {
+              kind: 'text',
+              text: 'Stall limit (5s by default, or 3s): if you hold 5 cards, sit as dealer able to draw, or let 3 waiting cards stack up (2 in Turbo), your stall bar fills and passes a card you hold least of without breaking your biggest rank.',
+            },
+          ],
+        },
+        {
+          id: 'grabbing',
+          title: 'Grabbing and fumbles',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Once you hold four of a kind, press Grab to take the first spoon. As soon as anyone grabs, the race opens for everyone else regardless of their hand. If 120 seconds pass with no opener, the race opens on its own (8 seconds with zero grabs voids the hand).',
+            },
+            {
+              kind: 'tip',
+              text: 'Grabbing without four of a kind before the race opens is a fumbled grab: your hands freeze for 1.5 seconds (and in strike formats with Freeze and strike enabled, it also adds a strike).',
+            },
+          ],
+        },
+        {
+          id: 'formats',
+          title: 'Formats and winning',
+          blocks: [
+            {
+              kind: 'list',
+              items: [
+                'Knockout (default): whoever misses a spoon is eliminated; the next hand deals 1 fewer player and 1 fewer spoon until one winner remains.',
+                '5 strikes / 3 strikes: everyone stays in every hand; missing a spoon adds 1 strike. Once any seat reaches 5 (or 3) strikes, the seat with the fewest strikes wins.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keys and gamepad',
+          blocks: [
+            {
+              kind: 'facts',
+              items: [
+                {label: 'Pass card', value: 'Keys 1–5 pass that slot; Left / Right + Enter passes focused card'},
+                {label: 'Pick up / Draw', value: 'D, Up arrow, or gamepad Y'},
+                {label: 'Grab spoon', value: 'Space or gamepad X (gamepad A grabs when ready, or activates the focused button)'},
+                {label: 'Give up', value: 'Start opens Give up'},
+              ],
+            },
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {
+              kind: 'facts',
+              items: [
+                {label: 'Format', value: 'Knockout (default), 5 strikes, or 3 strikes.'},
+                {label: 'Pace', value: 'Classic (default, up to 3 waiting cards) or Turbo (2 waiting cards and faster bots).'},
+                {label: 'Fumbled grab', value: 'Freeze (default, 1.5s lock) or Freeze and strike (adds a strike in 5-strike / 3-strike formats).'},
+                {label: 'Stall limit', value: '5s (default) or 3s before auto-passing.'},
+              ],
+            },
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Runs in your browser against 2 to 7 NotSoBots (3 by default) on Easy, Normal, or Hard with every format and house rule available. Solo games do not add game points.',
+            },
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Seats 3 to 8 players. Final places pay [game points](guide:game-points) (12 for 1st down to 3 for last; matches with fewer than 8 moves add none).',
+            },
+          ],
+        },
+      ],
+    },
+
+    'cribbage': {
+      title: 'Cribbage',
+      summary: 'Throw two cards to the crib, peg to 31 for points on the board, and count hands and the crib to reach 121 first.',
+      quick: [
+        'Two players each get 6 cards and throw 2 face down into the dealer\'s crib before turning the starter card.',
+        'Take turns pegging cards up to 31, scoring 15s, 31s, pairs, runs, and a Go point for the last card before a reset.',
+        'Score hands and the crib with the starter for fifteens, pairs, runs, flushes, and nobs.',
+        'First peg to reach 121 (or 61) wins on the spot, even mid-pegging or mid-show.',
+        'Play solo vs NotSoBot on Easy, Normal, or Hard, or in 2-player rooms for game points.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Deal and card values',
+          blocks: [
+            {
+              kind: 'text',
+              text: '2 players share a 52-card deck with Ace low up to King high. Each seat is dealt 6 cards, and the deal alternates every hand.',
+            },
+          ],
+        },
+        {
+          id: 'throw',
+          title: 'The throw and starter',
+          blocks: [
+            {
+              kind: 'steps',
+              items: [
+                'Each player picks 2 cards and presses Send to crib, leaving 4 cards in hand.',
+                'The crib is an extra 4-card hand scored by the dealer at the end of the hand.',
+                'A starter card is cut from the deck; if it is a Jack, the dealer pegs 2 points right away (heels).',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'pegging',
+          title: 'Pegging to 31',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'The non-dealer leads. Players take turns laying 1 card onto the running count (Ace = 1, 2–10 = face value, J/Q/K = 10) without going over 31:',
+            },
+            {
+              kind: 'facts',
+              items: [
+                {label: '15 or 31', value: '2 points for landing the count on exactly 15 or 31.'},
+                {label: 'Pairs', value: '2 points for a pair, 6 for three of a kind, 12 for four of a kind played consecutively in that count.'},
+                {label: 'Runs', value: '1 point per card for 3 or more consecutive ranks in the last cards played (any order).'},
+                {label: 'Go / Last card', value: 'If no card fits at or under 31, you call Go (sent automatically). The last player to lay a card before a reset pegs 1 (2 on 31), and the count resets to 0 led by the other player. The very last card of pegging pegs 1 unless it hits 31.'},
+              ],
+            },
+          ],
+        },
+        {
+          id: 'show',
+          title: 'The show',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'All hands are counted automatically with the starter in fixed order: non-dealer\'s hand first, then dealer\'s hand, then the dealer\'s crib.',
+            },
+            {
+              kind: 'facts',
+              items: [
+                {label: 'Fifteens', value: '2 points for every card combination summing to 15.'},
+                {label: 'Pairs', value: '2 points per pair (6 for three of a kind, 12 for four of a kind).'},
+                {label: 'Runs', value: '1 point per card in the longest run of 3 or more, multiplied by duplicate ranks.'},
+                {label: 'Flush', value: '4 points for all 4 hand cards of the same suit, or 5 with the starter (the crib only scores a 5-card flush).'},
+                {label: 'Nobs', value: '1 point for holding the Jack matching the starter\'s suit.'},
+              ],
+            },
+            {
+              kind: 'text',
+              text: 'The count sheet stays up for 15 seconds or until both players press Next hand.',
+            },
+          ],
+        },
+        {
+          id: 'winning',
+          title: 'Winning and skunks',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'The first peg into the game hole (121 by default, or 61) wins on the spot—even mid-pegging or before the dealer\'s hand or crib is counted.',
+            },
+            {
+              kind: 'text',
+              text: 'Finishing with the loser under 91 in a 121-point game (or under 31 in a 61-point game) is a skunk; under 61 in a 121-point game is a double skunk. Both award the same game points.',
+            },
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keys and gamepad',
+          blocks: [
+            {
+              kind: 'facts',
+              items: [
+                {label: 'Walk hand', value: 'Left / Right arrows'},
+                {label: 'Throw selection', value: 'Space or gamepad A selects your 2 crib cards'},
+                {label: 'Play / Action', value: 'Enter or gamepad A plays a card in pegging, or presses Send to crib / Go / Next hand'},
+                {label: 'Give up', value: 'Start opens Give up'},
+              ],
+            },
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {
+              kind: 'facts',
+              items: [
+                {label: 'Play to', value: '121 points (default) or 61 points.'},
+                {label: 'Turn clock', value: '30s by default, or 15s / 60s / None in server rooms. Timeouts pick a Normal bot play; two in a row lose the match (a forced Go never counts as a timeout).'},
+              ],
+            },
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {
+              kind: 'text',
+              text: 'Runs in your browser against NotSoBot on Easy, Normal, or Hard to 121 or 61 with no clock. Easy throws a fair pair and pegs legally at random; Normal picks the best average discard and pegs carefully; Hard simulates pegging across unseen hands. Solo games do not add game points.',
+            },
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [
+            {
+              kind: 'text',
+              text: '2-player rooms. A win adds 12 [game points](guide:game-points) and a loss adds 3 (matches with fewer than 8 plays add none).',
+            },
+          ],
+        },
+      ],
+    },
+
+    'war': {
+      title: 'War',
+      summary: 'Hold three cards, pick one in secret, and the higher rank takes both. Remember what they won — it comes back.',
+      quick: [
+        'Each player starts with 26 cards face down and holds a hand of **3 cards** drawn from their pile.',
+        'Both players pick one card face down (who picks first alternates each pick); both flip together and the higher rank (2–A, suits ignored) takes both under their pile.',
+        'Cards you win go under your pile face up for a moment, so both players know them when they return to your hand.',
+        'A tie is **War**: both draw back up to 3, lay up to **3 cards** face down on the table, and pick again until someone takes the pot.',
+        'Run out of cards to pick and you lose; hit the **Match length** (`60`, `100`, or `150` picks) and most cards wins.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'War is a two-player card duel played in rooms in NotSoBot’s Discord Activity and on notsogames.com.'},
+            {kind: 'steps', items: [
+              'Open a War room with `/games play` (or on notsogames.com), or press **Play solo** to face NotSoBot in your browser.',
+              'Each player gets **26 cards** from a shuffled 52-card deck as a face-down pile and draws **3 cards** into their hand.',
+              'Who picks first swaps every pick; a rematch starts with the player who lost (or the first seat again after a tie).',
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Picking and known cards',
+          blocks: [
+            {kind: 'list', items: [
+              '**Secret pick:** the first player chooses a card face down; it stays hidden until the second player picks theirs, so both picks resolve as if played together.',
+              '**Comparing:** ranks run from **2** (lowest) up to **Ace** (highest). Suits never count. The higher card wins both cards and tucks them at the bottom of the winner’s pile, then each player draws back up to 3.',
+              '**Known cards:** cards taken in a pick are shown briefly before going under the winner’s pile, so when they are redrawn they sit face up in your opponent’s hand row for both players to track.',
+            ]},
+          ],
+        },
+        {
+          id: 'war',
+          title: 'War on a tie',
+          blocks: [
+            {kind: 'text', text: 'When both picks share the same rank, **War** begins:'},
+            {kind: 'steps', items: [
+              'Both tied cards remain in the pot on the table.',
+              'Each player draws back up to 3 cards from their pile, then lays up to **3 cards** face down from their pile as stakes.',
+              'Both pick again from their hand. The winner takes everything on the table; another tie stacks another war on top.',
+            ]},
+            {kind: 'tip', text: 'If a player runs out of cards to pick during a war, everything on the table goes to the player still holding cards.'},
+          ],
+        },
+        {
+          id: 'ending',
+          title: 'Winning and the turn clock',
+          blocks: [
+            {kind: 'list', items: [
+              '**Out of cards:** a player with no card left in hand to pick loses (both running out together in a war is a tie).',
+              '**Match length:** once **60**, **100** (default), or **150** picks have been turned, whoever holds more total cards (hand + pile + table stakes) wins; equal counts tie.',
+              '**Turn clock:** if your clock runs out, your **lowest card** is played automatically. Timing out twice in a row, leaving for more than 15 seconds, or pressing **Give up** forfeits the match.',
+            ]},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Touch / mouse', value: 'Tap a card in your hand to lift it, then tap it again or press **Play**.'},
+              {label: 'Keyboard', value: '**Left** / **Right** walk your hand; **Enter** or **Space** lifts a card and plays the lifted card.'},
+              {label: 'Gamepad', value: 'D-pad or stick moves across your hand and action bar; **A** lifts or plays; **B** cancels; **Start** opens **Give up**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {kind: 'text', text: '**Play solo** runs in your browser against NotSoBot with no turn clock and no game points:'},
+            {kind: 'list', items: [
+              '**Easy:** picks any card at random.',
+              '**Normal** (default): plays its lowest card that beats the highest card it knows you hold (treating unseen cards as a 9), or its lowest card when none can; plays its highest card in a war.',
+              '**Hard:** tracks every card it has seen and mixes its picks so you can’t read it.',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Room settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Turn clock', value: 'None, **10s** (default), or 20s. Global rooms always use a clock (30s if set to None).'},
+              {label: 'Match length', value: '60, **100** (default), or 150 picks (under **House rules**).'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms and game points',
+          blocks: [
+            {kind: 'list', items: [
+              'War seats **2 players** (or 1 person and a NotSoBot in **Easy** or **Normal**); extra visitors watch live without seeing hidden hands.',
+              'A win adds **12** to your [game points](guide:game-points), a tie **6**, and a loss **3**. Matches under 8 moves, guest matches, and solo matches against NotSoBot alone add none.',
+            ]},
+          ],
+        },
+      ],
+    },
+
+    'old-maid': {
+      title: 'Old Maid',
+      summary: 'Draw from the next fan, pair off your cards, lean a card to bluff, and don’t be left holding the odd queen.',
+      quick: [
+        'One queen (`Q♣`) is left out of the 52-card deck. All 51 cards are dealt and matching ranks drop automatically as pairs.',
+        'On your turn, draw one face-down card from the next player’s fan — if it pairs with your hand both drop; otherwise it tucks into a hidden spot in your fan.',
+        'In or out of turn, **Lean** one card forward (everyone sees its position, never its face), swap cards, or **Shuffle your fan** to bluff.',
+        'Empty your hand to go **safe**; the last player left holding the **odd queen** loses.',
+        'Seats **2 to 6 players** in rooms or **Play solo** against 1–5 NotSoBots (**Easy**, **Normal**, or **Hard**).',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Old Maid seats **2 to 6 players** (people or NotSoBots) and plays with a 51-card deck — standard 52 minus the Queen of Clubs (`Q♣`), leaving three Queens so one can never pair.'},
+            {kind: 'steps', items: [
+              'Open an Old Maid room with `/games play` (or on notsogames.com), or pick **Play solo** against 1–5 NotSoBots.',
+              'All 51 cards are dealt around the table and initial pairs of the same rank (suits don’t matter) drop face up automatically.',
+              'Any seat dealt only pairs starts **safe** and play begins with the next seat holding cards.',
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Drawing and pairing',
+          blocks: [
+            {kind: 'list', items: [
+              'On your turn, the next seat still holding cards is highlighted in your colour and their face-down fan sits in the middle.',
+              'Pick a card from their fan and press **Draw**. If its rank matches one in your hand, both cards drop face up as a pair.',
+              'If it doesn’t pair, it slips into your fan at a hidden random slot nobody else sees.',
+            ]},
+          ],
+        },
+        {
+          id: 'bluffing',
+          title: 'Leaning and arranging your fan',
+          blocks: [
+            {kind: 'text', text: 'Your own fan is what the player before you draws from, so its order and your lean are your bluff. While you hold cards (up to **6 times** between draws, in or out of turn):'},
+            {kind: 'list', items: [
+              '**Lean / Lower:** lift a card in your hand and press **Lean** to push it forward in your fan for everyone to see (its position only, never its face). Press **Lower** to pull it back.',
+              '**Swap:** tap one card in your hand, then another, to swap their places.',
+              '**Shuffle:** press **Shuffle your fan** to randomize your fan order.',
+            ]},
+          ],
+        },
+        {
+          id: 'ending',
+          title: 'Going safe and ending',
+          blocks: [
+            {kind: 'list', items: [
+              '**Safe:** as soon as a player has 0 cards, they’re safe and placed in order (1st safe, 2nd safe, etc.).',
+              '**Ending:** the match ends when one player is left with the **odd queen** (they place last), when only NotSoBot seats still hold cards in a room, or after **300 draws** (remaining holders place by fewest cards).',
+              '**Turn clock:** timing out draws a card for you automatically. Two timeouts in a row puts you out (in 3+ seat matches, an **Easy** NotSoBot plays your fan on).',
+            ]},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Touch / mouse', value: 'Tap a card in the next player’s fan, then tap it again or press **Draw**. Tap two cards in your own fan to swap, or lift one and press **Lean** / **Lower** or **Shuffle your fan**.'},
+              {label: 'Keyboard', value: '**Left** / **Right** step through the fan you draw from (or your own fan once focused); **Up** focuses the rival’s fan, **Down** focuses yours; **Enter** / **Space** picks/draws or lifts/swaps; **L** leans/lowers; **S** shuffles.'},
+              {label: 'Gamepad', value: 'D-pad or stick moves between rows and cards; **A** picks, draws, lifts, or swaps; **B** cancels; **Start** opens **Give up**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {kind: 'text', text: '**Play solo** lets you play against **1 to 5 NotSoBots** (**3** by default) with no turn clock and no game points:'},
+            {kind: 'list', items: [
+              '**Easy:** draws at random, takes your leaned card half the time, and never leans.',
+              '**Normal** (default): ignores your lean and leans its own cards (often its queen, sometimes a bluff).',
+              '**Hard:** usually avoids the card you lean (unless it already holds a queen) and always leans a card when holding 2 or more.',
+            ]},
+            {kind: 'tip', text: 'Once you’re safe (or give up) in Play solo, press **Skip to the end** to let the NotSoBots finish immediately.'},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Room settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Turn clock', value: 'None, **20s** (default), or 30s. Global rooms always use a clock (30s if set to None).'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms and game points',
+          blocks: [
+            {kind: 'list', items: [
+              'Rooms seat **2 to 6 players** (filled with **Easy** or **Normal** NotSoBots if desired); extra visitors watch live without seeing hidden fans.',
+              '[Game points](guide:game-points) follow finishing place (up to **12** for 1st safe down to **3** for last). NotSoBots never earn points for people; Play solo and matches under 8 moves add none.',
+            ]},
+          ],
+        },
+      ],
+    },
+
+    'pai-gow': {
+      title: 'Pai Gow',
+      summary: 'Split Chinese dominoes (Tiles) or seven cards with a joker (Cards) into a low hand and a high hand to beat the bank.',
+      quick: [
+        'Everyone starts with **1,000 table chips** (bet **10–500** in steps of 10). Chips stay in this match only — never a currency, never touching game points or credits.',
+        'Pick **Tiles** (4 Chinese dominoes split 2 Low / 2 High) or **Cards** (7 cards with a Joker split 2 Low / 5 High; High must rank at least as high as Low).',
+        'Compare **Low vs Low** and **High vs High** against the Bank: win both to win **1:1**, win one each to **push**, lose both to lose.',
+        'Exact ties (**copies**) go to the Bank; in **Tiles**, **0 points against 0 points** also goes to the Bank.',
+        'Play **Chip Race** (10, 15, or 20 hands vs the House, 1–6 seats) or **Rotating Banker** (2–6 seats), or **Play solo** with 0–3 NotSoBots.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a table',
+          blocks: [
+            {kind: 'text', text: 'Pai Gow seats **1 to 6 players** in Chip Race, or **2 to 6** in Rotating Banker. Everyone starts with **1,000 table chips** and wagers **10–500** per hand (in steps of 10). Table chips never carry over and never touch points or credits.'},
+            {kind: 'steps', items: [
+              'Open a Pai Gow room with `/games play` (or on notsogames.com), or pick **Play solo** against the House with 0–3 NotSoBots.',
+              'Place your bet during the betting window, then receive **4 tiles** (Tiles) or **7 cards** (Cards) and split them into **Low** and **High**.',
+              'Press **Set** (or **House Way** when the Split helper is on). Win both hands against the bank to win **1:1** with no commission; win one each to **push**.',
+            ]},
+          ],
+        },
+        {
+          id: 'tiles',
+          title: 'Tiles variant (32 dominoes)',
+          blocks: [
+            {kind: 'text', text: 'Each player gets **4 Chinese dominoes** and splits them into two 2-tile hands. The stronger pair is always **High** (if your Low tray is stronger, **Set** swaps them automatically).'},
+            {kind: 'facts', items: [
+              {label: '1. Pairs (highest)', value: '**Gee Joon** (`1-2` + `2-4`, top pair), then **Heaven** (`6-6`), **Earth** (`1-1`), **Man** (`4-4`), **Goose** (`1-3`), **Flower** (`5-5`), **Long** (`3-3`), **Board** (`2-2`), **Hatchet** (`5-6`), **Partition** (`4-6`), **Long Leg** (`1-6`), **Big Head** (`1-5`), then **Mixed 9s** (`3-6`/`4-5`), **8s** (`2-6`/`3-5`), **7s** (`2-5`/`3-4`), **5s** (`1-4`/`2-3`).'},
+              {label: '2. Wong & Gong', value: '**Wong** (`6-6` or `1-1` with any 9-pip tile `3-6`/`4-5`) outranks **Gong** (`6-6` or `1-1` with any 8-pip tile `2-6`/`3-5`/`4-4`).'},
+              {label: '3. Points (0–9)', value: 'Sum the pips of both tiles and keep only the **last digit** (`9` best, `0` worst). **Gee Joon** tiles (`1-2` and `2-4`) count as **3 or 6**, whichever gives the higher total. Tied points break by the single highest-ranking tile.'},
+              {label: 'Copies & 0–0', value: 'Exact ties (copies) go to the **Bank**. Any **0 against 0** also goes to the Bank.'},
+            ]},
+            {kind: 'tip', text: 'Press the **`#` Tile ranks** button in the bottom-right corner to show each paired tile’s rank number (`1` Heaven to `11` Big Head).'},
+          ],
+        },
+        {
+          id: 'cards',
+          title: 'Cards variant (52 + Joker)',
+          blocks: [
+            {kind: 'text', text: 'Played with a 53-card deck (**52 cards plus 1 Joker**). Each player receives **7 cards** and lifts **2 cards** into the **Low** hand, leaving **5 cards** in **High**. Your High hand must rank **at least as high** as your Low hand.'},
+            {kind: 'list', items: [
+              '**Five-card High hand:** follows standard [Poker hand rankings](guide:poker#hands), topped by **Five Aces** (four Aces + Joker) above a Royal Flush. `A-2-3-4-5` is the lowest straight.',
+              '**Two-card Low hand:** Pair (Aces high) or High card.',
+              '**The Joker:** acts as a bug — it completes a **straight**, **flush**, **straight flush**, or **royal flush**, and otherwise counts as an **Ace** (including in your 2-card Low hand).',
+              '**Copies:** exact ties on either hand go to the **Bank**.',
+            ]},
+          ],
+        },
+        {
+          id: 'formats',
+          title: 'Chip Race and Rotating Banker',
+          blocks: [
+            {kind: 'list', items: [
+              '**Chip Race** (default, 1–6 seats): everyone plays against the **House**, which always splits by the **House Way**. Highest stack after **10**, **15**, or **20** hands wins.',
+              '**Rotating Banker** (2–6 seats): the bank rotates one seat clockwise each hand. The banker doesn’t bet, sets their own split, and pays or collects from the table (bets cap to what the bank can cover, and payouts settle proportionally if short).',
+            ]},
+          ],
+        },
+        {
+          id: 'helper',
+          title: 'Split helper and House Way',
+          blocks: [
+            {kind: 'text', text: 'With **Split helper** turned on (default), each tray labels your current hand name and the **House Way** button sets your pieces the exact way the House would split them. Hosts can turn **Split helper** off so everyone reads and sets by hand.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Betting', value: 'Tap chips (`+10`, `+50`, `+100`, `+500`), **Clear** (`C`), **2×** (`R`), and **Bet** (`Enter`).'},
+              {label: 'Setting (touch / mouse)', value: 'In **Tiles**, tap a tile in one tray then a tile in the other to swap them. In **Cards**, tap two cards to lift them into Low. Press **Set** or **House Way**.'},
+              {label: 'Keyboard', value: '**Left** / **Right** move across pieces; **Enter** / **Space** picks or lifts; **H** sets **House Way**; **S** presses **Set**; **Enter** on reveal advances solo to the next hand.'},
+              {label: 'Gamepad', value: 'D-pad or stick moves across pieces and rows; **A** picks/confirms; **Y** sets **House Way**; **X** presses **Set**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {kind: 'text', text: '**Play solo** plays **Chip Race** against the House in your browser with **0 to 3 NotSoBot seats** (**2** default) and no turn clock or game points:'},
+            {kind: 'list', items: [
+              '**Easy:** bets small (20) and sometimes picks the second-best split.',
+              '**Normal** (default): bets 50 and splits the House Way.',
+              '**Hard:** tests splits against sampled House Way hands and sizes bets to catch the leader.',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Room settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Play with', value: '**Tiles** (default) or **Cards**.'},
+              {label: 'Format', value: '**Chip Race** (default) or **Rotating Banker**.'},
+              {label: 'Hands', value: '**10** (default), 15, or 20 hands.'},
+              {label: 'Split helper', value: '**On** (default) or Off (under **House rules**).'},
+              {label: 'Clock', value: '**Standard** (default: 15s bet, 40s tiles, 60s cards) or **Relaxed** (2× longer). Timing out bets the minimum or sets the House Way.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms and game points',
+          blocks: [
+            {kind: 'list', items: [
+              'Rooms seat **1 to 6 players** in Chip Race or **2 to 6** in Rotating Banker; extra visitors watch live without seeing hidden hands.',
+              '[Game points](guide:game-points) follow finishing place at tables with **2 or more humans** (up to **12** for 1st, **3** for last). Matches under **3 hands**, fewer than 8 scored moves, 1-human rooms, and Play solo earn none.',
+            ]},
+          ],
+        },
+      ],
+    },
+
+    'teen-patti': {
+      title: 'Teen Patti',
+      summary: 'Three cards each. Play blind or look, put in chips, call a sideshow or show, and take the pot.',
+      quick: [
+        'Everyone starts with **1,000 table chips**, posts the **10-chip boot**, and gets **3 cards face down**. Table chips stay in this match only — never touching points or credits.',
+        'Play **Blind** (`1×–2×` current stake) or **Look** to play **Seen** (`Chaal`, `2×–4×` stake). Looking is free and keeps your turn, but doubles what you put in.',
+        'On your turn, put in chips, **Pack** to fold, call a **Show** (2 active players left), or ask the previous seen player for a private **Sideshow** (3+ left, both seen).',
+        'Best hand wins (**Trail** > **Pure sequence** > **Sequence** > **Colour** > **Pair** > **High card**), or lowest wins in **Muflis**.',
+        'Play **Hands** (`10`, `20`, or `30`) or **Knockout** (boot doubles every 2 orbits up to 160) in 2–6 seat rooms or **Play solo** against 1–5 NotSoBots.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a table',
+          blocks: [
+            {kind: 'text', text: 'Teen Patti seats **2 to 6 players** (people or NotSoBots). Everyone begins with **1,000 table chips**; table chips belong to the current match only and never carry over or touch points or credits.'},
+            {kind: 'steps', items: [
+              'Open a Teen Patti room with `/games play` (or on notsogames.com), or pick **Play solo** against 1–5 NotSoBots.',
+              'Each hand, every player with chips posts the **boot** (`10` chips at the start) and receives **3 cards face down**.',
+              'The Dealer button rotates clockwise each hand; action starts to the dealer’s left with the **stake** equal to the boot.',
+            ]},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Blind, Chaal, and side pots',
+          blocks: [
+            {kind: 'list', items: [
+              '**Look:** tap your face-down cards or press **Look** on your turn (free, final, keeps your turn). When **Hand helper** is on, it names your hand and shows what percent of all 22,100 hands it beats.',
+              '**Blind:** put in **1× to 2×** the current stake (in steps of the boot). The stake updates to what you put in.',
+              '**Chaal (seen):** put in **2× to 4×** the current stake (in steps of 2× the boot). The stake updates to half of what you put in.',
+              '**Pack:** drop out of the current hand.',
+              '**All in & side pots:** if your stack can’t cover the minimum, you go **All in** with what you have. Side pots layer automatically so blind players’ smaller bets never shut them out of pots they’re live for.',
+            ]},
+          ],
+        },
+        {
+          id: 'hands',
+          title: 'Three-card hand rankings',
+          blocks: [
+            {kind: 'text', text: 'From highest to lowest (suits never break ties):'},
+            {kind: 'facts', items: [
+              {label: 'Trail', value: 'Three of a kind (`A-A-A` highest).'},
+              {label: 'Pure sequence', value: 'Three consecutive cards of the same suit. **`A-K-Q` is highest, then `A-2-3`**, then `K-Q-J` down to `4-3-2`.'},
+              {label: 'Sequence', value: 'Three consecutive cards of mixed suits (`A-K-Q` > `A-2-3` > `K-Q-J` … > `4-3-2`).'},
+              {label: 'Colour', value: 'Any three cards of the same suit, compared top card down.'},
+              {label: 'Pair', value: 'Two cards of the same rank plus one kicker.'},
+              {label: 'High card', value: 'Highest single card down when no other hand is made.'},
+            ]},
+            {kind: 'tip', text: 'With **Muflis** turned on, the ranking flips completely upside down: the **lowest** hand wins!'},
+          ],
+        },
+        {
+          id: 'show',
+          title: 'Show, Sideshow, and Pot cap',
+          blocks: [
+            {kind: 'list', items: [
+              '**Show:** when only **2 active players** remain (and neither is all in), either can pay **1×** stake (Blind) or **2×** stake (Seen) to open both hands. The better hand takes the pot — on an **exact tie**, the player who asked for the Show loses.',
+              '**Sideshow:** with **3 or more** active players, a **Seen** player can put in the minimum **Chaal** (`2×` stake) and ask the nearest active **Seen** player before them for a private compare. They can **Accept** or **Refuse**: if accepted, only the two see each other’s cards and the worse hand **packs** (ties lose to the asker).',
+              '**Pot cap:** once the pot hits **32×**, **64×** (default), or **128×** the boot, all remaining players show automatically (exact ties split the pot).',
+            ]},
+          ],
+        },
+        {
+          id: 'variants',
+          title: 'Formats and Muflis',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Hands (default)', value: 'Play **10**, **20** (default), or **30** hands at a fixed 10-chip boot; most chips at the end wins.'},
+              {label: 'Knockout', value: 'Play until one player holds all the chips. The boot doubles every **2 orbits** of the table up to `160`.'},
+              {label: 'Muflis', value: 'House rule toggle (**Off** by default). When **On**, the lowest three-card hand wins shows and sideshows.'},
+            ]},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Touch / mouse', value: 'Tap your cards or **Look**; step chips with `-`/`+` and tap **Blind**, **Chaal**, or **All in**; tap **Pack**, **Show**, or **Sideshow** (or **Accept** / **Refuse**).'},
+              {label: 'Keyboard', value: '**Left** / **Right** move across **Pack**, amount, and **Blind / Chaal**; **Up** / **Down** step chips; **Enter** / **Space** puts in (or accepts a sideshow); **L** or **Y** **Look**; **S** or **X** **Show / Sideshow** (or **Accept**); **Esc** or **B** **Pack** (press twice to confirm) or **Refuse**.'},
+              {label: 'Gamepad', value: 'D-pad or stick moves between controls; **A** confirms; **Y** **Look**; **X** **Show / Sideshow / Accept**; **B** **Pack / Refuse**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {kind: 'text', text: '**Play solo** seats you against **1 to 5 NotSoBots** (**3** default) with no turn clock and no game points:'},
+            {kind: 'list', items: [
+              '**Easy:** looks right away, packs weak hands easily, and rarely asks for a show.',
+              '**Normal** (default): mixes brief blind runs, bets by hand strength, and bluffs occasionally.',
+              '**Hard:** weighs hand strength against the table and mixes bluffs so it’s hard to read.',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Room settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Format & Hands', value: '**Hands** (default: 10, **20**, or 30) or **Knockout**.'},
+              {label: 'Pot cap', value: '32×, **64×** (default), or 128× the boot (under **House rules**).'},
+              {label: 'Muflis & Hand helper', value: 'Muflis **Off** (default) or On; Hand helper **On** (default) or Off.'},
+              {label: 'Turn clock', value: '15s, **20s** (default), or 30s. Timing out packs (or refuses a sideshow); two timeouts in a row hands your seat to an Easy NotSoBot.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms and game points',
+          blocks: [
+            {kind: 'list', items: [
+              'Rooms seat **2 to 6 players** (filled with **Easy** or **Normal** NotSoBots if desired); extra visitors watch live without seeing hidden cards.',
+              '[Game points](guide:game-points) follow finishing place (up to **12** for 1st down to **3** for last). Matches under **3 hands**, fewer than 8 scored moves, 1-human tables, and Play solo earn none.',
+            ]},
+          ],
+        },
+      ],
+    },
+
+    'baccarat': {
+      title: 'Baccarat',
+      summary: 'Back Player, Bank, or Tie and watch two hands race to nine. Hold the biggest Player bet and the call on 5 is yours.',
+      quick: [
+        'Everyone starts with **1,000 table chips** (bet **20–500** in steps of 20). Chips stay at the table for that match only — never touching points or credits.',
+        'Back one spot each hand: **Player** (**1:1**), **Bank** (**19:20**), or **Tie** (**8:1**, returning Player and Bank bets).',
+        'Aces count **1**, 2–9 their number, 10/J/Q/K **0** — keeping only the last digit. Closest to **9** wins; **8 or 9** on the first two cards is a **natural** and both stand.',
+        'Player draws on **0–4** and stands on **6–7**. On **5**, the seat with the biggest **Player** bet chooses **Draw** or **Stand** with all four cards visible; Bank then follows its fixed table.',
+        'Play **Chip Race** (10, 15, or 20 hands vs the House, 1–6 seats) or **Rotating Banker** (2–6 seats), or **Play solo** with 0–3 NotSoBots.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a table',
+          blocks: [
+            {kind: 'text', text: 'Baccarat seats **1 to 6 players** in Chip Race, or **2 to 6** in Rotating Banker. Everyone starts with **1,000 table chips** and wagers **20–500** per hand in steps of 20. Table chips never carry over or touch game points or credits.'},
+            {kind: 'steps', items: [
+              'Open a Baccarat room with `/games play` (or on notsogames.com), or pick **Play solo** against the House with 0–3 NotSoBots.',
+              'Select **Player**, **Tie**, or **Bank**, build your wager on the bet dock, and press **Bet**.',
+              'Two cards are dealt to Player and two to Bank from a freshly shuffled **6-deck shoe**.',
+            ]},
+          ],
+        },
+        {
+          id: 'bets',
+          title: 'Spots and payouts',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Player', value: 'Pays **1:1** (even money). Returned on a Tie.'},
+              {label: 'Bank', value: 'Pays **19:20** (even money minus 5% commission, rounded down to whole chips). Returned on a Tie.'},
+              {label: 'Tie', value: 'Pays **8:1** when Player and Bank finish on the same total.'},
+            ]},
+          ],
+        },
+        {
+          id: 'dealing',
+          title: 'Card totals and the call on 5',
+          blocks: [
+            {kind: 'text', text: 'Aces count **1**, 2–9 count face value, and 10s and face cards count **0**. Totals drop the tens digit (`14` becomes `4`).'},
+            {kind: 'list', items: [
+              '**Natural (8 or 9):** if either initial two-card hand totals **8 or 9**, both hands stand immediately.',
+              '**Player hand:** draws a third card on **0–4** and stands on **6–7**. On **5**, the seat holding the **biggest Player bet** (lowest seat breaks ties) chooses **Draw** or **Stand** with all four cards showing (`8s` standard / `16s` relaxed). If nobody backed Player or time runs out, it draws automatically.',
+              '**Bank hand:** if Player stood, Bank draws on **0–5** and stands on **6–7**. If Player drew a third card (`P3`), Bank draws on **0–2** always, on **3** unless `P3` is `8`, on **4** when `P3` is `2–7`, on **5** when `P3` is `4–7`, on **6** when `P3` is `6–7`, and stands on **7**.',
+            ]},
+          ],
+        },
+        {
+          id: 'formats',
+          title: 'Chip Race and Rotating Banker',
+          blocks: [
+            {kind: 'list', items: [
+              '**Chip Race** (default, 1–6 seats): everyone backs spots against the **House** over **10**, **15**, or **20** hands; most chips wins.',
+              '**Rotating Banker** (2–6 seats): the bank rotates one seat clockwise each hand. The banker doesn’t bet and settles wins and losses against their own stack (table bets cap to what the bank can cover, and payouts scale proportionally if short).',
+            ]},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Touch / mouse', value: 'Pick **Player**, **Tie**, or **Bank**, tap chips (`+20`, `+40`, `+100`, `+500`), **Clear**, **2×**, and **Bet**. On a 5 call, tap **Draw** or **Stand**.'},
+              {label: 'Keyboard', value: '**Left** / **Right** pick the side; **Up** / **Down** step chips; **C** clears; **R** doubles (`2×`); **Enter** bets (and advances solo to **Next hand**). On a 5 call: **D** draws, **S** stands.'},
+              {label: 'Gamepad', value: 'D-pad or stick selects sides and dock buttons; **A** presses focused button; **X** clears (betting) or **Draw** (on 5 call); **Y** doubles (betting) or **Stand** (on 5 call); **Start** opens **Give up**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {kind: 'text', text: '**Play solo** plays **Chip Race** against the House in your browser with **0 to 3 NotSoBot seats** (**2** default) and no clock or game points:'},
+            {kind: 'list', items: [
+              '**Easy:** backs any spot including Tie with small bets (20) and flips a coin on 5.',
+              '**Normal** (default): backs Bank with flat bets (40) and always draws on 5.',
+              '**Hard:** backs Player to hold the call on 5, decides Draw or Stand from the visible cards, and sizes late bets to win the chip race.',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Room settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Format', value: '**Chip Race** (default) or **Rotating Banker**.'},
+              {label: 'Hands', value: '**10** (default), 15, or 20 hands.'},
+              {label: 'Clock', value: '**Standard** (default: 15s to bet, 8s on 5) or **Relaxed** (2× longer), under **House rules**. Timing out bets the minimum on your last side, or draws on 5.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms and game points',
+          blocks: [
+            {kind: 'list', items: [
+              'Rooms seat **1 to 6 players** in Chip Race or **2 to 6** in Rotating Banker; extra visitors watch live.',
+              '[Game points](guide:game-points) follow finishing place at tables with **2 or more humans** (up to **12** for 1st, **3** for last). Matches under **3 hands**, fewer than 8 scored moves, 1-human rooms, and Play solo earn none.',
+            ]},
+          ],
+        },
+      ],
+    },
+
+    'andar-bahar': {
+      title: 'Andar Bahar',
+      summary: 'One card turns face up as the joker. Back Andar or Bahar, then cards deal alternately until its rank lands.',
+      quick: [
+        'Everyone starts with **1,000 table chips** (bet **10–500** in steps of 10). Chips stay at the table for that match only — never touching points or credits.',
+        'A single card from a shuffled 52-card deck turns face up in the middle as the **joker** (only its rank matters).',
+        'Back **Andar** or **Bahar**: a black joker (`♠`/`♣`) deals the first card to **Andar**, a red joker (`♥`/`♦`) to **Bahar**.',
+        'Cards deal alternately one side at a time until a card of the joker’s rank lands — that side wins (**9:10** on the first-card side, **1:1** on the other).',
+        'Play **Chip Race** (10, 15, or 20 hands vs the House, 1–6 seats) or **Rotating Banker** (2–6 seats), or **Play solo** with 0–3 NotSoBots.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a table',
+          blocks: [
+            {kind: 'text', text: 'Andar Bahar seats **1 to 6 players** in Chip Race, or **2 to 6** in Rotating Banker. Everyone starts with **1,000 table chips** and wagers **10–500** per hand in steps of 10. Table chips never carry over or touch game points or credits.'},
+            {kind: 'steps', items: [
+              'Open an Andar Bahar room with `/games play` (or on notsogames.com), or pick **Play solo** against the House with 0–3 NotSoBots.',
+              'See the **joker** turned up in the centre (and which side has the **First card** tag), pick **Andar** or **Bahar**, and press **Bet**.',
+              'Watch the cards alternate between Andar and Bahar until a matching rank lands.',
+            ]},
+          ],
+        },
+        {
+          id: 'bets',
+          title: 'First card and payouts',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Black joker (♠ / ♣)', value: 'The first card goes to **Andar**.'},
+              {label: 'Red joker (♥ / ♦)', value: 'The first card goes to **Bahar**.'},
+              {label: 'First-card side', value: 'Wins slightly more often (~51.5%), so it pays **9:10** (rounded down to whole chips).'},
+              {label: 'Other side', value: 'Pays **1:1** (even money).'},
+            ]},
+          ],
+        },
+        {
+          id: 'dealing',
+          title: 'The deal',
+          blocks: [
+            {kind: 'text', text: 'From a freshly shuffled **52-card deck**, the top card is placed in the centre as the joker. Once all bets are in, cards are dealt one at a time starting on the **First card** side and alternating left and right until a card with the **same rank** as the joker is dealt. Suits don’t matter; whichever side receives that matching card wins immediately.'},
+          ],
+        },
+        {
+          id: 'formats',
+          title: 'Chip Race and Rotating Banker',
+          blocks: [
+            {kind: 'list', items: [
+              '**Chip Race** (default, 1–6 seats): everyone backs a side against the **House** over **10**, **15**, or **20** hands; most chips wins.',
+              '**Rotating Banker** (2–6 seats): the bank rotates one seat clockwise each hand. The banker doesn’t bet and pays or collects against their stack (table bets cap to what the bank can cover, and payouts scale proportionally if short).',
+            ]},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Touch / mouse', value: 'Pick **Andar** or **Bahar**, tap chips (`+10`, `+50`, `+100`, `+500`), **Clear**, **2×**, and **Bet**.'},
+              {label: 'Keyboard', value: '**Left** / **Right** pick **Andar** or **Bahar**; **Up** / **Down** step chips; **C** clears; **R** doubles (`2×`); **Enter** bets (and advances solo to **Next hand**).'},
+              {label: 'Gamepad', value: 'D-pad or stick picks sides and dock buttons; **A** presses focused button; **X** clears; **Y** doubles; **Start** opens **Give up**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Play solo',
+          blocks: [
+            {kind: 'text', text: '**Play solo** plays **Chip Race** against the House in your browser with **0 to 3 NotSoBot seats** (**2** default) and no clock or game points:'},
+            {kind: 'list', items: [
+              '**Easy:** backs either side with small bets (20).',
+              '**Normal** (default): backs the side dealt first with flat bets (30).',
+              '**Hard:** backs the side dealt first and sizes late bets to win the chip race.',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Room settings',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Format', value: '**Chip Race** (default) or **Rotating Banker**.'},
+              {label: 'Hands', value: '**10** (default), 15, or 20 hands.'},
+              {label: 'Clock', value: '**Standard** (default: 15s to bet) or **Relaxed** (30s to bet), under **House rules**. Timing out bets the minimum on your last side.'},
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms and game points',
+          blocks: [
+            {kind: 'list', items: [
+              'Rooms seat **1 to 6 players** in Chip Race or **2 to 6** in Rotating Banker; extra visitors watch live.',
+              '[Game points](guide:game-points) follow finishing place at tables with **2 or more humans** (up to **12** for 1st, **3** for last). Matches under **3 hands**, fewer than 8 scored moves, 1-human rooms, and Play solo earn none.',
+            ]},
+          ],
+        },
+      ],
+    },
+
+    'letter-heap': {
+      title: 'Letter Heap',
+      summary: 'Race to build your own crossword grid from a shared heap of tiles. Use every tile to Draw, and be the first valid Out when the heap runs low.',
+      quick: [
+        'Everyone starts with the same count of tiles (**12**, **16**, or **20**) and builds their own private **31×31** crossword.',
+        'Every horizontal or vertical line of **2 or more letters** must be a valid English word, with all tiles joined into one connected piece.',
+        'When every tile is placed, press **Draw** so everyone in the round takes one more tile from the heap. Stuck? **Trade** 1 tile back for 3.',
+        'Once the heap holds fewer tiles than active players, **Draw** becomes **Out** — the first valid grid wins the round. Wrong calls rest the button for **5 seconds**.',
+        'Rivals see only how many tiles you have left and a letterless silhouette of your grid.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a game',
+          blocks: [
+            {kind: 'text', text: 'Letter Heap is a word race for **2 to 8 players** in NotSoBot’s Discord Activity and on notsogames.com (no NotSoBot seats), plus a solo timed run.'},
+            {kind: 'steps', items: [
+              'Open **Letter Heap** and join a room, or create one and invite others.',
+              'The host picks starting tiles, rounds, letter mode, and word marks, then presses **Start game**.',
+              'A 3-second countdown runs before the first tiles appear (solo runs start right away).',
+            ]},
+            {kind: 'text', text: 'Words are English for now, whatever language you use the Activity in.'},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Building your grid',
+          blocks: [
+            {kind: 'text', text: 'Each player builds on a private **31×31** field. Your grid is auto-saved as you go and kept locally between saves if you reload.'},
+            {kind: 'list', items: [
+              '**One connected piece:** every tile you hold must sit on the grid, touching side-by-side (not diagonally) with no loose single tiles and no split islands.',
+              '**Valid words:** every horizontal or vertical run of **2 or more letters** must be in the English word list.',
+              '**Blank tiles (`?`):** about 2 per 100 tiles are blanks. A blank can be played as any letter `A–Z`.',
+              '**Word marks:** with **Word marks** on (the default), any run that isn’t a word shows a wavy underline as you build. With it off, you get no live hints until a wrong call.',
+            ]},
+            {kind: 'tip', text: 'The rivals strip shows each opponent’s face, how many tiles are still off their grid, and a letterless silhouette of their layout — never their letters.'},
+          ],
+        },
+        {
+          id: 'draw-and-out',
+          title: 'Draw, Out and wrong calls',
+          blocks: [
+            {kind: 'text', text: 'The heap starts with **12 tiles per player** beyond the starting deal.'},
+            {kind: 'facts', items: [
+              {label: 'Draw', value: 'Place every tile from your ledge into one valid connected crossword, then press **Draw**. Everyone still in the round receives one new tile.'},
+              {label: 'Out', value: 'When the heap has fewer tiles than active players, **Draw** turns into **Out**. The first player to call **Out** with a valid grid wins the round immediately.'},
+              {label: 'Wrong call (5 s rest)', value: 'Calling **Draw** or **Out** with a loose tile, split pieces, or an invalid word puts a **5-second rest** on your Draw/Out button and tells rivals you made a wrong call. Calling while tiles remain on your ledge warns you locally with no rest.'},
+              {label: 'Round timer', value: 'Each round has a **15-minute** cap. If time runs out before anyone goes Out, nobody wins the round.'},
+            ]},
+          ],
+        },
+        {
+          id: 'trading',
+          title: 'Trading tiles',
+          blocks: [
+            {kind: 'text', text: 'Stuck with an awkward letter? Press **Trade**, then tap any tile on your ledge or grid (or select a tile first and press **Trade**) to return **1 tile** and draw **3 new tiles**.'},
+            {kind: 'list', items: [
+              '**Anytime in the round:** you can Trade even during a 5-second rest after a wrong call.',
+              '**3-tile minimum:** Trade stays open as long as at least **3 tiles** remain in the trade pile (in **Same** mode) or the heap (in **Mixed** mode).',
+              '**Same vs Mixed:** in **Same**, trades use a separate shuffled trade pile so the shared draw sequence stays untouched (though your hand drifts from others once you trade). In **Mixed**, trades pull from and return into the main heap.',
+            ]},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Scoring, reveal and achievements',
+          blocks: [
+            {kind: 'text', text: 'At the end of a round, everyone’s grid is revealed side by side for **12 seconds** (the host can press **Next round** or **Final results** sooner). The reveal highlights the winner’s Out time, each player’s longest word, and **Only you** words that nobody else in the round built.'},
+            {kind: 'facts', items: [
+              {label: '1st (Out)', value: '**125** points'},
+              {label: '2nd–8th place', value: '**60**, **40**, **30**, **20**, **15**, **10**, **5** points (ranked by fewest tiles left off the grid; ties share a place; players who left score **0**)'},
+              {label: 'Game points', value: 'In rounds with 2 or more signed-in players from round 1 (not paused, not solo), your total score divided by **15** rounded up (`ceil(score / 15)`) goes to your [game points](guide:game-points), up to 300 a day.'},
+            ]},
+            {kind: 'list', items: [
+              '**Out of the Heap:** call your first Out.',
+              '**Clean Call:** go Out in a round without making a wrong call.',
+              '**Eight and Up:** end a round with a word of 8 or more letters on your grid.',
+              '**Best of Eight:** win a round with 8 players in it.',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'text', text: 'Only the host changes these, before a game starts or between games.'},
+            {kind: 'facts', items: [
+              {label: 'Tiles to start', value: '**12**, **16** (default), or **20** tiles dealt to each player.'},
+              {label: 'Rounds', value: '**1**, **3** (default), or **5** rounds. Round scores add up across the match.'},
+              {label: 'Letters', value: '**Same** (default): everyone gets the same starting letters and draws the same next tile. **Mixed**: everyone draws different tiles from one shared heap.'},
+              {label: 'Word marks', value: '**On** (default): wavy underline under non-words as you build. **Off**: no live word marks.'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing solo (timed run)',
+          blocks: [
+            {kind: 'text', text: 'Press **Play solo** in the lobby’s How to play card to start a **1-round timed run** for yourself using the room’s **Tiles to start**, **Letters**, and **Word marks** settings.'},
+            {kind: 'list', items: [
+              'There is no countdown and no rivals strip — a live timer tracks how fast you go Out.',
+              'Solo runs award **0 game points**, but your **Fastest Out** time and **Longest word** still count toward your personal stats (paused runs don’t count for Fastest Out).',
+            ]},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms, watching and leaving',
+          blocks: [
+            {kind: 'text', text: 'Rooms share the usual controls (server or global, passwords, watch-only, invites, host and moderation). See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
+            {kind: 'list', items: [
+              'Watchers see everyone’s tile counts and grid silhouettes live, and full grids at the reveal.',
+              'If a player disconnects for more than **15 seconds** or is removed mid-round, their tiles are returned to the trade pile (**Same**) or heap (**Mixed**) and they sit out until the next round.',
+            ]},
+          ],
+        },
+        {
+          id: 'word-list',
+          title: 'Word list and credits',
+          blocks: [
+            {kind: 'text', text: 'Letter Heap’s English word list (**2 to 15 letters**, `A–Z`) is built from the Public Domain **ENABLE** master word list (`WORD.LST`), compiled by **Alan Beale** and maintained by **M. Cooper**, combined with our common English word list.'},
+            {kind: 'text', text: 'We also include a small set of expected short words (`ew`, `ok`, `qi`, `za`, `qis`, `zas`) and apply a blocklist to filter out slurs and offensive terms.'},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Controls, zoom and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Tap or drag', value: 'Tap a tile on your ledge then a square (or tap a placed tile to lift and move it, or tap back to the ledge). You can also **drag** tiles freely between the ledge and grid cells.'},
+              {label: 'Zoom & Fit', value: 'Touch screens open zoomed in on the center cursor. Pinch to zoom, drag empty space to pan, tap **Whole board** to zoom out, or press **Fit** to frame all placed tiles.'},
+              {label: 'Keyboard', value: 'Arrow keys move the cursor; type `A–Z` to place matching tiles from your ledge; **Space** flips across/down; `?` arms a blank tile (or pick from the popup); **Backspace** takes back the last tile; **Esc** drops a picked tile or recalls all tiles; **Enter** calls **Draw** / **Out**.'},
+              {label: 'Gamepad', value: 'D-pad / left stick moves the cursor; **A** opens/steps your ledge and places; **X** flips direction; **B** drops or takes back the last tile; **Y** shuffles your ledge; **RB / R1** calls **Draw** / **Out**.'},
+            ]},
+          ],
+        },
+      ],
+    },
+
+    'crossings': {
+      title: 'Crossings',
+      summary: 'Take turns placing letter tiles on one shared crossword board. Hit bonus squares, use all 7 tiles for +40, and finish with the highest score.',
+      quick: [
+        'For **2 to 4 players** (or bots) on a shared **11×11** (**60 tiles**) or **15×15** (**100 tiles**) board.',
+        'On your turn, place **1 to 7 tiles** in one row or column touching existing tiles (the first play covers the **centre diamond**). Every line of **2+ letters** formed must be a valid English word.',
+        'Bonus squares (**Letter x2/x3**, **Word x2/x3**) only count on the turn you cover them. Playing all **7 tiles** in one turn adds **+40 points**.',
+        'Stuck? **Swap** 1–7 tiles while **7+ tiles** remain in the bag, or **Pass**.',
+        'When the bag empties and someone plays their last tile, they gain everyone else’s leftover tile points; highest score wins.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Crossings seats **2 to 4 players** on one shared board in NotSoBot’s Discord Activity and on notsogames.com.'},
+            {kind: 'steps', items: [
+              'Open **Crossings** and join a room, or press **Play solo** in the lobby to play offline against NotSoBot.',
+              'In a room, the host can tap free seats to add **NotSoBot** (**Easy** or **Normal**) or invite friends, adjust settings, and press **Start game**.',
+              'Watchers can also take over a NotSoBot seat mid-match (that seat plays casually for 0 game points and no W/L record).',
+            ]},
+            {kind: 'text', text: 'Words are English for now, whatever language you play in.'},
+          ],
+        },
+        {
+          id: 'playing',
+          title: 'Placing tiles and Strict mode',
+          blocks: [
+            {kind: 'list', items: [
+              '**One line, connected:** lay **1 to 7 tiles** from your rack in a single row or column with no empty gaps between them (tiles already on the board bridge gaps). The first play must cover the **centre diamond** and be at least 2 letters; every later play must connect orthogonally to a tile on the board.',
+              '**Live preview:** as you place tiles, the status bar previews every word formed, its score, any **+40** seven-tile bonus, and the total. You can even lay tiles ahead during someone else’s turn (if they take one of your cells, your tile returns to your rack).',
+              '**Strict off (default):** non-words show a wavy underline in the preview, and submitting an invalid word returns your tiles with no penalty so you can try again.',
+              '**Strict on (House rule):** the preview hides word-list validity; submitting a play with an invalid word **loses your turn** (recorded as a strike).',
+            ]},
+          ],
+        },
+        {
+          id: 'tiles-and-bonuses',
+          title: 'Tile values and bonus squares',
+          blocks: [
+            {kind: 'text', text: 'Each board uses a seeded bag with **60 tiles** (1 blank) on **11×11** or **100 tiles** (2 blanks) on **15×15**. Blank tiles (`?`) play as any letter `A–Z` and are worth **0 points** everywhere.'},
+            {kind: 'facts', items: [
+              {label: '1 point', value: '`A`, `E`, `I`, `N`, `R`, `S`, `T`'},
+              {label: '2 points', value: '`C`, `D`, `L`, `O`, `U`'},
+              {label: '3 points', value: '`G`, `H`, `M`, `P`'},
+              {label: '4 points', value: '`B`, `F`, `Y`'},
+              {label: '5 points', value: '`K`, `V`, `W`'},
+              {label: '7 / 9 / 10 points', value: '`Z` (7), `X` (9), `J` & `Q` (10)'},
+            ]},
+            {kind: 'text', text: 'Bonus squares apply **only on the turn you cover them** with a new tile (for every word formed through that square; multiple word bonuses multiply together). The **centre diamond** is a plain start square with no multiplier.'},
+            {kind: 'facts', items: [
+              {label: 'Letter x2 (1 dot)', value: 'Doubles that tile’s value.'},
+              {label: 'Letter x3 (3 dots)', value: 'Triples that tile’s value.'},
+              {label: 'Word x2 (1 ring)', value: 'Doubles the entire word’s score.'},
+              {label: 'Word x3 (2 rings)', value: 'Triples the entire word’s score.'},
+              {label: 'Fresh vs House layout', value: '**Fresh** (default) generates a new symmetrical bonus layout each match (`11×11`: 4 Word x3, 8 Word x2, 8 Letter x3, 12 Letter x2; `15×15`: 8 Word x3, 12 Word x2, 12 Letter x3, 20 Letter x2). **House** uses the same fixed layout every match.'},
+            ]},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Scoring and ending the match',
+          blocks: [
+            {kind: 'text', text: 'Each word you create or extend scores the sum of its tiles (including any letter/word multipliers on newly covered squares), plus **+40 points** if you place all **7 tiles** in one turn. After playing, your rack refills back to 7 while tiles remain in the bag.'},
+            {kind: 'list', items: [
+              '**Going Out:** when the bag is empty and a player places their last tile, the match ends immediately. That player **gains** the total point value of all tiles left on every other active player’s rack, and each opponent **loses** the value of their own remaining tiles.',
+              '**Stalled match:** if scoreless turns in a row (passes, timeouts, and Strict strikes) reach **2 × active seats** (two full rounds with no play or swap), the match ends and every active player **loses** the value of the tiles left on their rack.',
+              '**Match cap:** matches have a **60-minute** limit; reaching it ends the match on current scores.',
+            ]},
+            {kind: 'text', text: 'Highest final score wins (ties share first place). In a **Play again** rematch, the last-place player moves first.'},
+          ],
+        },
+        {
+          id: 'swapping-and-passing',
+          title: 'Swapping and passing',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Swap', value: 'Choose **1 to 7 tiles** from your rack to return to the bag and draw as many back, ending your turn. Available only while the bag holds **7 or more tiles**. Swaps reset the scoreless-turn stall counter.'},
+              {label: 'Pass', value: 'Score 0 and keep your rack. The dialog warns how close the table is to the **2 × active seats** consecutive scoreless-turn limit.'},
+            ]},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'The turn clock',
+          blocks: [
+            {kind: 'text', text: 'Each turn has a clock (**2 minutes** by default). Running out of time automatically **passes** your turn. Running out **twice in a row** forfeits your seat.'},
+            {kind: 'list', items: [
+              'In a **2-player** match, forfeiting (timeout, leaving >15 s, or giving up) ends the match right away.',
+              'In a **3- or 4-player** match, the forfeited player’s tiles go back into the bag and the remaining players continue.',
+              'Global rooms always play with a clock: setting **None** runs at **1 minute** per turn instead. Disconnecting briefly pauses your turn clock (up to 30 s per turn / 60 s per match, with a 15 s leave grace).',
+            ]},
+          ],
+        },
+        {
+          id: 'settings',
+          title: 'Settings',
+          blocks: [
+            {kind: 'text', text: 'Only the host changes room settings before a match starts or after one ends.'},
+            {kind: 'facts', items: [
+              {label: 'Board', value: '**11 × 11** (default, ~60 tiles) or **15 × 15** (~100 tiles).'},
+              {label: 'Bonus squares', value: '**Fresh** (default, newly generated each match) or **House** (fixed layout).'},
+              {label: 'Turn clock', value: '**None**, **1 min**, **2 min** (default), **3 min**, or **5 min** (global rooms enforce at least 1 min).'},
+              {label: 'Strict (House rules)', value: '**Off** (default) or **On** (invalid words lose your turn).'},
+            ]},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing solo vs NotSoBot',
+          blocks: [
+            {kind: 'text', text: 'Press **Play solo** in the lobby to play offline in your browser against **1, 2, or 3 NotSoBot** opponents with no turn clock and no game points.'},
+            {kind: 'facts', items: [
+              {label: 'Easy', value: 'Plays common words (plus 2-letter words) at 75%–90% of the top available score.'},
+              {label: 'Normal (default)', value: 'Plays the highest-scoring common or 2-letter word.'},
+              {label: 'Hard (solo only)', value: 'Knows the full word list and balances rack leave (keeping blanks and `S` tiles, avoiding lone `Q`s, duplicates, and vowel/consonant imbalance).'},
+            ]},
+            {kind: 'text', text: 'Unfinished solo matches save locally after every move — reopening **Play solo** with the same settings offers **Continue** or **New match**. Your solo record is tracked per board size and bot difficulty.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms, points and achievements',
+          blocks: [
+            {kind: 'text', text: 'Rooms work like other table games (server or global, passwords, watch-only, invites, host and moderation). See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
+            {kind: 'facts', items: [
+              {label: 'Game points', value: '1st place adds **12** to your [game points](guide:game-points), last **3**, and places between scale linearly (**6** for a tie). Requires at least **2 human players** and **6+ plays** in the match; matches against bots only, with guests, or decided by removal award **0**. Daily cap: 300/day.'},
+              {label: 'Achievements', value: '**First Crossing** (win a scored 6+ play match vs another player), **All Seven** (play all 7 tiles in one turn), **Fifty in One** (50+ points in one play), **Four-Way Crossing** (win a scored 4-human match).'},
+            ]},
+          ],
+        },
+        {
+          id: 'word-list',
+          title: 'Word list and credits',
+          blocks: [
+            {kind: 'text', text: 'Crossings’ English word list (**2 to 15 letters**, `A–Z`) is built from the Public Domain **ENABLE** master word list (`WORD.LST`), compiled by **Alan Beale** and maintained by **M. Cooper**, combined with our common English word list.'},
+            {kind: 'text', text: 'We also include a small set of expected short words (`ew`, `ok`, `qi`, `za`, `qis`, `zas`) and apply a blocklist to filter out slurs and offensive terms.'},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Controls, zoom and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Tap or drag', value: 'Tap a tile on your rack then a square (tap a placed tile to return it), or **drag** tiles between rack and board. Use **Shuffle** to mix your rack, or **Recall** to pull all laid tiles back.'},
+              {label: 'Zoom', value: 'On phones, the first tap zooms in on that spot. Pinch to zoom, drag empty space to pan, or tap **Whole board** to zoom out (it also zooms out automatically after your play).'},
+              {label: 'Keyboard', value: 'Arrow keys move the cursor; type `A–Z` to place matching tiles; **Space** flips across/down; `?` arms a blank tile; **Backspace** takes back the last tile; **Esc** drops a pick or recalls all laid tiles; **Enter** plays.'},
+              {label: 'Gamepad', value: 'D-pad / left stick moves the cursor; **A** opens/steps your rack and places; **X** flips direction; **B** drops or takes back the last tile; **Y** shuffles your rack; **RB / R1** submits **Play**; **Start** opens **Give up**.'},
+            ]},
+          ],
         },
       ],
     },

@@ -20,6 +20,36 @@ import seaBattleIcon from '@/assets/game-icons/sea-battle.svg';
 import ticTacToeIcon from '@/assets/game-icons/tic-tac-toe.svg';
 import wallMazeIcon from '@/assets/game-icons/wall-maze.svg';
 import martialGridIcon from '@/assets/game-icons/martial-grid.svg';
+import presidentIcon from '@/assets/game-icons/president.svg';
+import bigTwoIcon from '@/assets/game-icons/big-two.svg';
+import tienLenIcon from '@/assets/game-icons/tien-len.svg';
+import douDizhuIcon from '@/assets/game-icons/dou-dizhu.svg';
+import rummyIcon from '@/assets/game-icons/rummy.svg';
+import chinchonIcon from '@/assets/game-icons/chinchon.svg';
+import pressRunIcon from '@/assets/game-icons/press-run.svg';
+import whistIcon from '@/assets/game-icons/whist.svg';
+import spadesIcon from '@/assets/game-icons/spades.svg';
+import heartsIcon from '@/assets/game-icons/hearts.svg';
+import euchreIcon from '@/assets/game-icons/euchre.svg';
+import trucoIcon from '@/assets/game-icons/truco.svg';
+import starHopIcon from '@/assets/game-icons/star-hop.svg';
+import xiangqiIcon from '@/assets/game-icons/xiangqi.svg';
+import konoIcon from '@/assets/game-icons/kono.svg';
+import sungkaIcon from '@/assets/game-icons/sungka.svg';
+import goFishIcon from '@/assets/game-icons/go-fish.svg';
+import cheatIcon from '@/assets/game-icons/cheat.svg';
+import palaceIcon from '@/assets/game-icons/palace.svg';
+import scopaIcon from '@/assets/game-icons/scopa.svg';
+import spoonsIcon from '@/assets/game-icons/spoons.svg';
+import warIcon from '@/assets/game-icons/war.svg';
+import oldMaidIcon from '@/assets/game-icons/old-maid.svg';
+import cribbageIcon from '@/assets/game-icons/cribbage.svg';
+import paiGowIcon from '@/assets/game-icons/pai-gow.svg';
+import teenPattiIcon from '@/assets/game-icons/teen-patti.svg';
+import baccaratIcon from '@/assets/game-icons/baccarat.svg';
+import andarBaharIcon from '@/assets/game-icons/andar-bahar.svg';
+import letterHeapIcon from '@/assets/game-icons/letter-heap.svg';
+import crossingsIcon from '@/assets/game-icons/crossings.svg';
 
 import type { GameKind } from './protocol';
 import { ROOM_GAMES } from './roomGames';
@@ -48,6 +78,36 @@ const GAME_ICON_MAP: Partial<Record<GameKind, string>> = {
   reversi: reversiIcon,
   martial_grid: martialGridIcon,
   wall_maze: wallMazeIcon,
+  president: presidentIcon,
+  big_two: bigTwoIcon,
+  tien_len: tienLenIcon,
+  dou_dizhu: douDizhuIcon,
+  rummy: rummyIcon,
+  chinchon: chinchonIcon,
+  press_run: pressRunIcon,
+  whist: whistIcon,
+  spades: spadesIcon,
+  hearts: heartsIcon,
+  euchre: euchreIcon,
+  truco: trucoIcon,
+  star_hop: starHopIcon,
+  xiangqi: xiangqiIcon,
+  kono: konoIcon,
+  sungka: sungkaIcon,
+  go_fish: goFishIcon,
+  cheat: cheatIcon,
+  palace: palaceIcon,
+  scopa: scopaIcon,
+  spoons: spoonsIcon,
+  war: warIcon,
+  old_maid: oldMaidIcon,
+  cribbage: cribbageIcon,
+  pai_gow: paiGowIcon,
+  teen_patti: teenPattiIcon,
+  baccarat: baccaratIcon,
+  andar_bahar: andarBaharIcon,
+  letter_heap: letterHeapIcon,
+  crossings: crossingsIcon,
   retro: retroIcon,
 };
 

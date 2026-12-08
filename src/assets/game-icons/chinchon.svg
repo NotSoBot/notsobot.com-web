@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity="0.3"/></filter><filter id="c" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.45"/></filter><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#9a3b2a"/>
+    <circle cx="440" cy="80" r="180" fill="#a8473a"/>
+    <g filter="url(#s)"><rect x="64" y="96" width="384" height="320" rx="44" fill="#1b1c20"/></g>
+    <rect x="64" y="96" width="384" height="320" rx="44" fill="none" stroke="#2b2d33" stroke-width="4"/>
+    <!-- three of a kind in the Spanish suits: a coin, a cup, a club, fanned -->
+    <g filter="url(#c)">
+      <g transform="translate(150 140) rotate(-12)"><rect width="110" height="160" rx="12" fill="#f6f2e8"/><text x="12" y="40" font-family="sans-serif" font-weight="700" font-size="34" fill="#1d1f24">5</text><circle cx="55" cy="96" r="26" fill="#d9a23a" stroke="#8a5d14" stroke-width="5"/></g>
+      <g transform="translate(206 128)"><rect width="110" height="160" rx="12" fill="#f6f2e8"/><text x="12" y="40" font-family="sans-serif" font-weight="700" font-size="34" fill="#1d1f24">5</text><path d="M33 72h44l-6 26c-2 10-10 16-16 16s-14-6-16-16Z M49 114h12v14h12v8H37v-8h12Z" fill="#c42a38"/></g>
+      <g transform="translate(262 140) rotate(12)"><rect width="110" height="160" rx="12" fill="#f6f2e8"/><text x="12" y="40" font-family="sans-serif" font-weight="700" font-size="34" fill="#1d1f24">5</text><path d="M48 66c10-4 18 2 18 12l-4 54h-12l-6-52c0-6 0-12 4-14Z" fill="#3f7a3a"/></g>
+    </g>
+    <!-- the close: one card face down at the foot -->
+    <g filter="url(#c)" transform="translate(196 318)"><rect width="120" height="70" rx="10" fill="#7a2c20"/><rect x="8" y="8" width="104" height="54" rx="7" fill="none" stroke="#e0a066" stroke-width="4"/></g>
+  </g>
+</svg>

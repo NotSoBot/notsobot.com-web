@@ -23,4 +23,10 @@ export const Home: Record<keyof typeof English, string> = {
   'home.destinations.premium.description': 'Música 24/7, colas más grandes, memoria de IA y ventajas.',
   'home.destinations.games.title': 'NotSoGames',
   'home.destinations.games.description': 'Más de 30 juegos en voz de Discord y en tu navegador.',
+
+  'home.community.title': 'De la comunidad',
+  'home.community.credit': 'Un video hecho por <author>{author}</author> en {year} con el comando magik.',
+  'home.community.command': 'Ver el comando magik',
+  'home.community.watch': 'Ver en YouTube',
+  'home.community.note': 'Al reproducirlo, el video se carga desde YouTube.',
 };

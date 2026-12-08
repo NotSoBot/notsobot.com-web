@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity="0.3"/></filter><filter id="c" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.45"/></filter><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#6a3d24"/>
+    <circle cx="430" cy="70" r="180" fill="#7c4a2d"/>
+    <g filter="url(#s)"><rect x="64" y="96" width="384" height="320" rx="44" fill="#1b1c20"/></g>
+    <rect x="64" y="96" width="384" height="320" rx="44" fill="none" stroke="#2b2d33" stroke-width="4"/>
+    <!-- the joker in the middle (a seven), a pile on each side, the right pile's top card its match -->
+    <g filter="url(#c)" transform="translate(88 214)">
+      <rect y="5" width="84" height="118" rx="10" fill="#bdb4a2"/>
+      <rect width="84" height="118" rx="10" fill="#f6f2e8"/>
+      <text x="10" y="38" font-family="sans-serif" font-weight="700" font-size="34" fill="#1d1f24">Q</text>
+    </g>
+    <g filter="url(#c)" transform="translate(116 232)">
+      <rect y="5" width="84" height="118" rx="10" fill="#bdb4a2"/>
+      <rect width="84" height="118" rx="10" fill="#f6f2e8"/>
+      <text x="10" y="38" font-family="sans-serif" font-weight="700" font-size="34" fill="#b3261e">3</text>
+    </g>
+    <g filter="url(#c)" transform="translate(206 128)">
+      <rect y="5" width="100" height="140" rx="12" fill="#bdb4a2"/>
+      <rect width="100" height="140" rx="12" fill="#f6f2e8"/>
+      <rect x="-5" y="-5" width="110" height="150" rx="16" fill="none" stroke="#e9b872" stroke-width="6"/>
+      <text x="14" y="46" font-family="sans-serif" font-weight="700" font-size="40" fill="#1d1f24">7</text>
+      <path transform="translate(26 58) scale(2)" d="M12 2.6 19.9 11.65A4.5 4.5 0 1 1 12 15.96a4.5 4.5 0 1 1-7.9-4.31ZM11.1 14.2h1.8l3 7.1H8.1Z" fill="#1d1f24"/>
+    </g>
+    <g filter="url(#c)" transform="translate(312 214)">
+      <rect y="5" width="84" height="118" rx="10" fill="#bdb4a2"/>
+      <rect width="84" height="118" rx="10" fill="#f6f2e8"/>
+      <text x="10" y="38" font-family="sans-serif" font-weight="700" font-size="34" fill="#b3261e">J</text>
+    </g>
+    <g filter="url(#c)" transform="translate(340 232)">
+      <rect y="5" width="84" height="118" rx="10" fill="#bdb4a2"/>
+      <rect width="84" height="118" rx="10" fill="#f6f2e8"/>
+      <rect x="-5" y="-5" width="94" height="128" rx="14" fill="none" stroke="#e9b872" stroke-width="6"/>
+      <text x="10" y="38" font-family="sans-serif" font-weight="700" font-size="34" fill="#b3261e">7</text>
+      <path transform="translate(22 50) scale(1.7)" d="M12 2.2 19.4 12 12 21.8 4.6 12Z" fill="#b3261e"/>
+    </g>
+  </g>
+</svg>

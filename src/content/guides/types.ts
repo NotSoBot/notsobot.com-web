@@ -8,20 +8,22 @@
 // Each language is a whole book (en.ts, es.ts, pt.ts), so a guide or section missing in one is a type error.
 
 
-export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'press-run', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'peg-solitaire', 'patience', 'president', 'big-two', 'tien-len', 'whist', 'rummy', 'chinchon', 'game-points', 'retro', 'linux', 'media-editor'] as const;
+export const GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'press-run', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'peg-solitaire', 'patience', 'president', 'big-two', 'tien-len', 'dou-dizhu', 'whist', 'truco', 'rummy', 'chinchon', 'canasta', 'buraco', 'spades', 'hearts', 'euchre', 'chinese-checkers', 'chinese-chess', 'four-field-kono', 'sungka', 'go-fish', 'cheat', 'palace', 'scopa', 'spoons', 'cribbage', 'war', 'old-maid', 'pai-gow', 'teen-patti', 'baccarat', 'andar-bahar', 'letter-heap', 'crossings', 'game-points', 'retro', 'linux', 'media-editor'] as const;
 export type GuideSlug = typeof GUIDE_SLUGS[number];
 
 // where each guide's page is (notsogames-plan.md, domain-split-plan.md): the games' on notsogames.com, the media
 // editor's on notsostudio.com. Both sites put a guide at `/guides/<slug>`, notsobot.com's guides index links out to them
-export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'press-run', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'peg-solitaire', 'patience', 'president', 'big-two', 'tien-len', 'whist', 'rummy', 'chinchon', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
+export const GAME_GUIDE_SLUGS = ['flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'press-run', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'peg-solitaire', 'patience', 'president', 'big-two', 'tien-len', 'dou-dizhu', 'whist', 'truco', 'rummy', 'chinchon', 'canasta', 'buraco', 'spades', 'hearts', 'euchre', 'chinese-checkers', 'chinese-chess', 'four-field-kono', 'sungka', 'go-fish', 'cheat', 'palace', 'scopa', 'spoons', 'cribbage', 'war', 'old-maid', 'pai-gow', 'teen-patti', 'baccarat', 'andar-bahar', 'letter-heap', 'crossings', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
 export type GameGuideSlug = typeof GAME_GUIDE_SLUGS[number];
+export const SITE_GUIDE_SLUGS = ['media-editor'] as const satisfies ReadonlyArray<GuideSlug>;
+export type SiteGuideSlug = typeof SITE_GUIDE_SLUGS[number];
 
 export function isGameGuide(slug: GuideSlug): slug is GameGuideSlug {
   return (GAME_GUIDE_SLUGS as ReadonlyArray<string>).includes(slug);
 }
 
 // Guides for a game behind an owners-only switch while playtested
-export const PRERELEASE_GUIDE_SLUGS = ['tide-clash', 'realm-table', 'president', 'big-two', 'tien-len', 'press-run', 'whist', 'rummy', 'chinchon', 'patience'] as const satisfies ReadonlyArray<GuideSlug>;
+export const PRERELEASE_GUIDE_SLUGS = ['tide-clash', 'realm-table', 'canasta', 'buraco'] as const satisfies ReadonlyArray<GuideSlug>;
 
 // `slugs` as a list shows them: without the prerelease guides unless `open`
 export function listedGuides<Slug extends GuideSlug>(slugs: ReadonlyArray<Slug>, open: boolean): Array<Slug> {
@@ -35,64 +37,89 @@ export type UpcomingGuideSlug = typeof UPCOMING_GUIDE_SLUGS[number];
 // a guide's section ids, the same in every language: they're the sections' anchors (`/guides/flag-guesser#scoring`)
 // and what the Activity's sheet can open a guide on
 export interface GuideSectionIds {
-  'flag-guesser': 'starting' | 'solo' | 'rooms' | 'host' | 'settings' | 'scoring' | 'hints' | 'watching' | 'invites' | 'chat',
-  'letter-trail': 'starting' | 'playing' | 'scoring' | 'only-you' | 'bonus' | 'settings' | 'solo' | 'rooms',
-  'drop-four': 'starting' | 'playing' | 'winning' | 'clock' | 'settings' | 'solo' | 'rooms',
-  'mancala': 'starting' | 'playing' | 'kalah' | 'oware' | 'relay' | 'mangala' | 'winning' | 'clock' | 'settings' | 'solo' | 'rooms',
-  'spill': 'starting' | 'playing' | 'colours' | 'winning' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
-  'durak': 'starting' | 'playing' | 'beating' | 'throwing' | 'transfer' | 'ending' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
-  'crazy-eights': 'starting' | 'playing' | 'eights' | 'drawing' | 'actions' | 'last-card' | 'ending' | 'race' | 'teams' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
-  'dominoes': 'starting' | 'playing' | 'ends' | 'drawing' | 'fives' | 'ending' | 'race' | 'teams' | 'pips' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
-  'okey': 'starting' | 'tiles' | 'okey' | 'playing' | 'finishing' | 'indicator' | 'ending' | 'countdown' | 'helper' | 'thrown' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
+  'flag-guesser': 'starting' | 'solo' | 'rooms' | 'host' | 'settings' | 'scoring' | 'hints' | 'watching' | 'invites' | 'chat' | 'keys',
+  'letter-trail': 'starting' | 'playing' | 'scoring' | 'only-you' | 'bonus' | 'settings' | 'solo' | 'rooms' | 'keys',
+  'drop-four': 'starting' | 'playing' | 'winning' | 'clock' | 'settings' | 'solo' | 'rooms' | 'keys',
+  'mancala': 'starting' | 'playing' | 'kalah' | 'oware' | 'relay' | 'mangala' | 'winning' | 'clock' | 'settings' | 'solo' | 'rooms' | 'keys',
+  'spill': 'starting' | 'playing' | 'colours' | 'winning' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms' | 'keys',
+  'durak': 'starting' | 'playing' | 'beating' | 'throwing' | 'transfer' | 'ending' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms' | 'keys',
+  'crazy-eights': 'starting' | 'playing' | 'eights' | 'drawing' | 'actions' | 'last-card' | 'ending' | 'race' | 'teams' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms' | 'keys',
+  'dominoes': 'starting' | 'playing' | 'ends' | 'drawing' | 'fives' | 'ending' | 'race' | 'teams' | 'pips' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms' | 'keys',
+  'okey': 'starting' | 'tiles' | 'okey' | 'playing' | 'finishing' | 'indicator' | 'ending' | 'countdown' | 'helper' | 'thrown' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms' | 'keys',
   'clear-ground': 'starting' | 'digging' | 'pegs' | 'keys' | 'no-guess' | 'solo' | 'race' | 'settings' | 'rooms',
-  'checkers': 'starting' | 'playing' | 'capturing' | 'kings' | 'rules' | 'ending' | 'draws' | 'clock' | 'daily' | 'solo' | 'settings' | 'rooms',
-  'chess': 'starting' | 'playing' | 'special' | 'chess960' | 'clocks' | 'ending' | 'draws' | 'solo' | 'settings' | 'rooms',
-  'cup-toss': 'starting' | 'throwing' | 'cups' | 'balls-back' | 'rerack' | 'redemption' | 'overtime' | 'house-rules' | 'clock' | 'solo' | 'settings' | 'rooms',
-  'dots-and-boxes': 'starting' | 'playing' | 'boxes' | 'chains' | 'winning' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
-  'sea-battle': 'starting' | 'placing' | 'firing' | 'sinking' | 'salvo' | 'winning' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms',
-  'darts': 'starting' | 'throwing' | '501-and-301' | 'cricket' | 'clock' | 'legs' | 'checkout' | 'clock-timer' | 'solo' | 'settings' | 'rooms',
-  'star-cluster-ball': 'starting' | 'rolling' | 'scoring' | 'perched' | 'economy' | 'halves' | 'clock' | 'solo' | 'settings' | 'rooms',
-  'bowling': 'starting' | 'rolling' | 'scoring' | 'oil' | 'bumpers' | 'pace' | 'rolloff' | 'clock' | 'solo' | 'settings' | 'rooms',
-  'bingo': 'starting' | 'variants' | 'patterns' | 'draft' | 'daubing' | 'claiming' | 'speed' | 'voice' | 'house-rules' | 'solo' | 'daily' | 'rooms',
+  'checkers': 'starting' | 'playing' | 'capturing' | 'kings' | 'rules' | 'ending' | 'draws' | 'clock' | 'daily' | 'solo' | 'settings' | 'rooms' | 'keys',
+  'chess': 'starting' | 'playing' | 'special' | 'chess960' | 'clocks' | 'ending' | 'draws' | 'solo' | 'settings' | 'rooms' | 'keys',
+  'cup-toss': 'starting' | 'throwing' | 'cups' | 'balls-back' | 'rerack' | 'redemption' | 'overtime' | 'house-rules' | 'clock' | 'solo' | 'settings' | 'rooms' | 'keys',
+  'dots-and-boxes': 'starting' | 'playing' | 'boxes' | 'chains' | 'winning' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms' | 'keys',
+  'sea-battle': 'starting' | 'placing' | 'firing' | 'sinking' | 'salvo' | 'winning' | 'clock' | 'settings' | 'solo' | 'bots' | 'rooms' | 'keys',
+  'darts': 'starting' | 'throwing' | '501-and-301' | 'cricket' | 'clock' | 'legs' | 'checkout' | 'clock-timer' | 'solo' | 'settings' | 'rooms' | 'keys',
+  'star-cluster-ball': 'starting' | 'rolling' | 'scoring' | 'perched' | 'economy' | 'halves' | 'clock' | 'solo' | 'settings' | 'rooms' | 'keys',
+  'bowling': 'starting' | 'rolling' | 'scoring' | 'oil' | 'bumpers' | 'pace' | 'rolloff' | 'clock' | 'solo' | 'settings' | 'rooms' | 'keys',
+  'bingo': 'starting' | 'variants' | 'patterns' | 'draft' | 'daubing' | 'claiming' | 'speed' | 'voice' | 'house-rules' | 'solo' | 'daily' | 'rooms' | 'keys',
   'cornhole': 'starting' | 'pitch' | 'bag-sides' | 'scoring' | 'doubles' | 'controls' | 'wind' | 'clock' | 'solo' | 'rooms',
-  'pool': 'starting' | 'shooting' | 'spin' | 'eight-ball' | 'nine-ball' | 'fouls' | 'aim-guide' | 'doubles' | 'races' | 'clock' | 'solo' | 'settings' | 'rooms',
+  'pool': 'starting' | 'shooting' | 'spin' | 'eight-ball' | 'nine-ball' | 'fouls' | 'aim-guide' | 'doubles' | 'races' | 'clock' | 'solo' | 'settings' | 'rooms' | 'keys',
   'poker': 'starting' | 'hands' | 'variants' | 'betting' | 'helper' | 'controls' | 'solo' | 'settings' | 'rooms',
   'blackjack': 'starting' | 'variants' | 'formats' | 'side-bets' | 'controls' | 'solo' | 'settings' | 'rooms',
   'archery': 'starting' | 'shooting' | 'wind' | 'scoring' | 'shootoff' | 'controls' | 'solo' | 'settings' | 'rooms',
-  'backwater': 'starting' | 'valley' | 'window' | 'building' | 'high-water' | 'crews' | 'settings' | 'rooms',
-  'mahjong': 'starting' | 'tiles' | 'playing' | 'claims' | 'winning' | 'faan' | 'flowers' | 'helper' | 'settings' | 'solo' | 'rooms',
-  'riichi': 'starting' | 'tiles' | 'playing' | 'riichi' | 'yaku' | 'furiten' | 'dora' | 'scoring' | 'helper' | 'settings' | 'solo' | 'rooms',
+  'backwater': 'starting' | 'valley' | 'window' | 'building' | 'high-water' | 'crews' | 'settings' | 'rooms' | 'keys',
+  'mahjong': 'starting' | 'tiles' | 'playing' | 'claims' | 'winning' | 'faan' | 'flowers' | 'helper' | 'settings' | 'solo' | 'rooms' | 'keys',
+  'riichi': 'starting' | 'tiles' | 'playing' | 'riichi' | 'yaku' | 'furiten' | 'dora' | 'scoring' | 'helper' | 'settings' | 'solo' | 'rooms' | 'keys',
   'rummage': 'starting' | 'modes' | 'clues' | 'controls' | 'hints' | 'solo' | 'settings' | 'rooms',
   'word-duel': 'starting' | 'modes' | 'clues' | 'hard-mode' | 'controls' | 'solo' | 'settings' | 'rooms',
-  'press-run': 'starting' | 'typing' | 'modes' | 'accents' | 'solo' | 'settings' | 'rooms',
+  'press-run': 'starting' | 'typing' | 'modes' | 'accents' | 'solo' | 'settings' | 'rooms' | 'keys',
   'hangman': 'starting' | 'modes' | 'guessing' | 'scoring' | 'controls' | 'solo' | 'settings' | 'rooms',
   'lentil-sort': 'starting' | 'controls' | 'modes' | 'solo' | 'rooms',
-  'scratch-offs': 'starting' | 'tools' | 'cards' | 'modes' | 'rooms',
+  'scratch-offs': 'starting' | 'tools' | 'cards' | 'modes' | 'rooms' | 'keys',
   'squish-stack': 'starting' | 'controls' | 'scoring' | 'twists' | 'modes' | 'rooms',
-  'dice-box': 'starting' | 'modes' | 'shaker' | 'formulas' | 'rooms',
-  'hold-the-line': 'starting' | 'slates' | 'drawing' | 'go' | 'bolts' | 'hearts' | 'dangers' | 'hazards' | 'stars' | 'progress',
+  'dice-box': 'starting' | 'modes' | 'shaker' | 'formulas' | 'rooms' | 'keys',
+  'hold-the-line': 'starting' | 'slates' | 'drawing' | 'go' | 'bolts' | 'hearts' | 'dangers' | 'hazards' | 'stars' | 'progress' | 'keys',
   'loose-ends': 'starting' | 'threads' | 'crossing' | 'buttonholes' | 'keys' | 'stars' | 'hints' | 'boards' | 'daily' | 'progress',
   'zen-fabric-lab': 'starting' | 'materials' | 'tools' | 'lab' | 'controls',
   'twin-stacks': 'starting' | 'free' | 'matching' | 'tiles' | 'helpers' | 'keys' | 'levels' | 'progress',
   'tower-of-power': 'starting' | 'stalks' | 'stops' | 'par' | 'helpers' | 'keys' | 'progress',
   'pull-through': 'starting' | 'pins' | 'elements' | 'sliders' | 'stars' | 'keys' | 'progress',
-  'head-count': 'starting' | 'steering' | 'gates' | 'hazards' | 'finish' | 'stars' | 'progress',
-  'pond-patrol': 'starting' | 'shooting' | 'gates' | 'waves' | 'shop' | 'stars' | 'progress',
+  'head-count': 'starting' | 'steering' | 'gates' | 'hazards' | 'finish' | 'stars' | 'progress' | 'keys',
+  'pond-patrol': 'starting' | 'shooting' | 'gates' | 'waves' | 'shop' | 'stars' | 'progress' | 'keys',
   'tide-clash': 'starting' | 'combat' | 'drafting' | 'arenas' | 'controls',
-  'realm-table': 'starting' | 'playing' | 'editing' | 'scanning' | 'coop',
-  'tic-tac-toe': 'starting' | 'classic' | 'nested' | 'ultimate' | 'settings' | 'rooms',
-  'reversi': 'starting' | 'playing' | 'corners' | 'passing' | 'settings' | 'rooms',
-  'martial-grid': 'starting' | 'stances' | 'winning' | 'passing' | 'settings' | 'rooms',
-  'wall-maze': 'starting' | 'moving' | 'walls' | 'settings' | 'rooms',
-  'chute-sort': 'starting' | 'sliding' | 'pockets' | 'presets' | 'daily',
+  'realm-table': 'starting' | 'playing' | 'editing' | 'scanning' | 'coop' | 'keys',
+  'tic-tac-toe': 'starting' | 'classic' | 'nested' | 'ultimate' | 'settings' | 'rooms' | 'keys',
+  'reversi': 'starting' | 'playing' | 'corners' | 'passing' | 'settings' | 'rooms' | 'keys',
+  'martial-grid': 'starting' | 'stances' | 'winning' | 'passing' | 'settings' | 'rooms' | 'keys',
+  'wall-maze': 'starting' | 'moving' | 'walls' | 'settings' | 'rooms' | 'keys',
+  'chute-sort': 'starting' | 'sliding' | 'pockets' | 'presets' | 'daily' | 'keys',
   'president': 'starting' | 'playing' | 'exchange' | 'revolution' | 'helper' | 'keys' | 'settings' | 'rooms',
   'big-two': 'starting' | 'playing' | 'five-card' | 'scoring' | 'helper' | 'keys' | 'settings' | 'rooms',
   'tien-len': 'starting' | 'playing' | 'chops' | 'instant' | 'scoring' | 'helper' | 'keys' | 'settings' | 'rooms',
+  'dou-dizhu': 'starting' | 'auction' | 'playing' | 'combos' | 'bombs' | 'scoring' | 'helper' | 'keys' | 'settings' | 'rooms',
   'whist': 'starting' | 'playing' | 'scoring' | 'winning' | 'keys' | 'settings' | 'rooms',
+  'truco': 'starting' | 'playing' | 'argentino' | 'envido' | 'paulista' | 'eleven' | 'keys' | 'settings' | 'solo' | 'rooms',
   'rummy': 'starting' | 'melds' | 'gin' | 'five-hundred' | 'indian' | 'helper' | 'keys' | 'clock' | 'settings' | 'solo' | 'rooms',
   'chinchon': 'starting' | 'melds' | 'playing' | 'closing' | 'scoring' | 'chinchon' | 'jokers' | 'keys' | 'settings' | 'solo' | 'rooms',
+  'canasta': 'starting' | 'melds' | 'first-meld' | 'pile' | 'threes' | 'going-out' | 'scoring' | 'keys' | 'settings' | 'solo' | 'rooms',
+  'buraco': 'starting' | 'runs' | 'pile' | 'morto' | 'going-out' | 'scoring' | 'keys' | 'settings' | 'solo' | 'rooms',
   'peg-solitaire': 'starting' | 'boards' | 'sweeps' | 'goals' | 'help' | 'daily' | 'keys',
   'patience': 'starting' | 'klondike' | 'spider' | 'freecell' | 'help' | 'records' | 'daily' | 'keys',
+'spades': 'starting' | 'bidding' | 'playing' | 'scoring' | 'call-break' | 'winning' | 'keys' | 'settings' | 'solo' | 'rooms',
+  'hearts': 'starting' | 'passing' | 'playing' | 'scoring' | 'winning' | 'keys' | 'settings' | 'solo' | 'rooms',
+  'euchre': 'starting' | 'trump' | 'ranks' | 'playing' | 'scoring' | 'winning' | 'keys' | 'settings' | 'solo' | 'rooms',
+  'chinese-checkers': 'starting' | 'playing' | 'rules' | 'winning' | 'clock' | 'daily' | 'solo' | 'settings' | 'rooms' | 'keys',
+  'chinese-chess': 'starting' | 'pieces' | 'reveal' | 'ending' | 'draws' | 'clock' | 'solo' | 'settings' | 'rooms' | 'keys',
+  'four-field-kono': 'starting' | 'playing' | 'winning' | 'draws' | 'clock' | 'daily' | 'solo' | 'settings' | 'rooms' | 'keys',
+  'sungka': 'starting' | 'opening' | 'playing' | 'burnt-holes' | 'winning' | 'clock' | 'solo' | 'settings' | 'rooms' | 'keys',
+'go-fish': 'starting' | 'asking' | 'books' | 'winning' | 'keys' | 'settings' | 'solo' | 'rooms',
+  'cheat': 'starting' | 'claiming' | 'doubting' | 'going-out' | 'keys' | 'settings' | 'solo' | 'rooms',
+  'palace': 'starting' | 'playing' | 'specials' | 'pickup' | 'table' | 'keys' | 'settings' | 'solo' | 'rooms',
+  'scopa': 'starting' | 'scopa' | 'escoba' | 'scoring' | 'keys' | 'settings' | 'solo' | 'rooms',
+  'spoons': 'starting' | 'passing' | 'grabbing' | 'formats' | 'keys' | 'settings' | 'solo' | 'rooms',
+  'cribbage': 'starting' | 'throw' | 'pegging' | 'show' | 'winning' | 'keys' | 'settings' | 'solo' | 'rooms',
+'war': 'starting' | 'playing' | 'war' | 'ending' | 'controls' | 'solo' | 'settings' | 'rooms',
+  'old-maid': 'starting' | 'playing' | 'bluffing' | 'ending' | 'controls' | 'solo' | 'settings' | 'rooms',
+  'pai-gow': 'starting' | 'tiles' | 'cards' | 'formats' | 'helper' | 'controls' | 'solo' | 'settings' | 'rooms',
+  'teen-patti': 'starting' | 'playing' | 'hands' | 'show' | 'variants' | 'controls' | 'solo' | 'settings' | 'rooms',
+  'baccarat': 'starting' | 'bets' | 'dealing' | 'formats' | 'controls' | 'solo' | 'settings' | 'rooms',
+  'andar-bahar': 'starting' | 'bets' | 'dealing' | 'formats' | 'controls' | 'solo' | 'settings' | 'rooms',
+'letter-heap': 'starting' | 'playing' | 'draw-and-out' | 'trading' | 'scoring' | 'settings' | 'solo' | 'rooms' | 'word-list' | 'keys',
+  'crossings': 'starting' | 'playing' | 'tiles-and-bonuses' | 'scoring' | 'swapping-and-passing' | 'clock' | 'settings' | 'solo' | 'rooms' | 'word-list' | 'keys',
   'game-points': 'earning' | 'daily-limit' | 'commands' | 'activity',
   'retro': 'starting' | 'loading' | 'your-games' | 'controls' | 'touch' | 'menu' | 'saves' | 'together' | 'storage' | 'sound' | 'source',
   'linux': 'starting' | 'desktop' | 'apps' | 'terminals' | 'files' | 'screen' | 'saving' | 'network' | 'sharing' | 'settings' | 'requirements' | 'source',
@@ -147,6 +174,7 @@ export interface GuideRuleSetIds {
   'checkers': 'american' | 'flying' | 'international',
   'pool': '8ball' | '9ball',
   'rummy': 'gin' | '500' | 'indian',
+  'truco': 'argentino' | 'paulista',
 }
 
 // what a game with rule sets adds to its guide: each set's lobby steps, instead of the `quick` rules the catalog picks

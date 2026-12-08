@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity="0.3"/></filter><filter id="c" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.45"/></filter><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#2f5d6b"/>
+    <circle cx="430" cy="70" r="180" fill="#3a6e7d"/>
+    <g filter="url(#s)"><rect x="64" y="96" width="384" height="320" rx="44" fill="#1b1c20"/></g>
+    <rect x="64" y="96" width="384" height="320" rx="44" fill="none" stroke="#2b2d33" stroke-width="4"/>
+    <!-- the pile: a ten on top, about to burn it -->
+    <g filter="url(#c)" transform="translate(196 116) rotate(-4)">
+      <rect y="5" width="120" height="168" rx="12" fill="#bdb4a2"/>
+      <rect width="120" height="168" rx="12" fill="#f6f2e8"/>
+      <text x="14" y="46" font-family="sans-serif" font-weight="700" font-size="40" fill="#1d1f24">10</text>
+      <path transform="translate(32 66) scale(2.3)" d="M12 2.6 19.9 11.65A4.5 4.5 0 1 1 12 15.96a4.5 4.5 0 1 1-7.9-4.31ZM11.1 14.2h1.8l3 7.1H8.1Z" fill="#1d1f24"/>
+    </g>
+    <!-- your table: three face-up cards, each on a face-down one -->
+    <g filter="url(#c)">
+      <g transform="translate(112 300)">
+        <rect x="6" y="-10" width="82" height="96" rx="9" fill="#1e4a57"/>
+        <rect width="82" height="96" rx="9" fill="#f6f2e8"/>
+      </g>
+      <g transform="translate(215 300)">
+        <rect x="6" y="-10" width="82" height="96" rx="9" fill="#1e4a57"/>
+        <rect width="82" height="96" rx="9" fill="#f6f2e8"/>
+      </g>
+      <g transform="translate(318 300)">
+        <rect x="6" y="-10" width="82" height="96" rx="9" fill="#1e4a57"/>
+        <rect width="82" height="96" rx="9" fill="#f6f2e8"/>
+      </g>
+    </g>
+    <text x="126" y="342" font-family="sans-serif" font-weight="700" font-size="34" fill="#c42a38">2</text>
+    <text x="229" y="342" font-family="sans-serif" font-weight="700" font-size="34" fill="#1d1f24">A</text>
+    <text x="332" y="342" font-family="sans-serif" font-weight="700" font-size="34" fill="#c42a38">K</text>
+  </g>
+</svg>

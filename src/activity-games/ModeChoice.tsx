@@ -35,6 +35,7 @@ import { formatVoiceTrackTitle, voiceTrackElapsed, type VoiceMusicQuickAction } 
 export interface VoiceMusicProps {
   channelName: string,
   guildName: string,
+  crossServer?: boolean,
   music: GuildMusic | null,
   loading: boolean,
   fetchedAt: number,
@@ -403,7 +404,7 @@ type VoiceDeckState = 'loading' | 'playing' | 'paused' | 'paused_alone' | 'not_i
 function VoiceMusicDeck({ voiceMusic }: {voiceMusic: VoiceMusicProps}) {
   const { t } = useI18n();
   const headingId = useId();
-  const { channelName, music, loading, fetchedAt, busyAction, error, editable, onControl, onOpen, onOpenTabletop } = voiceMusic;
+  const { channelName, guildName, crossServer, music, loading, fetchedAt, busyAction, error, editable, onControl, onOpen, onOpenTabletop } = voiceMusic;
   const current = music?.current ?? null;
   const session = music?.session ?? null;
   const isTabletop = session?.mode === 'tabletop';
@@ -421,6 +422,12 @@ function VoiceMusicDeck({ voiceMusic }: {voiceMusic: VoiceMusicProps}) {
   }, [current, session, paused]);
 
   const channelLabel = channelName.trim() || t('games.choice.music_channel_fallback');
+  const serverPrefix = (crossServer) ? guildName.trim() : '';
+  const locationLabel = (serverPrefix) ? `${serverPrefix} · ${channelLabel}` : channelLabel;
+  const locationBadgeClass = cn(
+    'inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface-2 px-2 py-0.5 text-xs font-medium text-fg',
+    (serverPrefix) ? 'max-w-56 sm:max-w-72' : 'max-w-44',
+  );
   const openLabel = t((editable) ? 'games.choice.music_manage' : 'games.choice.music_view');
   const tabletopButton = (onOpenTabletop) ? (
     <button
@@ -487,9 +494,9 @@ function VoiceMusicDeck({ voiceMusic }: {voiceMusic: VoiceMusicProps}) {
             <div className='min-w-0 flex-1'>
               <div className='flex flex-wrap items-center gap-2'>
                 <h2 id={headingId} className='font-display text-base font-semibold text-white sm:text-lg'>{t('games.choice.music_title')}</h2>
-                <span className='inline-flex max-w-44 items-center gap-1 rounded-full border border-line-strong bg-surface-2 px-2 py-0.5 text-xs font-medium text-fg'>
+                <span className={locationBadgeClass} title={locationLabel}>
                   <Volume2 aria-hidden className='size-3.5 shrink-0 text-success-text'/>
-                  <span className='truncate'>{channelLabel}</span>
+                  <span className='truncate'>{locationLabel}</span>
                 </span>
                 {(isTabletop) ? (
                   <span className='inline-flex items-center gap-1 rounded-full border border-brand/40 bg-brand/15 px-2 py-0.5 text-xs font-medium text-brand-text'>
@@ -557,9 +564,9 @@ function VoiceMusicDeck({ voiceMusic }: {voiceMusic: VoiceMusicProps}) {
           )}
           <div className='min-w-0 flex-1'>
             <div className='flex flex-wrap items-center gap-1.5'>
-              <span className='inline-flex max-w-44 items-center gap-1 rounded-full border border-line-strong bg-surface-2 px-2 py-0.5 text-xs font-medium text-fg'>
+              <span className={locationBadgeClass} title={locationLabel}>
                 <Volume2 aria-hidden className='size-3.5 shrink-0 text-success-text'/>
-                <span className='truncate'>{channelLabel}</span>
+                <span className='truncate'>{locationLabel}</span>
               </span>
               {(isTabletop) ? (
                 <span className='inline-flex items-center gap-1 rounded-full border border-brand/40 bg-brand/15 px-2 py-0.5 text-xs font-medium text-brand-text'>

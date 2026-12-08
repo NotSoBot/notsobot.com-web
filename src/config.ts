@@ -54,6 +54,7 @@ export function setStudioApiBase(base: string): void {
 
 
 export const Urls = Object.freeze({
+  COMPANY: 'https://notsocompany.com',
   GITHUB: 'https://github.com/notsobot',
   FOXBOT: 'https://discord.com/users/66078337084162048',
   // the bot's store tab in discord's app directory, lists every premium sku

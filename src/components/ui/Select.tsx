@@ -8,11 +8,12 @@ import { cn } from '@/lib/utils';
 export interface SelectOption {
   value: string,
   label: string,
+  lang?: string,
 }
 
 
 // Accessible custom dropdown trigger + listbox (avoids Chromium's native <select> wrapping inside flex containers)
-export function Select({ id, value, options, onChange, disabled = false, placement = 'down', size = 'md', className }: {
+export function Select({ id, value, options, onChange, disabled = false, placement = 'down', size = 'md', ariaLabel, className }: {
   id?: string,
   value: string,
   options: Array<SelectOption>,
@@ -20,6 +21,7 @@ export function Select({ id, value, options, onChange, disabled = false, placeme
   disabled?: boolean,
   placement?: 'down' | 'up',
   size?: 'sm' | 'md',
+  ariaLabel?: string,
   className?: string,
 }) {
   const [ open, setOpen ] = useState(false);
@@ -56,6 +58,7 @@ export function Select({ id, value, options, onChange, disabled = false, placeme
       <button
         id={id}
         type='button'
+        aria-label={ariaLabel}
         aria-haspopup='listbox'
         aria-expanded={open}
         disabled={disabled}
@@ -84,6 +87,7 @@ export function Select({ id, value, options, onChange, disabled = false, placeme
                 key={option.value}
                 type='button'
                 role='option'
+                lang={option.lang}
                 aria-selected={active}
                 onClick={() => {
                   onChange(option.value);

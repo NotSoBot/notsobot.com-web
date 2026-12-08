@@ -298,18 +298,21 @@ export function savedPageOfPhase(
   }
 }
 
-// A saved page as the screen it reopens (after a pop-out or a reload). A server's settings only in that server, the
-// halves' pages handed back to them as their launch: an editor room the socket isn't in is the studio half's to enter
-// (and to say why not)
-export function phaseOfSavedPage(saved: SavedActivityPage, guildId: string | null): Phase | null {
+// A saved page as the screen it reopens (after a pop-out or a reload). A server's settings only in that server (or
+// the server whose voice channel they're currently connected to), the halves' pages handed back to them as their launch:
+// an editor room the socket isn't in is the studio half's to enter (and to say why not)
+export function phaseOfSavedPage(saved: SavedActivityPage, guildId: string | null, voiceGuildId: string | null = null): Phase | null {
   switch (saved.kind) {
     case 'choice':
       return {kind: 'choice'};
-    case 'server_settings':
-      if (!guildId || saved.guildId !== guildId) {
+    case 'server_settings': {
+      const matchesLaunch = Boolean(guildId && saved.guildId === guildId);
+      const matchesVoice = Boolean(voiceGuildId && saved.guildId === voiceGuildId);
+      if (!matchesLaunch && !matchesVoice) {
         return null;
       }
-      return {kind: 'server_settings', guildId, initialPath: validateServerSettingsPath(guildId, saved.path)};
+      return {kind: 'server_settings', guildId: saved.guildId, initialPath: validateServerSettingsPath(saved.guildId, saved.path)};
+    }
     case 'user_settings':
       return {kind: 'user_settings', initialPath: validateUserSettingsPath(saved.path)};
     case 'games_frame':

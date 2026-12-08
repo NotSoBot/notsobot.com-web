@@ -30,10 +30,10 @@ const QUOTE_INTERVAL = 5000;
 
 
 export function Footer() {
-  const { t, language } = useI18n();
+  const { language, rich, t } = useI18n();
   return (
     <footer className='mt-16 border-t border-line bg-surface'>
-      <div className='container-page flex flex-col items-start justify-between gap-6 py-8 md:flex-row md:items-center'>
+      <div className='container-page flex flex-col items-start justify-between gap-8 py-8 lg:flex-row'>
         <div>
           <h2 className='mb-1 text-xl text-white'>NotSoBot</h2>
           <FooterQuote/>
@@ -52,25 +52,48 @@ export function Footer() {
               <GitHubLogo className='size-5'/>
             </a>
           </div>
-          <p className='mb-4 text-xs text-subtle'>{t('footer.rights', {year: new Date().getFullYear()})}</p>
+          <p className='mb-4 text-xs text-subtle'>
+            {rich('footer.rights', {
+              company: (chunk) => (
+                <a
+                  href={Urls.COMPANY}
+                  className='rounded-xs underline decoration-subtle/60 underline-offset-2 transition-colors hover:text-white hover:decoration-white'
+                >
+                  {chunk}
+                </a>
+              ),
+            }, {year: new Date().getFullYear()})}
+          </p>
           <LanguagePicker/>
         </div>
 
-        <nav aria-label={t('footer.label')}>
-          <h3 className='section-label mb-3'>{t('footer.links')}</h3>
-          <ul className='space-y-2 text-sm'>
-            <li><Link to={Routes.FAQ} className='text-muted transition-colors hover:text-white'>{t('nav.faq')}</Link></li>
-            <li><Link to={Routes.GUIDES} className='text-muted transition-colors hover:text-white'>{t('nav.guides')}</Link></li>
-            <li><a href={`${siteOrigin(SiteIds.GAMES)}${languagePath(language, '/')}`} className='text-muted transition-colors hover:text-white'>{t('nav.games')}</a></li>
-            <li><Link to={Routes.CHANGELOG} className='text-muted transition-colors hover:text-white'>{t('nav.changelog')}</Link></li>
-            <li><Link to={Routes.PREMIUM} className='text-muted transition-colors hover:text-white'>{t('nav.premium')}</Link></li>
-            <li><Link to={Routes.TAG_DOCS} className='text-muted transition-colors hover:text-white'>{t('footer.tag_docs')}</Link></li>
-            {/* anonymous when logged out (behind a captcha), or logging in first when the site has no captcha set up.
-                the button is nothing when there's no way to report, the item goes with it instead of leaving a gap */}
-            <li className='empty:hidden'><ReportButton subject={{type: 'bug'}} className='cursor-pointer text-muted transition-colors hover:text-white'>{t('footer.report_bug')}</ReportButton></li>
-            <li><Link to={Routes.LEGAL_PRIVACY} className='text-muted transition-colors hover:text-white'>{t('footer.privacy')}</Link></li>
-            <li><Link to={Routes.LEGAL_TERMS_OF_SERVICE} className='text-muted transition-colors hover:text-white'>{t('footer.terms')}</Link></li>
-          </ul>
+        <nav aria-label={t('footer.label')} className='grid w-full grid-cols-2 gap-x-8 gap-y-6 sm:flex sm:w-auto sm:flex-wrap sm:gap-x-12'>
+          <div>
+            <h3 className='section-label mb-3'>{t('footer.explore')}</h3>
+            <ul className='space-y-2 text-sm'>
+              <li><a href={`${siteOrigin(SiteIds.GAMES)}${languagePath(language, '/')}`} className='text-muted transition-colors hover:text-white'>{t('nav.games')}</a></li>
+              <li><Link to={Routes.PREMIUM} className='text-muted transition-colors hover:text-white'>{t('nav.premium')}</Link></li>
+              <li><Link to={Routes.CHANGELOG} className='text-muted transition-colors hover:text-white'>{t('nav.changelog')}</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h3 className='section-label mb-3'>{t('footer.resources')}</h3>
+            <ul className='space-y-2 text-sm'>
+              <li><Link to={Routes.GUIDES} className='text-muted transition-colors hover:text-white'>{t('nav.guides')}</Link></li>
+              <li><Link to={Routes.TAG_DOCS} className='text-muted transition-colors hover:text-white'>{t('footer.tag_docs')}</Link></li>
+              <li><Link to={Routes.FAQ} className='text-muted transition-colors hover:text-white'>{t('nav.faq')}</Link></li>
+              {/* anonymous when logged out (behind a captcha), or logging in first when the site has no captcha set up.
+                  the button is nothing when there's no way to report, the item goes with it instead of leaving a gap */}
+              <li className='empty:hidden'><ReportButton subject={{type: 'bug'}} className='cursor-pointer text-muted transition-colors hover:text-white'>{t('footer.report_bug')}</ReportButton></li>
+            </ul>
+          </div>
+          <div>
+            <h3 className='section-label mb-3'>{t('footer.legal')}</h3>
+            <ul className='space-y-2 text-sm'>
+              <li><Link to={Routes.LEGAL_PRIVACY} className='text-muted transition-colors hover:text-white'>{t('footer.privacy')}</Link></li>
+              <li><Link to={Routes.LEGAL_TERMS_OF_SERVICE} className='text-muted transition-colors hover:text-white'>{t('footer.terms')}</Link></li>
+            </ul>
+          </div>
         </nav>
       </div>
     </footer>

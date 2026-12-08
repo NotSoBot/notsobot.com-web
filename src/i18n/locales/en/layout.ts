@@ -18,12 +18,15 @@ export const Layout = {
 
   'footer.label': 'Footer',
   'footer.links': 'Links',
+  'footer.explore': 'Explore',
+  'footer.resources': 'Resources',
+  'footer.legal': 'Legal',
   'footer.tag_docs': 'Tag Docs',
   'footer.report_bug': 'Report a Bug',
   'footer.privacy': 'Privacy Policy',
   'footer.terms': 'Terms of Service',
   'footer.support_server': 'Support server',
-  'footer.rights': '© 2016–{year} NotSoCompany. All rights reserved.',
+  'footer.rights': '© 2016–{year} <company>NotSoCompany</company>. All rights reserved.',
   'footer.language': 'Language',
 
   'account.loading': 'Loading account',

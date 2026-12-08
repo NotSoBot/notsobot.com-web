@@ -19,12 +19,15 @@ export const Layout: Record<keyof typeof English, string> = {
 
   'footer.label': 'Pie de página',
   'footer.links': 'Enlaces',
+  'footer.explore': 'Explorar',
+  'footer.resources': 'Recursos',
+  'footer.legal': 'Legal',
   'footer.tag_docs': 'Docs de tags',
   'footer.report_bug': 'Reportar un error',
   'footer.privacy': 'Política de privacidad',
   'footer.terms': 'Términos del servicio',
   'footer.support_server': 'Servidor de soporte',
-  'footer.rights': '© 2016–{year} NotSoCompany. Todos los derechos reservados.',
+  'footer.rights': '© 2016–{year} <company>NotSoCompany</company>. Todos los derechos reservados.',
   'footer.language': 'Idioma',
 
   'account.loading': 'Cargando cuenta',
