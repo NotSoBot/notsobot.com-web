@@ -1,12 +1,12 @@
 import { useMemo, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react';
 
+import { TagScriptHighlight } from '@/components/ui/TagScriptHighlight';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 
-// Plain <textarea> with a line-number gutter and a cursor/line status row. No wrapping, so gutter
-// rows always line up with text rows; long lines scroll sideways inside the editor. The character count is the
-// field's own counter (above it), not repeated here
+// Plain <textarea> with a line-number gutter, TagScript syntax highlighting backdrop, and cursor/line status row.
+// No wrapping, so gutter rows and backdrop always line up with text rows; long lines scroll sideways inside the editor.
 export function CodeEditor({ value, onChange, onSave, readOnly = false, minRows = 12, className, ...props }: {
   value: string,
   onChange: (value: string) => void,
@@ -20,15 +20,26 @@ export function CodeEditor({ value, onChange, onSave, readOnly = false, minRows 
 }) {
   const { t, plural } = useI18n();
   const gutterRef = useRef<HTMLDivElement>(null);
-  const [ cursor, setCursor ] = useState({line: 1, column: 1});
+  const highlightRef = useRef<HTMLPreElement>(null);
+  const [ cursor, setCursor ] = useState({line: 1, column: 1, offset: 0});
   const lineCount = useMemo(() => value.split('\n').length, [value]);
   const rows = Math.min(Math.max(minRows, lineCount + 1), 30);
+
+  const syncScroll = (target: HTMLTextAreaElement) => {
+    if (gutterRef.current) {
+      gutterRef.current.scrollTop = target.scrollTop;
+    }
+    if (highlightRef.current) {
+      highlightRef.current.scrollTop = target.scrollTop;
+      highlightRef.current.scrollLeft = target.scrollLeft;
+    }
+  };
 
   const updateCursor = (event: SyntheticEvent<HTMLTextAreaElement>) => {
     const { selectionStart, value: text } = event.currentTarget;
     const before = text.slice(0, selectionStart);
     const line = before.split('\n').length;
-    setCursor({line, column: selectionStart - before.lastIndexOf('\n')});
+    setCursor({line, column: selectionStart - before.lastIndexOf('\n'), offset: selectionStart});
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -46,6 +57,8 @@ export function CodeEditor({ value, onChange, onSave, readOnly = false, minRows 
       onChange(next);
       requestAnimationFrame(() => {
         target.selectionStart = target.selectionEnd = selectionStart + 2;
+        setCursor((prev) => ({...prev, offset: selectionStart + 2}));
+        syncScroll(target);
       });
       return;
     }
@@ -61,47 +74,57 @@ export function CodeEditor({ value, onChange, onSave, readOnly = false, minRows 
     }
   };
 
+  const editorHeight = `calc(${rows} * 1.5rem + 1rem)`;
+
   return (
-    <div className={cn('overflow-hidden rounded-md border border-line bg-deep transition-colors focus-within:border-brand', className)}>
+    <div className={cn('overflow-hidden rounded-md border border-line bg-deep transition-colors focus-within:border-brand [font-variant-ligatures:none]', className)}>
       <div className='flex'>
         <div
           ref={gutterRef}
           aria-hidden
           className='shrink-0 overflow-hidden border-r border-line bg-[#1b1c1f] py-2 pr-2 pl-3 text-right font-mono text-sm leading-6 text-subtle select-none'
-          style={{height: `calc(${rows} * 1.5rem + 1rem)`}}
+          style={{height: editorHeight}}
         >
           {Array.from({length: lineCount}, (_, i) => (
             <div key={i} className={cn((i + 1 === cursor.line) && 'text-muted')}>{i + 1}</div>
           ))}
         </div>
-        <textarea
-          {...props}
-          value={value}
-          rows={rows}
-          wrap='off'
-          readOnly={readOnly}
-          spellCheck={false}
-          autoCapitalize='off'
-          autoComplete='off'
-          autoCorrect='off'
-          onChange={(event) => {
-            onChange(event.target.value);
-            updateCursor(event);
-          }}
-          onSelect={updateCursor}
-          onKeyDown={onKeyDown}
-          onScroll={(event) => {
-            if (gutterRef.current) {
-              gutterRef.current.scrollTop = event.currentTarget.scrollTop;
-            }
-          }}
-          className={cn(
-            'block min-w-0 flex-1 resize-none bg-transparent px-3 py-2 font-mono text-sm leading-6 text-fg outline-none',
-            'placeholder:text-subtle',
-            readOnly && 'cursor-default text-muted',
-          )}
-          style={{height: `calc(${rows} * 1.5rem + 1rem)`}}
-        />
+        <div className='relative min-w-0 flex-1 overflow-hidden' style={{height: editorHeight}}>
+          <pre
+            ref={highlightRef}
+            aria-hidden
+            className={cn(
+              'pointer-events-none absolute inset-0 m-0 overflow-hidden px-3 py-2 font-mono text-sm leading-6 whitespace-pre [tab-size:2]',
+              readOnly && 'opacity-75',
+            )}
+          >
+            <TagScriptHighlight code={value} cursorOffset={readOnly ? undefined : cursor.offset} trailingNewlineSpacer/>
+          </pre>
+          <textarea
+            {...props}
+            value={value}
+            rows={rows}
+            wrap='off'
+            readOnly={readOnly}
+            spellCheck={false}
+            autoCapitalize='off'
+            autoComplete='off'
+            autoCorrect='off'
+            onChange={(event) => {
+              onChange(event.target.value);
+              updateCursor(event);
+              syncScroll(event.currentTarget);
+            }}
+            onSelect={updateCursor}
+            onKeyDown={onKeyDown}
+            onScroll={(event) => syncScroll(event.currentTarget)}
+            className={cn(
+              'relative z-10 block h-full w-full resize-none bg-transparent px-3 py-2 font-mono text-sm leading-6 text-transparent caret-white outline-none [tab-size:2]',
+              'selection:bg-[#a38546]/35 placeholder:text-subtle',
+              readOnly && 'cursor-default',
+            )}
+          />
+        </div>
       </div>
       <div className='flex flex-wrap items-center justify-between gap-x-3 border-t border-line bg-[#1b1c1f] px-3 py-1 text-xs text-subtle tabular-nums'>
         <span>{t('dtags.code.cursor', {line: cursor.line, column: cursor.column})}</span>

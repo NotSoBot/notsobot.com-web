@@ -15,6 +15,7 @@ import {
   filterTabletopSfx,
   pickNextPreviewVariant,
   resolvePinnedSfxPads,
+  resolveQuickSfxPads,
   resolveTabletopPreviewUrl,
   soundboardToSfxPad,
   useLocalAudioPreview,
@@ -42,7 +43,9 @@ const SAMPLE_DATA: Pick<GuildTabletop, 'discord_soundboard' | 'guild_assets' | '
   ],
   starter_pack: {
     assets: [
-      {id: 's1', kind: 'sfx', name: 'Dragon Roar', url: 'https://cdn.nsb.gg/roar.ogg', variants: ['https://cdn.nsb.gg/roar.ogg', 'https://cdn.nsb.gg/roar-2.ogg', 'https://cdn.nsb.gg/roar-3.ogg'], source: 'starter', emoji: '🐉', default_volume: 100},
+      {id: 's1', kind: 'sfx', category: 'creature', name: 'Dragon Roar', url: 'https://cdn.nsb.gg/roar.ogg', variants: ['https://cdn.nsb.gg/roar.ogg', 'https://cdn.nsb.gg/roar-2.ogg', 'https://cdn.nsb.gg/roar-3.ogg'], source: 'starter', emoji: '🐉', default_volume: 100},
+      {id: 'starter-sfx-sword', kind: 'sfx', category: 'combat', name: 'Sword Clash', url: 'https://cdn.nsb.gg/sword.ogg', source: 'starter', emoji: '⚔️', default_volume: 100},
+      {id: 'starter-sfx-fireball', kind: 'sfx', category: 'magic', name: 'Fireball', url: 'https://cdn.nsb.gg/fireball.ogg', source: 'starter', emoji: '🔥', default_volume: 105},
     ],
     scenes: [],
   },
@@ -63,7 +66,7 @@ const SAMPLE_SCENE: AudioScene = {
 describe('collectTabletopSfx, filterTabletopSfx, and resolvePinnedSfxPads', () => {
   it('collects SFX across Discord guild+default soundboards, personal, server, and starter assets while omitting non-SFX kinds', () => {
     const pads = collectTabletopSfx(SAMPLE_DATA);
-    expect(pads.map((p) => p.name)).toEqual(['Goblin Cackle', 'Nat 20 Fanfare', 'Critical Miss', 'Dragon Roar', 'Quack']);
+    expect(pads.map((p) => p.name)).toEqual(['Goblin Cackle', 'Nat 20 Fanfare', 'Critical Miss', 'Dragon Roar', 'Sword Clash', 'Fireball', 'Quack']);
     const goblin = pads.find((p) => p.id === '901');
     const quack = pads.find((p) => p.id === '101');
     const dragon = pads.find((p) => p.id === 's1');
@@ -97,6 +100,18 @@ describe('collectTabletopSfx, filterTabletopSfx, and resolvePinnedSfxPads', () =
     expect(filterTabletopSfx(pads, 'discord_soundboard', '', pinned).map((p) => p.name)).toEqual(['Goblin Cackle', 'Quack']);
     expect(filterTabletopSfx(pads, 'user', '', pinned).map((p) => p.name)).toEqual(['Nat 20 Fanfare']);
     expect(filterTabletopSfx(pads, 'all', 'dragon', pinned).map((p) => p.name)).toEqual(['Dragon Roar']);
+    expect(filterTabletopSfx(pads, 'favorites', '', pinned, ['starter:starter-sfx-fireball']).map((p) => p.name)).toEqual(['Fireball']);
+    expect(filterTabletopSfx(pads, 'all', '', pinned, [], 'magic').map((p) => p.name)).toEqual(['Fireball']);
+    expect(filterTabletopSfx(pads, 'all', '', pinned, [], 'combat').map((p) => p.name)).toEqual(['Sword Clash']);
+  });
+
+  it('resolves top quick SFX strip from favorites + pinned pads with combat/magic fallback', () => {
+    const pads = collectTabletopSfx(SAMPLE_DATA);
+    const pinned = resolvePinnedSfxPads(pads, SAMPLE_SCENE);
+    expect(resolveQuickSfxPads(pads, pinned, ['starter:starter-sfx-fireball'], 9).map((p) => p.name))
+      .toEqual(['Fireball', 'Nat 20 Fanfare', 'Dragon Roar']);
+    expect(resolveQuickSfxPads(pads, [], [], 9).map((p) => p.name))
+      .toEqual(['Sword Clash', 'Fireball']);
   });
 });
 
@@ -347,6 +362,81 @@ describe('useLocalAudioPreview', () => {
     });
     expect(stopCalls).toHaveBeenCalledTimes(1);
     expect(result.current.previewingKey).toBeNull();
+  });
+
+  it('uses native sample-accurate WebAudio loop without double-crossfade when seamlessLoop is true', async () => {
+    const sampleRate = 1000;
+    const ch = new Float32Array(10_000).fill(0.25);
+    const createdSources: Array<{loop: boolean, start: ReturnType<typeof vi.fn>, stop: ReturnType<typeof vi.fn>}> = [];
+    const curveCalls: Array<Array<unknown>> = [];
+
+    class SeamlessMockAudioContext {
+      state = 'running';
+      currentTime = 5;
+      sampleRate = sampleRate;
+      destination = {};
+      resume = vi.fn().mockResolvedValue(undefined);
+      close = vi.fn().mockResolvedValue(undefined);
+      decodeAudioData = vi.fn().mockResolvedValue({
+        duration: 10,
+        numberOfChannels: 1,
+        sampleRate,
+        getChannelData: () => ch,
+      });
+      createGain = vi.fn(() => ({
+        gain: {
+          value: 1,
+          setValueAtTime: vi.fn(),
+          setValueCurveAtTime: vi.fn((...args: Array<unknown>) => curveCalls.push(args)),
+          linearRampToValueAtTime: vi.fn(),
+        },
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+      }));
+      createBufferSource = vi.fn(() => {
+        const src = {
+          buffer: null,
+          loop: false,
+          onended: null as null | (() => void),
+          connect: vi.fn(),
+          disconnect: vi.fn(),
+          start: vi.fn(),
+          stop: vi.fn(),
+        };
+        createdSources.push(src);
+        return src;
+      });
+    }
+    window.AudioContext = SeamlessMockAudioContext as unknown as typeof AudioContext;
+    window.fetch = vi.fn().mockResolvedValue(new Response(new Uint8Array([1, 2, 3, 4]), {status: 200})) as unknown as typeof fetch;
+
+    const onError = vi.fn();
+    const { result } = renderHook(() => useLocalAudioPreview(onError));
+
+    await act(async () => {
+      result.current.togglePreview({
+        key: 'starter:starter-music-combat',
+        url: 'https://cdn.nsb.gg/audio/tabletop/music/steel-and-initiative.ogg',
+        volume: 85,
+        loop: true,
+        seamlessLoop: true,
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(result.current.previewingKey).toBe('starter:starter-music-combat');
+    expect(onError).not.toHaveBeenCalled();
+    expect(createdSources.length).toBe(1);
+    expect(createdSources[0].loop).toBe(true);
+    expect(createdSources[0].start).toHaveBeenCalledTimes(1);
+    expect(curveCalls.length).toBe(0);
+
+    act(() => {
+      result.current.stopPreview();
+    });
+    expect(createdSources[0].stop).toHaveBeenCalledTimes(1);
   });
 });
 

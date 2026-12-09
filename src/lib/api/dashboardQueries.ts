@@ -1874,14 +1874,18 @@ export function useGuildMusicMutation(guildId: string) {
   });
 }
 
+const GUILD_TABLETOP_WEB_REFETCH_INTERVAL = 4 * 1000;
+
 export function useGuildTabletopQuery(guildId: string, options?: {enabled?: boolean}) {
   const { token } = useAuth();
   const scope = useGuildScope();
+  const isDiscordActivity = typeof window !== 'undefined' && window.location.hostname.endsWith('.discordsays.com');
   return useQuery({
     queryKey: queryKeys.guildTabletop(token, scope, guildId),
     queryFn: ({ signal }) => api.fetchGuildTabletop(scope, guildId, signal),
     enabled: options?.enabled ?? true,
-    refetchInterval: GUILD_MUSIC_REFETCH_INTERVAL,
+    refetchInterval: (isDiscordActivity) ? GUILD_MUSIC_REFETCH_INTERVAL : GUILD_TABLETOP_WEB_REFETCH_INTERVAL,
+    refetchIntervalInBackground: false,
     retry: retryDiscordRefresh,
   });
 }
@@ -1944,7 +1948,7 @@ export function useControlTabletopMusicMutation(guildId: string) {
   const queryClient = useQueryClient();
   const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
   return useMutation({
-    mutationFn: (body: {action: 'set' | 'pause' | 'resume' | 'stop' | 'volume', asset?: AudioAssetRef, volume?: number, loop?: boolean}) => api.controlTabletopMusic(scope, guildId, body),
+    mutationFn: (body: {action: 'set' | 'pause' | 'resume' | 'stop' | 'volume' | 'add' | 'remove' | 'next' | 'shuffle', asset?: AudioAssetRef, assets?: Array<AudioAssetRef>, volume?: number, loop?: boolean, shuffle?: boolean}) => api.controlTabletopMusic(scope, guildId, body),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({queryKey: tabletopKey});
       queryClient.setQueryData<GuildTabletop>(tabletopKey, data);

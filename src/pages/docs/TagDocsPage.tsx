@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowUpRight, BookOpen, Check, ChevronDown, Copy, Link2 } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Check, ChevronDown, Copy, Link2, Play } from 'lucide-react';
 import { Fragment, memo, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, NavigationType, useLocation, useNavigationType, useSearchParams } from 'react-router';
 
@@ -16,6 +16,7 @@ import { tagFunctionAnchor, tagFunctionSearchText } from '@/content/tagDocs/look
 import type { TagDocExample, TagDocFunction, TagDocGuideSection } from '@/content/tagDocs/types';
 import { useCopied } from '@/hooks/useCopied';
 import { Languages, languagePath, useI18n } from '@/i18n';
+import { encodeSandboxShareHash } from '@/lib/tagscript';
 import { cn, decodeHash } from '@/lib/utils';
 import { SiteIds, siteOrigin } from '@/sites';
 
@@ -187,7 +188,7 @@ function TagDocsContent({ docs, ready }: {docs: TagDocs, ready: boolean}) {
             {t('tag_docs.quarantine_link')}
           </button>
         ) : null}
-        <div className='flex max-w-3xl'>
+        <div className='flex max-w-3xl flex-col gap-2 sm:flex-row'>
           <SearchInput
             className='min-w-0 flex-1'
             value={query}
@@ -195,6 +196,10 @@ function TagDocsContent({ docs, ready }: {docs: TagDocs, ready: boolean}) {
             placeholder={t('tag_docs.search_placeholder_tagscript')}
             aria-label={t('tag_docs.search_label')}
           />
+          <Link to={Routes.TAG_SANDBOX} className='btn btn-primary shrink-0'>
+            <Play aria-hidden className='size-4'/>
+            {t('tag_docs.open_sandbox')}
+          </Link>
         </div>
         {(needle && ready) ? (
           <p className='mt-2 text-sm text-muted' aria-live='polite'>
@@ -267,6 +272,7 @@ function TagDocsContent({ docs, ready }: {docs: TagDocs, ready: boolean}) {
                 <p className='text-sm text-muted'>{t('tag_docs.inspiration_description')}</p>
               </div>
               <div className='flex flex-wrap gap-2'>
+                <Link to={Routes.TAG_SANDBOX} className='btn btn-primary'>{t('tag_docs.open_sandbox')}</Link>
                 <Link to={Routes.TAG_DIRECTORY} className='btn btn-secondary'>{t('tag_docs.tag_directory')}</Link>
                 <a href={Routes.SUPPORT} className='btn btn-discord'>{t('tag_docs.join_support')}</a>
               </div>
@@ -432,23 +438,50 @@ const FunctionCard = memo(function FunctionCard({ fn, highlight }: {fn: TagDocFu
 });
 
 
+function extractSandboxCode(code: string): string | null {
+  const createMatch = /^\.tag\s+create\s+(?:"[^"]+"|\S+)\s+([\s\S]+)$/i.exec(code.trim());
+  const candidate = createMatch ? createMatch[1] : code;
+  if (/^[./]t(?:ag)?\s/i.test(candidate.trim())) {
+    return null;
+  }
+  return candidate.includes('{') ? candidate : null;
+}
+
 // `level`: h3 under a guide section's h2, h4 under a function's h3
 function Examples({ examples, level: Heading = 'h4' }: {examples: Array<TagDocExample>, level?: 'h3' | 'h4'}) {
   const { t } = useI18n();
   return (
     <div className='mt-4 space-y-3'>
       <Heading className='section-label'>{(examples.length === 1) ? t('tag_docs.example') : t('tag_docs.examples')}</Heading>
-      {examples.map((example, i) => (
-        <div key={i} className='overflow-hidden rounded-md bg-deep'>
-          <CodeBlock code={example.code} bare/>
-          {(example.result) ? (
-            <div className='border-t border-line px-3 py-2 text-sm wrap-anywhere text-muted'>
-              <span className='mr-2 text-subtle select-none'>→</span>
-              <Inline text={example.result} highlight=''/>
-            </div>
-          ) : null}
-        </div>
-      ))}
+      {examples.map((example, i) => {
+        const runnable = extractSandboxCode(example.code);
+        return (
+          <div key={i} className='overflow-hidden rounded-md bg-deep'>
+            <CodeBlock code={example.code} bare/>
+            {(example.result || runnable) ? (
+              <div className='flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 text-sm wrap-anywhere text-muted'>
+                <div className='min-w-0'>
+                  {(example.result) ? (
+                    <>
+                      <span className='mr-2 text-subtle select-none'>→</span>
+                      <Inline text={example.result} highlight=''/>
+                    </>
+                  ) : null}
+                </div>
+                {(runnable) ? (
+                  <Link
+                    to={`${Routes.TAG_SANDBOX}${encodeSandboxShareHash({code: runnable})}`}
+                    className='inline-flex shrink-0 items-center gap-1 rounded px-2 py-0.5 text-xs font-medium text-brand-text transition-colors hover:bg-surface-2 hover:underline'
+                  >
+                    <Play aria-hidden className='size-3'/>
+                    {t('tag_docs.try_in_sandbox')}
+                  </Link>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
     </div>
   );
 }

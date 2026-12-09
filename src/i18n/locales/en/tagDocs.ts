@@ -26,6 +26,8 @@ export const TagDocs = {
   'tag_docs.example': 'Example',
   'tag_docs.examples': 'Examples',
   'tag_docs.copy_code': 'Copy code',
+  'tag_docs.open_sandbox': 'Open sandbox',
+  'tag_docs.try_in_sandbox': 'Try in sandbox',
   'tag_docs.anchor_link': 'Link to this section',
   'tag_docs.loading': 'Loading the documentation',
 } as const;

@@ -13,6 +13,7 @@ import { Status } from './status';
 import { Ui } from './ui';
 import { Changelog } from './changelog';
 import { TagDocs } from './tagDocs';
+import { TagSandbox } from './tagSandbox';
 import { Guides } from './guides';
 
 
@@ -30,5 +31,6 @@ export const Spanish: SiteTranslations = Object.freeze({
   ...Ui,
   ...Changelog,
   ...TagDocs,
+  ...TagSandbox,
   ...Guides,
 });

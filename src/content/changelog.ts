@@ -35,7 +35,12 @@ export const CHANGELOG: Array<ChangelogDay> = [
       {kind: 'new', text: '**Command fan videos**: command drawers on `/commands` can now feature community fan videos (loaded from `youtube-nocookie.com` only when you press play).'},
       {kind: 'improved', text: '**Studio Editor template previews & render counts (`notsostudio.com`)**: saved templates automatically render a private sample preview after every save, and the Template Hub now tracks full renders made by other people alongside unique users.'},
       {kind: 'improved', text: '**Anywhere Voice Music & Tabletop Mixer in the Activity**: opening NotSoBot\'s Discord Activity from a DM, another server, or an App Channel now finds the voice channel you\'re in with NotSoBot automatically and updates live when you join one.'},
+      {kind: 'new', text: '**NotSoGames 15% NotSoPremium shop discount**: NotSoPremium subscribers now get 15% off individual cosmetics and bundles in the NotSoGames Ticket Shop.'},
+      {kind: 'improved', text: '**Media render & code allowances**: heavy media renders and code runs now have rolling 24-hour and 1-hour allowances (code runs of `3s` or less don\'t count toward code time), raised across all NotSoPremium tiers and paid premium servers; see `/premium` and `/faq#limit-renders`.'},
+      {kind: 'improved', text: '**NotSoStudio free-tier limits**: adjusted free limits for Studio documents (`10`), saved templates (`15`), Template Hub publishes (`5`), and template file storage (`100 MB`), while keeping higher caps on NotSoPremium and leaving existing saved items accessible.'},
       {kind: 'improved', text: '**Redesigned footer & language picker**: updated the site footer into categorized columns linking NotSoBot, NotSoGames, NotSoStudio, and NotSoCompany, and replaced the native language dropdown with a custom selector.'},
+      {kind: 'new', text: '**TagScript Sandbox (`/tags/sandbox`)**: test, debug, and trace TagScript code right in the browser with syntax highlighting, variable inspection, and one-click links from tag pages and the dashboard tag editor.'},
+      {kind: 'improved', text: '**Tabletop Mixer seamless loops & quick-SFX soundboard**: re-baked starter music tracks for gapless looping, added 4 new battle tracks (*Arcane Duel*, *Desperate Stand*, *Skirmish Blades*, and *War Drums March*), added SFX favorites, category filters, keyboard hotkeys (`1–9`), and `/music-tabletop board` chat buttons.'},
     ],
   },
   {

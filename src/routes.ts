@@ -68,6 +68,7 @@ export const PAGE_ROUTES = Object.freeze({
   STATUS_VOICE: '/status/voice',
   TAG_DIRECTORY: '/tags/directory',
   TAG_DOCS: '/docs/tags',
+  TAG_SANDBOX: '/tags/sandbox',
   TAG_DIRECTORY_ITEM: '/tags/directory/:tagId',
   SUPPORT: '/support',
   SUPPORT_INVITE: '/support/invite',

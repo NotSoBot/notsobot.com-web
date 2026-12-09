@@ -259,4 +259,5 @@ export const DashboardTags = {
   'ddir.save_draft': 'Save draft',
   'ddir.sending': 'Sending…',
   'ddir.submit': 'Submit for review',
+  'dtags.editor.test_in_sandbox': 'Test in sandbox',
 } as const;

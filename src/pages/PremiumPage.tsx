@@ -3,7 +3,7 @@
 // `TagLimitDefaults` (credits are in `lib/credits.ts`), keep them in sync. NotSoAI's copy of this page is
 // notsobot.api's `prompts/sections/premium.txt`, update it too when perks change.
 
-import { ArrowRight, Bot, Check, Clock, Coins, FileUp, Link2, Minus, Music, Server, Store, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Bot, Check, Clock, Coins, FileUp, Gamepad2, Layers, Link2, Minus, Music, Server, Store, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 
@@ -62,7 +62,7 @@ const MAX_SAVED_FONTS_SERVER_CAP = 100;
 
 // the tagline is `premium.<id>.tagline`
 const TIERS: Array<Tier> = [
-  {id: 'premium', name: 'NotSoPremium', sku: DiscordSkus.USER_NOTSOPREMIUM, perks: 8},
+  {id: 'premium', name: 'NotSoPremium', sku: DiscordSkus.USER_NOTSOPREMIUM, perks: 9},
   {id: 'plus', name: 'NotSoPremium Plus', sku: DiscordSkus.USER_NOTSOPREMIUM_PLUS, includes: 'NotSoPremium', perks: 5},
   // NotSoPremium Plus AI until 2026-11-12
   {id: 'max', name: 'NotSoPremium Max', sku: DiscordSkus.USER_NOTSOPREMIUM_MAX, includes: 'NotSoPremium Plus', perks: 4},
@@ -116,6 +116,18 @@ const COMPARISON: Array<ComparisonGroup> = [
       {label: 'premium.row.media', values: ['30s', '60s', '90s', '120s']},
       {label: 'premium.row.tag', values: ['40s', '70s', '100s', '130s']},
       {label: 'premium.row.code', values: ['15s', '30s', '45s', '45s']},
+      {label: 'premium.row.daily_renders', values: [
+        {value: 'premium.value.per_day_20', sub: 'premium.value.per_hour_10'},
+        {value: 'premium.value.per_day_150', sub: 'premium.value.per_hour_40'},
+        {value: 'premium.value.per_day_300', sub: 'premium.value.per_hour_75'},
+        {value: 'premium.value.per_day_600', sub: 'premium.value.per_hour_150'},
+      ]},
+      {label: 'premium.row.daily_code', values: [
+        {value: 'premium.value.code_day_10m', sub: 'premium.value.code_hour_5m'},
+        {value: 'premium.value.code_day_100m', sub: 'premium.value.code_hour_20m'},
+        {value: 'premium.value.code_day_150m', sub: 'premium.value.code_hour_40m'},
+        {value: 'premium.value.code_day_250m', sub: 'premium.value.code_hour_80m'},
+      ]},
     ],
   },
   {
@@ -147,6 +159,31 @@ const COMPARISON: Array<ComparisonGroup> = [
       ]},
       // the most a Max member's unused weeks bank
       {label: 'premium.row.credits_rollover', values: [false, false, false, 'premium.value.rollover_up_to']},
+    ],
+  },
+  {
+    group: 'premium.group.studio',
+    icon: Layers,
+    rows: [
+      {label: 'premium.row.studio_documents', values: ['10', '100', '100', '100']},
+      {label: 'premium.row.studio_templates', values: ['15', '200', '200', '200']},
+      {label: 'premium.row.studio_hub', values: ['5', '50', '50', '50']},
+      {label: 'premium.row.studio_storage', values: [
+        {value: '100 MB', sub: 'premium.value.per_template_25'},
+        {value: '2 GB', sub: 'premium.value.per_template_100'},
+        {value: '2 GB', sub: 'premium.value.per_template_100'},
+        {value: '2 GB', sub: 'premium.value.per_template_100'},
+      ]},
+    ],
+  },
+  {
+    group: 'premium.group.games',
+    icon: Gamepad2,
+    rows: [
+      {label: 'premium.row.game_tickets_mult', values: ['1×', '1.15×', '1.25×', '1.5×']},
+      {label: 'premium.row.game_tickets_weekly', values: [false, '150', '300', '500']},
+      {label: 'premium.row.game_shop_discount', values: [false, '15%', '15%', '15%']},
+      {label: 'premium.row.game_vault', values: [false, 'premium.value.vault_t1', 'premium.value.vault_t2', 'premium.value.vault_t3']},
     ],
   },
 ];
@@ -184,6 +221,16 @@ const SERVER_COMPARISON: Array<ComparisonGroup> = [
       {label: 'premium.row.media', values: ['30s', '45s', '45s']},
       {label: 'premium.row.tag', values: ['40s', '60s', '60s']},
       {label: 'premium.row.code', values: ['15s', '20s', '20s']},
+      {label: 'premium.row.daily_renders', values: [
+        {value: 'premium.value.per_day_20', sub: 'premium.value.per_hour_10'},
+        {value: 'premium.value.per_day_25', sub: 'premium.value.per_hour_10'},
+        {value: 'premium.value.per_day_25', sub: 'premium.value.per_hour_10'},
+      ]},
+      {label: 'premium.row.daily_code', values: [
+        {value: 'premium.value.code_day_10m', sub: 'premium.value.code_hour_5m'},
+        {value: 'premium.value.code_day_15m', sub: 'premium.value.code_hour_5m'},
+        {value: 'premium.value.code_day_15m', sub: 'premium.value.code_hour_5m'},
+      ]},
     ],
   },
   {

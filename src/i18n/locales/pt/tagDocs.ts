@@ -28,6 +28,8 @@ export const TagDocs: Record<keyof typeof English, string> = {
   'tag_docs.example': 'Exemplo',
   'tag_docs.examples': 'Exemplos',
   'tag_docs.copy_code': 'Copiar código',
+  'tag_docs.open_sandbox': 'Abrir sandbox',
+  'tag_docs.try_in_sandbox': 'Testar no sandbox',
   'tag_docs.anchor_link': 'Link para esta seção',
   'tag_docs.loading': 'Carregando a documentação',
 };

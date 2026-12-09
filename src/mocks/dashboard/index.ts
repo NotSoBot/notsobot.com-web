@@ -5071,17 +5071,21 @@ function starterVariants(kind: 'ambience' | 'sfx', slug: string, count = 3): Arr
 }
 
 const MOCK_STARTER_ASSETS: Array<AudioAsset> = [
-  // Background music (10 fixed tracks)
-  {id: 'starter-music-tavern', source: 'starter', kind: 'music', category: 'tavern', name: 'Warm Hearth Lute', emoji: '🎻', url: `${STARTER_AUDIO_BASE_URL}/music/warm-hearth-lute.ogg`, duration_ms: 149307, default_volume: 75, loop: true, overlap: 'exclusive', duck: false},
-  {id: 'starter-music-town', source: 'starter', kind: 'music', category: 'town', name: 'Sunlit Market Square', emoji: '🏰', url: `${STARTER_AUDIO_BASE_URL}/music/sunlit-market-square.ogg`, duration_ms: 149807, default_volume: 75, loop: true, overlap: 'exclusive', duck: false},
-  {id: 'starter-music-forest', source: 'starter', kind: 'music', category: 'wilderness', name: 'Moonlit Glade', emoji: '🌲', url: `${STARTER_AUDIO_BASE_URL}/music/moonlit-glade.ogg`, duration_ms: 146407, default_volume: 70, loop: true, overlap: 'exclusive', duck: false},
-  {id: 'starter-music-campfire', source: 'starter', kind: 'music', category: 'wilderness', name: 'Starlit Long Rest', emoji: '🏕️', url: `${STARTER_AUDIO_BASE_URL}/music/starlit-long-rest.ogg`, duration_ms: 139807, default_volume: 70, loop: true, overlap: 'exclusive', duck: false},
-  {id: 'starter-music-sea', source: 'starter', kind: 'music', category: 'sea', name: 'High Seas Voyage', emoji: '⛵', url: `${STARTER_AUDIO_BASE_URL}/music/high-seas-voyage.ogg`, duration_ms: 147607, default_volume: 75, loop: true, overlap: 'exclusive', duck: false},
-  {id: 'starter-music-royal', source: 'starter', kind: 'music', category: 'court', name: 'Ivory Throne Room', emoji: '👑', url: `${STARTER_AUDIO_BASE_URL}/music/ivory-throne-room.ogg`, duration_ms: 147007, default_volume: 75, loop: true, overlap: 'exclusive', duck: false},
-  {id: 'starter-music-mystery', source: 'starter', kind: 'music', category: 'mystery', name: 'Velvet Conspiracy', emoji: '🕵️', url: `${STARTER_AUDIO_BASE_URL}/music/velvet-conspiracy.ogg`, duration_ms: 147907, default_volume: 70, loop: true, overlap: 'exclusive', duck: false},
-  {id: 'starter-music-dungeon', source: 'starter', kind: 'music', category: 'dungeon', name: 'Sunken Crypt', emoji: '🕯️', url: `${STARTER_AUDIO_BASE_URL}/music/sunken-crypt.ogg`, duration_ms: 146907, default_volume: 75, loop: true, overlap: 'exclusive', duck: false},
-  {id: 'starter-music-combat', source: 'starter', kind: 'music', category: 'combat', name: 'Steel & Initiative', emoji: '⚔️', url: `${STARTER_AUDIO_BASE_URL}/music/steel-and-initiative.ogg`, duration_ms: 148707, default_volume: 85, loop: true, overlap: 'exclusive', duck: false},
-  {id: 'starter-music-boss', source: 'starter', kind: 'music', category: 'combat', name: 'Boss Phase: Elder Threat', emoji: '🐉', url: `${STARTER_AUDIO_BASE_URL}/music/boss-leviathan.ogg`, duration_ms: 128107, default_volume: 90, loop: true, overlap: 'exclusive', duck: false},
+  // Background music (14 seamless-loop tracks)
+  {id: 'starter-music-tavern', source: 'starter', kind: 'music', category: 'tavern', name: 'Warm Hearth Lute', emoji: '🎻', url: `${STARTER_AUDIO_BASE_URL}/music/warm-hearth-lute.ogg`, duration_ms: 82826, default_volume: 75, loop: true, seamless_loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-town', source: 'starter', kind: 'music', category: 'town', name: 'Sunlit Market Square', emoji: '🏰', url: `${STARTER_AUDIO_BASE_URL}/music/sunlit-market-square.ogg`, duration_ms: 75906, default_volume: 75, loop: true, seamless_loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-forest', source: 'starter', kind: 'music', category: 'wilderness', name: 'Moonlit Glade', emoji: '🌲', url: `${STARTER_AUDIO_BASE_URL}/music/moonlit-glade.ogg`, duration_ms: 95926, default_volume: 70, loop: true, seamless_loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-campfire', source: 'starter', kind: 'music', category: 'wilderness', name: 'Starlit Long Rest', emoji: '🏕️', url: `${STARTER_AUDIO_BASE_URL}/music/starlit-long-rest.ogg`, duration_ms: 78506, default_volume: 70, loop: true, seamless_loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-sea', source: 'starter', kind: 'music', category: 'sea', name: 'High Seas Voyage', emoji: '⛵', url: `${STARTER_AUDIO_BASE_URL}/music/high-seas-voyage.ogg`, duration_ms: 75926, default_volume: 75, loop: true, seamless_loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-royal', source: 'starter', kind: 'music', category: 'court', name: 'Ivory Throne Room', emoji: '👑', url: `${STARTER_AUDIO_BASE_URL}/music/ivory-throne-room.ogg`, duration_ms: 101526, default_volume: 75, loop: true, seamless_loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-mystery', source: 'starter', kind: 'music', category: 'mystery', name: 'Velvet Conspiracy', emoji: '🕵️', url: `${STARTER_AUDIO_BASE_URL}/music/velvet-conspiracy.ogg`, duration_ms: 82046, default_volume: 70, loop: true, seamless_loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-dungeon', source: 'starter', kind: 'music', category: 'dungeon', name: 'Sunken Crypt', emoji: '🕯️', url: `${STARTER_AUDIO_BASE_URL}/music/sunken-crypt.ogg`, duration_ms: 83866, default_volume: 75, loop: true, seamless_loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-combat', source: 'starter', kind: 'music', category: 'combat', name: 'Steel & Initiative', emoji: '⚔️', url: `${STARTER_AUDIO_BASE_URL}/music/steel-and-initiative.ogg`, duration_ms: 100786, default_volume: 85, loop: true, seamless_loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-combat-skirmish', source: 'starter', kind: 'music', category: 'combat', name: 'Skirmish at Dusk', emoji: '🗡️', url: `${STARTER_AUDIO_BASE_URL}/music/skirmish-blades.ogg`, duration_ms: 100746, default_volume: 85, loop: true, seamless_loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-combat-drums', source: 'starter', kind: 'music', category: 'combat', name: 'War Drums & Brass', emoji: '🥁', url: `${STARTER_AUDIO_BASE_URL}/music/war-drums-march.ogg`, duration_ms: 79946, default_volume: 85, loop: true, seamless_loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-combat-arcane', source: 'starter', kind: 'music', category: 'combat', name: 'Arcane Duel', emoji: '✨', url: `${STARTER_AUDIO_BASE_URL}/music/arcane-duel.ogg`, duration_ms: 63686, default_volume: 85, loop: true, seamless_loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-combat-stand', source: 'starter', kind: 'music', category: 'combat', name: 'Desperate Last Stand', emoji: '🔥', url: `${STARTER_AUDIO_BASE_URL}/music/desperate-stand.ogg`, duration_ms: 96006, default_volume: 90, loop: true, seamless_loop: true, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-boss', source: 'starter', kind: 'music', category: 'combat', name: 'Boss Phase: Elder Threat', emoji: '🐉', url: `${STARTER_AUDIO_BASE_URL}/music/boss-leviathan.ogg`, duration_ms: 88006, default_volume: 90, loop: true, seamless_loop: true, overlap: 'exclusive', duck: false},
   // Looping ambience layers (12 layers × 3 variations each)
   {id: 'starter-amb-tavern', source: 'starter', kind: 'ambience', category: 'tavern', name: 'Tavern Crowd', emoji: '🍺', url: `${STARTER_AUDIO_BASE_URL}/ambience/tavern-crowd.ogg`, variants: starterVariants('ambience', 'tavern-crowd'), duration_ms: 30007, default_volume: 65, loop: true, overlap: 'exclusive', duck: false},
   {id: 'starter-amb-hearth', source: 'starter', kind: 'ambience', category: 'tavern', name: 'Crackling Fireplace', emoji: '🔥', url: `${STARTER_AUDIO_BASE_URL}/ambience/crackling-fireplace.ogg`, variants: starterVariants('ambience', 'crackling-fireplace'), duration_ms: 30007, default_volume: 60, loop: true, overlap: 'exclusive', duck: false},
@@ -5125,8 +5129,61 @@ const MOCK_STARTER_SCENES: Array<AudioScene> = [
   {id: 'starter-scene-swamp', source: 'starter', name: 'Murky Bog', emoji: '🐸', crossfade_ms: 2200, music: {source: 'starter', id: 'starter-music-mystery', volume: 65}, ambience: [{source: 'starter', id: 'starter-amb-swamp', volume: 70}, {source: 'starter', id: 'starter-amb-rain', volume: 40}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-wolf'}, {source: 'starter', id: 'starter-sfx-trap'}, {source: 'starter', id: 'starter-sfx-dice'}]},
   {id: 'starter-scene-dungeon', source: 'starter', name: 'Dungeon Crawl', emoji: '🕯️', crossfade_ms: 2200, music: {source: 'starter', id: 'starter-music-dungeon', volume: 75}, ambience: [{source: 'starter', id: 'starter-amb-dungeon', volume: 75}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-door'}, {source: 'starter', id: 'starter-sfx-trap'}, {source: 'starter', id: 'starter-sfx-chest'}]},
   {id: 'starter-scene-sanctum', source: 'starter', name: 'Arcane Sanctum', emoji: '🔮', crossfade_ms: 2200, music: {source: 'starter', id: 'starter-music-mystery', volume: 70}, ambience: [{source: 'starter', id: 'starter-amb-ritual', volume: 60}, {source: 'starter', id: 'starter-amb-dungeon', volume: 45}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-fireball'}, {source: 'starter', id: 'starter-sfx-heal'}, {source: 'starter', id: 'starter-sfx-trap'}]},
-  {id: 'starter-scene-ambush', source: 'starter', name: 'Roll Initiative!', emoji: '⚔️', crossfade_ms: 1500, music: {source: 'starter', id: 'starter-music-combat', volume: 85}, ambience: [{source: 'starter', id: 'starter-amb-battle', volume: 55}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-sword'}, {source: 'starter', id: 'starter-sfx-arrow'}, {source: 'starter', id: 'starter-sfx-crit'}, {source: 'starter', id: 'starter-sfx-fail'}]},
-  {id: 'starter-scene-boss', source: 'starter', name: 'Boss Fight', emoji: '🐉', crossfade_ms: 1500, music: {source: 'starter', id: 'starter-music-boss', volume: 90}, ambience: [{source: 'starter', id: 'starter-amb-battle', volume: 55}, {source: 'starter', id: 'starter-amb-hearth', volume: 50}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-dragon'}, {source: 'starter', id: 'starter-sfx-fireball'}, {source: 'starter', id: 'starter-sfx-crit'}, {source: 'starter', id: 'starter-sfx-fail'}]},
+  {
+    id: 'starter-scene-ambush',
+    source: 'starter',
+    name: 'Roll Initiative!',
+    emoji: '⚔️',
+    crossfade_ms: 1500,
+    music: {
+      source: 'starter',
+      id: 'starter-music-combat',
+      volume: 85,
+      shuffle: true,
+      tracks: [
+        {source: 'starter', id: 'starter-music-combat'},
+        {source: 'starter', id: 'starter-music-combat-skirmish'},
+        {source: 'starter', id: 'starter-music-combat-drums'},
+        {source: 'starter', id: 'starter-music-combat-arcane'},
+      ],
+    },
+    ambience: [{source: 'starter', id: 'starter-amb-battle', volume: 55}],
+    pinned_sfx: [
+      {source: 'starter', id: 'starter-sfx-sword'},
+      {source: 'starter', id: 'starter-sfx-arrow'},
+      {source: 'starter', id: 'starter-sfx-fireball'},
+      {source: 'starter', id: 'starter-sfx-heal'},
+      {source: 'starter', id: 'starter-sfx-crit'},
+      {source: 'starter', id: 'starter-sfx-fail'},
+    ],
+  },
+  {
+    id: 'starter-scene-boss',
+    source: 'starter',
+    name: 'Boss Fight',
+    emoji: '🐉',
+    crossfade_ms: 1500,
+    music: {
+      source: 'starter',
+      id: 'starter-music-boss',
+      volume: 90,
+      shuffle: true,
+      tracks: [
+        {source: 'starter', id: 'starter-music-boss'},
+        {source: 'starter', id: 'starter-music-combat-stand'},
+        {source: 'starter', id: 'starter-music-combat-drums'},
+      ],
+    },
+    ambience: [{source: 'starter', id: 'starter-amb-battle', volume: 55}, {source: 'starter', id: 'starter-amb-hearth', volume: 50}],
+    pinned_sfx: [
+      {source: 'starter', id: 'starter-sfx-dragon'},
+      {source: 'starter', id: 'starter-sfx-fireball'},
+      {source: 'starter', id: 'starter-sfx-sword'},
+      {source: 'starter', id: 'starter-sfx-heal'},
+      {source: 'starter', id: 'starter-sfx-crit'},
+      {source: 'starter', id: 'starter-sfx-fail'},
+    ],
+  },
 ];
 
 function mockSoundboard(guildId: string) {
@@ -5354,10 +5411,82 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/tabletop/music', ([ , scop
   entry.state.active_scene_id = null;
   if (body.action === 'stop') {
     entry.state.music = null;
-  } else if (body.action === 'set' && body.asset && typeof body.asset === 'object') {
+  } else if (body.action === 'set') {
+    const refs: Array<{source: string, id: string}> = [];
+    if (body.asset && typeof body.asset === 'object') {
+      refs.push(body.asset as {source: string, id: string});
+    }
+    if (Array.isArray(body.assets)) {
+      for (const item of body.assets) {
+        if (item && typeof item === 'object') {
+          refs.push(item as {source: string, id: string});
+        }
+      }
+    }
+    if (refs.length > 0) {
+      const tracks = refs.map((ref) => {
+        const asset = resolveMockAsset(guildId, ref.source, ref.id);
+        return {id: asset.id, source: asset.source, title: asset.name, url: asset.url};
+      });
+      const lead = resolveMockAsset(guildId, refs[0].source, refs[0].id);
+      entry.state.music = {
+        id: lead.id,
+        source: lead.source,
+        title: lead.name,
+        url: lead.url,
+        volume: Number(body.volume ?? lead.default_volume),
+        loop: (typeof body.loop === 'boolean') ? body.loop : true,
+        paused: false,
+        tracks,
+        track_index: 0,
+        shuffle: Boolean(body.shuffle),
+      };
+    }
+  } else if (body.action === 'add' && body.asset && typeof body.asset === 'object') {
     const ref = body.asset as {source: string, id: string};
     const asset = resolveMockAsset(guildId, ref.source, ref.id);
-    entry.state.music = {id: asset.id, source: asset.source, title: asset.name, url: asset.url, volume: Number(body.volume ?? asset.default_volume), loop: true, paused: false};
+    if (!entry.state.music) {
+      entry.state.music = {
+        id: asset.id,
+        source: asset.source,
+        title: asset.name,
+        url: asset.url,
+        volume: Number(body.volume ?? asset.default_volume),
+        loop: true,
+        paused: false,
+        tracks: [{id: asset.id, source: asset.source, title: asset.name, url: asset.url}],
+        track_index: 0,
+        shuffle: false,
+      };
+    } else {
+      const tracks = [...(entry.state.music.tracks ?? [{id: entry.state.music.id, source: entry.state.music.source, title: entry.state.music.title, url: entry.state.music.url}])];
+      if (!tracks.some((t) => t.source === asset.source && t.id === asset.id)) {
+        tracks.push({id: asset.id, source: asset.source, title: asset.name, url: asset.url});
+      }
+      entry.state.music = {...entry.state.music, tracks};
+    }
+  } else if (body.action === 'remove' && body.asset && typeof body.asset === 'object' && entry.state.music) {
+    const ref = body.asset as {source: string, id: string};
+    const tracks = (entry.state.music.tracks ?? [{id: entry.state.music.id, source: entry.state.music.source, title: entry.state.music.title, url: entry.state.music.url}])
+      .filter((t) => !(t.source === ref.source && t.id === ref.id));
+    if (tracks.length === 0) {
+      entry.state.music = null;
+    } else {
+      const removedActive = entry.state.music.source === ref.source && entry.state.music.id === ref.id;
+      const idx = (removedActive)
+        ? (entry.state.music.track_index ?? 0) % tracks.length
+        : Math.max(0, tracks.findIndex((t) => t.source === entry.state.music!.source && t.id === entry.state.music!.id));
+      const lead = tracks[idx];
+      entry.state.music = {...entry.state.music, id: lead.id, source: lead.source, title: lead.title, url: lead.url, tracks, track_index: idx};
+    }
+  } else if (body.action === 'next' && entry.state.music && (entry.state.music.tracks?.length ?? 0) > 1) {
+    const tracks = entry.state.music.tracks!;
+    const cur = entry.state.music.track_index ?? 0;
+    const nextIdx = (cur + 1) % tracks.length;
+    const lead = tracks[nextIdx];
+    entry.state.music = {...entry.state.music, id: lead.id, source: lead.source, title: lead.title, url: lead.url, track_index: nextIdx, paused: false};
+  } else if (body.action === 'shuffle' && entry.state.music) {
+    entry.state.music = {...entry.state.music, shuffle: (typeof body.shuffle === 'boolean') ? body.shuffle : !entry.state.music.shuffle};
   } else if (entry.state.music) {
     if (body.action === 'pause') {
       entry.state.music.paused = true;
@@ -5434,8 +5563,29 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/tabletop/scenes/([^/]+)/ac
   entry.mode = 'tabletop';
   entry.state.active_scene_id = scene.id;
   if (scene.music) {
-    const asset = resolveMockAsset(guildId, scene.music.source, scene.music.id);
-    entry.state.music = {id: asset.id, source: asset.source, title: asset.name, url: asset.url, volume: scene.music.volume ?? asset.default_volume, loop: true, paused: false};
+    const refs = [{source: scene.music.source, id: scene.music.id}, ...(scene.music.tracks ?? [])];
+    const seen = new Set<string>();
+    const tracks: Array<{id: string, source: AudioAsset['source'], title: string, url: string}> = [];
+    for (const ref of refs) {
+      const k = `${ref.source}:${ref.id}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const a = resolveMockAsset(guildId, ref.source, ref.id);
+      tracks.push({id: a.id, source: a.source, title: a.name, url: a.url});
+    }
+    const lead = resolveMockAsset(guildId, scene.music.source, scene.music.id);
+    entry.state.music = {
+      id: lead.id,
+      source: lead.source,
+      title: lead.name,
+      url: lead.url,
+      volume: scene.music.volume ?? lead.default_volume,
+      loop: true,
+      paused: false,
+      tracks,
+      track_index: 0,
+      shuffle: Boolean(scene.music.shuffle),
+    };
   } else {
     entry.state.music = null;
   }

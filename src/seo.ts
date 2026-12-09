@@ -115,6 +115,11 @@ export const PAGES: Readonly<Record<keyof typeof PAGE_ROUTES, PageMeta>> = Objec
     description: 'Learn to write your own NotSoBot tags: the TagScript syntax and every function.',
     index: true,
   },
+  TAG_SANDBOX: {
+    title: 'TagScript Sandbox',
+    description: 'Write, test, and debug NotSoBot TagScript tags live in your browser with simulated Discord previews, embeds, components, and storage.',
+    index: true,
+  },
   SUPPORT: {title: 'Support', description: 'Join the NotSoBot support server on Discord.'},
   SUPPORT_INVITE: {title: 'Support', description: 'Join the NotSoBot support server on Discord.'},
 });
@@ -122,6 +127,7 @@ export const PAGES: Readonly<Record<keyof typeof PAGE_ROUTES, PageMeta>> = Objec
 // paths src/router.tsx only redirects from, and the page each one lands on
 export const PAGE_ALIASES: Readonly<Record<string, keyof typeof PAGE_ROUTES>> = Object.freeze({
   '/docs': 'TAG_DOCS',
+  '/sandbox': 'TAG_SANDBOX',
   '/privacy': 'LEGAL_PRIVACY',
   '/terms': 'LEGAL_TERMS_OF_SERVICE',
   '/dashboard/admin': 'DASHBOARD_ADMIN_TAGS',

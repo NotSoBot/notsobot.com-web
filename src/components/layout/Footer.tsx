@@ -81,6 +81,7 @@ export function Footer() {
             <ul className='space-y-2 text-sm'>
               <li><Link to={Routes.GUIDES} className='text-muted transition-colors hover:text-white'>{t('nav.guides')}</Link></li>
               <li><Link to={Routes.TAG_DOCS} className='text-muted transition-colors hover:text-white'>{t('footer.tag_docs')}</Link></li>
+              <li><Link to={Routes.TAG_SANDBOX} className='text-muted transition-colors hover:text-white'>{t('footer.tag_sandbox')}</Link></li>
               <li><Link to={Routes.FAQ} className='text-muted transition-colors hover:text-white'>{t('nav.faq')}</Link></li>
               {/* anonymous when logged out (behind a captcha), or logging in first when the site has no captcha set up.
                   the button is nothing when there's no way to report, the item goes with it instead of leaving a gap */}

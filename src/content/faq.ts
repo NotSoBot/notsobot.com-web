@@ -152,10 +152,16 @@ export const FAQ_QUESTIONS: Array<FaqQuestion> = [
     answer: '- **Prefixes:** 10\n- **Rules:** 500\n- **Loggers:** 3 of each type (2 message loggers and 2 user loggers), 25 in all\n- **Custom commands:** 300\n- **Warnings:** 100 active ones per member, and up to 10 members in one `warn`\n- **Warning actions:** 10 steps\n- **Auto-warn rules:** 20\n- **Timed bans:** 200 waiting to be lifted',
   },
   {
+    id: 'limit-renders',
+    section: 'limits',
+    question: 'Are there daily or hourly limits on media renders and running code?',
+    answer: 'Yes. Media commands and code commands (including Studio full renders) share rolling **24-hour** and **1-hour** allowances per account:\n\n- **Free:** **20 renders/day** (**10/hr**) and **10 min/day** of code (**5 min/hr**)\n- **Paid premium server:** **25 renders/day** (**10/hr**) and **15 min/day** of code (**5 min/hr**) for members without personal premium\n- **NotSoPremium / Plus / Max:** up to **600 renders/day** (**150/hr**) and **4h 10m/day** of code (**1h 20m/hr**)\n\nShort code runs of **3 seconds or under** are free and don’t count toward code runtime, and up to **2** code runs can execute at once. Allowances recover continuously as older uses pass the 1-hour and 24-hour marks. See the [Premium page](/premium) for every tier.',
+  },
+  {
     id: 'limit-premium',
     section: 'limits',
     question: 'Does premium raise these limits?',
-    answer: 'No, the limits above are the same for everyone. NotSoPremium raises the media ones instead: file size, time per command, animated frames and saved fonts. NotSoPremium Plus and Max add more cloned voices, and a server with a premium server slot gets a bigger music queue. The [Premium page](/premium) lists them for every tier.',
+    answer: 'The tag, reminder and server-setting limits above are the same for everyone. NotSoPremium raises media, render and code limits (file size, command timeouts, daily/hourly render and code allowances, animated frames and saved fonts), NotSoStudio caps (projects, templates, hub publishes and template storage), and NotSoGames perks (NotSoTickets multipliers and weekly stipends, 15% shop discount and Subscriber Vault cosmetics). Servers with a premium server slot also get a bigger music queue. The [Premium page](/premium) lists them for every tier.',
   },
 
   // premium & ai

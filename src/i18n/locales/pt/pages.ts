@@ -45,6 +45,7 @@ export const Pages: PageDescriptions = Object.freeze({
   TAG_DIRECTORY: 'Pesquise tags do NotSoBot feitas pela comunidade: comandos personalizados que você pode usar em qualquer servidor.',
   TAG_DIRECTORY_ITEM: 'Uma tag do NotSoBot feita pela comunidade.',
   TAG_DOCS: 'Aprenda a escrever suas próprias tags do NotSoBot: a sintaxe do TagScript e todas as funções.',
+  TAG_SANDBOX: 'Escreva, teste e depure tags de TagScript do NotSoBot ao vivo no navegador com prévias do Discord.',
   SUPPORT: 'Entre no servidor de suporte do NotSoBot no Discord.',
   SUPPORT_INVITE: 'Entre no servidor de suporte do NotSoBot no Discord.',
   NOT_FOUND: 'Não encontramos essa página.',

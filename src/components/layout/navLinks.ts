@@ -7,7 +7,7 @@ import { STUDIO_EDITOR_PATH, studioPageUrl, useStudioEditorAccess } from '@/lib/
 export const NAV_LINKS: ReadonlyArray<{to: string, label: TranslationKey, also?: ReadonlyArray<string>}> = [
   {to: Routes.COMMANDS, label: 'nav.commands'},
   {to: Routes.TAG_DIRECTORY, label: 'nav.tags'},
-  {to: Routes.TAG_DOCS, label: 'nav.docs'},
+  {to: Routes.TAG_DOCS, label: 'nav.docs', also: [Routes.TAG_SANDBOX]},
   {to: Routes.PREMIUM, label: 'nav.premium'},
   {to: Routes.STATUS, label: 'nav.status'},
   {to: Routes.CHANGELOG, label: 'nav.changelog'},

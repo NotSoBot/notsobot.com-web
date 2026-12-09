@@ -92,9 +92,13 @@ export const FAQ_SPANISH: FaqTranslation = {
       question: '¿Qué límites tienen los ajustes del servidor?',
       answer: '- **Prefijos:** 10\n- **Reglas:** 500\n- **Registros:** 3 de cada tipo (2 de mensajes y 2 de usuarios), 25 en total\n- **Comandos personalizados:** 300\n- **Advertencias:** 100 activas por miembro, y hasta 10 miembros en un solo `warn`\n- **Acciones de advertencia:** 10 pasos\n- **Reglas de advertencia automática:** 20\n- **Baneos temporales:** 200 pendientes de levantarse',
     },
+    'limit-renders': {
+      question: '¿Hay límites diarios o por hora para renderizar multimedia y ejecutar código?',
+      answer: 'Sí. Los comandos de multimedia y de código (incluidos los renderizados completos de Studio) comparten límites móviles de **24 horas** y **1 hora** por cuenta:\n\n- **Gratis:** **20 renderizados/día** (**10/h**) y **10 min/día** de código (**5 min/h**)\n- **Servidor premium de pago:** **25 renderizados/día** (**10/h**) y **15 min/día** de código (**5 min/h**) para miembros sin premium propio\n- **NotSoPremium / Plus / Max:** hasta **600 renderizados/día** (**150/h**) y **4 h 10 min/día** de código (**1 h 20 min/h**)\n\nLas ejecuciones de código de **3 segundos o menos** son gratis y no cuentan para el tiempo de código, y puedes tener hasta **2** ejecutándose a la vez. Los cupos se recuperan de forma continua a medida que los usos anteriores cumplen 1 hora y 24 horas. Consulta la [página de Premium](/premium) para ver cada nivel.',
+    },
     'limit-premium': {
       question: '¿Premium sube estos límites?',
-      answer: 'No, los límites de arriba son iguales para todos. NotSoPremium sube los de multimedia: tamaño de archivo, tiempo por comando, fotogramas animados y fuentes guardadas. NotSoPremium Plus y Max añaden más voces clonadas, y un servidor con un espacio de servidor premium tiene una cola de música más grande. La [página de Premium](/premium) los muestra para cada nivel.',
+      answer: 'Los límites de tags, recordatorios y ajustes del servidor de arriba son iguales para todos. NotSoPremium sube los límites de multimedia, renderizados y código (tamaño de archivo, tiempos por comando, cupos diarios y por hora, fotogramas animados y fuentes guardadas), los límites de NotSoStudio (proyectos, plantillas, publicaciones en la galería y almacenamiento) y las ventajas de NotSoGames (multiplicadores y NotSoTickets semanales, 15 % de descuento en la tienda y cosméticos del Subscriber Vault). Los servidores con un espacio de servidor premium también reciben una cola de música más grande. La [página de Premium](/premium) los muestra para cada nivel.',
     },
 
     // premium e ia

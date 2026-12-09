@@ -261,4 +261,5 @@ export const DashboardTags: Record<keyof typeof English, string> = {
   'ddir.save_draft': 'Salvar rascunho',
   'ddir.sending': 'Enviando…',
   'ddir.submit': 'Enviar para revisão',
+  'dtags.editor.test_in_sandbox': 'Testar no sandbox',
 };

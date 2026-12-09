@@ -1,9 +1,11 @@
 import {
+  Check,
   Coins,
   Dices,
   Flame,
   Headphones,
   Layers,
+  Link2,
   ListMusic,
   Lock,
   Music,
@@ -14,13 +16,16 @@ import {
   Repeat,
   Search,
   Shuffle,
+  SkipForward,
   Square,
+  Star,
   Trash2,
   Unlock,
   Upload,
   Volume2,
   Wand2,
   Waves,
+  X,
   Zap,
 } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -82,7 +87,23 @@ import { cn, formatNumber } from '@/lib/utils';
 import { Panel, Skeleton } from '../ui';
 
 
-export type TabletopSfxFilter = 'all' | 'pinned' | 'discord_soundboard' | 'starter' | 'guild' | 'user';
+export type TabletopSfxFilter = 'all' | 'favorites' | 'pinned' | 'discord_soundboard' | 'starter' | 'guild' | 'user';
+
+export const SFX_CATEGORIES = ['all', 'combat', 'magic', 'ui', 'dungeon', 'creature', 'tavern', 'weather'] as const;
+export type TabletopSfxCategory = (typeof SFX_CATEGORIES)[number];
+
+const QUICK_FALLBACK_SFX_KEYS: ReadonlyArray<string> = [
+  'starter:starter-sfx-sword',
+  'starter:starter-sfx-arrow',
+  'starter:starter-sfx-fireball',
+  'starter:starter-sfx-heal',
+  'starter:starter-sfx-crit',
+  'starter:starter-sfx-fail',
+  'starter:starter-sfx-dice',
+];
+
+const FAVORITES_STORAGE_KEY = 'nsb:tabletop:favorites:v1';
+const COMPACT_STORAGE_KEY = 'nsb:tabletop:compact:v1';
 
 export interface TabletopSfxPadItem {
   key: string,
@@ -92,6 +113,7 @@ export interface TabletopSfxPadItem {
   emoji: string | null,
   url: string,
   defaultVolume: number,
+  category?: string,
   discordGroup?: 'guild' | 'default',
   overlap?: AudioAssetOverlap,
   duck?: boolean,
@@ -131,6 +153,7 @@ export function soundboardToSfxPad(sound: DiscordSoundboardSound): TabletopSfxPa
     emoji: sound.emoji_name,
     url: sound.url,
     defaultVolume,
+    category: 'soundboard',
     discordGroup: (isDefault) ? 'default' : 'guild',
   };
 }
@@ -145,6 +168,7 @@ export function assetToSfxPad(asset: AudioAsset): TabletopSfxPadItem {
     emoji: asset.emoji ?? null,
     url: asset.url,
     defaultVolume: asset.default_volume,
+    category: asset.category ?? 'custom',
     overlap: asset.overlap,
     duck: asset.duck,
     ...(variantCount ? {variantCount, variants: asset.variants ? [...asset.variants] : undefined} : {}),
@@ -178,16 +202,56 @@ export function resolvePinnedSfxPads(
   return result;
 }
 
+export function resolveQuickSfxPads(
+  allPads: ReadonlyArray<TabletopSfxPadItem>,
+  pinnedPads: ReadonlyArray<TabletopSfxPadItem>,
+  favoriteKeys: ReadonlyArray<string>,
+  max = 9,
+): Array<TabletopSfxPadItem> {
+  const byKey = new Map(allPads.map((p) => [p.key, p] as const));
+  const out: Array<TabletopSfxPadItem> = [];
+  const seen = new Set<string>();
+  const push = (pad: TabletopSfxPadItem | undefined) => {
+    if (!pad || seen.has(pad.key) || out.length >= max) {
+      return;
+    }
+    seen.add(pad.key);
+    out.push(pad);
+  };
+  for (const key of favoriteKeys) {
+    push(byKey.get(key));
+  }
+  for (const pad of pinnedPads) {
+    push(pad);
+  }
+  if (out.length === 0) {
+    for (const key of QUICK_FALLBACK_SFX_KEYS) {
+      push(byKey.get(key));
+    }
+  }
+  return out;
+}
+
 export function filterTabletopSfx(
   pads: ReadonlyArray<TabletopSfxPadItem>,
   filter: TabletopSfxFilter,
   query: string,
   pinnedPads: ReadonlyArray<TabletopSfxPadItem> = [],
+  favoriteKeys: ReadonlyArray<string> = [],
+  category: TabletopSfxCategory = 'all',
 ): Array<TabletopSfxPadItem> {
-  const pool = (filter === 'pinned') ? pinnedPads : pads;
+  const favSet = new Set(favoriteKeys);
+  const pool = (filter === 'pinned')
+    ? pinnedPads
+    : (filter === 'favorites')
+      ? pads.filter((pad) => favSet.has(pad.key))
+      : pads;
   const q = query.trim().toLowerCase();
   return pool.filter((pad) => {
-    if (filter !== 'all' && filter !== 'pinned' && pad.source !== filter) {
+    if (filter !== 'all' && filter !== 'pinned' && filter !== 'favorites' && pad.source !== filter) {
+      return false;
+    }
+    if (category !== 'all' && pad.category !== category) {
       return false;
     }
     if (q && !pad.name.toLowerCase().includes(q)) {
@@ -242,6 +306,7 @@ interface LocalPreviewControls {
     variants?: ReadonlyArray<string>,
     volume?: number,
     loop?: boolean,
+    seamlessLoop?: boolean,
   }) => void,
 }
 
@@ -447,6 +512,7 @@ export function useLocalAudioPreview(onError: () => void): LocalPreviewControls 
     variants?: ReadonlyArray<string>,
     volume?: number,
     loop?: boolean,
+    seamlessLoop?: boolean,
   }) => {
     if (activeKeyRef.current === opts.key) {
       stopPreview();
@@ -526,6 +592,7 @@ export function useLocalAudioPreview(onError: () => void): LocalPreviewControls 
           const baseGain = Math.min(1.5, Math.max(0.05, (opts.volume ?? 100) / 100));
           const canScheduleCrossfade = Boolean(
             opts.loop &&
+            !opts.seamlessLoop &&
             decoded.duration >= 4 &&
             typeof decoded.numberOfChannels === 'number' &&
             decoded.numberOfChannels > 0 &&
@@ -779,12 +846,61 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
   const deleteSceneMutation = useDeleteAudioSceneMutation(guild.id);
 
   const [ sfxFilter, setSfxFilter ] = useState<TabletopSfxFilter>('all');
+  const [ sfxCategory, setSfxCategory ] = useState<TabletopSfxCategory>('all');
   const [ sfxSearch, setSfxSearch ] = useState('');
+  const [ favoriteKeys, setFavoriteKeys ] = useState<Array<string>>(() => {
+    try {
+      const raw = window.localStorage.getItem(FAVORITES_STORAGE_KEY);
+      const parsed = (raw) ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  });
+  const [ compactMode, setCompactMode ] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem(COMPACT_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [ copiedWebLink, setCopiedWebLink ] = useState(false);
+  const copiedTimerRef = useRef<number | null>(null);
   const [ activeTriggers, setActiveTriggers ] = useState<Record<string, {by: string, until: number}>>({});
   const [ lastTriggeredNotice, setLastTriggeredNotice ] = useState<string | null>(null);
   const [ addAssetRequest, setAddAssetRequest ] = useState<{mode: 'file' | 'url' | 'generate', kind: AudioAssetKind} | null>(null);
   const [ editingAsset, setEditingAsset ] = useState<{target: 'guild' | 'user', asset: AudioAsset} | null>(null);
   const [ saveSceneOpen, setSaveSceneOpen ] = useState(false);
+
+  const toggleFavorite = useCallback((key: string) => {
+    setFavoriteKeys((prev) => {
+      const next = (prev.includes(key)) ? prev.filter((k) => k !== key) : [...prev, key];
+      try {
+        window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
+  }, []);
+
+  const toggleCompactMode = useCallback(() => {
+    setCompactMode((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(COMPACT_STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => () => {
+    if (copiedTimerRef.current !== null) {
+      window.clearTimeout(copiedTimerRef.current);
+    }
+  }, []);
   const notifyPreviewError = useCallback(() => {
     toast(t('tabletop.preview_error'), 'error');
   }, [t, toast]);
@@ -854,9 +970,15 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
   );
   const allSfx = useMemo(() => (data) ? collectTabletopSfx(data) : [], [data]);
   const pinnedSfx = useMemo(() => resolvePinnedSfxPads(allSfx, activeScene), [allSfx, activeScene]);
+  const quickSfx = useMemo(() => resolveQuickSfxPads(allSfx, pinnedSfx, favoriteKeys, 9), [allSfx, pinnedSfx, favoriteKeys]);
+  const favoriteKeySet = useMemo(() => new Set(favoriteKeys), [favoriteKeys]);
+  const favoritePadsCount = useMemo(
+    () => allSfx.filter((p) => favoriteKeySet.has(p.key)).length,
+    [allSfx, favoriteKeySet],
+  );
   const visibleSfx = useMemo(
-    () => filterTabletopSfx(allSfx, sfxFilter, sfxSearch, pinnedSfx),
-    [allSfx, sfxFilter, sfxSearch, pinnedSfx],
+    () => filterTabletopSfx(allSfx, sfxFilter, sfxSearch, pinnedSfx, favoriteKeys, sfxCategory),
+    [allSfx, sfxFilter, sfxSearch, pinnedSfx, favoriteKeys, sfxCategory],
   );
   const musicAssets = useMemo(() => (data) ? collectByKind(data, 'music') : [], [data]);
   const ambienceAssets = useMemo(() => (data) ? collectByKind(data, 'ambience') : [], [data]);
@@ -901,7 +1023,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
       }
       const digit = Number(event.key);
       if (digit >= 1 && digit <= 9) {
-        const pad = visibleSfx[digit - 1];
+        const pad = quickSfx[digit - 1] ?? visibleSfx[digit - 1];
         if (pad) {
           event.preventDefault();
           void fireSfx(pad);
@@ -1183,8 +1305,8 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
       {preview.audioElement}
       {/* Command Deck: Mode + Collaboration + Lock + Integrated Scenes */}
       <section className='card p-4 sm:p-5'>
-        <div className='flex flex-col gap-3 md:flex-row md:items-start md:justify-between'>
-          <div className='min-w-0'>
+        <div className='flex flex-col gap-3 2xl:flex-row 2xl:items-start 2xl:justify-between'>
+          <div className='min-w-0 flex-1'>
             <h2 className='text-lg font-semibold text-white'>{t('tabletop.title')}</h2>
             <p className='mt-0.5 text-sm text-muted'>{t('tabletop.description')}</p>
           </div>
@@ -1194,7 +1316,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
               disabled={!data.in_bot_voice || modeMutation.isPending}
               onClick={() => void handleToggleMode((isTabletop) ? 'music' : 'tabletop')}
               className={cn(
-                'btn btn-sm min-w-[11.5rem] whitespace-nowrap',
+                'btn btn-sm h-8 min-w-[11.5rem] justify-center whitespace-nowrap',
                 (isTabletop)
                   ? 'border border-brand/45 bg-brand/18 text-brand-text hover:bg-brand/25'
                   : 'btn-primary',
@@ -1209,7 +1331,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                 disabled={!data.in_bot_voice || modeMutation.isPending}
                 onClick={() => void handleToggleLock()}
                 className={cn(
-                  'btn btn-sm min-w-[10.5rem] whitespace-nowrap',
+                  'btn btn-sm h-8 min-w-[10.5rem] justify-center whitespace-nowrap',
                   (data.locked) ? 'border border-danger/40 bg-danger/15 text-danger-text hover:bg-danger/25' : 'btn-secondary',
                 )}
               >
@@ -1217,11 +1339,39 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                 <span>{t((data.locked) ? 'tabletop.lock_locked' : 'tabletop.lock_open')}</span>
               </button>
             ) : (data.locked) ? (
-              <span className='inline-flex min-w-[10.5rem] items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-surface-2 px-3 py-1.5 text-xs font-medium text-muted'>
+              <span className='inline-flex h-8 min-w-[10.5rem] items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-surface-2 px-3 py-1.5 text-xs font-medium text-muted'>
                 <Lock aria-hidden className='size-3.5 text-brand-text'/>
                 <span>{t('tabletop.lock_locked_readonly')}</span>
               </span>
             ) : null}
+            <button
+              type='button'
+              aria-pressed={compactMode}
+              onClick={toggleCompactMode}
+              className={cn(
+                'btn btn-sm h-8 min-w-[10.5rem] justify-center whitespace-nowrap',
+                (compactMode) ? 'border border-brand/45 bg-brand/18 text-brand-text hover:bg-brand/25' : 'btn-secondary',
+              )}
+            >
+              <Zap aria-hidden className='size-3.5'/>
+              <span>{t((compactMode) ? 'tabletop.compact_on' : 'tabletop.compact_off')}</span>
+            </button>
+            <button
+              type='button'
+              onClick={() => {
+                const url = `${window.location.origin}/dashboard/servers/${guild.id}/music?view=tabletop`;
+                void navigator.clipboard?.writeText(url).catch(() => null);
+                setCopiedWebLink(true);
+                if (copiedTimerRef.current !== null) {
+                  window.clearTimeout(copiedTimerRef.current);
+                }
+                copiedTimerRef.current = window.setTimeout(() => setCopiedWebLink(false), 1800);
+              }}
+              className='btn btn-sm btn-secondary h-8 min-w-[9rem] justify-center whitespace-nowrap'
+            >
+              {(copiedWebLink) ? <Check aria-hidden className='size-3.5 text-success-text'/> : <Link2 aria-hidden className='size-3.5'/>}
+              <span>{t((copiedWebLink) ? 'tabletop.copied_web_link' : 'tabletop.copy_web_link')}</span>
+            </button>
           </div>
         </div>
 
@@ -1267,6 +1417,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
         </div>
         <p className={cn('mt-2 text-xs', (isTabletop) ? 'text-fg' : 'text-muted')}>
           {t((isTabletop) ? 'tabletop.tts_paused_note' : 'tabletop.start_hint')}
+          {(isTabletop) ? ` ${t('tabletop.chat_board_hint')}` : ''}
         </p>
 
         {/* Integrated Scenes Strip */}
@@ -1323,9 +1474,67 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
             <ServerPremiumNote>{t('tabletop.premium_server_upsell')}</ServerPremiumNote>
           ) : null}
         </div>
+
+        {/* Always-Visible Quick SFX Strip (Favorites + Scene Pins, Keys 1–9) */}
+        {(quickSfx.length > 0) ? (
+          <div className='mt-4 border-t border-line pt-3.5'>
+            <div className='mb-2 flex flex-wrap items-center justify-between gap-2'>
+              <div className='flex min-w-0 flex-wrap items-center gap-2'>
+                <h3 className='shrink-0 text-xs font-semibold uppercase tracking-wide text-muted'>{t('tabletop.quick_sfx_title')}</h3>
+                {(activeMusic && (activeMusic.tracks?.length ?? 0) > 1) ? (
+                  <span className='inline-flex max-w-full items-center gap-1.5 rounded-full border border-line bg-deep px-2.5 py-0.5 text-xs text-muted'>
+                    <span className='truncate'>🎵 {activeMusic.title}</span>
+                    <span className='shrink-0 font-mono tabular-nums'>({(activeMusic.track_index ?? 0) + 1}/{activeMusic.tracks!.length})</span>
+                  </span>
+                ) : null}
+              </div>
+              <button
+                type='button'
+                disabled={!canFireSfx || (data.locked && !data.can_lock) || sfxMutation.isPending}
+                onClick={() => {
+                  preview.stopPreview();
+                  void sfxMutation.mutateAsync({action: 'stop_all'})
+                    .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
+                }}
+                className='btn btn-sm btn-ghost h-7 px-2 text-xs text-muted hover:text-danger-text'
+              >
+                <Square aria-hidden className='size-3'/>
+                <span>{t('tabletop.stop_sfx')}</span>
+              </button>
+            </div>
+            <div className='grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5'>
+              {quickSfx.map((pad, idx) => {
+                const active = activeTriggers[pad.key];
+                return (
+                  <button
+                    key={`quick-${pad.key}`}
+                    type='button'
+                    disabled={!canFireSfx}
+                    onClick={() => void fireSfx(pad)}
+                    className={cn(
+                      'flex min-w-0 items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                      (active)
+                        ? 'border-brand bg-brand/20 text-white'
+                        : 'border-line bg-deep text-fg hover:border-brand/50 hover:bg-surface-2',
+                    )}
+                  >
+                    <span className='flex min-w-0 items-center gap-1.5'>
+                      <span aria-hidden className='shrink-0'>{pad.emoji || '🔊'}</span>
+                      <span className='truncate'>{pad.name}</span>
+                    </span>
+                    <span className='shrink-0 rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] text-subtle tabular-nums'>
+                      {idx + 1}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
       </section>
 
-      {/* Background Music + Ambience 2-Column Mixer */}
+      {/* Background Music + Ambience 2-Column Mixer (collapsed in Soundboard Focus mode) */}
+      {(!compactMode) ? (
       <div className='grid gap-4 lg:grid-cols-2'>
         {/* Background Music Well */}
         <MixerCard
@@ -1358,13 +1567,48 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
           <div className='space-y-3'>
             {(activeMusic) ? (
               <div className='rounded-xl border border-line bg-deep p-3'>
-                <div className='flex items-center justify-between gap-2'>
+                <div className='flex flex-col gap-2 @[24rem]:flex-row @[24rem]:items-center @[24rem]:justify-between'>
                   <div className='flex min-w-0 items-center gap-2'>
                     <Music aria-hidden className='size-4 shrink-0 text-brand-text'/>
                     <span className='truncate text-sm font-semibold text-white'>{activeMusic.title}</span>
+                    {((activeMusic.tracks?.length ?? 0) > 1) ? (
+                      <span className='shrink-0 rounded-full border border-brand/35 bg-brand/15 px-1.5 py-0.5 font-mono text-[11px] text-brand-text tabular-nums'>
+                        {(activeMusic.track_index ?? 0) + 1}/{activeMusic.tracks!.length}
+                      </span>
+                    ) : null}
                   </div>
-                  <div className='flex shrink-0 items-center gap-1.5'>
+                  <div className='flex shrink-0 items-center justify-between gap-1.5 @[24rem]:justify-end'>
                     <span className='mr-1 font-mono text-xs text-muted tabular-nums'>{activeMusic.volume}%</span>
+                    <button
+                      type='button'
+                      aria-label={t('tabletop.music_shuffle')}
+                      title={t('tabletop.music_shuffle')}
+                      aria-pressed={Boolean(activeMusic.shuffle)}
+                      disabled={!canEdit || musicMutation.isPending}
+                      onClick={() => void musicMutation.mutateAsync({
+                        action: 'shuffle',
+                        shuffle: !activeMusic.shuffle,
+                      }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
+                      className={cn(
+                        'btn btn-sm size-7 p-0',
+                        (activeMusic.shuffle) ? 'border border-brand/45 bg-brand/15 text-brand-text' : 'btn-secondary text-muted',
+                      )}
+                    >
+                      <Shuffle aria-hidden className='size-3.5'/>
+                    </button>
+                    {((activeMusic.tracks?.length ?? 0) > 1) ? (
+                      <button
+                        type='button'
+                        aria-label={t('tabletop.music_next')}
+                        title={t('tabletop.music_next')}
+                        disabled={!canEdit || musicMutation.isPending}
+                        onClick={() => void musicMutation.mutateAsync({action: 'next'})
+                          .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
+                        className='btn btn-sm btn-secondary size-7 p-0'
+                      >
+                        <SkipForward aria-hidden className='size-3.5'/>
+                      </button>
+                    ) : null}
                     <button
                       type='button'
                       aria-label={t('music.loop')}
@@ -1413,6 +1657,66 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                   onCommit={(next) => void musicMutation.mutateAsync({action: 'volume', volume: next})}
                   className='mt-2.5 w-full'
                 />
+                {((activeMusic.tracks?.length ?? 0) > 1) ? (
+                  <div className='mt-2.5 border-t border-line pt-2'>
+                    <p className='mb-1.5 text-[11px] font-medium text-muted'>
+                      {t('tabletop.rotation_label', {count: activeMusic.tracks!.length})}
+                    </p>
+                    <div className='flex flex-wrap gap-1.5'>
+                      {activeMusic.tracks!.map((track, idx) => {
+                        const isPlayingTrack = idx === (activeMusic.track_index ?? 0)
+                          || (activeMusic.source === track.source && activeMusic.id === track.id);
+                        return (
+                          <div
+                            key={`rot-${track.source}:${track.id}`}
+                            className={cn(
+                              'inline-flex max-w-full items-center overflow-hidden rounded-md border text-xs',
+                              (isPlayingTrack)
+                                ? 'border-brand/50 bg-brand/15 text-brand-text'
+                                : 'border-line bg-surface-2 text-fg',
+                            )}
+                          >
+                            <button
+                              type='button'
+                              disabled={!canEdit || musicMutation.isPending}
+                              onClick={() => {
+                                const reordered = [
+                                  {source: track.source, id: track.id},
+                                  ...activeMusic.tracks!
+                                    .filter((other) => !(other.source === track.source && other.id === track.id))
+                                    .map((other) => ({source: other.source, id: other.id})),
+                                ];
+                                void musicMutation.mutateAsync({
+                                  action: 'set',
+                                  assets: reordered,
+                                  volume: activeMusic.volume,
+                                  loop: activeMusic.loop,
+                                  shuffle: Boolean(activeMusic.shuffle),
+                                }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
+                              }}
+                              className='truncate px-2 py-1 text-left hover:bg-surface-3/60 disabled:opacity-50'
+                            >
+                              {track.title}
+                            </button>
+                            <button
+                              type='button'
+                              aria-label={t('tabletop.rotation_remove', {name: track.title})}
+                              title={t('tabletop.rotation_remove', {name: track.title})}
+                              disabled={!canEdit || musicMutation.isPending}
+                              onClick={() => void musicMutation.mutateAsync({
+                                action: 'remove',
+                                asset: {source: track.source, id: track.id},
+                              }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
+                              className='inline-flex size-6 shrink-0 items-center justify-center border-l border-line text-subtle hover:bg-surface-3 hover:text-danger-text disabled:opacity-50'
+                            >
+                              <X aria-hidden className='size-3'/>
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : null}
               </div>
             ) : (
               <p className='rounded-xl border border-line bg-deep px-3 py-4 text-center text-xs text-muted'>
@@ -1424,6 +1728,9 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
               {musicAssets.map((asset) => {
                 const key = `${asset.source}:${asset.id}`;
                 const selected = activeMusic?.id === asset.id && activeMusic?.source === asset.source;
+                const inRotation = Boolean(
+                  activeMusic?.tracks?.some((tr) => tr.source === asset.source && tr.id === asset.id) || selected,
+                );
                 const previewing = preview.previewingKey === key;
                 const loading = preview.loadingKey === key;
                 return (
@@ -1456,6 +1763,25 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                     </button>
                     <button
                       type='button'
+                      aria-label={t((inRotation) ? 'tabletop.rotation_remove' : 'tabletop.rotation_add', {name: asset.name})}
+                      title={t((inRotation) ? 'tabletop.rotation_remove' : 'tabletop.rotation_add', {name: asset.name})}
+                      disabled={!canEdit || musicMutation.isPending}
+                      onClick={() => void musicMutation.mutateAsync({
+                        action: (inRotation) ? 'remove' : 'add',
+                        asset: {source: asset.source, id: asset.id},
+                      }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
+                      className={cn(
+                        'inline-flex w-7 shrink-0 items-center justify-center border-l transition-colors disabled:opacity-50',
+                        (selected) ? 'border-brand/35' : 'border-line',
+                        (inRotation)
+                          ? 'bg-brand/15 text-brand-text hover:bg-danger/15 hover:text-danger-text'
+                          : 'text-muted hover:bg-surface-3 hover:text-white',
+                      )}
+                    >
+                      {(inRotation) ? <Check aria-hidden className='size-3'/> : <Plus aria-hidden className='size-3'/>}
+                    </button>
+                    <button
+                      type='button'
                       aria-label={t((previewing) ? 'tabletop.stop_preview' : 'tabletop.preview_sound', {name: asset.name})}
                       title={t((previewing) ? 'tabletop.stop_preview' : 'tabletop.preview_sound', {name: asset.name})}
                       onClick={() => preview.togglePreview({
@@ -1463,6 +1789,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                         url: asset.url,
                         volume: asset.default_volume,
                         loop: true,
+                        seamlessLoop: Boolean(asset.seamless_loop),
                       })}
                       className={cn(
                         'inline-flex w-8 shrink-0 items-center justify-center border-l transition-colors sm:w-7',
@@ -1488,32 +1815,57 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                 <div className='grid grid-cols-1 gap-1.5 @[22rem]:grid-cols-2'>
                   {data.queue_tracks!.map((track) => {
                     const selected = activeMusic?.source === 'queue' && activeMusic?.id === track.id;
+                    const inRotation = Boolean(
+                      activeMusic?.tracks?.some((tr) => tr.source === 'queue' && tr.id === track.id) || selected,
+                    );
                     const label = (track.artist) ? `${track.artist} - ${track.title}` : track.title;
                     return (
-                      <button
+                      <div
                         key={`queue-${track.id}`}
-                        type='button'
-                        title={label}
-                        disabled={!canEdit || musicMutation.isPending}
-                        onClick={() => {
-                          preview.stopPreview();
-                          void musicMutation.mutateAsync({
-                            action: 'set',
-                            asset: {source: 'queue', id: track.id},
-                            volume: 75,
-                            loop: true,
-                          }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
-                        }}
                         className={cn(
-                          'flex w-full min-w-0 items-center gap-1.5 rounded-lg border px-2 py-2 text-left text-xs font-medium transition-colors disabled:opacity-50 max-sm:min-h-9',
+                          'flex min-w-0 items-stretch overflow-hidden rounded-lg border text-xs font-medium transition-colors',
                           (selected)
                             ? 'border-brand/50 bg-brand/15 text-brand-text'
-                            : 'border-line bg-deep text-fg hover:bg-surface-2',
+                            : 'border-line bg-deep text-fg',
                         )}
                       >
-                        <Repeat aria-hidden className='size-3 shrink-0'/>
-                        <span className='min-w-0 flex-1 truncate'>{label}</span>
-                      </button>
+                        <button
+                          type='button'
+                          title={label}
+                          disabled={!canEdit || musicMutation.isPending}
+                          onClick={() => {
+                            preview.stopPreview();
+                            void musicMutation.mutateAsync({
+                              action: 'set',
+                              asset: {source: 'queue', id: track.id},
+                              volume: 75,
+                              loop: true,
+                            }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
+                          }}
+                          className='flex min-w-0 flex-1 items-center gap-1.5 px-2 py-2 text-left transition-colors hover:bg-surface-2 disabled:opacity-50 max-sm:min-h-9'
+                        >
+                          <Repeat aria-hidden className='size-3 shrink-0'/>
+                          <span className='min-w-0 flex-1 truncate'>{label}</span>
+                        </button>
+                        <button
+                          type='button'
+                          aria-label={t((inRotation) ? 'tabletop.rotation_remove' : 'tabletop.rotation_add', {name: label})}
+                          title={t((inRotation) ? 'tabletop.rotation_remove' : 'tabletop.rotation_add', {name: label})}
+                          disabled={!canEdit || musicMutation.isPending}
+                          onClick={() => void musicMutation.mutateAsync({
+                            action: (inRotation) ? 'remove' : 'add',
+                            asset: {source: 'queue', id: track.id},
+                          }).catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
+                          className={cn(
+                            'inline-flex w-7 shrink-0 items-center justify-center border-l border-line transition-colors disabled:opacity-50',
+                            (inRotation)
+                              ? 'bg-brand/15 text-brand-text hover:bg-danger/15 hover:text-danger-text'
+                              : 'text-muted hover:bg-surface-3 hover:text-white',
+                          )}
+                        >
+                          {(inRotation) ? <Check aria-hidden className='size-3'/> : <Plus aria-hidden className='size-3'/>}
+                        </button>
+                      </div>
                     );
                   })}
                 </div>
@@ -1721,6 +2073,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
           </div>
         </MixerCard>
       </div>
+      ) : null}
 
       {/* Collaborative SFX & Discord Soundboard Pad Grid */}
       <MixerCard
@@ -1751,10 +2104,10 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
           </button>
         )}
       >
-        <div className='mb-3 flex flex-wrap items-center justify-between gap-2'>
-          {/* Stationary 6-source filter bar */}
+        <div className='mb-2 flex flex-wrap items-center justify-between gap-2'>
+          {/* Stationary 7-source filter bar */}
           <div className='flex flex-wrap gap-1.5'>
-            {(['all', 'pinned', 'discord_soundboard', 'starter', 'guild', 'user'] as const).map((tab) => (
+            {(['all', 'favorites', 'pinned', 'discord_soundboard', 'starter', 'guild', 'user'] as const).map((tab) => (
               <button
                 key={tab}
                 type='button'
@@ -1767,7 +2120,9 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                 )}
               >
                 <span>{t(`tabletop.source_${tab}`)}</span>
-                {(tab === 'pinned' && pinnedSfx.length > 0) ? (
+                {(tab === 'favorites' && favoritePadsCount > 0) ? (
+                  <span className='ml-1.5 font-mono text-xs opacity-75 tabular-nums'>{favoritePadsCount}</span>
+                ) : (tab === 'pinned' && pinnedSfx.length > 0) ? (
                   <span className='ml-1.5 font-mono text-xs opacity-75 tabular-nums'>{pinnedSfx.length}</span>
                 ) : null}
               </button>
@@ -1775,7 +2130,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
           </div>
 
           <div className='flex w-full flex-wrap items-center gap-2 sm:w-auto'>
-            <div className='relative min-w-0 flex-1 sm:w-44 sm:flex-none'>
+            <div className='relative w-full min-w-0 sm:w-44'>
               <Search aria-hidden className='pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-subtle'/>
               <input
                 type='text'
@@ -1792,7 +2147,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                 disabled={!data.in_bot_voice || modeMutation.isPending}
                 onClick={() => void handleToggleSfxLock()}
                 className={cn(
-                  'btn btn-sm min-w-[9.5rem] shrink-0 whitespace-nowrap',
+                  'btn btn-sm min-w-[9.5rem] shrink-0 justify-center whitespace-nowrap',
                   (data.sfx_locked) ? 'border border-danger/40 bg-danger/15 text-danger-text hover:bg-danger/25' : 'btn-secondary',
                 )}
               >
@@ -1816,27 +2171,46 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
           </div>
         </div>
 
+        {/* Category Filter Pills */}
+        <div className='mb-3 flex flex-wrap gap-1.5'>
+          {SFX_CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type='button'
+              onClick={() => setSfxCategory(cat)}
+              className={cn(
+                'inline-flex min-h-7 items-center rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap transition-colors',
+                (sfxCategory === cat)
+                  ? 'border-brand/50 bg-brand/18 text-brand-text'
+                  : 'border-line bg-deep text-muted hover:text-fg',
+              )}
+            >
+              {t(`tabletop.category_${cat}`)}
+            </button>
+          ))}
+        </div>
+
         {(visibleSfx.length === 0) ? (
           <p className='rounded-xl border border-line bg-deep px-4 py-6 text-center text-sm text-muted'>
-            {t((sfxFilter === 'pinned') ? 'tabletop.sfx_pinned_empty' : 'tabletop.sfx_empty')}
+            {t((sfxFilter === 'pinned') ? 'tabletop.sfx_pinned_empty' : (sfxFilter === 'favorites') ? 'tabletop.sfx_favorites_empty' : 'tabletop.sfx_empty')}
           </p>
         ) : (sfxFilter === 'discord_soundboard') ? (
           <div className='space-y-4'>
             {(discordGuildPads.length > 0) ? (
               <div>
                 <h3 className='mb-2 text-xs font-semibold text-muted'>{t('tabletop.soundboard_guild')}</h3>
-                <SfxPadGrid pads={discordGuildPads} hotkeyStart={1} activeTriggers={activeTriggers} preview={preview} reducedMotion={reducedMotion} disabled={!canFireSfx} onTrigger={(p) => void fireSfx(p)}/>
+                <SfxPadGrid pads={discordGuildPads} hotkeyStart={1} activeTriggers={activeTriggers} favoriteKeys={favoriteKeySet} onToggleFavorite={toggleFavorite} preview={preview} reducedMotion={reducedMotion} disabled={!canFireSfx} onTrigger={(p) => void fireSfx(p)}/>
               </div>
             ) : null}
             {(discordDefaultPads.length > 0) ? (
               <div>
                 <h3 className='mb-2 text-xs font-semibold text-muted'>{t('tabletop.soundboard_default')}</h3>
-                <SfxPadGrid pads={discordDefaultPads} hotkeyStart={discordGuildPads.length + 1} activeTriggers={activeTriggers} preview={preview} reducedMotion={reducedMotion} disabled={!canFireSfx} onTrigger={(p) => void fireSfx(p)}/>
+                <SfxPadGrid pads={discordDefaultPads} hotkeyStart={discordGuildPads.length + 1} activeTriggers={activeTriggers} favoriteKeys={favoriteKeySet} onToggleFavorite={toggleFavorite} preview={preview} reducedMotion={reducedMotion} disabled={!canFireSfx} onTrigger={(p) => void fireSfx(p)}/>
               </div>
             ) : null}
           </div>
         ) : (
-          <SfxPadGrid pads={visibleSfx} hotkeyStart={1} activeTriggers={activeTriggers} preview={preview} reducedMotion={reducedMotion} disabled={!canFireSfx} onTrigger={(p) => void fireSfx(p)}/>
+          <SfxPadGrid pads={visibleSfx} hotkeyStart={1} activeTriggers={activeTriggers} favoriteKeys={favoriteKeySet} onToggleFavorite={toggleFavorite} preview={preview} reducedMotion={reducedMotion} disabled={!canFireSfx} onTrigger={(p) => void fireSfx(p)}/>
         )}
       </MixerCard>
 
@@ -1846,6 +2220,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
           slotCounts={sceneSlots}
           pending={createSceneMutation.isPending}
           availableSfx={allSfx}
+          musicTrackCount={activeMusic?.tracks?.length ?? (activeMusic ? 1 : 0)}
           onClose={() => setSaveSceneOpen(false)}
           onSubmit={async (target, name, icon, pinnedRefs) => {
             await createSceneMutation.mutateAsync({
@@ -1854,7 +2229,15 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                 name,
                 emoji: icon || '🎭',
                 crossfade_ms: (data.limits.scene_crossfade) ? 2000 : 0,
-                music: (activeMusic) ? {source: activeMusic.source, id: activeMusic.id, volume: activeMusic.volume} : null,
+                music: (activeMusic) ? {
+                  source: activeMusic.source,
+                  id: activeMusic.id,
+                  volume: activeMusic.volume,
+                  ...(activeMusic.tracks && activeMusic.tracks.length > 1 ? {
+                    tracks: activeMusic.tracks.map((tr) => ({source: tr.source, id: tr.id})),
+                    shuffle: Boolean(activeMusic.shuffle),
+                  } : {}),
+                } : null,
                 ambience: activeAmbience.map((l) => ({source: l.source, id: l.asset_id, volume: l.volume})),
                 pinned_sfx: pinnedRefs,
               },
@@ -1905,6 +2288,8 @@ function SfxPadGrid({
   pads,
   hotkeyStart,
   activeTriggers,
+  favoriteKeys,
+  onToggleFavorite,
   preview,
   reducedMotion,
   disabled,
@@ -1913,6 +2298,8 @@ function SfxPadGrid({
   pads: ReadonlyArray<TabletopSfxPadItem>,
   hotkeyStart: number,
   activeTriggers: Record<string, {by: string, until: number}>,
+  favoriteKeys: ReadonlySet<string>,
+  onToggleFavorite: (key: string) => void,
   preview: LocalPreviewControls,
   reducedMotion: boolean,
   disabled: boolean,
@@ -1924,6 +2311,7 @@ function SfxPadGrid({
       {pads.map((pad, idx) => {
         const hotkey = hotkeyStart + idx;
         const active = activeTriggers[pad.key];
+        const isFav = favoriteKeys.has(pad.key);
         const previewing = preview.previewingKey === pad.key;
         const loading = preview.loadingKey === pad.key;
         const cued = preview.cuedVariants[pad.key];
@@ -1972,6 +2360,21 @@ function SfxPadGrid({
                 ) : (
                   <Zap aria-hidden className={cn('size-3.5 text-subtle transition-colors group-hover:text-brand-text', (disabled) && 'opacity-50')}/>
                 )}
+                <button
+                  type='button'
+                  aria-pressed={isFav}
+                  aria-label={t((isFav) ? 'tabletop.favorite_remove' : 'tabletop.favorite_add', {name: pad.name})}
+                  title={t((isFav) ? 'tabletop.favorite_remove' : 'tabletop.favorite_add', {name: pad.name})}
+                  onClick={() => onToggleFavorite(pad.key)}
+                  className={cn(
+                    'inline-flex size-6 items-center justify-center rounded-md border transition-colors',
+                    (isFav)
+                      ? 'border-warning/45 bg-warning/15 text-warning-text'
+                      : 'border-line bg-surface text-muted hover:border-line-strong hover:text-white',
+                  )}
+                >
+                  <Star aria-hidden className={cn('size-3', (isFav) && 'fill-current')}/>
+                </button>
                 <button
                   type='button'
                   aria-label={t((previewing) ? 'tabletop.stop_preview' : 'tabletop.preview_sound', {name: pad.name})}
@@ -2270,12 +2673,14 @@ function SaveSceneModal({
   slotCounts,
   pending,
   availableSfx,
+  musicTrackCount = 0,
   onClose,
   onSubmit,
 }: {
   slotCounts?: TargetSlotCounts,
   pending: boolean,
   availableSfx: ReadonlyArray<TabletopSfxPadItem>,
+  musicTrackCount?: number,
   onClose: () => void,
   onSubmit: (target: 'guild' | 'user', name: string, icon: string, pinnedRefs: Array<AudioAssetRef>) => Promise<void>,
 }) {
@@ -2327,6 +2732,9 @@ function SaveSceneModal({
     <Modal labelledBy={titleId} anchor='top' onClose={() => !pending && onClose()} className='max-w-md'>
       <form onSubmit={(e) => void handleSubmit(e)} className='space-y-4 p-5'>
         <h2 id={titleId} className='pr-8 text-lg font-semibold text-white'>{t('tabletop.save_scene')}</h2>
+        {(musicTrackCount > 1) ? (
+          <p className='text-xs text-brand-text'>{t('tabletop.saving_rotation_note', {count: musicTrackCount})}</p>
+        ) : null}
         <div className='space-y-3'>
           <div>
             <label htmlFor={nameId} className='mb-1 block text-xs font-medium text-muted'>{t('tabletop.scene_name')}</label>

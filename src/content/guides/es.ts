@@ -9238,8 +9238,8 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'facts', items: [
               {label: 'Duración del renderizado', value: 'Hasta 1.080 fotogramas con Free, 2.160 con Premium.'},
               {label: 'Premium del servidor', value: 'Los renderizados en las salas de un servidor usan también el Premium del servidor.'},
-              {label: 'Plantillas guardadas', value: '50 con Free, 200 con Premium.'},
-              {label: 'En la galería', value: '10 publicadas a la vez con Free, 50 con Premium.'},
+              {label: 'Plantillas guardadas', value: '15 con Free, 200 con Premium.'},
+              {label: 'En la galería', value: '5 publicadas a la vez con Free, 50 con Premium.'},
             ]},
           ],
         },

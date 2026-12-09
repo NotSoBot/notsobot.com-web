@@ -1,4 +1,4 @@
-import { BarChart3, Calendar, Server, Tag as TagIcon, type LucideIcon } from 'lucide-react';
+import { BarChart3, Calendar, Play, Server, Tag as TagIcon, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
@@ -6,6 +6,7 @@ import { ReportButton } from '@/components/reports/ReportButton';
 import { CopyButton } from '@/components/ui/CopyButton';
 import { Markdown } from '@/components/ui/Markdown';
 import { PremiumBadge } from '@/components/ui/PremiumBadge';
+import { TagScriptHighlight } from '@/components/ui/TagScriptHighlight';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useI18n } from '@/i18n';
 import { TagDirectoryVerificationStates, type TagDirectoryItem } from '@/lib/api';
@@ -13,6 +14,7 @@ import { useAdminTagDirectoryItemQuery, useMeTagDirectoryQuery } from '@/lib/api
 import { Routes } from '@/routes';
 import { adminTagsPath } from '@/lib/adminPaths';
 import { userDisplayTag } from '@/lib/discord';
+import { encodeSandboxShareHash } from '@/lib/tagscript';
 import { cn, formatDate, formatDateTime, formatNumber } from '@/lib/utils';
 
 import { categoryLabel, NsfwBadge, verificationInfo } from './tagDirectory';
@@ -166,11 +168,22 @@ export function TagDetail({ titleId, item, editing, onEditingChange, onDirtyChan
               {/* only filled in when the owner chose to show it */}
               {(item.content_public && tag.content) ? (
                 <section>
-                  <div className='mb-1 flex min-h-8 items-center justify-between gap-2'>
+                  <div className='mb-1 flex min-h-8 flex-wrap items-center justify-between gap-2'>
                     <h3 className='section-label'>{t('tags.detail.content')}</h3>
-                    <CopyButton value={tag.content} label={t('common.copy')}/>
+                    <div className='flex items-center gap-1.5'>
+                      <Link
+                        to={`${Routes.TAG_SANDBOX}${encodeSandboxShareHash({code: tag.content})}`}
+                        className='btn btn-secondary btn-sm'
+                      >
+                        <Play aria-hidden className='size-3.5'/>
+                        {t('tags.detail.open_in_sandbox')}
+                      </Link>
+                      <CopyButton value={tag.content} label={t('common.copy')}/>
+                    </div>
                   </div>
-                  <pre className='max-h-96 overflow-auto rounded-md border border-line bg-deep p-3 font-mono text-sm whitespace-pre-wrap break-words text-fg'>{tag.content}</pre>
+                  <pre className='max-h-96 overflow-auto rounded-md border border-line bg-deep p-3 font-mono text-sm whitespace-pre-wrap break-words text-fg [font-variant-ligatures:none]'>
+                    <TagScriptHighlight code={tag.content}/>
+                  </pre>
                 </section>
               ) : null}
 

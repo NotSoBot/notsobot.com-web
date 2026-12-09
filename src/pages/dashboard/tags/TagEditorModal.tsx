@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, BookOpen, Trash2, Upload } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, BookOpen, Play, Trash2, Upload } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 
@@ -9,10 +9,12 @@ import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
 import { ExactDate } from '@/components/ui/Tooltip';
 import { Routes } from '@/config';
-import { translate, useI18n } from '@/i18n';
+import { languagePath, translate, useI18n } from '@/i18n';
 import { ApiErrorCodes, ApiRequestError, type Tag, type TagStorageScope } from '@/lib/api';
 import { errorMessage, useMeGuildsQuery, useMeTagDirectoryQuery, useMeTagQuery, usePatchMeTagMutation } from '@/lib/api/dashboardQueries';
+import { encodeSandboxShareHash } from '@/lib/tagscript';
 import { cn, formatDate, formatDateTime, formatNumber } from '@/lib/utils';
+import { SANDBOX_DRAFT_STORAGE_KEY } from '@/pages/tags/sandbox/TagSandboxPage';
 
 import { CharCounter, Field, InlineError, Panel, PanelSkeleton, ReadOnlyNote, SaveBar, Skeleton, Toggle, UnsavedChangesGuard } from '../ui';
 import { CodeEditor } from './CodeEditor';
@@ -298,7 +300,7 @@ type Draft = {
 
 
 function TagContentForm({ tag, readOnly, onDirtyChange }: {tag: Tag, readOnly: boolean, onDirtyChange: (dirty: boolean) => void}) {
-  const { t, rich } = useI18n();
+  const { t, rich, language } = useI18n();
   const toast = useToast();
   const patch = usePatchMeTagMutation(tag.id);
 
@@ -398,7 +400,32 @@ function TagContentForm({ tag, readOnly, onDirtyChange }: {tag: Tag, readOnly: b
 
           <Field
             label={t('dtags.editor.content')}
-            counter={<CharCounter length={values.content.length} max={TAG_CONTENT_MAX}/>}
+            counter={(
+              <div className='flex items-center gap-3'>
+                <button
+                  type='button'
+                  onClick={() => {
+                    const hash = encodeSandboxShareHash({code: values.content});
+                    const sandboxBase = languagePath(language, Routes.TAG_SANDBOX);
+                    if (hash.length <= 24_000) {
+                      window.open(`${sandboxBase}${hash}`, '_blank', 'noopener,noreferrer');
+                    } else {
+                      try {
+                        window.sessionStorage.setItem(SANDBOX_DRAFT_STORAGE_KEY, JSON.stringify({code: values.content}));
+                      } catch {
+                        // ignore storage quota errors
+                      }
+                      window.open(`${sandboxBase}?draft=1`, '_blank', 'noopener,noreferrer');
+                    }
+                  }}
+                  className='inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-brand-text hover:underline'
+                >
+                  <Play aria-hidden className='size-3'/>
+                  {t('dtags.editor.test_in_sandbox')}
+                </button>
+                <CharCounter length={values.content.length} max={TAG_CONTENT_MAX}/>
+              </div>
+            )}
             error={contentError}
             hint={(tag.reference_tag) ? t('dtags.editor.alias_hint', {name: tag.reference_tag.name}) : rich('dtags.editor.content_hint', {
               docs: (chunk) => <Link to={Routes.TAG_DOCS} className='text-brand-text hover:underline'>{chunk}</Link>,

@@ -9398,8 +9398,8 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'facts', items: [
               {label: 'Render length', value: 'Up to 1,080 frames on Free, 2,160 with Premium.'},
               {label: 'Server Premium', value: 'Renders in a server’s rooms use the server’s Premium too.'},
-              {label: 'Saved templates', value: '50 on Free, 200 with Premium.'},
-              {label: 'On the hub', value: '10 published at once on Free, 50 with Premium.'},
+              {label: 'Saved templates', value: '15 on Free, 200 with Premium.'},
+              {label: 'On the hub', value: '5 published at once on Free, 50 with Premium.'},
             ]},
           ],
         },

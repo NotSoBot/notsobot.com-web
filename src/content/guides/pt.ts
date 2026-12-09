@@ -9238,8 +9238,8 @@ export const GUIDES_PORTUGUESE: GuideBook = {
             {kind: 'facts', items: [
               {label: 'Tamanho da renderização', value: 'Até 1.080 quadros no Free, 2.160 com Premium.'},
               {label: 'Premium do servidor', value: 'As renderizações nas salas de um servidor usam também o Premium do servidor.'},
-              {label: 'Modelos salvos', value: '50 no Free, 200 com Premium.'},
-              {label: 'Na galeria', value: '10 publicados ao mesmo tempo no Free, 50 com Premium.'},
+              {label: 'Modelos salvos', value: '15 no Free, 200 com Premium.'},
+              {label: 'Na galeria', value: '5 publicados ao mesmo tempo no Free, 50 com Premium.'},
             ]},
           ],
         },

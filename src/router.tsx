@@ -91,6 +91,12 @@ export const routes: Array<RouteObject> = [
         // the tag is a modal over the directory, so the directory stays mounted underneath
         children: [{index: true}, {path: ':tagId', handle: PAGES.TAG_DIRECTORY_ITEM}],
       },
+      {
+        path: Routes.TAG_SANDBOX,
+        lazy: async () => ({Component: (await import('@/pages/tags/sandbox/TagSandboxPage')).TagSandboxPage}),
+        handle: PAGES.TAG_SANDBOX,
+      },
+      {path: '/sandbox', element: <Navigate to={Routes.TAG_SANDBOX} replace/>},
       // the docs content is large, so it's only fetched when someone opens it, and only for the language opened (see
       // `tagDocsLoader`). MediaScript's docs are on notsostudio.com (the worker 301s the old `/docs/mediascript`)
       {

@@ -1161,6 +1161,7 @@ export interface AudioAsset {
   loop?: boolean,
   overlap?: AudioAssetOverlap,
   duck?: boolean,
+  seamless_loop?: boolean,
   category?: string | null,
   duration_ms?: number | null,
   created?: string | null,
@@ -1182,6 +1183,12 @@ export interface DiscordSoundboardSound {
   default_sound?: boolean,
 }
 
+export interface AudioSceneMusicRef extends AudioAssetRef {
+  volume?: number,
+  tracks?: Array<AudioAssetRef>,
+  shuffle?: boolean,
+}
+
 export interface AudioScene {
   id: string,
   name: string,
@@ -1192,10 +1199,17 @@ export interface AudioScene {
   emoji?: string | null,
   icon?: string | null,
   crossfade_ms: number,
-  music?: (AudioAssetRef & {volume?: number}) | null,
+  music?: AudioSceneMusicRef | null,
   ambience: Array<AudioAssetRef & {volume?: number}>,
   pinned_sfx: Array<AudioAssetRef>,
   created?: string | null,
+}
+
+export interface TabletopMusicTrackRef {
+  id: string,
+  source: AudioAssetSource,
+  title: string,
+  url: string,
 }
 
 export interface TabletopMusicState {
@@ -1206,6 +1220,9 @@ export interface TabletopMusicState {
   volume: number,
   loop: boolean,
   paused: boolean,
+  tracks?: Array<TabletopMusicTrackRef>,
+  track_index?: number,
+  shuffle?: boolean,
 }
 
 export interface TabletopAmbienceLayer {
@@ -1341,6 +1358,7 @@ export interface PatchAudioAssetBody {
   default_volume?: number,
   overlap?: AudioAssetOverlap,
   duck?: boolean,
+  seamless_loop?: boolean,
   category?: string | null,
 }
 
@@ -1349,7 +1367,7 @@ export interface CreateAudioSceneBody {
   emoji?: string | null,
   icon?: string | null,
   crossfade_ms?: number,
-  music?: (AudioAssetRef & {volume?: number}) | null,
+  music?: AudioSceneMusicRef | null,
   ambience?: Array<AudioAssetRef & {volume?: number}>,
   pinned_sfx?: Array<AudioAssetRef>,
 }

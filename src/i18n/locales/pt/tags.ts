@@ -177,4 +177,5 @@ export const Tags: Record<keyof typeof English, string> = {
   'tags.add.name': 'Nome',
   'tags.add.name_hint': 'Mude se o nome já estiver em uso onde você está adicionando.',
   'tags.add.submit': 'Adicionar tag',
+  'tags.detail.open_in_sandbox': 'Abrir no sandbox',
 };

@@ -983,7 +983,7 @@ export const api = {
     return apiRequest<GuildTabletop>(guildEndpoints(scope, guildId).MUSIC_MODE, {method: 'POST', body});
   },
 
-  controlTabletopMusic: (scope: GuildScope, guildId: string, body: {action: 'set' | 'pause' | 'resume' | 'stop' | 'volume', asset?: AudioAssetRef, volume?: number, loop?: boolean}) => {
+  controlTabletopMusic: (scope: GuildScope, guildId: string, body: {action: 'set' | 'pause' | 'resume' | 'stop' | 'volume' | 'add' | 'remove' | 'next' | 'shuffle', asset?: AudioAssetRef, assets?: Array<AudioAssetRef>, volume?: number, loop?: boolean, shuffle?: boolean}) => {
     return apiRequest<GuildTabletop>(guildEndpoints(scope, guildId).MUSIC_TABLETOP_MUSIC, {method: 'POST', body});
   },
 

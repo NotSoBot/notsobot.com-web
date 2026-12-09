@@ -175,4 +175,5 @@ export const Tags = {
   'tags.add.name': 'Name',
   'tags.add.name_hint': 'Change it if the name is already taken where you’re adding it.',
   'tags.add.submit': 'Add tag',
+  'tags.detail.open_in_sandbox': 'Open in sandbox',
 } as const;
