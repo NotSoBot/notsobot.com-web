@@ -2,6 +2,9 @@ import bingoIcon from '@/assets/game-icons/bingo.svg';
 import blackjackIcon from '@/assets/game-icons/blackjack.svg';
 import bowlingIcon from '@/assets/game-icons/bowling.svg';
 import cornholeIcon from '@/assets/game-icons/cornhole.svg';
+import lawnDartsIcon from '@/assets/game-icons/lawn-darts.svg';
+import bocceIcon from '@/assets/game-icons/bocce.svg';
+import kubbIcon from '@/assets/game-icons/kubb.svg';
 import checkersIcon from '@/assets/game-icons/checkers.svg';
 import chessIcon from '@/assets/game-icons/chess.svg';
 import cupTossIcon from '@/assets/game-icons/cup-toss.svg';
@@ -50,9 +53,12 @@ import baccaratIcon from '@/assets/game-icons/baccarat.svg';
 import andarBaharIcon from '@/assets/game-icons/andar-bahar.svg';
 import letterHeapIcon from '@/assets/game-icons/letter-heap.svg';
 import crossingsIcon from '@/assets/game-icons/crossings.svg';
+import fishingIcon from '@/assets/game-icons/fishing.svg';
 
 import type { GameKind } from './protocol';
 import { ROOM_GAMES } from './roomGames';
+
+export { fishingIcon };
 
 
 // Curated squircle icons copied from notsogames.com-web for the Activity home's Games stage and live Join rows.
@@ -72,6 +78,9 @@ const GAME_ICON_MAP: Partial<Record<GameKind, string>> = {
   darts: dartsIcon,
   bowling: bowlingIcon,
   cornhole: cornholeIcon,
+  lawn_darts: lawnDartsIcon,
+  bocce: bocceIcon,
+  kubb: kubbIcon,
   bingo: bingoIcon,
   blackjack: blackjackIcon,
   tic_tac_toe: ticTacToeIcon,
@@ -131,9 +140,12 @@ export const SHOWCASE_GAMES: ReadonlyArray<ShowcaseGameIcon> = [
 
 export const MORE_ROOM_GAMES_COUNT = Math.max(0, ROOM_GAMES.length - SHOWCASE_GAMES.length);
 
-export function gameIconOf(id: GameKind | null | undefined): string | null {
+export function gameIconOf(id: GameKind | 'fishing' | null | undefined): string | null {
   if (!id) {
     return null;
+  }
+  if (id === 'fishing') {
+    return fishingIcon;
   }
   return GAME_ICON_MAP[id] ?? null;
 }

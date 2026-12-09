@@ -2972,6 +2972,299 @@ export const GUIDES_ENGLISH: GuideBook = {
         },
       ],
     },
+    'lawn-darts': {
+      title: 'Lawn Darts',
+      summary: 'Lob weighted soft-tip darts with four fins into flat staked target rings across backyard turf. Play Classic cancellation to 21 or 5/7-frame Bullseye in 1v1 or 2v2 Doubles.',
+      quick: [
+        'Sides alternate throws from behind the foul line. In **Classic** mode each side throws **2 darts** per frame; in **Bullseye** mode each side throws **3 darts**.',
+        'Darts lobbed high plant softly and stick upright in the turf; shallow flat throws skid along the grass and can deflect off planted darts.',
+        'Classic scores **3 pts** for landing inside the ring (`+5` optional Bullseye bonus inside the center ring) and **1 pt** if neither side rings and yours is closest within `3.5 m`.',
+        'Enable **Bust-21** in Classic to reset overshoots back to `15` (or `10` in a 15-pt match). Press `V` or tap **Ring View** anytime to inspect the landing zone.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Lawn Darts supports **1v1 Singles** (2 seats) and **2v2 Doubles** (4 seats, partners seated opposite on seats 1 & 3 vs 2 & 4).'},
+            {kind: 'steps', items: [
+              'Open **Games** in NotSoBot or visit **Rooms** on notsogames.com and pick **Lawn Darts**.',
+              'Join a free seat, add NotSoBots, or press **Quick play**.',
+              'Choose **Classic** (target **21** or **15**) or **Bullseye** (**5** or **7** frames), optional **Bust-21**, **Wind**, and **2v2 Doubles**, then press **Start game**.',
+            ]},
+          ],
+        },
+        {
+          id: 'throwing',
+          title: 'Throwing soft-tip darts',
+          blocks: [
+            {kind: 'text', text: 'Weighted soft-tip darts carry a rounded front bulb and four rear fins. Higher lofts descend steeply and plant vertically inside the rings; flatter fast throws skid forward on impact.'},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Classic vs Bullseye',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Classic (default)', value: '2 darts per side each frame with cancellation scoring toward 21 or 15.'},
+              {label: 'Bullseye', value: '3 darts per side over 5 or 7 fixed frames with concentric 5 / 3 / 1 scoring; ties go to sudden-death extra frames.'},
+            ]},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'Rings, cancellation & Bust-21',
+          blocks: [
+            {kind: 'list', items: [
+              '**Classic Ringers (`3 pts`, or `5 pts` with Bullseye Bonus):** Landing cleanly inside the staked ring scores 3 pts (5 in the center target with the house rule on).',
+              '**Closest (`1 pt`):** When no dart is ringed, the single closest dart within `3.5 m` scores 1 pt.',
+              '**Cancellation & Bust-21:** Classic nets the difference `High - Low` per frame. Bust-21 drops scores over target back to `15` (or `10` in a 15-pt game).',
+            ]},
+          ],
+        },
+        {
+          id: 'doubles',
+          title: '2v2 Doubles',
+          blocks: [
+            {kind: 'text', text: 'With **2v2 Doubles** enabled and **4 seats** filled, seats `1 & 3` team up against `2 & 4` alternating frames cleanly across ends.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Flick (default)', value: 'Drag laterally to aim inside the box, then swipe up smoothly — speed sets distance and vertical steepness sets loft.'},
+              {label: 'Aim & Meter', value: 'Use arrow buttons or `A`/`D`/`W`/`S` to adjust line and arc, `Q`/`E` to step sideways, then hold **Throw** (`Space`/`Enter`) and release on the bar.'},
+              {label: 'Ring View (V)', value: 'Toggle **Pitcher / Ring View** (`V`) anytime to check planted darts around the ring.'},
+            ]},
+          ],
+        },
+        {
+          id: 'wind',
+          title: 'Wind',
+          blocks: [
+            {kind: 'text', text: 'Wind can be **Off**, **Calm** (default gentle frame breeze), or **Breezy**. Crosswinds and headwinds shift between frames and stay fixed for all throws in a frame.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'Turn clock',
+          blocks: [
+            {kind: 'text', text: 'Hosts pick **None**, **20s**, **30s**, or **45s** per throw (global rooms require a clock). Expiring the timer auto-throws a wide miss.'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Solo Practice & NotSoBots',
+          blocks: [
+            {kind: 'text', text: 'Play **Vs NotSoBot** (1v1 or 2v2 Doubles on Easy, Normal, or Hard) or **Solo Practice** to chase your best score and win streak.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [
+            {kind: 'text', text: 'Room matches against human players or global NotSoBots award [game points](guide:game-points) by finishing place once at least **4 scored throws** are played.'},
+          ],
+        },
+      ],
+    },
+    'bocce': {
+      title: 'Bocce',
+      summary: 'Roll Punto draws and loft high Volo spocks across crushed-shell gravel with oak bank boards. Toss the Pallino, measure the cluster, and race to 12 or 16.',
+      quick: [
+        'Each frame begins with the **honors** side tossing the small yellow **Pallino** past the centerline into the valid zone.',
+        'Roll **Punto** draws (`Roll`) to hug the Pallino, or switch to **Volo spock** (`Spock`, `Q`/`E`) to loft through the air and blast rival balls away.',
+        'Whoever is **Out** (further from the Pallino) keeps throwing until they take **In** or run out of balls.',
+        'At frame end, only the **In** side scores **1 pt per ball** closer than the opponent’s nearest ball (plus `+1` each if **Kiss Bonus** is active).',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Bocce supports **1v1 Singles** (2 seats, 4 balls each) and **2v2 Doubles** (4 seats, partners on seats 1 & 3 vs 2 & 4 with 2 balls per player).'},
+            {kind: 'steps', items: [
+              'Open **Games** in NotSoBot or **Rooms** on notsogames.com and choose **Bocce**.',
+              'Pick **Target** (**12** or **16**), **Court** (**Standard 18 m** or **Compact 12 m**), optional **Kiss bonus**, and **2v2 Doubles**, then press **Start game**.',
+            ]},
+          ],
+        },
+        {
+          id: 'pallino',
+          title: 'Tossing the Pallino',
+          blocks: [
+            {kind: 'text', text: 'The side with frame honors gets **2 attempts** to land the Pallino past the centerline without hitting the backboard. Two faults auto-place the Pallino centered cleanly so play continues.'},
+          ],
+        },
+        {
+          id: 'shots',
+          title: 'Punto Roll vs Volo Spock',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Roll (Punto)', value: 'Low smooth roll across crushed-shell gravel with optional subtle curve and clean oak-rail bank rebounds.'},
+              {label: 'Spock (Volo)', value: 'Higher-arcing power throw designed to strike and scatter rival balls or knock the Pallino into a new pocket.'},
+            ]},
+          ],
+        },
+        {
+          id: 'scoring',
+          title: 'In / Out turn order & scoring',
+          blocks: [
+            {kind: 'text', text: 'After both sides have thrown at least one ball, the side whose closest ball is furthest from the Pallino (**Out**) must throw until they move closer (**In**) or empty their rack. Only the **In** side scores each ball closer than the rival’s best (`+1` extra per touching ball when **Kiss bonus** is enabled). Knocks sending the Pallino out of bounds void the frame.'},
+          ],
+        },
+        {
+          id: 'measure',
+          title: 'Measure view',
+          blocks: [
+            {kind: 'text', text: 'Press **Measure** (or `M`) anytime during your turn to swing overhead into a live millimeter caliper view showing exact distances from every ball to the Pallino.'},
+          ],
+        },
+        {
+          id: 'doubles',
+          title: '2v2 Doubles',
+          blocks: [
+            {kind: 'text', text: 'In **2v2 Doubles**, partners alternate throwing opposite halves and share the team’s 4 bocce balls per frame (2 balls per player).'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Flick (default)', value: 'Swipe straight up across the court — aim line sets direction and swipe speed controls roll or lob power.'},
+              {label: 'Aim & Meter', value: 'Fine-tune aim and curve with buttons or `A`/`D`/`W`/`S`, switch **Roll / Spock** (`Q`/`E`), then hold **Throw** (`Space`/`Enter`) and release on the bar.'},
+              {label: 'Measure (M)', value: 'Tap **Measure** (`M`) anytime to switch to the overhead distance overlay.'},
+            ]},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'Turn clock',
+          blocks: [
+            {kind: 'text', text: 'Hosts pick **None**, **20s**, **30s**, or **45s** per shot (global rooms enforce a timer).'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Solo Practice & NotSoBots',
+          blocks: [
+            {kind: 'text', text: 'Challenge **NotSoBot** in 1v1 or 2v2 Doubles or play **Solo Practice** frames against varied Pallino spots.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [
+            {kind: 'text', text: 'Room matches against humans or global NotSoBots award [game points](guide:game-points) by finishing place after at least **4 rolled balls**.'},
+          ],
+        },
+      ],
+    },
+    'kubb': {
+      title: 'Kubb (Viking Chess)',
+      summary: 'Fling cylindrical birch batons across the grass to fell rival field kubbs and baseline kubbs, toss knocked kubbs back via Inkast, advance your throwing line, and topple the crowned King.',
+      quick: [
+        'Each side starts with **5 baseline kubbs** on its own baseline plus the central **4-peak crowned King**.',
+        'On your turn, knock **all field kubbs** in the opposing half **before** hitting baseline kubbs — hitting a baseline early stands it back up (**Field-First rule**).',
+        'Before your opponent throws, any kubbs you toppled must be tossed into your half (**Inkast**): you get 2 tries to land inside before they place a **Penalty kubb**.',
+        'Stand knocked kubbs up where they landed to create a temporary **Advantage throwing line** closer to the centerline whenever field kubbs survive.',
+        'Only after clearing every enemy field and baseline kubb may you throw your remaining batons at the **King** — toppling the King early forfeits the match immediately.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a match',
+          blocks: [
+            {kind: 'text', text: 'Kubb ("Viking Chess") plays **1v1 Singles** (2 seats) or **2v2 Doubles** (4 seats, partners on seats 1 & 3 vs 2 & 4).'},
+            {kind: 'steps', items: [
+              'Open **Games** in NotSoBot or **Rooms** on notsogames.com and select **Kubb**.',
+              'Choose **Pitch size** (**Standard 5×8 m** or **Short 4×6 m**), **Inkast rule** (**Classic toss** or **Quick spot**), **2-4-6 opening**, **Wind**, and **2v2 Doubles**, then press **Start game**.',
+            ]},
+          ],
+        },
+        {
+          id: 'pieces',
+          title: 'Wooden pieces & pitch',
+          blocks: [
+            {kind: 'text', text: 'Played with natural birch square-prism kubbs with routed neck grooves (`5` per baseline), six cylindrical wooden batons, boundary corner stakes, and a taller square-prism **King** with a routed waist groove and **4-peak V-cut crown** on the centerline.'},
+          ],
+        },
+        {
+          id: 'turn-order',
+          title: 'Batons, Field-First & Advantage Line',
+          blocks: [
+            {kind: 'list', items: [
+              '**2-4-6 opening (default):** Turn 1 throws `2` batons, Turn 2 throws `4`, and every later turn throws all `6` batons (disable for 6 from turn 1).',
+              '**Field-First:** Any standing **field kubbs** in the enemy half must be felled before their **baseline kubbs** count; knocking a baseline kubb prematurely immediately restores it.',
+              '**Advantage line:** If standing field kubbs remain on your side when your turn starts, you step forward to throw from the closest standing field kubb line instead of your baseline.',
+            ]},
+          ],
+        },
+        {
+          id: 'inkast',
+          title: 'Inkast & Penalty Kubbs',
+          blocks: [
+            {kind: 'text', text: 'With **Classic Inkast**, the active team tosses every kubb knocked down by the opponent back across the centerline (`2` attempts each). In **Quick spot** mode, tap the overhead **Pitch Map** (`M`) to place them directly. Failing both Inkast attempts lets the opponent place a **Penalty kubb** anywhere on their attacking half (minimum half-baton clearance from stakes and the King).'},
+          ],
+        },
+        {
+          id: 'king',
+          title: 'Felling the King',
+          blocks: [
+            {kind: 'text', text: 'Once an attacking team has toppled every opposing field and baseline kubb with batons still in hand, they throw at the **King** in the middle of the pitch to win the match. Striking down the King while any opposing kubb still stands results in an **instant loss**.'},
+          ],
+        },
+        {
+          id: 'doubles',
+          title: '2v2 Doubles',
+          blocks: [
+            {kind: 'text', text: 'With **2v2 Doubles** and **4 seats**, teammates on seats `1 & 3` vs `2 & 4` alternate throwing from their side each turn.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controls',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Flick / Meter', value: 'Swipe up to fling an underhand tumbling baton (vertical flick distance controls range), or switch to **Meter** for keyboard (`A`/`D`/`W`/`S`, `Space`/`Enter`) precision.'},
+              {label: 'Step left / right (Q / E)', value: 'Strafe laterally along your active throwing line to line up double-kubb hits.'},
+              {label: 'View (V) & Pitch Map (M)', value: 'Press `V` to switch **Thrower / Field** view or `M` to open the tactical top-down **Pitch Map**.'},
+            ]},
+          ],
+        },
+        {
+          id: 'wind',
+          title: 'Wind',
+          blocks: [
+            {kind: 'text', text: 'Choose **Off**, **Calm** (default gentle shifts), or **Breezy**. Wind updates once per turn — watch the HUD wind ribbon before releasing high Inkast or King shots.'},
+          ],
+        },
+        {
+          id: 'clock',
+          title: 'Turn clock',
+          blocks: [
+            {kind: 'text', text: 'Hosts pick **None**, **20s**, **30s**, or **45s** per throw/inkast (global rooms enforce a timer).'},
+          ],
+        },
+        {
+          id: 'solo',
+          title: 'Playing NotSoBot',
+          blocks: [
+            {kind: 'text', text: 'Open **Play solo** to play 1v1 or 2v2 Doubles against Easy, Normal, or Hard NotSoBots directly in your browser.'},
+          ],
+        },
+        {
+          id: 'rooms',
+          title: 'Rooms & points',
+          blocks: [
+            {kind: 'text', text: 'Room matches against humans or global NotSoBots award [game points](guide:game-points) by finishing place after at least **4 scored throws**.'},
+          ],
+        },
+      ],
+    },
     'bingo': {
       title: 'Bingo',
       summary: 'Everyone plays their own cards against one caller. Daub the numbers as they are drawn and call BINGO first: 75-ball cards with a pattern to complete, or 90-ball tickets with lines and a full house.',

@@ -8,6 +8,10 @@
 // RENEW_GAP, so an api that keeps answering 401 can't keep it signing in.
 // Whether a renewal is on its way is a store of its own (`isRenewing`, `subscribeRenewing`): the settings screens keep
 // what they show through one instead of dropping to their signed-out card for a moment
+//
+// TODO(proxy-ticket): Discord's signed proxy header currently lasts 12h (`notsobot.api/utilities/tools/discord_proxy.py`).
+// If very long sessions ever hit expired proxy headers before OAuth fallback, `sdk.commands.requestProxyTicketRefresh()`
+// (requires `authenticate` + `embeddedSurfaces.length > 0`) can mint a fresh stateless ticket.
 
 
 // what it needs of `tokenStorage` (src/auth/tokenStorage.ts)

@@ -91,6 +91,8 @@ describe('the handoff page for each site', () => {
   it.each([
     ['games', 'http://games.localhost:5175', 'NotSoGames', 'notsogames'],
     ['studio', 'http://studio.localhost:5177', 'NotSoStudio', 'notsostudio'],
+    ['fish', 'http://fish.localhost:5179', 'NotSoFishing', 'notsofish'],
+    ['space', 'http://space.localhost:5181', 'NotSoSpace', 'notsospace'],
   ] as const)('asks for a %s code and sends the tab back to that site', async (site, origin, name, place) => {
     const link = {state, site, reauth: false};
     expect(await handoffCodeBody(link)).toEqual({target: site, state_hash: await handoffStateHash(state)});

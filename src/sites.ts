@@ -1,12 +1,15 @@
-// The three sites (notsogames-plan.md, domain-split-plan.md): notsobot.com (notsobot.com-web), notsostudio.com
-// (Studio Editor / notsostudio.com-web) and notsogames.com (notsogames.com-web), keeping this same file across repos.
+// The sites (notsogames-plan.md, domain-split-plan.md, notsospace-plan.md): notsobot.com (notsobot.com-web),
+// notsostudio.com (Studio Editor / notsostudio.com-web), notsogames.com (notsogames.com-web), notsofish.com
+// (notsofish.com-web) and notsospace.com (notsospace.com-web), keeping this same file across repos.
 // Plain data and functions, no browser or vite-only code: links between the sites and the sign-in handoff's allowlist
-// (notsogames.com and notsostudio.com sign in through notsobot.com). Keep every copy identical.
+// (sister sites sign in through notsobot.com). Keep every copy identical.
 
 export const SiteIds = Object.freeze({
   NOTSOBOT: 'notsobot',
   GAMES: 'games',
   STUDIO: 'studio',
+  FISH: 'fish',
+  SPACE: 'space',
 } as const);
 
 export type SiteId = typeof SiteIds[keyof typeof SiteIds];
@@ -14,11 +17,15 @@ export type SiteId = typeof SiteIds[keyof typeof SiteIds];
 export const NOTSOBOT_SITE_URL = 'https://notsobot.com';
 export const GAMES_SITE_URL = 'https://notsogames.com';
 export const STUDIO_SITE_URL = 'https://notsostudio.com';
+export const FISH_SITE_URL = 'https://notsofish.com';
+export const SPACE_SITE_URL = 'https://notsospace.com';
 
 const SITE_URLS: Readonly<Record<SiteId, string>> = Object.freeze({
   [SiteIds.NOTSOBOT]: NOTSOBOT_SITE_URL,
   [SiteIds.GAMES]: GAMES_SITE_URL,
   [SiteIds.STUDIO]: STUDIO_SITE_URL,
+  [SiteIds.FISH]: FISH_SITE_URL,
+  [SiteIds.SPACE]: SPACE_SITE_URL,
 });
 
 // the hosts that get each site. `beta.` is the beta script's (wrangler.jsonc's env.beta)
@@ -26,14 +33,19 @@ export const SITE_HOSTS: Readonly<Record<SiteId, ReadonlyArray<string>>> = Objec
   [SiteIds.NOTSOBOT]: ['notsobot.com', 'www.notsobot.com', 'beta.notsobot.com'],
   [SiteIds.GAMES]: ['notsogames.com', 'www.notsogames.com', 'beta.notsogames.com'],
   [SiteIds.STUDIO]: ['notsostudio.com', 'www.notsostudio.com', 'beta.notsostudio.com'],
+  [SiteIds.FISH]: ['notsofish.com', 'www.notsofish.com', 'beta.notsofish.com'],
+  [SiteIds.SPACE]: ['notsospace.com', 'www.notsospace.com', 'beta.notsospace.com'],
 });
 
 // `vite dev` and `vite preview` keep the request's own host: `localhost` is notsobot.com, `games.localhost` is
-// notsogames.com, `studio.localhost` is notsostudio.com (any browser resolves `*.localhost` to this machine)
+// notsogames.com, `studio.localhost` is notsostudio.com, `fish.localhost` is notsofish.com, `space.localhost` is
+// notsospace.com (any browser resolves `*.localhost` to this machine)
 export const LOCAL_SITE_HOSTS: Readonly<Record<SiteId, ReadonlyArray<string>>> = Object.freeze({
   [SiteIds.NOTSOBOT]: ['localhost', '127.0.0.1'],
   [SiteIds.GAMES]: ['games.localhost'],
   [SiteIds.STUDIO]: ['studio.localhost'],
+  [SiteIds.FISH]: ['fish.localhost'],
+  [SiteIds.SPACE]: ['space.localhost'],
 });
 
 // each repo's dev server's default port (their vite.config.ts), the other site's dev server for a local sign-in handoff
@@ -41,9 +53,11 @@ export const LOCAL_SITE_PORTS: Readonly<Record<SiteId, number>> = Object.freeze(
   [SiteIds.NOTSOBOT]: 5173,
   [SiteIds.GAMES]: 5175,
   [SiteIds.STUDIO]: 5177,
+  [SiteIds.FISH]: 5179,
+  [SiteIds.SPACE]: 5181,
 });
 
-// short domains that only redirect to a site, keeping the path and query (notso.bot/invite, notso.games/play, notso.studio/editor)
+// short domains that only redirect to a site, keeping the path and query (notso.bot/invite, notso.games/play, notso.studio/editor, notso.fish/join, notso.space/@handle)
 export const REDIRECT_HOSTS: Readonly<Record<string, SiteId>> = Object.freeze({
   'notso.bot': SiteIds.NOTSOBOT,
   'www.notso.bot': SiteIds.NOTSOBOT,
@@ -51,13 +65,23 @@ export const REDIRECT_HOSTS: Readonly<Record<string, SiteId>> = Object.freeze({
   'www.notso.games': SiteIds.GAMES,
   'notso.studio': SiteIds.STUDIO,
   'www.notso.studio': SiteIds.STUDIO,
+  'notso.fish': SiteIds.FISH,
+  'www.notso.fish': SiteIds.FISH,
+  'notsofishing.com': SiteIds.FISH,
+  'www.notsofishing.com': SiteIds.FISH,
+  'notso.fishing': SiteIds.FISH,
+  'www.notso.fishing': SiteIds.FISH,
+  'notso.space': SiteIds.SPACE,
+  'www.notso.space': SiteIds.SPACE,
 });
 
-// each site's short domain (one of `REDIRECT_HOSTS`), what a link meant to be shared uses: notso.games/join/<code>
+// each site's short domain (one of `REDIRECT_HOSTS`), what a link meant to be shared uses: notso.games/join/<code>, notso.fish/join/<code>, notso.space/@handle
 export const SHORT_SITE_URLS: Readonly<Record<SiteId, string>> = Object.freeze({
   [SiteIds.NOTSOBOT]: 'https://notso.bot',
   [SiteIds.GAMES]: 'https://notso.games',
   [SiteIds.STUDIO]: 'https://notso.studio',
+  [SiteIds.FISH]: 'https://notso.fish',
+  [SiteIds.SPACE]: 'https://notso.space',
 });
 
 

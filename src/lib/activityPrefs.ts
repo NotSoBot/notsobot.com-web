@@ -195,8 +195,8 @@ export function applyActivityMotion(): void {
   if (typeof document === 'undefined') {
     return;
   }
-  const thermal = document.documentElement.dataset.thermal;
-  if (activityPrefs().lessMotion || thermal === 'serious' || thermal === 'critical') {
+  const { thermal, discordReducedMotion } = document.documentElement.dataset;
+  if (activityPrefs().lessMotion || thermal === 'serious' || thermal === 'critical' || discordReducedMotion === 'true') {
     document.documentElement.dataset.motion = 'reduce';
   } else {
     delete document.documentElement.dataset.motion;

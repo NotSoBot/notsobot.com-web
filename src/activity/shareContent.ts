@@ -1,3 +1,5 @@
+import { isAllowedOrigin } from './rawRpc';
+
 // Discord's `SHARE_CONTENT` RPC command and the render share's other pieces.
 //
 // `SHARE_CONTENT` isn't in any published embedded-app-sdk (2.5.0, 3.0.0-beta.4): it's read from Discord's own client
@@ -23,29 +25,6 @@ const SHARE_CONTENT_WAIT = 5 * 60 * 1000;
 const SHARE_CONTENT = 'SHARE_CONTENT';
 const FRAME_OPCODE = 1;
 const ERROR_EVENT = 'ERROR';
-// the sdk's own list (Discord.mjs `getAllowedOrigins`)
-const ALLOWED_ORIGINS: ReadonlySet<string> = new Set([
-  'https://discord.com',
-  'https://discordapp.com',
-  'https://ptb.discord.com',
-  'https://ptb.discordapp.com',
-  'https://canary.discord.com',
-  'https://canary.discordapp.com',
-  'https://staging.discord.co',
-  'https://pax.discord.com',
-]);
-
-function isLocalhost(): boolean {
-  const host = window.location.hostname;
-  return host === 'localhost' || host.endsWith('.localhost');
-}
-
-function isAllowedOrigin(origin: string): boolean {
-  if (origin === 'null') {
-    return isLocalhost();
-  }
-  return origin === window.location.origin || ALLOWED_ORIGINS.has(origin);
-}
 
 export interface ShareContentAttachment {
   // base64, without a `data:` prefix

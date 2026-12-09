@@ -21,6 +21,7 @@ export interface RedeemedInvite {
   kind: RoomInviteKind,
   // the lobby's document id, the game id or the Linux session's id
   room_id: string,
+  game?: string | null,
   name: string | null,
   inviter: {user_id: string, username: string, avatar_url: string | null},
   locked: boolean,
@@ -97,5 +98,7 @@ export interface RoomInviter {
   // share sheet is offered too (a phone's), else the link and Copy are all there is: asked each time the dialog opens
   // (a tablet's keyboard or mouse can come and go while a room's open)
   link?: {of: (code: string) => string, share: () => boolean},
+  openDiscordInvite?: () => Promise<boolean>,
+  isDiscordInviteAvailable?: () => boolean,
   errorOf: (error: unknown) => EditorApiError | null,
 }

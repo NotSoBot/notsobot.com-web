@@ -7,17 +7,28 @@ import { stageOfStep } from '@/activity/loadingStage';
 import { emitActivityMusicEvent, useActivityVoiceMusic } from '@/activity-games/voiceMusic';
 import {
   ACTIVITY_SHELL_VERSION,
+  FISH_HALF_PATH,
   GAMES_HALF_PATH,
   STUDIO_HALF_PATH,
   type ActivityOrientationLockOptions,
   type ActivityScreenOrientation,
   type ActivitySignal,
   type ActivityThermalState,
+  type ActivityVoiceSessionState,
+  type DiscordContext,
+  type DiscordEnvState,
+  type FishSavedPage,
   type GamesLaunch,
   type GamesSavedPage,
   type StudioLaunch,
   type StudioSavedPage,
 } from '@/activity/shell';
+import { ActivityPremiumModal } from './ActivityPremiumModal';
+import { notifyActivityPurchase } from './activityPurchase';
+import { sendRawCommand, subscribeRawEvent } from './rawRpc';
+import { createVoiceSessionController, INITIAL_VOICE_SESSION_STATE } from './voiceSession';
+import { normalizeDiscordEnv, setLocalDiscordEnv } from '@/lib/discordEnv';
+import { setLocalVoiceSession } from '@/lib/activityVoice';
 import { tokenStorage } from '@/auth/tokenStorage';
 import { GuideLinksProvider } from '@/components/guides/GuideSheet';
 import { GUIDE_SLUGS } from '@/content/guides';
@@ -50,6 +61,7 @@ import { PresenceSender, presenceOf, presenceSession, type PresenceActivityInput
 import { ActivityToken } from './activityToken';
 import { PROFILE_STATUS_SCOPE, ProfileStatusController, profileStatusChoice } from './profileStatus';
 import { traceIncoming, traceOutgoing, traceStart } from './sdkTrace';
+import { createFishContract } from './fishContract';
 import { createStudioContract } from './studioContract';
 import { StartupLog } from '@/editor/components/StartupLog';
 import type { EditorActivityVoiceChannel, EditorLobby } from '@/editor/types';
@@ -57,6 +69,7 @@ import { carriedFlagGameOf, inviteScreen, launchInviteCode, launchLinkedGame, la
 import { frameOf, KeptFrame, useKeptFrame } from './keptFrame';
 import {
   ACTIVITY_PAGE_HEARTBEAT_MS,
+  initialFishPageOf,
   initialGamesPageOf,
   initialStudioPageOf,
   launchStampOf,
@@ -381,6 +394,7 @@ interface ActivitySetup {
   owner: boolean,
   // a link out of the Activity: Discord's "leaving Discord" prompt, the site's pages in the Activity's language
   openExternal: (url: string) => void,
+  startPurchase: (skuId: string) => Promise<'purchased' | 'cancelled' | 'unavailable'>,
 }
 
 
@@ -390,7 +404,10 @@ interface ActivitySetup {
 // `surface`, so that's what tells them apart, never `sdk.instanceId`
 const APP_CHANNEL_SURFACE = '1';
 
-function isAppChannelFrame(): boolean {
+function isAppChannelFrame(context?: DiscordContext | null): boolean {
+  if (context?.surface && typeof context.surface.type === 'number') {
+    return context.surface.type === Number(APP_CHANNEL_SURFACE);
+  }
   return new URLSearchParams(window.location.search).get('surface') === APP_CHANNEL_SURFACE;
 }
 
@@ -488,6 +505,8 @@ function ActivityScreens() {
   // the studio half's page the same way: as of its launch until it reports one (`reportStudioPage`)
   const studioPageRef = useRef<StudioSavedPage | null>(null);
   const lastStudioPhaseRef = useRef<Phase | null>(null);
+  const fishPageRef = useRef<FishSavedPage | null>(null);
+  const lastFishPhaseRef = useRef<Phase | null>(null);
   const settingsPathRef = useRef<string | null>(null);
   const lastSettingsPhaseRef = useRef<Phase | null>(null);
   if (phase.kind === 'games_frame') {
@@ -508,6 +527,15 @@ function ActivityScreens() {
     lastStudioPhaseRef.current = null;
     studioPageRef.current = null;
   }
+  if (phase.kind === 'fish_frame') {
+    if (lastFishPhaseRef.current !== phase) {
+      lastFishPhaseRef.current = phase;
+      fishPageRef.current = initialFishPageOf(phase.launch);
+    }
+  } else {
+    lastFishPhaseRef.current = null;
+    fishPageRef.current = null;
+  }
   if (phase.kind === 'server_settings' || phase.kind === 'user_settings') {
     if (lastSettingsPhaseRef.current !== phase) {
       lastSettingsPhaseRef.current = phase;
@@ -525,6 +553,7 @@ function ActivityScreens() {
     const saved = savedPageOfPhase(phaseRef.current, {
       gamesPage: gamesPageRef.current,
       studioPage: studioPageRef.current,
+      fishPage: fishPageRef.current,
       settingsPath: settingsPathRef.current,
     });
     if (saved) {
@@ -532,6 +561,7 @@ function ActivityScreens() {
     }
   }, []);
   const [ setup, setSetup ] = useState<ActivitySetup | null>(null);
+  const [ premiumPickerOpen, setPremiumPickerOpen ] = useState(false);
   // the loading frame fading out over the first screen
   const handoff = useLoadingHandoff(phase.kind === 'loading');
   // refs and state, not memos: the startup effect below runs again if one of these is ever made anew
@@ -559,20 +589,24 @@ function ActivityScreens() {
       setup?.room.setScreen(roomScreen);
     }
   }, [setup, roomScreen, onStudio]);
-  // The halves' frames (`GamesFrame`, `StudioFrame`): each in the page while it's on screen and kept there, hidden, for
-  // FRAME_KEEP after they leave it (./keptFrame). Coming back meanwhile shows the same frame at once, its page told to
-  // render its screens again (./shell.ts `onShown`)
+  // The halves' frames (`GamesFrame`, `StudioFrame`, `FishFrame`): each in the page while it's on screen and kept there,
+  // hidden, for FRAME_KEEP after they leave it (./keptFrame). Coming back meanwhile shows the same frame at once
   const onGames = phase.kind === 'games_frame';
-  const [ frames ] = useState(() => ({games: new KeptFrame(FRAME_KEEP), studio: new KeptFrame(FRAME_KEEP)}));
+  const onFish = phase.kind === 'fish_frame';
+  const [ frames ] = useState(() => ({games: new KeptFrame(FRAME_KEEP), studio: new KeptFrame(FRAME_KEEP), fish: new KeptFrame(FRAME_KEEP)}));
   const gamesMounted = useKeptFrame(frames.games, onGames);
   const studioMounted = useKeptFrame(frames.studio, onStudio);
+  const fishMounted = useKeptFrame(frames.fish, onFish);
   // the frames' elements, to tell which half's page called the shell (./keptFrame `frameOf`)
-  const frameElements = useRef<{games: HTMLIFrameElement | null, studio: HTMLIFrameElement | null}>({games: null, studio: null});
+  const frameElements = useRef<{games: HTMLIFrameElement | null, studio: HTMLIFrameElement | null, fish: HTMLIFrameElement | null}>({games: null, studio: null, fish: null});
   const gamesFrameRef = useCallback((element: HTMLIFrameElement | null) => {
     frameElements.current.games = element;
   }, []);
   const studioFrameRef = useCallback((element: HTMLIFrameElement | null) => {
     frameElements.current.studio = element;
+  }, []);
+  const fishFrameRef = useCallback((element: HTMLIFrameElement | null) => {
+    frameElements.current.fish = element;
   }, []);
   // the server as they see it on the dashboard: `activityGuild` lets any guild member open the launch server's
   // `Server settings` when editable, while `voiceGuild` resolves the voice channel's server (which may differ from the
@@ -741,13 +775,21 @@ function ActivityScreens() {
     let stopJoin = () => {};
     // the games half's listeners for a new launch while it's on screen (./shell.ts `onLaunch`)
     const launchListeners = new Set<(launch: GamesLaunch) => void>();
-    // the studio half's part of the contract, once startup has the SDK and the socket (./studioContract)
+    // the studio and fishing halves' contracts, once startup has the SDK and the socket
     let studio: ReturnType<typeof createStudioContract> | null = null;
+    let fish: ReturnType<typeof createFishContract> | null = null;
     const layoutModeStore = createSignalStore<number | null>(null);
     const thermalStore = createSignalStore<ActivityThermalState>('nominal');
     const orientationStore = createSignalStore<ActivityScreenOrientation | null>(null);
     const hwAccelStore = createSignalStore<boolean | null>(null);
+    const discordEnvStore = createSignalStore<DiscordEnvState | null>(null);
+    const discordContextStore = createSignalStore<DiscordContext | null>(null);
+    const voiceSessionStore = createSignalStore<ActivityVoiceSessionState>(INITIAL_VOICE_SESSION_STATE);
     let stopHardwareEvents = () => {};
+    let stopEnvEvents = () => {};
+    let stopVoiceSession = () => {};
+    let stopEntitlementEvents = () => {};
+    const purchaseRefreshTimers: Array<number> = [];
     let applyOrientationLock: (lock: ActivityOrientationLockOptions) => void = () => {};
     // when each step began and ended (./launchMetrics), page start = 0; the owners' log gets each step's time
     const recorder = new LaunchRecorder((done, ms) => activityLog.add('startup', `step ${done} took ${ms} ms`));
@@ -939,6 +981,75 @@ function ActivityScreens() {
           eventSdk.unsubscribe('ORIENTATION_UPDATE', orientationHandler).catch(() => undefined);
         };
 
+        // Mobile audio session hint: use `'ambient'` so game SFX/music mix with ongoing phone music (Spotify, Apple Music)
+        // instead of pausing or ducking it. Web/desktop clients ignore/reject this cleanly.
+        // TODO(audio-session): consider switching to 'playback' during unmuted Studio video preview and restoring 'ambient' on stop.
+        if (sdk.platform === 'mobile') {
+          void sendRawCommand<{success?: boolean}>(sdk, 'SET_AUDIO_SESSION_TYPE', {type: 'ambient'}, 2000)
+            .then((res) => activityLog.add('sdk', `← SET_AUDIO_SESSION_TYPE ambient success=${String(res?.success ?? true)}`))
+            .catch((error: unknown) => activityLog.add('sdk', `SET_AUDIO_SESSION_TYPE skipped: ${String((error as Error)?.message ?? error)}`));
+        }
+
+        // Discord client accessibility & Streamer Mode environment updates (zero OAuth, `RPC_EMBEDDED_APP_SCOPE`).
+        stopEnvEvents = subscribeRawEvent(sdk, 'DISCORD_ENV_UPDATE', undefined, (raw) => {
+          const next = normalizeDiscordEnv(raw);
+          if (!alive || !next) {
+            return;
+          }
+          discordEnvStore.set(next);
+          setLocalDiscordEnv(next);
+        });
+
+        // Canonical embedded surface & launch attribution (`GET_CONTEXT`, zero OAuth). Raced with a short timeout so older
+        // clients never delay startup.
+        const contextPromise = (typeof window !== 'undefined')
+          ? sendRawCommand<DiscordContext>(sdk, 'GET_CONTEXT', undefined, 1500)
+              .then((ctx) => {
+                if (!alive || !ctx || typeof ctx !== 'object') {
+                  return null;
+                }
+                discordContextStore.set(ctx);
+                if (typeof ctx.platform === 'string' && ctx.platform) {
+                  sdkPlatform = ctx.platform;
+                }
+                activityLog.add('sdk', `← GET_CONTEXT surface=${String(ctx.surface?.type)} platform=${String(ctx.platform ?? '')}`);
+                return ctx;
+              })
+              .catch((error: unknown) => {
+                activityLog.add('sdk', `GET_CONTEXT skipped: ${String((error as Error)?.message ?? error)}`);
+                return null;
+              })
+          : Promise.resolve(null);
+        const resolvedContext = await Promise.race([
+          contextPromise,
+          new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 1500)),
+        ]);
+        live();
+
+        // Frame-backed voice session (participants & speaking rings, zero OAuth). Gracefully no-ops outside voice or classic launches.
+        const voiceController = createVoiceSessionController(
+          sdk,
+          (state) => {
+            if (!alive) {
+              return;
+            }
+            voiceSessionStore.set(state);
+            setLocalVoiceSession(state);
+          },
+          (text) => activityLog.add('sdk', text),
+        );
+        void voiceController.start();
+        const onVoiceVisibility = () => {
+          if (document.visibilityState === 'visible') {
+            void voiceController.reprobeIfInactive();
+          }
+        };
+        document.addEventListener('visibilitychange', onVoiceVisibility);
+        stopVoiceSession = () => {
+          document.removeEventListener('visibilitychange', onVoiceVisibility);
+          voiceController.stop();
+        };
+
         // media urls from the api (previews, tiles, renders) are cdn.nsb.gg's, the iframe can only load them through
         // the `/cdn-nsb-gg` mapping. this rewrites them as they're set on img/video elements too
         patchUrlMappings(URL_MAPPINGS, {patchSrcAttributes: true});
@@ -1009,6 +1120,16 @@ function ActivityScreens() {
               const granted = scopes.filter((scope): scope is Exclude<typeof scope, -1> => scope !== -1);
               sdkScopes = granted;
               status.noteAuthenticated(granted);
+              if (typeof sdk.subscribe === 'function') {
+                const onEntitlement = () => triggerPurchaseRefresh();
+                sdk.subscribe('ENTITLEMENT_CREATE', onEntitlement)
+                  .then(() => {
+                    stopEntitlementEvents = () => {
+                      sdk.unsubscribe('ENTITLEMENT_CREATE', onEntitlement).catch(() => undefined);
+                    };
+                  })
+                  .catch(() => undefined);
+              }
               return {token: auth.token, access_token: auth.access_token, scopes: granted};
             })();
             sdkAuth = pending;
@@ -1020,7 +1141,15 @@ function ActivityScreens() {
           }
           return sdkAuth;
         };
-        // a command that may need an authenticated sdk: Discord doesn't say which do, so it runs as is first and once
+        const triggerPurchaseRefresh = () => {
+          notifyActivityPurchase();
+          const timer = window.setTimeout(() => {
+            if (alive) {
+              notifyActivityPurchase();
+            }
+          }, 2500);
+          purchaseRefreshTimers.push(timer);
+        };
         // more after `ensureSdkAuth` only when it's turned away for that (the consent screen comes with the feature,
         // never at launch)
         const withSdkAuth = async <T, >(command: () => Promise<T>): Promise<T> => {
@@ -1091,8 +1220,11 @@ function ActivityScreens() {
         enter('context');
         // an App Channel has no instance (every viewer has their own session): the api works out the channel from what
         // Discord's proxy signs onto the request, and its stand-in id is used like an instance's
-        const attribution = {referrerId: sdk.referrerId, customId: sdk.customId};
-        const context = (isAppChannelFrame()) ? await api.appChannel(attribution) : await api.activity(sdk.instanceId, attribution);
+        const effectiveCustomId = resolvedContext?.launch?.custom_id ?? sdk.customId;
+        const effectiveReferrerId = resolvedContext?.launch?.referrer_id ?? sdk.referrerId;
+        const appChannelFrame = isAppChannelFrame(resolvedContext);
+        const attribution = {referrerId: effectiveReferrerId, customId: effectiveCustomId};
+        const context = (appChannelFrame) ? await api.appChannel(attribution) : await api.activity(sdk.instanceId, attribution);
         // before the socket: one made by a run that's over would stay connected, nothing closes it
         live();
         const instanceId = context.instance_id;
@@ -1119,6 +1251,30 @@ function ActivityScreens() {
         const openExternal = (link: string) => {
           const url = localizedSiteUrl(link, activityLanguage().language);
           withSdkAuth(() => linkSdk.commands.openExternalLink({url})).catch((error) => console.warn('[editor activity] openExternalLink failed', error));
+        };
+        const startPurchase = async (skuId: string): Promise<'purchased' | 'cancelled' | 'unavailable'> => {
+          if (typeof linkSdk.commands.startPurchase !== 'function') {
+            return 'unavailable';
+          }
+          try {
+            activityLog.add('sdk', `→ START_PURCHASE sku=${skuId}`);
+            const entitlements = await linkSdk.commands.startPurchase({sku_id: skuId});
+            activityLog.add('sdk', `← START_PURCHASE ok count=${String(Array.isArray(entitlements) ? entitlements.length : 0)}`);
+            if (Array.isArray(entitlements) && entitlements.length > 0) {
+              triggerPurchaseRefresh();
+              return 'purchased';
+            }
+            return 'cancelled';
+          } catch (error: unknown) {
+            const raw = error as {code?: unknown, message?: unknown} | null;
+            const code = typeof raw?.code === 'number' ? raw.code : null;
+            const msg = String(raw?.message ?? error);
+            activityLog.add('sdk', `← START_PURCHASE failed code=${String(code ?? '?')} ${msg.slice(0, 160)}`);
+            if (code === 1002 || /cancel|abort|dismiss/i.test(msg)) {
+              return 'cancelled';
+            }
+            return 'unavailable';
+          }
         };
         // The rooms running now, as far as the socket has said: the list as of its last `ready` (the context's until
         // then) and any that someone's been seen in or that changed since (a new room has no message of its own). For
@@ -1162,7 +1318,7 @@ function ActivityScreens() {
         const mediaUrl = (typeof context.launch?.media_url === 'string') ? context.launch.media_url : null;
         // a template link someone shared in chat (`shareLink`'s custom id), or `/editor template:` (the bot's launch):
         // the studio half fetches it and puts its steps on whatever's picked on the start screen
-        const templateCode = launchTemplateCode(sdk.customId, context.launch);
+        const templateCode = launchTemplateCode(effectiveCustomId, context.launch);
 
         // whoever the socket already said is editing (its `ready` can come before this is listening)
         sawEditors(room.members);
@@ -1198,6 +1354,10 @@ function ActivityScreens() {
           try {
             const target = await api.invites.redeem(code, instanceId);
             if (target.kind === 'game') {
+              // fishing invites route straight to Stillwater Cove's standalone /fish/ frame (invitedOnly lets non-owners join that room)
+              if (target.game === 'fishing') {
+                return {kind: 'fish_frame', launch: {screen: 'room', roomId: target.room_id, invitedOnly: !context.owner}};
+              }
               // into the games half, straight to its room: a password room now lets them in, a watch-only one makes
               // them a watcher
               return {kind: 'games_frame', launch: {screen: 'room', roomId: target.room_id}};
@@ -1228,7 +1388,7 @@ function ActivityScreens() {
         const joinedUserId = (typeof context.launch?.joined_user_id === 'string') ? context.launch.joined_user_id : null;
         const voiceChannel = (context.voice_channel && typeof context.voice_channel.id === 'string') ? context.voice_channel : null;
         lastVoiceCheckAtRef.current = Date.now();
-        setSetup({instanceId, guildId: context.guild_id, voiceChannel, room, lobbies: context.lobbies, hasLobbies: () => lobbyIds.size > 0, joinedUserId, enterRoom, owner: context.owner, openExternal});
+        setSetup({instanceId, guildId: context.guild_id, voiceChannel, room, lobbies: context.lobbies, hasLobbies: () => lobbyIds.size > 0, joinedUserId, enterRoom, owner: context.owner, openExternal, startPurchase});
         // The halves' way into this page (./shell.ts, the contract with notsogames.com-web and notsostudio.com-web): each
         // lives in an iframe (/games/, /studio/) and uses this page's SDK, socket and token instead of a handshake of its
         // own (Discord ignores a second page in the frame). Set before the first screen, which may be a half already
@@ -1239,11 +1399,12 @@ function ActivityScreens() {
         // half's frame kept hidden (a page that's loading, not yet told apart, counts as the one on screen)
         const isFrameOnScreen = (value: unknown): boolean => {
           const kind = phaseRef.current.kind;
-          if (kind !== 'games_frame' && kind !== 'studio_frame') {
+          if (kind !== 'games_frame' && kind !== 'studio_frame' && kind !== 'fish_frame') {
             return false;
           }
           const from = frameOf(value, frameElements.current);
-          return from === null || from === ((kind === 'studio_frame') ? 'studio' : 'games');
+          const expected = (kind === 'studio_frame') ? 'studio' : (kind === 'fish_frame') ? 'fish' : 'games';
+          return from === null || from === expected;
         };
         studio = createStudioContract({
           phase: () => phaseRef.current,
@@ -1256,6 +1417,94 @@ function ActivityScreens() {
           sdk: shellSdk,
           lobbies: () => lobbyList,
         });
+        fish = createFishContract({
+          phase: () => phaseRef.current,
+          taken,
+          setPhase: (next) => setPhase(next),
+          savePage: (page) => {
+            fishPageRef.current = page;
+            persistCurrentPage();
+          },
+        });
+        const translatePoint = (point: {x: number, y: number}): {x: number, y: number} => {
+          const kind = phaseRef.current.kind;
+          const iframe = (kind === 'games_frame') ? frameElements.current.games
+            : (kind === 'studio_frame') ? frameElements.current.studio
+            : (kind === 'fish_frame') ? frameElements.current.fish
+            : null;
+          const rect = iframe?.getBoundingClientRect();
+          const x = Math.round(point.x + (rect?.left ?? 0));
+          const y = Math.round(point.y + (rect?.top ?? 0));
+          return {
+            x: Math.max(0, Math.min(65_535, x)),
+            y: Math.max(0, Math.min(65_535, y)),
+          };
+        };
+        const openUserProfile = async (userId: string): Promise<boolean> => {
+          if (!/^\d{17,20}$/.test(userId)) {
+            return false;
+          }
+          try {
+            const res = await sendRawCommand<{opened?: boolean}>(shellSdk, 'OPEN_USER_PROFILE', {user_id: userId}, 3000);
+            return res?.opened === true;
+          } catch (error) {
+            activityLog.add('sdk', `OPEN_USER_PROFILE skipped: ${String((error as Error)?.message ?? error)}`);
+            return false;
+          }
+        };
+        const openUserPopout = async (userId: string, point: {x: number, y: number}): Promise<boolean> => {
+          if (!/^\d{17,20}$/.test(userId)) {
+            return false;
+          }
+          const coords = translatePoint(point);
+          try {
+            const res = await sendRawCommand<{opened?: boolean}>(shellSdk, 'OPEN_USER_POPOUT', {user_id: userId, ...coords}, 3000);
+            if (res?.opened === true) {
+              return true;
+            }
+          } catch (error) {
+            activityLog.add('sdk', `OPEN_USER_POPOUT fallback: ${String((error as Error)?.message ?? error)}`);
+          }
+          return openUserProfile(userId);
+        };
+        const openUserContextMenu = async (userId: string, point: {x: number, y: number}): Promise<boolean> => {
+          if (!/^\d{17,20}$/.test(userId)) {
+            return false;
+          }
+          const coords = translatePoint(point);
+          try {
+            const res = await sendRawCommand<{opened?: boolean}>(shellSdk, 'OPEN_CONTEXT_MENU', {type: 'user', id: userId, ...coords}, 3000);
+            return res?.opened === true;
+          } catch (error) {
+            activityLog.add('sdk', `OPEN_CONTEXT_MENU skipped: ${String((error as Error)?.message ?? error)}`);
+            return false;
+          }
+        };
+        const openInviteDialog = async (): Promise<boolean> => {
+          if (sdkScopes === null || typeof shellSdk.commands.openInviteDialog !== 'function') {
+            return false;
+          }
+          try {
+            await shellSdk.commands.openInviteDialog();
+            return true;
+          } catch (error) {
+            activityLog.add('sdk', `OPEN_INVITE_DIALOG failed: ${String((error as Error)?.message ?? error)}`);
+            return false;
+          }
+        };
+        const initiateImageUpload = async (): Promise<string | null> => {
+          if (typeof shellSdk.commands.initiateImageUpload !== 'function') {
+            return null;
+          }
+          try {
+            const result = await withSdkAuth(() => shellSdk.commands.initiateImageUpload());
+            return (typeof result?.image_url === 'string' && result.image_url) ? result.image_url : null;
+          } catch (error) {
+            activityLog.add('sdk', `INITIATE_IMAGE_UPLOAD skipped: ${String((error as Error)?.message ?? error)}`);
+            return null;
+          }
+        };
+
         window.__nsbActivityShell = {
           version: ACTIVITY_SHELL_VERSION,
           sdk: shellSdk,
@@ -1267,6 +1516,7 @@ function ActivityScreens() {
           token: token.get,
           room: shellRoom,
           withSdkAuth,
+          isSdkAuthenticated: () => sdkScopes !== null,
           ensureAccessToken: async () => (await ensureSdkAuth()).access_token,
           openExternal: (url) => {
             withSdkAuth(() => shellSdk.commands.openExternalLink({url})).catch((error) => console.warn('[editor activity] openExternalLink failed', error));
@@ -1296,7 +1546,10 @@ function ActivityScreens() {
           // the kept frame shown again (above): each half's listener goes with its own frame, told apart by the page it
           // came from (a page still loading, not yet told apart: the frame on screen)
           onShown: (listener) => {
-            const kind = frameOf(listener, frameElements.current) ?? ((phaseRef.current.kind === 'studio_frame') ? 'studio' : 'games');
+            const activeKind = (phaseRef.current.kind === 'studio_frame') ? 'studio'
+              : (phaseRef.current.kind === 'fish_frame') ? 'fish'
+              : 'games';
+            const kind = frameOf(listener, frameElements.current) ?? activeKind;
             const listeners = frames[kind].shownListeners;
             listeners.add(listener);
             return () => {
@@ -1320,6 +1573,16 @@ function ActivityScreens() {
             setLock: (lock) => applyOrientationLock(lock),
           },
           hardwareAcceleration: hwAccelStore.signal,
+          discordEnv: discordEnvStore.signal,
+          discordContext: discordContextStore.signal,
+          voiceSession: voiceSessionStore.signal,
+          openUserPopout,
+          openUserProfile,
+          openUserContextMenu,
+          openInviteDialog,
+          initiateImageUpload,
+          startPurchase,
+          openPremiumPicker: () => setPremiumPickerOpen(true),
           reportPage: (page) => {
             if (phaseRef.current.kind !== 'games_frame') {
               return;
@@ -1327,8 +1590,9 @@ function ActivityScreens() {
             gamesPageRef.current = page;
             persistCurrentPage();
           },
-          // the studio half's (./studioContract)
+          // the studio & fishing halves' contracts
           ...studio.contract,
+          ...fish.contract,
         };
 
         // a profile Join after the first screen: its invite opened like a launch's. Into a room with its half on screen,
@@ -1350,17 +1614,20 @@ function ActivityScreens() {
             if (studio?.deliver(next)) {
               return;
             }
+            if (fish?.deliver(next)) {
+              return;
+            }
             setPhase(next);
           });
         };
 
         const scope: ActivityPageScope = {
           instanceId,
-          channelId: sdk.channelId ?? null,
-          guildId: context.guild_id ?? sdk.guildId ?? null,
-          appChannel: isAppChannelFrame(),
+          channelId: resolvedContext?.surface?.channel_id ?? sdk.channelId ?? null,
+          guildId: context.guild_id ?? resolvedContext?.surface?.guild_id ?? sdk.guildId ?? null,
+          appChannel: appChannelFrame,
         };
-        const stamp = launchStampOf(sdk.customId, context.launch);
+        const stamp = launchStampOf(effectiveCustomId, context.launch);
         pageMetaRef.current = {scope, stamp};
 
         const hasPendingJoin = Boolean(pendingJoin);
@@ -1372,11 +1639,11 @@ function ActivityScreens() {
         }
 
         // one that came while signing in is what opens, over the launch's own
-        const inviteCode = pendingJoin ?? launchInviteCode(sdk.customId, context.launch);
+        const inviteCode = pendingJoin ?? launchInviteCode(effectiveCustomId, context.launch);
         pendingJoin = null;
         // a game's link (notsogames.com's Discord card) opens that game, it's what they just clicked
-        const linkedGame = launchLinkedGame(sdk.customId);
-        const promoCode = launchPromoCode(sdk.customId);
+        const linkedGame = launchLinkedGame(effectiveCustomId);
+        const promoCode = launchPromoCode(effectiveCustomId);
         // an editor invite whose answer came late can't be: nothing's on screen before the first screen
         const first = restoredPhase
           ?? ((inviteCode) ? ((await openInvite(inviteCode)) ?? {kind: 'choice' as const})
@@ -1434,17 +1701,29 @@ function ActivityScreens() {
       stopTrace();
       stopJoin();
       stopHardwareEvents();
+      stopEnvEvents();
+      stopVoiceSession();
+      stopEntitlementEvents();
+      for (const timer of purchaseRefreshTimers) {
+        window.clearTimeout(timer);
+      }
       setLocalThermalState('nominal');
       setLocalOrientation(null);
       setLocalHardwareAcceleration(null);
+      setLocalDiscordEnv(null);
+      setLocalVoiceSession(null);
       layoutModeStore.clear();
       thermalStore.clear();
       orientationStore.clear();
       hwAccelStore.clear();
+      discordEnvStore.clear();
+      discordContextStore.clear();
+      voiceSessionStore.clear();
       onJoin = null;
       pageMetaRef.current = null;
       launchListeners.clear();
       studio?.clear();
+      fish?.clear();
       delete window.__nsbActivityShell;
       room?.close();
       presence?.close();
@@ -1494,7 +1773,7 @@ function ActivityScreens() {
   }
   const openExternal = setup.openExternal;
   // a half's frame is the one on screen: it says the profile line, the small view, the connection and its own logs
-  const onHalf = onGames || onStudio;
+  const onHalf = onGames || onStudio || onFish;
   const screen = (() => {
     switch (phase.kind) {
       case 'choice':
@@ -1502,9 +1781,11 @@ function ActivityScreens() {
           <ModeChoice
             room={setup.room}
             notice={phase.notice}
+            owner={setup.owner}
             // the studio half: the running lobbies when there are any right now, otherwise a new edit
             onEdit={() => setPhase({kind: 'studio_frame', launch: studioEditLaunch(setup.hasLobbies())})}
             onGame={() => setPhase({kind: 'games_frame', launch: {screen: 'tab'}})}
+            onFish={(setup.owner) ? () => setPhase({kind: 'fish_frame', launch: {screen: 'cove'}}) : undefined}
             // the room lists themselves, even with nothing running (each has its own New)
             onRooms={{
               editor: () => setPhase(studioLobbies()),
@@ -1517,6 +1798,10 @@ function ActivityScreens() {
             // saying why when that's refused
             onJoin={async (target) => {
               if (target.kind === 'room') {
+                if (target.game === 'fishing') {
+                  setPhase({kind: 'fish_frame', launch: {screen: 'room', roomId: target.roomId, invitedOnly: !setup.owner}}, phase);
+                  return;
+                }
                 setPhase({kind: 'games_frame', launch: {screen: 'room', roomId: target.roomId}}, phase);
                 return;
               }
@@ -1588,6 +1873,7 @@ function ActivityScreens() {
         );
       case 'games_frame':
       case 'studio_frame':
+      case 'fish_frame':
         // the half's frame, below: it stays in the page a while after they leave it
         return null;
       default:
@@ -1605,12 +1891,21 @@ function ActivityScreens() {
         {screen}
         {(gamesMounted) ? <GamesFrame key='games-frame' shown={onGames} frameRef={gamesFrameRef}/> : null}
         {(studioMounted) ? <StudioFrame key='studio-frame' shown={onStudio} frameRef={studioFrameRef}/> : null}
+        {(fishMounted) ? <FishFrame key='fish-frame' shown={onFish} frameRef={fishFrameRef}/> : null}
         {/* the socket's gone and coming back: said on every screen but the halves', which say it themselves. Always
             mounted, so it knows the socket was open before whichever screen they're on now. The halves also say their
             own Discord profile line and small view, so this page's stay off while one is on */}
         <ConnectionNotice room={setup.room} muted={onHalf}/>
         {(presence && !onHalf) ? <PresenceSync sender={presence} phase={phase}/> : null}
         {(compact && !onHalf) ? <PipView phase={phase}/> : null}
+        {(premiumPickerOpen) ? (
+          <ActivityPremiumModal
+            onPurchase={setup.startPurchase}
+            onOpenExternal={openExternal}
+            onClose={() => setPremiumPickerOpen(false)}
+            siteUrl={SITE_URL}
+          />
+        ) : null}
         {/* the owners' connection logs on every screen; each half has its own corner button */}
         {(setup.owner && !onHalf) ? <ActivityLogCorner/> : null}
         {/* the loading frame, fading out over the first screen */}
@@ -1637,7 +1932,7 @@ interface HalfFrameProps {
 // Channel's `surface`). It finds this page's SDK and socket on window.parent. Until its page has drawn something (its
 // `#root` has children: its first screen, or its own failure) the frame is invisible over the loading frame, instead of
 // its blank page. `data-frame`: `loading`, `ready`
-function HalfFrame({ shown, frameRef, half, title, src, allow }: HalfFrameProps & {half: 'games' | 'studio', title: string, src: string, allow: string}) {
+function HalfFrame({ shown, frameRef, half, title, src, allow }: HalfFrameProps & {half: 'games' | 'studio' | 'fish', title: string, src: string, allow: string}) {
   const frame = useRef<HTMLIFrameElement | null>(null);
   const [ ready, setReady ] = useState(false);
   const [ loaded, setLoaded ] = useState(false);
@@ -1696,6 +1991,11 @@ function GamesFrame(props: HalfFrameProps) {
 // /studio → notsostudio.com/activity. Copy link and pasting a file need the clipboard
 export function StudioFrame(props: HalfFrameProps) {
   return <HalfFrame {...props} half='studio' title='NotSoStudio' src={`${STUDIO_HALF_PATH}${window.location.search}`} allow='autoplay; clipboard-write; clipboard-read'/>;
+}
+
+// The fishing half (Stillwater Cove): notsofish.com's, through the URL mapping /fish → notsofish.com/activity
+export function FishFrame(props: HalfFrameProps) {
+  return <HalfFrame {...props} half='fish' title='NotSoFishing' src={`${FISH_HALF_PATH}${window.location.search}`} allow='autoplay; gamepad; clipboard-write; pointer-lock'/>;
 }
 
 

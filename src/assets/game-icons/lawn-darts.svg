@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <filter id="s" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.38"/>
+    </filter>
+    <clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#276347"/>
+    <rect x="0" y="0" width="512" height="256" fill="#336640"/>
+    <!-- Flat staked concentric target rings -->
+    <ellipse cx="256" cy="340" rx="176" ry="88" fill="none" stroke="#d79c3f" stroke-width="14" filter="url(#s)"/>
+    <ellipse cx="256" cy="340" rx="116" ry="58" fill="none" stroke="#e6c66b" stroke-width="11"/>
+    <ellipse cx="256" cy="340" rx="58" ry="29" fill="none" stroke="#ede9dc" stroke-width="10"/>
+    <ellipse cx="256" cy="340" rx="14" ry="7" fill="#ede9dc" opacity="0.85"/>
+    <!-- Flush outer ring anchor pegs -->
+    <circle cx="80" cy="340" r="9" fill="#22262e"/>
+    <circle cx="432" cy="340" r="9" fill="#22262e"/>
+    <!-- Side 0 rounded soft-tip weighted-bulb backyard dart (2-stripe fin mark + circular nose ring) -->
+    <g transform="translate(230 330) rotate(-24)" filter="url(#s)">
+      <!-- 4 translucent fins with 2-stripe mark -->
+      <polygon points="-16,-195 -46,-172 -46,-96 -14,-96" fill="#c95443" opacity="0.85"/>
+      <polygon points="16,-195 46,-172 46,-96 14,-96" fill="#c95443" opacity="0.85"/>
+      <rect x="-40" y="-158" width="24" height="9" rx="3" fill="#f4ede0"/>
+      <rect x="-40" y="-134" width="24" height="9" rx="3" fill="#f4ede0"/>
+      <rect x="16" y="-158" width="24" height="9" rx="3" fill="#f4ede0"/>
+      <rect x="16" y="-134" width="24" height="9" rx="3" fill="#f4ede0"/>
+      <!-- Shaft -->
+      <rect x="-12" y="-196" width="24" height="156" rx="10" fill="#c95443"/>
+      <!-- Circular nose ring collar -->
+      <ellipse cx="0" cy="-42" rx="18" ry="8" fill="none" stroke="#f4ede0" stroke-width="6"/>
+      <!-- Safe rounded soft weighted bulb tip -->
+      <path d="M-16,-34 C-20,-12 -18,12 0,16 C18,12 20,-12 16,-34 Z" fill="#22262e"/>
+    </g>
+    <!-- Side 1 rounded soft-tip weighted-bulb backyard dart (chevron fin notches + hexagonal collar) -->
+    <g transform="translate(344 294) rotate(18)" filter="url(#s)">
+      <!-- Translucent notched chevron fins -->
+      <polygon points="-14,-175 -42,-154 -30,-126 -42,-88 -12,-88" fill="#3b6fd8" opacity="0.85"/>
+      <polygon points="14,-175 42,-154 30,-126 42,-88 12,-88" fill="#3b6fd8" opacity="0.85"/>
+      <polyline points="-34,-138 -22,-150 -14,-138" fill="none" stroke="#f4ede0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="14,-138 22,-150 34,-138" fill="none" stroke="#f4ede0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Shaft -->
+      <rect x="-11" y="-176" width="22" height="140" rx="9" fill="#3b6fd8"/>
+      <!-- Hexagonal collar -->
+      <polygon points="-16,-44 16,-44 20,-36 16,-28 -16,-28 -20,-36" fill="#f4ede0"/>
+      <!-- Safe rounded soft weighted bulb tip -->
+      <path d="M-14,-28 C-18,-8 -16,12 0,15 C16,12 18,-8 14,-28 Z" fill="#22262e"/>
+    </g>
+  </g>
+</svg>

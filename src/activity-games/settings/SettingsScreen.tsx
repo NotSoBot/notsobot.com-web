@@ -25,6 +25,8 @@ import { cn } from '@/lib/utils';
 
 import { ActivitySettingsHostContext, useActivitySettingsHost, type ActivitySettingsHost, type ActivitySettingsScreenProps } from './context';
 import { holdsSession, type SettingsFrameView } from './frameState';
+import { onActivityPurchase } from '@/activity/activityPurchase';
+import { currentShell } from '@/activity/shell';
 
 
 // What the Activity's dashboard screens share (Server settings, src/activity-games/server, and Your settings,
@@ -38,6 +40,10 @@ import { holdsSession, type SettingsFrameView } from './frameState';
 // one cache for as long as the Activity is open, both screens: going back to the mode choice and in again (or into the
 // other one) shows what was loaded. A screen seeds it with what the mode choice already has
 export const settingsQueryClient = createQueryClient();
+
+onActivityPurchase(() => {
+  void settingsQueryClient.invalidateQueries({queryKey: ['users', '@me']});
+});
 
 // the site serves the api under `/api`, where its links (an api url the Activity built on its proxy path) go
 const SITE_API_BASE = '/api';
@@ -192,6 +198,11 @@ function useSiteLinks(router: SettingsRouter, host: ActivitySettingsHost) {
       const url = externalUrl(router, host.siteUrl, href);
       if (url) {
         event.preventDefault();
+        const picker = currentShell()?.openPremiumPicker;
+        if (picker && /\/(?:(?:en|es|pt)\/)?(?:dashboard\/)?premium(?:[/?#]|$)/.test(url)) {
+          picker('settings_link');
+          return;
+        }
         host.openExternal(url);
       } else if (!href.startsWith('#') && (event.type === 'auxclick' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) {
         event.preventDefault();

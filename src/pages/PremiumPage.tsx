@@ -4,8 +4,10 @@
 // notsobot.api's `prompts/sections/premium.txt`, update it too when perks change.
 
 import { ArrowRight, Bot, Check, Clock, Coins, FileUp, Gamepad2, Layers, Link2, Minus, Music, Server, Store, type LucideIcon } from 'lucide-react';
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, type MouseEvent, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
+
+import { currentShell } from '@/activity/shell';
 
 import { useAuth } from '@/auth';
 import { PageHero } from '@/components/ui/PageHero';
@@ -462,6 +464,19 @@ function HowToSubscribe({ signedIn }: {signedIn: boolean}) {
 }
 
 
+function purchaseActivitySku(event: MouseEvent<HTMLAnchorElement>, sku: string, storeHref: string): void {
+  const shell = currentShell();
+  if (!shell?.startPurchase) {
+    return;
+  }
+  event.preventDefault();
+  void shell.startPurchase(sku).then((outcome) => {
+    if (outcome === 'unavailable') {
+      shell.openExternal(storeHref);
+    }
+  });
+}
+
 function TierCard({ tier, current, variables }: {tier: Tier, current: boolean, variables: CreditVariables}) {
   const { t, rich } = useI18n();
   const ai = tier.id === 'max';
@@ -496,7 +511,10 @@ function TierCard({ tier, current, variables }: {tier: Tier, current: boolean, v
         target='_blank'
         rel='noreferrer'
         className={cn('btn mt-auto w-full', (ai) ? 'btn-primary' : 'btn-secondary')}
-        onClick={() => trackStoreClick((tier.id === 'premium') ? tier.id : `premium_${tier.id}`, 'premium-tiers')}
+        onClick={(event) => {
+          trackStoreClick((tier.id === 'premium') ? tier.id : `premium_${tier.id}`, 'premium-tiers');
+          purchaseActivitySku(event, tier.sku, `${Urls.DISCORD_STORE}/${tier.sku}`);
+        }}
       >
         {(current) ? t('premium.tier.view_store') : t('premium.tier.get', {tier: tier.name})}
       </a>
@@ -555,7 +573,10 @@ function CreditPackCard({ pack }: {pack: CreditPack}) {
         target='_blank'
         rel='noreferrer'
         className='btn btn-secondary btn-sm mt-auto w-full'
-        onClick={() => trackStoreClick(`credits_${creditsLabel(pack.credits).toLowerCase()}`, 'premium-credits')}
+        onClick={(event) => {
+          trackStoreClick(`credits_${creditsLabel(pack.credits).toLowerCase()}`, 'premium-credits');
+          purchaseActivitySku(event, pack.sku, `${Urls.DISCORD_STORE}/${pack.sku}`);
+        }}
       >
         {t('premium.credits.get')}
       </a>

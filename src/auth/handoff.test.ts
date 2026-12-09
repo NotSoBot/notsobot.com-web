@@ -80,7 +80,7 @@ describe('the handoff urls', () => {
     expect(handoffStartUrl('http://localhost:5175', 'games', 'en', 'b'.repeat(43), true)).toBe(`http://localhost:5175/auth/handoff?state=${'b'.repeat(43)}&site=games&reauth=guilds`);
   });
 
-  it.each(['games', 'studio'] as const)('reads back the start url it made (%s)', (site) => {
+  it.each(['games', 'studio', 'fish', 'space'] as const)('reads back the start url it made (%s)', (site) => {
     const state = newHandoffState();
     const url = new URL(handoffStartUrl('https://notsobot.com', site, 'pt', state, true));
     expect(readHandoffLink(url.search)).toEqual({state, site, reauth: true});
@@ -94,6 +94,8 @@ describe('the handoff urls', () => {
     }
     expect(isHandoffSite('games')).toBe(true);
     expect(isHandoffSite('studio')).toBe(true);
+    expect(isHandoffSite('fish')).toBe(true);
+    expect(isHandoffSite('space')).toBe(true);
     for (const value of ['notsobot', 'Studio', '', null, undefined, 1]) {
       expect(isHandoffSite(value)).toBe(false);
     }

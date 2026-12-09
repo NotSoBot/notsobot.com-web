@@ -15,6 +15,12 @@ describe('siteForHost', () => {
     expect(siteForHost('notsostudio.com')).toEqual({site: SiteIds.STUDIO, kind: 'site'});
     expect(siteForHost('www.notsostudio.com')).toEqual({site: SiteIds.STUDIO, kind: 'site'});
     expect(siteForHost('beta.notsostudio.com')).toEqual({site: SiteIds.STUDIO, kind: 'site'});
+    expect(siteForHost('notsofish.com')).toEqual({site: SiteIds.FISH, kind: 'site'});
+    expect(siteForHost('www.notsofish.com')).toEqual({site: SiteIds.FISH, kind: 'site'});
+    expect(siteForHost('beta.notsofish.com')).toEqual({site: SiteIds.FISH, kind: 'site'});
+    expect(siteForHost('notsospace.com')).toEqual({site: SiteIds.SPACE, kind: 'site'});
+    expect(siteForHost('www.notsospace.com')).toEqual({site: SiteIds.SPACE, kind: 'site'});
+    expect(siteForHost('beta.notsospace.com')).toEqual({site: SiteIds.SPACE, kind: 'site'});
   });
 
   it('knows the dev hosts and ignores case and a trailing dot', () => {
@@ -22,8 +28,12 @@ describe('siteForHost', () => {
     expect(siteForHost('127.0.0.1')).toEqual({site: SiteIds.NOTSOBOT, kind: 'local'});
     expect(siteForHost('games.localhost')).toEqual({site: SiteIds.GAMES, kind: 'local'});
     expect(siteForHost('studio.localhost')).toEqual({site: SiteIds.STUDIO, kind: 'local'});
+    expect(siteForHost('fish.localhost')).toEqual({site: SiteIds.FISH, kind: 'local'});
+    expect(siteForHost('space.localhost')).toEqual({site: SiteIds.SPACE, kind: 'local'});
     expect(siteForHost('NotSoGames.com.')).toEqual({site: SiteIds.GAMES, kind: 'site'});
     expect(siteForHost('NotSoStudio.com.')).toEqual({site: SiteIds.STUDIO, kind: 'site'});
+    expect(siteForHost('NotSoFish.com.')).toEqual({site: SiteIds.FISH, kind: 'site'});
+    expect(siteForHost('NotSoSpace.com.')).toEqual({site: SiteIds.SPACE, kind: 'site'});
   });
 
   it('sends the short domains to their site', () => {
@@ -33,6 +43,14 @@ describe('siteForHost', () => {
     expect(siteForHost('www.notso.games')).toEqual({site: SiteIds.GAMES, kind: 'redirect'});
     expect(siteForHost('notso.studio')).toEqual({site: SiteIds.STUDIO, kind: 'redirect'});
     expect(siteForHost('www.notso.studio')).toEqual({site: SiteIds.STUDIO, kind: 'redirect'});
+    expect(siteForHost('notso.fish')).toEqual({site: SiteIds.FISH, kind: 'redirect'});
+    expect(siteForHost('www.notso.fish')).toEqual({site: SiteIds.FISH, kind: 'redirect'});
+    expect(siteForHost('notsofishing.com')).toEqual({site: SiteIds.FISH, kind: 'redirect'});
+    expect(siteForHost('www.notsofishing.com')).toEqual({site: SiteIds.FISH, kind: 'redirect'});
+    expect(siteForHost('notso.fishing')).toEqual({site: SiteIds.FISH, kind: 'redirect'});
+    expect(siteForHost('www.notso.fishing')).toEqual({site: SiteIds.FISH, kind: 'redirect'});
+    expect(siteForHost('notso.space')).toEqual({site: SiteIds.SPACE, kind: 'redirect'});
+    expect(siteForHost('www.notso.space')).toEqual({site: SiteIds.SPACE, kind: 'redirect'});
   });
 
   it('knows no other host', () => {
@@ -72,9 +90,13 @@ describe('counterpartOrigin', () => {
   it("maps a dev server to the other repo's dev server (its own port)", () => {
     expect(counterpartOrigin('http://localhost:5173', SiteIds.GAMES)).toBe('http://games.localhost:5175');
     expect(counterpartOrigin('http://localhost:5173', SiteIds.STUDIO)).toBe('http://studio.localhost:5177');
+    expect(counterpartOrigin('http://localhost:5173', SiteIds.FISH)).toBe('http://fish.localhost:5179');
+    expect(counterpartOrigin('http://localhost:5173', SiteIds.SPACE)).toBe('http://space.localhost:5181');
     expect(counterpartOrigin('http://127.0.0.1:5180', SiteIds.GAMES)).toBe('http://games.localhost:5175');
     expect(counterpartOrigin('http://games.localhost:5175', SiteIds.NOTSOBOT)).toBe('http://localhost:5173');
     expect(counterpartOrigin('http://studio.localhost:5177', SiteIds.NOTSOBOT)).toBe('http://localhost:5173');
+    expect(counterpartOrigin('http://fish.localhost:5179', SiteIds.NOTSOBOT)).toBe('http://localhost:5173');
+    expect(counterpartOrigin('http://space.localhost:5181', SiteIds.NOTSOBOT)).toBe('http://localhost:5173');
   });
 
   it('gives nothing for any other origin', () => {
@@ -112,6 +134,10 @@ describe('shareOrigin', () => {
     expect(at('https://notsobot.com', SiteIds.NOTSOBOT)).toBe('https://notso.bot');
     expect(at('https://notsostudio.com', SiteIds.STUDIO)).toBe('https://notso.studio');
     expect(at('https://notsobot.com', SiteIds.STUDIO)).toBe('https://notso.studio');
+    expect(at('https://notsofish.com', SiteIds.FISH)).toBe('https://notso.fish');
+    expect(at('https://notsobot.com', SiteIds.FISH)).toBe('https://notso.fish');
+    expect(at('https://notsospace.com', SiteIds.SPACE)).toBe('https://notso.space');
+    expect(at('https://notsobot.com', SiteIds.SPACE)).toBe('https://notso.space');
   });
 
   it('keeps beta and dev servers on their own origin', () => {

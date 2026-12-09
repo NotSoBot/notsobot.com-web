@@ -1,9 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
+import { ActivityPremiumModal } from '@/activity/ActivityPremiumModal';
+import { ACTIVITY_SHELL_VERSION, type ActivityShell } from '@/activity/shell';
 import { ModeChoice, type VoiceMusicProps } from '@/activity-games/ModeChoice';
 import type { ActivityFeed } from '@/activity-games/counts';
 import type { VoiceMusicQuickAction } from '@/activity-games/voiceMusic';
 import type { RoomMember } from '@/editor/room';
+import { setLocalVoiceSession } from '@/lib/activityVoice';
 import type { GuildMusic, GuildMusicQueueItem } from '@/lib/api/types';
 
 
@@ -116,7 +119,7 @@ function createMockGuildMusic(mode: string): GuildMusic {
 }
 
 // Dev-only interactive mock host for `/activity?mockChoice=1`
-// (`&empty=1`, `&dm=1`, `&crossServer=1`, `&notice=1`, `&count=1|2|3`, `&voice=1|idle|paused|tabletop|readonly|loading`).
+// (`&empty=1`, `&dm=1`, `&crossServer=1`, `&notice=1`, `&count=1|2|3`, `&voice=1|idle|paused|tabletop|readonly|loading`, `&premium=1`).
 export function ActivityChoiceMockApp() {
   const params = new URLSearchParams(window.location.search);
   const empty = params.get('empty') === '1';
@@ -126,9 +129,48 @@ export function ActivityChoiceMockApp() {
   const voiceMode = params.get('voice');
   const count = Number(params.get('count') ?? (empty ? 0 : 2));
   const [ clicked, setClicked ] = useState<string | null>(null);
+  const [ premiumOpen, setPremiumOpen ] = useState(() => params.get('premium') === '1');
   const [ mockMusic, setMockMusic ] = useState<GuildMusic>(() => createMockGuildMusic(voiceMode ?? '1'));
   const [ fetchedAt, setFetchedAt ] = useState(() => Date.now());
   const [ busyAction, setBusyAction ] = useState<VoiceMusicQuickAction | null>(null);
+
+  useEffect(() => {
+    setLocalVoiceSession({
+      active: true,
+      sessionId: 'mock-voice-session',
+      channelId: '1100000000000000001',
+      participants: [
+        {user_id: 'mock-100', username: 'you', global_name: 'you', avatar: null, mute: false, deaf: false, self_mute: false, self_deaf: false, self_video: false},
+        {user_id: 'mock-201', username: 'mochi', global_name: 'mochi', avatar: null, mute: false, deaf: false, self_mute: false, self_deaf: false, self_video: false},
+        {user_id: 'mock-202', username: 'beebo', global_name: 'beebo', avatar: null, mute: false, deaf: false, self_mute: true, self_deaf: false, self_video: false},
+      ],
+      speakingUserIds: ['mock-201'],
+      spatialAvailable: false,
+    });
+    const shell = {
+      version: ACTIVITY_SHELL_VERSION,
+      instanceId: 'mock-instance',
+      openExternal: (url: string) => setClicked(`external:${url}`),
+      openPremiumPicker: () => setPremiumOpen(true),
+      openUserPopout: async (userId: string) => {
+        setClicked(`popout:${userId}`);
+        return true;
+      },
+      openUserProfile: async (userId: string) => {
+        setClicked(`profile:${userId}`);
+        return true;
+      },
+      openUserContextMenu: async (userId: string) => {
+        setClicked(`context:${userId}`);
+        return true;
+      },
+    } as unknown as ActivityShell;
+    window.__nsbActivityShell = shell;
+    return () => {
+      setLocalVoiceSession(null);
+      delete window.__nsbActivityShell;
+    };
+  }, []);
 
   const feed = useMemo<ActivityFeed>(() => {
     const baseMembers: Array<RoomMember> = [
@@ -211,6 +253,18 @@ export function ActivityChoiceMockApp() {
         server={(dm) ? null : {guild: {id: '1100000000000000001', name: 'NotSoServer', icon: null}, onOpen: () => setClicked('server-settings')}}
         voiceMusic={voiceMusic}
       />
+      {(premiumOpen) ? (
+        <ActivityPremiumModal
+          onPurchase={async (skuId) => {
+            await new Promise((resolve) => window.setTimeout(resolve, 200));
+            setClicked(`purchase:${skuId}`);
+            return 'purchased';
+          }}
+          onOpenExternal={(url) => setClicked(`external:${url}`)}
+          onClose={() => setPremiumOpen(false)}
+          siteUrl='https://notsobot.com'
+        />
+      ) : null}
       {(clicked) ? (
         <div role='status' className='fixed right-3 bottom-3 rounded-lg border border-line-strong bg-surface-2 px-3 py-1.5 text-xs text-fg shadow-lg'>
           mock action: {clicked}

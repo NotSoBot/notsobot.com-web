@@ -29,7 +29,7 @@ export const HANDOFF_REAUTH_PARAM = 'reauth';
 
 // the sites that sign in through notsobot.com
 export type HandoffSite = Exclude<SiteId, typeof SiteIds.NOTSOBOT>;
-export const HANDOFF_SITES: ReadonlyArray<HandoffSite> = Object.freeze([SiteIds.GAMES, SiteIds.STUDIO]);
+export const HANDOFF_SITES: ReadonlyArray<HandoffSite> = Object.freeze([SiteIds.GAMES, SiteIds.STUDIO, SiteIds.FISH, SiteIds.SPACE]);
 
 
 interface PendingHandoff {

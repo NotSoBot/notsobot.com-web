@@ -1,4 +1,4 @@
-import type { GamesLaunch, GamesSavedPage, StudioLaunch, StudioLobbyMode, StudioSavedPage } from '@/activity/shell';
+import type { FishLaunch, FishSavedPage, GamesLaunch, GamesSavedPage, StudioLaunch, StudioLobbyMode, StudioSavedPage } from '@/activity/shell';
 
 import type { Phase } from './phase';
 
@@ -22,7 +22,9 @@ export type SavedActivityPage =
   | {kind: 'user_settings', path?: string}
   | {kind: 'games_frame', page: GamesSavedPage}
   // the studio half's page (`reportStudioPage`), handed back to it as its launch
-  | {kind: 'studio_frame', page: StudioSavedPage};
+  | {kind: 'studio_frame', page: StudioSavedPage}
+  // the fishing half's page (`reportFishPage`), handed back to it as its launch
+  | {kind: 'fish_frame', page: FishSavedPage};
 
 export interface ActivityPageScope {
   instanceId: string,
@@ -139,6 +141,20 @@ function isValidStudioSavedPage(value: unknown): value is StudioSavedPage {
   }
 }
 
+function isValidFishSavedPage(value: unknown): value is FishSavedPage {
+  if (!isRecord(value) || typeof value.screen !== 'string') {
+    return false;
+  }
+  switch (value.screen) {
+    case 'cove':
+      return true;
+    case 'room':
+      return isNonEmptyString(value.roomId) && (value.invitedOnly === undefined || typeof value.invitedOnly === 'boolean');
+    default:
+      return false;
+  }
+}
+
 function isValidSavedActivityPage(value: unknown): value is SavedActivityPage {
   if (!isRecord(value) || typeof value.kind !== 'string') {
     return false;
@@ -157,6 +173,8 @@ function isValidSavedActivityPage(value: unknown): value is SavedActivityPage {
       return isValidGamesSavedPage(value.page);
     case 'studio_frame':
       return isValidStudioSavedPage(value.page);
+    case 'fish_frame':
+      return isValidFishSavedPage(value.page);
     default:
       return false;
   }
@@ -273,9 +291,18 @@ export function initialStudioPageOf(launch: StudioLaunch): StudioSavedPage {
   }
 }
 
+export function initialFishPageOf(launch: FishLaunch): FishSavedPage {
+  switch (launch.screen) {
+    case 'cove':
+      return {screen: 'cove'};
+    case 'room':
+      return {screen: 'room', roomId: launch.roomId, ...(launch.invitedOnly ? {invitedOnly: true} : {})};
+  }
+}
+
 export function savedPageOfPhase(
   phase: Phase,
-  extras: {gamesPage?: GamesSavedPage | null, studioPage?: StudioSavedPage | null, settingsPath?: string | null} = {},
+  extras: {gamesPage?: GamesSavedPage | null, studioPage?: StudioSavedPage | null, fishPage?: FishSavedPage | null, settingsPath?: string | null} = {},
 ): SavedActivityPage | null {
   switch (phase.kind) {
     case 'loading':
@@ -295,6 +322,8 @@ export function savedPageOfPhase(
       return {kind: 'games_frame', page: extras.gamesPage ?? initialGamesPageOf(phase.launch)};
     case 'studio_frame':
       return {kind: 'studio_frame', page: extras.studioPage ?? initialStudioPageOf(phase.launch)};
+    case 'fish_frame':
+      return {kind: 'fish_frame', page: extras.fishPage ?? initialFishPageOf(phase.launch)};
   }
 }
 
@@ -319,6 +348,8 @@ export function phaseOfSavedPage(saved: SavedActivityPage, guildId: string | nul
       return {kind: 'games_frame', launch: {screen: 'restore', page: saved.page}};
     case 'studio_frame':
       return {kind: 'studio_frame', launch: saved.page};
+    case 'fish_frame':
+      return {kind: 'fish_frame', launch: saved.page};
   }
 }
 

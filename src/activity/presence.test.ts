@@ -26,6 +26,7 @@ const PHASES: {[K in Phase['kind']]: Extract<Phase, {kind: K}>} = {
   choice: {kind: 'choice'},
   games_frame: {kind: 'games_frame', launch: {screen: 'tab'}},
   studio_frame: {kind: 'studio_frame', launch: {screen: 'lobbies'}},
+  fish_frame: {kind: 'fish_frame', launch: {screen: 'cove'}},
   server_settings: {kind: 'server_settings', guildId: '100000000000000001'},
   user_settings: {kind: 'user_settings'},
 };
@@ -42,6 +43,8 @@ describe('presenceOf', () => {
     expect(presenceOf(PHASES.games_frame, music({title: 'Tavern Theme'}), translate)).toBeNull();
     expect(presenceOf(PHASES.studio_frame, null, translate)).toBeNull();
     expect(presenceOf(PHASES.studio_frame, music({title: 'Tavern Theme'}), translate)).toBeNull();
+    expect(presenceOf(PHASES.fish_frame, null, translate)).toBeNull();
+    expect(presenceOf(PHASES.fish_frame, music({title: 'Tavern Theme'}), translate)).toBeNull();
   });
 
   it('says the main menu and the settings', () => {
@@ -127,7 +130,7 @@ describe('presenceOf', () => {
   it('has a line for every screen but startup, failure and the halves, inside Discord’s lengths', () => {
     for (const screen of Object.keys(PHASE_SCREENS) as Array<keyof typeof PHASE_SCREENS>) {
       const activity = presenceOf(PHASES[screen], null, translate);
-      if (screen === 'loading' || screen === 'failed' || screen === 'games_frame' || screen === 'studio_frame') {
+      if (screen === 'loading' || screen === 'failed' || screen === 'games_frame' || screen === 'studio_frame' || screen === 'fish_frame') {
         expect(activity).toBeNull();
         continue;
       }

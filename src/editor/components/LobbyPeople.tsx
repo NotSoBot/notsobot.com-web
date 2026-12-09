@@ -1,4 +1,4 @@
-import { ChevronDown, DoorClosed, Eye, Lock, Settings2, UserX } from 'lucide-react';
+import { ChevronDown, DoorClosed, Eye, Lock, MicOff, Settings2, UserX } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 
 import { Chip } from '@/components/ui/Chip';
@@ -6,7 +6,9 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { PremiumBadge } from '@/components/ui/PremiumBadge';
 import { useDismiss } from '@/hooks/useDismiss';
 import { useI18n } from '@/i18n';
+import { useIsUserSpeaking, useVoiceParticipant } from '@/lib/activityVoice';
 import { userDefaultAvatarUrl } from '@/lib/discord';
+import { discordUserTrigger } from '@/lib/discordUser';
 import { cn } from '@/lib/utils';
 
 import { ROOM_MAX_EDITORS, type EditorRoom, type RoomMember } from '../room';
@@ -30,10 +32,12 @@ function defaultAvatarUrl(userId: string): string | null {
 }
 
 
-export function MemberAvatar({ member, className }: {member: Pick<RoomMember, 'user_id' | 'username' | 'avatar_url'>, className?: string}) {
+export function MemberAvatar({ member, className, speakingRing = true }: {member: Pick<RoomMember, 'user_id' | 'username' | 'avatar_url'>, className?: string, speakingRing?: boolean}) {
   // the urls that failed to load: a stored avatar hash goes stale once they change it (the cdn 404s), then Discord's
   // default avatar stands in, and if that fails too, their initial
   const [failed, setFailed] = useState<ReadonlyArray<string>>([]);
+  const speaking = useIsUserSpeaking(member.user_id) && speakingRing;
+  const speakingClass = (speaking) ? 'ring-2 ring-emerald-400 ring-offset-1 ring-offset-deep transition-shadow' : undefined;
   const fallback = defaultAvatarUrl(member.user_id);
   const src = [member.avatar_url, fallback].find((url): url is string => !!url && !failed.includes(url));
   if (src) {
@@ -41,13 +45,13 @@ export function MemberAvatar({ member, className }: {member: Pick<RoomMember, 'u
       <img
         src={src}
         alt=''
-        className={cn('rounded-full bg-surface object-cover', className)}
+        className={cn('rounded-full bg-surface object-cover', className, speakingClass)}
         onError={() => setFailed((urls) => [...urls, src])}
       />
     );
   }
   return (
-    <span aria-hidden className={cn('flex items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-ink', className)}>
+    <span aria-hidden className={cn('flex items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-ink', className, speakingClass)}>
       {member.username.charAt(0).toUpperCase()}
     </span>
   );
@@ -194,24 +198,14 @@ export function LobbyPeople({ editors, room, documentId, ownerId, roomName, lobb
           </div>
           <ul className='mt-1.5 flex max-h-64 flex-col gap-0.5 overflow-y-auto'>
             {editors.map((member) => (
-              <li key={member.user_id} className='flex min-h-9 items-center gap-2 rounded-md px-1.5'>
-                <MemberAvatar member={member} className='size-6 shrink-0'/>
-                <span className='min-w-0 flex-1 truncate text-sm text-fg'>{member.username}</span>
-                <PremiumBadge tier={member.premium_tier} variant='mark'/>
-                {(member.user_id === ownerId) ? <Chip tone='brand'>{t('editor.room.creator')}</Chip> : null}
-                {(member.user_id === you) ? <Chip>{t('editor.session.you')}</Chip> : null}
-                {(moderates && member.user_id !== you && member.user_id !== ownerId) ? (
-                  <button
-                    type='button'
-                    aria-label={t('editor.room.remove', {name: member.username})}
-                    title={t('editor.room.remove', {name: member.username})}
-                    onClick={() => setPanel({kind: 'remove', member, pending: false, error: null})}
-                    className='flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-danger/15 hover:text-danger-text'
-                  >
-                    <UserX aria-hidden className='size-4'/>
-                  </button>
-                ) : null}
-              </li>
+              <LobbyPersonRow
+                key={member.user_id}
+                member={member}
+                isOwner={member.user_id === ownerId}
+                isYou={member.user_id === you}
+                canRemove={moderates && member.user_id !== you && member.user_id !== ownerId}
+                onRemove={() => setPanel({kind: 'remove', member, pending: false, error: null})}
+              />
             ))}
           </ul>
           {(ownerId === you || moderates) ? (
@@ -242,5 +236,53 @@ export function LobbyPeople({ editors, room, documentId, ownerId, roomName, lobb
       ) : null}
       {dialogs}
     </div>
+  );
+}
+
+function LobbyPersonRow({ member, isOwner, isYou, canRemove, onRemove }: {
+  member: RoomMember,
+  isOwner: boolean,
+  isYou: boolean,
+  canRemove: boolean,
+  onRemove: () => void,
+}) {
+  const { t } = useI18n();
+  const trigger = discordUserTrigger(member.user_id);
+  const voice = useVoiceParticipant(member.user_id);
+  const muted = Boolean(voice?.self_mute || voice?.mute);
+  const identity = (
+    <>
+      <MemberAvatar member={member} className='size-6 shrink-0'/>
+      <span className='min-w-0 flex-1 truncate text-sm text-fg'>{member.username}</span>
+      {(muted) ? <MicOff aria-hidden className='size-3.5 shrink-0 text-subtle'/> : null}
+    </>
+  );
+  return (
+    <li className='flex min-h-9 items-center gap-2 rounded-md px-1.5'>
+      {(trigger.interactive) ? (
+        <button
+          type='button'
+          onClick={trigger.onClick}
+          onContextMenu={trigger.onContextMenu}
+          className='flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md py-1 text-left transition-colors hover:text-white'
+        >
+          {identity}
+        </button>
+      ) : identity}
+      <PremiumBadge tier={member.premium_tier} variant='mark'/>
+      {(isOwner) ? <Chip tone='brand'>{t('editor.room.creator')}</Chip> : null}
+      {(isYou) ? <Chip>{t('editor.session.you')}</Chip> : null}
+      {(canRemove) ? (
+        <button
+          type='button'
+          aria-label={t('editor.room.remove', {name: member.username})}
+          title={t('editor.room.remove', {name: member.username})}
+          onClick={onRemove}
+          className='flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-danger/15 hover:text-danger-text'
+        >
+          <UserX aria-hidden className='size-4'/>
+        </button>
+      ) : null}
+    </li>
   );
 }

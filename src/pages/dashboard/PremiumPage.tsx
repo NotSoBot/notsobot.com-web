@@ -6,6 +6,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router';
 
 import { useAuth } from '@/auth';
+import { currentShell } from '@/activity/shell';
 import { Chip } from '@/components/ui/Chip';
 import { NotSoPremiumIcon, NotSoPremiumNavIcon, PREMIUM_PILL_STYLES, premiumTierFromUser } from '@/components/ui/PremiumBadge';
 import { ExactDate } from '@/components/ui/Tooltip';
@@ -140,7 +141,14 @@ function CurrentTier({ premiumType, items }: {premiumType: number, items: Array<
             target='_blank'
             rel='noreferrer'
             className='btn btn-sm btn-primary'
-            onClick={() => trackEvent(AnalyticsEvents.STORE_CLICK, {item: 'store', place: 'dash-premium'})}
+            onClick={(event) => {
+              trackEvent(AnalyticsEvents.STORE_CLICK, {item: 'store', place: 'dash-premium'});
+              const picker = currentShell()?.openPremiumPicker;
+              if (picker) {
+                event.preventDefault();
+                picker('dashboard_premium');
+              }
+            }}
           >
             {t('premium.how.open_store')}
           </a>

@@ -344,6 +344,27 @@ describe('saveActivityPage and loadRestorableActivityPage', () => {
     expect(loadRestorableActivityPage({scope: SCOPE, stamp: STAMP, hasPendingJoin: false}, 12_000, storage)).toBeNull();
   });
 
+  it('restores every fish page, and drops a malformed fish page', () => {
+    const pages: Array<SavedActivityPage> = [
+      {kind: 'fish_frame', page: {screen: 'cove'}},
+      {kind: 'fish_frame', page: {screen: 'room', roomId: 'cove-7', invitedOnly: true}},
+    ];
+    for (const page of pages) {
+      const storage = memoryStorage();
+      saveActivityPage({scope: SCOPE, stamp: STAMP, page}, 10_000, storage);
+      expect(loadRestorableActivityPage({scope: SCOPE, stamp: STAMP, hasPendingJoin: false}, 12_000, storage)?.page).toEqual(page);
+    }
+    for (const bad of [
+      {screen: 'room', roomId: ''},
+      {screen: 'unknown'},
+      null,
+    ]) {
+      const storage = memoryStorage();
+      storage.setItem(ACTIVITY_PAGE_STORAGE_KEY, JSON.stringify([{scope: SCOPE, stamp: STAMP, page: {kind: 'fish_frame', page: bad}, savedAt: 10_000}]));
+      expect(loadRestorableActivityPage({scope: SCOPE, stamp: STAMP, hasPendingJoin: false}, 12_000, storage)).toBeNull();
+    }
+  });
+
   it('handles corrupted JSON, throwing storage, and prunes to MAX_STORED_SCOPES', () => {
     const storage = memoryStorage();
     storage.setItem(ACTIVITY_PAGE_STORAGE_KEY, '{not-json');

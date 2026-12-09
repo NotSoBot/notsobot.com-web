@@ -41,6 +41,10 @@ export const CHANGELOG: Array<ChangelogDay> = [
       {kind: 'improved', text: '**Redesigned footer & language picker**: updated the site footer into categorized columns linking NotSoBot, NotSoGames, NotSoStudio, and NotSoCompany, and replaced the native language dropdown with a custom selector.'},
       {kind: 'new', text: '**TagScript Sandbox (`/tags/sandbox`)**: test, debug, and trace TagScript code right in the browser with syntax highlighting, variable inspection, and one-click links from tag pages and the dashboard tag editor.'},
       {kind: 'improved', text: '**Tabletop Mixer seamless loops & quick-SFX soundboard**: re-baked starter music tracks for gapless looping, added 4 new battle tracks (*Arcane Duel*, *Desperate Stand*, *Skirmish Blades*, and *War Drums March*), added SFX favorites, category filters, keyboard hotkeys (`1–9`), and `/music-tabletop board` chat buttons.'},
+      {kind: 'new', text: '**Lawn Darts, Bocce, and Kubb (Viking Chess)**: 3 new outdoor lawn games are live across NotSoGames, the Discord Activity, `/games points`, and the guides in English, Spanish, and Portuguese.'},
+      {kind: 'improved', text: '**Discord Activity RPC upgrades**: added in-Activity NotSoPremium checkout modal, live voice-channel state syncing, and native Discord Activity invite and share flows across NotSoBot, NotSoGames, and NotSoStudio.'},
+      {kind: 'improved', text: '**Distinct Tag & TagScript error cards**: errors from user-created tags and custom tag commands now render with a separate **Tag Error** header and footer so they are clearly distinct from official NotSoBot command errors.'},
+      {kind: 'new', text: '**In-room player blocking & reporting**: block or report players directly from NotSoGames rooms and lobbies.'},
     ],
   },
   {

@@ -85,6 +85,12 @@ describe('joinTargets', () => {
     const [ target ] = joinTargets([member('1', {editing: 'lobby1', playing: {room_id: 'room1', game: 'letter_trail'}})], null);
     expect(joinTargetKey(target)).toBe('editor:lobby1');
   });
+
+  it('shows fishing rooms only when owner is true', () => {
+    const members = [member('1', {playing: {room_id: 'fish1', game: 'fishing'}}) as unknown as RoomMember];
+    expect(joinTargets(members, null, null, false)).toEqual([]);
+    expect(joinTargets(members, null, null, true)).toMatchObject([{kind: 'room', roomId: 'fish1', game: 'fishing'}]);
+  });
 });
 
 
@@ -124,7 +130,7 @@ describe('useActivityPresence', () => {
     const feed = new FakeFeed();
     feed.you = '9';
     const { result } = renderHook(() => useActivityPresence(feed));
-    expect(result.current).toEqual({ready: false, editing: [], playing: [], others: []});
+    expect(result.current).toEqual({ready: false, editing: [], playing: [], fishing: [], others: []});
     feed.emit({
       t: 'ready',
       user_id: '9',
@@ -133,13 +139,15 @@ describe('useActivityPresence', () => {
       members: [
         member('1', {editing: 'lobby1'}),
         member('2', {playing: {room_id: 'room1', game: 'chess'}}),
+        member('3', {playing: {room_id: 'fish1', game: 'fishing'}}) as unknown as RoomMember,
         member('9', {screen: null}),
       ],
     });
     expect(result.current.ready).toBe(true);
     expect(result.current.editing.map((m) => m.user_id)).toEqual(['1']);
-    expect(result.current.playing.map((m) => m.user_id)).toEqual(['2']);
-    expect(result.current.others.map((m) => m.user_id)).toEqual(['1', '2']);
+    expect(result.current.playing.map((m) => m.user_id)).toEqual(['2', '3']);
+    expect(result.current.fishing.map((m) => m.user_id)).toEqual(['3']);
+    expect(result.current.others.map((m) => m.user_id)).toEqual(['1', '2', '3']);
   });
 });
 

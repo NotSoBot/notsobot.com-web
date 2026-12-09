@@ -11,6 +11,7 @@ const choice = (): Phase => ({kind: 'choice'});
 const gamesFrame = (): Phase => ({kind: 'games_frame', launch: {screen: 'tab'}});
 const studioFrame = (notice?: string): Phase => ({kind: 'studio_frame', launch: {screen: 'lobbies', notice}});
 const studioEditor = (documentId = 'doc1'): Phase => ({kind: 'studio_frame', launch: {screen: 'editor', documentId, solo: false}});
+const fishFrame = (): Phase => ({kind: 'fish_frame', launch: {screen: 'cove'}});
 const serverSettings = (): Phase => ({kind: 'server_settings', guildId: '100000000000000001'});
 const userSettings = (): Phase => ({kind: 'user_settings'});
 
@@ -20,6 +21,7 @@ const BUILDERS: Record<Phase['kind'], () => Phase> = {
   choice,
   games_frame: gamesFrame,
   studio_frame: () => studioFrame(),
+  fish_frame: fishFrame,
   server_settings: serverSettings,
   user_settings: userSettings,
 };
@@ -133,6 +135,7 @@ describe('PHASE_SCREENS', () => {
     ['games_frame', 'games'],
     // the studio half says its own
     ['studio_frame', null],
+    ['fish_frame', 'games'],
     ['server_settings', null],
     ['user_settings', null],
   ])('a %s phase counts as %s on everyone\'s start screen', (kind, screen) => {

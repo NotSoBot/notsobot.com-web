@@ -16,7 +16,7 @@ export type ActivityFeed = Pick<EditorRoom, 'subscribe' | 'members' | 'you'>;
 // someone else here who's in a room the start screen can take you to: a lobby they're editing, or a game room
 export type JoinTarget =
   | {kind: 'editor', member: RoomMember, documentId: string}
-  | {kind: 'room', member: RoomMember, roomId: string, game: GameKind};
+  | {kind: 'room', member: RoomMember, roomId: string, game: GameKind | 'fishing'};
 
 // people editing media: starting an edit or in one (a lobby they're in counts too)
 export function editingMembers(members: Array<RoomMember>): Array<RoomMember> {
@@ -36,6 +36,11 @@ export function countPlaying(members: Array<RoomMember>): number {
   return playingMembers(members).length;
 }
 
+// people currently inside a Let's go Fishing!! room in this Activity instance
+export function fishingMembers(members: Array<RoomMember>): Array<RoomMember> {
+  return members.filter((member) => member.playing?.game === 'fishing');
+}
+
 // everyone else currently in this Activity instance
 export function otherMembers(members: Array<RoomMember>, you: string | null): Array<RoomMember> {
   return members.filter((member) => member.user_id !== you);
@@ -45,6 +50,7 @@ export interface ActivityPresence {
   ready: boolean,
   editing: Array<RoomMember>,
   playing: Array<RoomMember>,
+  fishing: Array<RoomMember>,
   others: Array<RoomMember>,
 }
 
@@ -53,6 +59,7 @@ function presenceSnapshot(room: ActivityFeed): ActivityPresence {
     ready: room.members.length > 0,
     editing: editingMembers(room.members),
     playing: playingMembers(room.members),
+    fishing: fishingMembers(room.members),
     others: otherMembers(room.members, room.you),
   };
 }
@@ -69,6 +76,7 @@ export function useActivityPresence(room: ActivityFeed): ActivityPresence {
           ready: true,
           editing: editingMembers(event.members),
           playing: playingMembers(event.members),
+          fishing: fishingMembers(event.members),
           others: otherMembers(event.members, you),
         });
       }
@@ -112,7 +120,7 @@ export const JOIN_TARGETS_SHOWN = 3;
 // the same room as someone already listed are left out, the busier rooms go first, a game they can't open (a newer
 // client's) is skipped. `first`: whose launch message they pressed Join on (the entry point's, its launch's
 // `joined_user_id`), their room goes first and its row is theirs
-export function joinTargets(members: Array<RoomMember>, you: string | null, first: string | null = null): Array<JoinTarget> {
+export function joinTargets(members: Array<RoomMember>, you: string | null, first: string | null = null, owner: boolean = false): Array<JoinTarget> {
   const counts = new Map<string, number>();
   const targets: Array<JoinTarget> = [];
   let firstKey: string | null = null;
@@ -121,8 +129,10 @@ export function joinTargets(members: Array<RoomMember>, you: string | null, firs
       continue;
     }
     const playing = member.playing;
+    const isFishing = Boolean(playing && playing.game === 'fishing' && owner);
     const known = (playing) ? GAMES.find((game) => game.id === playing.game) : undefined;
     const target: JoinTarget | null = (member.editing) ? {kind: 'editor', member, documentId: member.editing}
+      : (isFishing && playing) ? {kind: 'room', member, roomId: playing.room_id, game: 'fishing'}
       : (playing && known) ? {kind: 'room', member, roomId: playing.room_id, game: known.id} : null;
     if (!target) {
       continue;
@@ -158,16 +168,16 @@ export function joinTargetKey(target: JoinTarget): string {
 }
 
 // `joinTargets`, live, empty until the socket's said who's in
-export function useJoinTargets(room: ActivityFeed, first: string | null = null): Array<JoinTarget> {
-  const [ targets, setTargets ] = useState<Array<JoinTarget>>(() => joinTargets(room.members, room.you, first));
+export function useJoinTargets(room: ActivityFeed, first: string | null = null, owner: boolean = false): Array<JoinTarget> {
+  const [ targets, setTargets ] = useState<Array<JoinTarget>>(() => joinTargets(room.members, room.you, first, owner));
   useEffect(() => {
-    setTargets(joinTargets(room.members, room.you, first));
+    setTargets(joinTargets(room.members, room.you, first, owner));
     return room.subscribe((event) => {
       if (event.t === 'ready' || event.t === 'members') {
-        setTargets(joinTargets(event.members, room.you, first));
+        setTargets(joinTargets(event.members, room.you, first, owner));
       }
     });
-  }, [room, first]);
+  }, [room, first, owner]);
   return targets;
 }
 

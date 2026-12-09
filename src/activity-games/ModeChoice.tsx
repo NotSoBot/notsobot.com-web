@@ -1,5 +1,7 @@
-import { ArrowRight, Dices, DoorOpen, Gamepad2, ListMusic, Music, Pause, Play, SkipForward, UserCog, Volume2, Wand2 } from 'lucide-react';
+import { ArrowRight, Dices, DoorOpen, Fish, Gamepad2, ListMusic, Music, Pause, Play, SkipForward, Sparkles, UserCog, Volume2, Wand2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
+
+import { currentShell } from '@/activity/shell';
 
 import notSoLogo from '@/assets/logos/NotSoLogo.svg';
 import deepfryPreview from '@/assets/logos/effects/deepfry.webp';
@@ -15,6 +17,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useI18n } from '@/i18n';
 import type { GuildMusic } from '@/lib/api/types';
 import { useActivityPrefs } from '@/lib/activityPrefs';
+import { discordUserTrigger } from '@/lib/discordUser';
 import { cn, formatClock, formatNumber } from '@/lib/utils';
 import { musicEffectName } from '@/pages/dashboard/servers/musicEffects';
 
@@ -28,7 +31,7 @@ import {
   type ActivityFeed,
   type JoinTarget,
 } from './counts';
-import { gameIconOf, MORE_ROOM_GAMES_COUNT, SHOWCASE_GAMES } from './gameIcons';
+import { fishingIcon, gameIconOf, MORE_ROOM_GAMES_COUNT, SHOWCASE_GAMES } from './gameIcons';
 import { formatVoiceTrackTitle, voiceTrackElapsed, type VoiceMusicQuickAction } from './voiceMusic';
 
 
@@ -66,10 +69,12 @@ const EFFECT_SAMPLES: ReadonlyArray<EffectSample> = [
 // Activity home screen after sign-in from Discord's app launcher: directs people to edit media or play games,
 // elevates live friends in rooms (`Jump in with someone`) and call presence, folds Editor/Game rooms into each mode
 // portal, and tucks personal/server settings into a compact utility bar at the bottom.
-export function ModeChoice({ room, onEdit, onGame, onRooms, onJoin, first, lobbyCount = 0, onYourSettings, server, voiceMusic, notice }: {
+export function ModeChoice({ room, onEdit, onGame, onFish, owner = false, onRooms, onJoin, first, lobbyCount = 0, onYourSettings, server, voiceMusic, notice }: {
   room: ActivityFeed,
   onEdit: () => void,
   onGame: () => void,
+  onFish?: () => void,
+  owner?: boolean,
   onRooms?: {editor: () => void, games: () => void} | null,
   onJoin?: ((target: JoinTarget) => Promise<void> | void) | null,
   first?: string | null,
@@ -81,7 +86,7 @@ export function ModeChoice({ room, onEdit, onGame, onRooms, onJoin, first, lobby
 }) {
   const { t, plural } = useI18n();
   const presence = useActivityPresence(room);
-  const targets = useJoinTargets(room, first ?? null).slice(0, JOIN_TARGETS_SHOWN);
+  const targets = useJoinTargets(room, first ?? null, owner).slice(0, JOIN_TARGETS_SHOWN);
   const prefs = useActivityPrefs();
   const osReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const reducedMotion = prefs.lessMotion || osReducedMotion;
@@ -90,6 +95,8 @@ export function ModeChoice({ room, onEdit, onGame, onRooms, onJoin, first, lobby
   const effectSrc = (reducedMotion && activeEffect.stillSrc) ? activeEffect.stillSrc : activeEffect.src;
   const editHeadingId = useId();
   const gamesHeadingId = useId();
+  const fishHeadingId = useId();
+  const openPremiumPicker = currentShell()?.openPremiumPicker;
 
   return (
     <div className='mx-auto flex min-h-[var(--editor-height,100dvh)] w-full max-w-4xl flex-col justify-center gap-3.5 px-4 py-4 sm:gap-5 sm:px-6 sm:py-8'>
@@ -287,6 +294,61 @@ export function ModeChoice({ room, onEdit, onGame, onRooms, onJoin, first, lobby
         </article>
       </main>
 
+      {(onFish) ? (
+        <section
+          aria-labelledby={fishHeadingId}
+          data-fishing-card=''
+          className='flex flex-col gap-3 rounded-2xl border border-[#2c88a8]/55 bg-gradient-to-r from-[#132533] via-surface to-surface p-3.5 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.05)] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-4'
+        >
+          <div className='flex min-w-0 items-center gap-3.5 sm:gap-4'>
+            <img
+              src={fishingIcon}
+              alt=''
+              width={56}
+              height={56}
+              draggable={false}
+              className='size-12 shrink-0 rounded-2xl shadow-[0_4px_12px_rgb(0_0_0_/_0.45)] ring-1 ring-[#2c88a8]/45 sm:size-14'
+            />
+            <div className='min-w-0 flex-1'>
+              <div className='flex flex-wrap items-center gap-2'>
+                <h2 id={fishHeadingId} className='font-display text-lg font-semibold text-white sm:text-xl'>
+                  {t('games.choice.fishing_title')}
+                </h2>
+                <span className='rounded-full border border-[#2c88a8]/60 bg-[#2c88a8]/20 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-[#7bc2eb]'>
+                  {t('games.choice.fishing_badge')}
+                </span>
+              </div>
+              <p className='mt-0.5 text-xs leading-relaxed text-muted sm:text-sm'>
+                {t('games.choice.fishing_description')}
+              </p>
+              {(presence.ready && presence.fishing.length > 0) ? (
+                <div className='mt-1.5 flex items-center gap-2 text-xs font-medium text-success-text'>
+                  <MemberFaces members={presence.fishing} size='size-5' ring='border-surface'/>
+                  <span className='inline-flex items-center gap-1.5 truncate'>
+                    <span aria-hidden className='size-1.5 shrink-0 rounded-full bg-success'/>
+                    {plural('games.choice.fishing_playing', presence.fishing.length)}
+                  </span>
+                </div>
+              ) : (
+                <p className='mt-1 flex items-center gap-1.5 text-xs font-medium text-[#7bc2eb]/90'>
+                  <Fish aria-hidden className='size-3.5 shrink-0'/>
+                  <span className='truncate'>{t('games.choice.fishing_idle')}</span>
+                </p>
+              )}
+            </div>
+          </div>
+          <button
+            type='button'
+            onClick={onFish}
+            className='btn min-h-11 shrink-0 border border-[#2c88a8]/70 bg-[#2c88a8] text-white hover:bg-[#359abd] active:bg-[#23718d] sm:px-5 whitespace-nowrap'
+          >
+            <Fish aria-hidden className='size-4'/>
+            <span>{t('games.choice.fishing_cta')}</span>
+            <ArrowRight aria-hidden className='size-4'/>
+          </button>
+        </section>
+      ) : null}
+
       <footer className='flex flex-wrap items-center justify-center gap-2 empty:hidden'>
         {(onYourSettings) ? (
           <button
@@ -308,6 +370,16 @@ export function ModeChoice({ room, onEdit, onGame, onRooms, onJoin, first, lobby
             <span>{t('activity.server.title')}</span>
             <span className='max-w-36 truncate text-xs text-subtle'>· {server.guild.name}</span>
             <PremiumBadge tier={server.guild.premium_tier} variant='mark'/>
+          </button>
+        ) : null}
+        {(openPremiumPicker) ? (
+          <button
+            type='button'
+            onClick={() => openPremiumPicker('mode_choice')}
+            className='inline-flex min-h-10 items-center gap-2 rounded-xl border border-warning/35 bg-surface px-3.5 py-2 text-sm font-medium text-warning-text transition-colors hover:border-warning/60 hover:bg-surface-2 active:bg-surface-3 cursor-pointer'
+          >
+            <Sparkles aria-hidden className='size-4'/>
+            <span>{t('dash.nav.premium')}</span>
           </button>
         ) : null}
       </footer>
@@ -352,7 +424,11 @@ function JoinRows({ targets, onJoin }: {targets: Array<JoinTarget>, onJoin: (tar
         {targets.map((target) => {
           const key = joinTargetKey(target);
           const gameIcon = (target.kind === 'room') ? gameIconOf(target.game) : null;
-          const what = (target.kind === 'editor') ? t('games.choice.join_editing') : t('games.choice.join_playing', {game: t(gameInfo(target.game).title)});
+          const gameTitle = (target.kind === 'room')
+            ? t((target.game === 'fishing') ? 'games.choice.fishing_title' : gameInfo(target.game).title)
+            : '';
+          const what = (target.kind === 'editor') ? t('games.choice.join_editing') : t('games.choice.join_playing', {game: gameTitle});
+          const userTrigger = discordUserTrigger(target.member.user_id, {stopPropagation: true});
           return (
             <li
               key={key}
@@ -360,7 +436,19 @@ function JoinRows({ targets, onJoin }: {targets: Array<JoinTarget>, onJoin: (tar
               data-state={(joining === key) ? 'joining' : 'idle'}
               className='flex items-center gap-2.5 bg-surface px-3 py-2 sm:gap-3 sm:py-2.5'
             >
-              <MemberAvatar member={target.member} className='size-8 shrink-0 ring-1 ring-line-strong sm:size-9'/>
+              {(userTrigger.interactive) ? (
+                <button
+                  type='button'
+                  onClick={userTrigger.onClick}
+                  onContextMenu={userTrigger.onContextMenu}
+                  aria-label={target.member.username}
+                  className='shrink-0 cursor-pointer rounded-full'
+                >
+                  <MemberAvatar member={target.member} className='size-8 ring-1 ring-line-strong sm:size-9'/>
+                </button>
+              ) : (
+                <MemberAvatar member={target.member} className='size-8 shrink-0 ring-1 ring-line-strong sm:size-9'/>
+              )}
               <span className='flex min-w-0 flex-1 flex-col'>
                 <span className='flex min-w-0 items-center gap-1'>
                   <span className='truncate text-sm font-semibold text-white'>{target.member.username}</span>

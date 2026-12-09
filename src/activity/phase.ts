@@ -1,4 +1,4 @@
-import type { GamesLaunch, StudioLaunch } from '@/activity/shell';
+import type { FishLaunch, GamesLaunch, StudioLaunch } from '@/activity/shell';
 import type { RoomScreen } from '@/editor/room';
 import type { ServerTab } from '@/pages/dashboard/servers/guildMeta';
 
@@ -31,6 +31,8 @@ export type Phase =
   // the studio half (notsostudio.com's, ./shell.ts): an iframe at /studio/ with the editor's room list, its start screen
   // and the editor, the same way. `launch`: what it opens on, handed over once (`takeStudioLaunch`)
   | {kind: 'studio_frame', launch: StudioLaunch}
+  // the fishing half (notsofish.com's, ./shell.ts): an iframe at /fish/ with Stillwater Cove and room invites
+  | {kind: 'fish_frame', launch: FishLaunch}
   // the server's dashboard pages and your own, from the mode choice (src/activity-games/server and user)
   | {kind: 'server_settings', guildId: string, initialTab?: ServerTab, initialMusicView?: 'queue' | 'tabletop' | 'library', initialPath?: string}
   | {kind: 'user_settings', initialPath?: string};
@@ -44,6 +46,7 @@ export const PHASE_SCREENS: Record<Phase['kind'], RoomScreen | null> = {
   choice: null,
   games_frame: 'games',
   studio_frame: null,
+  fish_frame: 'games',
   server_settings: null,
   user_settings: null,
 };

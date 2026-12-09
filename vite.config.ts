@@ -73,6 +73,7 @@ export default defineConfig(({ command, mode }) => {
   // serving notsostudio.com-web's built Activity page under `/activity`, its bundles under `/activity/assets/`), only
   // when it's set. Without it `/studio/` is this site's own page (the shell's "missing mapping" notice)
   const studioHalfProxyTarget = env.VITE_DEV_STUDIO_HALF_PROXY || null;
+  const fishHalfProxyTarget = env.VITE_DEV_FISH_HALF_PROXY || null;
   // `entryIconFiles`, worked out once per build (the module graph is complete by the time chunks are made)
   let activityIcons: Set<string> | null = null;
   const stripApiPrefix = !env.VITE_DEV_API_PROXY;
@@ -95,6 +96,9 @@ export default defineConfig(({ command, mode }) => {
             runWorkerFirst.push('!/@*', '!/src/*', '!/node_modules/*', '!/api', '!/api/*', '!/studio-api', '!/studio-api/*');
             if (studioHalfProxyTarget) {
               runWorkerFirst.push('!/studio/*');
+            }
+            if (fishHalfProxyTarget) {
+              runWorkerFirst.push('!/fish/*');
             }
           }
         } : undefined,
@@ -128,6 +132,15 @@ export default defineConfig(({ command, mode }) => {
             changeOrigin: true,
             secure: true,
             rewrite: (path: string) => path.replace(/^\/studio\//, '/activity/'),
+          },
+        } : {}),
+        ...((fishHalfProxyTarget) ? {
+          '/fish/': {
+            target: fishHalfProxyTarget,
+            changeOrigin: true,
+            secure: true,
+            ws: true,
+            rewrite: (path: string) => path.replace(/^\/fish\//, '/activity/'),
           },
         } : {}),
       },

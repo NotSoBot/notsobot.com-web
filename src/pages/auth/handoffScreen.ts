@@ -67,11 +67,15 @@ export function handoffLoginOptions(reauth: boolean): LoginOptions | undefined {
 export const HANDOFF_SITE_NAMES: Readonly<Record<HandoffSite, string>> = Object.freeze({
   [SiteIds.GAMES]: 'NotSoGames',
   [SiteIds.STUDIO]: 'NotSoStudio',
+  [SiteIds.FISH]: 'NotSoFishing',
+  [SiteIds.SPACE]: 'NotSoSpace',
 });
 
 export const HANDOFF_LOGIN_PLACES: Readonly<Record<HandoffSite, LoginPlace>> = Object.freeze({
   [SiteIds.GAMES]: 'notsogames',
   [SiteIds.STUDIO]: 'notsostudio',
+  [SiteIds.FISH]: 'notsofish',
+  [SiteIds.SPACE]: 'notsospace',
 });
 
 

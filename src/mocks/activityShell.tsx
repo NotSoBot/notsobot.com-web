@@ -2,7 +2,8 @@ import type { DiscordSDK } from '@discord/embedded-app-sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ModeChoice } from '@/activity-games/ModeChoice';
-import { StudioFrame } from '@/activity/ActivityShell';
+import { FishFrame, StudioFrame } from '@/activity/ActivityShell';
+import { createFishContract } from '@/activity/fishContract';
 import { KeptFrame, useKeptFrame } from '@/activity/keptFrame';
 import { studioEditLaunch } from '@/activity/launch';
 import type { Phase } from '@/activity/phase';
@@ -25,12 +26,16 @@ const MEMBERS: Array<RoomMember> = [
 export function ActivityShellMockApp() {
   const params = new URLSearchParams(window.location.search);
   const hasLobbies = params.get('lobbies') === '1';
+  const owner = params.get('owner') === '1';
   const [ phase, setPhase ] = useState<Phase>({kind: 'choice'});
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
   const [ studioFrame ] = useState(() => new KeptFrame(5 * 60 * 1000));
+  const [ fishFrame ] = useState(() => new KeptFrame(5 * 60 * 1000));
   const onStudio = phase.kind === 'studio_frame';
+  const onFish = phase.kind === 'fish_frame';
   const studioMounted = useKeptFrame(studioFrame, onStudio);
+  const fishMounted = useKeptFrame(fishFrame, onFish);
   const [ log, setLog ] = useState<Array<string>>([]);
 
   const room = useMemo(() => {
@@ -48,20 +53,27 @@ export function ActivityShellMockApp() {
       subscribe: async () => undefined,
       unsubscribe: async () => undefined,
     } as unknown as DiscordSDK;
+    const taken = new WeakSet<Phase>();
     const studio = createStudioContract({
       phase: () => phaseRef.current,
-      taken: new WeakSet(),
+      taken,
       setPhase,
       savePage: (page) => note(`reportStudioPage ${JSON.stringify(page)}`),
       sdk,
       lobbies: () => [],
+    });
+    const fish = createFishContract({
+      phase: () => phaseRef.current,
+      taken,
+      setPhase,
+      savePage: (page) => note(`reportFishPage ${JSON.stringify(page)}`),
     });
     const shell: ActivityShell = {
       version: ACTIVITY_SHELL_VERSION,
       sdk,
       instanceId: 'mock-instance',
       guildId: '1100000000000000001',
-      owner: false,
+      owner,
       locales: null,
       token: () => 'mock-token',
       room,
@@ -71,12 +83,14 @@ export function ActivityShellMockApp() {
       takeLaunch: () => null,
       back: (notice) => setPhase({kind: 'choice', notice}),
       onShown: (listener) => {
-        studioFrame.shownListeners.add(listener);
+        const bucket = (phaseRef.current.kind === 'fish_frame') ? fishFrame.shownListeners : studioFrame.shownListeners;
+        bucket.add(listener);
         return () => {
-          studioFrame.shownListeners.delete(listener);
+          bucket.delete(listener);
         };
       },
       ...studio.contract,
+      ...fish.contract,
       takeStudioLaunch: () => {
         const launch = studio.contract.takeStudioLaunch();
         note(`takeStudioLaunch ${JSON.stringify(launch)}`);
@@ -86,9 +100,10 @@ export function ActivityShellMockApp() {
     window.__nsbActivityShell = shell;
     return () => {
       studio.clear();
+      fish.clear();
       delete window.__nsbActivityShell;
     };
-  }, [room, studioFrame]);
+  }, [room, studioFrame, fishFrame, owner]);
 
   return (
     <div className='contents' data-state={phase.kind}>
@@ -96,9 +111,11 @@ export function ActivityShellMockApp() {
         <ModeChoice
           room={room}
           notice={phase.notice}
+          owner={owner}
           lobbyCount={(hasLobbies) ? 1 : 0}
           onEdit={() => setPhase({kind: 'studio_frame', launch: studioEditLaunch(hasLobbies)})}
           onGame={() => setLog((current) => [...current.slice(-5), 'games (not in this mock)'])}
+          onFish={(owner) ? () => setPhase({kind: 'fish_frame', launch: {screen: 'cove'}}) : undefined}
           onRooms={{
             editor: () => setPhase({kind: 'studio_frame', launch: {screen: 'lobbies'}}),
             games: () => setLog((current) => [...current.slice(-5), 'game rooms (not in this mock)']),
@@ -106,6 +123,7 @@ export function ActivityShellMockApp() {
         />
       ) : null}
       {(studioMounted) ? <StudioFrame shown={onStudio} frameRef={() => undefined}/> : null}
+      {(fishMounted) ? <FishFrame shown={onFish} frameRef={() => undefined}/> : null}
       {(log.length) ? (
         <div role='status' data-mock-log className='pointer-events-none fixed right-3 bottom-3 z-50 max-w-[90vw] rounded-lg border border-line-strong bg-surface-2/95 px-3 py-1.5 font-mono text-[11px] text-fg shadow-lg'>
           {log.map((line, index) => <div key={index} className='truncate'>{line}</div>)}

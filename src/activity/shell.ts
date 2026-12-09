@@ -24,6 +24,8 @@ export const GAMES_HALF_PATH = '/games/';
 // the studio half's path in the Activity (the URL mapping `/studio`), with the shell's query after it (the studio half
 // reads Discord's `surface` from it: an App Channel's frame shares a render through `shareContent`)
 export const STUDIO_HALF_PATH = '/studio/';
+// the fishing half's path in the Activity (the URL mapping `/fish` -> notsofish.com/activity)
+export const FISH_HALF_PATH = '/fish/';
 
 export interface PromoLaunchNotice {
   status: 'claimed' | 'already_claimed' | 'expired' | 'invalid',
@@ -90,6 +92,16 @@ export type StudioLaunch =
   // launch's (`edit_media`, `edit_avatar`: the dialog's wording). `template`: `/editor template:`'s code when the launch
   // had both
   | {screen: 'media', url: string, surface: string | null, template?: string};
+
+// a page inside the fishing half saved and restored across Discord pop-outs / reloads
+export type FishSavedPage =
+  | {screen: 'cove'}
+  | {screen: 'room', roomId: string, invitedOnly?: boolean};
+
+// what the fishing half opens on, handed over once by the shell
+export type FishLaunch =
+  | {screen: 'cove'}
+  | {screen: 'room', roomId: string, invitedOnly?: boolean};
 
 // Discord's `SHARE_CONTENT` (an App Channel's share dialog, the render attached: notsobot.com-web's shareContent.ts): its
 // answer comes back as a window message to the shell's page, so the shell sends it and the studio half calls this
@@ -169,6 +181,58 @@ export interface ActivitySignal<T> {
   subscribe: (listener: () => void) => () => void,
 }
 
+export interface DiscordEnvState {
+  baseTheme: 'dark' | 'darker' | 'midnight' | 'light',
+  customTheme: {
+    classNames: ReadonlyArray<string>,
+    variables: Readonly<Record<string, string>>,
+  } | null,
+  uiDensity: string,
+  messageDisplayCompact: boolean,
+  fontScale: number,
+  reducedMotion: boolean,
+  highContrast: boolean,
+  forcedColors: boolean,
+  underlineLinks: boolean,
+  formFactor: string,
+  hidePersonalInformation: boolean,
+}
+
+export interface DiscordContext {
+  surface: {
+    type: number,
+    channel_id?: string,
+    guild_id?: string,
+  },
+  launch: {
+    custom_id?: string,
+    referrer_id?: string,
+    interaction_id?: string,
+  },
+  platform: string,
+}
+
+export interface ActivityVoiceParticipant {
+  user_id: string,
+  username: string,
+  global_name: string | null,
+  avatar: string | null,
+  mute: boolean,
+  deaf: boolean,
+  self_mute: boolean,
+  self_deaf: boolean,
+  self_video: boolean,
+}
+
+export interface ActivityVoiceSessionState {
+  active: boolean,
+  sessionId: string | null,
+  channelId: string | null,
+  participants: ReadonlyArray<ActivityVoiceParticipant>,
+  speakingUserIds: ReadonlyArray<string>,
+  spatialAvailable: boolean,
+}
+
 export interface ActivityShell {
   version: typeof ACTIVITY_SHELL_VERSION,
   // Discord's: the shell's one connection. Commands that may need the consent screen go through `withSdkAuth`
@@ -189,6 +253,8 @@ export interface ActivityShell {
   room: EditorRoom,
   // runs a Discord command, once more after Discord's consent screen when it was turned away for want of it
   withSdkAuth: <T>(command: () => Promise<T>) => Promise<T>,
+  // whether the Discord SDK has already completed OAuth `authenticate` on this connection (without prompting)
+  isSdkAuthenticated?: () => boolean,
   // authorizes & authenticates the Discord SDK if needed and returns the Discord bearer token (for Quick Links / media share)
   ensureAccessToken?: () => Promise<string>,
   // a link out of the Activity (Discord's own "leaving Discord" prompt)
@@ -222,6 +288,23 @@ export interface ActivityShell {
   },
   // hardware acceleration status from encourageHardwareAcceleration(). Optional: added within version 1
   hardwareAcceleration?: ActivitySignal<boolean | null>,
+  // Discord client environment preferences (DISCORD_ENV_UPDATE). Optional: added within version 1
+  discordEnv?: ActivitySignal<DiscordEnvState | null>,
+  // Canonical surface & launch attribution from Discord's GET_CONTEXT RPC. Optional: added within version 1
+  discordContext?: ActivitySignal<DiscordContext | null>,
+  // Live voice channel participants & speaking state for Frame-backed voice sessions. Optional: added within version 1
+  voiceSession?: ActivitySignal<ActivityVoiceSessionState>,
+  // Native Discord user popout/profile/context-menu triggers (zero OAuth, Frame-backed). Optional: added within version 1
+  openUserPopout?: (userId: string, point: {x: number, y: number}) => Promise<boolean>,
+  openUserProfile?: (userId: string) => Promise<boolean>,
+  openUserContextMenu?: (userId: string, point: {x: number, y: number}) => Promise<boolean>,
+  // Native Discord invite modal (called only when `isSdkAuthenticated()` is true). Optional: added within version 1
+  openInviteDialog?: () => Promise<boolean>,
+  // Native Discord image picker/upload (prompts OAuth on demand via `withSdkAuth`). Optional: added within version 1
+  initiateImageUpload?: () => Promise<string | null>,
+  // Direct Discord In-App Purchase modal (`START_PURCHASE`) and shell tier picker. Optional: added within version 1
+  startPurchase?: (skuId: string) => Promise<'purchased' | 'cancelled' | 'unavailable'>,
+  openPremiumPicker?: (source?: string) => void,
   // the games half's current page, saved for restoring after a Discord pop-out / reload. Optional: added within version 1
   reportPage?: (page: GamesSavedPage) => void,
 
@@ -243,6 +326,11 @@ export interface ActivityShell {
   // the room list as the socket last said (its `ready`, less the rooms closed or deleted since), what the studio half's
   // room list shows while it asks for the current one. A shell without it: the room list starts empty and asking
   lobbies?: () => ReadonlyArray<ShellLobby>,
+
+  // THE FISHING HALF'S (optional: added within version 1 for notsofish.com/activity at `/fish/`)
+  takeFishLaunch?: () => FishLaunch | null,
+  onFishLaunch?: (listener: (launch: FishLaunch) => void) => () => void,
+  reportFishPage?: (page: FishSavedPage) => void,
 }
 
 declare global {

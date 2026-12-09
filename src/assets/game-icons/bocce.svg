@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <filter id="s" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.38"/>
+    </filter>
+    <clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#6d5a34"/>
+    <!-- Mowed lawn borders flanking oak-framed crushed gravel court -->
+    <rect x="0" y="0" width="76" height="512" fill="#2a5334"/>
+    <rect x="436" y="0" width="76" height="512" fill="#2a5334"/>
+    <rect x="76" y="0" width="24" height="512" fill="#734f30"/>
+    <rect x="412" y="0" width="24" height="512" fill="#734f30"/>
+    <rect x="100" y="0" width="312" height="512" fill="#bfa886"/>
+    <!-- Subtle gravel flecks & back dead-line chalk -->
+    <line x1="100" y1="120" x2="412" y2="120" stroke="#f2ede2" stroke-width="5" stroke-dasharray="14 10" opacity="0.72"/>
+    <line x1="100" y1="392" x2="412" y2="392" stroke="#f2ede2" stroke-width="6" opacity="0.65"/>
+    <!-- Bone-ivory Pallino with crown pip -->
+    <circle cx="256" cy="214" r="30" fill="#f2ead8" filter="url(#s)"/>
+    <circle cx="256" cy="214" r="7" fill="#734f30"/>
+    <!-- Dotted measurement lines -->
+    <line x1="256" y1="214" x2="188" y2="310" stroke="#e3c987" stroke-width="4" stroke-dasharray="8 7" opacity="0.88"/>
+    <line x1="256" y1="214" x2="340" y2="278" stroke="#e3c987" stroke-width="4" stroke-dasharray="8 7" opacity="0.88"/>
+    <!-- Side 0 Bocce ball: double equatorial rings -->
+    <g transform="translate(188 310)" filter="url(#s)">
+      <circle r="54" fill="#b84a3c"/>
+      <path d="M-50 -10 Q0 8 50 -10 M-50 10 Q0 28 50 10" fill="none" stroke="#f4ede0" stroke-width="5.5" stroke-linecap="round"/>
+    </g>
+    <!-- Side 1 Bocce ball: carved chevron groove -->
+    <g transform="translate(340 278)" filter="url(#s)">
+      <circle r="52" fill="#3264bd"/>
+      <path d="M-46 -6 L-22 14 L0 -6 L22 14 L46 -6" fill="none" stroke="#f4ede0" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

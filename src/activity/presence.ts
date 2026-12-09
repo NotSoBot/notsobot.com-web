@@ -113,6 +113,7 @@ export function presenceOf(phase: Phase, status: PipStatus, t: Translate): Prese
     case 'failed':
     case 'games_frame':
     case 'studio_frame':
+    case 'fish_frame':
       return null;
     case 'choice':
       return {type: 0, details: t('editor.presence.main_menu'), state: t('editor.presence.choosing')};

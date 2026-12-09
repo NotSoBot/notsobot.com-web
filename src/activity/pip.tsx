@@ -1,4 +1,4 @@
-import { Dices, Flag, LetterText, Music, Settings, Terminal, Wand2 } from 'lucide-react';
+import { Dices, Fish, Flag, LetterText, Music, Settings, Terminal, Wand2 } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import notSoLogo from '@/assets/logos/NotSoLogo.svg';
@@ -13,6 +13,11 @@ import type { Phase } from './phase';
 // as a tile in a call's grid. The page at that size is a cut-off corner of the full one, so the Activity shows this
 // instead: what they're in and the one thing worth glancing at (the edit's preview, the game's round and their score).
 // The full page stays mounted underneath (sockets, edits, timers carry on), Discord brings it back when they click in
+//
+// TODO(set-config): `sdk.commands.setConfig({ use_interactive_pip: true })` (requires `authenticate`) lets pointer
+// clicks pass into the PiP iframe instead of expanding back to full view. Keep `false` for Games and Studio so tapping
+// PiP returns straight to the round/edit, and consider toggling `true` only if interactive Music/Tabletop Mixer
+// transport buttons are added to PiP later.
 
 
 // the room it's in, for their Discord profile's line (./presence): its name (null for an unnamed one), a password
@@ -313,6 +318,13 @@ function fallbackForPhase(phase: Phase | undefined, t: ReturnType<typeof useI18n
         state: 'hub',
         visual: <Terminal aria-hidden className='size-9 text-brand-text'/>,
         title: t('editor.presence.games'),
+        subtitle: t('editor.pip.idle'),
+      };
+    case 'fish_frame':
+      return {
+        state: 'hub',
+        visual: <Fish aria-hidden className='size-9 text-brand-text'/>,
+        title: t('games.choice.fishing_title'),
         subtitle: t('editor.pip.idle'),
       };
     default:
