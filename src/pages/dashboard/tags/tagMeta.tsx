@@ -64,15 +64,30 @@ export interface TagLocation {
   label: string,
   // the server/channel id, when there is one worth showing
   id: string | null,
+  discordGuildId?: string | null,
   // false when the name is just the kind (e.g. a server the dashboard can't name)
   named: boolean,
 }
 
 export function tagLocation(
-  tag: Pick<Tag, 'server_id' | 'guild_id'>,
+  tag: Pick<Tag, 'community_id' | 'discord_guild_id' | 'guild_id' | 'server_id'>,
   user: Pick<UserMe, 'id' | 'channel_id'> | null,
   guildNames?: Map<string, string>,
 ): TagLocation {
+  if (tag.community_id !== undefined) {
+    if (tag.community_id) {
+      const name = guildNames?.get(tag.community_id);
+      return {
+        kind: 'server',
+        icon: Server,
+        label: name ?? translate('dtags.location.server'),
+        id: tag.community_id,
+        discordGuildId: tag.discord_guild_id ?? null,
+        named: !!name,
+      };
+    }
+    return {kind: 'personal', icon: User, label: translate('dtags.location.personal'), id: null, named: false};
+  }
   const serverId = tag.server_id;
   if (!serverId) {
     return {kind: 'global', icon: Globe, label: translate('dtags.location.global'), id: null, named: false};
@@ -82,7 +97,14 @@ export function tagLocation(
   }
   if (tag.guild_id && serverId === tag.guild_id) {
     const name = guildNames?.get(serverId);
-    return {kind: 'server', icon: Server, label: name ?? translate('dtags.location.server'), id: serverId, named: !!name};
+    return {
+      kind: 'server',
+      icon: Server,
+      label: name ?? translate('dtags.location.server'),
+      id: serverId,
+      discordGuildId: tag.discord_guild_id ?? serverId,
+      named: !!name,
+    };
   }
   if (user?.channel_id && serverId === user.channel_id) {
     return {kind: 'dm', icon: MessageCircle, label: translate('dtags.location.dm'), id: serverId, named: false};
@@ -100,7 +122,10 @@ export function tagDiscordUrl(location: TagLocation): string | undefined {
   if (!location.id) {
     return undefined;
   }
-  return (location.kind === 'server') ? discordGuildUrl(location.id) : discordDmUrl(location.id);
+  if (location.kind === 'server') {
+    return (location.discordGuildId) ? discordGuildUrl(location.discordGuildId) : undefined;
+  }
+  return discordDmUrl(location.id);
 }
 
 // "Cool Gamers Club (1100…)", "your DM with NotSoBot", "a group DM (1300…)"

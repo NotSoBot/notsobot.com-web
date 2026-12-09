@@ -36,7 +36,7 @@ export const DASHBOARD_SECTIONS: ReadonlyArray<Section> = [
   {to: Routes.DASHBOARD_APPLICATIONS, label: 'dash.nav.applications', icon: Blocks, color: '#3ba55c'},
   {to: Routes.DASHBOARD_COMMANDS, label: 'dash.nav.commands', icon: SquareTerminal, color: '#cfb172'},
   {to: Routes.DASHBOARD_PREMIUM, label: 'dash.nav.premium', icon: NotSoPremiumNavIcon, color: '#f0b232'},
-  {to: Routes.DASHBOARD_SERVERS, label: 'dash.nav.servers', icon: Server, color: '#faa81a'},
+  {to: Routes.DASHBOARD_COMMUNITIES, label: 'dash.nav.servers', icon: Server, color: '#faa81a'},
   {to: Routes.DASHBOARD_SETTINGS, label: 'dash.nav.settings', icon: Settings, color: '#00b0f4'},
 ];
 
@@ -57,7 +57,7 @@ export const ADMIN_SECTIONS: ReadonlyArray<Section> = [
   {to: Routes.DASHBOARD_ADMIN_APPLICATIONS, label: 'Applications', icon: Blocks, color: '#3ba55c'},
   {to: Routes.DASHBOARD_ADMIN_FLAGS, label: 'Content Flags', icon: Flag, color: '#ed4245'},
   {to: Routes.DASHBOARD_ADMIN_REPORTS, label: 'Reports', icon: Inbox, color: '#faa81a'},
-  {to: Routes.DASHBOARD_ADMIN_SERVERS, label: 'Servers', icon: Server, color: '#faa81a'},
+  {to: Routes.DASHBOARD_ADMIN_COMMUNITIES, label: 'Servers', icon: Server, color: '#faa81a'},
   {
     to: Routes.DASHBOARD_ADMIN_TAGS,
     label: 'Tags',
@@ -96,8 +96,9 @@ export function DashboardLayout() {
   // reports with something from staff they haven't seen, as a badge on Reports
   const unreadReports = useMeReportsUnreadQuery();
   const contentBadges = {[Routes.DASHBOARD_REPORTS]: unreadReports.data?.count ?? 0};
-  // inside one of your servers the sidebar is that server's pages instead, so there's only ever one menu
-  const serverMatch = useMatch({path: Routes.DASHBOARD_SERVER, end: false});
+  // inside one of your communities the sidebar is that community's pages instead, so there's only ever one menu
+  const serverMatch = useMatch({path: Routes.DASHBOARD_COMMUNITY, end: false});
+  const activeCommunityId = serverMatch?.params.communityId;
 
   return (
     <ToastProvider>
@@ -111,8 +112,8 @@ export function DashboardLayout() {
             aria-label={t('dash.label')}
             className='lg:sticky lg:top-24 lg:-mr-2 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:pr-2 lg:pb-2 lg:[scrollbar-width:thin]'
           >
-            {(serverMatch?.params.guildId) ? (
-              <ServerSidebar guildId={serverMatch.params.guildId}/>
+            {(activeCommunityId) ? (
+              <ServerSidebar guildId={activeCommunityId}/>
             ) : (
               <>
                 {(user) ? (
@@ -161,7 +162,7 @@ function ServerSidebar({ guildId }: {guildId: string}) {
   const { data: guild } = useMeGuildQuery(guildId);
   return (
     <>
-      <Link to={Routes.DASHBOARD_SERVERS} className='mb-3 inline-flex items-center gap-1.5 px-1 text-sm text-muted hover:text-white lg:mb-4'>
+      <Link to={Routes.DASHBOARD_COMMUNITIES} className='mb-3 inline-flex items-center gap-1.5 px-1 text-sm text-muted hover:text-white lg:mb-4'>
         <ArrowLeft aria-hidden className='size-4'/>
         {t('dash.all_servers')}
       </Link>

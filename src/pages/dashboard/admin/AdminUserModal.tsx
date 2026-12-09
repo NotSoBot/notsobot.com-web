@@ -10,7 +10,7 @@ import { Routes } from '@/config';
 import { UserFlags, UserPremiumTypes, type AdminCopyrightStrike, type AdminCopyrightStrikes, type AdminUserEntry } from '@/lib/api';
 import { errorMessage, useAdminUserCopyrightStrikesQuery, useAdminUserEntryQuery } from '@/lib/api/dashboardQueries';
 import { userDisplayTag } from '@/lib/discord';
-import { cn, formatDateTime, formatMemory, snowflakeTimestamp } from '@/lib/utils';
+import { cn, formatDateTime, formatMemory, notsoSnowflakeTimestamp } from '@/lib/utils';
 
 import { premiumLabel } from '../premium';
 import { adminTagsPath, adminUserPath, Chip, ContentFlagTiles, CopyableValue, DateTile, ExactDate, StatTile } from './adminUi';
@@ -130,7 +130,7 @@ function UserDetails({ entry, navigation }: {entry: AdminUserEntry, navigation?:
   const [ dialog, setDialog ] = useState<'edit' | 'block' | 'hold' | 'delete-tags' | null>(null);
   const closeDialog = () => setDialog(null);
   const name = userDisplayTag(user);
-  const created = snowflakeTimestamp(user.id);
+  const created = user.created_at ?? notsoSnowflakeTimestamp(user.id);
 
   return (
     <div>

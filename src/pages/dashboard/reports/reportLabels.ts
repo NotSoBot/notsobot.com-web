@@ -54,8 +54,20 @@ export function reportTypeInfo(type: number) {
 }
 
 // message reports have the reported message here, other reports have where the report command was used
-export function reportJumpUrl(report: {channel_id: string | null, guild_id: string | null, message_id: string | null}): string | null {
-  return (report.channel_id && report.message_id)
-    ? `https://discord.com/channels/${report.guild_id ?? '@me'}/${report.channel_id}/${report.message_id}`
-    : null;
+export function reportJumpUrl(report: {
+  channel_id: string | null,
+  community_id?: string | null,
+  guild_id: string | null,
+  message_id: string | null,
+  platform?: string | null,
+  platform_community_id?: string | null,
+}): string | null {
+  if (!report.channel_id || !report.message_id) {
+    return null;
+  }
+  if (report.platform && report.platform !== 'discord') {
+    return null;
+  }
+  const guildSegment = report.platform_community_id ?? (!(report.community_id ?? report.guild_id) ? '@me' : null);
+  return (guildSegment) ? `https://discord.com/channels/${guildSegment}/${report.channel_id}/${report.message_id}` : null;
 }

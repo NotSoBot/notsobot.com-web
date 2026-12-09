@@ -240,6 +240,8 @@ export interface ActivityShell {
   instanceId: string,
   // the server (null in a dm or a group dm)
   guildId: string | null,
+  // the NotSoBot community (null in a dm or a group dm)
+  communityId?: string | null,
   // a NotSoBot owner (connection logs, owner tools)
   owner: boolean,
   // Ephemeral Realm Table beta allowlist (`activity:games:beta:realm_table`) or owner. Optional: added within version 1

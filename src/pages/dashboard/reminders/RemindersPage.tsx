@@ -54,7 +54,7 @@ export function RemindersPage() {
   // `?server=<id>`: only the reminders in that server (a server page's "Your reminders")
   const serverId = searchParams.get('server') || null;
   const items = useMemo(() => {
-    return (data?.items ?? []).filter((reminder) => !serverId || reminder.guild_id === serverId).sort(SORTERS[sortBy]);
+    return (data?.items ?? []).filter((reminder) => !serverId || (reminder.community_id ?? reminder.guild_id) === serverId).sort(SORTERS[sortBy]);
   }, [data?.items, sortBy, serverId]);
   const setParam = (key: string, value: string | null) => {
     setSearchParams((previous) => {
@@ -74,7 +74,10 @@ export function RemindersPage() {
   const remove = useDeleteMeReminderMutation();
   const [ editing, setEditing ] = useState<Reminder | null>(null);
   const [ deleting, setDeleting ] = useState<Reminder | null>(null);
-  const whereOf = (reminder: Reminder) => (reminder.guild_id) ? (guildNames.get(reminder.guild_id) ?? t('reminders.a_server')) : t('reminders.your_dms');
+  const whereOf = (reminder: Reminder) => {
+    const cid = reminder.community_id ?? reminder.guild_id;
+    return (cid) ? (guildNames.get(cid) ?? t('reminders.a_server')) : t('reminders.your_dms');
+  };
 
   const confirmDelete = () => {
     if (!deleting) {
@@ -160,8 +163,11 @@ function ReminderRow({ reminder, where, onEdit, onDelete }: {
   onDelete: () => void,
 }) {
   const { t } = useI18n();
-  const jumpLink = (reminder.channel_id && reminder.message_id)
-    ? `https://discord.com/channels/${reminder.guild_id ?? '@me'}/${reminder.channel_id}/${reminder.message_id}`
+  const isDiscord = !reminder.platform || reminder.platform === 'discord';
+  const communityId = reminder.community_id ?? reminder.guild_id;
+  const jumpGuild = reminder.discord_guild_id ?? (!communityId ? '@me' : null);
+  const jumpLink = (isDiscord && jumpGuild && reminder.channel_id && reminder.message_id)
+    ? `https://discord.com/channels/${jumpGuild}/${reminder.channel_id}/${reminder.message_id}`
     : null;
 
   return (

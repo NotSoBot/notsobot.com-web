@@ -337,7 +337,7 @@ export const api = {
         sort_by: (params.sortBy && params.sortBy !== 'newest') ? params.sortBy : undefined,
         directory: params.directory?.listed,
         directory_verified: (params.directory?.listed) ? params.directory.verified : undefined,
-        server_id: params.serverId || undefined,
+        community_id: params.serverId || undefined,
         before: params.before,
         offset: params.offset || undefined,
         limit: params.limit,
@@ -463,7 +463,11 @@ export const api = {
   },
 
   fetchMeTagVariables: (tagId: string, scope: TagStorageScope, signal?: AbortSignal) => {
-    return apiRequest<TagVariables>(ApiEndpoints.USER_ME_TAG_VARIABLES(tagId), {signal, query: {...scope}});
+    const communityId = scope.community_id ?? scope.guild_id;
+    return apiRequest<TagVariables>(ApiEndpoints.USER_ME_TAG_VARIABLES(tagId), {
+      signal,
+      query: {user_id: scope.user_id, channel_id: scope.channel_id, ...(communityId ? {community_id: communityId} : {})},
+    });
   },
 
   // an empty `value` deletes the variable (same as the bot endpoint)
@@ -476,7 +480,11 @@ export const api = {
   },
 
   fetchMeTagBlobs: (tagId: string, scope: TagStorageScope, signal?: AbortSignal) => {
-    return apiRequest<TagBlobs>(ApiEndpoints.USER_ME_TAG_BLOBS(tagId), {signal, query: {...scope}});
+    const communityId = scope.community_id ?? scope.guild_id;
+    return apiRequest<TagBlobs>(ApiEndpoints.USER_ME_TAG_BLOBS(tagId), {
+      signal,
+      query: {user_id: scope.user_id, channel_id: scope.channel_id, ...(communityId ? {community_id: communityId} : {})},
+    });
   },
 
   // how many servers added the tag, only for its owner and counts only (which servers is `fetchAdminTagServers`, staff only)
@@ -486,7 +494,12 @@ export const api = {
 
   // replaces every blob in the given scope (blobs left out are removed)
   putMeTagBlobs: (tagId: string, body: TagBlobsPut) => {
-    return apiRequest<TagBlobs>(ApiEndpoints.USER_ME_TAG_BLOBS(tagId), {method: 'PUT', body});
+    const { guild_id, community_id, ...rest } = body;
+    const resolvedCommunity = community_id ?? guild_id;
+    return apiRequest<TagBlobs>(ApiEndpoints.USER_ME_TAG_BLOBS(tagId), {
+      method: 'PUT',
+      body: {...rest, ...(resolvedCommunity ? {community_id: resolvedCommunity} : {})},
+    });
   },
 
   fetchMeLLMMemories: (signal?: AbortSignal) => {
@@ -552,11 +565,11 @@ export const api = {
     return apiRequest<AnonymousReport>(ApiEndpoints.REPORTS_ANONYMOUS, {method: 'POST', body});
   },
 
-  fetchMeCommands: (params: {guildId?: string | null, channelId?: string | null, commandId?: string | null, commandType?: number | null, result?: string | null, offset?: number, limit?: number}, signal?: AbortSignal) => {
+  fetchMeCommands: (params: {communityId?: string | null, guildId?: string | null, channelId?: string | null, commandId?: string | null, commandType?: number | null, result?: string | null, offset?: number, limit?: number}, signal?: AbortSignal) => {
     return apiRequest<MeCommandsPage>(ApiEndpoints.USER_ME_COMMANDS, {
       signal,
       query: {
-        guild_id: params.guildId,
+        community_id: params.communityId ?? params.guildId,
         channel_id: params.channelId,
         command_id: params.commandId,
         command_type: params.commandType,
@@ -795,7 +808,9 @@ export const api = {
     // the api answered with just the array (Discord's whole list) before lists could be incomplete, and without
     // `addable` before it listed servers the bot could be added to
     return apiRequest<UserGuildListing | UserGuildListing['guilds']>(ApiEndpoints.USER_ME_GUILDS, {signal}).then((listing): UserGuildListing => {
-      return (Array.isArray(listing)) ? {addable: [], complete: true, guilds: listing} : {...listing, addable: listing.addable ?? []};
+      return (Array.isArray(listing))
+        ? {addable: [], complete: true, guilds: listing}
+        : {...listing, addable: listing.addable ?? [], guilds: listing.communities ?? listing.guilds ?? []};
     });
   },
 
@@ -832,7 +847,7 @@ export const api = {
     sort?: GuildReminderSort,
     within?: GuildReminderWithin,
   }, signal?: AbortSignal) => {
-    return apiRequest<GuildRemindersPage>(`${ApiEndpoints.USER_ME_GUILD(guildId)}/reminders`, {
+    return apiRequest<GuildRemindersPage>(guildEndpoints('me', guildId).REMINDERS, {
       query: {
         all_day: options.allDay,
         limit: options.limit,
@@ -846,7 +861,7 @@ export const api = {
   },
 
   moveGuildReminderToDms: (guildId: string, reminderId: string) => {
-    return apiRequest<GuildReminder>(`${ApiEndpoints.USER_ME_GUILD(guildId)}/reminders/${reminderId}/move-to-dms`, {method: 'POST'});
+    return apiRequest<GuildReminder>(guildEndpoints('me', guildId).REMINDER_MOVE_TO_DMS(reminderId), {method: 'POST'});
   },
 
   createGuildLLMKnowledge: (scope: GuildScope, guildId: string, content: string) => {
@@ -1091,9 +1106,16 @@ export const api = {
     return apiRequest<void>(guildEndpoints(scope, guildId).LOGGERS_DELETE, {method: 'POST', body});
   },
 
-  // adds a tag directory tag to a server (`guild_id`) or your DMs with the bot (no `guild_id`), as an alias
-  addMeTag: (tagId: string, body: {guild_id?: string, name?: string}) => {
-    return apiRequest<Tag>(ApiEndpoints.USER_ME_TAG_ADD(tagId), {method: 'POST', body});
+  // adds a tag directory tag to a community (`community_id`) or your DMs with the bot (no `community_id`), as an alias
+  addMeTag: (tagId: string, body: {community_id?: string, guild_id?: string, name?: string}) => {
+    const communityId = body.community_id ?? body.guild_id;
+    return apiRequest<Tag>(ApiEndpoints.USER_ME_TAG_ADD(tagId), {
+      method: 'POST',
+      body: {
+        ...(communityId ? {community_id: communityId} : {}),
+        ...(body.name !== undefined ? {name: body.name} : {}),
+      },
+    });
   },
 
   // server owners only (`'me'`); any staff can export and bot owners delete (`'admin'`)
@@ -1130,7 +1152,7 @@ export const api = {
       signal,
       query: {
         query: params.query || undefined,
-        server_id: params.serverId || undefined,
+        community_id: params.serverId || undefined,
         search_content: (params.searchContent) ? true : undefined,
         sort_by: params.sortBy,
         nsfw: params.nsfw,
@@ -1379,7 +1401,7 @@ export const api = {
       signal,
       query: {
         user_id: params.userId || undefined,
-        guild_id: params.guildId || undefined,
+        community_id: params.guildId || undefined,
         channel_id: params.channelId || undefined,
         tag_id: params.tagId || undefined,
         command_id: params.commandId || undefined,
@@ -1523,7 +1545,7 @@ export const api = {
       signal,
       query: {
         user_id: params.userId || undefined,
-        server_id: params.serverId || undefined,
+        community_id: params.serverId || undefined,
         type: params.type ?? undefined,
         offset: params.offset || undefined,
         limit: params.limit,
@@ -1591,7 +1613,7 @@ export const api = {
       query: {
         query: params.query || undefined,
         user_id: params.userId || undefined,
-        server_id: params.serverId || undefined,
+        community_id: params.serverId || undefined,
         owner: params.owner || undefined,
         platform_type: params.platformType ?? undefined,
         offset: params.offset || undefined,

@@ -40,7 +40,7 @@ const ADMIN_BLURBS: Record<string, string> = {
   [Routes.DASHBOARD_ADMIN_APPLICATIONS]: 'Every API application.',
   [Routes.DASHBOARD_ADMIN_FLAGS]: 'Media the safety scan flagged, for review.',
   [Routes.DASHBOARD_ADMIN_REPORTS]: 'Reports sent with the bot’s report commands.',
-  [Routes.DASHBOARD_ADMIN_SERVERS]: 'Every server NotSoBot knows about, and their settings.',
+  [Routes.DASHBOARD_ADMIN_COMMUNITIES]: 'Every server NotSoBot knows about, and their settings.',
   [Routes.DASHBOARD_ADMIN_TAG_DIRECTORY]: 'Review tags published to the tag directory.',
   [Routes.DASHBOARD_ADMIN_TAGS]: 'Every tag: personal, server and aliases.',
   [Routes.DASHBOARD_ADMIN_USERS]: 'Everyone NotSoBot knows about, with their flag history.',
@@ -264,7 +264,7 @@ export function OverviewPage() {
           />
           <Stat
             label={t('overview.servers')}
-            to={Routes.DASHBOARD_SERVERS}
+            to={Routes.DASHBOARD_COMMUNITIES}
             value={(guilds.data) ? formatNumber(guilds.data.length) : (guilds.isPending) ? null : '—'}
             detail={
               (isScopeMismatch(guilds.error)) ? t('overview.allow_servers')

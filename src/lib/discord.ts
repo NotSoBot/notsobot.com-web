@@ -4,22 +4,36 @@ import type { User } from '@/lib/api';
 const CDN = 'https://cdn.discordapp.com';
 
 
-export function userAvatarUrl(user: Pick<User, 'id' | 'avatar' | 'discriminator'>, size = 64): string {
+export function userAvatarUrl(
+  user: Pick<User, 'id' | 'avatar' | 'discriminator'> & {avatar_url?: string | null, discord_id?: string | null},
+  size = 64,
+): string {
+  if (user.avatar_url) {
+    return user.avatar_url;
+  }
   if (user.avatar) {
-    const extension = user.avatar.startsWith('a_') ? 'gif' : 'png';
-    return `${CDN}/avatars/${user.id}/${user.avatar}.${extension}?size=${size}`;
+    if (/^https?:\/\//i.test(user.avatar)) {
+      return user.avatar;
+    }
+    if (user.discord_id) {
+      const extension = user.avatar.startsWith('a_') ? 'gif' : 'png';
+      return `${CDN}/avatars/${user.discord_id}/${user.avatar}.${extension}?size=${size}`;
+    }
   }
   return userDefaultAvatarUrl(user);
 }
 
 
 // the avatar Discord shows when a user has none, also used when their custom one fails to load
-export function userDefaultAvatarUrl(user: Pick<User, 'id' | 'discriminator'>): string {
+export function userDefaultAvatarUrl(
+  user: Pick<User, 'id' | 'discriminator'> & {discord_id?: string | null},
+): string {
   // default avatars: pomelo (discriminator 0) users use the id, legacy users the discriminator
   const discriminator = Number(user.discriminator);
+  const rawId = user.discord_id ?? user.id;
   const index = (discriminator)
     ? discriminator % 5
-    : Number((BigInt(user.id) >> 22n) % 6n);
+    : (/^\d+$/.test(rawId) ? Number((BigInt(rawId) >> 22n) % 6n) : 0);
   return `${CDN}/embed/avatars/${index}.png`;
 }
 
@@ -29,12 +43,24 @@ export function userDisplayTag(user: Pick<User, 'username' | 'discriminator'>): 
 }
 
 
-export function guildIconUrl(guild: {id: string, icon: string | null}, size = 128): string | null {
+export function guildIconUrl(
+  guild: {id: string, icon: string | null, icon_url?: string | null, discord_guild_id?: string | null},
+  size = 128,
+): string | null {
+  if (guild.icon_url) {
+    return guild.icon_url;
+  }
   if (!guild.icon) {
     return null;
   }
+  if (/^https?:\/\//i.test(guild.icon)) {
+    return guild.icon;
+  }
+  if (!guild.discord_guild_id) {
+    return null;
+  }
   const extension = guild.icon.startsWith('a_') ? 'gif' : 'png';
-  return `${CDN}/icons/${guild.id}/${guild.icon}.${extension}?size=${size}`;
+  return `${CDN}/icons/${guild.discord_guild_id}/${guild.icon}.${extension}?size=${size}`;
 }
 
 

@@ -35,7 +35,7 @@ describe('eventPath', () => {
   });
 
   it('sends dashboard pages as their route', () => {
-    expect(eventPath('/dashboard/servers/123456789012345678/music')).toBe('/dashboard/servers/:guildId/music');
+    expect(eventPath('/dashboard/communities/123456789012345678/discord/music')).toBe('/dashboard/communities/:communityId/discord/music');
   });
 
   it('takes ids, emails and ips out of public paths', () => {

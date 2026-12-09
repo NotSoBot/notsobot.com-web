@@ -229,10 +229,24 @@ function ServerRow({ server, active, onStack, onRemove }: {
     return () => window.clearTimeout(timer);
   }, [active, removableAt]);
 
+  const guildInfo = server.community ?? server.guild;
+  const displayId = server.community_id ?? server.server_id;
+  const discordId = server.community?.discord_guild_id ?? server.guild?.discord_guild_id ?? server.guild?.id ?? null;
+
   return (
     <li className='flex items-center gap-3 px-4 py-3'>
-      {(server.guild?.name) ? (
-        <GuildIcon guild={{id: server.guild.id, icon: server.guild.icon, name: server.guild.name}} size={36} className='size-9 rounded-lg'/>
+      {(guildInfo?.name) ? (
+        <GuildIcon
+          guild={{
+            id: guildInfo.id,
+            icon: guildInfo.icon,
+            icon_url: guildInfo.icon_url,
+            discord_guild_id: discordId,
+            name: guildInfo.name,
+          }}
+          size={36}
+          className='size-9 rounded-lg'
+        />
       ) : (
         <span aria-hidden className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-3 text-subtle'>
           <MessagesSquare className='size-5'/>
@@ -256,17 +270,28 @@ function ServerRow({ server, active, onStack, onRemove }: {
         </div>
         <div className='mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-subtle'>
           <ExactDate value={server.created} format={(value) => t('pservers.added', {date: formatDate(value)})}/>
-          <span className='font-mono'>{server.server_id}</span>
-          {/* no guild row is almost always a group dm, the bot knows every guild it's in */}
-          <a
-            href={(server.guild) ? discordGuildUrl(server.server_id) : discordDmUrl(server.server_id)}
-            target='_blank'
-            rel='noopener noreferrer'
-            className='inline-flex items-center gap-1 text-code hover:underline'
-          >
-            {t('common.open_discord')}
-            <ExternalLink aria-hidden className='size-3'/>
-          </a>
+          <span className='font-mono'>{displayId}</span>
+          {(discordId) ? (
+            <a
+              href={discordGuildUrl(discordId)}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='inline-flex items-center gap-1 text-code hover:underline'
+            >
+              {t('common.open_discord')}
+              <ExternalLink aria-hidden className='size-3'/>
+            </a>
+          ) : (!server.community && !server.guild && /^\d{15,21}$/.test(server.server_id)) ? (
+            <a
+              href={discordDmUrl(server.server_id)}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='inline-flex items-center gap-1 text-code hover:underline'
+            >
+              {t('common.open_discord')}
+              <ExternalLink aria-hidden className='size-3'/>
+            </a>
+          ) : null}
         </div>
       </div>
       {(onStack) ? (

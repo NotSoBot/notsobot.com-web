@@ -61,11 +61,12 @@ describe('launchStampOf', () => {
 
 describe('path validators', () => {
   it('accepts valid server settings paths for the matching guild only', () => {
-    expect(validateServerSettingsPath('123', '/dashboard/servers/123')).toBe('/dashboard/servers/123');
-    expect(validateServerSettingsPath('123', '/dashboard/servers/123/music?view=tabletop')).toBe('/dashboard/servers/123/music?view=tabletop');
-    expect(validateServerSettingsPath('123', '/dashboard/servers/123?tab=1')).toBe('/dashboard/servers/123?tab=1');
-    expect(validateServerSettingsPath('123', '/dashboard/servers/1234')).toBeUndefined();
-    expect(validateServerSettingsPath('123', '/dashboard/servers/999/music')).toBeUndefined();
+    expect(validateServerSettingsPath('123', '/dashboard/communities/123')).toBe('/dashboard/communities/123');
+    expect(validateServerSettingsPath('123', '/dashboard/communities/123/discord/music?view=tabletop')).toBe('/dashboard/communities/123/discord/music?view=tabletop');
+    expect(validateServerSettingsPath('123', '/dashboard/communities/123?tab=1')).toBe('/dashboard/communities/123?tab=1');
+    expect(validateServerSettingsPath('123', '/dashboard/communities/1234')).toBeUndefined();
+    expect(validateServerSettingsPath('123', '/dashboard/communities/999/discord/music')).toBeUndefined();
+    expect(validateServerSettingsPath('123', '/dashboard/servers/123')).toBeUndefined();
     expect(validateServerSettingsPath('123', '/leave')).toBeUndefined();
     expect(validateServerSettingsPath('123', '/dashboard')).toBeUndefined();
   });
@@ -76,6 +77,8 @@ describe('path validators', () => {
     expect(validateUserSettingsPath('/dashboard/tags?page=2')).toBe('/dashboard/tags?page=2');
     expect(validateUserSettingsPath('/dashboard/premium')).toBeUndefined();
     expect(validateUserSettingsPath('/dashboard/premium/checkout')).toBeUndefined();
+    expect(validateUserSettingsPath('/dashboard/communities')).toBeUndefined();
+    expect(validateUserSettingsPath('/dashboard/communities/123')).toBeUndefined();
     expect(validateUserSettingsPath('/dashboard/servers')).toBeUndefined();
     expect(validateUserSettingsPath('/dashboard/servers/123')).toBeUndefined();
     expect(validateUserSettingsPath('/leave')).toBeUndefined();
@@ -124,9 +127,9 @@ describe('initialGamesPageOf and savedPageOfPhase', () => {
     expect(
       savedPageOfPhase(
         {kind: 'server_settings', guildId: '123', initialTab: 'music'},
-        {settingsPath: '/dashboard/servers/123/music?view=tabletop'},
+        {settingsPath: '/dashboard/communities/123/discord/music?view=tabletop'},
       ),
-    ).toEqual({kind: 'server_settings', guildId: '123', path: '/dashboard/servers/123/music?view=tabletop'});
+    ).toEqual({kind: 'server_settings', guildId: '123', path: '/dashboard/communities/123/discord/music?view=tabletop'});
     expect(
       savedPageOfPhase({kind: 'user_settings'}, {settingsPath: '/dashboard/premium'}),
     ).toEqual({kind: 'user_settings'});
@@ -167,20 +170,20 @@ describe('phaseOfSavedPage', () => {
   it('restores the games half, the choice and the settings, a server\'s only in that server', () => {
     expect(phaseOfSavedPage({kind: 'games_frame', page: {screen: 'rooms'}}, 'g-1')).toEqual({kind: 'games_frame', launch: {screen: 'restore', page: {screen: 'rooms'}}});
     expect(phaseOfSavedPage({kind: 'choice'}, null)).toEqual({kind: 'choice'});
-    expect(phaseOfSavedPage({kind: 'server_settings', guildId: '123', path: '/dashboard/servers/123/music'}, '123')).toEqual({
+    expect(phaseOfSavedPage({kind: 'server_settings', guildId: '123', path: '/dashboard/communities/123/discord/music'}, '123')).toEqual({
       kind: 'server_settings',
       guildId: '123',
-      initialPath: '/dashboard/servers/123/music',
+      initialPath: '/dashboard/communities/123/discord/music',
     });
-    expect(phaseOfSavedPage({kind: 'server_settings', guildId: '123', path: '/dashboard/servers/123/music?view=tabletop'}, null, '123')).toEqual({
+    expect(phaseOfSavedPage({kind: 'server_settings', guildId: '123', path: '/dashboard/communities/123/discord/music?view=tabletop'}, null, '123')).toEqual({
       kind: 'server_settings',
       guildId: '123',
-      initialPath: '/dashboard/servers/123/music?view=tabletop',
+      initialPath: '/dashboard/communities/123/discord/music?view=tabletop',
     });
-    expect(phaseOfSavedPage({kind: 'server_settings', guildId: '123', path: '/dashboard/servers/123/music?view=tabletop'}, '999', '123')).toEqual({
+    expect(phaseOfSavedPage({kind: 'server_settings', guildId: '123', path: '/dashboard/communities/123/discord/music?view=tabletop'}, '999', '123')).toEqual({
       kind: 'server_settings',
       guildId: '123',
-      initialPath: '/dashboard/servers/123/music?view=tabletop',
+      initialPath: '/dashboard/communities/123/discord/music?view=tabletop',
     });
     expect(phaseOfSavedPage({kind: 'server_settings', guildId: '123'}, '999', '888')).toBeNull();
     expect(phaseOfSavedPage({kind: 'server_settings', guildId: '123'}, '999')).toBeNull();

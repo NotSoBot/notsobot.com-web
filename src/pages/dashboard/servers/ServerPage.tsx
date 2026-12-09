@@ -48,10 +48,11 @@ export function useServer(): ServerOutletContext {
 // unsaved settings asks first.
 export function ServerPage() {
   const { t } = useI18n();
-  const { guildId = '' } = useParams();
+  const { communityId = '', guildId: legacyGuildId = '' } = useParams();
+  const guildId = communityId || legacyGuildId;
   const { data: guild, isPending, error, refetch, isRefetching } = useMeGuildQuery(guildId);
   const { setter, any } = useDirtyGroups<SettingsGroup>();
-  const home = !!useMatch({path: Routes.DASHBOARD_SERVER, end: true});
+  const home = !!useMatch({path: Routes.DASHBOARD_COMMUNITY, end: true});
 
   return (
     <>
@@ -111,7 +112,7 @@ function ServerLayout({ guild, setDirty }: {guild: UserGuild, setDirty: ServerOu
   const lockedAreas = (Object.keys(AREA_LABEL) as Array<GuildEditableArea>).filter((area) => !guild.editable[area]);
   // on a phone the page picker and this header come before any content on every one of the server's pages, so there the
   // shortcuts and the list of what's view only are only on Home (the chip stays, and each panel says when it's locked)
-  const home = !!useMatch({path: Routes.DASHBOARD_SERVER, end: true});
+  const home = !!useMatch({path: Routes.DASHBOARD_COMMUNITY, end: true});
   const homeOnly = (home) ? undefined : 'max-sm:hidden';
 
   return (
@@ -128,10 +129,12 @@ function ServerLayout({ guild, setDirty }: {guild: UserGuild, setDirty: ServerOu
             </div>
             <div className='mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-muted'>
               <CopyableValue value={guild.id} truncate={0}/>
-              <a href={discordGuildUrl(guild.id)} target='_blank' rel='noopener noreferrer' className='inline-flex items-center gap-1 text-code hover:underline'>
-                {t('common.open_discord')}
-                <ExternalLink aria-hidden className='size-3.5'/>
-              </a>
+              {(guild.discord_guild_id) ? (
+                <a href={discordGuildUrl(guild.discord_guild_id)} target='_blank' rel='noopener noreferrer' className='inline-flex items-center gap-1 text-code hover:underline'>
+                  {t('common.open_discord')}
+                  <ExternalLink aria-hidden className='size-3.5'/>
+                </a>
+              ) : null}
             </div>
           </div>
         </div>
@@ -192,7 +195,7 @@ export function YourStuffLinks({ guildId, className }: {guildId: string, classNa
   const { t } = useI18n();
   const reminders = useMeRemindersQuery();
   const tags = useMeTagsCountQuery(guildId);
-  const reminderCount = reminders.data?.items.filter((reminder) => reminder.guild_id === guildId).length;
+  const reminderCount = reminders.data?.items.filter((reminder) => (reminder.community_id ?? reminder.guild_id) === guildId).length;
   const search = `?${new URLSearchParams({server: guildId})}`;
   return (
     <nav aria-label={t('server.your_things')} className={cn('flex flex-wrap gap-2', className)}>

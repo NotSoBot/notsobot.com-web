@@ -39,6 +39,7 @@ export interface SandboxTagContext {
 }
 
 export interface SandboxContext {
+  platform?: 'discord' | 'telegram',
   prefix: string,
   user: SandboxUserContext,
   server: SandboxServerContext,
@@ -180,6 +181,7 @@ export interface SandboxResult {
 }
 
 export const DEFAULT_SANDBOX_CONTEXT: SandboxContext = {
+  platform: 'discord',
   prefix: '.',
   user: {
     id: '439205512425504771',

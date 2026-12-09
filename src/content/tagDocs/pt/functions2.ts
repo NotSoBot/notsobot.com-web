@@ -656,10 +656,22 @@ export const FUNCTIONS_PORTUGUESE_2: TagDocsTranslation['functions'] = {
       'Click the button below. (na primeira execução)',
     ],
   },
+  LOGICAL_IS_DM: {
+    summary: 'Retorna `true` quando executado em uma mensagem direta (ou DM em grupo) e, senão, `false`.',
+    results: [
+      'Hello server! (em um servidor ou comunidade)',
+    ],
+  },
   LOGICAL_IS_MAIN_TAG: {
     summary: 'Retorna `true` se esta for a tag executada diretamente, ou `false` se ela foi chamada de outra tag com `{tag}`.',
     results: [
       '',
+    ],
+  },
+  PLATFORM: {
+    summary: 'Retorna a plataforma de mensagens em que a tag está sendo executada (`discord` ou `telegram`).',
+    results: [
+      '<@439205512425504771> (no Discord)',
     ],
   },
   LOGICAL_OR: {

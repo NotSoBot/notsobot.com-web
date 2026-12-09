@@ -4,7 +4,11 @@ import { guildIconUrl, guildInitials } from '@/lib/discord';
 import { cn } from '@/lib/utils';
 
 
-export function GuildIcon({ guild, size = 64, className }: {guild: {id: string, name: string, icon: string | null}, size?: number, className?: string}) {
+export function GuildIcon({ guild, size = 64, className }: {
+  guild: {id: string, name: string, icon: string | null, icon_url?: string | null, discord_guild_id?: string | null},
+  size?: number,
+  className?: string,
+}) {
   const url = guildIconUrl(guild, size * 2);
   // the url that failed, not a flag: the same icon showing another server (or a new icon) gets its own try
   const [ failedUrl, setFailedUrl ] = useState<string | null>(null);

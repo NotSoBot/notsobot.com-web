@@ -11,6 +11,7 @@ import type { EditorDocument, EditorLobby, EditorStep } from './types';
 
 export interface RoomMember {
   user_id: string,
+  discord_id?: string | null,
   username: string,
   avatar_url: string | null,
   premium_tier?: 'premium' | 'plus' | 'max' | null,
@@ -99,9 +100,9 @@ export type RoomEvent =
   // rooms or the global ones (every Activity hears those)
   | {t: 'rooms_changed', scope: 'server' | 'global'}
   // live music & D&D tabletop mixer events pushed over the Activity socket
-  | {t: 'music_state', guild_id?: string, channel_id?: string, mode?: string}
-  | {t: 'music_tabletop', guild_id?: string, mode?: string, active_scene_id?: string | null}
-  | {t: 'music_sfx', guild_id?: string, asset_id?: string, source?: string, name?: string, trigger_id?: string, user_id?: string, username?: string, stopped?: boolean}
+  | {t: 'music_state', community_id?: string, guild_id?: string, channel_id?: string, mode?: string}
+  | {t: 'music_tabletop', community_id?: string, guild_id?: string, mode?: string, active_scene_id?: string | null}
+  | {t: 'music_sfx', community_id?: string, guild_id?: string, asset_id?: string, source?: string, name?: string, trigger_id?: string, user_id?: string, username?: string, stopped?: boolean}
   // `now`: the api's clock in ms
   | {t: 'pong', now: number};
 
@@ -315,13 +316,13 @@ export class EditorRoom {
     }
   }
 
-  setMusicGuild(guildId: string | null): void {
-    if (guildId === this.musicGuildId) {
+  setMusicGuild(communityId: string | null): void {
+    if (communityId === this.musicGuildId) {
       return;
     }
-    this.musicGuildId = guildId;
+    this.musicGuildId = communityId;
     if (this.isOpen) {
-      this.send({op: 'music_subscribe', guild_id: guildId});
+      this.send({op: 'music_subscribe', community_id: communityId});
     }
   }
 
@@ -773,7 +774,7 @@ export class EditorRoom {
           this.send({op: 'screen', screen: this.screen});
         }
         if (this.musicGuildId !== null) {
-          this.send({op: 'music_subscribe', guild_id: this.musicGuildId});
+          this.send({op: 'music_subscribe', community_id: this.musicGuildId});
         }
         if (this.wantEditing) {
           this.send({op: 'editing', document_id: this.wantEditing.documentId, password: this.wantEditing.password, invite: this.wantEditing.invite});

@@ -15,7 +15,7 @@ import { LocalSearchParamsContext } from '@/hooks/useSearchParamState';
 import { useI18n, type TranslationKey } from '@/i18n';
 import { ApiErrorCodes, ApiRequestError, type AdminGuild, type AdminGuildSummary, type GuildFeature } from '@/lib/api';
 import { errorMessage, GuildScopeContext, useAdminGuildQuery, usePatchAdminGuildMutation } from '@/lib/api/dashboardQueries';
-import { cn, discordGuildUrl, snowflakeTimestamp } from '@/lib/utils';
+import { cn, discordGuildUrl, notsoSnowflakeTimestamp } from '@/lib/utils';
 
 import { SavedFontsPanel } from '../fonts/SavedFontsPanel';
 import { AIKnowledgeSection } from '../servers/AIKnowledgeSection';
@@ -201,7 +201,7 @@ function ServerDetails({ guild, navigation, onDirtyChange }: {guild: AdminGuild,
   // to discard edits nobody could see any more
   useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
   const dirtyTabs = new Set((Object.keys(SETTINGS_GROUP_TABS) as Array<SettingsGroup>).filter((group) => dirty[group]).map((group) => SETTINGS_GROUP_TABS[group]));
-  const created = snowflakeTimestamp(guild.id);
+  const created = guild.created_at ?? notsoSnowflakeTimestamp(guild.id);
   const name = guild.name || 'Unnamed server';
   const flagsPath = (status: string) => adminListPath(Routes.DASHBOARD_ADMIN_FLAGS, {guild_id: guild.id, status, blocked: '1'});
   // an API from before these were added leaves them out
@@ -236,10 +236,12 @@ function ServerDetails({ guild, navigation, onDirtyChange }: {guild: AdminGuild,
           <span className='flex flex-col items-start gap-0.5'>
             <span className='flex flex-wrap items-center gap-x-3'>
               <CopyableValue value={guild.id} truncate={0}/>
-              <a href={discordGuildUrl(guild.id)} target='_blank' rel='noopener noreferrer' className='inline-flex items-center gap-1 text-code hover:underline'>
-                Open in Discord
-                <ExternalLink aria-hidden className='size-3'/>
-              </a>
+              {(guild.discord_guild_id) ? (
+                <a href={discordGuildUrl(guild.discord_guild_id)} target='_blank' rel='noopener noreferrer' className='inline-flex items-center gap-1 text-code hover:underline'>
+                  Open in Discord
+                  <ExternalLink aria-hidden className='size-3'/>
+                </a>
+              ) : null}
             </span>
             {(created) ? <span>Created <ExactDate value={created}/></span> : null}
           </span>

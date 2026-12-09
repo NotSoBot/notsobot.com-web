@@ -270,12 +270,15 @@ export type PremiumTier = 'premium' | 'plus' | 'max';
 
 export interface User {
   avatar: string | null,
+  avatar_url?: string | null,
   blocked: boolean,
   blocked_on: string | null,
   blocked_reason: string | null,
   // a timed block's end, null when it's permanent (or they aren't blocked)
   blocked_until: string | null,
   bot: boolean,
+  created_at?: ApiTimestamp | null,
+  discord_id?: string | null,
   discriminator: string,
   flags: number,
   id: string,
@@ -488,7 +491,9 @@ export interface TagServerCounts {
 export interface TagServer {
   // when the server first added the tag
   added: string,
+  discord_guild_id?: string | null,
   icon: string | null,
+  icon_url?: string | null,
   id: string,
   name: string,
   // what the tag is called there, usually just one
@@ -661,8 +666,10 @@ export interface UserSettings {
   // their auto-embeds post the post's text and author above the media too (on by default)
   auto_embed_text: boolean,
   application_command_response_type: number,
-  // the servers pinned to the top of the Servers page, in the order they were pinned (the dashboard's own, up to 100)
-  dashboard_pinned_guilds: Array<string>,
+  // the communities pinned to the top of the Communities page, in the order they were pinned (up to 100)
+  dashboard_pinned_communities?: Array<string>,
+  // legacy alias
+  dashboard_pinned_guilds?: Array<string>,
   download_quality: string | null,
   fallbacks_media_image: number,
   file_upload_name: string | null,
@@ -703,10 +710,12 @@ export type UserSettingsPatch = Partial<Omit<UserSettings, 'file_upload_name'>>;
 // `Tag.to_dict()` (with content)
 export interface Tag {
   assets: Array<unknown>,
+  community_id?: string | null,
   content: string,
   created: string,
+  discord_guild_id?: string | null,
   edited: string | null,
-  guild_id: string | null,
+  guild_id?: string | null,
   id: string,
   is_command: boolean,
   is_on_directory: boolean,
@@ -716,7 +725,7 @@ export interface Tag {
   nsfw: boolean,
   reference_tag: Tag | null,
   scanned: number,
-  server_id: string | null,
+  server_id?: string | null,
   user: User,
   uses: number,
   // only on `GET /users/@me/tags` items: the tag's directory listing, if it has one
@@ -755,12 +764,15 @@ export const VoiceCloneTypes = {
 export interface Reminder {
   // the channel it gets sent in, null when it goes to the user's dms
   channel_id: string | null,
+  community_id?: string | null,
   content: string,
+  discord_guild_id?: string | null,
   guild_id: string | null,
   id: string,
   is_all_day: boolean,
   // the message that created it (for the jump link), null when it wasn't made from a message
   message_id: string | null,
+  platform?: string | null,
   // the number the bot's `reminder delete <position>` uses
   position: number,
   timestamp_end: string | null,
@@ -773,7 +785,7 @@ export interface RemindersPage {
 }
 
 // who made a server's tag or reminder, on the moderator routes (no NotSoBot block status, that's staff only)
-export type GuildContentUser = Pick<User, 'avatar' | 'bot' | 'discriminator' | 'id' | 'premium_tier' | 'username'>;
+export type GuildContentUser = Pick<User, 'avatar' | 'avatar_url' | 'bot' | 'discord_id' | 'discriminator' | 'id' | 'premium_tier' | 'username'>;
 
 // `GET /users/@me/guilds/<id>/tags`, any member. Removing one needs `editable.tags`
 export interface GuildTag extends Omit<Tag, 'user' | 'reference_tag'> {
@@ -992,6 +1004,7 @@ export interface GuildMusicQueueItem {
   // where it's from (a song's service page, can be empty)
   url: string,
   // who queued it
+  discord_id?: string | null,
   user_id: string,
 }
 
@@ -1603,6 +1616,7 @@ export type TagStorageType = (typeof TagStorageTypes)[keyof typeof TagStorageTyp
 export interface TagStorageScope {
   user_id?: string,
   channel_id?: string,
+  community_id?: string,
   guild_id?: string,
 }
 
@@ -1626,7 +1640,10 @@ export interface TagBlobsPut extends TagStorageScope {
 
 export interface UserGuildSummary {
   can_manage: boolean,
+  community_id?: string,
+  discord_guild_id?: string | null,
   icon: string | null,
+  icon_url?: string | null,
   id: string,
   name: string,
   owner: boolean,
@@ -1635,11 +1652,12 @@ export interface UserGuildSummary {
   premium_tier?: 'plus' | 'max' | null,
 }
 
-// `GET /users/@me/guilds`. `complete` is their whole server list from Discord (the `guilds` scope); without it it's the
-// servers NotSoBot has seen them in, which can miss some. `addable` is the servers they can manage that NotSoBot isn't in
+// `GET /users/@me/communities`. `complete` is their whole server list from Discord (the `guilds` scope); without it it's the
+// communities NotSoBot has seen them in, which can miss some. `addable` is the servers they can manage that NotSoBot isn't in
 // (only with the `guilds` scope)
 export interface UserGuildListing {
   addable: Array<UserGuildSummary>,
+  communities?: Array<UserGuildSummary>,
   complete: boolean,
   guilds: Array<UserGuildSummary>,
 }
@@ -1807,10 +1825,14 @@ export interface UserGuild {
   blocked: boolean,
   blocked_reason: string | null,
   blocked_until: string | null,
+  community_id?: string,
+  created_at?: ApiTimestamp | null,
   disabled_logger_events: number,
+  discord_guild_id?: string | null,
   editable: Record<GuildEditableArea, boolean>,
   features: Array<string>,
   icon: string | null,
+  icon_url?: string | null,
   id: string,
   locale: string | null,
   loggers: Array<GuildLogger>,
@@ -1957,7 +1979,9 @@ export interface AdminGuildSummary {
   bot: AdminGuildBot | null,
   // the detail's counts, minus reminders
   counts: Omit<AdminGuild['counts'], 'reminders'>,
+  discord_guild_id?: string | null,
   icon: string | null,
+  icon_url?: string | null,
   id: string,
   // null when the bot is in it but it was never saved (no settings yet)
   name: string | null,
@@ -2036,6 +2060,9 @@ export type ApiTimestamp = string | number;
 
 export interface AdminUserRef {
   avatar: string | null,
+  avatar_url?: string | null,
+  created_at?: ApiTimestamp | null,
+  discord_id?: string | null,
   discriminator: string,
   flags?: number,
   id: string,
@@ -2620,12 +2647,16 @@ export type ReportStatus = (typeof ReportStatuses)[keyof typeof ReportStatuses];
 
 export interface Report {
   channel_id: string | null,
+  community_id?: string | null,
   content: string,
   created: ApiTimestamp,
   guild_id: string | null,
   id: string,
   message_id: string | null,
   notes: string | null,
+  platform?: string | null,
+  platform_community_id?: string | null,
+  platform_user_id?: string | null,
   reviewed_at: ApiTimestamp | null,
   reviewed_by: string | null,
   status: number,
@@ -2676,8 +2707,13 @@ export interface MeCommandUse {
   // null when the command (or that variant of it) isn't in the bot's command list anymore
   command_name: string | null,
   command_type: CommandType,
+  community_icon_url?: string | null,
+  community_id?: string | null,
+  community_name?: string | null,
+  discord_guild_id?: string | null,
   // null in DMs
-  guild_id: string | null,
+  guild_id?: string | null,
+  platform?: string | null,
   // how it ended, the bot's `CommandResults` (null from before it was tracked)
   result: MeCommandResult | string | null,
   timestamp: string,
@@ -3070,11 +3106,19 @@ export interface EntitlementsPage {
   items: Array<Entitlement>,
 }
 
-// `/users/@me/premium/servers`: a server the caller gave their premium plus perks to (a premium server slot)
+// `/users/@me/premium/communities`: a community the caller gave their premium plus perks to (a premium slot)
 export interface PremiumServer {
+  community?: {
+    discord_guild_id: string | null,
+    icon: string | null,
+    icon_url: string | null,
+    id: string,
+    name: string | null,
+  } | null,
+  community_id?: string,
   created: ApiTimestamp,
   // the guild as NotSoBot knows it, null for group dms (added from the bot) and guilds it hasn't seen
-  guild: {icon: string | null, id: string, name: string | null} | null,
+  guild: {icon: string | null, icon_url?: string | null, id: string, discord_guild_id?: string | null, name: string | null} | null,
   // when it can be taken off, a server is locked in for a while after getting it
   removable_at: ApiTimestamp,
   server_id: string,

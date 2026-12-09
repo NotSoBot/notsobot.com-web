@@ -21,8 +21,8 @@ export const PAGE_ROUTES = Object.freeze({
   DASHBOARD_TAGS: '/dashboard/tags',
   DASHBOARD_TAG: '/dashboard/tags/:tagId',
   DASHBOARD_TAG_EDIT: '/dashboard/tags/:tagId/edit',
-  DASHBOARD_SERVERS: '/dashboard/servers',
-  DASHBOARD_SERVER: '/dashboard/servers/:guildId',
+  DASHBOARD_COMMUNITIES: '/dashboard/communities',
+  DASHBOARD_COMMUNITY: '/dashboard/communities/:communityId',
   DASHBOARD_SETTINGS: '/dashboard/settings',
   DASHBOARD_PREMIUM: '/dashboard/premium',
   DASHBOARD_FILES: '/dashboard/files',
@@ -44,8 +44,8 @@ export const PAGE_ROUTES = Object.freeze({
   DASHBOARD_ADMIN_FLAG: '/dashboard/admin/flags/:itemId',
   DASHBOARD_ADMIN_REPORTS: '/dashboard/admin/reports',
   DASHBOARD_ADMIN_REPORT: '/dashboard/admin/reports/:itemId',
-  DASHBOARD_ADMIN_SERVERS: '/dashboard/admin/servers',
-  DASHBOARD_ADMIN_SERVER: '/dashboard/admin/servers/:itemId',
+  DASHBOARD_ADMIN_COMMUNITIES: '/dashboard/admin/communities',
+  DASHBOARD_ADMIN_COMMUNITY: '/dashboard/admin/communities/:itemId',
   DASHBOARD_ADMIN_VOICES: '/dashboard/admin/voices',
   // bot owners only
   DASHBOARD_OWNER_API_ACCESS: '/dashboard/owner/api-access',
@@ -89,12 +89,29 @@ export const MOVED_TO_STUDIO_ROUTES = Object.freeze({
 export const Routes = PAGE_ROUTES;
 
 
-// a server's pages under DASHBOARD_SERVER (`/dashboard/servers/:guildId/<tab>`, Home is the server's own url). here so
+// a community's pages under DASHBOARD_COMMUNITY (`/dashboard/communities/:communityId/<tab>`, Home is the community's own url). here so
 // the worker knows them too, or a refresh on one would be served as a 404. src/pages/dashboard/servers/guildMeta.tsx
 // checks its tabs against this list
-export const DASHBOARD_SERVER_TABS = Object.freeze([
-  'campaigns', 'commands', 'credits', 'fonts', 'music', 'notsoai', 'reminders', 'reports', 'rules', 'settings', 'tags', 'voices', 'warnings',
+export const DASHBOARD_COMMUNITY_TABS = Object.freeze([
+  'ai',
+  'campaigns',
+  'commands',
+  'credits',
+  'data',
+  'fonts',
+  'notsoai',
+  'reminders',
+  'settings',
+  'tags',
+  'voices',
+  'discord/loggers',
+  'discord/moderation',
+  'discord/music',
+  'discord/reports',
+  'discord/rules',
+  'discord/warnings',
 ] as const);
+export const DASHBOARD_SERVER_TABS = DASHBOARD_COMMUNITY_TABS;
 
 
 // `/tags/directory/:tagId?add=true` opens that tag's add dialog (logging in first), it's the "Add to Server" button on

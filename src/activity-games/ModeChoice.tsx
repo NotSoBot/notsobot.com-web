@@ -428,7 +428,7 @@ function JoinRows({ targets, onJoin }: {targets: Array<JoinTarget>, onJoin: (tar
             ? t((target.game === 'fishing') ? 'games.choice.fishing_title' : gameInfo(target.game).title)
             : '';
           const what = (target.kind === 'editor') ? t('games.choice.join_editing') : t('games.choice.join_playing', {game: gameTitle});
-          const userTrigger = discordUserTrigger(target.member.user_id, {stopPropagation: true});
+          const userTrigger = discordUserTrigger(target.member.discord_id ?? '', {stopPropagation: true});
           return (
             <li
               key={key}

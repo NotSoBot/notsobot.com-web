@@ -877,6 +877,12 @@ export async function executeTagFunction(
     case 'ismaintag':
       appendText(state, String(!state.variables[PrivateVariables.PARENT_TAG_ID]));
       return {handled: true};
+    case 'isdm':
+      appendText(state, state.context.server.isDm ? 'true' : 'false');
+      return {handled: true};
+    case 'platform':
+      appendText(state, state.context.platform ?? 'discord');
+      return {handled: true};
     case 'type': {
       if (!arg.includes(TagSymbols.SPLITTER_ARGUMENT)) {
         return {handled: false};

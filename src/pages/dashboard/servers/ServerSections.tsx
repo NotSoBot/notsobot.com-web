@@ -647,7 +647,7 @@ export function RulesSection({ guild }: {guild: UserGuild}) {
                   <div className='flex flex-wrap items-center gap-x-1.5 gap-y-0.5'>
                     <RuleCoverage rule={rule} commandNames={commandNames}/>
                     <span className='text-sm text-subtle'>{t((rule.target_type === 'channel' || rule.target_type === 'guild') ? 'rules.in' : 'rules.for')}</span>
-                    <EntryMention type={rule.target_type} id={rule.target_id} guildId={guild.id}/>
+                    <EntryMention type={rule.target_type} id={rule.target_id} guildId={guild.discord_guild_id ?? undefined}/>
                   </div>
                   {(editing) ? (
                     <RuleMessageEditor
@@ -870,7 +870,7 @@ export function LoggersSection({ guild }: {guild: UserGuild}) {
                 <div className='flex items-center gap-3'>
                   <div className='min-w-0 flex-1'>
                     <div className='text-sm font-medium text-white'>{loggerTypeLabel(logger.type)}</div>
-                    <EntryMention type='channel' id={logger.channel_id} guildId={guild.id}/>
+                    <EntryMention type='channel' id={logger.channel_id} guildId={guild.discord_guild_id ?? undefined}/>
                   </div>
                   <span className='hidden text-xs text-subtle sm:inline'>{t('loggers.added_on', {date: formatDate(logger.added)})}</span>
                   {(editable && canIgnore) ? (
@@ -893,7 +893,8 @@ export function LoggersSection({ guild }: {guild: UserGuild}) {
                 {(editing === key) ? (
                   <LoggerIgnoreEditor
                     logger={logger}
-                    guildId={guild.id}
+                    guildId={guild.discord_guild_id ?? undefined}
+                    discordGuildId={guild.discord_guild_id ?? undefined}
                     busy={edit.busyKey === key}
                     disabled={edit.pending}
                     onCancel={() => setEditing(null)}
@@ -909,7 +910,7 @@ export function LoggersSection({ guild }: {guild: UserGuild}) {
                     <span className='text-xs text-subtle'>{t('loggers.ignoring')}</span>
                     {ignoredIds.map((id) => (
                       <span key={id} className='inline-flex min-w-0 items-center rounded-md border border-line bg-surface-3 px-2 py-0.5'>
-                        <EntryMention type={(loggerIgnoresRoles(logger.type)) ? 'role' : 'channel'} id={id} guildId={guild.id}/>
+                        <EntryMention type={(loggerIgnoresRoles(logger.type)) ? 'role' : 'channel'} id={id} guildId={guild.discord_guild_id ?? undefined}/>
                       </span>
                     ))}
                   </div>
@@ -946,9 +947,10 @@ export function LoggersSection({ guild }: {guild: UserGuild}) {
 
 
 // what a logger skips, channel ids (a category covers its channels, a channel its threads) or role ids for the roles logger
-function LoggerIgnoreEditor({ logger, guildId, busy, disabled, onCancel, onSave }: {
+function LoggerIgnoreEditor({ logger, guildId, discordGuildId, busy, disabled, onCancel, onSave }: {
   logger: GuildLogger,
-  guildId: string,
+  guildId?: string,
+  discordGuildId?: string,
   busy: boolean,
   disabled: boolean,
   onCancel: () => void,
@@ -964,7 +966,7 @@ function LoggerIgnoreEditor({ logger, guildId, busy, disabled, onCancel, onSave 
   const full = MAX_LOGGER_IGNORED <= ids.length;
   const error = (!trimmed) ? null
     : (!isSnowflake(trimmed)) ? t('rules.bad_id')
-    : (roles && trimmed === guildId) ? t('loggers.ignore_everyone')
+    : (roles && discordGuildId && trimmed === discordGuildId) ? t('loggers.ignore_everyone')
     : (ids.includes(trimmed)) ? t('loggers.ignore_exists')
     : null;
   const add = () => {

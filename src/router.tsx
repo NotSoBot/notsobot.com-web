@@ -147,13 +147,14 @@ export const routes: Array<RouteObject> = [
             children: [
               // your own pages, shared with the Discord Activity's Your settings
               ...DASHBOARD_USER_ROUTES,
-              {path: Routes.DASHBOARD_SERVERS, lazy: async () => ({Component: (await import('@/pages/dashboard/servers/ServersPage')).ServersPage}), handle: PAGES.DASHBOARD_SERVERS},
-              // a server's pages share the server it loads (Home is the server's own url), each is its own module so
+              {path: Routes.DASHBOARD_COMMUNITIES, lazy: async () => ({Component: (await import('@/pages/dashboard/servers/ServersPage')).ServersPage}), handle: PAGES.DASHBOARD_COMMUNITIES},
+              {path: '/dashboard/servers', element: <Navigate to={Routes.DASHBOARD_COMMUNITIES} replace/>},
+              // a community's pages share the community it loads (Home is the community's own url), each is its own module so
               // opening one doesn't download the rest
               {
-                path: Routes.DASHBOARD_SERVER,
+                path: Routes.DASHBOARD_COMMUNITY,
                 lazy: async () => ({Component: (await import('@/pages/dashboard/servers/ServerPage')).ServerPage}),
-                handle: PAGES.DASHBOARD_SERVER,
+                handle: PAGES.DASHBOARD_COMMUNITY,
                 children: SERVER_TAB_ROUTES,
               },
               // NotSoBot staff only (owners and moderators). `AdminUserPeek` opens a linked user over whichever page it's on
@@ -168,7 +169,8 @@ export const routes: Array<RouteObject> = [
                   {path: `${Routes.DASHBOARD_ADMIN_USERS}/:itemId?`, lazy: async () => ({Component: (await import('@/pages/dashboard/admin/AdminUsersPage')).AdminUsersPage}), handle: PAGES.DASHBOARD_ADMIN_USERS},
                   {path: `${Routes.DASHBOARD_ADMIN_FLAGS}/:itemId?`, lazy: async () => ({Component: (await import('@/pages/dashboard/admin/AdminContentFlagsPage')).AdminContentFlagsPage}), handle: PAGES.DASHBOARD_ADMIN_FLAGS},
                   {path: `${Routes.DASHBOARD_ADMIN_REPORTS}/:itemId?`, lazy: async () => ({Component: (await import('@/pages/dashboard/admin/AdminReportsPage')).AdminReportsPage}), handle: PAGES.DASHBOARD_ADMIN_REPORTS},
-                  {path: `${Routes.DASHBOARD_ADMIN_SERVERS}/:itemId?`, lazy: async () => ({Component: (await import('@/pages/dashboard/admin/AdminServersPage')).AdminServersPage}), handle: PAGES.DASHBOARD_ADMIN_SERVERS},
+                  {path: `${Routes.DASHBOARD_ADMIN_COMMUNITIES}/:itemId?`, lazy: async () => ({Component: (await import('@/pages/dashboard/admin/AdminServersPage')).AdminServersPage}), handle: PAGES.DASHBOARD_ADMIN_COMMUNITIES},
+                  {path: '/dashboard/admin/servers', element: <Navigate to={Routes.DASHBOARD_ADMIN_COMMUNITIES} replace/>},
                   {path: Routes.DASHBOARD_ADMIN_VOICES, lazy: async () => ({Component: (await import('@/pages/dashboard/admin/AdminVoicesPage')).AdminVoicesPage}), handle: PAGES.DASHBOARD_ADMIN_VOICES},
                 ],
               },

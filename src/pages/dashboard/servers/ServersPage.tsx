@@ -1,5 +1,5 @@
 import { Crown, Eye, KeyRound, Pin, PinOff, Plus, Search, Server, ServerCog, Settings2 } from 'lucide-react';
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router';
 
 import { useAuth } from '@/auth';
@@ -7,7 +7,6 @@ import { BotInviteLink } from '@/components/BotInviteLink';
 import { PremiumBadge } from '@/components/ui/PremiumBadge';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { useToast } from '@/components/ui/Toast';
-import { readStored, writeStored } from '@/hooks/usePersistentState';
 import { useSearchParamState } from '@/hooks/useSearchParamState';
 import { translate, useI18n, type TranslationKey } from '@/i18n';
 import type { UserGuildSummary } from '@/lib/api';
@@ -49,47 +48,32 @@ function byName(guilds: Array<UserGuildSummary> | undefined): Array<UserGuildSum
 }
 
 
-// where the first version kept pins, in the browser. They're moved onto the account once
-const LEGACY_PINNED_KEY = 'servers:pinned';
 const MAX_PINNED = 100;
 
 export function ServersPage() {
   const { t } = useI18n();
   const toast = useToast();
   const { data: listing, isPending, isError, error, refetch, isRefetching } = useMeGuildListingQuery();
-  const data = listing?.guilds;
+  const data = listing?.communities ?? listing?.guilds;
   // on the account (user settings), so every device has them, in the order they were pinned. A server you've left just
   // stops showing up. The settings save optimistically, so a pin moves right away and moves back if it fails
   const settings = useMeSettingsQuery();
   const patchSettings = usePatchMeSettingsMutation();
-  const pinnedIds = useMemo(() => settings.data?.dashboard_pinned_guilds ?? [], [settings.data]);
+  const pinnedIds = useMemo(
+    () => settings.data?.dashboard_pinned_communities ?? settings.data?.dashboard_pinned_guilds ?? [],
+    [settings.data],
+  );
   const pinned = useMemo(() => new Set(pinnedIds), [pinnedIds]);
   const savePins = (ids: Array<string>) => {
     // mutateAsync, not mutate's per-call onError: that only runs for the latest call, so pin A failing after pin B was
     // clicked never said so. The cache is put right by the hook either way
-    patchSettings.mutateAsync({dashboard_pinned_guilds: ids.slice(0, MAX_PINNED)}).catch((saveError: unknown) => {
+    patchSettings.mutateAsync({dashboard_pinned_communities: ids.slice(0, MAX_PINNED)}).catch((saveError: unknown) => {
       toast(errorMessage(saveError, translate('servers.pin_error')), 'error');
     });
   };
   const togglePin = (guildId: string) => {
     savePins((pinned.has(guildId)) ? pinnedIds.filter((id) => id !== guildId) : [...pinnedIds, guildId]);
   };
-  // pins from before they were saved on the account, added to the account's once and then forgotten here
-  useEffect(() => {
-    if (!settings.data) {
-      return;
-    }
-    const legacy = readStored<Array<string>>(LEGACY_PINNED_KEY, []);
-    if (!Array.isArray(legacy) || !legacy.length) {
-      return;
-    }
-    writeStored(LEGACY_PINNED_KEY, []);
-    const merged = [...settings.data.dashboard_pinned_guilds, ...legacy.filter((id) => !settings.data.dashboard_pinned_guilds.includes(id))];
-    if (merged.length !== settings.data.dashboard_pinned_guilds.length) {
-      savePins(merged);
-    }
-    // runs when the settings first load, the stored pins are cleared so it's only ever once
-  }, [!!settings.data]);
 
   // alphabetical within each section, pinned ones in the order they were pinned
   const guilds = useMemo(() => byName(data), [data]);
@@ -227,7 +211,7 @@ function AddServerCard({ guild }: {guild: UserGuildSummary}) {
   return (
     <li>
       <BotInviteLink
-        guildId={guild.id}
+        guildId={guild.discord_guild_id ?? guild.id}
         source='dash-server'
         className='group card card-hover flex h-full items-center gap-3 p-4 hover:border-line-strong'
         aria-label={t('servers.add_to_label', {name: guild.name})}

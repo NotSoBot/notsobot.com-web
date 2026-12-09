@@ -1,7 +1,7 @@
 // Which page a path is, for the worker's metatags, canonical url and status. Kept out of index.ts (no react, no
 // workers-only globals) so worker/pages.test.ts can check every route resolves to its own page.
 
-import { DASHBOARD_SERVER_TABS, Routes } from '../src/routes';
+import { DASHBOARD_COMMUNITY_TABS, Routes } from '../src/routes';
 import { PAGE_ALIASES, PAGES, type PageKey, type PageMeta } from '../src/seo';
 
 
@@ -37,12 +37,12 @@ export const PAGE_LIST: ReadonlyArray<Page> = [
     canonical: Routes[key],
     matcher: matcherFor(path),
   })),
-  // a server's pages are child routes without metadata of their own, they're their server's page
-  ...DASHBOARD_SERVER_TABS.map((tab) => ({
-    key: 'DASHBOARD_SERVER' as const,
-    meta: PAGES.DASHBOARD_SERVER,
+  // a community's pages are child routes without metadata of their own, they're their community's page
+  ...DASHBOARD_COMMUNITY_TABS.map((tab) => ({
+    key: 'DASHBOARD_COMMUNITY' as const,
+    meta: PAGES.DASHBOARD_COMMUNITY,
     canonical: null,
-    matcher: matcherFor(`${Routes.DASHBOARD_SERVER}/${tab}`),
+    matcher: matcherFor(`${Routes.DASHBOARD_COMMUNITY}/${tab}`),
   })),
 ];
 

@@ -112,7 +112,10 @@ function TagEditor({ tag, onBack }: {tag: Tag, onBack: (id: string) => void}) {
   const readOnly = tag.locked && !isStaff(user);
 
   // which storage ids variables/blobs are read for; global needs none, user defaults to you and server to the tag's own
-  const [ scope, setScope ] = useState<TagStorageScope>(() => ({user_id: user?.id ?? '', guild_id: tag.guild_id ?? undefined}));
+  const [ scope, setScope ] = useState<TagStorageScope>(() => ({
+    user_id: user?.id ?? '',
+    community_id: (tag.community_id ?? tag.guild_id) ?? undefined,
+  }));
 
   const [ contentDirty, setContentDirty ] = useState(false);
   const [ variablesDirty, setVariablesDirty ] = useState(false);

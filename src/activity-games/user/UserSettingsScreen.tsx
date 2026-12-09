@@ -100,7 +100,7 @@ function UserSettingsLayout() {
 // Premium opens the site's page in the browser
 function userTabs(siteUrl: string): Array<Array<SettingsTab>> {
   return [ DASHBOARD_SECTIONS, CONTENT_SECTIONS ].map((sections) => sortedByLabel(sections)
-    .filter((section) => section.to !== Routes.DASHBOARD_SERVERS)
+    .filter((section) => section.to !== Routes.DASHBOARD_COMMUNITIES)
     .map((section) => {
       const external = section.to === Routes.DASHBOARD_PREMIUM;
       return {

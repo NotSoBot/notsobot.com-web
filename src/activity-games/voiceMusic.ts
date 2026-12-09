@@ -8,9 +8,9 @@ const VOICE_MUSIC_POLL_MS = 10 * 1000;
 const VOICE_MUSIC_CONTROL_REFRESH_MS = 1200;
 
 export type ActivityMusicEvent =
-  | {t: 'music_state', guild_id?: string, channel_id?: string, mode?: string}
-  | {t: 'music_tabletop', guild_id?: string, mode?: string, active_scene_id?: string | null}
-  | {t: 'music_sfx', guild_id?: string, asset_id?: string, source?: string, name?: string, trigger_id?: string, user_id?: string, username?: string, stopped?: boolean};
+  | {t: 'music_state', community_id?: string, guild_id?: string, channel_id?: string, mode?: string}
+  | {t: 'music_tabletop', community_id?: string, guild_id?: string, mode?: string, active_scene_id?: string | null}
+  | {t: 'music_sfx', community_id?: string, guild_id?: string, asset_id?: string, source?: string, name?: string, trigger_id?: string, user_id?: string, username?: string, stopped?: boolean};
 
 const activityMusicListeners = new Set<(event: ActivityMusicEvent) => void>();
 
@@ -82,11 +82,14 @@ export function voiceTrackElapsed(music: GuildMusic, fetchedAt: number, now: num
 
 // Lightweight live music poller & quick transport controller for the Activity home screen while in a voice channel.
 // Avoids importing the full dashboard/TanStack query tree into the initial Activity entry chunk.
-export function useActivityVoiceMusic({ enabled, guildId, request }: {
+export function useActivityVoiceMusic({ enabled, communityId, guildId, discordGuildId, request }: {
   enabled: boolean,
-  guildId: string | null,
+  communityId?: string | null,
+  guildId?: string | null,
+  discordGuildId?: string | null,
   request: EditorRequest,
 }): VoiceMusicState {
+  const targetCommunityId = communityId ?? guildId ?? null;
   const [ music, setMusic ] = useState<GuildMusic | null>(null);
   const [ loading, setLoading ] = useState(false);
   const [ fetchedAt, setFetchedAt ] = useState(() => Date.now());
@@ -116,7 +119,7 @@ export function useActivityVoiceMusic({ enabled, guildId, request }: {
       setLoading(true);
     }
     try {
-      const next = await requestRef.current<GuildMusic>(`/users/@me/guilds/${pathId(targetGuildId)}/music`, {
+      const next = await requestRef.current<GuildMusic>(`/users/@me/communities/${pathId(targetGuildId)}/discord/music`, {
         signal: controller.signal,
       });
       if (controller.signal.aborted || activeGuildRef.current !== targetGuildId) {
@@ -143,29 +146,32 @@ export function useActivityVoiceMusic({ enabled, guildId, request }: {
     clearRefreshTimer();
     abortRef.current?.abort();
 
-    if (!enabled || !guildId) {
+    if (!enabled || !targetCommunityId) {
       activeGuildRef.current = null;
       setLoading(false);
       return;
     }
 
-    const switchingGuild = activeGuildRef.current !== guildId;
-    activeGuildRef.current = guildId;
+    const switchingGuild = activeGuildRef.current !== targetCommunityId;
+    activeGuildRef.current = targetCommunityId;
     if (switchingGuild) {
       setMusic(null);
       setError(null);
     }
 
-    void fetchMusic(guildId, !musicRef.current || switchingGuild);
+    void fetchMusic(targetCommunityId, !musicRef.current || switchingGuild);
     const interval = window.setInterval(() => {
-      void fetchMusic(guildId, false);
+      void fetchMusic(targetCommunityId, false);
     }, VOICE_MUSIC_POLL_MS);
     const unsubscribeEvents = subscribeActivityMusicEvent((event) => {
       if (event.t === 'music_sfx') {
         return;
       }
-      if (!event.guild_id || event.guild_id === guildId) {
-        void fetchMusic(guildId, false);
+      const matches = (!event.community_id && !event.guild_id)
+        || (event.community_id && event.community_id === targetCommunityId)
+        || (!event.community_id && event.guild_id && event.guild_id === (discordGuildId ?? targetCommunityId));
+      if (matches) {
+        void fetchMusic(targetCommunityId, false);
       }
     });
 
@@ -175,48 +181,48 @@ export function useActivityVoiceMusic({ enabled, guildId, request }: {
       clearRefreshTimer();
       abortRef.current?.abort();
     };
-  }, [enabled, guildId, fetchMusic, clearRefreshTimer]);
+  }, [enabled, targetCommunityId, discordGuildId, fetchMusic, clearRefreshTimer]);
 
   const control = useCallback(async (action: VoiceMusicQuickAction) => {
-    if (!guildId || !enabled) {
+    if (!targetCommunityId || !enabled) {
       return;
     }
     setBusyAction(action);
     setError(null);
     const currentId = musicRef.current?.current?.id;
     try {
-      await requestRef.current(`/users/@me/guilds/${pathId(guildId)}/music/control`, {
+      await requestRef.current(`/users/@me/communities/${pathId(targetCommunityId)}/discord/music/control`, {
         method: 'POST',
         body: {
           action,
           ...(action === 'skip' && currentId) ? {item_id: currentId} : {},
         },
       });
-      if (activeGuildRef.current !== guildId) {
+      if (activeGuildRef.current !== targetCommunityId) {
         return;
       }
       clearRefreshTimer();
       refreshTimerRef.current = window.setTimeout(() => {
         refreshTimerRef.current = null;
-        if (activeGuildRef.current === guildId) {
-          void fetchMusic(guildId, false);
+        if (activeGuildRef.current === targetCommunityId) {
+          void fetchMusic(targetCommunityId, false);
         }
       }, VOICE_MUSIC_CONTROL_REFRESH_MS);
     } catch (err) {
-      if (activeGuildRef.current !== guildId) {
+      if (activeGuildRef.current !== targetCommunityId) {
         return;
       }
       const status = (err as {status?: unknown} | null)?.status;
       setError((err instanceof Error && err.message) ? err.message : 'Music control failed.');
       if (status === 404 || status === 409) {
-        void fetchMusic(guildId, false);
+        void fetchMusic(targetCommunityId, false);
       }
     } finally {
-      if (activeGuildRef.current === guildId) {
+      if (activeGuildRef.current === targetCommunityId) {
         setBusyAction(null);
       }
     }
-  }, [enabled, guildId, fetchMusic, clearRefreshTimer]);
+  }, [enabled, targetCommunityId, fetchMusic, clearRefreshTimer]);
 
   return {music, loading, fetchedAt, busyAction, error, control};
 }

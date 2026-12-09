@@ -93,7 +93,7 @@ const BUILTIN_FUNCTIONS = new Set([
   'lastattachment', 'last_attachment', 'lattachment', 'lattach',
   'medialist', 'media.list',
   'bracketleft', 'bracketright', 'newline', 'splitterargument', 'splitterfunction',
-  'isfromai', 'isfromcomponent', 'ismaintag', 'note',
+  'isfromai', 'isfromcomponent', 'ismaintag', 'isdm', 'platform', 'note',
 ]);
 
 const JSON_ARG_FUNCTIONS = new Set(['embedjson', 'componentjson', 'pagejson', 'request']);

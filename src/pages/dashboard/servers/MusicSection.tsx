@@ -345,7 +345,7 @@ export function MusicSection({ guild, onOpenTabletop }: {guild: UserGuild, onOpe
                       <p className='flex min-w-0 items-center gap-1.5 text-xs text-subtle'>
                         <span className='tabular-nums'>{(item.track) ? formatClock(item.track.duration / speed) : t((item.status === 'converting') ? 'music.converting' : 'music.link')}</span>
                         <span aria-hidden>•</span>
-                        <EntryMention type='user' id={item.user_id}/>
+                        <EntryMention type='user' id={item.discord_id ?? item.user_id}/>
                         {(item.batch_id) ? (
                           <>
                             <span aria-hidden>•</span>
@@ -1185,7 +1185,7 @@ function NowPlaying({ music, item, fetchedAt, editable, busyKey, disabled, onLoo
             <span>{t(`music.${state}`)}</span>
             {(tempo !== 100) ? <><span aria-hidden>•</span><span className='tabular-nums'>{t('music.speed', {speed: `${tempo / 100}×`})}</span></> : null}
             <span aria-hidden>•</span>
-            <span className='inline-flex items-center gap-1'>{rich('music.requested_by', {user: () => <EntryMention type='user' id={item.user_id}/>})}</span>
+            <span className='inline-flex items-center gap-1'>{rich('music.requested_by', {user: () => <EntryMention type='user' id={item.discord_id ?? item.user_id}/>})}</span>
           </p>
         </div>
         {(session) ? (

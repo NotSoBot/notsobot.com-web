@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { splitLanguagePath } from '../src/i18n/languages';
-import { DASHBOARD_SERVER_TABS, MOVED_TO_STUDIO_ROUTES, PAGE_ROUTES } from '../src/routes';
+import { DASHBOARD_COMMUNITY_TABS, MOVED_TO_STUDIO_ROUTES, PAGE_ROUTES } from '../src/routes';
 import { PAGE_ALIASES, type PageKey } from '../src/seo';
 import { findPage, looksLikeFile, PAGE_LIST, serveFile } from './pages';
 
@@ -35,8 +35,8 @@ describe('findPage', () => {
     for (const [ path, key ] of Object.entries(PAGE_ALIASES)) {
       expect(keyOf(path)).toBe(key);
     }
-    for (const tab of DASHBOARD_SERVER_TABS) {
-      expect(keyOf(`/dashboard/servers/123/${tab}`)).toBe('DASHBOARD_SERVER');
+    for (const tab of DASHBOARD_COMMUNITY_TABS) {
+      expect(keyOf(`/dashboard/communities/123/${tab}`)).toBe('DASHBOARD_COMMUNITY');
     }
   });
 

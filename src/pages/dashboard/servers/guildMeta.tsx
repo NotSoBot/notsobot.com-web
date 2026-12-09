@@ -1,7 +1,7 @@
 import { AlarmClock, AtSign, AudioLines, ChartColumn, Coins, Hash, LayoutDashboard, ListChecks, MessageSquareWarning, Music, Server, Settings, Shield, Sparkles, Swords, Tags, TriangleAlert, Type } from 'lucide-react';
 
 import { useAuth } from '@/auth';
-import { DASHBOARD_SERVER_TABS, Routes } from '@/config';
+import { DASHBOARD_COMMUNITY_TABS, Routes } from '@/config';
 import { translate, translatePlural, useI18n, type TranslationKey } from '@/i18n';
 import type { GuildEditableArea, UserGuild } from '@/lib/api';
 import { useGuildScope } from '@/lib/api/dashboardQueries';
@@ -41,11 +41,28 @@ export const SERVER_TAB_GROUPS = [
 
 export type ServerTab = (typeof SERVER_TAB_GROUPS)[number]['tabs'][number]['id'];
 
-// the worker serves these paths from DASHBOARD_SERVER_TABS (src/routes.ts). a tab missing from either list is a type error
-const ROUTED_TABS: ReadonlyArray<Exclude<ServerTab, 'home'>> = DASHBOARD_SERVER_TABS;
-const KNOWN_TABS: ReadonlyArray<(typeof DASHBOARD_SERVER_TABS)[number]> = SERVER_TAB_GROUPS.flatMap((group) => group.tabs.map((tab) => tab.id)).filter((id) => id !== 'home');
+export const SERVER_TAB_PATH: Record<Exclude<ServerTab, 'home'>, (typeof DASHBOARD_COMMUNITY_TABS)[number]> = {
+  campaigns: 'campaigns',
+  commands: 'commands',
+  credits: 'credits',
+  fonts: 'fonts',
+  music: 'discord/music',
+  notsoai: 'notsoai',
+  reminders: 'reminders',
+  reports: 'discord/reports',
+  rules: 'discord/rules',
+  settings: 'settings',
+  tags: 'tags',
+  voices: 'voices',
+  warnings: 'discord/warnings',
+};
+
+// the worker serves these paths from DASHBOARD_COMMUNITY_TABS (src/routes.ts). a tab missing from either list is a type error
+const ROUTED_TABS: ReadonlyArray<Exclude<ServerTab, 'home'>> = (Object.keys(SERVER_TAB_PATH) as Array<Exclude<ServerTab, 'home'>>);
+const KNOWN_TABS: ReadonlyArray<Exclude<ServerTab, 'home'>> = SERVER_TAB_GROUPS.flatMap((group) => group.tabs.map((tab) => tab.id)).filter((id) => id !== 'home');
 void ROUTED_TABS;
 void KNOWN_TABS;
+void (Object.values(SERVER_TAB_PATH) as ReadonlyArray<(typeof DASHBOARD_COMMUNITY_TABS)[number]>);
 
 // pages only some people get: Campaigns is behind the Character Vault beta (characters/access.ts)
 const BETA_TABS: ReadonlySet<ServerTab> = new Set<ServerTab>(['campaigns']);
@@ -57,9 +74,9 @@ export function useServerTabGroups() {
   return SERVER_TAB_GROUPS.map((group) => ({...group, tabs: group.tabs.filter((tab) => beta || !BETA_TABS.has(tab.id))}));
 }
 
-export function dashboardServerPath(guildId: string, tab: ServerTab = 'home'): string {
-  const base = Routes.DASHBOARD_SERVER.replace(':guildId', guildId);
-  return (tab === 'home') ? base : `${base}/${tab}`;
+export function dashboardServerPath(communityId: string, tab: ServerTab = 'home'): string {
+  const base = Routes.DASHBOARD_COMMUNITY.replace(':communityId', communityId);
+  return (tab === 'home') ? base : `${base}/${SERVER_TAB_PATH[tab]}`;
 }
 
 

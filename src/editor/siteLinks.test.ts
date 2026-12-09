@@ -41,7 +41,8 @@ describe('localizedSiteUrl', () => {
 
   it("doesn't mistake a page that only starts like one that stays English", () => {
     expect(localizedSiteUrl('https://notsobot.com/dashboard/administrators', 'es')).toBe('https://notsobot.com/es/dashboard/administrators');
-    expect(localizedSiteUrl('https://notsobot.com/dashboard/servers/1/settings', 'pt')).toBe('https://notsobot.com/pt/dashboard/servers/1/settings');
+    expect(localizedSiteUrl('https://notsobot.com/dashboard/communities/1/settings', 'pt')).toBe('https://notsobot.com/pt/dashboard/communities/1/settings');
+    expect(localizedSiteUrl('https://notsobot.com/dashboard/communities/1/discord/music', 'pt')).toBe('https://notsobot.com/pt/dashboard/communities/1/discord/music');
   });
 
   it('leaves a link that already says its language', () => {

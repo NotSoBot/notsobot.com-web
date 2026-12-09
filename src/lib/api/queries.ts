@@ -7,8 +7,9 @@ import { api } from './index';
 import { TagDirectorySortByFilters, type MeTagsDirectoryFilter, type MeTagsSortBy, type TagDirectoryFilters, type TagDirectoryItem } from './types';
 
 
-// where the dashboard keeps the last server list between visits (`useMeGuildsQuery`), cleared on logout
-export const SAVED_GUILDS_KEY = 'servers:last';
+// where the dashboard keeps the last community list between visits (`useMeGuildsQuery`), cleared on logout
+export const SAVED_COMMUNITIES_KEY = 'communities:last';
+export const SAVED_GUILDS_KEY = SAVED_COMMUNITIES_KEY;
 
 export const queryKeys = {
   commands: (language: Language) => ['commands', {language}] as const,

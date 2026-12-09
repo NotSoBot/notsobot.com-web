@@ -834,6 +834,16 @@ export const TAG_DOC_FUNCTIONS_PART2: Array<TagDocFunction> = [
     ],
   },
   {
+    id: 'LOGICAL_IS_DM',
+    names: ['isdm'],
+    category: 'meta',
+    summary: 'Outputs `true` when running in a direct message (or group DM), otherwise `false`.',
+    syntax: '{isdm}',
+    examples: [
+      {code: '{if:{isdm}|=|true|then:Hey there!|else:Hello server!}', result: 'Hello server! (in a community/server)'},
+    ],
+  },
+  {
     id: 'LOGICAL_IS_MAIN_TAG',
     names: ['ismaintag'],
     category: 'tags',
@@ -841,6 +851,16 @@ export const TAG_DOC_FUNCTIONS_PART2: Array<TagDocFunction> = [
     syntax: '{ismaintag}',
     examples: [
       {code: '{if:{ismaintag}|=|true|then:Run directly!|else:Called from another tag.}', result: 'Run directly!'},
+    ],
+  },
+  {
+    id: 'PLATFORM',
+    names: ['platform'],
+    category: 'meta',
+    summary: 'Outputs the messaging platform the tag is running on (`discord` or `telegram`).',
+    syntax: '{platform}',
+    examples: [
+      {code: '{if:{platform}|=|discord|then:{mention}|else:{username}}', result: '<@439205512425504771> (on Discord)'},
     ],
   },
   {

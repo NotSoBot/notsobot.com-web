@@ -46,8 +46,8 @@ export const PAGES: Readonly<Record<keyof typeof PAGE_ROUTES, PageMeta>> = Objec
   DASHBOARD_TAGS: {title: 'Your Tags', description: DASHBOARD_DESCRIPTION},
   DASHBOARD_TAG: {title: 'Tag', description: DASHBOARD_DESCRIPTION},
   DASHBOARD_TAG_EDIT: {title: 'Edit Tag', description: DASHBOARD_DESCRIPTION},
-  DASHBOARD_SERVERS: {title: 'Servers', description: DASHBOARD_DESCRIPTION},
-  DASHBOARD_SERVER: {title: 'Server', description: DASHBOARD_DESCRIPTION},
+  DASHBOARD_COMMUNITIES: {title: 'Servers', description: DASHBOARD_DESCRIPTION},
+  DASHBOARD_COMMUNITY: {title: 'Server', description: DASHBOARD_DESCRIPTION},
   DASHBOARD_SETTINGS: {title: 'Settings', description: DASHBOARD_DESCRIPTION},
   DASHBOARD_PREMIUM: {title: 'Premium', description: DASHBOARD_DESCRIPTION},
   DASHBOARD_COMMANDS: {title: 'Command History', description: DASHBOARD_DESCRIPTION},
@@ -74,8 +74,8 @@ export const PAGES: Readonly<Record<keyof typeof PAGE_ROUTES, PageMeta>> = Objec
   DASHBOARD_ADMIN_FLAG: {title: 'Content Flag', description: ADMIN_DESCRIPTION},
   DASHBOARD_ADMIN_REPORTS: {title: 'Reports', description: ADMIN_DESCRIPTION},
   DASHBOARD_ADMIN_REPORT: {title: 'Report', description: ADMIN_DESCRIPTION},
-  DASHBOARD_ADMIN_SERVERS: {title: 'Servers', description: ADMIN_DESCRIPTION},
-  DASHBOARD_ADMIN_SERVER: {title: 'Server', description: ADMIN_DESCRIPTION},
+  DASHBOARD_ADMIN_COMMUNITIES: {title: 'Servers', description: ADMIN_DESCRIPTION},
+  DASHBOARD_ADMIN_COMMUNITY: {title: 'Server', description: ADMIN_DESCRIPTION},
   DASHBOARD_ADMIN_VOICES: {title: 'Voices', description: ADMIN_DESCRIPTION},
   DASHBOARD_OWNER_API_ACCESS: {title: 'API Access', description: ADMIN_DESCRIPTION},
   DASHBOARD_OWNER_CREDITS: {title: 'Credits', description: ADMIN_DESCRIPTION},
@@ -131,6 +131,8 @@ export const PAGE_ALIASES: Readonly<Record<string, keyof typeof PAGE_ROUTES>> = 
   '/privacy': 'LEGAL_PRIVACY',
   '/terms': 'LEGAL_TERMS_OF_SERVICE',
   '/dashboard/admin': 'DASHBOARD_ADMIN_TAGS',
+  '/dashboard/servers': 'DASHBOARD_COMMUNITIES',
+  '/dashboard/admin/servers': 'DASHBOARD_ADMIN_COMMUNITIES',
 });
 
 export const NOT_FOUND_PAGE: PageMeta = {title: 'Not Found', description: 'We couldn\'t find that page.'};

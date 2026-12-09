@@ -32,7 +32,7 @@ function usePageTitle(): string {
     if (handle?.title) {
       // a server's pages are child routes of its page, and take their tab's name ("Music", "Warnings") so several open
       // at once can be told apart
-      if (handle === PAGES.DASHBOARD_SERVER && i < matches.length - 1) {
+      if (handle === PAGES.DASHBOARD_COMMUNITY && i < matches.length - 1) {
         const tab = `server_tab.${matches[matches.length - 1].pathname.replace(/\/+$/, '').split('/').pop()}`;
         if (hasTranslation(tab)) {
           return pageTitle({...handle, title: t(tab)});

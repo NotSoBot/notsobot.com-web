@@ -18,9 +18,9 @@ export { UserCell } from '@/components/ui/UserCell';
 export { adminTagDirectoryPath, adminTagsPath } from '@/lib/adminPaths';
 
 
-// the admin server list with that server open over it
+// the admin community list with that community open over it
 export function adminServerPath(guildId: string): string {
-  return `${Routes.DASHBOARD_ADMIN_SERVERS}/${guildId}`;
+  return `${Routes.DASHBOARD_ADMIN_COMMUNITIES}/${guildId}`;
 }
 
 // the admin user list with that user open over it

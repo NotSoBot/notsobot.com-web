@@ -1,7 +1,7 @@
 // what umami is told a page's url is. no dom or react in here, the worker imports it too (for the hook's name)
 
 import { DEFAULT_LANGUAGE, splitLanguagePath, type Language } from '@/i18n/languages';
-import { DASHBOARD_SERVER_TABS, Routes } from '@/routes';
+import { DASHBOARD_COMMUNITY_TABS, Routes } from '@/routes';
 
 
 // the tracker's `data-before-send` (worker/index.ts): the name of a function on `window` it calls with every payload
@@ -34,7 +34,7 @@ const ID_PLACEHOLDER = ':id';
 // label or prompt hash) says whose page it is, like the ids taken out of its path. filters that only say how the page
 // is used (`sort`, `status`, `type`, `within`) stay. any name ending in `_id`, and any value that's an id, goes too,
 // so a filter added later doesn't slip through
-const ID_PARAMS: ReadonlySet<string> = new Set(['command', 'label', 'owner', 'prompt_hash', 'report', 'server', 'tag', 'what']);
+const ID_PARAMS: ReadonlySet<string> = new Set(['command', 'community', 'label', 'owner', 'prompt_hash', 'report', 'server', 'tag', 'what']);
 const ID_PARAM_SUFFIX = '_id';
 
 
@@ -42,11 +42,11 @@ function toSegments(path: string): Array<string> {
   return path.split('/').filter(Boolean);
 }
 
-// every dashboard path, with a server's tabs. their ids (servers, tags, reports, users) are whose page it is, not
-// which page, so those are sent as the route itself: `/dashboard/servers/:guildId/music`
+// every dashboard path, with a community's tabs. their ids (communities, tags, reports, users) are whose page it is, not
+// which page, so those are sent as the route itself: `/dashboard/communities/:communityId/discord/music`
 const DASHBOARD_ROUTES: ReadonlyArray<ReadonlyArray<string>> = [
   ...Object.values(Routes).filter((route) => route === Routes.DASHBOARD || route.startsWith(`${Routes.DASHBOARD}/`)),
-  ...DASHBOARD_SERVER_TABS.map((tab) => `${Routes.DASHBOARD_SERVER}/${tab}`),
+  ...DASHBOARD_COMMUNITY_TABS.map((tab) => `${Routes.DASHBOARD_COMMUNITY}/${tab}`),
 ].map(toSegments);
 
 const AUTH_PREFIX = '/auth';

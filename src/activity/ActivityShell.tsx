@@ -373,6 +373,8 @@ function createSignalStore<T>(initial: T): {
 // what startup set up, for the screens
 interface ActivitySetup {
   instanceId: string,
+  // the NotSoBot community it's running in, null in a dm (and an App Channel outside one)
+  communityId: string | null,
   // the server it's running in, null in a dm (and an App Channel outside one)
   guildId: string | null,
   // the voice channel this Activity runs in (or the user is connected to in this server), null outside voice
@@ -612,19 +614,21 @@ function ActivityScreens() {
   // `Server settings` when editable, while `voiceGuild` resolves the voice channel's server (which may differ from the
   // launch server — e.g. DMs, Group DMs, or another server). Asked non-blocking right after startup.
   const setupGuildId = setup?.guildId ?? null;
+  const setupCommunityId = setup?.communityId ?? null;
   const setupVoiceChannel = setup?.voiceChannel ?? null;
   const voiceGuildId = setupVoiceChannel?.guild_id ?? setupGuildId;
+  const voiceCommunityId = setupVoiceChannel?.community_id ?? ((!setupVoiceChannel || setupVoiceChannel.guild_id === setupGuildId) ? setupCommunityId : null);
   const [ activityGuild, setActivityGuild ] = useState<UserGuild | null>(null);
   const [ voiceGuild, setVoiceGuild ] = useState<UserGuild | null>(null);
   const lastVoiceCheckAtRef = useRef(0);
   const voiceCheckingRef = useRef(false);
   useEffect(() => {
-    if (!setupGuildId) {
+    if (!setupCommunityId) {
       setActivityGuild(null);
       return;
     }
     let alive = true;
-    createActivityRequest(token.get)<UserGuild>(`/users/@me/guilds/${pathId(setupGuildId)}`).then((guild) => {
+    createActivityRequest(token.get)<UserGuild>(`/users/@me/communities/${pathId(setupCommunityId)}`).then((guild) => {
       if (alive) {
         setActivityGuild(guild);
       }
@@ -632,14 +636,14 @@ function ActivityScreens() {
     return () => {
       alive = false;
     };
-  }, [setupGuildId, token]);
+  }, [setupCommunityId, token]);
   useEffect(() => {
-    if (!voiceGuildId || voiceGuildId === setupGuildId) {
+    if (!voiceCommunityId || voiceCommunityId === setupCommunityId) {
       setVoiceGuild(null);
       return;
     }
     let alive = true;
-    createActivityRequest(token.get)<UserGuild>(`/users/@me/guilds/${pathId(voiceGuildId)}`).then((guild) => {
+    createActivityRequest(token.get)<UserGuild>(`/users/@me/communities/${pathId(voiceCommunityId)}`).then((guild) => {
       if (alive) {
         setVoiceGuild(guild);
       }
@@ -647,14 +651,14 @@ function ActivityScreens() {
     return () => {
       alive = false;
     };
-  }, [voiceGuildId, setupGuildId, token]);
+  }, [voiceCommunityId, setupCommunityId, token]);
   useEffect(() => {
     if (!setup) {
       return;
     }
-    const dynamicMusicGuild = (voiceGuildId && voiceGuildId !== setupGuildId) ? voiceGuildId : null;
-    setup.room.setMusicGuild(dynamicMusicGuild);
-  }, [setup, voiceGuildId, setupGuildId]);
+    const dynamicMusicCommunity = (voiceCommunityId && voiceCommunityId !== setupCommunityId) ? voiceCommunityId : null;
+    setup.room.setMusicGuild(dynamicMusicCommunity);
+  }, [setup, voiceCommunityId, setupCommunityId]);
   useEffect(() => {
     if (!setup || phase.kind !== 'choice') {
       return;
@@ -686,6 +690,7 @@ function ActivityScreens() {
             (prev?.id ?? null) === (next?.id ?? null)
             && (prev?.name ?? null) === (next?.name ?? null)
             && (prev?.guild_id ?? null) === (next?.guild_id ?? null)
+            && (prev?.community_id ?? null) === (next?.community_id ?? null)
           ) {
             return current;
           }
@@ -726,14 +731,15 @@ function ActivityScreens() {
     };
   }, [setup, phase.kind, api]);
   const settingsGuild = (activityGuild && Object.values(activityGuild.editable).some(Boolean)) ? activityGuild : null;
-  const activeVoiceGuild = (!setupVoiceChannel || !voiceGuildId)
+  const activeVoiceGuild = (!setupVoiceChannel || !voiceCommunityId)
     ? null
-    : (voiceGuildId === setupGuildId)
+    : (voiceCommunityId === setupCommunityId)
       ? activityGuild
-      : (voiceGuild?.id === voiceGuildId ? voiceGuild : null);
+      : (voiceGuild?.id === voiceCommunityId ? voiceGuild : null);
   const voiceMusic = useActivityVoiceMusic({
-    enabled: phase.kind === 'choice' && Boolean(setupVoiceChannel) && Boolean(voiceGuildId),
-    guildId: voiceGuildId,
+    enabled: phase.kind === 'choice' && Boolean(setupVoiceChannel) && Boolean(voiceCommunityId),
+    communityId: voiceCommunityId,
+    discordGuildId: voiceGuildId,
     request: createActivityRequest(token.get),
   });
 
@@ -1388,7 +1394,7 @@ function ActivityScreens() {
         const joinedUserId = (typeof context.launch?.joined_user_id === 'string') ? context.launch.joined_user_id : null;
         const voiceChannel = (context.voice_channel && typeof context.voice_channel.id === 'string') ? context.voice_channel : null;
         lastVoiceCheckAtRef.current = Date.now();
-        setSetup({instanceId, guildId: context.guild_id, voiceChannel, room, lobbies: context.lobbies, hasLobbies: () => lobbyIds.size > 0, joinedUserId, enterRoom, owner: context.owner, openExternal, startPurchase});
+        setSetup({instanceId, communityId: context.community_id ?? null, guildId: context.guild_id, voiceChannel, room, lobbies: context.lobbies, hasLobbies: () => lobbyIds.size > 0, joinedUserId, enterRoom, owner: context.owner, openExternal, startPurchase});
         // The halves' way into this page (./shell.ts, the contract with notsogames.com-web and notsostudio.com-web): each
         // lives in an iframe (/games/, /studio/) and uses this page's SDK, socket and token instead of a handshake of its
         // own (Discord ignores a second page in the frame). Set before the first screen, which may be a half already
@@ -1510,6 +1516,7 @@ function ActivityScreens() {
           sdk: shellSdk,
           instanceId,
           guildId: context.guild_id ?? null,
+          communityId: context.community_id ?? null,
           owner: context.owner,
           realmTableBeta: Boolean(context.realm_table_beta),
           locales: context.locales,
@@ -1632,7 +1639,8 @@ function ActivityScreens() {
 
         const hasPendingJoin = Boolean(pendingJoin);
         const restorable = loadRestorableActivityPage({scope, stamp, hasPendingJoin}, bootAt);
-        const restoredPhase = (restorable) ? phaseOfSavedPage(restorable.page, context.guild_id ?? null, voiceChannel?.guild_id ?? null) : null;
+        const voiceCommunityId = voiceChannel?.community_id ?? ((voiceChannel?.guild_id && voiceChannel.guild_id === context.guild_id) ? (context.community_id ?? null) : null);
+        const restoredPhase = (restorable) ? phaseOfSavedPage(restorable.page, context.community_id ?? null, voiceCommunityId) : null;
         restored = Boolean(restorable && restoredPhase);
         if (restorable && restoredPhase) {
           activityLog.add('startup', `restored page ${restoredPhase.kind} (${restorable.matchedBy}, ${Math.max(0, Math.round(restorable.ageMs / 1000))}s old)`);
@@ -1818,7 +1826,7 @@ function ActivityScreens() {
             voiceMusic={(setupVoiceChannel && activeVoiceGuild) ? {
               channelName: setupVoiceChannel.name,
               guildName: activeVoiceGuild.name,
-              crossServer: activeVoiceGuild.id !== setupGuildId,
+              crossServer: activeVoiceGuild.id !== setupCommunityId,
               music: voiceMusic.music,
               loading: voiceMusic.loading,
               fetchedAt: voiceMusic.fetchedAt,

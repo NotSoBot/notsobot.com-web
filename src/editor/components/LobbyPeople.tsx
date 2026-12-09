@@ -32,13 +32,14 @@ function defaultAvatarUrl(userId: string): string | null {
 }
 
 
-export function MemberAvatar({ member, className, speakingRing = true }: {member: Pick<RoomMember, 'user_id' | 'username' | 'avatar_url'>, className?: string, speakingRing?: boolean}) {
+export function MemberAvatar({ member, className, speakingRing = true }: {member: Pick<RoomMember, 'user_id' | 'discord_id' | 'username' | 'avatar_url'>, className?: string, speakingRing?: boolean}) {
   // the urls that failed to load: a stored avatar hash goes stale once they change it (the cdn 404s), then Discord's
   // default avatar stands in, and if that fails too, their initial
   const [failed, setFailed] = useState<ReadonlyArray<string>>([]);
-  const speaking = useIsUserSpeaking(member.user_id) && speakingRing;
+  const discordId = member.discord_id ?? '';
+  const speaking = useIsUserSpeaking(discordId) && speakingRing;
   const speakingClass = (speaking) ? 'ring-2 ring-emerald-400 ring-offset-1 ring-offset-deep transition-shadow' : undefined;
-  const fallback = defaultAvatarUrl(member.user_id);
+  const fallback = defaultAvatarUrl(discordId);
   const src = [member.avatar_url, fallback].find((url): url is string => !!url && !failed.includes(url));
   if (src) {
     return (
@@ -247,8 +248,9 @@ function LobbyPersonRow({ member, isOwner, isYou, canRemove, onRemove }: {
   onRemove: () => void,
 }) {
   const { t } = useI18n();
-  const trigger = discordUserTrigger(member.user_id);
-  const voice = useVoiceParticipant(member.user_id);
+  const discordId = member.discord_id ?? '';
+  const trigger = discordUserTrigger(discordId);
+  const voice = useVoiceParticipant(discordId);
   const muted = Boolean(voice?.self_mute || voice?.mute);
   const identity = (
     <>

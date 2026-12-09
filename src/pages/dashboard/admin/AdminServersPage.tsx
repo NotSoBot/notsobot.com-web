@@ -68,8 +68,8 @@ export function AdminServersPage() {
   };
   const filtered = !!(debouncedQuery || bot.inBot !== null || blocked.blocked !== null || flaggedWithin.hours);
 
-  // `/dashboard/admin/servers/<id>` opens the server over the list, ← / → step through this page's servers
-  const { openId: serverId, previousId, nextId, open, close } = useOpenListItem(items, (guild) => guild.id, Routes.DASHBOARD_ADMIN_SERVERS);
+  // `/dashboard/admin/communities/<id>` opens the server over the list, ← / → step through this page's servers
+  const { openId: serverId, previousId, nextId, open, close } = useOpenListItem(items, (guild) => guild.id, Routes.DASHBOARD_ADMIN_COMMUNITIES);
 
   return (
     <>

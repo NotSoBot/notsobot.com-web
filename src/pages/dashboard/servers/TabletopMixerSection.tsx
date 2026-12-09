@@ -82,6 +82,7 @@ import {
   useTriggerTabletopSfxMutation,
   useUploadAudioAssetMutation,
 } from '@/lib/api/dashboardQueries';
+import { dashboardServerPath } from './guildMeta';
 import { cn, formatNumber } from '@/lib/utils';
 
 import { Panel, Skeleton } from '../ui';
@@ -1359,7 +1360,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
             <button
               type='button'
               onClick={() => {
-                const url = `${window.location.origin}/dashboard/servers/${guild.id}/music?view=tabletop`;
+                const url = `${window.location.origin}${dashboardServerPath(guild.id, 'music')}?view=tabletop`;
                 void navigator.clipboard?.writeText(url).catch(() => null);
                 setCopiedWebLink(true);
                 if (copiedTimerRef.current !== null) {

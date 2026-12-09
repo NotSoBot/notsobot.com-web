@@ -70,7 +70,7 @@ export function AddTagDialog({ tag, verified, onClose }: {tag: Pick<Tag, 'id' | 
   const submit = () => {
     const guild = guilds.data?.find((item) => item.id === destination);
     add.mutate({
-      guild_id: (destination === DM_DESTINATION) ? undefined : destination,
+      community_id: (destination === DM_DESTINATION) ? undefined : destination,
       name: (trimmedName && trimmedName.toLowerCase() !== tag.name) ? trimmedName : undefined,
     }, {
       onSuccess: (created) => {

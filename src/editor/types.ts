@@ -250,14 +250,17 @@ export interface EditorActivityVoiceChannel {
   id: string,
   name: string,
   guild_id?: string | null,
+  community_id?: string | null,
 }
 
 export interface EditorActivityContext {
   instance_id: string,
+  community_id?: string | null,
   guild_id: string | null,
   channel_id: string,
   voice_channel?: EditorActivityVoiceChannel | null,
   users: Array<string>,
+  participants?: Array<{discord_id: string, user_id: string | null}>,
   // the caller's own launch: `surface` (./hosts/activityLaunch's `ActivityLaunchSurface`), `media_url`, `template_code`
   launch: Record<string, unknown> | null,
   // promotional custom link claim result when opened with `custom_id=promo:<slug>`

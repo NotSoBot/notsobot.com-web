@@ -13,7 +13,7 @@ import { ApiRequestError } from './client';
 import { withPatchedUser } from './contentFlagUser';
 import type { AdminStatsArea, GuildScope } from './endpoints';
 import { api } from './index';
-import { SAVED_GUILDS_KEY, queryKeys, useReportsUnreadQuery } from './queries';
+import { SAVED_COMMUNITIES_KEY, queryKeys, useReportsUnreadQuery } from './queries';
 import type {
   AdminApplication,
   AdminApplicationPatch,
@@ -1447,12 +1447,13 @@ function readSavedGuilds(userId: string | undefined): UserGuildListing | undefin
   if (!userId) {
     return undefined;
   }
-  const saved = readStored<{userId: string, addable?: Array<UserGuildSummary>, guilds: Array<UserGuildSummary>, complete?: boolean} | null>(SAVED_GUILDS_KEY, null);
-  if (!saved || saved.userId !== userId || !Array.isArray(saved.guilds)) {
+  const saved = readStored<{userId: string, addable?: Array<UserGuildSummary>, communities?: Array<UserGuildSummary>, guilds?: Array<UserGuildSummary>, complete?: boolean} | null>(SAVED_COMMUNITIES_KEY, null);
+  const items = saved?.communities ?? saved?.guilds;
+  if (!saved || saved.userId !== userId || !Array.isArray(items)) {
     return undefined;
   }
   // saved before lists could be incomplete, those were always Discord's whole list
-  return {addable: (Array.isArray(saved.addable)) ? saved.addable : [], complete: saved.complete ?? true, guilds: saved.guilds};
+  return {addable: (Array.isArray(saved.addable)) ? saved.addable : [], complete: saved.complete ?? true, guilds: items};
 }
 
 function useMeGuildListingOptions() {
@@ -1462,14 +1463,15 @@ function useMeGuildListingOptions() {
     queryKey: queryKeys.meGuilds(token),
     queryFn: async ({ signal }: {signal: AbortSignal}) => {
       const listing = await api.fetchMeGuilds(signal);
+      const guilds = listing.communities ?? listing.guilds;
       if (listing.complete) {
         // only with the `guilds` scope, so later logins ask for it again instead of dropping it
         rememberGrantedScope('guilds');
       }
       if (userId) {
-        writeStored(SAVED_GUILDS_KEY, {userId, addable: listing.addable, guilds: listing.guilds, complete: listing.complete});
+        writeStored(SAVED_COMMUNITIES_KEY, {userId, addable: listing.addable, communities: guilds, guilds, complete: listing.complete});
       }
-      return listing;
+      return {...listing, guilds};
     },
     // the saved copy counts as old, so it's shown and fetched again at once
     initialData: () => readSavedGuilds(userId),
@@ -2165,7 +2167,7 @@ export function useAddMeTagMutation(tagId: string) {
   const { token } = useAuth();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: {guild_id?: string, name?: string}) => api.addMeTag(tagId, body),
+    mutationFn: (body: {community_id?: string, guild_id?: string, name?: string}) => api.addMeTag(tagId, body),
     onSuccess: () => queryClient.invalidateQueries({queryKey: queryKeys.meTags(token)}),
   });
 }

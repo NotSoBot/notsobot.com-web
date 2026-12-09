@@ -91,7 +91,7 @@ export function HomePage() {
               <div className='mt-2.5 sm:mt-3.5'>
                 {(config.authEnabled) ? (
                   <Link
-                    to={Routes.DASHBOARD_SERVERS}
+                    to={Routes.DASHBOARD_COMMUNITIES}
                     className='inline-flex items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-white'
                   >
                     <span>{t('home.hero.open_dashboard')}</span>
@@ -146,7 +146,7 @@ export function HomePage() {
 
           {(config.authEnabled) ? (
             <Link
-              to={Routes.DASHBOARD_SERVERS}
+              to={Routes.DASHBOARD_COMMUNITIES}
               className='group flex flex-col justify-between gap-2 rounded-xl border border-line-strong bg-surface p-4 transition-colors hover:border-subtle sm:p-5'
             >
               <div>

@@ -79,7 +79,7 @@ export function validateServerSettingsPath(guildId: string, path: string | undef
   if (!isNonEmptyString(guildId) || typeof path !== 'string' || !path || path === LEAVE_PATH) {
     return undefined;
   }
-  return matchesPathSegment(path, `/dashboard/servers/${guildId}`) ? path : undefined;
+  return matchesPathSegment(path, `/dashboard/communities/${guildId}`) ? path : undefined;
 }
 
 export function validateUserSettingsPath(path: string | undefined): string | undefined {
@@ -89,7 +89,11 @@ export function validateUserSettingsPath(path: string | undefined): string | und
   if (!matchesPathSegment(path, '/dashboard')) {
     return undefined;
   }
-  if (matchesPathSegment(path, '/dashboard/premium') || matchesPathSegment(path, '/dashboard/servers')) {
+  if (
+    matchesPathSegment(path, '/dashboard/premium')
+    || matchesPathSegment(path, '/dashboard/communities')
+    || matchesPathSegment(path, '/dashboard/servers')
+  ) {
     return undefined;
   }
   return path;

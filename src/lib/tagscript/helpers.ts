@@ -421,6 +421,7 @@ export function randomUUIDv7(): string {
 }
 
 const DISCORD_EPOCH = 1420070400000n;
+export const NOTSOBOT_EPOCH = 1564790400000n;
 
 export function snowflakeTimestamp(snowflake: string): number {
   const id = BigInt(snowflake);
@@ -428,6 +429,14 @@ export function snowflakeTimestamp(snowflake: string): number {
     throw new Error('Invalid snowflake');
   }
   return Number((id >> 22n) + DISCORD_EPOCH);
+}
+
+export function notsoSnowflakeTimestamp(snowflake: string): number {
+  const id = BigInt(snowflake);
+  if (id < 0n) {
+    throw new Error('Invalid snowflake');
+  }
+  return Number((id >> 22n) + NOTSOBOT_EPOCH);
 }
 
 export function escapeMarkdown(text: string): string {

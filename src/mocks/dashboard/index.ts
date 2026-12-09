@@ -455,7 +455,7 @@ function scopeIds(query: URLSearchParams | Record<string, unknown>): Record<TagS
     const value = (query instanceof URLSearchParams) ? query.get(key) : query[key];
     return (value) ? String(value) : null;
   };
-  const guildId = get('guild_id') || get('channel_id');
+  const guildId = get('community_id') || get('guild_id') || get('channel_id');
   return {0: get('user_id'), 1: get('channel_id'), 2: guildId, 3: '0'};
 }
 
@@ -499,7 +499,13 @@ route('PATCH', '/users/@me/settings', (_match, { body }) => {
     throw new MockError(400, 50030, 'Invalid Vanity');
   }
   const { file_upload_name: _readOnly, ...writable } = body;
-  state.settings = {...state.settings, ...writable};
+  const nextSettings = {...state.settings, ...writable};
+  if (Array.isArray(writable.dashboard_pinned_communities)) {
+    nextSettings.dashboard_pinned_guilds = writable.dashboard_pinned_communities as Array<string>;
+  } else if (Array.isArray(writable.dashboard_pinned_guilds)) {
+    nextSettings.dashboard_pinned_communities = writable.dashboard_pinned_guilds as Array<string>;
+  }
+  state.settings = nextSettings;
   return state.settings;
 });
 
@@ -617,9 +623,9 @@ route('GET', '/users/@me/tags', (_match, { query }) => {
   };
   const directory = query.get('directory');
   const verified = query.get('directory_verified');
-  const serverId = query.get('server_id');
+  const serverId = query.get('community_id') || query.get('server_id');
   const matching = state.tags
-    .filter((tag) => !serverId || tag.server_id === serverId)
+    .filter((tag) => !serverId || (tag.community_id ?? tag.server_id) === serverId)
     .filter((tag) => !needle || tag.name.includes(needle) || tag.content.toLowerCase().includes(needle))
     .filter((tag) => {
       const listing = state.directory.get(tag.id);
@@ -715,7 +721,7 @@ function directoryItem(tag: Tag, fields: DirectoryFields, verified: number = Tag
     edited: null,
     id: tag.id,
     server_count: 0,
-    tag: {...tag, content: (contentPublic) ? tag.content : '', guild_id: null},
+    tag: {...tag, content: (contentPublic) ? tag.content : '', guild_id: null, reference_tag: null, server_id: tag.server_id ?? null},
     thumbnail: null,
     title: fields.title ?? '',
     verified,
@@ -1348,7 +1354,7 @@ const ADDABLE_GUILDS: Array<UserGuildSummary> = [
   {can_manage: true, icon: null, id: '1300000000000000902', name: 'Pixel Art Club', owner: false, permissions: '32'},
 ];
 
-route('GET', '/users/@me/guilds', () => {
+route('GET', '/users/@me/communities', () => {
   throwGuildsError();
   const guilds = state.guilds.map((entry) => ({
     ...entry.summary,
@@ -1357,12 +1363,13 @@ route('GET', '/users/@me/guilds', () => {
   }));
   // without the scope it's the servers the bot has seen them in, so some are missing
   if (state.guildsError === 'scope') {
-    return {addable: [], complete: false, guilds: guilds.filter((_, index) => index % 2 === 0)};
+    const partial = guilds.filter((_, index) => index % 2 === 0);
+    return {addable: [], complete: false, communities: partial, guilds: partial};
   }
-  return {addable: ADDABLE_GUILDS, complete: true, guilds};
+  return {addable: ADDABLE_GUILDS, complete: true, communities: guilds, guilds};
 });
 
-route('GET', '/users/@me/guilds/(\\d+)', ([ , guildId ]) => {
+route('GET', '/users/@me/communities/(\\d+)', ([ , guildId ]) => {
   throwGuildsError();
   return guildDetail(guildId);
 });
@@ -1439,7 +1446,7 @@ function applyWarningsAuto(detail: {settings: UserGuild['settings']}, body: Reco
     });
 }
 
-route('PATCH', '/users/@me/guilds/(\\d+)', ([ , guildId ], { body }) => {
+route('PATCH', '/users/@me/communities/(\\d+)', ([ , guildId ], { body }) => {
   const { detail } = requireEditable(guildId, 'settings');
   if (ADMIN_BYPASS_SETTINGS.some((key) => key in body)) {
     requireEditable(guildId, 'rules_admin');
@@ -1477,7 +1484,7 @@ route('PATCH', '/users/@me/guilds/(\\d+)', ([ , guildId ], { body }) => {
   return guildDetail(guildId);
 });
 
-route('PUT', '/(users/@me|admin)/guilds/(\\d+)/prefixes', ([ , scope, guildId ], { body }) => {
+route('PUT', '/(users/@me|admin)/communities/(\\d+)/discord/prefixes', ([ , scope, guildId ], { body }) => {
   const { detail } = scopedGuild(scope, guildId, 'prefixes');
   const prefix = String(body.prefix || '').trim();
   if (!prefix || 128 < prefix.length) {
@@ -1492,7 +1499,7 @@ route('PUT', '/(users/@me|admin)/guilds/(\\d+)/prefixes', ([ , scope, guildId ],
   return detail.prefixes;
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/prefixes/delete', ([ , scope, guildId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/prefixes/delete', ([ , scope, guildId ], { body }) => {
   const { detail } = scopedGuild(scope, guildId, 'prefixes');
   detail.prefixes = detail.prefixes.filter((item) => item.prefix !== body.prefix);
   return detail.prefixes;
@@ -1511,7 +1518,7 @@ function requireRulesAdmin(scope: string, guildId: string, needed: boolean) {
   }
 }
 
-route('PUT', '/(users/@me|admin)/guilds/(\\d+)/rules', ([ , scope, guildId ], { body }) => {
+route('PUT', '/(users/@me|admin)/communities/(\\d+)/discord/rules', ([ , scope, guildId ], { body }) => {
   const { detail } = scopedGuild(scope, guildId, 'rules');
   const items = (Array.isArray(body.rules)) ? body.rules as Array<GuildRuleInput> : [];
   if (!items.length) {
@@ -1541,7 +1548,7 @@ route('PUT', '/(users/@me|admin)/guilds/(\\d+)/rules', ([ , scope, guildId ], { 
   return detail.rules;
 });
 
-route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/rules/(\\d+)', ([ , scope, guildId, ruleId ], { body }) => {
+route('PATCH', '/(users/@me|admin)/communities/(\\d+)/discord/rules/(\\d+)', ([ , scope, guildId, ruleId ], { body }) => {
   const { detail } = scopedGuild(scope, guildId, 'rules');
   const rule = detail.rules.find((item) => item.id === ruleId);
   if (!rule) {
@@ -1558,7 +1565,7 @@ route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/rules/(\\d+)', ([ , scope, guil
   return detail.rules;
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/rules/delete', ([ , scope, guildId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/rules/delete', ([ , scope, guildId ], { body }) => {
   const { detail } = scopedGuild(scope, guildId, 'rules');
   const ids = new Set((Array.isArray(body.ids)) ? body.ids as Array<string> : []);
   requireRulesAdmin(scope, guildId, detail.rules.some((rule) => ids.has(rule.id) && ruleCoversEverything(rule)));
@@ -1566,7 +1573,7 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/rules/delete', ([ , scope, guild
   return detail.rules;
 });
 
-route('PUT', '/users/@me/guilds/(\\d+)/loggers', ([ , guildId ], { body }) => {
+route('PUT', '/users/@me/communities/(\\d+)/discord/loggers', ([ , guildId ], { body }) => {
   const { detail } = requireEditable(guildId, 'loggers');
   const channelId = String(body.channel_id);
   const type = Number(body.type);
@@ -1590,7 +1597,7 @@ route('PUT', '/users/@me/guilds/(\\d+)/loggers', ([ , guildId ], { body }) => {
 });
 
 // the api's `GUILD_LOGGER_IGNORE_TYPES` (messages, voice, channels, roles) and `MAX_GUILD_LOGGER_IGNORED_AMOUNT`
-route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/loggers', ([ , scope, guildId ], { body }) => {
+route('PATCH', '/(users/@me|admin)/communities/(\\d+)/discord/loggers', ([ , scope, guildId ], { body }) => {
   const { detail } = scopedGuild(scope, guildId, 'loggers');
   const logger = detail.loggers.find((item) => item.channel_id === String(body.channel_id) && item.type === Number(body.type));
   if (!logger) {
@@ -1607,14 +1614,14 @@ route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/loggers', ([ , scope, guildId ]
   return logger;
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/loggers/delete', ([ , scope, guildId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/loggers/delete', ([ , scope, guildId ], { body }) => {
   const { detail } = scopedGuild(scope, guildId, 'loggers');
   detail.loggers = detail.loggers.filter((item) => !(item.channel_id === String(body.channel_id) && item.type === Number(body.type)));
   return undefined;
 });
 
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/data/export', ([ , scope, guildId ]) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/data/export', ([ , scope, guildId ]) => {
   if (scope === 'admin') {
     requireBotOwner();
   }
@@ -1640,7 +1647,7 @@ route('GET', '/(users/@me|admin)/guilds/(\\d+)/data/export', ([ , scope, guildId
   };
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/data/delete', ([ , scope, guildId ]) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/data/delete', ([ , scope, guildId ]) => {
   if (scope === 'admin') {
     requireBotOwner();
   }
@@ -1794,7 +1801,7 @@ route('GET', '/admin/tags', (_match, { query }) => {
   const search = query.get('query') || '';
   const searchContent = parseBool(query.get('search_content')) === true;
   const nsfw = parseBool(query.get('nsfw'));
-  const serverId = query.get('server_id');
+  const serverId = query.get('community_id') || query.get('server_id');
   const ref = (user: {id: string, username: string, discriminator: string, avatar: string | null}) => ({avatar: user.avatar, discriminator: user.discriminator, id: user.id, username: user.username});
   const items = [
     ...state.tags.map((tag) => ({
@@ -1971,7 +1978,7 @@ function tagServers(tagId: string) {
   return {alias_count: aliasCount, other_count: otherCount, server_count: total, servers, truncated: false};
 }
 
-route('GET', '/users/@me/tags/(\\d+)/servers', ([ , tagId ]) => {
+route('GET', '/users/@me/tags/(\\d+)/communities', ([ , tagId ]) => {
   findTag(tagId);
   const { alias_count, server_count } = tagServers(tagId);
   return {alias_count, server_count};
@@ -1999,7 +2006,7 @@ function auditUsers(ids: Array<string | null>) {
   }));
 }
 
-route('GET', '/admin/tags/(\\d+)/servers', ([ , tagId ]) => {
+route('GET', '/admin/tags/(\\d+)/communities', ([ , tagId ]) => {
   requireStaff();
   return tagServers(tagId);
 });
@@ -2433,7 +2440,7 @@ route('GET', '/admin/content-flags', (_match, { query }) => {
   const autoReview = query.get('auto_review');
   const promptHash = (query.get('prompt_hash') || '').toLowerCase();
   const type = query.get('type');
-  const guildId = query.get('guild_id');
+  const guildId = query.get('community_id') || query.get('guild_id');
   const channelId = query.get('channel_id');
   const tagId = query.get('tag_id');
   const includeBlocked = parseBool(query.get('include_blocked')) ?? false;
@@ -3062,7 +3069,7 @@ function adminGuildDetail(guildId: string) {
   };
 }
 
-route('GET', '/admin/guilds', (_match, { query }) => {
+route('GET', '/admin/communities', (_match, { query }) => {
   requireStaff();
   const search = (query.get('query') || '').trim().toLowerCase();
   const inBot = parseBool(query.get('in_bot'));
@@ -3110,9 +3117,9 @@ route('GET', '/admin/guilds', (_match, { query }) => {
   return pageOf(items, query);
 });
 
-route('GET', '/admin/guilds/(\\d+)', ([ , guildId ]) => adminGuildDetail(guildId));
+route('GET', '/admin/communities/(\\d+)', ([ , guildId ]) => adminGuildDetail(guildId));
 
-route('PATCH', '/admin/guilds/(\\d+)', ([ , guildId ], { body }) => {
+route('PATCH', '/admin/communities/(\\d+)', ([ , guildId ], { body }) => {
   // moderators can only block, changing its settings is owners only
   if (Object.keys(body).some((key) => key !== 'blocked' && key !== 'blocked_reason' && key !== 'blocked_until')) {
     requireBotOwner();
@@ -3215,7 +3222,7 @@ route('GET', '/admin/entitlements', (_match, { query }) => {
 route('GET', '/admin/credits/transactions', (_match, { query }) => {
   requireBotOwner();
   const userId = query.get('user_id');
-  const serverId = query.get('server_id');
+  const serverId = query.get('community_id') || query.get('server_id');
   const type = query.get('type');
   const matching = state.creditTransactions
     .filter((item) => !userId || item.user_id === userId)
@@ -3485,8 +3492,8 @@ route('GET', '/admin/stats/api', (_match, { query }) => {
   const series = dates.map((date) => ({date, requests: daily(date, 'requests', 88_000), server_errors: daily(date, 'server-errors', 140)}));
   const requests = sumOf(series, (x) => x.requests);
   const endpoints: Array<[string, string, number]> = [
-    ['GET', '/users/@me', 40], ['GET', '/users/@me/guilds', 140], ['POST', '/image/manipulation/magik', 2400], ['GET', '/tags/directory', 85],
-    ['POST', '/generate/imagine', 9800], ['GET', '/info/discord', 12], ['POST', '/files', 620], ['GET', '/users/@me/commands', 95],
+    ['GET', '/users/@me', 40], ['GET', '/users/@me/communities', 140], ['POST', '/image/manipulation/magik', 2400], ['GET', '/tags/directory', 85],
+    ['POST', '/generate/imagine', 9800], ['GET', '/platforms/discord/info', 12], ['POST', '/files', 620], ['GET', '/users/@me/commands', 95],
   ];
   return {
     days,
@@ -4166,7 +4173,7 @@ route('POST', '/users/@me/files/delete', (_match, { body }) => {
 
 // mirrors `views/me_commands.py`
 route('GET', '/users/@me/commands', (_match, { query }) => {
-  const guildId = query.get('guild_id');
+  const guildId = query.get('community_id') || query.get('guild_id');
   const channelId = query.get('channel_id');
   const commandId = (query.get('command_id') ?? '').trim().toLowerCase().split(/\s+/).join('.');
   const commandType = query.get('command_type');
@@ -4282,7 +4289,7 @@ function guildContentUser(user: {avatar: string | null, bot: boolean, discrimina
   return {avatar: user.avatar, bot: user.bot, discriminator: user.discriminator, id: user.id, username: user.username};
 }
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/tags', ([ , scope, guildId ], { query }) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/tags', ([ , scope, guildId ], { query }) => {
   scopedGuildRead(scope, guildId);
   const search = (query.get('query') || '').toLowerCase();
   const before = query.get('before');
@@ -4302,7 +4309,7 @@ route('GET', '/(users/@me|admin)/guilds/(\\d+)/tags', ([ , scope, guildId ], { q
   };
 });
 
-route('DELETE', '/(users/@me|admin)/guilds/(\\d+)/tags/(\\d+)', ([ , scope, guildId, tagId ]) => {
+route('DELETE', '/(users/@me|admin)/communities/(\\d+)/tags/(\\d+)', ([ , scope, guildId, tagId ]) => {
   scopedGuild(scope, guildId, 'tags');
   const index = state.tags.findIndex((tag) => tag.id === tagId && tag.server_id === guildId);
   if (index === -1) {
@@ -4312,7 +4319,7 @@ route('DELETE', '/(users/@me|admin)/guilds/(\\d+)/tags/(\\d+)', ([ , scope, guil
   return undefined;
 });
 
-route('GET', '/users/@me/guilds/(\\d+)/reminders', ([ , guildId ], { query }) => {
+route('GET', '/users/@me/communities/(\\d+)/reminders', ([ , guildId ], { query }) => {
   requireEditable(guildId, 'reminders');
   const offset = Number(query.get('offset')) || 0;
   const limit = Number(query.get('limit')) || 25;
@@ -4346,7 +4353,7 @@ route('GET', '/users/@me/guilds/(\\d+)/reminders', ([ , guildId ], { query }) =>
   };
 });
 
-route('POST', '/users/@me/guilds/(\\d+)/reminders/(\\d+)/move-to-dms', ([ , guildId, reminderId ]) => {
+route('POST', '/users/@me/communities/(\\d+)/reminders/(\\d+)/move-to-dms', ([ , guildId, reminderId ]) => {
   requireEditable(guildId, 'reminders');
   const reminder = state.reminders.find((item) => item.id === reminderId && item.guild_id === guildId);
   if (!reminder) {
@@ -4369,7 +4376,7 @@ const MOCK_GUILD_TOP_COMMANDS: Array<[string, number, string]> = [
   ['utils.help', 1, 'help'],
 ];
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/commands/stats', ([ , scope, guildId ], { query }) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/commands/stats', ([ , scope, guildId ], { query }) => {
   scopedGuildView(scope, guildId, 'settings');
   const days = Math.min(Math.max(Number(query.get('days')) || 30, 1), 90);
   const seed = Number(BigInt(guildId) % 97n);
@@ -4389,12 +4396,12 @@ route('GET', '/(users/@me|admin)/guilds/(\\d+)/commands/stats', ([ , scope, guil
   return {count, days, series, starts_at: `${series[0].date}T00:00:00+00:00`, top, users: 23 + (seed % 9)};
 });
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/llm/knowledge', ([ , scope, guildId ]) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/llm/knowledge', ([ , scope, guildId ]) => {
   scopedGuildRead(scope, guildId);
   return {items: guildLLMKnowledge(guildId), limits: GUILD_LLM_KNOWLEDGE_LIMITS};
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/llm/knowledge', ([ , scope, guildId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/llm/knowledge', ([ , scope, guildId ], { body }) => {
   scopedGuild(scope, guildId, 'settings');
   const items = guildLLMKnowledge(guildId);
   if (GUILD_LLM_KNOWLEDGE_LIMITS.amount <= items.length) {
@@ -4413,7 +4420,7 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/llm/knowledge', ([ , scope, guil
   return item;
 });
 
-route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/llm/knowledge/(\\d+)', ([ , scope, guildId, knowledgeId ], { body }) => {
+route('PATCH', '/(users/@me|admin)/communities/(\\d+)/llm/knowledge/(\\d+)', ([ , scope, guildId, knowledgeId ], { body }) => {
   scopedGuild(scope, guildId, 'settings');
   const item = findGuildLLMKnowledge(guildId, knowledgeId);
   const content = guildLLMKnowledgeContent(body);
@@ -4425,7 +4432,7 @@ route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/llm/knowledge/(\\d+)', ([ , sco
   return item;
 });
 
-route('DELETE', '/(users/@me|admin)/guilds/(\\d+)/llm/knowledge/(\\d+)', ([ , scope, guildId, knowledgeId ]) => {
+route('DELETE', '/(users/@me|admin)/communities/(\\d+)/llm/knowledge/(\\d+)', ([ , scope, guildId, knowledgeId ]) => {
   scopedGuild(scope, guildId, 'settings');
   findGuildLLMKnowledge(guildId, knowledgeId);
   state.guildLLMKnowledge.set(guildId, guildLLMKnowledge(guildId).filter((other) => other.id !== knowledgeId));
@@ -4453,7 +4460,7 @@ function mockGuildWarningMatches(warning: GuildWarning, search: string): boolean
   return !text || (warning.reason ?? '').toLowerCase().includes(text.toLowerCase());
 }
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/warnings', ([ , scope, guildId ], { query }) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/discord/warnings', ([ , scope, guildId ], { query }) => {
   const { detail } = scopedGuildView(scope, guildId, 'moderation');
   const search = (query.get('query') ?? '').trim();
   const offset = Number(query.get('offset')) || 0;
@@ -4476,7 +4483,7 @@ route('GET', '/(users/@me|admin)/guilds/(\\d+)/warnings', ([ , scope, guildId ],
   };
 });
 
-route('DELETE', '/(users/@me|admin)/guilds/(\\d+)/warnings/(\\d+)', ([ , scope, guildId, warningId ]) => {
+route('DELETE', '/(users/@me|admin)/communities/(\\d+)/discord/warnings/(\\d+)', ([ , scope, guildId, warningId ]) => {
   scopedGuild(scope, guildId, 'moderation');
   const warning = guildWarnings(guildId).find((other) => other.id === warningId);
   if (!warning) {
@@ -4486,7 +4493,7 @@ route('DELETE', '/(users/@me|admin)/guilds/(\\d+)/warnings/(\\d+)', ([ , scope, 
   return warning;
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/warnings/delete', ([ , scope, guildId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/warnings/delete', ([ , scope, guildId ], { body }) => {
   scopedGuild(scope, guildId, 'moderation');
   const userIds = (Array.isArray(body.user_ids)) ? body.user_ids.map(String) : [];
   const deleted = Object.fromEntries(userIds.map((userId: string) => [userId, guildWarnings(guildId).filter((warning) => warning.user_id === userId).length]));
@@ -4586,7 +4593,7 @@ function mockUsers(ids: Array<string | null>) {
   return users;
 }
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/reports', ([ , scope, guildId ], { query }) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/discord/reports', ([ , scope, guildId ], { query }) => {
   scopedGuildView(scope, guildId, 'moderation');
   const status = query.get('status');
   const type = query.get('type');
@@ -4604,13 +4611,13 @@ route('GET', '/(users/@me|admin)/guilds/(\\d+)/reports', ([ , scope, guildId ], 
   return {count: matched.length, reports: page, users: mockReportUsers(page)};
 });
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/reports/(\\d+)', ([ , scope, guildId, reportId ]) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/discord/reports/(\\d+)', ([ , scope, guildId, reportId ]) => {
   scopedGuildView(scope, guildId, 'moderation');
   const report = guildReportPayload(findGuildReport(guildId, reportId));
   return {report, users: mockReportUsers([report])};
 });
 
-route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/reports/(\\d+)', ([ , scope, guildId, reportId ], { body }) => {
+route('PATCH', '/(users/@me|admin)/communities/(\\d+)/discord/reports/(\\d+)', ([ , scope, guildId, reportId ], { body }) => {
   scopedGuild(scope, guildId, 'moderation');
   const report = findGuildReport(guildId, reportId);
   const status = Number(body.status) as GuildReport['status'];
@@ -4634,7 +4641,7 @@ function mockQuoteImage(report: GuildReport): Blob {
   return new Blob([svg], {type: 'image/svg+xml'});
 }
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/reports/(\\d+)/quote', ([ , scope, guildId, reportId ]) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/discord/reports/(\\d+)/quote', ([ , scope, guildId, reportId ]) => {
   scopedGuildView(scope, guildId, 'moderation');
   const report = findGuildReport(guildId, reportId);
   if (!report.message_quote) {
@@ -4650,7 +4657,7 @@ function mockMemberImage(report: GuildReport): Blob {
   return new Blob([svg], {type: 'image/svg+xml'});
 }
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/reports/(\\d+)/member', ([ , scope, guildId, reportId ]) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/discord/reports/(\\d+)/member', ([ , scope, guildId, reportId ]) => {
   scopedGuildView(scope, guildId, 'moderation');
   const report = findGuildReport(guildId, reportId);
   if (!report.target_quote) {
@@ -4672,7 +4679,7 @@ function findSentGuildReport(reportId: string): GuildReport {
   return report;
 }
 
-route('GET', '/users/@me/guild-reports', (_match, { query }) => {
+route('GET', '/users/@me/discord/guild-reports', (_match, { query }) => {
   const status = query.get('status');
   const search = (query.get('query') ?? '').trim().replace(/^#/, '').toLowerCase();
   const offset = Number(query.get('offset')) || 0;
@@ -4689,7 +4696,7 @@ route('GET', '/users/@me/guild-reports', (_match, { query }) => {
   return {count: matched.length, items};
 });
 
-route('PATCH', '/users/@me/guild-reports/(\\d+)', ([ , reportId ], { body }) => {
+route('PATCH', '/users/@me/discord/guild-reports/(\\d+)', ([ , reportId ], { body }) => {
   const report = findSentGuildReport(reportId);
   report.reporter_muted = !!body.muted;
   const { handled_by: _handledBy, ...rest } = guildReportPayload(report);
@@ -4697,12 +4704,12 @@ route('PATCH', '/users/@me/guild-reports/(\\d+)', ([ , reportId ], { body }) => 
   return {...rest, guild: (entry) ? {icon: entry.summary.icon, id: entry.summary.id, name: entry.summary.name} : null};
 });
 
-route('GET', '/users/@me/guild-reports/(\\d+)/messages', ([ , reportId ]) => {
+route('GET', '/users/@me/discord/guild-reports/(\\d+)/messages', ([ , reportId ]) => {
   const report = findSentGuildReport(reportId);
   return {items: (state.guildReportMessages.get(report.id) ?? []).map(({ author_id: _authorId, ...message }) => message)};
 });
 
-route('POST', '/users/@me/guild-reports/(\\d+)/messages', ([ , reportId ], { body }) => {
+route('POST', '/users/@me/discord/guild-reports/(\\d+)/messages', ([ , reportId ], { body }) => {
   const report = findSentGuildReport(reportId);
   const content = (typeof body.content === 'string') ? body.content.trim() : '';
   if (!content || content.length > 1000) {
@@ -4712,13 +4719,13 @@ route('POST', '/users/@me/guild-reports/(\\d+)/messages', ([ , reportId ], { bod
   return message;
 });
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/reports/(\\d+)/messages', ([ , scope, guildId, reportId ]) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/discord/reports/(\\d+)/messages', ([ , scope, guildId, reportId ]) => {
   scopedGuildView(scope, guildId, 'moderation');
   const report = findGuildReport(guildId, reportId);
   return {items: state.guildReportMessages.get(report.id) ?? []};
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/reports/(\\d+)/messages', ([ , scope, guildId, reportId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/reports/(\\d+)/messages', ([ , scope, guildId, reportId ], { body }) => {
   scopedGuild(scope, guildId, 'moderation');
   const report = findGuildReport(guildId, reportId);
   const content = (typeof body.content === 'string') ? body.content.trim() : '';
@@ -4830,7 +4837,7 @@ function findMusicQueueItem(music: GuildMusic, itemId: string): GuildMusicQueueI
   return item;
 }
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/music', ([ , scope, guildId ]) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/discord/music', ([ , scope, guildId ]) => {
   scopedGuildRead(scope, guildId);
   return guildMusic(guildId);
 });
@@ -4847,7 +4854,7 @@ const MOCK_MUSIC_STATS_TRACKS: Array<[string, string, number]> = [
 ];
 const MOCK_MUSIC_STATS_SHARE: Record<string, number> = {all: 1, year: 0.6, month: 0.12, week: 0.03};
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/music/stats', ([ , scope, guildId ], { query }): GuildMusicStats => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/discord/music/stats', ([ , scope, guildId ], { query }): GuildMusicStats => {
   scopedGuildRead(scope, guildId);
   const period = (query.get('period') || 'all') as GuildMusicStats['period'];
   const sort = (query.get('sort') || 'plays') as GuildMusicStats['sort'];
@@ -4907,7 +4914,7 @@ route('GET', '/(users/@me|admin)/guilds/(\\d+)/music/stats', ([ , scope, guildId
   };
 });
 
-route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/music', ([ , scope, guildId ], { body }) => {
+route('PATCH', '/(users/@me|admin)/communities/(\\d+)/discord/music', ([ , scope, guildId ], { body }) => {
   scopedGuild(scope, guildId, 'music');
   const music = guildMusic(guildId);
   if (body.loop !== undefined && body.loop !== 'off' && body.loop !== 'track' && body.loop !== 'queue') {
@@ -4960,7 +4967,7 @@ route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/music', ([ , scope, guildId ], 
   return guildMusic(guildId);
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/control', ([ , scope, guildId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/music/control', ([ , scope, guildId ], { body }) => {
   scopedGuild(scope, guildId, 'music');
   const music = guildMusic(guildId);
   // the server's speed and volume, saved with nothing playing too
@@ -5036,7 +5043,7 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/control', ([ , scope, guil
   }
 });
 
-route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/music/queue/(\\d+)', ([ , scope, guildId, itemId ], { body }) => {
+route('PATCH', '/(users/@me|admin)/communities/(\\d+)/discord/music/queue/(\\d+)', ([ , scope, guildId, itemId ], { body }) => {
   scopedGuild(scope, guildId, 'music');
   const music = guildMusic(guildId);
   const item = findMusicQueueItem(music, itemId);
@@ -5046,7 +5053,7 @@ route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/music/queue/(\\d+)', ([ , scope
   return music;
 });
 
-route('DELETE', '/(users/@me|admin)/guilds/(\\d+)/music/queue/(\\d+)', ([ , scope, guildId, itemId ]) => {
+route('DELETE', '/(users/@me|admin)/communities/(\\d+)/discord/music/queue/(\\d+)', ([ , scope, guildId, itemId ]) => {
   scopedGuild(scope, guildId, 'music');
   const music = guildMusic(guildId);
   const item = findMusicQueueItem(music, itemId);
@@ -5055,7 +5062,7 @@ route('DELETE', '/(users/@me|admin)/guilds/(\\d+)/music/queue/(\\d+)', ([ , scop
   return music;
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/queue/delete', ([ , scope, guildId ]) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/music/queue/delete', ([ , scope, guildId ]) => {
   scopedGuild(scope, guildId, 'music');
   const music = guildMusic(guildId);
   music.queue = [];
@@ -5338,7 +5345,7 @@ function resolveMockAsset(guildId: string, source: string, id: string): AudioAss
   return hit;
 }
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/join', ([ , scope, guildId ]) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/music/join', ([ , scope, guildId ]) => {
   scopedGuildRead(scope, guildId);
   const music = guildMusic(guildId);
   if (!music.session) {
@@ -5347,7 +5354,7 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/join', ([ , scope, guildId
   return {channel_id: '1100000000000000001', joined: true};
 });
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/music/search', ([ , scope, guildId ], { query }) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/discord/music/search', ([ , scope, guildId ], { query }) => {
   scopedGuildRead(scope, guildId);
   const q = (query.get('query') || '').trim() || 'Adventure';
   return {
@@ -5359,7 +5366,7 @@ route('GET', '/(users/@me|admin)/guilds/(\\d+)/music/search', ([ , scope, guildI
   };
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/queue', ([ , scope, guildId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/music/queue', ([ , scope, guildId ], { body }) => {
   scopedGuildRead(scope, guildId);
   const music = guildMusic(guildId);
   const track = (body.track && typeof body.track === 'object') ? body.track as GuildMusicQueueItem['track'] : {album: null, artist: null, duration: 180000, isrc: null, thumbnail: null, title: String(body.url || 'Queued track'), url: null};
@@ -5375,12 +5382,12 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/queue', ([ , scope, guildI
   return {added: item, music};
 });
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/music/tabletop', ([ , scope, guildId ]) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/discord/music/tabletop', ([ , scope, guildId ]) => {
   scopedGuildRead(scope, guildId);
   return buildTabletopPayload(guildId);
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/mode', ([ , scope, guildId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/music/mode', ([ , scope, guildId ], { body }) => {
   scopedGuildRead(scope, guildId);
   const entry = getGuildTabletopEntry(guildId);
   const mode = (body.mode === 'tabletop') ? 'tabletop' : 'music';
@@ -5404,7 +5411,7 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/mode', ([ , scope, guildId
   return buildTabletopPayload(guildId);
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/tabletop/music', ([ , scope, guildId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/music/tabletop/music', ([ , scope, guildId ], { body }) => {
   scopedGuildRead(scope, guildId);
   const entry = getGuildTabletopEntry(guildId);
   entry.mode = 'tabletop';
@@ -5501,7 +5508,7 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/tabletop/music', ([ , scop
   return buildTabletopPayload(guildId);
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/tabletop/ambience', ([ , scope, guildId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/music/tabletop/ambience', ([ , scope, guildId ], { body }) => {
   scopedGuildRead(scope, guildId);
   const entry = getGuildTabletopEntry(guildId);
   entry.mode = 'tabletop';
@@ -5534,7 +5541,7 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/tabletop/ambience', ([ , s
   return buildTabletopPayload(guildId);
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/tabletop/sfx', ([ , scope, guildId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/music/tabletop/sfx', ([ , scope, guildId ], { body }) => {
   scopedGuildRead(scope, guildId);
   // mirrors `require_tabletop_sfx_unlocked`
   if (getGuildTabletopEntry(guildId).state.sfx_locked && !(state.owner || state.moderator)) {
@@ -5551,7 +5558,7 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/tabletop/sfx', ([ , scope,
   };
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/music/tabletop/scenes/([^/]+)/activate', ([ , scope, guildId, sceneId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/music/tabletop/scenes/([^/]+)/activate', ([ , scope, guildId, sceneId ], { body }) => {
   scopedGuildRead(scope, guildId);
   const source = String(body.source || 'starter');
   const pool = (source === 'starter') ? MOCK_STARTER_SCENES : (source === 'guild') ? (state.guildAudioScenes.get(guildId) ?? []) : state.userAudioScenes;
@@ -5712,7 +5719,7 @@ route('DELETE', '/users/@me/audio/scenes/([^/]+)', ([ , sceneId ]) => {
   return null;
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/audio/assets', ([ , scope, guildId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/audio/assets', ([ , scope, guildId ], { body }) => {
   scopedGuildRead(scope, guildId);
   const list = state.guildAudioAssets.get(guildId) ?? [];
   const asset: AudioAsset = {
@@ -5735,7 +5742,7 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/audio/assets', ([ , scope, guild
   return asset;
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/audio/assets/upload', ([ , scope, guildId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/audio/assets/upload', ([ , scope, guildId ], { body }) => {
   scopedGuildRead(scope, guildId);
   const list = state.guildAudioAssets.get(guildId) ?? [];
   const id = String(Date.now());
@@ -5760,7 +5767,7 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/audio/assets/upload', ([ , scope
   return asset;
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/audio/assets/generate', ([ , scope, guildId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/audio/assets/generate', ([ , scope, guildId ], { body }) => {
   scopedGuildRead(scope, guildId);
   const list = state.guildAudioAssets.get(guildId) ?? [];
   const id = String(Date.now());
@@ -5786,7 +5793,7 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/audio/assets/generate', ([ , sco
   return asset;
 });
 
-route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/audio/assets/([^/]+)', ([ , scope, guildId, assetId ], { body }) => {
+route('PATCH', '/(users/@me|admin)/communities/(\\d+)/audio/assets/([^/]+)', ([ , scope, guildId, assetId ], { body }) => {
   scopedGuildRead(scope, guildId);
   const list = state.guildAudioAssets.get(guildId) ?? [];
   const asset = list.find((a) => a.id === assetId);
@@ -5811,14 +5818,14 @@ route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/audio/assets/([^/]+)', ([ , sco
   return asset;
 });
 
-route('DELETE', '/(users/@me|admin)/guilds/(\\d+)/audio/assets/([^/]+)', ([ , scope, guildId, assetId ]) => {
+route('DELETE', '/(users/@me|admin)/communities/(\\d+)/audio/assets/([^/]+)', ([ , scope, guildId, assetId ]) => {
   scopedGuildRead(scope, guildId);
   const list = state.guildAudioAssets.get(guildId) ?? [];
   state.guildAudioAssets.set(guildId, list.filter((a) => a.id !== assetId));
   return null;
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/audio/scenes', ([ , scope, guildId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/audio/scenes', ([ , scope, guildId ], { body }) => {
   scopedGuildRead(scope, guildId);
   const list = state.guildAudioScenes.get(guildId) ?? [];
   const scene: AudioScene = {
@@ -5839,7 +5846,7 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/audio/scenes', ([ , scope, guild
   return scene;
 });
 
-route('DELETE', '/(users/@me|admin)/guilds/(\\d+)/audio/scenes/([^/]+)', ([ , scope, guildId, sceneId ]) => {
+route('DELETE', '/(users/@me|admin)/communities/(\\d+)/audio/scenes/([^/]+)', ([ , scope, guildId, sceneId ]) => {
   scopedGuildRead(scope, guildId);
   const list = state.guildAudioScenes.get(guildId) ?? [];
   state.guildAudioScenes.set(guildId, list.filter((s) => s.id !== sceneId));
@@ -5906,9 +5913,9 @@ function premiumServersPage() {
   };
 }
 
-route('GET', '/users/@me/premium/servers', () => premiumServersPage());
+route('GET', '/users/@me/premium/communities', () => premiumServersPage());
 
-route('PUT', '/users/@me/premium/servers/(\\d+)', ([ , guildId ]) => {
+route('PUT', '/users/@me/premium/communities/(\\d+)', ([ , guildId ]) => {
   throwGuildsError();
   if (!state.guilds.some((entry) => entry.summary.id === guildId)) {
     throw new MockError(404, ApiErrorCodes.UNKNOWN_SERVER, 'Unknown Server');
@@ -5927,7 +5934,7 @@ route('PUT', '/users/@me/premium/servers/(\\d+)', ([ , guildId ]) => {
   return {...premiumServersPage(), created: true};
 });
 
-route('DELETE', '/users/@me/premium/servers/(\\d+)', ([ , serverId ]) => {
+route('DELETE', '/users/@me/premium/communities/(\\d+)', ([ , serverId ]) => {
   const server = state.premiumServers.find((other) => other.server_id === serverId);
   if (!server) {
     throw new MockError(404, ApiErrorCodes.UNKNOWN_PREMIUM_SERVER, 'Unknown Premium Server');
@@ -7087,27 +7094,27 @@ route('DELETE', '/users/@me/fonts/(\\d+)', ([ , fontId ]) => deleteSavedFont('me
 route('GET', '/users/@me/fonts/(\\d+)/file', ([ , fontId ]) => savedFontFile('me', fontId));
 route('GET', '/users/@me/fonts/(\\d+)/thumbnail', ([ , fontId ]) => savedFontThumbnail('me', fontId));
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/fonts', ([ , scope, guildId ]) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/fonts', ([ , scope, guildId ]) => {
   scopedGuildRead(scope, guildId);
   return savedFontsPage(guildId);
 });
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/fonts', ([ , scope, guildId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/fonts', ([ , scope, guildId ], { body }) => {
   scopedGuild(scope, guildId, 'settings');
   return addSavedFont(guildId, body);
 });
-route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/fonts/(\\d+)', ([ , scope, guildId, fontId ], { body }) => {
+route('PATCH', '/(users/@me|admin)/communities/(\\d+)/fonts/(\\d+)', ([ , scope, guildId, fontId ], { body }) => {
   scopedGuild(scope, guildId, 'settings');
   return renameSavedFont(guildId, fontId, body);
 });
-route('DELETE', '/(users/@me|admin)/guilds/(\\d+)/fonts/(\\d+)', ([ , scope, guildId, fontId ]) => {
+route('DELETE', '/(users/@me|admin)/communities/(\\d+)/fonts/(\\d+)', ([ , scope, guildId, fontId ]) => {
   scopedGuild(scope, guildId, 'settings');
   return deleteSavedFont(guildId, fontId);
 });
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/fonts/(\\d+)/file', ([ , scope, guildId, fontId ]) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/fonts/(\\d+)/file', ([ , scope, guildId, fontId ]) => {
   scopedGuildRead(scope, guildId);
   return savedFontFile(guildId, fontId);
 });
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/fonts/(\\d+)/thumbnail', ([ , scope, guildId, fontId ]) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/fonts/(\\d+)/thumbnail', ([ , scope, guildId, fontId ]) => {
   scopedGuildRead(scope, guildId);
   return savedFontThumbnail(guildId, fontId);
 });
@@ -7274,7 +7281,7 @@ function mockGuildCredits(guildId: string) {
   };
 }
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/credits', ([ , scope, guildId ]) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/credits', ([ , scope, guildId ]) => {
   scopedGuildRead(scope, guildId);
   return mockGuildCredits(guildId);
 });
@@ -7308,7 +7315,7 @@ function mockLimits(own: boolean, guildId: string | null): LimitsSummary {
 
 route('GET', '/users/@me/limits', () => mockLimits(true, null));
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/limits', ([ , scope, guildId ]) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/limits', ([ , scope, guildId ]) => {
   scopedGuildRead(scope, guildId);
   return mockLimits(false, guildId);
 });
@@ -7375,7 +7382,7 @@ function requireGuildVoicePremium(guildId: string, platformType: number) {
   }
 }
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/voices', ([ , scope, guildId ]) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/voices', ([ , scope, guildId ]) => {
   scopedGuildRead(scope, guildId);
   const items = (mockGuildVoices.get(guildId) ?? []).map(guildVoicePayload).reverse();
   const premium = state.premiumServers.some((server) => server.server_id === guildId);
@@ -7384,7 +7391,7 @@ route('GET', '/(users/@me|admin)/guilds/(\\d+)/voices', ([ , scope, guildId ]) =
   return {count: items.length, items, limit: (slots) ? Math.min(slots * 5, 50) : 2, premium};
 });
 
-route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/voices/(\\d+)', ([ , scope, guildId, voiceId ], { body }) => {
+route('PATCH', '/(users/@me|admin)/communities/(\\d+)/voices/(\\d+)', ([ , scope, guildId, voiceId ], { body }) => {
   scopedGuild(scope, guildId, 'settings');
   const { voice } = findGuildVoice(guildId, voiceId);
   const name = (typeof body.name === 'string') ? body.name.replace(/[\r\n]+/g, ' ').trim() : '';
@@ -7395,7 +7402,7 @@ route('PATCH', '/(users/@me|admin)/guilds/(\\d+)/voices/(\\d+)', ([ , scope, gui
   return guildVoicePayload(voice);
 });
 
-route('DELETE', '/(users/@me|admin)/guilds/(\\d+)/voices/(\\d+)', ([ , scope, guildId, voiceId ]) => {
+route('DELETE', '/(users/@me|admin)/communities/(\\d+)/voices/(\\d+)', ([ , scope, guildId, voiceId ]) => {
   scopedGuild(scope, guildId, 'settings');
   const { voice, clips } = findGuildVoice(guildId, voiceId);
   for (const clip of clips) {
@@ -7405,7 +7412,7 @@ route('DELETE', '/(users/@me|admin)/guilds/(\\d+)/voices/(\\d+)', ([ , scope, gu
   mockGuildVoices.set(guildId, (mockGuildVoices.get(guildId) ?? []).filter((other) => other.id !== voice.id));
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/voices/(\\d+)/transfer', ([ , scope, guildId, voiceId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/voices/(\\d+)/transfer', ([ , scope, guildId, voiceId ], { body }) => {
   scopedGuild(scope, guildId, 'settings');
   const { voice, clips } = findGuildVoice(guildId, voiceId);
   const platformType = Number(body.platform_type);
@@ -7423,7 +7430,7 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/voices/(\\d+)/transfer', ([ , sc
   return guildVoicePayload(voice);
 });
 
-route('POST', '/(users/@me|admin)/guilds/(\\d+)/voices/(\\d+)/clips', ([ , scope, guildId, voiceId ], { body }) => {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/voices/(\\d+)/clips', ([ , scope, guildId, voiceId ], { body }) => {
   scopedGuild(scope, guildId, 'settings');
   const { voice, clips } = findGuildVoice(guildId, voiceId);
   requireGuildVoicePremium(guildId, voice.platform_type);
@@ -7434,7 +7441,7 @@ route('POST', '/(users/@me|admin)/guilds/(\\d+)/voices/(\\d+)/clips', ([ , scope
   return guildVoicePayload(voice);
 });
 
-route('PUT', '/(users/@me|admin)/guilds/(\\d+)/voices/(\\d+)/clips/(\\d+)', ([ , scope, guildId, voiceId, clipId ], { body }) => {
+route('PUT', '/(users/@me|admin)/communities/(\\d+)/voices/(\\d+)/clips/(\\d+)', ([ , scope, guildId, voiceId, clipId ], { body }) => {
   scopedGuild(scope, guildId, 'settings');
   const { voice, clips, clip } = findGuildVoiceClip(guildId, voiceId, clipId);
   requireGuildVoicePremium(guildId, voice.platform_type);
@@ -7444,7 +7451,7 @@ route('PUT', '/(users/@me|admin)/guilds/(\\d+)/voices/(\\d+)/clips/(\\d+)', ([ ,
   return guildVoicePayload(voice);
 });
 
-route('DELETE', '/(users/@me|admin)/guilds/(\\d+)/voices/(\\d+)/clips/(\\d+)', ([ , scope, guildId, voiceId, clipId ]) => {
+route('DELETE', '/(users/@me|admin)/communities/(\\d+)/voices/(\\d+)/clips/(\\d+)', ([ , scope, guildId, voiceId, clipId ]) => {
   scopedGuild(scope, guildId, 'settings');
   const { voice, clips, clip } = findGuildVoiceClip(guildId, voiceId, clipId);
   if (clips.length <= 1) {
@@ -7455,7 +7462,7 @@ route('DELETE', '/(users/@me|admin)/guilds/(\\d+)/voices/(\\d+)/clips/(\\d+)', (
   return guildVoicePayload(voice);
 });
 
-route('GET', '/(users/@me|admin)/guilds/(\\d+)/voices/(\\d+)/clips/(\\d+)/audio', ([ , scope, guildId, voiceId, clipId ]) => {
+route('GET', '/(users/@me|admin)/communities/(\\d+)/voices/(\\d+)/clips/(\\d+)/audio', ([ , scope, guildId, voiceId, clipId ]) => {
   scopedGuildRead(scope, guildId);
   const { clip } = findGuildVoiceClip(guildId, voiceId, clipId);
   const audio = voiceClipAudio.get(clip.id) ?? toneWav(220, 2);
@@ -7507,7 +7514,7 @@ route('GET', '/admin/voices', (_match, { query }) => {
   requireStaff();
   const text = (query.get('query') || '').trim().toLowerCase();
   const userId = query.get('user_id');
-  const serverId = query.get('server_id');
+  const serverId = query.get('community_id') || query.get('server_id');
   const owner = query.get('owner');
   const platformType = query.get('platform_type');
   const base = mockAdminVoices()
@@ -7586,7 +7593,7 @@ route('POST', '/users/@me/tags/(\\d+)/add', ([ , tagId ], { body }) => {
   if (!source || !state.directory.has(tagId)) {
     throw new MockError(404, ApiErrorCodes.UNKNOWN_TAG, 'Unknown Tag');
   }
-  const guildId = (body.guild_id) ? String(body.guild_id) : null;
+  const guildId = (body.community_id ?? body.guild_id) ? String(body.community_id ?? body.guild_id) : null;
   if (guildId) {
     findGuild(guildId);
   }

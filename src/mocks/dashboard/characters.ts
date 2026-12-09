@@ -671,7 +671,7 @@ function registerCampaignMocks(
       throw makeError(403, 30043, `This server already runs ${ACTIVE_LIMIT} active campaigns, pause or archive one first`, {limit: ACTIVE_LIMIT});
     }
   };
-  const base = '/users/@me/guilds/(\\d+)/campaigns';
+  const base = '/users/@me/communities/(\\d+)/campaigns';
 
   route('GET', base, ([ , guildId ]) => ({
     items: campaigns.map((c) => view(c, guildId, false)),

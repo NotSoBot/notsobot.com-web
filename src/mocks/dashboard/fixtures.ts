@@ -38,6 +38,7 @@ export const MOCK_TOKEN = 'dashboard-mock-token';
 export const mockUser: UserMe = {
   accent_color: 0xe67e22,
   avatar: null,
+  avatar_url: null,
   blocked: false,
   blocked_on: null,
   blocked_reason: null,
@@ -45,6 +46,7 @@ export const mockUser: UserMe = {
   bot: false,
   // the user's one-on-one DM channel with the bot
   channel_id: '1300000000000000001',
+  discord_id: '300505364032389122',
   discriminator: '0000',
   // owner, so the admin section is reachable (`__dashboardMocks.owner(false)` to see the dashboard as everyone else)
   flags: 1,
@@ -57,11 +59,13 @@ export const mockUser: UserMe = {
 
 const owner: User = {
   avatar: mockUser.avatar,
+  avatar_url: null,
   blocked: false,
   blocked_on: null,
   blocked_reason: null,
   blocked_until: null,
   bot: false,
+  discord_id: mockUser.discord_id,
   discriminator: mockUser.discriminator,
   flags: 0,
   id: mockUser.id,
@@ -74,6 +78,7 @@ export function createSettings(): UserSettings {
   return {
     activity_profile_status: null,
     application_command_response_type: 0,
+    dashboard_pinned_communities: [],
     dashboard_pinned_guilds: [],
     download_quality: '720p',
     auto_embed: [],
@@ -108,8 +113,10 @@ export function createSettings(): UserSettings {
 function tag(id: string, name: string, content: string, extra: Partial<Tag> = {}): Tag {
   return {
     assets: [],
+    community_id: null,
     content,
     created: new Date(Date.now() - Number(BigInt(id) % 400n) * 86400000).toISOString(),
+    discord_guild_id: null,
     edited: null,
     guild_id: null,
     id,
@@ -161,6 +168,8 @@ export function createTags(): Array<Tag> {
     item.server_id = locations[i % locations.length];
     // only server tags have a guild id; DMs and group DMs are channels
     item.guild_id = (item.server_id && GUILD_IDS.includes(item.server_id)) ? item.server_id : null;
+    item.community_id = item.guild_id;
+    item.discord_guild_id = item.guild_id;
     item.is_on_directory = item.server_id === mockUser.id;
   });
   return tags;
@@ -265,14 +274,16 @@ function guild(id: string, name: string, icon: string | null, permissions: bigin
   const added = new Date(Date.now() - 86400000 * 30).toISOString();
   const canManage = owner || !!(permissions & (MANAGE_GUILD | ADMINISTRATOR));
   return {
-    summary: {id, name, icon, owner, permissions: permissions.toString(), can_manage: canManage},
+    summary: {id, name, icon, icon_url: null, discord_guild_id: id, owner, permissions: permissions.toString(), can_manage: canManage},
     detail: {
       blocked: false,
       blocked_reason: null,
       blocked_until: null,
       disabled_logger_events: 0,
+      discord_guild_id: id,
       features: [],
       icon,
+      icon_url: null,
       id,
       locale: null,
       loggers: [{added, channel_id: '1200000000000000022', disabled_events: 0, guild_id: id, ignored_ids: ['1200000000000000011'], type: 0, user_id: mockUser.id}],

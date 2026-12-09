@@ -7,7 +7,7 @@ import { AnalyticsEvents, trackEvent } from '@/lib/analytics';
 import { eventPath } from '@/lib/analyticsData';
 import { api, ApiEndpoints, ApiRequestError, apiUrl } from '@/lib/api';
 import { removeStored } from '@/hooks/usePersistentState';
-import { SAVED_GUILDS_KEY, queryKeys } from '@/lib/api/queries';
+import { SAVED_COMMUNITIES_KEY, queryKeys } from '@/lib/api/queries';
 
 import { AuthContext, type AuthContextValue, type AuthStatus, type LoginOptions, type LoginPlace } from './AuthContext';
 import { markLoginPending, saveReturnTo } from './returnTo';
@@ -54,7 +54,7 @@ export function AuthProvider({ children }: {children: ReactNode}) {
   useEffect(() => {
     if (!token) {
       queryClient.removeQueries({queryKey: ['users', '@me']});
-      removeStored(SAVED_GUILDS_KEY);
+      removeStored(SAVED_COMMUNITIES_KEY);
     }
   }, [queryClient, token]);
 

@@ -16,7 +16,7 @@ import {
   useGuildWarningsQuery,
   useSavedFontsQuery,
 } from '@/lib/api/dashboardQueries';
-import { cn, formatDate, formatNumber, snowflakeTimestamp } from '@/lib/utils';
+import { cn, formatDate, formatNumber, notsoSnowflakeTimestamp } from '@/lib/utils';
 
 import { LOCALE_CHOICES, TIMEZONE_CHOICES } from '../settings/settingsChoices';
 import { dashboardServerPath, isModerationHidden, SERVER_TAB_GROUPS, type ServerTab } from './guildMeta';
@@ -51,7 +51,7 @@ export function ServerHome({ guild, onOpen }: {guild: UserGuild, onOpen?: (tab: 
   const warnings = useGuildWarningsQuery(guild.id, {page: 0, query: ''}, moderator);
   const reports = useGuildReportsQuery(guild.id, {awaitingReply: null, page: 0, query: '', queue: false, status: ReportStatuses.OPEN, type: null}, moderator);
 
-  const created = snowflakeTimestamp(guild.id);
+  const created = guild.created_at ?? notsoSnowflakeTimestamp(guild.id);
   const blockRules = guild.rules.filter((rule) => !rule.value.allow).length;
   const allowRules = guild.rules.length - blockRules;
   const language = LOCALE_CHOICES.find((choice) => choice.value === guild.locale)?.label ?? t('shome.auto');

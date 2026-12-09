@@ -111,10 +111,20 @@ export function discordDmUrl(channelId: string): string {
 }
 
 
+export const DISCORD_EPOCH_MS = 1420070400000;
+export const NOTSO_EPOCH_MS = 1564790400000;
+
 // Discord snowflake -> when it was made, in ms (null for anything that isn't one)
-export function snowflakeTimestamp(id: string): number | null {
-  return (/^\d{15,21}$/.test(id)) ? Number(BigInt(id) >> 22n) + 1420070400000 : null;
+export function discordSnowflakeTimestamp(id: string): number | null {
+  return (/^\d{15,21}$/.test(id)) ? Number(BigInt(id) >> 22n) + DISCORD_EPOCH_MS : null;
 }
+
+// NotSoBot snowflake -> when it was made, in ms (null for anything that isn't one)
+export function notsoSnowflakeTimestamp(id: string): number | null {
+  return (/^\d{15,21}$/.test(id)) ? Number(BigInt(id) >> 22n) + NOTSO_EPOCH_MS : null;
+}
+
+export const snowflakeTimestamp = discordSnowflakeTimestamp;
 
 
 // API timestamps are ISO strings; some admin fields may be epoch numbers (seconds or ms)

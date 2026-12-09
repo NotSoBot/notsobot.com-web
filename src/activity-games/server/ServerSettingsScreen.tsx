@@ -45,9 +45,9 @@ export function ServerSettingsScreen({ guildId, guild, initialTab = 'music', ini
           settingsQueryClient.setQueryData(key, guild);
         }
         return createSettingsRouter('server_settings', {
-          // the dashboard's server subtree (`/dashboard/servers/:guildId/<tab>`, the same tab routes), opening on Music.
+          // the dashboard's server subtree (`/dashboard/communities/:communityId/<tab>`, the same tab routes), opening on Music.
           // Its Settings tab is the Activity's own (./ActivityServerSettingsPage)
-          path: Routes.DASHBOARD_SERVER,
+          path: Routes.DASHBOARD_COMMUNITY,
           element: <SettingsLayout/>,
           children: SERVER_TAB_ROUTES.map((route): RouteObject => {
             if (route.path === 'settings') {
@@ -67,10 +67,11 @@ export function ServerSettingsScreen({ guildId, guild, initialTab = 'music', ini
 function SettingsLayout() {
   const { t } = useI18n();
   const { siteUrl } = useActivitySettingsHost();
-  const { guildId = '' } = useParams();
+  const { communityId = '', guildId: legacyGuildId = '' } = useParams();
+  const guildId = communityId || legacyGuildId;
   const { data: guild, isPending, error, refetch, isRefetching } = useMeGuildQuery(guildId);
   const { setter, any } = useDirtyGroups<SettingsGroup>();
-  const home = !!useMatch({path: Routes.DASHBOARD_SERVER, end: true});
+  const home = !!useMatch({path: Routes.DASHBOARD_COMMUNITY, end: true});
   const view = serverFrameView({loaded: Boolean(guild), pending: isPending, notFound: isNotFound(error)});
 
   return (

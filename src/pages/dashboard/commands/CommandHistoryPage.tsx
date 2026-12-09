@@ -41,15 +41,25 @@ function commandLabel(use: MeCommandUse, customCommand: string): string {
   return (use.command_type === CommandTypes.APPLICATION_SLASH) ? `/${name}` : name;
 }
 
-function channelUrl(use: MeCommandUse): string {
-  return `https://discord.com/channels/${use.guild_id ?? '@me'}/${use.channel_id}`;
+function channelUrl(use: MeCommandUse): string | null {
+  if (!use.channel_id) {
+    return null;
+  }
+  const communityId = use.community_id ?? use.guild_id ?? null;
+  if (use.discord_guild_id) {
+    return `https://discord.com/channels/${use.discord_guild_id}/${use.channel_id}`;
+  }
+  if (!communityId && (!use.platform || use.platform === 'discord')) {
+    return `https://discord.com/channels/@me/${use.channel_id}`;
+  }
+  return null;
 }
 
 
 export function CommandHistoryPage() {
   const { t, language } = useI18n();
   const { searchParams, page, update, setPage } = useSearchParamState();
-  const serverId = searchParams.get('server') || null;
+  const serverId = searchParams.get('community') || searchParams.get('server') || null;
   const channelId = searchParams.get('channel') || '';
   const commandId = searchParams.get('command') || '';
   const typeParam = searchParams.get('type');
@@ -176,15 +186,19 @@ export function CommandHistoryPage() {
         <>
           {(pagination.count > ME_COMMANDS_PAGE_SIZE) ? <Pagination {...pagination} className='mt-0 mb-4'/> : null}
           <ul className={cn('card divide-y divide-line transition-opacity', isPlaceholderData && 'opacity-60')}>
-            {items.map((use, index) => (
+            {items.map((use, index) => {
+              const cid = use.community_id ?? use.guild_id ?? null;
+              return (
               <CommandRow
                 key={`${use.timestamp}-${use.channel_id}-${use.command_id}-${use.command_type}-${index}`}
                 use={use}
-                serverName={serverName(use.guild_id)}
+                communityId={cid}
+                serverName={use.community_name ?? serverName(cid)}
                 commandTypes={commandTypes.get(use.command_id)}
                 onFilter={update}
               />
-            ))}
+              );
+            })}
           </ul>
           {(pagination.count > ME_COMMANDS_PAGE_SIZE) ? <Pagination {...pagination}/> : null}
         </>
@@ -313,8 +327,9 @@ function CommandFilter({ value, commands, onChange }: {value: string, commands: 
 }
 
 
-function CommandRow({ use, serverName, commandTypes, onFilter }: {
+function CommandRow({ use, communityId, serverName, commandTypes, onFilter }: {
   use: MeCommandUse,
+  communityId: string | null,
   // null for a server they aren't in anymore
   serverName: string | null,
   // every variant the command has, for linking to it on the commands page (undefined if it isn't listed)
@@ -325,6 +340,7 @@ function CommandRow({ use, serverName, commandTypes, onFilter }: {
   const result = (use.result) ? resultInfo(use.result) : null;
   const label = commandLabel(use, t('history.custom_command'));
   const linkable = !!commandTypes?.includes(use.command_type);
+  const openUrl = channelUrl(use);
 
   return (
     <li className='flex items-start gap-3 px-4 py-3'>
@@ -348,15 +364,19 @@ function CommandRow({ use, serverName, commandTypes, onFilter }: {
           {/* on phones the time goes here, there's no room for it on the right */}
           <ExactDate value={use.timestamp} format={formatDateTime} className='sm:hidden'/>
           <span className='inline-flex max-w-full min-w-0 shrink-0 items-center'>
-            {(serverName) ? <span className='truncate'>{serverName}</span> : <span className='font-mono'>{t('history.server_id', {id: use.guild_id})}</span>}
-            <FilterButton label={t('history.only_server')} onClick={() => onFilter({server: use.guild_id ?? DMS})}/>
+            {(serverName) ? <span className='truncate'>{serverName}</span> : <span className='font-mono'>{t('history.server_id', {id: communityId})}</span>}
+            <FilterButton label={t('history.only_server')} onClick={() => onFilter({community: communityId ?? DMS, server: null})}/>
           </span>
           {/* a channel's id says nothing on its own (and names aren't known here), so it's the link and its filter */}
           <span className='inline-flex items-center'>
-            <a href={channelUrl(use)} target='_blank' rel='noopener noreferrer' className='inline-flex items-center gap-1 whitespace-nowrap text-code hover:underline'>
-              {t('history.open_channel')}
-              <ExternalLink aria-hidden className='size-3'/>
-            </a>
+            {(openUrl) ? (
+              <a href={openUrl} target='_blank' rel='noopener noreferrer' className='inline-flex items-center gap-1 whitespace-nowrap text-code hover:underline'>
+                {t('history.open_channel')}
+                <ExternalLink aria-hidden className='size-3'/>
+              </a>
+            ) : (
+              <span className='font-mono'>{use.channel_id}</span>
+            )}
             <FilterButton label={t('history.only_channel')} onClick={() => onFilter({channel: use.channel_id})}/>
           </span>
         </div>

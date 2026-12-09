@@ -12,13 +12,13 @@ import { isSnowflake } from './tagMeta';
 export function StorageScopeForm({ scope, onChange }: {scope: TagStorageScope, onChange: (scope: TagStorageScope) => void}) {
   const { t } = useI18n();
   const [ userId, setUserId ] = useState(scope.user_id ?? '');
-  const [ guildId, setGuildId ] = useState(scope.guild_id ?? '');
+  const [ guildId, setGuildId ] = useState(scope.community_id ?? scope.guild_id ?? '');
   const [ channelId, setChannelId ] = useState(scope.channel_id ?? '');
 
   // keep both copies of this form (variables + blobs tabs) in sync
   useEffect(() => {
     setUserId(scope.user_id ?? '');
-    setGuildId(scope.guild_id ?? '');
+    setGuildId(scope.community_id ?? scope.guild_id ?? '');
     setChannelId(scope.channel_id ?? '');
   }, [scope]);
 
@@ -27,7 +27,7 @@ export function StorageScopeForm({ scope, onChange }: {scope: TagStorageScope, o
     guild: (guildId && !isSnowflake(guildId)) ? t('dtags.scope.bad_guild') : null,
     channel: (channelId && !isSnowflake(channelId)) ? t('dtags.scope.bad_channel') : null,
   };
-  const changed = userId !== (scope.user_id ?? '') || guildId !== (scope.guild_id ?? '') || channelId !== (scope.channel_id ?? '');
+  const changed = userId !== (scope.user_id ?? '') || guildId !== (scope.community_id ?? scope.guild_id ?? '') || channelId !== (scope.channel_id ?? '');
   const valid = !errors.user && !errors.guild && !errors.channel;
 
   return (
@@ -36,7 +36,7 @@ export function StorageScopeForm({ scope, onChange }: {scope: TagStorageScope, o
       onSubmit={(event) => {
         event.preventDefault();
         if (valid) {
-          onChange({user_id: userId || undefined, guild_id: guildId || undefined, channel_id: channelId || undefined});
+          onChange({user_id: userId || undefined, community_id: guildId || undefined, channel_id: channelId || undefined});
         }
       }}
     >
@@ -70,7 +70,7 @@ export function storageIdFor(scope: TagStorageScope, type: number): string | nul
   switch (type) {
     case 0: return scope.user_id || null;
     case 1: return scope.channel_id || null;
-    case 2: return scope.guild_id || scope.channel_id || null;
+    case 2: return scope.community_id || scope.guild_id || scope.channel_id || null;
     default: return '0';
   }
 }
