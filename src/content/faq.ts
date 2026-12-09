@@ -154,14 +154,14 @@ export const FAQ_QUESTIONS: Array<FaqQuestion> = [
   {
     id: 'limit-renders',
     section: 'limits',
-    question: 'Are there daily or hourly limits on media renders and running code?',
-    answer: 'Yes. Media commands and code commands (including Studio full renders) share rolling **24-hour** and **1-hour** allowances per account:\n\n- **Free:** **20 renders/day** (**10/hr**) and **10 min/day** of code (**5 min/hr**)\n- **Paid premium server:** **25 renders/day** (**10/hr**) and **15 min/day** of code (**5 min/hr**) for members without personal premium\n- **NotSoPremium / Plus / Max:** up to **600 renders/day** (**150/hr**) and **4h 10m/day** of code (**1h 20m/hr**)\n\nShort code runs of **3 seconds or under** are free and don’t count toward code runtime, and up to **2** code runs can execute at once. Allowances recover continuously as older uses pass the 1-hour and 24-hour marks. See the [Premium page](/premium) for every tier.',
+    question: 'Are there daily or hourly limits on video renders and running code?',
+    answer: 'Yes. Any command, project render, MediaScript, or NotSoStudio full export that produces a video format (like MP4 or WebM) and code commands share rolling **24-hour** and **1-hour** allowances per account:\n\n- **Free:** **40 video renders/day** (**15/hr**) and **10 min/day** of code (**5 min/hr**)\n- **Paid premium server:** **50 video renders/day** (**15/hr**) and **15 min/day** of code (**5 min/hr**) for members without personal premium\n- **NotSoPremium / Plus / Max:** up to **800 video renders/day** (**200/hr**) and **4h 10m/day** of code (**1h 20m/hr**)\n\nStill images, animated GIFs and WebPs, audio, Studio previews, and `/download` do not count toward video renders. Short code runs of **3 seconds or under** are free and don’t count toward code runtime, and up to **2** code runs can execute at once. Allowances recover continuously as older uses pass the 1-hour and 24-hour marks. See the [Premium page](/premium) for every tier.',
   },
   {
     id: 'limit-premium',
     section: 'limits',
     question: 'Does premium raise these limits?',
-    answer: 'The tag, reminder and server-setting limits above are the same for everyone. NotSoPremium raises media, render and code limits (file size, command timeouts, daily/hourly render and code allowances, animated frames and saved fonts), NotSoStudio caps (projects, templates, hub publishes and template storage), and NotSoGames perks (NotSoTickets multipliers and weekly stipends, 15% shop discount and Subscriber Vault cosmetics). Servers with a premium server slot also get a bigger music queue. The [Premium page](/premium) lists them for every tier.',
+    answer: 'The tag, reminder and server-setting limits above are the same for everyone. NotSoPremium raises media, video render and code limits (file size, command timeouts, daily/hourly video render and code allowances, animated frames and saved fonts), NotSoStudio caps (projects, templates, hub publishes and template storage), and NotSoGames perks (NotSoTickets multipliers and weekly stipends, 15% shop discount and Subscriber Vault cosmetics). Servers with a premium server slot also get a bigger music queue. The [Premium page](/premium) lists them for every tier.',
   },
 
   // premium & ai

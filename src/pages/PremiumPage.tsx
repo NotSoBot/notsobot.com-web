@@ -117,10 +117,10 @@ const COMPARISON: Array<ComparisonGroup> = [
       {label: 'premium.row.tag', values: ['40s', '70s', '100s', '130s']},
       {label: 'premium.row.code', values: ['15s', '30s', '45s', '45s']},
       {label: 'premium.row.daily_renders', values: [
-        {value: 'premium.value.per_day_20', sub: 'premium.value.per_hour_10'},
-        {value: 'premium.value.per_day_150', sub: 'premium.value.per_hour_40'},
-        {value: 'premium.value.per_day_300', sub: 'premium.value.per_hour_75'},
-        {value: 'premium.value.per_day_600', sub: 'premium.value.per_hour_150'},
+        {value: 'premium.value.per_day_40', sub: 'premium.value.per_hour_15'},
+        {value: 'premium.value.per_day_200', sub: 'premium.value.per_hour_50'},
+        {value: 'premium.value.per_day_400', sub: 'premium.value.per_hour_100'},
+        {value: 'premium.value.per_day_800', sub: 'premium.value.per_hour_200'},
       ]},
       {label: 'premium.row.daily_code', values: [
         {value: 'premium.value.code_day_10m', sub: 'premium.value.code_hour_5m'},
@@ -222,9 +222,9 @@ const SERVER_COMPARISON: Array<ComparisonGroup> = [
       {label: 'premium.row.tag', values: ['40s', '60s', '60s']},
       {label: 'premium.row.code', values: ['15s', '20s', '20s']},
       {label: 'premium.row.daily_renders', values: [
-        {value: 'premium.value.per_day_20', sub: 'premium.value.per_hour_10'},
-        {value: 'premium.value.per_day_25', sub: 'premium.value.per_hour_10'},
-        {value: 'premium.value.per_day_25', sub: 'premium.value.per_hour_10'},
+        {value: 'premium.value.per_day_40', sub: 'premium.value.per_hour_15'},
+        {value: 'premium.value.per_day_50', sub: 'premium.value.per_hour_15'},
+        {value: 'premium.value.per_day_50', sub: 'premium.value.per_hour_15'},
       ]},
       {label: 'premium.row.daily_code', values: [
         {value: 'premium.value.code_day_10m', sub: 'premium.value.code_hour_5m'},
