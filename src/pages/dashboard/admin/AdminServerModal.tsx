@@ -234,8 +234,13 @@ function ServerDetails({ guild, navigation, onDirtyChange }: {guild: AdminGuild,
         meta={(
           // the id, with when it was made always on its own line under it
           <span className='flex flex-col items-start gap-0.5'>
-            <span className='flex flex-wrap items-center gap-x-3'>
+            <span className='flex flex-wrap items-center gap-x-3 gap-y-0.5'>
               <CopyableValue value={guild.id} truncate={0}/>
+              {(guild.discord_guild_id && guild.discord_guild_id !== guild.id) ? (
+                <span className='inline-flex items-center gap-1 text-subtle'>
+                  Discord <CopyableValue value={guild.discord_guild_id} truncate={0}/>
+                </span>
+              ) : null}
               {(guild.discord_guild_id) ? (
                 <a href={discordGuildUrl(guild.discord_guild_id)} target='_blank' rel='noopener noreferrer' className='inline-flex items-center gap-1 text-code hover:underline'>
                   Open in Discord

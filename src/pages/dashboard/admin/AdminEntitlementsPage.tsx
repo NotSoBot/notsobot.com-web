@@ -64,7 +64,7 @@ export function AdminEntitlementsPage() {
         <SearchInput
           value={userId}
           onValueChange={(value) => update({user_id: value})}
-          placeholder='Filter by user id...'
+          placeholder='Filter by NotSoBot or Discord user id...'
           aria-label='Filter by user id'
         />
         {(debouncedUserId && !validUserId) ? <p className='text-xs text-warning-text'>Enter a user id (numbers only).</p> : null}

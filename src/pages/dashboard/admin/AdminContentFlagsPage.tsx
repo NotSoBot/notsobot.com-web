@@ -453,8 +453,8 @@ export function AdminContentFlagsPage() {
             <option value='false'>No</option>
           </select>
         </label>
-        <IdFilter label='User id' placeholder='Any user' value={userId} onChange={(value) => update({user_id: value})}/>
-        <IdFilter label='Guild id' placeholder='Any guild' value={guildId} onChange={(value) => update({guild_id: value})}/>
+        <IdFilter label='User id' placeholder='NotSoBot or Discord id' value={userId} onChange={(value) => update({user_id: value})}/>
+        <IdFilter label='Server id' placeholder='NotSoBot or Discord id' value={guildId} pattern={SIGNED_ID_PATTERN} onChange={(value) => update({guild_id: value})}/>
         <IdFilter label='Channel id' placeholder='Any channel' value={channelId} onChange={(value) => update({channel_id: value})}/>
         <IdFilter label='Tag id' placeholder='Any tag' value={tagId} onChange={(value) => update({tag_id: value})}/>
         {/* wider so the example in the placeholder isn't cut off */}
@@ -543,6 +543,7 @@ export function AdminContentFlagsPage() {
 
 
 const SNOWFLAKE_PATTERN = /^\d+$/;
+const SIGNED_ID_PATTERN = /^-?\d+$/;
 // `tag.show`, `media.aiv.tools.extract.media`; spaces are allowed since the api treats them as dots
 const COMMAND_ID_PATTERN = /^[\w.\- ]+$/;
 // a full prompt hash or a prefix of one (the api wants 6+ characters), `none` for flags without one
@@ -557,7 +558,7 @@ function IdFilter({ className = 'lg:col-span-4', label, placeholder, value, patt
   pattern?: RegExp,
   onChange: (value: string | null) => void,
 }) {
-  const numeric = pattern === SNOWFLAKE_PATTERN;
+  const numeric = pattern === SNOWFLAKE_PATTERN || pattern === SIGNED_ID_PATTERN;
   const [ input, setInput ] = useState(value);
   useEffect(() => setInput(value), [value]);
   const debounced = useDebouncedValue(input.trim(), 400);
@@ -865,14 +866,21 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
   // what the review is doing right now, for whoever's reading the DOM
   const reviewState = (checkingMatches !== null) ? 'checking-matches' : (matches) ? 'choosing-matches' :
     (savingNotes) ? 'saving-notes' : (mutation.isPending) ? 'saving-status' : 'idle';
+  const communityId = flag.community_id ?? flag.guild_id;
+  const platformUserId = (flag.platform === 'telegram')
+    ? (flag.platform_user_id ?? user?.telegram_id ?? null)
+    : (flag.platform_user_id ?? user?.discord_id ?? null);
+  const platformUserLabel = (flag.platform === 'telegram') ? 'Telegram user' : 'Discord user';
+  const platformCommunityId = flag.platform_community_id ?? null;
+  const platformCommunityLabel = (flag.platform === 'telegram') ? 'Telegram chat' : 'Discord server';
   // the line above the evidence: what the scan did with it, the command that made it, and where it was (missing parts
   // are left out). The flag's own id is there on phones only, the title's can be cut off there
   const context: Array<{key: string, node: ReactNode, className?: string}> = [
     (flag.action) ? {key: 'action', node: <ActionChip action={flag.action}/>} : null,
     (flag.command_id) ? {key: 'command', node: <span className='font-mono text-fg' title='Command'>{flag.command_id}</span>} : null,
-    (flag.guild_id) ? {
+    (communityId) ? {
       key: 'server',
-      node: <>server <CopyableValue value={flag.guild_id} truncate={0} to={adminServerPath(flag.guild_id)} linkTitle='Open this server'/></>,
+      node: <>server <CopyableValue value={communityId} truncate={0} to={adminServerPath(communityId)} linkTitle='Open this server'/></>,
     } : null,
     (flag.tag_id) ? {
       key: 'tag',
@@ -919,6 +927,11 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
           ) : (
             <UserCell user={null}/>
           )}
+          {(platformUserId && platformUserId !== (user?.id ?? flag.user_id)) ? (
+            <span className='hidden items-center gap-1 text-xs text-subtle sm:inline-flex'>
+              {(flag.platform === 'telegram') ? 'TG' : 'Discord'} <CopyableValue value={platformUserId} truncate={0}/>
+            </span>
+          ) : null}
           {(user?.blocked) ? <Chip tone='danger' title={user.blocked_reason || undefined}>Blocked</Chip> : null}
           {/* Warn and Block (or Unblock), like the reports modal's */}
           {(user) ? <UserModerationButtons user={user} defaultReason={flagBlockReason(flag)} className='ml-auto'/> : null}
@@ -1111,6 +1124,8 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
             <DetailList
               className={DETAIL_LIST_STACKED}
               items={[
+                (platformUserId) ? [platformUserLabel, <CopyableValue value={platformUserId} truncate={0}/>] : null,
+                (platformCommunityId) ? [platformCommunityLabel, <CopyableValue value={platformCommunityId} truncate={0}/>] : null,
                 ['Channel', (flag.channel_id) ? <CopyableValue value={flag.channel_id} truncate={0}/> : '—'],
                 ['Message', (flag.message_id) ? <CopyableValue value={flag.message_id} truncate={0}/> : '—'],
               ]}

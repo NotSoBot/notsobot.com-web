@@ -76,7 +76,7 @@ export function AdminUsersPage() {
           className='min-w-0 flex-1'
           value={query}
           onValueChange={(value) => update({q: value})}
-          placeholder='Search by username or id...'
+          placeholder='Search by username, NotSoBot id, or Discord id...'
           aria-label='Search users'
         />
         <FiltersButton open={filtersOpen} onToggle={() => setFiltersOpen((value) => !value)} active={activeFilters} controls='admin-user-filters'/>
@@ -168,7 +168,11 @@ function UserRow({ entry, onOpen }: {entry: AdminUserEntry, onOpen: (userId: str
         <UserAvatar user={user} size={80} className='size-10 shrink-0 rounded-full bg-surface-3'/>
         <div className='min-w-0 flex-1'>
           <div className='truncate font-medium text-white' title={userDisplayTag(user)}>{userDisplayTag(user)}</div>
-          <div className='truncate font-mono text-xs text-subtle'>{user.id}</div>
+          <div className='truncate font-mono text-xs text-subtle'>
+            {user.id}
+            {(user.discord_id && user.discord_id !== user.id) ? ` • Discord ${user.discord_id}` : ''}
+            {(user.telegram_id) ? ` • TG ${user.telegram_id}` : ''}
+          </div>
           <UserCounts entry={entry} className='mt-1 sm:hidden'/>
         </div>
         <div className='flex shrink-0 flex-wrap justify-end gap-1.5'>

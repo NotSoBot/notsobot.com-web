@@ -114,7 +114,7 @@ function ApplicationsTab({ state }: {state: SearchParamState}) {
             {STATUSES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
           </select>
         </label>
-        <IdFilter label='Owner id' placeholder='Any owner' value={userId} onChange={(value) => update({user_id: value})}/>
+        <IdFilter label='Owner id' placeholder='NotSoBot or Discord id' value={userId} onChange={(value) => update({user_id: value})}/>
       </div>
 
       {(isPending || steppingBack) ? (

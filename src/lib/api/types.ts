@@ -2098,6 +2098,7 @@ export interface AdminUserRef {
   id: string,
   premium_tier?: PremiumTier | null,
   premium_type?: number | null,
+  telegram_id?: string | null,
   username: string,
 }
 
@@ -2484,6 +2485,7 @@ export interface ContentFlag {
   category: string | null,
   channel_id: string | null,
   command_id: string | null,
+  community_id?: string | null,
   created: ApiTimestamp,
   flagged: Array<string> | null,
   flagged_for_review: Array<string> | null,
@@ -2502,6 +2504,9 @@ export interface ContentFlag {
   needs_human_review: boolean,
   notes: string | null,
   pdq: string | null,
+  platform?: string | null,
+  platform_community_id?: string | null,
+  platform_user_id?: string | null,
   // the safety scanner's prompts and settings this was scanned with (InternalSafetyApi.prompt_hash), dismissing it only lets
   // the same content (sha256) through again while scans still hash the same. null for flags from before it was recorded
   prompt_hash?: string | null,

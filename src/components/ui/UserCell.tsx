@@ -32,6 +32,8 @@ export function UserCell({ user, fallbackId, size = 'md', to }: {user: AdminUser
       className={cn('shrink-0 rounded-full bg-surface-3', (size === 'sm') ? 'size-6' : 'size-8')}
     />
   );
+  const discordId = (user.discord_id && user.discord_id !== user.id) ? user.discord_id : null;
+  const telegramId = user.telegram_id || null;
   if (to) {
     return (
       <span className='flex min-w-0 items-center gap-2'>
@@ -42,7 +44,19 @@ export function UserCell({ user, fallbackId, size = 'md', to }: {user: AdminUser
             <PremiumBadge tier={tier} variant='mark'/>
             <ArrowUpRight aria-hidden className='size-3.5 shrink-0 text-subtle transition-colors group-hover/user:text-brand-text'/>
           </Link>
-          <CopyableValue value={user.id} truncate={0} className='relative z-10 max-w-full'/>
+          <span className='flex flex-wrap items-center gap-x-2.5 gap-y-0.5'>
+            <CopyableValue value={user.id} truncate={0} className='relative z-10 max-w-full'/>
+            {(discordId) ? (
+              <span className='inline-flex items-center gap-1 text-xs text-subtle'>
+                Discord <CopyableValue value={discordId} truncate={0} className='relative z-10 max-w-full'/>
+              </span>
+            ) : null}
+            {(telegramId) ? (
+              <span className='inline-flex items-center gap-1 text-xs text-subtle'>
+                TG <CopyableValue value={telegramId} truncate={0} className='relative z-10 max-w-full'/>
+              </span>
+            ) : null}
+          </span>
         </span>
       </span>
     );
@@ -55,7 +69,11 @@ export function UserCell({ user, fallbackId, size = 'md', to }: {user: AdminUser
           <span className='truncate'>{name}</span>
           <PremiumBadge tier={tier} variant='mark'/>
         </span>
-        <span className='block truncate font-mono text-xs text-subtle'>{user.id}</span>
+        <span className='block truncate font-mono text-xs text-subtle'>
+          {user.id}
+          {(discordId) ? ` • Discord ${discordId}` : ''}
+          {(telegramId) ? ` • TG ${telegramId}` : ''}
+        </span>
       </span>
     </span>
   );

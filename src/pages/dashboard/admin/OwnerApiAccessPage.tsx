@@ -63,7 +63,7 @@ export function OwnerApiAccessPage() {
           className='flex-1'
           value={query}
           onValueChange={(value) => update({q: value})}
-          placeholder='Search by username or id...'
+          placeholder='Search by username, NotSoBot id, or Discord id...'
           aria-label='Search users with API access'
         />
         <button type='button' className='btn btn-primary shrink-0' onClick={() => setGranting(true)}>

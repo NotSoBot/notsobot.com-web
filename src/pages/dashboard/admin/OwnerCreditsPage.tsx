@@ -131,7 +131,7 @@ export function OwnerCreditsPage() {
             autoComplete='off'
             value={grantUserId}
             onChange={(event) => setGrantUserId(event.target.value)}
-            placeholder='User id'
+            placeholder='NotSoBot or Discord user id'
           />
         </label>
         <label className='min-w-40 flex-1 text-xs text-muted'>
@@ -153,13 +153,13 @@ export function OwnerCreditsPage() {
           <SearchInput
             value={userId}
             onValueChange={(value) => update({user_id: value})}
-            placeholder='Filter by user id...'
+            placeholder='Filter by NotSoBot or Discord user id...'
             aria-label='Filter by user id'
           />
           <SearchInput
             value={serverId}
             onValueChange={(value) => update({server_id: value})}
-            placeholder='Filter by server id...'
+            placeholder='Filter by NotSoBot or Discord server id...'
             aria-label='Filter by server id'
           />
         </div>

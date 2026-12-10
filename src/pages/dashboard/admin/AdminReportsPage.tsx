@@ -425,7 +425,7 @@ function ReportDetails({ report, onFilterReporter, onFilterTarget, navigation, o
     );
   };
 
-  // where the report command was used, or the reported message for message reports; a DM has no guild
+  const communityId = report.community_id ?? report.guild_id;
   const isMessageReport = report.type === ReportTypes.MESSAGE;
   const jumpUrl = reportJumpUrl(report);
   const { user } = report;
@@ -533,8 +533,15 @@ function ReportDetails({ report, onFilterReporter, onFilterTarget, navigation, o
           <DetailList
             className={DETAIL_LIST_STACKED}
             items={[
-              ['Server', (report.guild_id) ? (
-                <CopyableValue value={report.guild_id} truncate={0} to={adminServerPath(report.guild_id)} linkTitle='Open this server'/>
+              ['Server', (communityId) ? (
+                <span className='inline-flex flex-wrap items-center gap-x-2.5 gap-y-0.5'>
+                  <CopyableValue value={communityId} truncate={0} to={adminServerPath(communityId)} linkTitle='Open this server'/>
+                  {(report.platform_community_id && report.platform_community_id !== communityId) ? (
+                    <span className='inline-flex items-center gap-1 text-subtle'>
+                      {(report.platform === 'telegram') ? 'TG' : 'Discord'} <CopyableValue value={report.platform_community_id} truncate={0}/>
+                    </span>
+                  ) : null}
+                </span>
               ) : <span className='text-subtle'>None, {(isMessageReport) ? 'it’s in' : 'sent in'} DMs</span>],
               ['Channel', (report.channel_id) ? <CopyableValue value={report.channel_id} truncate={0}/> : '—'],
               [(isMessageReport) ? 'Reported message' : 'Message', (report.message_id) ? (

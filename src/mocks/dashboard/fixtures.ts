@@ -424,6 +424,7 @@ export function createAdminUsers(): Array<AdminUser> {
       : (i % 11 === 4) ? 'Repeated unsafe uploads' : null,
     // one timed block, the rest permanent
     blocked_until: (i === 4) ? new Date(Date.now() + 3 * 86400000).toISOString() : null,
+    discord_id: (200000000000000000n + BigInt(i) * 7919n).toString(),
     discriminator: (i % 7 === 3) ? String(1000 + i * 37).padStart(4, '0') : '0',
     flags: (i === 0) ? 1 : (i === 5) ? 4 : 0,
     id: (400000000000000000n + BigInt(i) * 7919n).toString(),
@@ -491,6 +492,7 @@ export function createContentFlags(users: Array<AdminUser>): Array<ContentFlag> 
       // most pending media flags, never child safety or `needs_human_review` ones (the model review never sees those)
       frames_kept: !text && status === 0 && !needsReview && !category.includes('child_safety') && i % 3 !== 2,
       // most from the support server, the rest spread over some of the admin list's servers
+      community_id: (i % 5) ? ((i % 3) ? '1100000000000000001' : adminGuildId([2, 5, 9, 14][(i % 5) - 1])) : null,
       guild_id: (i % 5) ? ((i % 3) ? '1100000000000000001' : adminGuildId([2, 5, 9, 14][(i % 5) - 1])) : null,
       id: String(9000 + 64 - i),
       message_id: (i % 5) ? (1310000000000000000n + BigInt(i) * 13n).toString() : null,
@@ -499,6 +501,9 @@ export function createContentFlags(users: Array<AdminUser>): Array<ContentFlag> 
       needs_human_review: needsReview,
       notes: (i % 6 === 0) ? 'Checked hash against known list, no match.' : null,
       pdq: (text) ? null : Array.from({length: 64}, (_, j) => ((i * 31 + j * 7) % 16).toString(16)).join(''),
+      platform: 'discord',
+      platform_community_id: (i % 5) ? ((i % 3) ? '1100000000000000001' : String(770000000000000000n + BigInt(i) * 17n)) : null,
+      platform_user_id: user.discord_id ?? user.id,
       // one per kind of scan, the oldest flags are from before it was recorded
       prompt_hash: (i >= 48) ? null : Array.from({length: 64}, (_, j) => (((text) ? 3 : 11) + j * 7 + (i % 2) * j).toString(16).slice(-1)).join(''),
       query: (text) ? ((i % 16 === 5) ? `フィルターに引っかかったタグの出力 #${i}` : `{tag output that tripped the filter #${i}}`)

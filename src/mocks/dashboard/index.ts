@@ -1631,7 +1631,7 @@ function requireOwner(guildId: string) {
 // `/admin/guilds/<id>/...` reuse the routes below: any server, every area editable (staff only)
 function findAdminGuild(guildId: string) {
   requireStaff();
-  const item = state.adminGuilds.find((other) => other.entry.summary.id === guildId);
+  const item = state.adminGuilds.find((other) => other.entry.summary.id === guildId || other.entry.detail.discord_guild_id === guildId);
   if (!item) {
     throw new MockError(404, ApiErrorCodes.UNKNOWN_SERVER, 'Unknown Server');
   }
@@ -2697,10 +2697,10 @@ route('GET', '/admin/users', (_match, { query }) => {
   // `user_id` is that user and nothing else, whatever the search and filters say
   const userId = query.get('user_id');
   if (userId) {
-    const items = entries.filter((entry) => entry.user.id === userId);
+    const items = entries.filter((entry) => entry.user.id === userId || entry.user.discord_id === userId || entry.user.telegram_id === userId);
     return {count: items.length, items};
   }
-  entries = entries.filter((entry) => !needle || entry.user.username.toLowerCase().includes(needle) || entry.user.id === needle);
+  entries = entries.filter((entry) => !needle || entry.user.username.toLowerCase().includes(needle) || entry.user.id === needle || entry.user.discord_id === needle || entry.user.telegram_id === needle);
   if (parseBool(query.get('only_flagged'))) {
     entries = entries.filter((entry) => entry.content_flags.total);
   }
@@ -2787,8 +2787,8 @@ route('GET', '/admin/content-flags', (_match, { query }) => {
     if (search.startsWith('#') && /^\d+$/.test(caseId)) {
       return flag.id === caseId;
     }
-    const ids = [flag.id, flag.user_id, flag.guild_id, flag.channel_id, flag.message_id, flag.tag_id];
-    if (/^\d+$/.test(caseId) && ids.includes(caseId)) {
+    const ids = [flag.id, flag.user_id, flag.user?.discord_id, flag.user?.telegram_id, flag.platform_user_id, flag.community_id, flag.guild_id, flag.platform_community_id, flag.channel_id, flag.message_id, flag.tag_id];
+    if (/^-?\d+$/.test(caseId) && ids.includes(caseId)) {
       return true;
     }
     if ([flag.query, flag.source_url, flag.command_id].some((value) => value && value.toLowerCase().includes(search))) {
@@ -2802,8 +2802,8 @@ route('GET', '/admin/content-flags', (_match, { query }) => {
   const matching = state.contentFlags
     .map(withUser)
     .filter((flag) => includeBlocked || !flag.user?.blocked)
-    .filter((flag) => !userId || flag.user_id === userId)
-    .filter((flag) => !guildId || flag.guild_id === guildId)
+    .filter((flag) => !userId || flag.user_id === userId || flag.platform_user_id === userId || flag.user?.discord_id === userId || flag.user?.telegram_id === userId)
+    .filter((flag) => !guildId || flag.guild_id === guildId || flag.community_id === guildId || flag.platform_community_id === guildId)
     .filter((flag) => !channelId || flag.channel_id === channelId)
     .filter((flag) => !tagId || flag.tag_id === tagId)
     .filter((flag) => {
@@ -3412,13 +3412,14 @@ route('GET', '/admin/communities', (_match, { query }) => {
       blocked_reason: entry.detail.blocked_reason,
       bot,
       counts: adminGuildCounts(entry.detail.id),
+      discord_guild_id: entry.detail.discord_guild_id ?? entry.detail.id,
       icon: (saved) ? entry.detail.icon : null,
       id: entry.detail.id,
       name: (saved) ? entry.detail.name : null,
       premium_server: guildPremiumServer(entry.detail.id),
       premium_tier: guildPremiumTier(entry.detail.id),
     }))
-    .filter((item) => !search || (item.name ?? '').toLowerCase().includes(search) || item.id === search)
+    .filter((item) => !search || (item.name ?? '').toLowerCase().includes(search) || item.id === search || item.discord_guild_id === search)
     .filter((item) => inBot === null || !!item.bot === inBot)
     .filter((item) => blocked === null || item.blocked === blocked)
     .filter((item) => {

@@ -83,7 +83,7 @@ export function AdminServersPage() {
           className='min-w-0 flex-1'
           value={query}
           onValueChange={(value) => update({q: value})}
-          placeholder='Search by name or id...'
+          placeholder='Search by name, NotSoBot id, or Discord server id...'
           aria-label='Search servers'
         />
         <FiltersButton open={filtersOpen} onToggle={() => setFiltersOpen((value) => !value)} active={activeFilters} controls='admin-server-filters'/>
@@ -163,7 +163,10 @@ function ServerRow({ guild, onOpen }: {guild: AdminGuildSummary, onOpen: (guildI
           <div className={cn('truncate font-medium', (guild.name) ? 'text-white' : 'text-subtle italic')} title={guild.name ?? undefined}>
             {guild.name || 'Never saved'}
           </div>
-          <div className='truncate font-mono text-xs text-subtle'>{guild.id}</div>
+          <div className='truncate font-mono text-xs text-subtle'>
+            {guild.id}
+            {(guild.discord_guild_id && guild.discord_guild_id !== guild.id) ? ` • Discord ${guild.discord_guild_id}` : ''}
+          </div>
           <ServerCounts counts={guild.counts} className='mt-1 sm:hidden'/>
         </div>
         <div className='flex shrink-0 flex-wrap justify-end gap-1.5'>

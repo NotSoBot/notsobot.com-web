@@ -140,9 +140,21 @@ function UserDetails({ entry, navigation }: {entry: AdminUserEntry, navigation?:
         title={name}
         titleTooltip={name}
         meta={(
-          // the id, with when it was made always on its own line under it
+          // the id (plus linked platform IDs), with when it was made always on its own line under it
           <span className='flex flex-col items-start gap-0.5'>
-            <CopyableValue value={user.id} truncate={0}/>
+            <span className='flex flex-wrap items-center gap-x-3 gap-y-0.5'>
+              <CopyableValue value={user.id} truncate={0}/>
+              {(user.discord_id && user.discord_id !== user.id) ? (
+                <span className='inline-flex items-center gap-1 text-subtle'>
+                  Discord <CopyableValue value={user.discord_id} truncate={0}/>
+                </span>
+              ) : null}
+              {(user.telegram_id) ? (
+                <span className='inline-flex items-center gap-1 text-subtle'>
+                  Telegram <CopyableValue value={user.telegram_id} truncate={0}/>
+                </span>
+              ) : null}
+            </span>
             {(created) ? <span>Created <ExactDate value={created}/></span> : null}
           </span>
         )}
