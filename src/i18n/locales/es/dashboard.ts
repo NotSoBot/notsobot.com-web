@@ -7,6 +7,7 @@ export const Dashboard: Record<keyof typeof English, string> = {
   'dash.nav.commands': 'Historial de comandos',
   'dash.nav.premium': 'Premium',
   'dash.nav.servers': 'Servidores',
+  'dash.nav.security': 'Seguridad',
   'dash.nav.settings': 'Ajustes',
   'dash.nav.ai_memory': 'Memoria de la IA',
   'dash.nav.characters': 'Personajes',

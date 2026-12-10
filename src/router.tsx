@@ -115,9 +115,11 @@ export const routes: Array<RouteObject> = [
       {path: Routes.LEGAL_PRIVACY, lazy: async () => ({Component: (await import('@/pages/legal/PrivacyPage')).PrivacyPage}), handle: PAGES.LEGAL_PRIVACY},
       {path: Routes.LEGAL_TERMS_OF_SERVICE, lazy: async () => ({Component: (await import('@/pages/legal/TermsPage')).TermsPage}), handle: PAGES.LEGAL_TERMS_OF_SERVICE},
 
-      // auth (Discord OAuth via notsobot.api)
+      // auth (Discord OAuth + NotSoBot native auth via notsobot.api)
       {path: Routes.AUTH_LOGIN, element: <LoginPage/>, handle: PAGES.AUTH_LOGIN},
       {path: Routes.AUTH_LOGIN_CALLBACK, element: <LoginCallbackPage/>, handle: PAGES.AUTH_LOGIN_CALLBACK},
+      {path: Routes.AUTH_VERIFY_EMAIL, lazy: async () => ({Component: (await import('@/pages/auth/VerifyEmailPage')).VerifyEmailPage}), handle: PAGES.AUTH_VERIFY_EMAIL},
+      {path: Routes.AUTH_RESET_PASSWORD, lazy: async () => ({Component: (await import('@/pages/auth/ResetPasswordPage')).ResetPasswordPage}), handle: PAGES.AUTH_RESET_PASSWORD},
       // notsogames.com's sign-in: logs in here if needed, then sends a one-time code back to it
       {path: Routes.AUTH_HANDOFF, lazy: async () => ({Component: (await import('@/pages/auth/HandoffPage')).HandoffPage}), handle: PAGES.AUTH_HANDOFF},
       {path: Routes.AUTH_REDIRECT, element: <BotAddedRedirectPage/>},

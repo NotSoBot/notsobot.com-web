@@ -21,6 +21,7 @@ export const queryKeys = {
   tagDirectoryItem: (id: string) => ['tags', 'directory', 'item', id] as const,
   // keyed on the token so switching accounts never shows a stale user
   me: (token: string | null) => ['users', '@me', token] as const,
+  meSecurity: (token: string | null) => ['users', '@me', token, 'security'] as const,
   meSessions: (token: string | null) => ['users', '@me', token, 'sessions'] as const,
   // dashboard; everything per-user lives under ['users', '@me'] so logging out drops it
   meSettings: (token: string | null) => ['users', '@me', token, 'settings'] as const,

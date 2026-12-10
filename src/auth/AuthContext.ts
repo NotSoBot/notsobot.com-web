@@ -56,13 +56,14 @@ export interface AuthContextValue {
   // set when the user logs out on purpose (from the moment they ask, only read once `anonymous`), so protected pages go
   // home instead of straight back to Discord
   loggedOut: boolean,
-  // full-page redirect to Discord OAuth via `/api/auth/login`; returns to `returnTo` (default: current page). `place`
-  // is what started it, for analytics
+  // navigates to `/auth/login` (or straight to Discord OAuth when `options.scopes` is given); returns to `returnTo`
   login: (place: LoginPlace, returnTo?: string, options?: LoginOptions) => void,
+  // full-page redirect directly to Discord OAuth via `/api/auth/login`
+  loginWithDiscord: (place: LoginPlace, returnTo?: string, options?: LoginOptions) => void,
   // revokes the session server-side (best effort) and clears local state
   logout: () => Promise<void>,
-  // stores a token handed back by the OAuth callback
-  completeLogin: (token: string) => void,
+  // stores a token handed back by OAuth callback or native sign-in
+  completeLogin: (token: string, user?: UserMe) => void,
   retry: () => void,
 }
 

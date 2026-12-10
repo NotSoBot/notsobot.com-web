@@ -3,6 +3,8 @@ export const PAGE_ROUTES = Object.freeze({
   HOME: '/',
   AUTH_LOGIN: '/auth/login',
   AUTH_LOGIN_CALLBACK: '/auth/login/callback',
+  AUTH_VERIFY_EMAIL: '/auth/verify-email',
+  AUTH_RESET_PASSWORD: '/auth/reset-password',
   // notsogames.com's and notsostudio.com's "Sign in with Discord" (src/auth/handoff.ts): logs in here if needed, then
   // hands a one-time code back to the site that asked
   AUTH_HANDOFF: '/auth/handoff',
@@ -23,6 +25,7 @@ export const PAGE_ROUTES = Object.freeze({
   DASHBOARD_TAG_EDIT: '/dashboard/tags/:tagId/edit',
   DASHBOARD_COMMUNITIES: '/dashboard/communities',
   DASHBOARD_COMMUNITY: '/dashboard/communities/:communityId',
+  DASHBOARD_SECURITY: '/dashboard/security',
   DASHBOARD_SETTINGS: '/dashboard/settings',
   DASHBOARD_PREMIUM: '/dashboard/premium',
   DASHBOARD_FILES: '/dashboard/files',

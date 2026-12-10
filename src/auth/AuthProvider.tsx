@@ -1,11 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 
-import { config } from '@/config';
+import { Routes, config } from '@/config';
 import { splitLanguagePath } from '@/i18n/languages';
 import { AnalyticsEvents, trackEvent } from '@/lib/analytics';
 import { eventPath } from '@/lib/analyticsData';
-import { api, ApiEndpoints, ApiRequestError, apiUrl } from '@/lib/api';
+import { api, ApiEndpoints, ApiRequestError, apiUrl, type UserMe } from '@/lib/api';
 import { removeStored } from '@/hooks/usePersistentState';
 import { SAVED_COMMUNITIES_KEY, queryKeys } from '@/lib/api/queries';
 
@@ -58,7 +58,7 @@ export function AuthProvider({ children }: {children: ReactNode}) {
     }
   }, [queryClient, token]);
 
-  const login = useCallback((place: LoginPlace, returnTo?: string, options?: LoginOptions) => {
+  const loginWithDiscord = useCallback((place: LoginPlace, returnTo?: string, options?: LoginOptions) => {
     // with auth off nothing may start the Discord OAuth flow, whatever button or route asked for it
     if (!config.authEnabled) {
       return;
@@ -74,6 +74,26 @@ export function AuthProvider({ children }: {children: ReactNode}) {
     trackEvent(AnalyticsEvents.LOGIN_START, {place, page: eventPath((options?.page ?? window.location.pathname).split(/[?#]/)[0])});
     window.location.assign(apiUrl(ApiEndpoints.AUTH_LOGIN, (scopes.length) ? {scopes: scopes.join(',')} : undefined));
   }, []);
+
+  const login = useCallback((place: LoginPlace, returnTo?: string, options?: LoginOptions) => {
+    if (!config.authEnabled) {
+      return;
+    }
+    if (options?.scopes?.length) {
+      loginWithDiscord(place, returnTo, options);
+      return;
+    }
+    setLoggedOut(false);
+    const { prefix, path } = splitLanguagePath(window.location.pathname);
+    const target = (returnTo) ? ((prefix && returnTo === '/') ? prefix : `${prefix}${returnTo}`) : (window.location.pathname + window.location.search);
+    saveReturnTo(target);
+    if (path === Routes.AUTH_LOGIN && !returnTo) {
+      return;
+    }
+    const loginPath = `${prefix}${Routes.AUTH_LOGIN}`;
+    const query = target && !target.startsWith('/auth/') ? `?next=${encodeURIComponent(target)}` : '';
+    window.location.assign(`${loginPath}${query}`);
+  }, [loginWithDiscord]);
 
   const logout = useCallback(async () => {
     // before the request: a session already gone server-side answers it 401, and the API client clears the token right
@@ -91,11 +111,14 @@ export function AuthProvider({ children }: {children: ReactNode}) {
     tokenStorage.clear();
   }, []);
 
-  const completeLogin = useCallback((value: string) => {
+  const completeLogin = useCallback((value: string, initialUser?: UserMe) => {
     setLoggedOut(false);
     confirmPendingScopes();
     tokenStorage.set(value);
-  }, []);
+    if (initialUser) {
+      queryClient.setQueryData(queryKeys.me(value), initialUser);
+    }
+  }, [queryClient]);
 
   const { refetch } = meQuery;
   const retry = useCallback(() => {
@@ -125,10 +148,11 @@ export function AuthProvider({ children }: {children: ReactNode}) {
     isAuthenticated: status === 'authenticated',
     loggedOut,
     login,
+    loginWithDiscord,
     logout,
     completeLogin,
     retry,
-  }), [status, user, token, loggedOut, login, logout, completeLogin, retry]);
+  }), [status, user, token, loggedOut, login, loginWithDiscord, logout, completeLogin, retry]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -1,9 +1,8 @@
-import { ChevronDown, Coins, LayoutDashboard, LogOut, MessageSquareWarning, RefreshCw, Settings } from 'lucide-react';
+import { ChevronDown, Coins, LayoutDashboard, LogIn, LogOut, MessageSquareWarning, RefreshCw, Settings, Shield } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { useAuth } from '@/auth';
-import { DiscordLogo } from '@/components/ui/DiscordLogo';
 import { PremiumBadge, premiumTierFromUser } from '@/components/ui/PremiumBadge';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { Routes } from '@/config';
@@ -37,9 +36,9 @@ export function AuthControls({ compact = false }: {compact?: boolean}) {
   }
 
   return (
-    <button type='button' className='btn btn-outline-discord shrink-0 font-medium whitespace-nowrap max-[28rem]:size-10 max-[28rem]:px-0' onClick={() => login('navbar')}>
-      <DiscordLogo className='size-4 shrink-0'/>
-      <span className={cn(compact && 'max-[28rem]:sr-only')}>{t('account.login_discord')}</span>
+    <button type='button' className='btn btn-secondary shrink-0 font-medium whitespace-nowrap max-[28rem]:size-10 max-[28rem]:px-0' onClick={() => login('navbar')}>
+      <LogIn aria-hidden className='size-4 shrink-0'/>
+      <span className={cn(compact && 'max-[28rem]:sr-only')}>{t('account.login')}</span>
     </button>
   );
 }
@@ -101,7 +100,7 @@ function UserMenu({ compact }: {compact: boolean}) {
           ) : null}
         </span>
         {/* `compact` (the navbar) leaves the name out on phones, and from md to lg where the nav links take its room */}
-        <span className={cn('max-w-40 truncate text-sm font-medium text-white', compact && 'hidden sm:inline md:hidden lg:inline')}>{user.username}</span>
+        <span className={cn('max-w-40 truncate text-sm font-medium text-white', compact && 'hidden sm:inline md:hidden lg:inline')}>{user.display_name || user.username}</span>
         <PremiumBadge tier={premiumTier} variant='mark' className={cn(compact && 'hidden sm:inline-flex md:hidden lg:inline-flex')}/>
         <ChevronDown className={cn('size-4 text-subtle transition-transform', open && 'rotate-180')}/>
       </button>
@@ -155,6 +154,14 @@ function UserMenu({ compact }: {compact: boolean}) {
               {(credits !== null) ? (
                 <span className='ml-auto text-xs font-semibold text-muted tabular-nums'>{formatNumber(credits)}</span>
               ) : null}
+            </Link>
+            <Link
+              to={Routes.DASHBOARD_SECURITY}
+              role='menuitem'
+              className='flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-fg hover:bg-surface-2'
+            >
+              <Shield className='size-4 text-muted'/>
+              {t('account.security')}
             </Link>
             <Link
               to={Routes.DASHBOARD_SETTINGS}

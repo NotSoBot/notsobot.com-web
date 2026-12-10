@@ -5,6 +5,7 @@ export const Dashboard = {
   'dash.nav.commands': 'Command History',
   'dash.nav.premium': 'Premium',
   'dash.nav.servers': 'Servers',
+  'dash.nav.security': 'Security',
   'dash.nav.settings': 'Settings',
   'dash.nav.ai_memory': 'AI Memory',
   'dash.nav.characters': 'Characters',

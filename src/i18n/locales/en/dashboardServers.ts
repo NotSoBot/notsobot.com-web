@@ -936,4 +936,13 @@ export const DashboardServers = {
   'greports.empty_thread': 'No replies yet. Anything you send here is DMed to the reporter from “the moderators”, and they can respond from that DM.',
   'greports.placeholder': 'Reply to the reporter as the moderators...',
   'greports.no_reopen': 'Replying doesn’t reopen the report.',
+  'ssettings.appearance.icon': 'Community icon',
+  'ssettings.appearance.icon_hint': 'Custom icon shown in the dashboard and NotSoGames (PNG, JPEG, WebP or animated GIF, cropped to 256×256).',
+  'ssettings.appearance.upload_icon': 'Upload icon',
+  'ssettings.appearance.uploading_icon': 'Uploading…',
+  'ssettings.appearance.reset_icon': 'Reset to Discord',
+  'ssettings.appearance.icon_saved': 'Community icon updated.',
+  'ssettings.appearance.icon_reset': 'Community icon reset to Discord.',
+  'ssettings.appearance.name': 'Community name',
+  'ssettings.appearance.name_hint': 'Optional custom name for this community on NotSoBot websites and rooms. Leave blank to use the Discord server name.',
 } as const;

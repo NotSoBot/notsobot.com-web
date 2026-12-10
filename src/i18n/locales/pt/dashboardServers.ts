@@ -938,4 +938,13 @@ export const DashboardServers: Record<keyof typeof English, string> = {
   'greports.empty_thread': 'Nenhuma resposta ainda. Tudo o que você enviar aqui vai por DM para o autor como “os moderadores”, e ele pode responder por essa DM.',
   'greports.placeholder': 'Responder ao autor como os moderadores...',
   'greports.no_reopen': 'Responder não reabre a denúncia.',
+  'ssettings.appearance.icon': 'Ícone da comunidade',
+  'ssettings.appearance.icon_hint': 'Ícone personalizado exibido no painel e no NotSoGames (PNG, JPEG, WebP ou GIF animado, cortado para 256×256).',
+  'ssettings.appearance.upload_icon': 'Enviar ícone',
+  'ssettings.appearance.uploading_icon': 'Enviando…',
+  'ssettings.appearance.reset_icon': 'Restaurar do Discord',
+  'ssettings.appearance.icon_saved': 'Ícone da comunidade atualizado.',
+  'ssettings.appearance.icon_reset': 'Ícone da comunidade restaurado para o Discord.',
+  'ssettings.appearance.name': 'Nome da comunidade',
+  'ssettings.appearance.name_hint': 'Nome personalizado opcional para esta comunidade nos sites e salas do NotSoBot. Deixe em branco para usar o nome do servidor do Discord.',
 };

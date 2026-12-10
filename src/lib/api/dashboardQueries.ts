@@ -123,6 +123,8 @@ import type {
   VoiceNodeEdit,
   VoicesPage,
   WebsiteReportBody,
+  MeSecurity,
+  UserMe,
 } from './types';
 import { ApiErrorCodes, ReportStatuses, TAG_DIRECTORY_ASSETS_MAX } from './types';
 
@@ -3665,5 +3667,154 @@ export function usePatchAdminGuildMutation(guildId: string) {
     mutationFn: (patch: AdminGuildPatch) => api.patchAdminGuild(guildId, patch),
     onSuccess: (guild) => queryClient.setQueryData(queryKeys.adminGuild(token, guildId), guild),
     onSettled: () => queryClient.invalidateQueries({queryKey: [...queryKeys.admin(token), 'guilds']}),
+  });
+}
+
+
+/* security & custom appearance (Phase 6) */
+
+export function useMeSecurityQuery() {
+  const { token } = useAuth();
+  return useQuery({
+    queryKey: queryKeys.meSecurity(token),
+    queryFn: ({ signal }) => api.fetchMeSecurity(signal),
+  });
+}
+
+export function usePutMeSecurityLoginMutation() {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: {current_password?: string, password: string, username: string}) => api.putMeSecurityLogin(body),
+    onSuccess: (security) => queryClient.setQueryData<MeSecurity>(queryKeys.meSecurity(token), security),
+  });
+}
+
+export function useChangeMePasswordMutation() {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: {current_password: string, new_password: string}) => api.changeMePassword(body),
+    onSuccess: (security) => queryClient.setQueryData<MeSecurity>(queryKeys.meSecurity(token), security),
+  });
+}
+
+export function usePutMeSecurityEmailMutation() {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: {current_password?: string, email: string}) => api.putMeSecurityEmail(body),
+    onSuccess: (data) => {
+      const { verification_sent: _sent, ...security } = data;
+      queryClient.setQueryData<MeSecurity>(queryKeys.meSecurity(token), security);
+    },
+  });
+}
+
+export function useResendMeSecurityEmailMutation() {
+  return useMutation({
+    mutationFn: () => api.resendMeSecurityEmail(),
+  });
+}
+
+export function useDeleteMeSecurityEmailMutation() {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: {current_password?: string} = {}) => api.deleteMeSecurityEmail(body),
+    onSuccess: (security) => queryClient.setQueryData<MeSecurity>(queryKeys.meSecurity(token), security),
+  });
+}
+
+export function useSetupMeTotpMutation() {
+  return useMutation({
+    mutationFn: () => api.setupMeTotp(),
+  });
+}
+
+export function useEnableMeTotpMutation() {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: {code: string}) => api.enableMeTotp(body),
+    onSuccess: (data) => queryClient.setQueryData<MeSecurity>(queryKeys.meSecurity(token), data.security),
+  });
+}
+
+export function useDisableMeTotpMutation() {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: {code: string, current_password: string}) => api.disableMeTotp(body),
+    onSuccess: (security) => queryClient.setQueryData<MeSecurity>(queryKeys.meSecurity(token), security),
+  });
+}
+
+export function useRegenerateMeRecoveryCodesMutation() {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: {code: string, current_password: string}) => api.regenerateMeRecoveryCodes(body),
+    onSuccess: (data) => queryClient.setQueryData<MeSecurity>(queryKeys.meSecurity(token), data.security),
+  });
+}
+
+export function usePatchMeProfileMutation() {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: {display_name: string | null}) => api.patchMeProfile(body),
+    onSuccess: ({ user }) => {
+      queryClient.setQueryData<UserMe>(queryKeys.me(token), user);
+      void queryClient.invalidateQueries({queryKey: queryKeys.meSecurity(token)});
+    },
+  });
+}
+
+export function usePutMeAvatarMutation() {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => api.putMeAvatar(file),
+    onSuccess: ({ user }) => {
+      queryClient.setQueryData<UserMe>(queryKeys.me(token), user);
+      void queryClient.invalidateQueries({queryKey: queryKeys.meSecurity(token)});
+    },
+  });
+}
+
+export function useDeleteMeAvatarMutation() {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.deleteMeAvatar(),
+    onSuccess: ({ user }) => {
+      queryClient.setQueryData<UserMe>(queryKeys.me(token), user);
+      void queryClient.invalidateQueries({queryKey: queryKeys.meSecurity(token)});
+    },
+  });
+}
+
+export function usePutGuildIconMutation(guildId: string) {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => api.putGuildIcon(guildId, file),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({queryKey: queryKeys.meGuild(token, guildId)}),
+      queryClient.invalidateQueries({queryKey: queryKeys.meGuilds(token)}),
+    ]),
+  });
+}
+
+export function useDeleteGuildIconMutation(guildId: string) {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.deleteGuildIcon(guildId),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({queryKey: queryKeys.meGuild(token, guildId)}),
+      queryClient.invalidateQueries({queryKey: queryKeys.meGuilds(token)}),
+    ]),
   });
 }

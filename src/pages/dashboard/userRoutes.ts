@@ -25,6 +25,7 @@ export const DASHBOARD_USER_ROUTES: Array<RouteObject> = [
   {path: Routes.DASHBOARD_APPLICATIONS, lazy: async () => ({Component: (await import('./applications/ApplicationsPage')).ApplicationsPage}), handle: PAGES.DASHBOARD_APPLICATIONS},
   {path: Routes.DASHBOARD_COMMANDS, lazy: async () => ({Component: (await import('./commands/CommandHistoryPage')).CommandHistoryPage}), handle: PAGES.DASHBOARD_COMMANDS},
   {path: Routes.DASHBOARD_PREMIUM, lazy: async () => ({Component: (await import('./PremiumPage')).PremiumPage}), handle: PAGES.DASHBOARD_PREMIUM},
+  {path: Routes.DASHBOARD_SECURITY, lazy: async () => ({Component: (await import('./security/SecurityPage')).SecurityPage}), handle: PAGES.DASHBOARD_SECURITY},
   {path: Routes.DASHBOARD_SETTINGS, lazy: async () => ({Component: (await import('./settings/SettingsPage')).SettingsPage}), handle: PAGES.DASHBOARD_SETTINGS},
   {path: Routes.DASHBOARD_FILES, lazy: async () => ({Component: (await import('./files/FilesPage')).FilesPage}), handle: PAGES.DASHBOARD_FILES},
   {path: Routes.DASHBOARD_FONTS, lazy: async () => ({Component: (await import('./fonts/FontsPage')).FontsPage}), handle: PAGES.DASHBOARD_FONTS},

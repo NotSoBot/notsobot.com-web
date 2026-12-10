@@ -32,7 +32,7 @@ export function UserSettingsScreen({ initialPath, ...host }: ActivitySettingsScr
         path: Routes.DASHBOARD,
         element: <UserSettingsLayout/>,
         children: DASHBOARD_USER_ROUTES.flatMap((route): Array<RouteObject> => {
-          if (route.path === Routes.DASHBOARD_PREMIUM) {
+          if (route.path === Routes.DASHBOARD_PREMIUM || route.path === Routes.DASHBOARD_SECURITY) {
             return [];
           }
           if (route.path === Routes.DASHBOARD_SETTINGS) {
@@ -102,7 +102,7 @@ function userTabs(siteUrl: string): Array<Array<SettingsTab>> {
   return [ DASHBOARD_SECTIONS, CONTENT_SECTIONS ].map((sections) => sortedByLabel(sections)
     .filter((section) => section.to !== Routes.DASHBOARD_COMMUNITIES)
     .map((section) => {
-      const external = section.to === Routes.DASHBOARD_PREMIUM;
+      const external = section.to === Routes.DASHBOARD_PREMIUM || section.to === Routes.DASHBOARD_SECURITY;
       return {
         id: section.to,
         to: (external) ? `${siteUrl}${section.to}` : section.to,

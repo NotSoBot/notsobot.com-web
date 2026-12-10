@@ -280,9 +280,12 @@ export interface User {
   created_at?: ApiTimestamp | null,
   discord_id?: string | null,
   discriminator: string,
+  display_name?: string | null,
   flags: number,
+  global_name?: string | null,
   id: string,
   premium_tier?: PremiumTier | null,
+  primary_platform?: string | null,
   username: string,
 }
 
@@ -290,6 +293,10 @@ export interface UserMe extends User {
   // discord profile banner color as an rgb int, null when they have none (or haven't logged in since it was added)
   accent_color: number | null,
   channel_id: string | null,
+  linked_accounts?: {
+    discord?: Record<string, unknown> | null,
+    telegram?: Record<string, unknown> | null,
+  },
   premium_badge_hidden?: boolean,
   premium_type: number,
 }
@@ -629,6 +636,18 @@ export const ApiErrorCodes = {
   TABLETOP_LOCKED: 50069,
   MAX_AUDIO_ASSETS: 50070,
   MAX_AUDIO_SCENES: 50071,
+  AUTH_INVALID_CREDENTIALS: 20009,
+  AUTH_MFA_REQUIRED: 20010,
+  AUTH_MFA_INVALID: 20011,
+  AUTH_ACCOUNT_LOCKED: 20012,
+  AUTH_USERNAME_TAKEN: 50076,
+  AUTH_USERNAME_INVALID: 50077,
+  AUTH_PASSWORD_WEAK: 50078,
+  AUTH_EMAIL_TAKEN: 50079,
+  AUTH_TOKEN_INVALID: 50080,
+  AUTH_TOTP_NOT_SETUP: 50081,
+  AUTH_TOTP_ALREADY_ENABLED: 50082,
+  AUTH_CANNOT_REMOVE_RECOVERY: 50083,
 } as const;
 
 
@@ -1827,7 +1846,9 @@ export interface UserGuild {
   blocked_until: string | null,
   community_id?: string,
   created_at?: ApiTimestamp | null,
+  custom_name?: string | null,
   disabled_logger_events: number,
+  discord?: {guild_id?: string, name?: string, icon?: string | null, icon_url?: string | null} | null,
   discord_guild_id?: string | null,
   editable: Record<GuildEditableArea, boolean>,
   features: Array<string>,
@@ -1925,6 +1946,7 @@ export interface UserDataExport {
 // `rules_admin_bypass` and `prefix_command_permissions` need the `rules_admin` area, null resets them to their
 // defaults (true and COMMANDS)
 export interface UserGuildPatch {
+  name?: string | null,
   // replaces the auto-embed sites, null or empty turns it off
   auto_embed?: Array<GuildAutoEmbedSite> | null,
   // null: each poster's own setting
@@ -3635,4 +3657,70 @@ export interface AdminReferralStats extends AdminStatsWindow {
     }>,
     series: DailySeries<{claims: number}>,
   },
+}
+
+// Phase 6 Milestone 6.1: native auth, security settings, recovery email, 2FA TOTP & custom assets
+
+export interface MeSecurityLogin {
+  created_at: string | null,
+  email: string | null,
+  email_verified: boolean,
+  email_verified_at: string | null,
+  has_password: boolean,
+  password_changed_at: string | null,
+  recovery_codes_remaining: number,
+  totp_enabled: boolean,
+  username: string | null,
+}
+
+export interface MeSecurity {
+  email_delivery_configured: boolean,
+  linked_accounts: {
+    discord: {
+      avatar?: string | null,
+      discord_id?: string,
+      discriminator?: string | number,
+      global_name?: string | null,
+      username?: string,
+    } | null,
+    telegram: {
+      first_name?: string | null,
+      telegram_id?: string,
+      username?: string | null,
+    } | null,
+  },
+  login: MeSecurityLogin,
+  profile: {
+    avatar: string | null,
+    avatar_url: string | null,
+    display_name: string | null,
+    username: string,
+  },
+}
+
+export interface TotpSetupPayload {
+  otpauth_uri: string,
+  qr_data_url: string,
+  secret: string,
+}
+
+export interface TotpEnableResponse {
+  recovery_codes: Array<string>,
+  security: MeSecurity,
+}
+
+export type AuthLoginResponse =
+  | {mfa_required?: false, token: string, user: UserMe}
+  | {mfa_required: true, challenge_token: string};
+
+export interface MeAvatarResponse {
+  avatar: string | null,
+  avatar_url: string | null,
+  user: UserMe,
+}
+
+export interface GuildIconResponse {
+  community?: UserGuild,
+  icon: string | null,
+  icon_url: string | null,
 }

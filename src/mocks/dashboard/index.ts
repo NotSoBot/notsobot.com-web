@@ -227,6 +227,18 @@ const state = {
   moderator: sessionStorage.getItem('dashboardMocks:moderator') === '1',
   // the block reason ('' for blocked without one), or null when not blocked; kept across reloads like owner
   blocked: sessionStorage.getItem('dashboardMocks:blocked'),
+  security: {
+    display_name: sessionStorage.getItem('dashboardMocks:displayName') || null,
+    avatar_url: sessionStorage.getItem('dashboardMocks:avatarUrl') || null,
+    username: 'notsobot_user',
+    email: 'user@notsobot.com' as string | null,
+    email_verified: true,
+    totp_enabled: false,
+    recovery_codes_remaining: 0,
+    has_password: true,
+    totp_secret: 'JBSWY3DPEHPK3PXP',
+    totp_qr: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAiIGhlaWdodD0iMTYwIiB2aWV3Qm94PSIwIDAgMjQgMjQiPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0wIDBoMjR2MjRIMHoiLz48cGF0aCBmaWxsPSIjMDAwIiBkPSJNMiAyaDZ2Nkgyem0xIDF2NGg0VjN6bTEzLTFoNnY2aC02em0xIDF2NGg0VjN6TTIgMTZoNnY2SDJ6bTEgMXY0aDR2LTR6bTcgLTdoNHY0aC00em02IDZoMnYyaC0yeiIvPjwvc3ZnPg==',
+  },
   // staff warnings by user id, newest first. a few users start with some, the mock user only with `__dashboardMocks.warned`
   userWarnings: new Map<string, Array<AdminUserWarning>>([
     ...adminUsers.filter((user) => BigInt(user.id) % 3n).map((user): [string, Array<AdminUserWarning>] => [user.id, Array.from({length: Number(BigInt(user.id) % 3n)}, (_, index) => ({
@@ -465,9 +477,39 @@ function scopeIds(query: URLSearchParams | Record<string, unknown>): Record<TagS
 function meUser(): UserMe {
   return {
     ...mockUser,
+    display_name: state.security.display_name,
+    ...(state.security.avatar_url ? {avatar: 'a'.repeat(64), avatar_url: state.security.avatar_url} : {}),
     ...((state.blocked !== null) ? {blocked: true, blocked_on: '2026-09-02T17:41:08.000Z', blocked_reason: state.blocked || null} : {}),
     flags: (state.owner) ? ((mockUser.flags | 1) & ~2) : (state.moderator) ? ((mockUser.flags | 2) & ~1) : (mockUser.flags & ~3),
     premium_badge_hidden: Boolean(state.settings.premium_badge_hidden),
+  };
+}
+
+function securityPayload() {
+  const u = meUser();
+  return {
+    email_delivery_configured: true,
+    linked_accounts: {
+      discord: {discord_id: mockUser.discord_id ?? mockUser.id, discriminator: mockUser.discriminator, global_name: mockUser.username, username: mockUser.username},
+      telegram: null,
+    },
+    login: {
+      created_at: state.security.has_password ? '2026-10-01T12:00:00.000Z' : null,
+      email: state.security.email,
+      email_verified: state.security.email_verified,
+      email_verified_at: state.security.email_verified ? '2026-10-01T12:05:00.000Z' : null,
+      has_password: state.security.has_password,
+      password_changed_at: state.security.has_password ? '2026-10-01T12:00:00.000Z' : null,
+      recovery_codes_remaining: state.security.totp_enabled ? state.security.recovery_codes_remaining : 0,
+      totp_enabled: state.security.totp_enabled,
+      username: state.security.has_password ? state.security.username : null,
+    },
+    profile: {
+      avatar: u.avatar,
+      avatar_url: u.avatar_url ?? null,
+      display_name: u.display_name ?? null,
+      username: u.username,
+    },
   };
 }
 
@@ -488,7 +530,110 @@ route('POST', '/users/@me/warnings/acknowledge', (_match, { body }) => {
   sessionStorage.removeItem('dashboardMocks:warned');
   return {acknowledged};
 });
-route('GET', '/auth/logout', () => undefined);
+route('GET', '/auth/logout', () => {
+  state.loggedOut = true;
+  sessionStorage.setItem('dashboardMocks:loggedOut', '1');
+});
+route('POST', '/auth/login', (_match, { body }) => {
+  const username = String(body.username || '').trim().toLowerCase();
+  const password = String(body.password || '');
+  if (!username || !password || password === 'wrong') {
+    throw new MockError(401, ApiErrorCodes.AUTH_INVALID_CREDENTIALS, 'Invalid username or password');
+  }
+  if (username === '2fa' || state.security.totp_enabled) {
+    return {mfa_required: true, challenge_token: 'mock-mfa-challenge-token-123456'};
+  }
+  state.loggedOut = false;
+  sessionStorage.removeItem('dashboardMocks:loggedOut');
+  return {token: MOCK_TOKEN, user: meUser()};
+});
+route('POST', '/auth/login/mfa', (_match, { body }) => {
+  const code = String(body.code || '').trim();
+  if (code === '000000') {
+    throw new MockError(401, ApiErrorCodes.AUTH_MFA_INVALID, 'Invalid authenticator or recovery code');
+  }
+  state.loggedOut = false;
+  sessionStorage.removeItem('dashboardMocks:loggedOut');
+  return {token: MOCK_TOKEN, user: meUser()};
+});
+route('POST', '/auth/email/verify', (_match, { body }) => {
+  if (!String(body.token || '').trim() || body.token === 'expired') {
+    throw new MockError(400, ApiErrorCodes.AUTH_TOKEN_INVALID, 'This verification link is invalid or expired');
+  }
+  state.security.email_verified = true;
+  return {verified: true, email: state.security.email || 'user@notsobot.com'};
+});
+route('POST', '/auth/password/forgot', () => ({sent: true}));
+route('POST', '/auth/password/reset', (_match, { body }) => {
+  if (!String(body.token || '').trim() || body.token === 'expired') {
+    throw new MockError(400, ApiErrorCodes.AUTH_TOKEN_INVALID, 'This password reset link is invalid or expired');
+  }
+  return {reset: true};
+});
+route('GET', '/users/@me/security', () => securityPayload());
+route('PUT', '/users/@me/security/login', (_match, { body }) => {
+  const username = String(body.username || '').trim().toLowerCase();
+  if (username.length < 3) {
+    throw new MockError(400, ApiErrorCodes.AUTH_USERNAME_INVALID, 'Invalid username');
+  }
+  state.security.username = username;
+  state.security.has_password = true;
+  return securityPayload();
+});
+route('POST', '/users/@me/security/password', () => securityPayload());
+route('PUT', '/users/@me/security/email', (_match, { body }) => {
+  state.security.email = String(body.email || '').trim().toLowerCase() || null;
+  state.security.email_verified = false;
+  return {...securityPayload(), verification_sent: true};
+});
+route('POST', '/users/@me/security/email/resend', () => ({already_verified: state.security.email_verified, verification_sent: !state.security.email_verified}));
+route('DELETE', '/users/@me/security/email', () => {
+  state.security.email = null;
+  state.security.email_verified = false;
+  return securityPayload();
+});
+route('POST', '/users/@me/security/totp/setup', () => ({
+  otpauth_uri: `otpauth://totp/NotSoBot:${state.security.username}?secret=${state.security.totp_secret}&issuer=NotSoBot`,
+  qr_data_url: state.security.totp_qr,
+  secret: state.security.totp_secret,
+}));
+route('POST', '/users/@me/security/totp/enable', (_match, { body }) => {
+  if (String(body.code || '').replace(/\s+/g, '') === '000000') {
+    throw new MockError(400, ApiErrorCodes.AUTH_MFA_INVALID, 'That 6-digit authenticator code did not match');
+  }
+  state.security.totp_enabled = true;
+  state.security.recovery_codes_remaining = 10;
+  return {
+    recovery_codes: ['ABCD-EFGH', 'JKLM-NPQR', 'STUV-WXYZ', '2345-6789', '9876-5432', 'QWER-TYUI', 'ASDF-GHJK', 'ZXCV-BNM2', '3456-ABCD', '789E-FGHJ'],
+    security: securityPayload(),
+  };
+});
+route('POST', '/users/@me/security/totp/disable', () => {
+  state.security.totp_enabled = false;
+  state.security.recovery_codes_remaining = 0;
+  return securityPayload();
+});
+route('POST', '/users/@me/security/recovery-codes/regenerate', () => {
+  state.security.recovery_codes_remaining = 10;
+  return {
+    recovery_codes: ['NEW1-CODE', 'NEW2-CODE', 'NEW3-CODE', 'NEW4-CODE', 'NEW5-CODE', 'NEW6-CODE', 'NEW7-CODE', 'NEW8-CODE', 'NEW9-CODE', 'NEW0-CODE'],
+    security: securityPayload(),
+  };
+});
+route('PATCH', '/users/@me/profile', (_match, { body }) => {
+  state.security.display_name = typeof body.display_name === 'string' ? body.display_name.trim() || null : null;
+  return {user: meUser()};
+});
+route('PUT', '/users/@me/avatar', () => {
+  state.security.avatar_url = 'https://cdn.discordapp.com/embed/avatars/2.png';
+  const u = meUser();
+  return {avatar: u.avatar, avatar_url: u.avatar_url ?? null, user: u};
+});
+route('DELETE', '/users/@me/avatar', () => {
+  state.security.avatar_url = null;
+  const u = meUser();
+  return {avatar: u.avatar, avatar_url: u.avatar_url ?? null, user: u};
+});
 route('GET', '/users/@me/settings', () => state.settings);
 route('PATCH', '/users/@me/settings', (_match, { body }) => {
   const personality = body.ml_llm_personality;
@@ -1475,6 +1620,12 @@ route('PATCH', '/users/@me/communities/(\\d+)', ([ , guildId ], { body }) => {
     detail.settings.moderation_dm_disabled = (body.moderation_dm_disabled as number | null) ?? 0;
   }
   applyAdminBypassSettings(detail, body);
+  if ('name' in body) {
+    const customName = typeof body.name === 'string' ? body.name.trim() || null : null;
+    detail.custom_name = customName;
+    detail.name = customName || detail.discord?.name || findGuild(guildId).summary.name;
+    findGuild(guildId).summary.name = detail.name;
+  }
   if ('locale' in body) {
     detail.locale = (body.locale as string | null) || null;
   }
@@ -1484,6 +1635,22 @@ route('PATCH', '/users/@me/communities/(\\d+)', ([ , guildId ], { body }) => {
   return guildDetail(guildId);
 });
 
+route('PUT', '/users/@me/communities/(\\d+)/icon', ([ , guildId ]) => {
+  const entry = requireEditable(guildId, 'settings');
+  entry.detail.icon = 'b'.repeat(64);
+  entry.detail.icon_url = 'https://cdn.discordapp.com/embed/avatars/4.png';
+  entry.summary.icon = entry.detail.icon;
+  entry.summary.icon_url = entry.detail.icon_url;
+  return {community: guildDetail(guildId), icon: entry.detail.icon, icon_url: entry.detail.icon_url};
+});
+route('DELETE', '/users/@me/communities/(\\d+)/icon', ([ , guildId ]) => {
+  const entry = requireEditable(guildId, 'settings');
+  entry.detail.icon = null;
+  entry.detail.icon_url = null;
+  entry.summary.icon = null;
+  entry.summary.icon_url = null;
+  return {community: guildDetail(guildId), icon: null, icon_url: null};
+});
 route('PUT', '/(users/@me|admin)/communities/(\\d+)/discord/prefixes', ([ , scope, guildId ], { body }) => {
   const { detail } = scopedGuild(scope, guildId, 'prefixes');
   const prefix = String(body.prefix || '').trim();
@@ -3149,6 +3316,12 @@ route('PATCH', '/admin/communities/(\\d+)', ([ , guildId ], { body }) => {
     detail.settings.moderation_dm_disabled = (body.moderation_dm_disabled as number | null) ?? 0;
   }
   applyAdminBypassSettings(detail, body);
+  if ('name' in body) {
+    const customName = typeof body.name === 'string' ? body.name.trim() || null : null;
+    detail.custom_name = customName;
+    detail.name = customName || detail.discord?.name || findGuild(guildId).summary.name;
+    findGuild(guildId).summary.name = detail.name;
+  }
   if ('locale' in body) {
     detail.locale = (body.locale as string | null) || null;
   }
@@ -7864,7 +8037,7 @@ registerCharacterMocks(route, mockUser.id, (status, code, message, metadata) => 
 registerHandoffMocks(route, (status, code, message, metadata) => new MockError(status, code, message, metadata));
 
 
-const MOCK_PUBLIC_PATHS = ['/tags/directory', '/reports/anonymous', '/commands', '/commands/stats', '/home', '/info/voice', '/editor/effects', '/editor/access', '/srd5e'];
+const MOCK_PUBLIC_PATHS = ['/auth/login', '/auth/login/mfa', '/auth/email/verify', '/auth/password/forgot', '/auth/password/reset', '/tags/directory', '/reports/anonymous', '/commands', '/commands/stats', '/home', '/info/voice', '/editor/effects', '/editor/access', '/srd5e'];
 // the template hub's list and a template's view answer logged out too (its staff queue doesn't)
 const MOCK_PUBLIC_PATTERN = /^(\/editor\/hub(\/(?!review$)[A-Za-z]+)?|\/srd5e\/[a-z]+|\/characters\/\d+\/showcase)$/;
 

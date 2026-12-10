@@ -1,10 +1,14 @@
+import { RotateCcw, Upload } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 
 import { isOwner, useAuth } from '@/auth';
 import { useToast } from '@/components/ui/Toast';
 import { useI18n } from '@/i18n';
 import { GUILD_AUTO_EMBED_SITES, GuildModerationDmFlags, type UserGuild, type UserGuildPatch } from '@/lib/api';
-import { errorMessage, useGuildMutation, useGuildScope } from '@/lib/api/dashboardQueries';
+import { errorMessage, useDeleteGuildIconMutation, useGuildMutation, useGuildScope, usePutGuildIconMutation } from '@/lib/api/dashboardQueries';
+import { isCustomAssetHash } from '@/lib/discord';
+
+import { GuildIcon } from './GuildIcon';
 
 import { ChoiceSelect } from '../settings/ChoiceSelect';
 import {
@@ -55,6 +59,7 @@ function savedValues(guild: UserGuild): Values {
     auto_embed_screenshot: guild.settings.auto_embed_screenshot ?? false,
     auto_embed_text: guild.settings.auto_embed_text ?? true,
     locale: guild.locale,
+    name: guild.custom_name ?? null,
     timezone: guild.timezone,
     ml_llm_personality: guild.settings.ml_llm_personality,
     ml_llm_model: guild.settings.ml_llm_model,
@@ -101,6 +106,10 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
   // in the admin server modal the save bar stays where it is, stuck to the bottom it'd sit on the modal's own footer
   const staff = useGuildScope() === 'admin';
   const mutation = useGuildMutation(guild.id);
+  const putIconMutation = usePutGuildIconMutation(guild.id);
+  const deleteIconMutation = useDeleteGuildIconMutation(guild.id);
+  const iconFileRef = useRef<HTMLInputElement>(null);
+  const hasCustomIcon = isCustomAssetHash(guild.icon);
   // the server's saved fonts can be its Default Font (staff get them through `/admin/guilds` too)
   const fontChoices = useMediaFontChoices(guild.id, group === 'general');
   const info = {
@@ -205,6 +214,72 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
         <fieldset disabled={!editable} className='grid min-w-0 grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-2'>
           {(group === 'general') ? (
             <>
+              {(!staff) ? (
+                <div className='md:col-span-2 flex flex-col gap-4 rounded-lg border border-line bg-surface-2 p-4 sm:flex-row sm:items-center sm:justify-between'>
+                  <div className='flex items-center gap-3.5 min-w-0'>
+                    <GuildIcon guild={guild} size={128} className='size-14 shrink-0 text-base'/>
+                    <div className='min-w-0'>
+                      <p className='text-sm font-medium text-white'>{t('ssettings.appearance.icon')}</p>
+                      <p className='mt-0.5 text-xs text-muted'>{t('ssettings.appearance.icon_hint')}</p>
+                    </div>
+                  </div>
+                  <div className='flex flex-wrap items-center gap-2 shrink-0'>
+                    <input
+                      ref={iconFileRef}
+                      type='file'
+                      accept='image/png,image/jpeg,image/webp,image/gif'
+                      className='sr-only'
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        event.target.value = '';
+                        if (!file || !editable) {
+                          return;
+                        }
+                        putIconMutation.mutate(file, {
+                          onSuccess: () => toast(t('ssettings.appearance.icon_saved')),
+                          onError: (err) => toast(errorMessage(err), 'error'),
+                        });
+                      }}
+                    />
+                    <button
+                      type='button'
+                      disabled={!editable || putIconMutation.isPending || deleteIconMutation.isPending}
+                      onClick={() => iconFileRef.current?.click()}
+                      className='btn btn-secondary btn-sm min-w-28'
+                    >
+                      <Upload aria-hidden className='size-4'/>
+                      {t(putIconMutation.isPending ? 'ssettings.appearance.uploading_icon' : 'ssettings.appearance.upload_icon')}
+                    </button>
+                    <button
+                      type='button'
+                      disabled={!editable || !hasCustomIcon || putIconMutation.isPending || deleteIconMutation.isPending}
+                      onClick={() => deleteIconMutation.mutate(undefined, {
+                        onSuccess: () => toast(t('ssettings.appearance.icon_reset')),
+                        onError: (err) => toast(errorMessage(err), 'error'),
+                      })}
+                      className='btn btn-ghost btn-sm'
+                    >
+                      <RotateCcw aria-hidden className='size-4'/>
+                      {t('ssettings.appearance.reset_icon')}
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+              <div className='md:col-span-2'>
+                <Field label={t('ssettings.appearance.name')} hint={t('ssettings.appearance.name_hint')}>
+                  {(props) => (
+                    <input
+                      {...props}
+                      type='text'
+                      value={values.name ?? ''}
+                      placeholder={guild.discord?.name || guild.name}
+                      onChange={(e) => set('name', e.target.value || null)}
+                      className='input'
+                      maxLength={100}
+                    />
+                  )}
+                </Field>
+              </div>
               <Field label={t('settings.region.language')}>
                 {(props) => <ChoiceSelect {...props} noneLabel={t('settings.region.auto_language')} choices={LOCALE_CHOICES} value={values.locale} onChange={(value) => set('locale', value)}/>}
               </Field>

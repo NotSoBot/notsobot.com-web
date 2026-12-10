@@ -1,4 +1,4 @@
-import { AlarmClock, ArrowLeft, AudioLines, ChevronsUpDown, Blocks, Brain, ChartColumn, Coins, Files, Fingerprint, Flag, Inbox, KeyRound, LayoutDashboard, MessageSquareWarning, RadioTower, Server, Settings, ShieldCheck, SquareTerminal, Swords, Tags, Type, type LucideIcon, Users } from 'lucide-react';
+import { AlarmClock, ArrowLeft, AudioLines, ChevronsUpDown, Blocks, Brain, ChartColumn, Coins, Files, Fingerprint, Flag, Inbox, KeyRound, LayoutDashboard, MessageSquareWarning, RadioTower, Server, Settings, Shield, ShieldCheck, SquareTerminal, Swords, Tags, Type, type LucideIcon, Users } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router';
 
 import { isOwner, isStaff, useAuth } from '@/auth';
@@ -37,6 +37,7 @@ export const DASHBOARD_SECTIONS: ReadonlyArray<Section> = [
   {to: Routes.DASHBOARD_COMMANDS, label: 'dash.nav.commands', icon: SquareTerminal, color: '#cfb172'},
   {to: Routes.DASHBOARD_PREMIUM, label: 'dash.nav.premium', icon: NotSoPremiumNavIcon, color: '#f0b232'},
   {to: Routes.DASHBOARD_COMMUNITIES, label: 'dash.nav.servers', icon: Server, color: '#faa81a'},
+  {to: Routes.DASHBOARD_SECURITY, label: 'dash.nav.security', icon: Shield, color: '#eb459e'},
   {to: Routes.DASHBOARD_SETTINGS, label: 'dash.nav.settings', icon: Settings, color: '#00b0f4'},
 ];
 

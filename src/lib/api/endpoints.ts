@@ -3,7 +3,11 @@
 // domain-split-plan.md decision 21)
 export const ApiEndpoints = Object.freeze({
   AUTH_LOGIN: '/auth/login',
+  AUTH_LOGIN_MFA: '/auth/login/mfa',
   AUTH_LOGOUT: '/auth/logout',
+  AUTH_EMAIL_VERIFY: '/auth/email/verify',
+  AUTH_PASSWORD_FORGOT: '/auth/password/forgot',
+  AUTH_PASSWORD_RESET: '/auth/password/reset',
   COMMANDS: '/commands',
   COMMANDS_STATS: '/commands/stats',
   HELP_DISCORD_BOT: '/help/discord/bot',
@@ -16,6 +20,17 @@ export const ApiEndpoints = Object.freeze({
   REPORTS_ANONYMOUS: '/reports/anonymous',
   TAGS_DIRECTORY: '/tags/directory',
   USER_ME: '/users/@me',
+  USER_ME_AVATAR: '/users/@me/avatar',
+  USER_ME_PROFILE: '/users/@me/profile',
+  USER_ME_SECURITY: '/users/@me/security',
+  USER_ME_SECURITY_LOGIN: '/users/@me/security/login',
+  USER_ME_SECURITY_PASSWORD: '/users/@me/security/password',
+  USER_ME_SECURITY_EMAIL: '/users/@me/security/email',
+  USER_ME_SECURITY_EMAIL_RESEND: '/users/@me/security/email/resend',
+  USER_ME_SECURITY_TOTP_SETUP: '/users/@me/security/totp/setup',
+  USER_ME_SECURITY_TOTP_ENABLE: '/users/@me/security/totp/enable',
+  USER_ME_SECURITY_TOTP_DISABLE: '/users/@me/security/totp/disable',
+  USER_ME_SECURITY_RECOVERY_REGENERATE: '/users/@me/security/recovery-codes/regenerate',
   USER_ME_SESSIONS: '/users/@me/sessions',
 
   // dashboard (docs/dashboard-api.md)
@@ -209,6 +224,7 @@ export function communityEndpoints(scope: GuildScope, communityId: string) {
   const discordBase = `${base}/discord`;
   return {
     GUILD: base,
+    ICON: `${base}/icon`,
     PREFIXES: `${discordBase}/prefixes`,
     PREFIXES_DELETE: `${discordBase}/prefixes/delete`,
     RULES: `${discordBase}/rules`,

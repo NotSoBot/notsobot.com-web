@@ -6,6 +6,12 @@ import { ApiErrorCodes, toTagDirectoryCategory } from './types';
 import type {
   AdminApplication,
   AdminApplicationPatch,
+  AuthLoginResponse,
+  GuildIconResponse,
+  MeAvatarResponse,
+  MeSecurity,
+  TotpEnableResponse,
+  TotpSetupPayload,
   AdminApplicationDetail,
   AdminApplicationsPage,
   AdminCreditTransactionsPage,
@@ -315,6 +321,80 @@ export const api = {
 
   logout: () => {
     return apiRequest<void>(ApiEndpoints.AUTH_LOGOUT);
+  },
+
+  loginNative: (body: {password: string, username: string}) => {
+    return apiRequest<AuthLoginResponse>(ApiEndpoints.AUTH_LOGIN, {auth: false, method: 'POST', body});
+  },
+
+  loginMfa: (body: {challenge_token: string, code: string}) => {
+    return apiRequest<{token: string, user: UserMe}>(ApiEndpoints.AUTH_LOGIN_MFA, {auth: false, method: 'POST', body});
+  },
+
+  verifyEmail: (body: {token: string}) => {
+    return apiRequest<{email: string, verified: boolean}>(ApiEndpoints.AUTH_EMAIL_VERIFY, {auth: false, method: 'POST', body});
+  },
+
+  forgotPassword: (body: {email: string}) => {
+    return apiRequest<{sent: boolean}>(ApiEndpoints.AUTH_PASSWORD_FORGOT, {auth: false, method: 'POST', body});
+  },
+
+  resetPassword: (body: {new_password: string, token: string}) => {
+    return apiRequest<{reset: boolean}>(ApiEndpoints.AUTH_PASSWORD_RESET, {auth: false, method: 'POST', body});
+  },
+
+  fetchMeSecurity: (signal?: AbortSignal) => {
+    return apiRequest<MeSecurity>(ApiEndpoints.USER_ME_SECURITY, {signal});
+  },
+
+  putMeSecurityLogin: (body: {current_password?: string, password: string, username: string}) => {
+    return apiRequest<MeSecurity>(ApiEndpoints.USER_ME_SECURITY_LOGIN, {method: 'PUT', body});
+  },
+
+  changeMePassword: (body: {current_password: string, new_password: string}) => {
+    return apiRequest<MeSecurity>(ApiEndpoints.USER_ME_SECURITY_PASSWORD, {method: 'POST', body});
+  },
+
+  putMeSecurityEmail: (body: {current_password?: string, email: string}) => {
+    return apiRequest<MeSecurity & {verification_sent: boolean}>(ApiEndpoints.USER_ME_SECURITY_EMAIL, {method: 'PUT', body});
+  },
+
+  resendMeSecurityEmail: () => {
+    return apiRequest<{already_verified: boolean, verification_sent: boolean}>(ApiEndpoints.USER_ME_SECURITY_EMAIL_RESEND, {method: 'POST'});
+  },
+
+  deleteMeSecurityEmail: (body: {current_password?: string} = {}) => {
+    return apiRequest<MeSecurity>(ApiEndpoints.USER_ME_SECURITY_EMAIL, {method: 'DELETE', body});
+  },
+
+  setupMeTotp: () => {
+    return apiRequest<TotpSetupPayload>(ApiEndpoints.USER_ME_SECURITY_TOTP_SETUP, {method: 'POST'});
+  },
+
+  enableMeTotp: (body: {code: string}) => {
+    return apiRequest<TotpEnableResponse>(ApiEndpoints.USER_ME_SECURITY_TOTP_ENABLE, {method: 'POST', body});
+  },
+
+  disableMeTotp: (body: {code: string, current_password: string}) => {
+    return apiRequest<MeSecurity>(ApiEndpoints.USER_ME_SECURITY_TOTP_DISABLE, {method: 'POST', body});
+  },
+
+  regenerateMeRecoveryCodes: (body: {code: string, current_password: string}) => {
+    return apiRequest<TotpEnableResponse>(ApiEndpoints.USER_ME_SECURITY_RECOVERY_REGENERATE, {method: 'POST', body});
+  },
+
+  patchMeProfile: (body: {display_name: string | null}) => {
+    return apiRequest<{user: UserMe}>(ApiEndpoints.USER_ME_PROFILE, {method: 'PATCH', body});
+  },
+
+  putMeAvatar: (file: File) => {
+    const body = new FormData();
+    body.append('file', file);
+    return apiRequest<MeAvatarResponse>(ApiEndpoints.USER_ME_AVATAR, {method: 'PUT', body, timeout: 30 * 1000});
+  },
+
+  deleteMeAvatar: () => {
+    return apiRequest<MeAvatarResponse>(ApiEndpoints.USER_ME_AVATAR, {method: 'DELETE'});
   },
 
 
@@ -1073,6 +1153,16 @@ export const api = {
   // the server edits below go through `/users/@me/guilds` (`scope: 'me'`) or `/admin/guilds` (`'admin'`), same bodies
   patchGuild: (scope: GuildScope, guildId: string, body: UserGuildPatch) => {
     return apiRequest<unknown>(guildEndpoints(scope, guildId).GUILD, {method: 'PATCH', body});
+  },
+
+  putGuildIcon: (guildId: string, file: File) => {
+    const body = new FormData();
+    body.append('file', file);
+    return apiRequest<GuildIconResponse>(guildEndpoints('me', guildId).ICON, {method: 'PUT', body, timeout: 30 * 1000});
+  },
+
+  deleteGuildIcon: (guildId: string) => {
+    return apiRequest<GuildIconResponse>(guildEndpoints('me', guildId).ICON, {method: 'DELETE'});
   },
 
   addGuildPrefix: (scope: GuildScope, guildId: string, prefix: string) => {
