@@ -31,6 +31,10 @@ export const ApiEndpoints = Object.freeze({
   USER_ME_SECURITY_TOTP_ENABLE: '/users/@me/security/totp/enable',
   USER_ME_SECURITY_TOTP_DISABLE: '/users/@me/security/totp/disable',
   USER_ME_SECURITY_RECOVERY_REGENERATE: '/users/@me/security/recovery-codes/regenerate',
+  USER_ME_SECURITY_DISCORD_LINK_START: '/users/@me/security/links/discord/start',
+  USER_ME_SECURITY_DISCORD_MERGE_PREVIEW: '/users/@me/security/links/discord/merge-preview',
+  USER_ME_SECURITY_DISCORD_CONFIRM: '/users/@me/security/links/discord/confirm',
+  USER_ME_SECURITY_DISCORD_UNLINK: '/users/@me/security/links/discord/unlink',
   USER_ME_SESSIONS: '/users/@me/sessions',
 
   // dashboard (docs/dashboard-api.md)

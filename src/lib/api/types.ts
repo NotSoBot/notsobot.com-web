@@ -648,6 +648,11 @@ export const ApiErrorCodes = {
   AUTH_TOTP_NOT_SETUP: 50081,
   AUTH_TOTP_ALREADY_ENABLED: 50082,
   AUTH_CANNOT_REMOVE_RECOVERY: 50083,
+  AUTH_PLATFORM_ALREADY_LINKED: 50084,
+  AUTH_PLATFORM_NOT_LINKED: 50085,
+  AUTH_UNLINK_REQUIRES_RECOVERY: 50086,
+  AUTH_MERGE_BLOCKED_OR_HOLD: 50087,
+  AUTH_MERGE_TOKEN_INVALID: 50088,
 } as const;
 
 
@@ -3723,4 +3728,55 @@ export interface GuildIconResponse {
   community?: UserGuild,
   icon: string | null,
   icon_url: string | null,
+}
+
+export interface DiscordLinkStartResponse {
+  url: string,
+}
+
+export interface DiscordMergeAccountSummary {
+  avatar_url: string,
+  created_at: string | null,
+  credits_total: number,
+  discord: {discord_id: string, global_name: string | null, username: string} | null,
+  files_count: number,
+  games_count: number,
+  id: string,
+  login_username: string | null,
+  premium_tier: string | null,
+  premium_type: number,
+  tags_count: number,
+  telegram: {first_name: string, telegram_id: string, username: string | null} | null,
+  ticket_balance: number,
+  username: string,
+}
+
+export interface DiscordMergePreview {
+  current_account: DiscordMergeAccountSummary,
+  discord_account: {
+    avatar: string | null,
+    discord_id: string,
+    discriminator: string,
+    global_name: string | null,
+    username: string,
+  },
+  dropped_login_username: string | null,
+  kept_login_username: string | null,
+  loser_user_id: string,
+  other_account: DiscordMergeAccountSummary,
+  survivor_user_id: string,
+  will_switch_session: boolean,
+}
+
+export interface DiscordMergeConfirmResponse {
+  merged_from_user_id: string,
+  security: MeSecurity,
+  token: string,
+  user: UserMe,
+}
+
+export interface DiscordUnlinkResponse {
+  released_premium_communities: number,
+  security: MeSecurity,
+  user: UserMe,
 }

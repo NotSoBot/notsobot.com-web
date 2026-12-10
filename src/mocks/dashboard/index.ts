@@ -230,6 +230,7 @@ const state = {
   security: {
     display_name: sessionStorage.getItem('dashboardMocks:displayName') || null,
     avatar_url: sessionStorage.getItem('dashboardMocks:avatarUrl') || null,
+    discord_linked: sessionStorage.getItem('dashboardMocks:discordUnlinked') !== '1',
     username: 'notsobot_user',
     email: 'user@notsobot.com' as string | null,
     email_verified: true,
@@ -475,8 +476,15 @@ function scopeIds(query: URLSearchParams | Record<string, unknown>): Record<TagS
 /* user */
 
 function meUser(): UserMe {
+  const discordLinked = state.security.discord_linked;
   return {
     ...mockUser,
+    discord_id: discordLinked ? (mockUser.discord_id ?? mockUser.id) : null,
+    linked_accounts: {
+      discord: discordLinked ? {avatar: mockUser.avatar, discord_id: mockUser.discord_id ?? mockUser.id, discriminator: mockUser.discriminator, global_name: mockUser.username, username: mockUser.username} : null,
+      telegram: null,
+    },
+    username: discordLinked ? mockUser.username : (state.security.display_name || state.security.username),
     display_name: state.security.display_name,
     ...(state.security.avatar_url ? {avatar: 'a'.repeat(64), avatar_url: state.security.avatar_url} : {}),
     ...((state.blocked !== null) ? {blocked: true, blocked_on: '2026-09-02T17:41:08.000Z', blocked_reason: state.blocked || null} : {}),
@@ -490,7 +498,9 @@ function securityPayload() {
   return {
     email_delivery_configured: true,
     linked_accounts: {
-      discord: {discord_id: mockUser.discord_id ?? mockUser.id, discriminator: mockUser.discriminator, global_name: mockUser.username, username: mockUser.username},
+      discord: state.security.discord_linked
+        ? {discord_id: mockUser.discord_id ?? mockUser.id, discriminator: mockUser.discriminator, global_name: mockUser.username, username: mockUser.username}
+        : null,
       telegram: null,
     },
     login: {
@@ -633,6 +643,87 @@ route('DELETE', '/users/@me/avatar', () => {
   state.security.avatar_url = null;
   const u = meUser();
   return {avatar: u.avatar, avatar_url: u.avatar_url ?? null, user: u};
+});
+route('POST', '/users/@me/security/links/discord/start', () => {
+  if (state.security.discord_linked) {
+    throw new MockError(400, ApiErrorCodes.AUTH_PLATFORM_ALREADY_LINKED, 'Unlink your current Discord account before linking another one');
+  }
+  return {url: '/dashboard/security?merge_token=mock-merge-token'};
+});
+route('GET', '/users/@me/security/links/discord/merge-preview', (_match, { query }) => {
+  const token = query.get('token');
+  if (!token || token === 'expired') {
+    throw new MockError(400, ApiErrorCodes.AUTH_MERGE_TOKEN_INVALID, 'This account link confirmation expired, start linking Discord again');
+  }
+  const u = meUser();
+  return {
+    current_account: {
+      avatar_url: u.avatar_url ?? 'https://cdn.discordapp.com/embed/avatars/0.png',
+      created_at: '2024-06-15T10:00:00.000Z',
+      credits_total: 120,
+      discord: null,
+      files_count: 14,
+      games_count: 23,
+      id: mockUser.id,
+      login_username: state.security.username,
+      premium_tier: 'plus',
+      premium_type: 3,
+      tags_count: 18,
+      telegram: null,
+      ticket_balance: 450,
+      username: u.username,
+    },
+    discord_account: {
+      avatar: mockUser.avatar,
+      discord_id: '240000000000000099',
+      discriminator: '0000',
+      global_name: 'CakeAlt',
+      username: 'cakealt',
+    },
+    dropped_login_username: 'cakealt_login',
+    kept_login_username: state.security.username,
+    loser_user_id: '150000000000000099',
+    other_account: {
+      avatar_url: 'https://cdn.discordapp.com/embed/avatars/3.png',
+      created_at: '2025-11-02T18:30:00.000Z',
+      credits_total: 40,
+      discord: {discord_id: '240000000000000099', global_name: 'CakeAlt', username: 'cakealt'},
+      files_count: 5,
+      games_count: 11,
+      id: '150000000000000099',
+      login_username: 'cakealt_login',
+      premium_tier: null,
+      premium_type: 0,
+      tags_count: 6,
+      telegram: null,
+      ticket_balance: 180,
+      username: 'cakealt',
+    },
+    survivor_user_id: mockUser.id,
+    will_switch_session: false,
+  };
+});
+route('POST', '/users/@me/security/links/discord/confirm', () => {
+  state.security.discord_linked = true;
+  sessionStorage.removeItem('dashboardMocks:discordUnlinked');
+  return {
+    merged_from_user_id: '150000000000000099',
+    security: securityPayload(),
+    token: MOCK_TOKEN,
+    user: meUser(),
+  };
+});
+route('POST', '/users/@me/security/links/discord/unlink', () => {
+  if (!state.security.has_password || (!state.security.email_verified && !state.security.totp_enabled)) {
+    throw new MockError(400, ApiErrorCodes.AUTH_UNLINK_REQUIRES_RECOVERY, 'Set up a NotSoBot username and password plus a verified recovery email or 2FA before unlinking Discord');
+  }
+  state.security.discord_linked = false;
+  sessionStorage.setItem('dashboardMocks:discordUnlinked', '1');
+  return {
+    released_premium_communities: 1,
+    security: securityPayload(),
+    user: meUser(),
+  };
 });
 route('GET', '/users/@me/settings', () => state.settings);
 route('PATCH', '/users/@me/settings', (_match, { body }) => {

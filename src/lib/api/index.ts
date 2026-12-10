@@ -7,6 +7,10 @@ import type {
   AdminApplication,
   AdminApplicationPatch,
   AuthLoginResponse,
+  DiscordLinkStartResponse,
+  DiscordMergeConfirmResponse,
+  DiscordMergePreview,
+  DiscordUnlinkResponse,
   GuildIconResponse,
   MeAvatarResponse,
   MeSecurity,
@@ -395,6 +399,31 @@ export const api = {
 
   deleteMeAvatar: () => {
     return apiRequest<MeAvatarResponse>(ApiEndpoints.USER_ME_AVATAR, {method: 'DELETE'});
+  },
+
+  startMeDiscordLink: () => {
+    return apiRequest<DiscordLinkStartResponse>(ApiEndpoints.USER_ME_SECURITY_DISCORD_LINK_START, {method: 'POST'});
+  },
+
+  fetchMeDiscordMergePreview: (token: string, signal?: AbortSignal) => {
+    return apiRequest<DiscordMergePreview>(ApiEndpoints.USER_ME_SECURITY_DISCORD_MERGE_PREVIEW, {
+      query: {token},
+      signal,
+    });
+  },
+
+  confirmMeDiscordMerge: (token: string) => {
+    return apiRequest<DiscordMergeConfirmResponse>(ApiEndpoints.USER_ME_SECURITY_DISCORD_CONFIRM, {
+      body: {token},
+      method: 'POST',
+    });
+  },
+
+  unlinkMeDiscord: (body: {current_password?: string} = {}) => {
+    return apiRequest<DiscordUnlinkResponse>(ApiEndpoints.USER_ME_SECURITY_DISCORD_UNLINK, {
+      body,
+      method: 'POST',
+    });
   },
 
 

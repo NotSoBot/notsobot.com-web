@@ -123,6 +123,7 @@ import type {
   VoiceNodeEdit,
   VoicesPage,
   WebsiteReportBody,
+  DiscordMergePreview,
   MeSecurity,
   UserMe,
 } from './types';
@@ -3816,5 +3817,39 @@ export function useDeleteGuildIconMutation(guildId: string) {
       queryClient.invalidateQueries({queryKey: queryKeys.meGuild(token, guildId)}),
       queryClient.invalidateQueries({queryKey: queryKeys.meGuilds(token)}),
     ]),
+  });
+}
+
+export function useStartDiscordLinkMutation() {
+  return useMutation({
+    mutationFn: () => api.startMeDiscordLink(),
+  });
+}
+
+export function useDiscordMergePreviewQuery(mergeToken: string | null) {
+  const { token } = useAuth();
+  return useQuery<DiscordMergePreview>({
+    queryKey: ['users', '@me', token, 'security', 'discord-merge', mergeToken] as const,
+    queryFn: ({ signal }) => api.fetchMeDiscordMergePreview(mergeToken ?? '', signal),
+    enabled: !!mergeToken,
+    retry: false,
+  });
+}
+
+export function useConfirmDiscordMergeMutation() {
+  return useMutation({
+    mutationFn: (mergeToken: string) => api.confirmMeDiscordMerge(mergeToken),
+  });
+}
+
+export function useUnlinkDiscordMutation() {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: {current_password?: string} = {}) => api.unlinkMeDiscord(body),
+    onSuccess: (data) => {
+      queryClient.setQueryData<UserMe>(queryKeys.me(token), data.user);
+      queryClient.setQueryData<MeSecurity>(queryKeys.meSecurity(token), data.security);
+    },
   });
 }

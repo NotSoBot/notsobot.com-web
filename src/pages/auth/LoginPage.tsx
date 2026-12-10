@@ -2,7 +2,7 @@ import { ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, ShieldCheck } from 'luc
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 
-import { sanitizeReturnTo, useAuth } from '@/auth';
+import { clearReturnTo, peekReturnTo, sanitizeReturnTo, useAuth } from '@/auth';
 import { DiscordLogo } from '@/components/ui/DiscordLogo';
 import { FullPageMessage } from '@/components/ui/FullPageMessage';
 import { Spinner } from '@/components/ui/Spinner';
@@ -22,7 +22,7 @@ export function LoginPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const [ searchParams ] = useSearchParams();
-  const next = sanitizeReturnTo(searchParams.get('next')) || Routes.HOME;
+  const next = sanitizeReturnTo(searchParams.get('next')) || peekReturnTo();
   const directDiscord = searchParams.get('direct') === 'discord';
 
   const [ step, setStep ] = useState<LoginStep>('credentials');
@@ -84,6 +84,7 @@ export function LoginPage() {
         return;
       }
       if ('token' in res) {
+        clearReturnTo();
         completeLogin(res.token, res.user);
         navigate(next, {replace: true});
       }
@@ -103,6 +104,7 @@ export function LoginPage() {
     setError(null);
     try {
       const res = await api.loginMfa({challenge_token: challengeToken, code: mfaCode.trim()});
+      clearReturnTo();
       completeLogin(res.token, res.user);
       navigate(next, {replace: true});
     } catch (err) {

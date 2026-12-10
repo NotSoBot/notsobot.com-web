@@ -1,19 +1,25 @@
-import { Check, Copy, KeyRound, Mail, RotateCcw, Shield, ShieldCheck, ShieldOff, Upload, UserCheck } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { ArrowRight, Check, Copy, GitMerge, KeyRound, Mail, RotateCcw, Shield, ShieldCheck, ShieldOff, Unlink, Upload, UserCheck } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 
 import { useAuth } from '@/auth';
 import { ModalFooter } from '@/components/ui/DetailModal';
+import { DiscordLogo } from '@/components/ui/DiscordLogo';
 import { Modal } from '@/components/ui/Modal';
+import { Spinner } from '@/components/ui/Spinner';
 import { useToast } from '@/components/ui/Toast';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useI18n } from '@/i18n';
-import type { MeSecurity, TotpSetupPayload } from '@/lib/api';
+import type { DiscordMergeAccountSummary, MeSecurity, TotpSetupPayload } from '@/lib/api';
 import {
   errorMessage,
   useChangeMePasswordMutation,
+  useConfirmDiscordMergeMutation,
   useDeleteMeAvatarMutation,
   useDeleteMeSecurityEmailMutation,
   useDisableMeTotpMutation,
+  useDiscordMergePreviewQuery,
   useEnableMeTotpMutation,
   useMeSecurityQuery,
   usePatchMeProfileMutation,
@@ -23,7 +29,10 @@ import {
   useRegenerateMeRecoveryCodesMutation,
   useResendMeSecurityEmailMutation,
   useSetupMeTotpMutation,
+  useStartDiscordLinkMutation,
+  useUnlinkDiscordMutation,
 } from '@/lib/api/dashboardQueries';
+import { queryKeys } from '@/lib/api/queries';
 import { isCustomAssetHash } from '@/lib/discord';
 import { cn } from '@/lib/utils';
 
@@ -80,7 +89,7 @@ export function SecurityPage() {
       <NativeLoginPanel security={security} toast={toast}/>
       <RecoveryEmailPanel security={security} toast={toast}/>
       <TwoFactorPanel security={security} toast={toast}/>
-      <LinkedPlatformsPanel security={security}/>
+      <LinkedPlatformsPanel security={security} toast={toast}/>
     </div>
   );
 }
@@ -827,52 +836,375 @@ function TwoFactorPanel({ security, toast }: {security: MeSecurity, toast: (text
 }
 
 
-function LinkedPlatformsPanel({ security }: {security: MeSecurity}) {
+function AccountMergeSummaryCard({
+  heading,
+  account,
+  survivorId,
+}: {
+  heading: string,
+  account: DiscordMergeAccountSummary,
+  survivorId: string,
+}) {
   const { t } = useI18n();
+  const survives = account.id === survivorId;
+  return (
+    <div className='rounded-lg border border-line bg-surface-2 p-3'>
+      <div className='flex flex-wrap items-center justify-between gap-x-2 gap-y-1'>
+        <span className='text-xs font-medium text-muted'>{heading}</span>
+        <span
+          className={cn(
+            'shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium tabular-nums',
+            survives
+              ? 'border-success/40 bg-success/15 text-success-text'
+              : 'border-line bg-surface-3 text-subtle',
+          )}
+        >
+          {t(survives ? 'security.linked.merge_surviving' : 'security.linked.merge_merging', {id: survives ? account.id : survivorId})}
+        </span>
+      </div>
+      <div className='mt-2 flex items-center gap-2.5'>
+        <img
+          src={account.avatar_url}
+          alt={account.username}
+          className='size-9 shrink-0 rounded-full border border-line bg-surface-3 object-cover'
+        />
+        <div className='min-w-0'>
+          <p className='truncate text-sm font-medium text-white'>
+            {account.username ? (
+              <>{account.username} <span className='font-mono text-xs font-normal text-subtle'>#{account.id}</span></>
+            ) : `#${account.id}`}
+          </p>
+          <p className='truncate text-xs text-muted'>
+            {t('security.linked.merge_stats', {
+              files: account.files_count,
+              games: account.games_count,
+              tags: account.tags_count,
+              tickets: account.ticket_balance,
+            })}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+const LINK_ERROR_KEYS = {
+  already_linked: 'security.linked.error_already_linked',
+  blocked: 'security.linked.error_blocked',
+  bot_account: 'security.linked.error_bot_account',
+  cancelled: 'security.linked.error_cancelled',
+  cannot_merge: 'security.linked.error_cannot_merge',
+  oauth_failed: 'security.linked.error_oauth_failed',
+} as const;
+
+function linkErrorTranslationKey(code: string) {
+  if (Object.prototype.hasOwnProperty.call(LINK_ERROR_KEYS, code)) {
+    return LINK_ERROR_KEYS[code as keyof typeof LINK_ERROR_KEYS];
+  }
+  return 'security.linked.error_oauth_failed' as const;
+}
+
+
+function LinkedPlatformsPanel({
+  security,
+  toast,
+}: {
+  security: MeSecurity,
+  toast: (text: string, variant?: 'success' | 'error') => void,
+}) {
+  const { completeLogin } = useAuth();
+  const queryClient = useQueryClient();
+  const { t } = useI18n();
+  const [ searchParams, setSearchParams ] = useSearchParams();
+  const unlinkTitleId = useId();
+  const mergeTitleId = useId();
+
+  const startLinkMut = useStartDiscordLinkMutation();
+  const unlinkMut = useUnlinkDiscordMutation();
+  const confirmMergeMut = useConfirmDiscordMergeMutation();
+
+  const mergeToken = searchParams.get('merge_token');
+  const mergePreviewQuery = useDiscordMergePreviewQuery(mergeToken);
+
+  const [ unlinkOpen, setUnlinkOpen ] = useState(false);
+  const [ unlinkPassword, setUnlinkPassword ] = useState('');
+  const [ unlinkError, setUnlinkError ] = useState<string | null>(null);
+  const [ mergeError, setMergeError ] = useState<string | null>(null);
+
   const discord = security.linked_accounts.discord;
   const telegram = security.linked_accounts.telegram;
+  const hasPassword = security.login.has_password;
+  const canUnlinkDiscord = Boolean(telegram) || (hasPassword && (security.login.email_verified || security.login.totp_enabled));
+
+  useEffect(() => {
+    const linked = searchParams.get('linked');
+    const linkError = searchParams.get('link_error');
+    if (!linked && !linkError) {
+      return;
+    }
+    if (linked === 'discord') {
+      toast(t('security.linked.linked_toast'));
+    } else if (linkError) {
+      toast(t(linkErrorTranslationKey(linkError)), 'error');
+    }
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete('linked');
+    nextParams.delete('link_error');
+    setSearchParams(nextParams, {replace: true});
+  }, [searchParams, setSearchParams, toast, t]);
+
+  function clearMergeToken() {
+    setMergeError(null);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete('merge_token');
+    setSearchParams(nextParams, {replace: true});
+  }
+
+  async function onStartDiscordLink() {
+    if (startLinkMut.isPending) {
+      return;
+    }
+    try {
+      const { url } = await startLinkMut.mutateAsync();
+      window.location.assign(url);
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+  }
+
+  async function onUnlinkSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (unlinkMut.isPending || (hasPassword && !unlinkPassword)) {
+      return;
+    }
+    setUnlinkError(null);
+    try {
+      await unlinkMut.mutateAsync(hasPassword ? {current_password: unlinkPassword} : {});
+      setUnlinkOpen(false);
+      setUnlinkPassword('');
+      toast(t('security.linked.unlinked_toast'));
+    } catch (err) {
+      setUnlinkError(errorMessage(err));
+    }
+  }
+
+  async function onConfirmMerge() {
+    if (!mergeToken || confirmMergeMut.isPending) {
+      return;
+    }
+    setMergeError(null);
+    try {
+      const res = await confirmMergeMut.mutateAsync(mergeToken);
+      completeLogin(res.token, res.user);
+      queryClient.setQueryData<MeSecurity>(queryKeys.meSecurity(res.token), res.security);
+      clearMergeToken();
+      toast(t('security.linked.merged_toast'));
+    } catch (err) {
+      setMergeError(errorMessage(err));
+    }
+  }
+
+  const preview = mergePreviewQuery.data;
 
   return (
-    <Panel
-      title={t('security.linked.title')}
-      description={t('security.linked.description')}
-      accent='#7b84f5'
-    >
-      <div className='space-y-3'>
-        <div className='flex items-center justify-between gap-3 rounded-lg border border-line bg-surface-2 px-4 py-3'>
-          <div className='min-w-0'>
-            <p className='text-sm font-medium text-white'>{t('security.linked.discord')}</p>
-            <p className='truncate text-xs text-muted'>
-              {discord ? `${discord.username || discord.global_name || discord.discord_id} (${discord.discord_id})` : t('security.linked.not_linked')}
-            </p>
+    <>
+      <Panel
+        title={t('security.linked.title')}
+        description={t('security.linked.description')}
+        accent='#7b84f5'
+      >
+        <div className='space-y-3'>
+          <div className='flex flex-col gap-3 rounded-lg border border-line bg-surface-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between'>
+            <div className='min-w-0'>
+              <div className='flex items-center gap-2'>
+                <p className='text-sm font-medium text-white'>{t('security.linked.discord')}</p>
+                <span className={cn(
+                  'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium',
+                  discord ? 'border-success/40 bg-success/15 text-success-text' : 'border-line text-subtle',
+                )}>
+                  {discord ? <UserCheck aria-hidden className='size-3'/> : null}
+                  {t(discord ? 'security.linked.connected' : 'security.linked.not_linked')}
+                </span>
+              </div>
+              <p className='mt-0.5 truncate text-xs text-muted'>
+                {discord ? `${discord.username || discord.global_name || discord.discord_id} (${discord.discord_id})` : t('security.linked.not_linked')}
+              </p>
+              {discord && !canUnlinkDiscord ? (
+                <p className='mt-1 text-xs text-subtle'>{t('security.linked.unlink_hint')}</p>
+              ) : null}
+            </div>
+            <div className='flex shrink-0 items-center gap-2'>
+              {discord ? (
+                <button
+                  type='button'
+                  disabled={!canUnlinkDiscord || unlinkMut.isPending}
+                  onClick={() => {
+                    setUnlinkError(null);
+                    setUnlinkPassword('');
+                    setUnlinkOpen(true);
+                  }}
+                  className='btn btn-secondary btn-sm'
+                >
+                  <Unlink aria-hidden className='size-3.5'/>
+                  {t('security.linked.unlink')}
+                </button>
+              ) : (
+                <button
+                  type='button'
+                  disabled={startLinkMut.isPending}
+                  onClick={() => void onStartDiscordLink()}
+                  className='btn btn-discord btn-sm'
+                >
+                  <DiscordLogo aria-hidden className='size-3.5'/>
+                  {t(startLinkMut.isPending ? 'security.linked.linking' : 'security.linked.link_discord')}
+                </button>
+              )}
+            </div>
           </div>
-          <span className={cn(
-            'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium',
-            discord ? 'border-success/40 bg-success/15 text-success-text' : 'border-line text-subtle',
-          )}>
-            {discord ? <UserCheck aria-hidden className='size-3.5'/> : null}
-            {t(discord ? 'security.linked.connected' : 'security.linked.not_linked')}
-          </span>
-        </div>
 
-        <div className='flex items-center justify-between gap-3 rounded-lg border border-line bg-surface-2 px-4 py-3'>
-          <div className='min-w-0'>
-            <p className='text-sm font-medium text-white'>{t('security.linked.telegram')}</p>
-            <p className='truncate text-xs text-muted'>
-              {telegram ? `${telegram.username || telegram.first_name || telegram.telegram_id} (${telegram.telegram_id})` : t('security.linked.not_linked')}
-            </p>
+          <div className='flex items-center justify-between gap-3 rounded-lg border border-line bg-surface-2 px-4 py-3'>
+            <div className='min-w-0'>
+              <p className='text-sm font-medium text-white'>{t('security.linked.telegram')}</p>
+              <p className='truncate text-xs text-muted'>
+                {telegram ? `${telegram.username || telegram.first_name || telegram.telegram_id} (${telegram.telegram_id})` : t('security.linked.not_linked')}
+              </p>
+            </div>
+            <span className={cn(
+              'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium',
+              telegram ? 'border-success/40 bg-success/15 text-success-text' : 'border-line text-subtle',
+            )}>
+              {telegram ? <UserCheck aria-hidden className='size-3.5'/> : null}
+              {t(telegram ? 'security.linked.connected' : 'security.linked.not_linked')}
+            </span>
           </div>
-          <span className={cn(
-            'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium',
-            telegram ? 'border-success/40 bg-success/15 text-success-text' : 'border-line text-subtle',
-          )}>
-            {telegram ? <UserCheck aria-hidden className='size-3.5'/> : null}
-            {t(telegram ? 'security.linked.connected' : 'security.linked.not_linked')}
-          </span>
-        </div>
 
-        <p className='text-xs text-subtle'>{t('security.linked.footnote')}</p>
-      </div>
-    </Panel>
+          <p className='text-xs text-subtle'>{t('security.linked.telegram_soon')}</p>
+        </div>
+      </Panel>
+
+      {unlinkOpen ? (
+        <Modal
+          labelledBy={unlinkTitleId}
+          onClose={() => setUnlinkOpen(false)}
+          anchor='top'
+          stickyClose
+          className='max-w-lg'
+        >
+          <div className='border-b border-line px-4 pt-5 pb-3 pr-14 sm:px-6'>
+            <h2 id={unlinkTitleId} className='text-base leading-6 font-semibold text-white sm:text-lg'>
+              {t('security.linked.unlink_title')}
+            </h2>
+          </div>
+          <form onSubmit={onUnlinkSubmit}>
+            <div className='space-y-4 px-4 py-4 sm:px-6'>
+              <p className='text-sm leading-relaxed text-muted'>{t('security.linked.unlink_body')}</p>
+              {hasPassword ? (
+                <Field label={t('security.linked.unlink_password')}>
+                  {(props) => (
+                    <input
+                      {...props}
+                      type='password'
+                      autoComplete='current-password'
+                      value={unlinkPassword}
+                      onChange={(e) => setUnlinkPassword(e.target.value)}
+                      className='input'
+                      maxLength={256}
+                      data-autofocus
+                      required
+                    />
+                  )}
+                </Field>
+              ) : null}
+              {unlinkError ? <InlineError>{unlinkError}</InlineError> : null}
+            </div>
+            <ModalFooter>
+              <button type='button' onClick={() => setUnlinkOpen(false)} className='btn btn-secondary btn-sm'>
+                {t('security.linked.merge_cancel')}
+              </button>
+              <button
+                type='submit'
+                disabled={unlinkMut.isPending || (hasPassword && !unlinkPassword)}
+                className='btn btn-danger btn-sm'
+              >
+                <Unlink aria-hidden className='size-3.5'/>
+                {t('security.linked.unlink_confirm')}
+              </button>
+            </ModalFooter>
+          </form>
+        </Modal>
+      ) : null}
+
+      {mergeToken ? (
+        <Modal
+          labelledBy={mergeTitleId}
+          onClose={clearMergeToken}
+          anchor='top'
+          stickyClose
+          className='max-w-lg'
+        >
+          <div className='border-b border-line px-4 pt-5 pb-3 pr-14 sm:px-6'>
+            <div className='flex items-center gap-2'>
+              <GitMerge aria-hidden className='size-5 shrink-0 text-fg'/>
+              <h2 id={mergeTitleId} className='text-base leading-6 font-semibold text-white sm:text-lg'>
+                {t('security.linked.merge_title')}
+              </h2>
+            </div>
+          </div>
+          <div className='space-y-4 px-4 py-4 sm:px-6'>
+            {mergePreviewQuery.isPending ? (
+              <div className='flex items-center gap-2.5 py-4 text-sm text-muted'>
+                <Spinner/>
+                <span>{t('security.linked.merge_loading')}</span>
+              </div>
+            ) : mergePreviewQuery.isError ? (
+              <InlineError>{errorMessage(mergePreviewQuery.error)}</InlineError>
+            ) : preview ? (
+              <>
+                <p className='text-sm leading-relaxed text-muted'>{t('security.linked.merge_description')}</p>
+                <div className='space-y-2.5'>
+                  <AccountMergeSummaryCard
+                    heading={t('security.linked.merge_current')}
+                    account={preview.current_account}
+                    survivorId={preview.survivor_user_id}
+                  />
+                  <div className='flex justify-center text-subtle'>
+                    <ArrowRight aria-hidden className={cn('size-4', preview.survivor_user_id === preview.current_account.id ? '-rotate-90' : 'rotate-90')}/>
+                  </div>
+                  <AccountMergeSummaryCard
+                    heading={t('security.linked.merge_other')}
+                    account={preview.other_account}
+                    survivorId={preview.survivor_user_id}
+                  />
+                </div>
+                {preview.kept_login_username && preview.dropped_login_username ? (
+                  <p className='rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning-text'>
+                    {t('security.linked.merge_login_kept', {
+                      dropped: preview.dropped_login_username,
+                      kept: preview.kept_login_username,
+                    })}
+                  </p>
+                ) : null}
+                {mergeError ? <InlineError>{mergeError}</InlineError> : null}
+              </>
+            ) : null}
+          </div>
+          <ModalFooter>
+            <button type='button' onClick={clearMergeToken} className='btn btn-secondary btn-sm'>
+              {t('security.linked.merge_cancel')}
+            </button>
+            <button
+              type='button'
+              disabled={!preview || mergePreviewQuery.isPending || confirmMergeMut.isPending}
+              onClick={() => void onConfirmMerge()}
+              className='btn btn-primary btn-sm'
+            >
+              <GitMerge aria-hidden className='size-3.5'/>
+              {t('security.linked.merge_confirm')}
+            </button>
+          </ModalFooter>
+        </Modal>
+      ) : null}
+    </>
   );
 }

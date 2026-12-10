@@ -10,7 +10,7 @@ import { removeStored } from '@/hooks/usePersistentState';
 import { SAVED_COMMUNITIES_KEY, queryKeys } from '@/lib/api/queries';
 
 import { AuthContext, type AuthContextValue, type AuthStatus, type LoginOptions, type LoginPlace } from './AuthContext';
-import { markLoginPending, saveReturnTo } from './returnTo';
+import { markLoginPending, sanitizeReturnTo, saveReturnTo } from './returnTo';
 import { confirmPendingScopes, forgetGrantedScopes, grantedScopes, markScopesPending } from './scopes';
 import { tokenStorage } from './tokenStorage';
 
@@ -91,7 +91,8 @@ export function AuthProvider({ children }: {children: ReactNode}) {
       return;
     }
     const loginPath = `${prefix}${Routes.AUTH_LOGIN}`;
-    const query = target && !target.startsWith('/auth/') ? `?next=${encodeURIComponent(target)}` : '';
+    const safeTarget = sanitizeReturnTo(target);
+    const query = safeTarget ? `?next=${encodeURIComponent(safeTarget)}` : '';
     window.location.assign(`${loginPath}${query}`);
   }, [loginWithDiscord]);
 
