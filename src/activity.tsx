@@ -11,18 +11,18 @@ import { createRoot } from 'react-dom/client';
 
 import { fitToKeyboard } from '@/activity/keyboard';
 import { ActivityApp, API_BASE, STUDIO_API_BASE } from '@/activity/ActivityShell';
-import { STUDIO_HALF_PATH } from '@/activity/shell';
+import { missingHalfMapping } from '@/activity/missingHalf';
 import { setApiBase, setStudioApiBase } from '@/config';
 import { DEFAULT_LANGUAGE, languageFromLocale } from '@/i18n';
 import { loadDashboardText, loadDictionary, setActiveLanguage } from '@/i18n/translate';
 import { applyActivityMotion } from '@/lib/activityPrefs';
 
 
-// This page inside one of the Activity's own iframes (src/activity/shell.ts `GAMES_HALF_PATH`, `STUDIO_HALF_PATH`): the
-// developer portal has no URL mapping `/games` → `notsogames.com/activity` (or `/studio` → `notsostudio.com/activity`),
-// so Discord's `/` mapping served notsobot.com's page there instead of the half. Started anyway it would only send
-// Discord a handshake of its own, which Discord ignores from a second page, and time out (seen 2026-11-27). Says what's
-// missing instead
+// This page inside one of the Activity's own iframes (src/activity/shell.ts `GAMES_HALF_PATH`, `STUDIO_HALF_PATH`,
+// `FISH_HALF_PATH`): the developer portal has no URL mapping `/games` → `notsogames.com/activity`,
+// `/studio` → `notsostudio.com/activity`, or `/fish` → `notsofish.com/activity`, so Discord's `/` mapping served
+// notsobot.com's page there instead of the half. Started anyway it would only send Discord a handshake of its own,
+// which Discord ignores from a second page, and time out (seen 2026-11-27). Says what's missing instead
 function insideOwnShell(): boolean {
   try {
     return window.parent !== window && Boolean(window.parent.__nsbActivityShell);
@@ -33,9 +33,8 @@ function insideOwnShell(): boolean {
 }
 
 function showMissingHalfMapping(): void {
-  const studio = window.location.pathname.startsWith(STUDIO_HALF_PATH);
-  const mapping = (studio) ? '/studio → notsostudio.com/activity' : '/games → notsogames.com/activity';
-  console.warn(`[editor activity] notsobot.com's page loaded as the ${(studio) ? 'studio' : 'games'} half: the URL mapping ${mapping} is missing`);
+  const { half, mapping, title: heading } = missingHalfMapping(window.location.pathname);
+  console.warn(`[editor activity] notsobot.com's page loaded as the ${half} half: the URL mapping ${mapping} is missing`);
   const root = document.getElementById('root');
   if (!root) {
     return;
@@ -44,7 +43,7 @@ function showMissingHalfMapping(): void {
   box.className = 'flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center';
   const title = document.createElement('p');
   title.className = 'text-lg font-semibold text-white';
-  title.textContent = (studio) ? 'The editor couldn’t load.' : 'The games couldn’t load.';
+  title.textContent = heading;
   const detail = document.createElement('p');
   detail.className = 'max-w-md font-mono text-xs text-subtle';
   detail.textContent = `This Activity’s URL mapping ${mapping} is missing (Discord Developer Portal → Activities → URL Mappings).`;
