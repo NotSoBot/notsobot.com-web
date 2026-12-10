@@ -374,6 +374,7 @@ export const Games = {
   'andarbahar.title': 'Andar Bahar',
   'letterHeap.title': 'Letter Heap',
   'crossings.title': 'Crossings',
+  'backgammon.title': 'Backgammon',
   'games.retro.title': 'Retro',
 
   // Letter Trail (src/activity-games/LetterTrail.tsx)

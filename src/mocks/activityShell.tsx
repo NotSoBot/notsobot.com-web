@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ModeChoice } from '@/activity-games/ModeChoice';
 import { FishFrame, StudioFrame } from '@/activity/ActivityShell';
+import { DirectInviteToastHost } from '@/activity/DirectInviteToastHost';
 import { createFishContract } from '@/activity/fishContract';
 import { KeptFrame, useKeptFrame } from '@/activity/keptFrame';
 import { studioEditLaunch } from '@/activity/launch';
@@ -27,6 +28,8 @@ export function ActivityShellMockApp() {
   const params = new URLSearchParams(window.location.search);
   const hasLobbies = params.get('lobbies') === '1';
   const owner = params.get('owner') === '1';
+  const mockInvite = params.get('mockInvite') === '1';
+  const inRoom = params.get('inRoom') === '1';
   const [ phase, setPhase ] = useState<Phase>({kind: 'choice'});
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
@@ -40,9 +43,55 @@ export function ActivityShellMockApp() {
 
   const room = useMemo(() => {
     const fake = new EditorRoom('ws://127.0.0.1:9/mock', () => 'mock-token');
-    Object.assign(fake, {you: 'mock-100', members: MEMBERS});
+    const members: Array<RoomMember> = MEMBERS.map((entry) => (
+      (entry.user_id === 'mock-100' && inRoom)
+        ? {...entry, screen: 'games', playing: {room_id: 'pool-room-1', game: 'pool'}}
+        : entry
+    ));
+    Object.assign(fake, {you: 'mock-100', members});
     return fake;
-  }, []);
+  }, [inRoom]);
+
+  useEffect(() => {
+    if (!mockInvite) {
+      return;
+    }
+    const emit = (event: Record<string, unknown>) => {
+      const listeners = (room as unknown as {listeners: Set<(ev: unknown) => void>}).listeners;
+      for (const fn of listeners) {
+        fn(event);
+      }
+    };
+    const timer = window.setTimeout(() => {
+      emit({
+        t: 'invite_received',
+        code: 'mockDirect01',
+        kind: 'game',
+        room_id: 'room-chess-1',
+        name: 'Friday Club',
+        game: 'chess',
+        game_name: 'Chess',
+        locked: true,
+        watch_only: false,
+        inviter: {user_id: 'mock-202', username: 'beebo', avatar_url: null},
+        expires_at: Date.now() + 24 * 60 * 60 * 1000,
+      });
+      emit({
+        t: 'invite_received',
+        code: 'mockDirect02',
+        kind: 'game',
+        room_id: 'room-ground-2',
+        name: 'Dev field',
+        game: 'clear_ground',
+        game_name: 'Minesweeper',
+        locked: false,
+        watch_only: false,
+        inviter: {user_id: 'mock-204', username: 'quill', avatar_url: null},
+        expires_at: Date.now() + 24 * 60 * 60 * 1000,
+      });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [mockInvite, room]);
 
   useEffect(() => {
     const note = (text: string) => setLog((current) => [...current.slice(-5), text]);
@@ -124,6 +173,11 @@ export function ActivityShellMockApp() {
       ) : null}
       {(studioMounted) ? <StudioFrame shown={onStudio} frameRef={() => undefined}/> : null}
       {(fishMounted) ? <FishFrame shown={onFish} frameRef={() => undefined}/> : null}
+      <DirectInviteToastHost
+        room={room}
+        lobbies={[]}
+        onJoinInvite={(code) => setLog((current) => [...current.slice(-5), `joinInvite ${code}`])}
+      />
       {(log.length) ? (
         <div role='status' data-mock-log className='pointer-events-none fixed right-3 bottom-3 z-50 max-w-[90vw] rounded-lg border border-line-strong bg-surface-2/95 px-3 py-1.5 font-mono text-[11px] text-fg shadow-lg'>
           {log.map((line, index) => <div key={index} className='truncate'>{line}</div>)}

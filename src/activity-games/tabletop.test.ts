@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -16,6 +17,7 @@ import {
   pickNextPreviewVariant,
   resolvePinnedSfxPads,
   resolveQuickSfxPads,
+  resolveSfxHotkeys,
   resolveTabletopPreviewUrl,
   soundboardToSfxPad,
   useLocalAudioPreview,
@@ -112,6 +114,17 @@ describe('collectTabletopSfx, filterTabletopSfx, and resolvePinnedSfxPads', () =
       .toEqual(['Fireball', 'Nat 20 Fanfare', 'Dragon Roar']);
     expect(resolveQuickSfxPads(pads, [], [], 9).map((p) => p.name))
       .toEqual(['Sword Clash', 'Fireball']);
+  });
+
+  it('keeps quick keys bound to the same sounds on the filtered board without duplicate assignments', () => {
+    const pads = collectTabletopSfx(SAMPLE_DATA);
+    const pins = resolvePinnedSfxPads(pads, SAMPLE_SCENE);
+    const quick = resolveQuickSfxPads(pads, pins, ['starter:starter-sfx-fireball']);
+    const board = filterTabletopSfx(pads, 'discord_soundboard', '', pins);
+    expect(resolveSfxHotkeys(quick, board).map((p) => p.name))
+      .toEqual(['Fireball', 'Nat 20 Fanfare', 'Dragon Roar', 'Goblin Cackle', 'Quack']);
+    expect(resolveSfxHotkeys(quick, pads)).toHaveLength(pads.length);
+    expect(resolveSfxHotkeys(quick, pins)).toEqual(quick);
   });
 });
 
@@ -437,6 +450,136 @@ describe('useLocalAudioPreview', () => {
       result.current.stopPreview();
     });
     expect(createdSources[0].stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('guards walzer:// preview URLs and starts/updates/tears down lazy browser Walzer preview cleanly', async () => {
+    const { existsSync, readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const { extractWalzerTrackId, isWalzerUrl, resolveWalzerAssetUrl, WALZER_TRACK_IDS } = await import('@/lib/walzer/ids');
+    const { compileWalzerTrack } = await import('@/lib/walzer/engine');
+    const { validateScore } = await import('walzerjs');
+
+    expect(isWalzerUrl('walzer://realm_table')).toBe(true);
+    expect(isWalzerUrl('https://cdn.nsb.gg/audio/tabletop/music/warm-hearth-lute.ogg')).toBe(false);
+    expect(extractWalzerTrackId('walzer://tavern_hearth')).toBe('tavern_hearth');
+    expect(extractWalzerTrackId('walzer://unknown_track')).toBeNull();
+    expect(resolveTabletopPreviewUrl('walzer://realm_table', '123456.discordsays.com')).toBe('walzer://realm_table');
+    expect(resolveWalzerAssetUrl('engine/music-engine.wasm')).toBe('/games-data/walzer/engine/music-engine.wasm');
+
+    const walzerRoot = resolve(process.cwd(), 'public/games-data/walzer');
+    expect(existsSync(`${walzerRoot}/engine/worklet.js`)).toBe(true);
+    expect(existsSync(`${walzerRoot}/engine/music-engine.wasm`)).toBe(true);
+    expect(existsSync(`${walzerRoot}/engine/LICENSE`)).toBe(true);
+    expect(existsSync(`${walzerRoot}/THIRD_PARTY_NOTICES.txt`)).toBe(true);
+
+    for (const id of WALZER_TRACK_IDS) {
+      const compiled = compileWalzerTrack(id);
+      expect(compiled.warnings).toEqual([]);
+      expect(validateScore(compiled.score)).toEqual([]);
+      for (const [assetId, src] of Object.entries(compiled.sources)) {
+        expect(src.bundled, `${id} asset ${assetId} must be bundled`).toBe(true);
+        expect(src.url).toBeTruthy();
+        const rel = src.url!.replace(/^audio\//, '');
+        expect(existsSync(`${walzerRoot}/audio/${rel}`), `missing FLAC for ${id}: ${rel}`).toBe(true);
+      }
+    }
+
+    const posted: Array<Record<string, unknown>> = [];
+    const origWorklet = (globalThis as Record<string, unknown>).AudioWorkletNode;
+    class FakeAudioWorkletNode {
+      port = {
+        onmessage: null as ((ev: {data: Record<string, unknown>}) => void) | null,
+        onmessageerror: null as (() => void) | null,
+        postMessage: (msg: Record<string, unknown>) => {
+          posted.push(msg);
+          if (msg.type === 'load') {
+            queueMicrotask(() => this.port.onmessage?.({data: {type: 'ready'}}));
+          }
+        },
+      };
+      connect = vi.fn();
+      disconnect = vi.fn();
+    }
+    class WalzerMockAudioContext {
+      state = 'running';
+      currentTime = 1;
+      sampleRate = 48000;
+      destination = {};
+      audioWorklet = {
+        addModule: vi.fn().mockResolvedValue(undefined),
+      };
+      resume = vi.fn().mockResolvedValue(undefined);
+      close = vi.fn().mockResolvedValue(undefined);
+      createGain = vi.fn(() => ({
+        gain: {
+          value: 1,
+          setValueAtTime: vi.fn(),
+          setTargetAtTime: vi.fn(),
+        },
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+      }));
+    }
+    (globalThis as Record<string, unknown>).AudioWorkletNode = FakeAudioWorkletNode;
+    window.AudioContext = WalzerMockAudioContext as unknown as typeof AudioContext;
+
+    const fetchedUrls: Array<string> = [];
+    window.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      fetchedUrls.push(url);
+      if (url.endsWith('music-engine.wasm')) {
+        return new Response(new Uint8Array([0, 97, 115, 109]), {status: 200});
+      }
+      if (url.includes('/games-data/walzer/audio/')) {
+        const rel = url.split('/games-data/walzer/audio/')[1]!.split('?')[0]!;
+        const bytes = readFileSync(resolve(walzerRoot, 'audio', rel));
+        return new Response(bytes, {status: 200});
+      }
+      return new Response(null, {status: 404});
+    }) as unknown as typeof fetch;
+
+    try {
+      const onError = vi.fn();
+      const { result } = renderHook(() => useLocalAudioPreview(onError));
+
+      await act(async () => {
+        result.current.togglePreview({
+          key: 'starter:starter-music-walzer-realm-table',
+          url: 'walzer://realm_table',
+          title: 'Adaptive Dungeon & Bastion',
+          intensity: 0.2,
+          volume: 80,
+          loop: true,
+        });
+        for (let i = 0; i < 8; i++) {
+          await Promise.resolve();
+        }
+      });
+
+      expect(onError).not.toHaveBeenCalled();
+      expect(fetchedUrls.some((u) => u.startsWith('walzer://'))).toBe(false);
+      expect(fetchedUrls.some((u) => u.includes('github'))).toBe(false);
+      expect(result.current.previewingKey).toBe('starter:starter-music-walzer-realm-table');
+      expect(result.current.previewingAdaptive).toBe(true);
+      expect(result.current.previewingTitle).toBe('Adaptive Dungeon & Bastion');
+
+      act(() => {
+        result.current.setPreviewIntensity(0.95);
+      });
+      expect(posted.some((m) => m.type === 'intensity' && m.value === 0.95)).toBe(true);
+
+      act(() => {
+        result.current.stopPreview();
+      });
+      expect(result.current.previewingKey).toBeNull();
+      expect(result.current.previewingAdaptive).toBe(false);
+    } finally {
+      if (origWorklet === undefined) {
+        delete (globalThis as Record<string, unknown>).AudioWorkletNode;
+      } else {
+        (globalThis as Record<string, unknown>).AudioWorkletNode = origWorklet;
+      }
+    }
   });
 });
 

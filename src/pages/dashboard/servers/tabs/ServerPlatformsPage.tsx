@@ -27,6 +27,7 @@ import { useServer } from '../ServerPage';
 
 
 const ALL_PLATFORMS: ReadonlyArray<CommunityPlatform> = ['discord', 'telegram'];
+const PLACE_ROW = 'flex min-w-0 flex-col gap-3 rounded-xl border border-line-strong bg-surface-2 p-3 @xl:flex-row @xl:items-center @xl:justify-between @xl:p-4';
 
 // the places this community lives on, plus joining another community into it or splitting one back out
 export function ServerPlatformsPage() {
@@ -59,7 +60,7 @@ export function ServerPlatformsPage() {
   };
 
   return (
-    <div className='space-y-4'>
+    <div className='@container space-y-4'>
       <Panel
         title={t('platforms.title')}
         description={t('platforms.description')}
@@ -70,7 +71,7 @@ export function ServerPlatformsPage() {
           </div>
         }
       >
-        <ul className='divide-y divide-line-strong'>
+        <ul className='grid gap-2'>
           {places.map((place) => {
             const isLast = places.length < 2;
             const isOwner = place.role === 'owner';
@@ -84,17 +85,24 @@ export function ServerPlatformsPage() {
               : null;
 
             return (
-              <li key={`${place.platform}:${place.id}`} className='flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between'>
-                <div className='min-w-0 space-y-1'>
-                  <div className='flex flex-wrap items-center gap-2'>
-                    <PlatformMark platform={place.platform}/>
-                    <span className='truncate font-medium text-white'>{place.name}</span>
-                    <Chip tone='neutral'>{t(PLATFORM_LABEL[place.platform])}</Chip>
-                    {(place.bot_present) ? (
-                      <Chip tone='success'>{t('shome.connected')}</Chip>
-                    ) : (
-                      <Chip tone='warning'>{t('shome.bot_missing_short', {platform: t(PLATFORM_LABEL[place.platform])})}</Chip>
-                    )}
+              <li key={`${place.platform}:${place.id}`} className={PLACE_ROW}>
+                <div className='min-w-0 space-y-2'>
+                  <div className='mb-3 flex items-center gap-3'>
+                    <CommunityIcon
+                      community={{...place, icon: null, discord_guild_id: null, platforms: [place]}}
+                      size={40} className='size-10 text-xs' ring='ring-surface-2'
+                    />
+                    <div className='min-w-0'>
+                      <p className='font-semibold break-words text-white'>{place.name}</p>
+                      <div className='mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted'>
+                        <span>{t(PLATFORM_LABEL[place.platform])}</span>
+                        {(place.bot_present) ? (
+                          <Chip tone='success'>{t('shome.connected')}</Chip>
+                        ) : (
+                          <Chip tone='warning'>{t('shome.bot_missing_short', {platform: t(PLATFORM_LABEL[place.platform])})}</Chip>
+                        )}
+                      </div>
+                    </div>
                   </div>
                   <div className='flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted'>
                     <span className='inline-flex items-center gap-1.5'>
@@ -104,7 +112,7 @@ export function ServerPlatformsPage() {
                     <span>
                       {t('platforms.role')}: <span className='text-fg'>{t((place.role === 'owner') ? 'dash.role.owner' : (place.role === 'manager') ? 'dash.role.manager' : 'dash.role.member')}</span>
                     </span>
-                    {(telegramMeta) ? <span>{telegramMeta}</span> : null}
+                    {(telegramMeta) ? <span className='min-w-0 break-all'>{telegramMeta}</span> : null}
                   </div>
                   {(disabledReason) ? <p className='text-xs text-subtle'>{disabledReason}</p> : null}
                 </div>
@@ -160,7 +168,7 @@ export function ServerPlatformsPage() {
             {(securityQuery.isPending) ? (
               <Skeleton className='h-12 w-full'/>
             ) : (!linked) ? (
-              <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+              <div className={PLACE_ROW}>
                 <p className='text-sm text-muted'>{t('platforms.link_account_first', {platform: label})}</p>
                 <Link to={Routes.DASHBOARD_SECURITY} className='btn btn-secondary btn-sm shrink-0'>
                   {t('platforms.go_security')}
@@ -171,14 +179,14 @@ export function ServerPlatformsPage() {
             ) : (candidatesQuery.isPending) ? (
               <Skeleton className='h-12 w-full'/>
             ) : (candidates.length) ? (
-              <ul className='divide-y divide-line-strong'>
+              <ul className='grid gap-2'>
                 {candidates.map((candidate) => (
-                  <li key={candidate.id} className='flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between'>
+                  <li key={candidate.id} className={PLACE_ROW}>
                     <div className='flex min-w-0 items-center gap-3'>
-                      <CommunityIcon community={{...candidate, icon: null, discord_guild_id: null}} size={40} className='size-10 text-xs'/>
+                      <CommunityIcon community={{...candidate, icon: null, discord_guild_id: null}} size={40} className='size-10 text-xs' ring='ring-surface-2'/>
                       <div className='min-w-0'>
-                        <p className='truncate font-medium text-white'>{candidate.name}</p>
-                        <p className='truncate text-xs text-muted'>
+                        <p className='font-semibold break-words text-white'>{candidate.name}</p>
+                        <p className='mt-0.5 text-xs break-words text-muted'>
                           {(candidate.platforms.length === 1 && candidate.platforms[0].name === candidate.name)
                             ? t(PLATFORM_LABEL[candidate.platforms[0].platform])
                             : candidate.platforms.map((place) => place.name).join(' · ')}
@@ -187,13 +195,13 @@ export function ServerPlatformsPage() {
                     </div>
                     <button type='button' onClick={() => setJoiningOtherId(candidate.id)} className='btn btn-primary btn-sm shrink-0'>
                       <GitMerge aria-hidden className='size-3.5'/>
-                      {t('platforms.join_button')}
+                      {t('join.review_button')}
                     </button>
                   </li>
                 ))}
               </ul>
             ) : (
-              <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+              <div className={PLACE_ROW}>
                 <p className='text-sm text-muted'>
                   {t((platform === 'telegram') ? 'platforms.no_candidates_telegram' : 'platforms.no_candidates_discord')}
                 </p>

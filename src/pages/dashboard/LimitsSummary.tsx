@@ -3,11 +3,14 @@
 // The bot's `premium` shows the same for wherever it's used.
 
 import { Gauge } from 'lucide-react';
+import { Link } from 'react-router';
 
+import { isDiscordActivityContext } from '@/activity/context';
 import { StatTile } from '@/components/ui/StatTile';
+import { Routes } from '@/config';
 import { useI18n } from '@/i18n';
 import { type LimitCount, type LimitsSummary as Limits, type UserGuild } from '@/lib/api';
-import { errorMessage, useGuildLimitsQuery, useMeLimitsQuery } from '@/lib/api/dashboardQueries';
+import { errorMessage, useGuildLimitsQuery, useGuildScope, useMeLimitsQuery } from '@/lib/api/dashboardQueries';
 import { formatMemory, formatNumber } from '@/lib/utils';
 
 import { premiumTierLabel as tierLabel } from './premium';
@@ -86,10 +89,23 @@ export function MyLimitsCard() {
 // own premium get whichever is better
 export function ServerLimitsSection({ guild }: {guild: UserGuild}) {
   const { t } = useI18n();
+  const scope = useGuildScope();
+  const inActivity = isDiscordActivityContext();
   const { data, isPending, error, isRefetching, refetch } = useGuildLimitsQuery(guild.id);
 
   return (
-    <Panel title={t('dlimits.server_title')} description={t('dlimits.server_description')}>
+    <Panel
+      title={t('dlimits.server_title')}
+      description={t('dlimits.server_description')}
+      actions={(!inActivity && scope !== 'admin') ? (
+        <Link
+          to={`${Routes.PREMIUM}?community=${guild.id}#premium-servers`}
+          className='btn btn-sm btn-secondary whitespace-nowrap'
+        >
+          {t('pservers.boost_community')}
+        </Link>
+      ) : undefined}
+    >
       {(isPending) ? (
         <Skeleton className='h-28 w-full bg-surface-2'/>
       ) : (!data) ? (

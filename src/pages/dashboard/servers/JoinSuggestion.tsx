@@ -54,7 +54,7 @@ export function JoinSuggestion({ communities }: {communities: ReadonlyArray<User
         </div>
         <div className='flex shrink-0 items-center gap-2'>
           <button type='button' onClick={() => setDialogOpen(true)} className='btn btn-primary btn-sm'>
-            {t('servers.join_suggestion.action')}
+            {t('join.review_button')}
           </button>
           <button
             type='button'

@@ -1,4 +1,5 @@
 import bingoIcon from '@/assets/game-icons/bingo.svg';
+import backgammonIcon from '@/assets/game-icons/backgammon.svg';
 import blackjackIcon from '@/assets/game-icons/blackjack.svg';
 import bowlingIcon from '@/assets/game-icons/bowling.svg';
 import cornholeIcon from '@/assets/game-icons/cornhole.svg';
@@ -85,6 +86,7 @@ const GAME_ICON_MAP: Partial<Record<GameKind, string>> = {
   blackjack: blackjackIcon,
   tic_tac_toe: ticTacToeIcon,
   reversi: reversiIcon,
+  backgammon: backgammonIcon,
   martial_grid: martialGridIcon,
   wall_maze: wallMazeIcon,
   president: presidentIcon,

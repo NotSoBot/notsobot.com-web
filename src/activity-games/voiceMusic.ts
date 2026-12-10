@@ -14,6 +14,13 @@ export type ActivityMusicEvent =
 
 const activityMusicListeners = new Set<(event: ActivityMusicEvent) => void>();
 
+export function matchesMusicCommunity(event: ActivityMusicEvent, communityId: string, discordGuildId?: string | null): boolean {
+  if (event.community_id) {
+    return event.community_id === communityId;
+  }
+  return !event.guild_id || event.guild_id === discordGuildId;
+}
+
 export function emitActivityMusicEvent(event: ActivityMusicEvent): void {
   for (const listener of [...activityMusicListeners]) {
     if (!activityMusicListeners.has(listener)) {
@@ -167,10 +174,7 @@ export function useActivityVoiceMusic({ enabled, communityId, guildId, discordGu
       if (event.t === 'music_sfx') {
         return;
       }
-      const matches = (!event.community_id && !event.guild_id)
-        || (event.community_id && event.community_id === targetCommunityId)
-        || (!event.community_id && event.guild_id && event.guild_id === (discordGuildId ?? targetCommunityId));
-      if (matches) {
+      if (matchesMusicCommunity(event, targetCommunityId, discordGuildId ?? targetCommunityId)) {
         void fetchMusic(targetCommunityId, false);
       }
     });

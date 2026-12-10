@@ -368,20 +368,17 @@ export const COMMAND_TEMPLATES: ReadonlyArray<DiscordCommandTemplate> = [
     approxHeight: 268,
     id: 'embed-post',
     optionKey: 'url',
-    optionValue: 'youtube.com/watch?v=xK3pQ9v',
+    optionValue: 'https://x.com/pointlesspets/status/1790000000000000000',
     slashCommand: '/embed',
     user: USERS.cake,
     renderBody: () => (
       <>
-        <div className='text-sm leading-snug font-bold text-[#38bdf8]'>
-          Cat discovers the vacuum cleaner for the first time
-        </div>
-        <div className='text-xs text-[#a1a8b0]'>
-          Uploaded by <span className='font-semibold text-[#38bdf8]'>Pointless Pets</span>
+        <div className='text-sm leading-snug'>
+          <strong>Pointless Pets</strong> (<span className='text-[#38bdf8]'>@pointlesspets</span>)
         </div>
         <div className='flex gap-2.5 text-sm text-[#dbdee1]'>
           <span aria-hidden className='w-1 shrink-0 rounded-full bg-[#4e5058]'/>
-          <span>He was not ready.</span>
+          <span>First time hearing the vacuum. He was not ready.</span>
         </div>
         <DiscordSep/>
         <svg viewBox='0 0 220 124' role='img' aria-label='Embedded cat and vacuum video frame' className='block aspect-video w-[12.5rem] max-w-full rounded-md bg-[#2a2433] sm:w-[13.75rem]'>
@@ -399,7 +396,7 @@ export const COMMAND_TEMPLATES: ReadonlyArray<DiscordCommandTemplate> = [
           <text x='193' y='108' textAnchor='middle' fill='#ffffff' fontSize='11' fontWeight='600'>0:32</text>
         </svg>
         <div className='text-xs text-[#a1a8b0]'>
-          <span className='font-semibold text-[#38bdf8]'>YouTube</span> • <span className='rounded bg-[#3f4147] px-1 text-[#dbdee1]'>2 hours ago</span> • 912 likes • 17.5K views
+          <span className='font-semibold text-[#38bdf8]'>X</span> • <span className='rounded bg-[#3f4147] px-1 text-[#dbdee1]'>2 hours ago</span> • 912 likes • 17.5K views
         </div>
         <DiscordSep/>
         <div className='text-xs text-[#a1a8b0]'>1280x720, 3.10 MB</div>
@@ -481,16 +478,18 @@ export const COMMAND_TEMPLATES: ReadonlyArray<DiscordCommandTemplate> = [
     ),
   },
   {
-    approxHeight: 92,
+    approxHeight: 126,
     id: 'ai-prompt',
     optionKey: 'prompt',
-    optionValue: 'welcome rule checklist',
+    optionValue: 'Write a 3-step welcome checklist',
     slashCommand: '/ai',
     user: USERS.kyle,
     renderBody: () => (
-      <div className='text-sm leading-snug text-[#dbdee1]'>
-        Pinned a 3-step welcome checklist for <span className='rounded bg-[#5865f2]/30 px-1 font-medium text-[#d7dbff]'>#general</span> and enabled <span className='rounded bg-[#5865f2]/30 px-1 font-medium text-[#d7dbff]'>@Member</span> auto-role.
-      </div>
+      <ol className='list-decimal pl-5 text-sm leading-snug text-[#dbdee1]'>
+        <li>Read the server rules.</li>
+        <li>Say hi in <span className='rounded bg-[#5865f2]/30 px-1 font-medium text-[#d7dbff]'>#general</span>.</li>
+        <li>Tell us what brought you here.</li>
+      </ol>
     ),
   },
 ];

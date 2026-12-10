@@ -137,7 +137,7 @@ export function OverviewPage() {
     .map((reminder) => reminder.timestamp_start)
     .filter((value): value is string => !!value && now < toDate(value).getTime())
     .sort((a, b) => toDate(a).getTime() - toDate(b).getTime())[0];
-  const globalMemories = memories.data?.items.filter((memory) => !memory.guild_id).length ?? 0;
+  const globalMemories = memories.data?.items.filter((memory) => !memory.community_id).length ?? 0;
   const newestVoice = [...(voices.data?.items ?? [])].sort((a, b) => toDate(b.created).getTime() - toDate(a.created).getTime())[0];
   const contentStats: Record<string, ContentStat> = {
     [Routes.DASHBOARD_AI_MEMORY]: {

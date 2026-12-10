@@ -241,14 +241,14 @@ export function OwnerCreditsPage() {
                         <SignedAmount transaction={transaction}/>
                       </td>
                       <td className='px-4 py-3'>
-                        {(transaction.server_id) ? (
+                        {(transaction.community_id) ? (
                           <button
                             type='button'
                             className='-m-1 cursor-pointer rounded-md p-1 text-left hover:bg-surface-3'
                             title='Show only this server’s credits'
-                            onClick={() => update({server_id: transaction.server_id})}
+                            onClick={() => update({server_id: transaction.community_id})}
                           >
-                            <span className='font-mono text-xs text-muted'>{transaction.server_id}</span>
+                            <span className='font-mono text-xs text-muted'>{transaction.community_id}</span>
                           </button>
                         ) : <span className='text-subtle'>—</span>}
                       </td>
@@ -365,7 +365,7 @@ type TransactionProps = {
 // when it was and its Take back
 function TransactionCard({ transaction, revoked, onFilterUser, onFilterServer, onReverse, onRevoke }: TransactionProps) {
   const kind = TYPES.find((item) => item.value === transaction.type);
-  const serverId = transaction.server_id;
+  const serverId = transaction.community_id;
   return (
     <li className='px-4 py-3 text-sm'>
       <TransactionUser transaction={transaction} onFilterUser={onFilterUser}/>

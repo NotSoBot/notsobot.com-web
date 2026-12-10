@@ -121,7 +121,7 @@ export function EditReminderDialog({ reminder, where, mutation, onClose }: {
           )}
         </Field>
 
-        {(reminder.guild_id) ? (
+        {(reminder.community_id && (!reminder.platform || reminder.platform === 'discord')) ? (
           <div className='mt-3 rounded-md border border-line p-3 text-sm'>
             <Toggle
               checked={moveToDms}

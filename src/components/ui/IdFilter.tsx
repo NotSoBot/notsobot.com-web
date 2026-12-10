@@ -6,21 +6,28 @@ import { useI18n } from '@/i18n';
 import { cn, NO_AUTOFILL } from '@/lib/utils';
 
 
-// edits locally and lands in the URL once typing stops (and only when it's a snowflake)
-export function IdFilter({ className, label, placeholder, value, onChange }: {
+export const UNSIGNED_ID_PATTERN = /^\d+$/;
+export const SIGNED_ID_PATTERN = /^-?\d+$/;
+
+
+// edits locally and lands in the URL once typing stops (and only when it matches the expected ID pattern)
+export function IdFilter({ className, label, placeholder, value, signed = false, pattern, onChange }: {
   className?: string,
   label: string,
   placeholder: string,
   value: string,
+  signed?: boolean,
+  pattern?: RegExp,
   onChange: (value: string | null) => void,
 }) {
   const { t } = useI18n();
   const [ input, setInput ] = useState(value);
   useEffect(() => setInput(value), [value]);
   const debounced = useDebouncedValue(input.trim(), 400);
+  const effectivePattern = pattern ?? ((signed) ? SIGNED_ID_PATTERN : UNSIGNED_ID_PATTERN);
   useEffect(() => {
-    if (debounced !== value && (!debounced || /^\d+$/.test(debounced))) {
-      onChange(debounced);
+    if (debounced !== value && (!debounced || effectivePattern.test(debounced))) {
+      onChange(debounced || null);
     }
     // only when the typed value settles
   }, [debounced]);
@@ -31,7 +38,7 @@ export function IdFilter({ className, label, placeholder, value, onChange }: {
       <span className='relative block'>
         <input
           className='input pr-9 font-mono'
-          inputMode='numeric'
+          inputMode={(signed || pattern) ? 'text' : 'numeric'}
           autoComplete='off'
           {...NO_AUTOFILL}
           placeholder={placeholder}

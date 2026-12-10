@@ -61,6 +61,7 @@ import { PresenceSender, presenceOf, presenceSession, type PresenceActivityInput
 import { ActivityToken } from './activityToken';
 import { PROFILE_STATUS_SCOPE, ProfileStatusController, profileStatusChoice } from './profileStatus';
 import { traceIncoming, traceOutgoing, traceStart } from './sdkTrace';
+import { DirectInviteToastHost } from './DirectInviteToastHost';
 import { createFishContract } from './fishContract';
 import { createStudioContract } from './studioContract';
 import { StartupLog } from '@/editor/components/StartupLog';
@@ -88,8 +89,8 @@ import { LaunchRecorder, launchMetricsBody, launchOs, sendLaunchMetrics } from '
 // launch routing. The games and the media editor are its two halves, each in an iframe of this page (`GamesFrame` at
 // /games/, `StudioFrame` at /studio/), working through this page's Discord SDK, socket and token. Discord loads it
 // through its proxy with the url mapping `/` → `<site>/activity`, so the page can only reach the outside through other
-// mappings: `/api` → notsobot.api, `/studio-api` → the api's studio surface and `/cdn-nsb-gg` → cdn.nsb.gg (all set in
-// the developer portal). Flow:
+// mappings: `/api` → notsoapi's bot surface, `/studio-api` → studio, `/gateway` → gateway.nsb.gg and `/cdn-nsb-gg` →
+// cdn.nsb.gg (all set in the developer portal). Flow:
 // sdk ready → `POST /auth/activity` with no code (our user token from who Discord's proxy signed onto the request, no
 // consent screen; kept in memory: storage inside Discord's iframe can't be relied on) → the instance's launch context
 // → the first screen. If that sign-in fails: authorize (a code) → `POST /auth/activity {code}` → sdk authenticate, as
@@ -102,6 +103,8 @@ export const API_BASE = '/.proxy/api';
 // the api's studio surface (src/config.ts `studioApiBase`: the settings' files, fonts and jobs), the `/studio-api`
 // mapping (src/activity.tsx sets the site's api client to it)
 export const STUDIO_API_BASE = '/.proxy/studio-api';
+// the Activity's one socket on gateway.nsb.gg (domain-split-plan.md decisions 1 and 18), the `/gateway` url mapping
+export const GATEWAY_BASE = '/.proxy/gateway';
 const URL_MAPPINGS = [{prefix: '/cdn-nsb-gg', target: 'cdn.nsb.gg'}];
 const SITE_URL = 'https://notsobot.com';
 // only who they are (Discord's "Access your username, avatar and banner"): the api checks the instance and the server
@@ -564,6 +567,7 @@ function ActivityScreens() {
   }, []);
   const [ setup, setSetup ] = useState<ActivitySetup | null>(null);
   const [ premiumPickerOpen, setPremiumPickerOpen ] = useState(false);
+  const joinInviteRef = useRef<((code: string) => void) | null>(null);
   // the loading frame fading out over the first screen
   const handoff = useLoadingHandoff(phase.kind === 'loading');
   // refs and state, not memos: the startup effect below runs again if one of these is ever made anew
@@ -1242,8 +1246,13 @@ function ActivityScreens() {
         activityLog.add('startup', `context ok, instance ${instanceId}, launch ${String(context.launch?.surface ?? 'none')}`);
         launchSurface = (typeof context.launch?.surface === 'string') ? context.launch.surface : null;
 
-        // the Activity's one socket (activity-plan.md "One Activity socket"): the editor's rooms and the flag game
-        room = new EditorRoom(`${(window.location.protocol === 'https:') ? 'wss:' : 'ws:'}//${window.location.host}${API_BASE}/activity/${pathId(instanceId)}/socket`, token.get);
+        // the Activity's one socket on gateway.nsb.gg (domain-split-plan.md decisions 1 and 18): `IDENTIFY` carries
+        // `instance_id` so the root socket routes it to `ActivitySocket`
+        room = new EditorRoom(
+          `${(window.location.protocol === 'https:') ? 'wss:' : 'ws:'}//${window.location.host}${GATEWAY_BASE}`,
+          token.get,
+          {hello: {instance_id: instanceId}},
+        );
         room.onStatus((status) => {
           if (status === 'denied') {
             fail('editor.activity.denied');
@@ -1627,6 +1636,7 @@ function ActivityScreens() {
             setPhase(next);
           });
         };
+        joinInviteRef.current = onJoin;
 
         const scope: ActivityPageScope = {
           instanceId,
@@ -1728,6 +1738,7 @@ function ActivityScreens() {
       discordContextStore.clear();
       voiceSessionStore.clear();
       onJoin = null;
+      joinInviteRef.current = null;
       pageMetaRef.current = null;
       launchListeners.clear();
       studio?.clear();
@@ -1904,6 +1915,12 @@ function ActivityScreens() {
             mounted, so it knows the socket was open before whichever screen they're on now. The halves also say their
             own Discord profile line and small view, so this page's stay off while one is on */}
         <ConnectionNotice room={setup.room} muted={onHalf}/>
+        <DirectInviteToastHost
+          room={setup.room}
+          lobbies={setup.lobbies}
+          linuxSessionId={() => (phaseRef.current.kind === 'games_frame' && gamesPageRef.current?.screen === 'linux') ? (gamesPageRef.current.sessionId ?? null) : null}
+          onJoinInvite={(code) => joinInviteRef.current?.(code)}
+        />
         {(presence && !onHalf) ? <PresenceSync sender={presence} phase={phase}/> : null}
         {(compact && !onHalf) ? <PipView phase={phase}/> : null}
         {(premiumPickerOpen) ? (
@@ -1911,7 +1928,6 @@ function ActivityScreens() {
             onPurchase={setup.startPurchase}
             onOpenExternal={openExternal}
             onClose={() => setPremiumPickerOpen(false)}
-            siteUrl={SITE_URL}
           />
         ) : null}
         {/* the owners' connection logs on every screen; each half has its own corner button */}

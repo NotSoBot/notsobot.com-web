@@ -18,6 +18,7 @@ import { premiumLabel } from './premium';
 import { communityPlatforms } from '@/components/ui/CommunityIcon';
 import { PlatformMarkStack } from '@/components/ui/PlatformMark';
 import { useCanScrollDown } from '@/hooks/useCanScrollRight';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { CommunitySwitcher } from './servers/CommunitySwitcher';
 import { CommunityTabs } from './servers/CommunityTabs';
 import { dashboardServerPath, sortedTabs, useServerTabGroups } from './servers/guildMeta';
@@ -182,6 +183,11 @@ export function DashboardLayout() {
 function ServerSidebar({ guildId }: {guildId: string}) {
   const { t } = useI18n();
   const { data: guild } = useMeGuildQuery(guildId);
+  const { pathname, search } = useLocation();
+  const narrow = useMediaQuery('(max-width: 1023px)');
+  const musicView = new URLSearchParams(search).get('view');
+  const foldNavigation = narrow && pathname.endsWith('/discord/music')
+    && (musicView === 'tabletop' || (!musicView && guild && !guild.editable.music));
   const tabGroups = useServerTabGroups((guild) ? communityPlatforms(guild) : undefined);
   const groups = tabGroups.map((group) => ({
     id: group.id,
@@ -211,14 +217,26 @@ function ServerSidebar({ guildId }: {guildId: string}) {
       <SectionList sections={group.sections} compact/>
     </nav>
   );
-  return (
-    <div className='flex min-h-0 flex-col lg:flex-1'>
+  const navigation = (
+    <>
       <Link to={Routes.DASHBOARD_COMMUNITIES} className='mb-1.5 inline-flex items-center gap-1.5 px-1 text-sm text-muted hover:text-white max-lg:min-h-11'>
         <ArrowLeft aria-hidden className='size-4'/>
         {t('dash.all_servers')}
       </Link>
       {(guild) ? <CommunitySwitcher guild={guild}/> : <div aria-hidden className='h-[3rem] rounded-lg bg-surface-2'/>}
       <CommunityTabs guildId={guildId} groups={groups}/>
+    </>
+  );
+  return (
+    <div className='flex min-h-0 flex-col lg:flex-1'>
+      {foldNavigation ? (
+        <details>
+          <summary className='cursor-pointer py-2 text-sm text-muted hover:text-fg'>
+            <h1 className='inline font-semibold text-fg'>{guild?.name}</h1> · {t('tabletop.community_nav')}
+          </summary>
+          {navigation}
+        </details>
+      ) : navigation}
       <div className='relative mt-2 hidden min-h-0 flex-1 lg:flex lg:flex-col'>
         <div ref={upperRef} className='min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-width:thin]'>
           {upper.map((group, i) => list(group, i === 0))}

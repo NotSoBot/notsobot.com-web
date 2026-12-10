@@ -1,4 +1,4 @@
-// `GET /home` built in the browser from `GET /commands` and `GET /info/discord`, for an api that doesn't have `/home`
+// `GET /home` built in the browser from `GET /commands` and `GET /platforms/discord/info/shards`, for an api that doesn't have `/home`
 // yet (it answers 404). The same picks as the api's `build_home` (`views/home.py`). Only loaded when that happens, and
 // it can go once every api has `/home`.
 
@@ -30,7 +30,7 @@ function fitsSlider(before: CommandMedia, after: CommandMedia): boolean {
 }
 
 
-// `info` is null when `/info/discord` failed, the two totals are then null like before any cluster has reported
+// `info` is null when the shard request failed, the two totals are then null like before any cluster has reported
 export function buildHome(commands: Array<Command>, info: InfoDiscord | null): Home {
   let enabledCount = 0;
   const showcases: Array<HomeShowcase> = [];

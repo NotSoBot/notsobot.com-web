@@ -85,7 +85,7 @@ export function Navbar() {
         <button
           ref={menuButtonRef}
           type='button'
-          className='btn btn-ghost -ml-2 px-2 md:hidden'
+          className='btn btn-ghost -ml-2 px-2 lg:hidden'
           aria-label={t(mobileOpen ? 'nav.close_menu' : 'nav.open_menu')}
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((value) => !value)}
@@ -96,7 +96,7 @@ export function Navbar() {
         <HomeLink/>
 
         <div className='ml-auto flex items-center gap-5'>
-          <ul className='hidden items-center gap-5 md:flex'>
+          <ul className='hidden items-center gap-5 lg:flex'>
             {links.map((link) => ('href' in link) ? (
               <li key={link.href}>
                 <a href={link.href} className='text-sm text-muted transition-colors hover:text-white'>{t(link.label)}</a>
@@ -118,7 +118,7 @@ export function Navbar() {
       </nav>
 
       {(mobileOpen) ? (
-        <div ref={menuRef} className='animate-fade-in border-t border-line md:hidden'>
+        <div ref={menuRef} className='animate-fade-in border-t border-line lg:hidden'>
           <ul className='container-page flex flex-col gap-1 py-3'>
             {links.map((link) => ('href' in link) ? (
               <li key={link.href}>

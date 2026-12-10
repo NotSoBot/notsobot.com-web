@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate, type HydrationState, type RouteObject } from 'react-router';
+import { createBrowserRouter, Navigate, useLocation, type HydrationState, type RouteObject } from 'react-router';
 
 import { RequireAuth, RequireStaff } from '@/auth';
 import { BotInviteRedirect, ExternalRedirect } from '@/components/ExternalRedirect';
@@ -23,6 +23,11 @@ import { NOT_FOUND_PAGE, PAGES, type PageMeta } from '@/seo';
 
 // `handle.title` is rendered into <title> by SiteLayout. the same metadata is what the worker serves to crawlers
 export type RouteHandle = PageMeta;
+
+function LegacyVoiceRedirect() {
+  const {search, hash} = useLocation();
+  return <Navigate replace to={{pathname: Routes.STATUS_DISCORD_VOICE, search, hash}}/>;
+}
 
 
 // the browser's router (`createRouter` below), and whether it took over from another one: a language switch
@@ -82,8 +87,16 @@ export const routes: Array<RouteObject> = [
       {path: Routes.CHANGELOG, lazy: async () => ({Component: (await import('@/pages/ChangelogPage')).ChangelogPage}), handle: PAGES.CHANGELOG},
       {path: Routes.FAQ, lazy: async () => ({Component: (await import('@/pages/FaqPage')).FaqPage}), handle: PAGES.FAQ},
       {path: Routes.PREMIUM, lazy: async () => ({Component: (await import('@/pages/PremiumPage')).PremiumPage}), handle: PAGES.PREMIUM},
-      {path: Routes.STATUS, lazy: async () => ({Component: (await import('@/pages/status/StatusPage')).StatusPage}), handle: PAGES.STATUS},
-      {path: Routes.STATUS_VOICE, lazy: async () => ({Component: (await import('@/pages/status/VoiceStatusPage')).VoiceStatusPage}), handle: PAGES.STATUS_VOICE},
+      {
+        lazy: async () => ({Component: (await import('@/pages/status/statusUi')).StatusLayout}),
+        children: [
+          {path: Routes.STATUS, lazy: async () => ({Component: (await import('@/pages/status/StatusOverviewPage')).StatusOverviewPage}), handle: PAGES.STATUS},
+          {path: Routes.STATUS_DISCORD, lazy: async () => ({Component: (await import('@/pages/status/StatusPage')).StatusPage}), handle: PAGES.STATUS_DISCORD},
+          {path: Routes.STATUS_DISCORD_VOICE, lazy: async () => ({Component: (await import('@/pages/status/VoiceStatusPage')).VoiceStatusPage}), handle: PAGES.STATUS_DISCORD_VOICE},
+          {path: Routes.STATUS_TELEGRAM, lazy: async () => ({Component: (await import('@/pages/status/TelegramStatusPage')).TelegramStatusPage}), handle: PAGES.STATUS_TELEGRAM},
+          {path: '/status/voice', element: <LegacyVoiceRedirect/>},
+        ],
+      },
       {
         path: Routes.TAG_DIRECTORY,
         lazy: async () => ({Component: (await import('@/pages/tags/TagDirectoryPage')).TagDirectoryPage}),

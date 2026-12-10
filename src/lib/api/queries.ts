@@ -17,6 +17,7 @@ export const queryKeys = {
   home: (language: Language) => ['home', {language}] as const,
   infoDiscord: ['info', 'discord'] as const,
   infoVoice: ['info', 'voice'] as const,
+  infoTelegram: ['info', 'telegram'] as const,
   tagDirectory: (filters: TagDirectoryFilters) => ['tags', 'directory', filters] as const,
   tagDirectoryItem: (id: string) => ['tags', 'directory', 'item', id] as const,
   // keyed on the token so switching accounts never shows a stale user
@@ -39,6 +40,7 @@ export const queryKeys = {
   guildLimits: (token: string | null, scope: GuildScope, guildId: string) => ['users', '@me', token, 'guild-limits', scope, guildId] as const,
   guildCredits: (token: string | null, scope: GuildScope, guildId: string) => ['users', '@me', token, 'guild-credits', scope, guildId] as const,
   meEntitlements: (token: string | null) => ['users', '@me', token, 'entitlements'] as const,
+  meBilling: (token: string | null) => ['users', '@me', token, 'billing'] as const,
   mePremiumServers: (token: string | null) => ['users', '@me', token, 'premium', 'servers'] as const,
   meLLMMemories: (token: string | null) => ['users', '@me', token, 'llm', 'memories'] as const,
   meReminders: (token: string | null) => ['users', '@me', token, 'reminders'] as const,
@@ -180,6 +182,16 @@ export function useInfoVoiceQuery() {
     queryFn: ({ signal }) => api.fetchInfoVoice(signal),
     refetchInterval: 5000,
     staleTime: 0,
+    refetchIntervalInBackground: false,
+  });
+}
+
+
+export function useInfoTelegramQuery() {
+  return useQuery({
+    queryKey: queryKeys.infoTelegram,
+    queryFn: ({ signal }) => api.fetchInfoTelegram(signal),
+    refetchInterval: 15000,
     refetchIntervalInBackground: false,
   });
 }

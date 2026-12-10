@@ -23,7 +23,7 @@ export function isGameGuide(slug: GuideSlug): slug is GameGuideSlug {
 }
 
 // Guides for a game behind an owners-only switch while playtested
-export const PRERELEASE_GUIDE_SLUGS = ['tide-clash', 'realm-table', 'canasta', 'buraco'] as const satisfies ReadonlyArray<GuideSlug>;
+export const PRERELEASE_GUIDE_SLUGS = ['realm-table', 'canasta', 'buraco'] as const satisfies ReadonlyArray<GuideSlug>;
 
 // `slugs` as a list shows them: without the prerelease guides unless `open`
 export function listedGuides<Slug extends GuideSlug>(slugs: ReadonlyArray<Slug>, open: boolean): Array<Slug> {

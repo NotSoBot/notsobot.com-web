@@ -548,7 +548,7 @@ const YOUTUBE_EMBED_ORIGIN = 'https://www.youtube-nocookie.com';
 const STUDIO_API_ORIGINS = [STUDIO_SITE_URL, STUDIO_SITE_URL.replace('https://', 'https://beta.')].join(' ');
 const CONTENT_POLICY = [
   'default-src \'self\'',
-  `script-src 'self' ${new URL(UMAMI_SCRIPT_URL).origin} ${TURNSTILE_ORIGIN} ${TELEGRAM_SCRIPT_ORIGIN}`,
+  `script-src 'self' 'wasm-unsafe-eval' ${new URL(UMAMI_SCRIPT_URL).origin} ${TURNSTILE_ORIGIN} ${TELEGRAM_SCRIPT_ORIGIN}`,
   'style-src \'self\'',
   'font-src \'self\'',
   'img-src \'self\' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://cdn.nsb.gg',

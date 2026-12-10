@@ -37,13 +37,13 @@ export function PlatformMark({ platform, className, ring = 'ring-surface' }: {pl
 }
 
 
-// overlapping marks, at most `max` and then `+N`. The title lists all of them
+// marks side-by-side with crisp separation, at most `max` and then `+N`. The title lists all of them
 export function PlatformMarkStack({ platforms, max = 3, className, ring }: {platforms: ReadonlyArray<CommunityPlatform>, max?: number, className?: string, ring?: string}) {
   const { t } = useI18n();
   const shown = platforms.slice(0, max);
   const more = platforms.length - shown.length;
   return (
-    <span className={cn('inline-flex items-center -space-x-1.5', className)} title={platforms.map((platform) => t(PLATFORM_LABEL[platform])).join(', ')}>
+    <span className={cn('inline-flex shrink-0 items-center gap-0.5', className)} title={platforms.map((platform) => t(PLATFORM_LABEL[platform])).join(', ')}>
       {shown.map((platform) => <PlatformMark key={platform} platform={platform} ring={ring}/>)}
       {(more > 0) ? (
         <span className={cn('inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-surface-3 px-1 text-[10px] font-semibold text-fg ring-2', ring ?? 'ring-surface')}>

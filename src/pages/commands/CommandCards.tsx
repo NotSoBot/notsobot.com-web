@@ -179,7 +179,7 @@ export function CommandCard({ entry, stats, showPlatforms = false }: {entry: Ent
   const { t } = useI18n();
   const { metadata } = entry;
   const activePlatform = variantPlatform(metadata);
-  const showPlatformMarks = showPlatforms && (entry.platforms.includes('telegram') || entry.platforms.length > 1);
+  const showPlatformMarks = showPlatforms && entry.platforms.length > 0;
   return (
     <li>
       <CardLink
@@ -196,7 +196,7 @@ export function CommandCard({ entry, stats, showPlatforms = false }: {entry: Ent
         <p className='mt-1.5 mb-3 line-clamp-2 text-sm text-muted'>{metadata.description || t('commands.no_description')}</p>
         <div className='mt-auto flex items-center justify-between gap-2'>
           <div className='flex min-w-0 items-center gap-1.5'>
-            {(showPlatformMarks) ? <PlatformMarkStack platforms={entry.platforms} ring='ring-surface'/> : null}
+            {(showPlatformMarks) ? <PlatformMarkStack platforms={entry.platforms} ring='ring-surface group-hover:ring-surface-2'/> : null}
             <PremiumBadge premium={metadata.premium}/>
             {(activePlatform === 'telegram') ? (
               <span className='rounded bg-surface-3 px-1.5 py-0.5 text-xs text-muted'>

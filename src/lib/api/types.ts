@@ -240,7 +240,17 @@ export interface InfoDiscordShard {
 }
 
 
-// `GET /info/voice`: the music nodes for the status page, enabled ones and disabled ones still draining players
+export interface InfoTelegram {
+  report: {
+    state: 'starting' | 'polling' | 'processing' | 'interrupted',
+    reported_at: number,
+    stale: boolean,
+    uptime_ms: number,
+    updates: number,
+  } | null,
+}
+
+// `GET /platforms/discord/info/voice`: the music nodes for the status page, enabled ones and disabled ones still draining players
 export interface InfoVoice {
   nodes: Array<InfoVoiceNode>,
 }
@@ -661,6 +671,7 @@ export const ApiErrorCodes = {
   AUTH_MERGE_BLOCKED_OR_HOLD: 50087,
   AUTH_MERGE_TOKEN_INVALID: 50088,
   AUTH_TELEGRAM_INVALID: 50089,
+  BILLING_SUBSCRIPTION_CONFLICT: 50090,
 } as const;
 
 
@@ -796,10 +807,9 @@ export const VoiceCloneTypes = {
 export interface Reminder {
   // the channel it gets sent in, null when it goes to the user's dms
   channel_id: string | null,
-  community_id?: string | null,
+  community_id: string | null,
   content: string,
   discord_guild_id?: string | null,
-  guild_id: string | null,
   id: string,
   is_all_day: boolean,
   // the message that created it (for the jump link), null when it wasn't made from a message
@@ -856,8 +866,8 @@ export interface LLMMemory {
   content: string,
   created: string,
   // the server it's only used in, null when it's used everywhere
-  guild: {icon: string | null, id: string, name: string | null} | null,
-  guild_id: string | null,
+  community: {icon: string | null, icon_url: string | null, id: string, name: string | null} | null,
+  community_id: string | null,
   id: string,
 }
 
@@ -1207,6 +1217,9 @@ export interface AudioAsset {
   overlap?: AudioAssetOverlap,
   duck?: boolean,
   seamless_loop?: boolean,
+  adaptive?: boolean,
+  walzer_track?: string,
+  default_intensity?: number,
   category?: string | null,
   duration_ms?: number | null,
   created?: string | null,
@@ -1232,6 +1245,7 @@ export interface AudioSceneMusicRef extends AudioAssetRef {
   volume?: number,
   tracks?: Array<AudioAssetRef>,
   shuffle?: boolean,
+  intensity?: number,
 }
 
 export interface AudioScene {
@@ -1255,6 +1269,8 @@ export interface TabletopMusicTrackRef {
   source: AudioAssetSource,
   title: string,
   url: string,
+  adaptive?: boolean,
+  walzer_track?: string,
 }
 
 export interface TabletopMusicState {
@@ -1268,6 +1284,9 @@ export interface TabletopMusicState {
   tracks?: Array<TabletopMusicTrackRef>,
   track_index?: number,
   shuffle?: boolean,
+  adaptive?: boolean,
+  walzer_track?: string,
+  intensity?: number,
 }
 
 export interface TabletopAmbienceLayer {
@@ -1982,7 +2001,7 @@ export interface UserDataExport {
   entitlements: Array<Entitlement>,
   files: Array<UserFile>,
   llm: {
-    memories: Array<Omit<LLMMemory, 'guild'>>,
+    memories: Array<Omit<LLMMemory, 'community'>>,
     // newest first, the api keeps them for 30 days
     responses: Array<{
       content: string,
@@ -3184,10 +3203,13 @@ export interface AdminProxyPatch {
 }
 
 
-// where an entitlement came from: a Discord subscription, or premium given from the admin dashboard
+// where an entitlement came from: Discord, Stripe, Xsolla, Telegram Stars, or staff grant
 export const EntitlementProviders = {
   DISCORD: 'discord',
   MANUAL: 'manual',
+  STRIPE: 'stripe',
+  TELEGRAM_STARS: 'telegram_stars',
+  XSOLLA: 'xsolla',
 } as const;
 export type EntitlementProvider = (typeof EntitlementProviders)[keyof typeof EntitlementProviders];
 
@@ -3195,18 +3217,22 @@ export type EntitlementProvider = (typeof EntitlementProviders)[keyof typeof Ent
 export interface Entitlement {
   // counts right now: not deleted, consumed, expired or not started yet
   active: boolean,
+  cancel_at_period_end?: boolean,
+  community_id: string | null,
   consumed: boolean,
   created_at: ApiTimestamp | null,
-  // cancelled on Discord, or a manual grant that was replaced or removed
+  // cancelled on Discord/Stripe, or a manual grant that was replaced or removed
   deleted: boolean,
   ends_at: ApiTimestamp | null,
   // the staff member who gave a manual one
   granted_by: string | null,
-  guild_id: string | null,
   id: string,
-  // the `UserPremiumTypes` the sku gives, null for a sku NotSoBot doesn't sell
+  interval?: string | null,
+  paused_for_overlap?: boolean,
+  // the `UserPremiumTypes` the sku gives, null for a sku NotSoBot doesn't sell or community slots
   premium_type: number | null,
   provider: string,
+  quantity?: number,
   sku_id: string,
   starts_at: ApiTimestamp | null,
   type: number,
@@ -3218,6 +3244,57 @@ export interface EntitlementsPage {
   items: Array<Entitlement>,
 }
 
+export type BillingInterval = 'month' | 'year';
+
+export interface BillingCheckoutRequest {
+  community_id?: string,
+  interval?: BillingInterval,
+  kind: 'premium' | 'community_slot' | 'credits',
+  provider?: 'stripe',
+  quantity?: number,
+  return_url: string,
+  target_id: string,
+}
+
+export interface BillingCheckoutResponse {
+  order_id: string,
+  session_id: string,
+  url: string | null,
+}
+
+export interface BillingPortalResponse {
+  url: string | null,
+}
+
+export interface BillingOverlapNotice {
+  credit_cents: number,
+  ends_at: ApiTimestamp | null,
+  entitlement_id: string,
+  paused_at: ApiTimestamp | null,
+  trigger: string | null,
+}
+
+export interface BillingOrderSummary {
+  created: ApiTimestamp | null,
+  currency: string,
+  id: string,
+  kind: string,
+  provider: string,
+  status: string,
+  target_id: string,
+  total_cents: number,
+}
+
+export interface MeBilling {
+  active_community_slots: number,
+  active_personal_subscription: Entitlement | null,
+  has_stripe_customer: boolean,
+  managed_payments: boolean,
+  overlap_notice: BillingOverlapNotice | null,
+  recent_orders: Array<BillingOrderSummary>,
+  stripe_configured: boolean,
+}
+
 // `/users/@me/premium/communities`: a community the caller gave their premium plus perks to (a premium slot)
 export interface PremiumServer {
   community?: {
@@ -3227,24 +3304,25 @@ export interface PremiumServer {
     id: string,
     name: string | null,
   } | null,
-  community_id?: string,
+  community_id: string,
   created: ApiTimestamp,
   // the guild as NotSoBot knows it, null for group dms (added from the bot) and guilds it hasn't seen
   guild: {icon: string | null, icon_url?: string | null, id: string, discord_guild_id?: string | null, name: string | null} | null,
   // when it can be taken off, a server is locked in for a while after getting it
   removable_at: ApiTimestamp,
-  server_id: string,
   // how many of the caller's slots are on it, Max subscribers can stack them to raise its NotSoAI limit
   slots: number,
   user_id: string,
 }
 
 export interface PremiumServersPage {
-  // the servers only get anything while the caller has premium plus
+  // the servers only get anything while the caller has premium plus or paid community max slots
   active: boolean,
+  can_stack?: boolean,
   items: Array<PremiumServer>,
   // slots, not servers. null for owners, they can give as many as they want
   limit: number | null,
+  paid_slots?: number,
   // slots in use, stacked ones included
   used: number,
 }
@@ -3282,7 +3360,7 @@ export interface CreditTransaction {
   // a staff grant's take back: the grant it took back
   reverses_id: string | null,
   // the server given to, or a revoke took from (null when it was the user's own)
-  server_id: string | null,
+  community_id: string | null,
   type: CreditTransactionTypes,
   user_id: string,
 }
@@ -3378,7 +3456,7 @@ export interface AdminCreditTransactionsPage {
 export interface CreditRevokeResult {
   already_revoked: boolean,
   amount: number,
-  items: Array<{amount: number, server_id: string | null}>,
+  items: Array<{amount: number, community_id: string | null}>,
   owed: number,
 }
 

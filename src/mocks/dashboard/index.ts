@@ -18,6 +18,7 @@ import { tokenStorage } from '@/auth/tokenStorage';
 import { config } from '@/config';
 import {
   ApiErrorCodes,
+  CommandTypes,
   CONTENT_FLAG_TEXT_MIMETYPE,
   CreditTransactionTypes,
   TAG_DIRECTORY_ASSET_SIZE_MAX,
@@ -219,7 +220,7 @@ const state = {
   // the clips the mock user's voices are made from, filled in below; the audio itself is in `voiceClipAudio`
   voiceClips: new Map<string, Array<VoiceClip>>(),
   applications: createApplications(adminUsers),
-  entitlements: createEntitlements(adminUsers),
+  entitlements: createEntitlements(adminUsers, guilds[1].summary.id),
   creditTransactions: createCreditTransactions(adminUsers),
   // premium server slots, a guild added two days ago (still locked) and a group dm from the bot three weeks ago
   premiumServers: [
@@ -861,7 +862,7 @@ route('GET', '/users/@me/data/export', (): UserDataExport => {
       .map(({ external_id: _externalId, user: _user, ...entitlement }) => entitlement),
     files: state.files,
     llm: {
-      memories: state.llmMemories.map(({ guild: _guild, ...memory }) => memory),
+      memories: state.llmMemories.map(({ community: _community, ...memory }) => memory),
       responses: [{
         content: 'A group of flamingos is called a flamboyance.',
         created: new Date(Date.now() - 3 * 86400000).toISOString(),
@@ -1771,6 +1772,7 @@ route('POST', '/users/@me/communities/(\\d+)/join/preview', ([ , guildId ], { bo
       b,
       clashes: [
         {count: 2, detail: 'rules → rules-2, welcome → welcome-2', kind: 'tag_rename'},
+        {count: 1, detail: 'poster', kind: 'font_rename'},
         {count: 1, detail: 'Added by the same person to both, one slot goes back to them', kind: 'premium_slot'},
         {count: 1, detail: `${a.counts.credits.toLocaleString('en')} + ${b.counts.credits.toLocaleString('en')}`, kind: 'credits_sum'},
       ],
@@ -3564,7 +3566,7 @@ function adminGuildDetail(guildId: string) {
     counts: {
       ...adminGuildCounts(guildId),
       // the mock user's own, or a made up count for servers they aren't in (staff only see a count anyway)
-      reminders: state.reminders.filter((reminder) => reminder.guild_id === guildId).length || Number(BigInt(guildId) % 9n),
+      reminders: state.reminders.filter((reminder) => reminder.community_id === guildId).length || Number(BigInt(guildId) % 9n),
     },
     // owners can edit every area, moderators none
     editable: {loggers: state.owner, moderation: state.owner, music: state.owner, prefixes: state.owner, reminders: state.owner, rules: state.owner, rules_admin: state.owner, settings: state.owner, tags: state.owner},
@@ -3702,8 +3704,8 @@ route('GET', '/users/@me/credits', () => {
     music_second: 225,
     sfx_second: 600,
     transactions: [
-      {amount: 10_000, created: new Date(now - day).toISOString(), entitlement_id: null, id: '1380000000000000002', reverses_id: null, server_id: guilds[1].summary.id, type: 2, user_id: mockUser.id},
-      {amount: 50_000, created: new Date(now - 3 * day).toISOString(), entitlement_id: '1370000000000000099', id: '1380000000000000001', reverses_id: null, server_id: null, type: 1, user_id: mockUser.id},
+      {amount: 10_000, created: new Date(now - day).toISOString(), entitlement_id: null, id: '1380000000000000002', reverses_id: null, community_id: guilds[1].summary.id, type: 2, user_id: mockUser.id},
+      {amount: 50_000, created: new Date(now - 3 * day).toISOString(), entitlement_id: '1370000000000000099', id: '1380000000000000001', reverses_id: null, community_id: null, type: 1, user_id: mockUser.id},
     ],
   };
 });
@@ -3713,6 +3715,41 @@ route('GET', '/users/@me/entitlements', () => {
     .filter((entitlement) => entitlement.user?.id === mockUser.id)
     .map(({ external_id: _externalId, user: _user, ...entitlement }) => entitlement);
   return {count: items.length, items};
+});
+
+route('GET', '/users/@me/billing', () => {
+  const activePersonal = state.entitlements
+    .filter((entitlement) => entitlement.user?.id === mockUser.id && entitlement.active && entitlement.premium_type !== null)
+    .map(({ external_id: _externalId, user: _user, ...entitlement }) => entitlement)[0] ?? null;
+  return {
+    active_community_slots: 1,
+    active_personal_subscription: activePersonal,
+    has_stripe_customer: true,
+    managed_payments: true,
+    overlap_notice: null,
+    recent_orders: [],
+    stripe_configured: true,
+  };
+});
+
+route('POST', '/billing/checkout', (_match, { body }) => {
+  const payload = (body && typeof body === 'object') ? body as Record<string, unknown> : {};
+  const rawReturn = (typeof payload.return_url === 'string' && payload.return_url) ? payload.return_url : `${window.location.origin}/premium`;
+  const url = new URL(rawReturn, window.location.origin);
+  url.searchParams.set('checkout', 'success');
+  url.searchParams.set('mock_kind', String(payload.kind ?? 'premium'));
+  url.searchParams.set('mock_target', String(payload.target_id ?? 'max'));
+  return {
+    order_id: '1900000000000000001',
+    session_id: 'cs_test_mock_session',
+    url: url.toString(),
+  };
+});
+
+route('POST', '/billing/portal', (_match, { body }) => {
+  const payload = (body && typeof body === 'object') ? body as Record<string, unknown> : {};
+  const rawReturn = (typeof payload.return_url === 'string' && payload.return_url) ? payload.return_url : `${window.location.origin}/dashboard/premium`;
+  return {url: rawReturn};
 });
 
 route('GET', '/admin/entitlements', (_match, { query }) => {
@@ -3739,7 +3776,7 @@ route('GET', '/admin/credits/transactions', (_match, { query }) => {
   const type = query.get('type');
   const matching = state.creditTransactions
     .filter((item) => !userId || item.user_id === userId)
-    .filter((item) => !serverId || item.server_id === serverId)
+    .filter((item) => !serverId || item.community_id === serverId)
     .filter((item) => !type || item.type === Number(type))
     .sort((a, b) => (BigInt(b.id) > BigInt(a.id)) ? 1 : -1)
     .map((item) => ({...item, reversed_by_id: state.creditTransactions.find((other) => other.reverses_id === item.id)?.id ?? null}));
@@ -3761,7 +3798,7 @@ route('POST', '/admin/credits/transactions/(\\d+)/reverse', ([ , transactionId ]
     throw new MockError(409, ApiErrorCodes.CREDIT_GRANT_ALREADY_REVERSED, 'That grant was already taken back', {amount: reversal.amount, id: reversal.id});
   }
   const have = Math.max(0, state.creditTransactions
-    .filter((item) => item.user_id === grant.user_id && !(item.type === 3 && item.server_id))
+    .filter((item) => item.user_id === grant.user_id && !(item.type === 3 && item.community_id))
     .reduce((sum, item) => sum + ((item.type === 2) ? -item.amount : item.amount), 0));
   const amount = Math.min(have, grant.amount);
   if (!amount) {
@@ -3788,7 +3825,7 @@ route('POST', '/admin/entitlements/(\\d+)/credits/revoke', ([ , entitlementId ])
     id: String(BigInt(state.creditTransactions.reduce((max, item) => (BigInt(item.id) > BigInt(max) ? item.id : max), '0')) + 1n),
     type: 3,
   });
-  return {already_revoked: false, amount: refill.amount, items: [{amount: refill.amount, server_id: null}], owed: 0};
+  return {already_revoked: false, amount: refill.amount, items: [{amount: refill.amount, community_id: null}], owed: 0};
 });
 
 // a staff grant: a negative amount only takes what the ledger says they still have
@@ -3807,7 +3844,7 @@ route('POST', '/admin/users/(\\d+)/credits/grant', ([ , userId ], { body }) => {
     throw new MockError(404, 10008, 'Unknown User');
   }
   const have = Math.max(0, state.creditTransactions
-    .filter((item) => item.user_id === userId && !(item.type === 3 && item.server_id))
+    .filter((item) => item.user_id === userId && !(item.type === 3 && item.community_id))
     .reduce((sum, item) => sum + ((item.type === 2) ? -item.amount : item.amount), 0));
   let amount = Math.trunc(Number(body.amount));
   if (!amount) {
@@ -3826,7 +3863,7 @@ route('POST', '/admin/users/(\\d+)/credits/grant', ([ , userId ], { body }) => {
     id: String(BigInt(state.creditTransactions.reduce((max, item) => (BigInt(item.id) > BigInt(max) ? item.id : max), '0')) + 1n),
     reversed_by_id: null,
     reverses_id: null,
-    server_id: null,
+    community_id: null,
     type: 4,
     user: {avatar: user.avatar, discriminator: user.discriminator, id: user.id, username: user.username},
     user_id: user.id,
@@ -4006,7 +4043,7 @@ route('GET', '/admin/stats/api', (_match, { query }) => {
   const requests = sumOf(series, (x) => x.requests);
   const endpoints: Array<[string, string, number]> = [
     ['GET', '/users/@me', 40], ['GET', '/users/@me/communities', 140], ['POST', '/image/manipulation/magik', 2400], ['GET', '/tags/directory', 85],
-    ['POST', '/generate/imagine', 9800], ['GET', '/platforms/discord/info', 12], ['POST', '/files', 620], ['GET', '/users/@me/commands', 95],
+    ['POST', '/generate/imagine', 9800], ['GET', '/platforms/discord/info/shards', 12], ['POST', '/files', 620], ['GET', '/users/@me/commands', 95],
   ];
   return {
     days,
@@ -4695,11 +4732,17 @@ route('GET', '/users/@me/commands', (_match, { query }) => {
   // mirrors `views/me_commands.py`: the breakdown matches every filter but the result's
   const unresulted = state.commandUses.filter((use) => {
     const usePlatform = (use.platform === 'telegram') ? 'telegram' : 'discord';
+    const parsedType = (commandType === null) ? null : Number(commandType);
+    const matchesType = parsedType === null || (
+      (parsedType === CommandTypes.APPLICATION_SLASH)
+        ? (usePlatform === 'telegram' || use.command_type === CommandTypes.APPLICATION_SLASH)
+        : (usePlatform !== 'telegram' && use.command_type === parsedType)
+    );
     return (guildId === null || (use.community_id ?? use.guild_id ?? '0') === guildId)
       && (!platform || usePlatform === platform)
       && (channelId === null || use.channel_id === channelId)
       && (!commandId || use.command_id === commandId || use.command_id.startsWith(`${commandId}.`))
-      && (commandType === null || use.command_type === Number(commandType));
+      && matchesType;
   });
   const resultOf = (use: (typeof state.commandUses)[number]) => use.result ?? 'untracked';
   const matching = unresulted.filter((use) => result === null || resultOf(use) === result);
@@ -4748,8 +4791,9 @@ route('PATCH', '/users/@me/reminders/(\\d+)', ([ , reminderId ], { body }) => {
     reminder.content = content;
   }
   if (body.move_to_dms) {
-    reminder.channel_id = mockUser.channel_id;
-    reminder.guild_id = null;
+    reminder.channel_id = null;
+    reminder.community_id = null;
+    reminder.discord_guild_id = null;
     reminder.message_id = null;
   }
   return reminder;
@@ -4850,7 +4894,7 @@ route('GET', '/users/@me/communities/(\\d+)/reminders', ([ , guildId ], { query 
   // a looser stand-in for the api's search: any id it mentions, else the text or the owner's name
   const ids = [...search.matchAll(/\d{5,20}/g)].map((match) => match[0]);
   const matching = state.reminders
-    .filter((reminder) => reminder.guild_id === guildId)
+    .filter((reminder) => reminder.community_id === guildId)
     .filter((reminder) => allDay === null || String(reminder.is_all_day) === allDay)
     .filter((reminder) => !within || Date.parse(reminder.timestamp_start) <= Date.now() + within * 86_400_000)
     .filter((reminder) => {
@@ -4871,11 +4915,11 @@ route('GET', '/users/@me/communities/(\\d+)/reminders', ([ , guildId ], { query 
 
 route('POST', '/users/@me/communities/(\\d+)/reminders/(\\d+)/move-to-dms', ([ , guildId, reminderId ]) => {
   requireEditable(guildId, 'reminders');
-  const reminder = state.reminders.find((item) => item.id === reminderId && item.guild_id === guildId);
+  const reminder = state.reminders.find((item) => item.id === reminderId && item.community_id === guildId);
   if (!reminder) {
     throw new MockError(404, ApiErrorCodes.UNKNOWN_REMINDER, 'Unknown Reminder');
   }
-  Object.assign(reminder, {channel_id: null, guild_id: null, message_id: null});
+  Object.assign(reminder, {channel_id: null, community_id: null, discord_guild_id: null, message_id: null});
   return {...reminder, user: guildContentUser(mockUser)};
 });
 
@@ -5598,6 +5642,12 @@ function starterVariants(kind: 'ambience' | 'sfx', slug: string, count = 3): Arr
 }
 
 const MOCK_STARTER_ASSETS: Array<AudioAsset> = [
+  // Live adaptive Walzer scores (5 3-tier dynamic scores)
+  {id: 'starter-music-walzer-realm-table', source: 'starter', kind: 'music', category: 'dungeon', name: 'Adaptive Dungeon & Bastion', emoji: '🛡️', url: 'walzer://realm_table', duration_ms: 0, default_volume: 80, loop: true, seamless_loop: true, adaptive: true, walzer_track: 'realm_table', default_intensity: 0.25, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-walzer-tavern-hearth', source: 'starter', kind: 'music', category: 'tavern', name: 'Adaptive Tavern & Hearth', emoji: '🍺', url: 'walzer://tavern_hearth', duration_ms: 0, default_volume: 80, loop: true, seamless_loop: true, adaptive: true, walzer_track: 'tavern_hearth', default_intensity: 0.25, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-walzer-velvet-lounge', source: 'starter', kind: 'music', category: 'mystery', name: 'Adaptive Velvet Conspiracy', emoji: '🕵️', url: 'walzer://velvet_lounge', duration_ms: 0, default_volume: 80, loop: true, seamless_loop: true, adaptive: true, walzer_track: 'velvet_lounge', default_intensity: 0.25, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-walzer-tide-clash', source: 'starter', kind: 'music', category: 'sea', name: 'Adaptive High Seas & Abyss', emoji: '🌊', url: 'walzer://tide_clash', duration_ms: 0, default_volume: 80, loop: true, seamless_loop: true, adaptive: true, walzer_track: 'tide_clash', default_intensity: 0.25, overlap: 'exclusive', duck: false},
+  {id: 'starter-music-walzer-arcane-sanctum', source: 'starter', kind: 'music', category: 'magic', name: 'Adaptive Arcane Sanctum', emoji: '🔮', url: 'walzer://arcane_sanctum', duration_ms: 0, default_volume: 80, loop: true, seamless_loop: true, adaptive: true, walzer_track: 'arcane_sanctum', default_intensity: 0.25, overlap: 'exclusive', duck: false},
   // Background music (14 seamless-loop tracks)
   {id: 'starter-music-tavern', source: 'starter', kind: 'music', category: 'tavern', name: 'Warm Hearth Lute', emoji: '🎻', url: `${STARTER_AUDIO_BASE_URL}/music/warm-hearth-lute.ogg`, duration_ms: 82826, default_volume: 75, loop: true, seamless_loop: true, overlap: 'exclusive', duck: false},
   {id: 'starter-music-town', source: 'starter', kind: 'music', category: 'town', name: 'Sunlit Market Square', emoji: '🏰', url: `${STARTER_AUDIO_BASE_URL}/music/sunlit-market-square.ogg`, duration_ms: 75906, default_volume: 75, loop: true, seamless_loop: true, overlap: 'exclusive', duck: false},
@@ -5646,6 +5696,9 @@ const MOCK_STARTER_ASSETS: Array<AudioAsset> = [
 ];
 
 const MOCK_STARTER_SCENES: Array<AudioScene> = [
+  {id: 'starter-scene-adaptive-dungeon', source: 'starter', name: 'Adaptive Dungeon Delve', emoji: '🛡️', crossfade_ms: 1800, music: {source: 'starter', id: 'starter-music-walzer-realm-table', volume: 80, intensity: 0.25}, ambience: [{source: 'starter', id: 'starter-amb-dungeon', volume: 70}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-sword'}, {source: 'starter', id: 'starter-sfx-door'}, {source: 'starter', id: 'starter-sfx-trap'}, {source: 'starter', id: 'starter-sfx-fireball'}]},
+  {id: 'starter-scene-adaptive-tavern', source: 'starter', name: 'Adaptive Tavern Night', emoji: '🍺', crossfade_ms: 1800, music: {source: 'starter', id: 'starter-music-walzer-tavern-hearth', volume: 80, intensity: 0.25}, ambience: [{source: 'starter', id: 'starter-amb-tavern', volume: 60}, {source: 'starter', id: 'starter-amb-hearth', volume: 55}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-cheer'}, {source: 'starter', id: 'starter-sfx-coins'}, {source: 'starter', id: 'starter-sfx-dice'}]},
+  {id: 'starter-scene-adaptive-abyss', source: 'starter', name: 'Adaptive Abyssal Voyage', emoji: '🌊', crossfade_ms: 1800, music: {source: 'starter', id: 'starter-music-walzer-tide-clash', volume: 80, intensity: 0.25}, ambience: [{source: 'starter', id: 'starter-amb-ocean', volume: 70}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-horn'}, {source: 'starter', id: 'starter-sfx-thunder'}, {source: 'starter', id: 'starter-sfx-sword'}]},
   {id: 'starter-scene-tavern', source: 'starter', name: 'Cozy Tavern', emoji: '🍺', crossfade_ms: 2000, music: {source: 'starter', id: 'starter-music-tavern', volume: 75}, ambience: [{source: 'starter', id: 'starter-amb-tavern', volume: 65}, {source: 'starter', id: 'starter-amb-hearth', volume: 55}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-cheer'}, {source: 'starter', id: 'starter-sfx-coins'}, {source: 'starter', id: 'starter-sfx-dice'}]},
   {id: 'starter-scene-town', source: 'starter', name: 'Bustling Town', emoji: '🏰', crossfade_ms: 2000, music: {source: 'starter', id: 'starter-music-town', volume: 75}, ambience: [{source: 'starter', id: 'starter-amb-market', volume: 65}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-coins'}, {source: 'starter', id: 'starter-sfx-cheer'}, {source: 'starter', id: 'starter-sfx-dice'}]},
   {id: 'starter-scene-court', source: 'starter', name: 'Royal Court', emoji: '👑', crossfade_ms: 2000, music: {source: 'starter', id: 'starter-music-royal', volume: 75}, ambience: [{source: 'starter', id: 'starter-amb-tavern', volume: 35}], pinned_sfx: [{source: 'starter', id: 'starter-sfx-horn'}, {source: 'starter', id: 'starter-sfx-coins'}, {source: 'starter', id: 'starter-sfx-cheer'}]},
@@ -5935,9 +5988,25 @@ route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/music/tabletop/musi
   scopedGuildRead(scope, guildId);
   const entry = getGuildTabletopEntry(guildId);
   entry.mode = 'tabletop';
-  entry.state.active_scene_id = null;
+  if (body.action !== 'intensity') {
+    entry.state.active_scene_id = null;
+  }
+  const clampIntensity = (val: unknown, fallback = 0.25) => {
+    const n = Number(val);
+    return Number.isFinite(n) ? Math.round(Math.max(0, Math.min(1, n)) * 1000) / 1000 : fallback;
+  };
+  const isAdaptiveAsset = (asset: AudioAsset) => Boolean(asset.adaptive || asset.walzer_track || asset.url.startsWith('walzer://'));
+  const walzerTrackOf = (asset: AudioAsset) => asset.walzer_track || (asset.url.startsWith('walzer://') ? asset.url.slice('walzer://'.length) : undefined);
+
   if (body.action === 'stop') {
     entry.state.music = null;
+  } else if (body.action === 'intensity') {
+    if (entry.state.music && (entry.state.music.walzer_track || entry.state.music.url.startsWith('walzer://'))) {
+      entry.state.music = {
+        ...entry.state.music,
+        intensity: clampIntensity(body.intensity, entry.state.music.intensity ?? 0.25),
+      };
+    }
   } else if (body.action === 'set') {
     const refs: Array<{source: string, id: string}> = [];
     if (body.asset && typeof body.asset === 'object') {
@@ -5951,28 +6020,55 @@ route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/music/tabletop/musi
       }
     }
     if (refs.length > 0) {
-      const tracks = refs.map((ref) => {
-        const asset = resolveMockAsset(guildId, ref.source, ref.id);
-        return {id: asset.id, source: asset.source, title: asset.name, url: asset.url};
-      });
       const lead = resolveMockAsset(guildId, refs[0].source, refs[0].id);
-      entry.state.music = {
-        id: lead.id,
-        source: lead.source,
-        title: lead.name,
-        url: lead.url,
-        volume: Number(body.volume ?? lead.default_volume),
-        loop: (typeof body.loop === 'boolean') ? body.loop : true,
-        paused: false,
-        tracks,
-        track_index: 0,
-        shuffle: Boolean(body.shuffle),
-      };
+      if (isAdaptiveAsset(lead)) {
+        const walzerTrack = walzerTrackOf(lead);
+        const sameTrack = entry.state.music?.id === lead.id && entry.state.music?.source === lead.source;
+        const nextIntensity = (typeof body.intensity === 'number')
+          ? clampIntensity(body.intensity, lead.default_intensity ?? 0.25)
+          : (sameTrack && typeof entry.state.music?.intensity === 'number')
+            ? entry.state.music.intensity
+            : (lead.default_intensity ?? 0.25);
+        entry.state.music = {
+          id: lead.id,
+          source: lead.source,
+          title: lead.name,
+          url: lead.url,
+          volume: Number(body.volume ?? lead.default_volume),
+          loop: true,
+          paused: false,
+          tracks: [{id: lead.id, source: lead.source, title: lead.name, url: lead.url, adaptive: true, walzer_track: walzerTrack}],
+          track_index: 0,
+          shuffle: false,
+          adaptive: true,
+          walzer_track: walzerTrack,
+          intensity: nextIntensity,
+        };
+      } else {
+        const tracks = refs
+          .map((ref) => resolveMockAsset(guildId, ref.source, ref.id))
+          .filter((a) => !isAdaptiveAsset(a))
+          .map((asset) => ({id: asset.id, source: asset.source, title: asset.name, url: asset.url}));
+        entry.state.music = {
+          id: lead.id,
+          source: lead.source,
+          title: lead.name,
+          url: lead.url,
+          volume: Number(body.volume ?? lead.default_volume),
+          loop: (typeof body.loop === 'boolean') ? body.loop : true,
+          paused: false,
+          tracks,
+          track_index: 0,
+          shuffle: Boolean(body.shuffle),
+        };
+      }
     }
   } else if (body.action === 'add' && body.asset && typeof body.asset === 'object') {
     const ref = body.asset as {source: string, id: string};
     const asset = resolveMockAsset(guildId, ref.source, ref.id);
-    if (!entry.state.music) {
+    if (!entry.state.music || isAdaptiveAsset(asset) || entry.state.music.walzer_track || entry.state.music.url.startsWith('walzer://')) {
+      const adaptive = isAdaptiveAsset(asset);
+      const walzerTrack = walzerTrackOf(asset);
       entry.state.music = {
         id: asset.id,
         source: asset.source,
@@ -5981,9 +6077,10 @@ route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/music/tabletop/musi
         volume: Number(body.volume ?? asset.default_volume),
         loop: true,
         paused: false,
-        tracks: [{id: asset.id, source: asset.source, title: asset.name, url: asset.url}],
+        tracks: [{id: asset.id, source: asset.source, title: asset.name, url: asset.url, ...(adaptive ? {adaptive: true, walzer_track: walzerTrack} : {})}],
         track_index: 0,
         shuffle: false,
+        ...(adaptive ? {adaptive: true, walzer_track: walzerTrack, intensity: clampIntensity(body.intensity, asset.default_intensity ?? 0.25)} : {}),
       };
     } else {
       const tracks = [...(entry.state.music.tracks ?? [{id: entry.state.music.id, source: entry.state.music.source, title: entry.state.music.title, url: entry.state.music.url}])];
@@ -6101,6 +6198,8 @@ route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/music/tabletop/scen
       tracks.push({id: a.id, source: a.source, title: a.name, url: a.url});
     }
     const lead = resolveMockAsset(guildId, scene.music.source, scene.music.id);
+    const adaptive = Boolean(lead.adaptive || lead.walzer_track || lead.url.startsWith('walzer://'));
+    const walzerTrack = lead.walzer_track || (lead.url.startsWith('walzer://') ? lead.url.slice('walzer://'.length) : undefined);
     entry.state.music = {
       id: lead.id,
       source: lead.source,
@@ -6109,9 +6208,14 @@ route('POST', '/(users/@me|admin)/communities/(\\d+)/discord/music/tabletop/scen
       volume: scene.music.volume ?? lead.default_volume,
       loop: true,
       paused: false,
-      tracks,
+      tracks: adaptive ? [{id: lead.id, source: lead.source, title: lead.name, url: lead.url, adaptive: true, walzer_track: walzerTrack}] : tracks,
       track_index: 0,
-      shuffle: Boolean(scene.music.shuffle),
+      shuffle: adaptive ? false : Boolean(scene.music.shuffle),
+      ...(adaptive ? {
+        adaptive: true,
+        walzer_track: walzerTrack,
+        intensity: (typeof scene.music.intensity === 'number') ? scene.music.intensity : (lead.default_intensity ?? 0.25),
+      } : {}),
     };
   } else {
     entry.state.music = null;
@@ -6419,16 +6523,20 @@ const PREMIUM_SERVER_LOCK = 24 * 60 * 60 * 1000;
 function premiumServersPage() {
   return {
     active: true,
+    can_stack: true,
     items: state.premiumServers.map((server) => {
       const guild = state.guilds.find((entry) => entry.summary.id === server.server_id)?.summary;
       return {
-        ...server,
+        created: server.created,
+        community_id: server.server_id,
+        slots: server.slots,
         guild: (guild) ? {icon: guild.icon, id: guild.id, name: guild.name} : null,
         removable_at: new Date(toDate(server.created).getTime() + PREMIUM_SERVER_LOCK).toISOString(),
         user_id: mockUser.id,
       };
     }),
     limit: MAX_PREMIUM_SERVERS,
+    paid_slots: 1,
     used: state.premiumServers.reduce((total, server) => total + server.slots, 0),
   };
 }
@@ -6915,8 +7023,12 @@ route('GET', '/admin/voice-nodes/stats', () => {
   };
 });
 
+route('GET', '/platforms/telegram/info', () => ({
+  report: {state: 'polling', reported_at: Date.now(), stale: false, uptime_ms: 112020000, updates: 18432},
+}));
+
 // the status page's public view of the same three: no urls or errors, the draining one stays while it has players
-route('GET', '/info/voice', () => {
+route('GET', '/platforms/discord/info/voice', () => {
   const wobble = Math.floor(Math.random() * 3);
   const publicStats = (stats: ReturnType<typeof mockVoiceNodeStats>) => ({
     cpu: stats.cpu.load,
@@ -7765,9 +7877,9 @@ function mockGuildCredits(guildId: string) {
   week.setUTCDate(week.getUTCDate() + ((8 - week.getUTCDay()) % 7 || 7));
   week.setUTCHours(0, 0, 0, 0);
   const transactions = (guildId === guilds[0].summary.id) ? [
-    {amount: -10_000, created: new Date(Date.now() - 2 * 86400000).toISOString(), entitlement_id: '1320000000000000771', id: '1320000000000000803', reverses_id: null, server_id: guildId, type: CreditTransactionTypes.REVOKE, user: member(giver), user_id: giver.id},
-    {amount: 10_000, created: new Date(Date.now() - 5 * 86400000).toISOString(), entitlement_id: null, id: '1320000000000000802', reverses_id: null, server_id: guildId, type: CreditTransactionTypes.GIVE, user: member(giver), user_id: giver.id},
-    {amount: 50_000, created: new Date(Date.now() - 9 * 86400000).toISOString(), entitlement_id: null, id: '1320000000000000801', reverses_id: null, server_id: guildId, type: CreditTransactionTypes.GIVE, user: member(mockUser), user_id: mockUser.id},
+    {amount: -10_000, created: new Date(Date.now() - 2 * 86400000).toISOString(), entitlement_id: '1320000000000000771', id: '1320000000000000803', reverses_id: null, community_id: guildId, type: CreditTransactionTypes.REVOKE, user: member(giver), user_id: giver.id},
+    {amount: 10_000, created: new Date(Date.now() - 5 * 86400000).toISOString(), entitlement_id: null, id: '1320000000000000802', reverses_id: null, community_id: guildId, type: CreditTransactionTypes.GIVE, user: member(giver), user_id: giver.id},
+    {amount: 50_000, created: new Date(Date.now() - 9 * 86400000).toISOString(), entitlement_id: null, id: '1320000000000000801', reverses_id: null, community_id: guildId, type: CreditTransactionTypes.GIVE, user: member(mockUser), user_id: mockUser.id},
   ] : [];
   const slots = (state.premiumServers.some((server) => server.server_id === guildId)) ? {ai: 1, plus: 1} : {ai: 0, plus: 0};
   // the mock user's own slots on it, plus a lapsed giver's on the first guild (kept, gives nothing)
@@ -8185,6 +8297,117 @@ interface MockCommandArg {
   required?: boolean | null,
 }
 
+const MOCK_COMMAND_DESCRIPTION_LOCALIZATIONS: Record<string, MockLocalizations> = {
+  'music.play': {
+    'es': 'Busca una canción para elegir (o reproduce un enlace de pista o archivo) en tu canal de voz',
+    'pt-BR': 'Pesquise uma música para escolher (ou toque um link de faixa ou arquivo) no seu canal de voz',
+  },
+  'music.skip': {
+    'es': 'Salta a la siguiente pista en la cola de música',
+    'pt-BR': 'Pule para a próxima faixa na fila de música',
+  },
+  'music.queue': {
+    'es': 'Muestra qué canción está sonando y qué sigue en la cola',
+    'pt-BR': 'Mostre o que está tocando agora e o que está na fila a seguir',
+  },
+  'ai': {
+    'es': 'Habla con NotSoAI',
+    'pt-BR': 'Converse com o NotSoAI',
+  },
+  'ai:telegram': {
+    'es': 'Habla con NotSoAI por mensajes directos de Telegram',
+    'pt-BR': 'Converse com o NotSoAI por mensagens diretas do Telegram',
+  },
+  'voice.clone': {
+    'es': 'Clona una voz para texto a voz',
+    'pt-BR': 'Clone uma voz para conversão de texto em fala',
+  },
+  'tag.show': {
+    'es': 'Muestra una etiqueta',
+    'pt-BR': 'Mostre uma tag',
+  },
+  'games': {
+    'es': 'Juega partidas en grupo en la actividad de NotSoBot',
+    'pt-BR': 'Jogue partidas em grupo na atividade do NotSoBot',
+  },
+  'tag.show.custom.command': {
+    'es': 'Ejecuta una etiqueta de comando personalizado',
+    'pt-BR': 'Execute uma tag de comando personalizado',
+  },
+  'media.iv.manipulation.swirl': {
+    'es': 'Aplica un remolino desde el centro a una imagen o video',
+    'pt-BR': 'Aplique um redemoinho a partir do centro em uma imagem ou vídeo',
+  },
+  'media.iv.manipulation.magik': {
+    'es': 'Deforma una imagen o video con reescalado líquido',
+    'pt-BR': 'Distorça uma imagem ou vídeo com redimensionamento líquido',
+  },
+  'media.iv.manipulation.magik:telegram': {
+    'es': 'Deforma una imagen, sticker o video en chats de Telegram',
+    'pt-BR': 'Distorça uma imagem, figurinha ou vídeo em conversas do Telegram',
+  },
+  'telegram.stickers:telegram': {
+    'es': 'Convierte un paquete de stickers o respuesta de Telegram en una imagen descargable',
+    'pt-BR': 'Converta um pacote de figurinhas ou resposta do Telegram em uma imagem para baixar',
+  },
+  'media.iv.manipulation.deepfry': {
+    'es': 'Satura y fríe al máximo una imagen o video',
+    'pt-BR': 'Sature e frite ao extremo uma imagem ou vídeo',
+  },
+  'media.iv.manipulation.magik.animated': {
+    'es': 'Anima una imagen con reescalado líquido en un GIF',
+    'pt-BR': 'Anime uma imagem com redimensionamento líquido em um GIF',
+  },
+  'media.iv.manipulation.caption': {
+    'es': 'Añade texto de leyenda arriba de una imagen o video',
+    'pt-BR': 'Adicione uma legenda acima de uma imagem ou vídeo',
+  },
+  'media.iv.manipulation.demotivate': {
+    'es': 'Crea un cartel desmotivacional con marco negro',
+    'pt-BR': 'Crie um pôster desmotivacional com moldura preta',
+  },
+  'media.aiv.manipulation.adhd': {
+    'es': 'Apila un video de juego debajo de tu archivo multimedia',
+    'pt-BR': 'Empilhe um vídeo de gameplay abaixo da sua mídia',
+  },
+  'media.av.manipulation.audio.pitch': {
+    'es': 'Cambia el tono de un archivo de audio o video',
+    'pt-BR': 'Altere o tom do áudio de uma mídia',
+  },
+  'media.av.manipulation.boost.bass': {
+    'es': 'Potencia los graves de un archivo de audio o video',
+    'pt-BR': 'Reforce os graves do áudio de uma mídia',
+  },
+  'media.a.tools.put.concat': {
+    'es': 'Concatena el audio de un archivo multimedia con otro archivo de audio',
+    'pt-BR': 'Concatene o áudio de uma mídia com outro arquivo de áudio',
+  },
+  'media.iv.manipulation.eyes.googly': {
+    'es': 'Pon ojos saltones sobre las caras detectadas',
+    'pt-BR': 'Coloque olhos arregalados nos rostos detectados',
+  },
+  'media.i.manipulation.face.clown': {
+    'es': 'Convierte las caras detectadas en payasos',
+    'pt-BR': 'Transforme os rostos detectados em palhaços',
+  },
+  'media.iv.manipulation.overlay.flag.usa': {
+    'es': 'Superpone la bandera de EE. UU. sobre una imagen o video',
+    'pt-BR': 'Sobreponha a bandeira dos EUA em uma imagem ou vídeo',
+  },
+  'media.iv.manipulation.overlay.youtube': {
+    'es': 'Haz que una imagen se vea como la interfaz de un video de YouTube',
+    'pt-BR': 'Faça uma imagem parecer a tela de um vídeo do YouTube',
+  },
+  'media.i.create.einstein': {
+    'es': 'Einstein escribiendo tu texto en una pizarra',
+    'pt-BR': 'Einstein escrevendo o seu texto em um quadro-negro',
+  },
+  'media.a.tools.put.replace': {
+    'es': 'Reemplaza el audio de una imagen o video por otro archivo de audio',
+    'pt-BR': 'Substitua o áudio de uma mídia por outro arquivo de áudio',
+  },
+};
+
 function mockCommand(id: string, name: string, category: string, description: string, premium: null | string, types: Array<number> = [0]) {
   return {
     enabled: true,
@@ -8196,7 +8419,7 @@ function mockCommand(id: string, name: string, category: string, description: st
       category,
       credits: [],
       description,
-      description_localizations: {} as MockLocalizations,
+      description_localizations: {...(MOCK_COMMAND_DESCRIPTION_LOCALIZATIONS[id] ?? {})} as MockLocalizations,
       dmable: !id.startsWith('music.'),
       enabled: true,
       examples: [`${name}`],
@@ -8220,14 +8443,16 @@ function mockTelegramMetadata(
   description: string,
   scope: 'all' | 'private' | 'groups',
   premium: null | string = null,
+  commandId?: string,
 ) {
+  const locKey = (commandId) ? `${commandId}:telegram` : '';
   return {
     aliases: [],
     args: [] as Array<MockCommandArg>,
     category,
     credits: [],
     description,
-    description_localizations: {} as MockLocalizations,
+    description_localizations: {...(MOCK_COMMAND_DESCRIPTION_LOCALIZATIONS[locKey] ?? {})} as MockLocalizations,
     dmable: scope !== 'groups',
     enabled: true,
     examples: [name],
@@ -8251,7 +8476,7 @@ const mockCommands = [
     ...mockCommand('ai', 'ai', 'AI', 'Talk to NotSoAI', 'premium_server', [0, 1]),
     metadata: [
       ...mockCommand('ai', 'ai', 'AI', 'Talk to NotSoAI', 'premium_server', [0, 1]).metadata,
-      mockTelegramMetadata('ai', 'AI', 'Talk to NotSoAI in Telegram direct messages', 'private', 'premium_server'),
+      mockTelegramMetadata('ai', 'AI', 'Talk to NotSoAI in Telegram direct messages', 'private', 'premium_server', 'ai'),
     ],
   },
   mockCommand('voice.clone', 'tts voice create', 'AUDIO', 'Clone a voice for Text-to-Speech', null),
@@ -8272,13 +8497,13 @@ const mockCommands = [
     ...mockCommand('media.iv.manipulation.magik', 'magik', 'EFFECTS', 'Liquid rescale an Image or Video', null, [0, 1]),
     metadata: [
       ...mockCommand('media.iv.manipulation.magik', 'magik', 'EFFECTS', 'Liquid rescale an Image or Video', null, [0, 1]).metadata,
-      mockTelegramMetadata('magik', 'EFFECTS', 'Liquid rescale an image, sticker, or video in Telegram chats', 'all'),
+      mockTelegramMetadata('magik', 'EFFECTS', 'Liquid rescale an image, sticker, or video in Telegram chats', 'all', null, 'media.iv.manipulation.magik'),
     ],
   },
   {
     ...mockCommand('telegram.stickers', 'sticker', 'UTILITY', 'Convert a Telegram sticker pack or reply into a downloadable image', null, []),
     metadata: [
-      mockTelegramMetadata('sticker', 'UTILITY', 'Convert a Telegram sticker pack or reply into a downloadable image', 'groups'),
+      mockTelegramMetadata('sticker', 'UTILITY', 'Convert a Telegram sticker pack or reply into a downloadable image', 'groups', null, 'telegram.stickers'),
     ],
   },
   mockCommand('media.iv.manipulation.deepfry', 'deepfry', 'EFFECTS', 'Deepfry an Image or Video', null),
@@ -8450,7 +8675,7 @@ registerCharacterMocks(route, mockUser.id, (status, code, message, metadata) => 
 registerHandoffMocks(route, (status, code, message, metadata) => new MockError(status, code, message, metadata));
 
 
-const MOCK_PUBLIC_PATHS = ['/auth/login', '/auth/login/mfa', '/auth/providers', '/auth/telegram', '/auth/email/verify', '/auth/password/forgot', '/auth/password/reset', '/tags/directory', '/reports/anonymous', '/commands', '/commands/stats', '/home', '/info/voice', '/editor/effects', '/editor/access', '/srd5e'];
+const MOCK_PUBLIC_PATHS = ['/auth/login', '/auth/login/mfa', '/auth/providers', '/auth/telegram', '/auth/email/verify', '/auth/password/forgot', '/auth/password/reset', '/tags/directory', '/reports/anonymous', '/commands', '/commands/stats', '/home', '/platforms/discord/info/voice', '/platforms/telegram/info', '/editor/effects', '/editor/access', '/srd5e'];
 // the template hub's list and a template's view answer logged out too (its staff queue doesn't)
 const MOCK_PUBLIC_PATTERN = /^(\/editor\/hub(\/(?!review$)[A-Za-z]+)?|\/srd5e\/[a-z]+|\/characters\/\d+\/showcase)$/;
 

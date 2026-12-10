@@ -1580,7 +1580,7 @@ export const GUIDES_ENGLISH: GuideBook = {
         'A number says how many mines touch that cell, counting all eight cells around it. Dig every cell without a mine to clear the field.',
         'Tap to dig. Hold, right-click or switch to **Flag** to put a flag on a cell you’ve worked out is a mine.',
         'Tap a number whose flags are all in place to dig every other cell around it at once.',
-        'In a race everyone digs a board of the same size, laid around their own first dig. A mine costs 10 seconds and you keep going. The fastest clear wins.',
+        'In a race everyone digs the same board from a shared safe opening (or separate boards from each player’s first dig). A mine costs 10 seconds and you keep going. The fastest clear wins.',
         'Every board can be cleared by logic from its first dig to its last cell: there’s never a 50/50 guess.',
         'In race rooms, clearing a board adds points to your [game points](guide:game-points), more for a bigger field and for every player you beat.',
       ],
@@ -1603,7 +1603,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'The field starts covered in turf. Digging a cell lifts the turf and shows the ground under it: either a number, or nothing when no mine touches it. A cell with nothing around it digs its neighbours too, so one dig can open a whole patch.'},
             {kind: 'text', text: 'A number counts the mines in the eight cells around it, corners included. Use what the numbers say together: a 1 next to a single hidden cell means that cell is a mine, and a number whose mines are all flagged means its other cells are safe.'},
-            {kind: 'tip', text: 'Your first dig always opens up ground, in solo and in race rooms: your board is laid out around it.'},
+            {kind: 'tip', text: 'In solo (and on **Separate** race boards), your first dig always opens up ground. On **Shared** race boards, that opening is already dug for everyone.'},
           ],
         },
         {
@@ -1659,12 +1659,12 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'race',
           title: 'Race rooms',
           blocks: [
-            {kind: 'text', text: 'In a race room, everyone starts at the same moment on a board of the same size and mine count. Nothing is dug for you: your board is laid out around your first dig, so it always opens up ground and clears by logic from there. Each player digs their own board; you see how far along the others are, never their board.'},
+            {kind: 'text', text: 'In a race room, everyone starts at the same moment on the exact same **Shared** board with a safe opening already dug. The host can switch **Board** to **Separate** so each player gets their own board laid out around their first dig.'},
             {kind: 'list', items: [
               'Hitting a mine adds **10 seconds** to your time and shows the mine. You keep digging.',
-              'A board ends when everyone has cleared it or its time runs out: 2 minutes for Small, 5 for Medium and Tall, 10 for Large.',
-              'Places go by time with the penalties in. Players who didn’t finish are placed by how much they dug.',
-              'After each board, the reveal shows where every mine on your board was.',
+              'A board ends when everyone has cleared it or its **Standard** time runs out: 2 minutes for Small, 5 for Medium and Tall, 10 for Large. With **Unlimited** time (server rooms only), there is no countdown clock and racers idle for 3 minutes stop being waited for.',
+              'Once you clear your board, tap any racer at the top to watch their live board and flags. Watchers see live boards on **Separate** boards, and progress only during a **Shared** board.',
+              'Places go by time with the penalties in. Players who didn’t finish are placed by how much they dug. After each board, tap any result row to inspect that player’s board, mines and wrong flags.',
             ]},
           ],
         },
@@ -1676,6 +1676,8 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'facts', items: [
               {label: 'Field', value: '**Small**, **Medium** (the default), **Tall** or **Large**.'},
               {label: 'Boards', value: '**1** (the default), **3** or **5** boards a game.'},
+              {label: 'Board', value: '**Shared** (the default, one board and opening for everyone) or **Separate** (each player’s own board from their first dig).'},
+              {label: 'Time limit', value: '**Standard** (the default per-size cap) or **Unlimited** (no countdown clock; not offered in global rooms).'},
             ]},
           ],
         },
@@ -1685,7 +1687,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
             {kind: 'list', items: [
-              'The host can add up to three NotSoBots (**Easy** or **Normal**) to race. Each digs its own board at a steady pace, and Easy hits a mine now and then. NotSoBots never score.',
+              'The host can add up to three NotSoBots (**Easy** or **Normal**) to race. Each digs at a steady pace on its own path, and Easy hits a mine now and then. NotSoBots never score.',
               'Clearing a board scores **2** on Small, **4** on Medium or Tall and **8** on Large, plus **2** for every player who placed below you. That score goes to your [game points](guide:game-points) when at least two people played.',
               'Your Minesweeper record counts the boards you cleared, your best time per size and the boards you cleared without a flag.',
             ]},
@@ -3523,7 +3525,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'aim-guide',
           title: 'The aim guide',
           blocks: [
-            {kind: 'text', text: 'The room’s **Aim guide** setting picks how much help everyone gets while aiming. It only ever shows what the cue ball hits first, never the whole shot.'},
+            {kind: 'text', text: 'The room’s **Aim guide** setting picks how much help everyone gets while aiming. Everyone at the table and anyone watching sees the shooter’s guide live. It only ever shows what the cue ball hits first, never the whole shot, and aiming at a ball you may not hit first shortens the line in the warning colour with no ghost ball.'},
             {kind: 'facts', items: [
               {label: 'Full', value: 'The default. A line from the cue ball to the first ball or cushion it would hit, a ghost ball where they’d meet, and short lines for where that ball and the cue ball head after.'},
               {label: 'Short', value: 'The line and the ghost ball only.'},
@@ -5716,22 +5718,22 @@ export const GUIDES_ENGLISH: GuideBook = {
 
     'tide-clash': {
       title: 'Tide Clash',
-      summary: '2–4 player descending abyssal arena battle: morph across asymmetric deep-sea species, deflect shots with Siphon Surge, slam rivals into trench walls, and swim into live Feeding Frenzy pods.',
+      summary: '2–4 player descending abyssal arena battle: morph across asymmetric deep-sea species, deflect shots with Siphon Surge, slam rivals into trench walls, and swim into live Feeding Frenzy pods online or locally.',
       quick: [
-        'Battle in **1v1 Dive**, **3–4p Frenzy**, **2v2 Pods**, or **Abyss Gauntlet** against bots or local friends.',
-        'Trigger **Siphon Surge** (`Right-Click`, `Shift`, or `E`) to fire a directional hydro-jet shockcone that whips shots back, blasts foes into walls, and activates siphon organs.',
-        'Between clashes, vents release **4 floating Bio-Specimens** right in the arena—trailing swimmers swim up and chomp the living organ to graft onto their critter.',
-        'Every clash sinks deeper through four ocean zones until superheated **Trench Boil** plumes rise from the abyssal floor after 22 seconds.',
+        'Battle in **1v1 Dive**, **3–4p Frenzy**, **2v2 Pods**, **Online Trench Rooms**, or **Abyss Gauntlet** (with Apex Leviathan bosses every 3rd wave).',
+        'Trigger **Siphon Surge** (`Right-Click`, `Shift`, `E`, `LT/B`, or the touch Surge button) to fire a directional hydro-jet shockcone that whips shots back, blasts foes into walls, and activates siphon organs.',
+        'Between clashes, vents release **4–6 floating Bio-Specimens** right in the arena—trailing swimmers swim up and chomp living organs (up to **Double-Chomp** in deep clashes) to graft onto their critter.',
+        'Every clash sinks deeper through four ocean zones across 16 sculpted trench arenas until superheated **Trench Boil** plumes rise from the abyssal floor after 22 seconds.',
       ],
       sections: [
         {
           id: 'starting',
           title: 'Starting a dive',
           blocks: [
-            {kind: 'text', text: 'Tide Clash runs locally for 1–4 players (with up to 3 AI bots) and does not add to your [game points](guide:game-points). You spawn inside the playable **Sunlit Shallows** reef: swim into any **Species Alcove** to morph critter live, then hold in the central **Dive Trench Vortex** or click **Dive Trench**.'},
+            {kind: 'text', text: 'Tide Clash supports 1–4 players locally, **2–4p Online Trench Rooms**, or solo runs with AI bots (your solo wins, Gauntlet best wave, and discovered Bio-Codex sync to your account; rooms do not add to [game points](guide:game-points)). You spawn inside the playable **Sunlit Shallows** reef: swim into any **Species Alcove** to morph critter live, open **Online** to host or join a 2–4p room, or hold in the central **Dive Trench Vortex** / click **Dive Trench**.'},
             {kind: 'list', items: [
-              '**On notsogames.com:** open **Tide Clash** from **Owners only**, or go to `notsogames.com/games/tide-clash`.',
-              '**In the Activity:** open **Games** and pick **Tide Clash** under **Owners only**.',
+              '**On notsogames.com:** open **Tide Clash** from Games, or go to `notsogames.com/games/tide-clash`.',
+              '**In the Activity:** open **Games** and pick **Tide Clash** under **On your own**.',
             ]},
           ],
         },
@@ -5750,14 +5752,14 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'drafting',
           title: 'Live Feeding Frenzy & Bio-Codex',
           blocks: [
-            {kind: 'text', text: 'Between clashes, the open feeding basin releases **4 floating Bio-Specimens** (`Jaws`, `Siphon`, `Shell`, `Nerve`), each paired with instant-read stat cards (`1–4` or click) and bioluminescent capsule plaques—including electric arcs, pilot remoras, ink clouds, urchin sea-mines, and siren lures. Trailing swimmers swim onto a pod (`Dash`/`Fire`), click its card, or press `1–4` to graft that organ onto their critter, or trigger the **Vent Valve** (`R` / shoot) to flush for fresh specimens. Open **Bio-Codex** or press `Tab` anytime to browse all 36 specimens and inspect live organ anatomy.'},
+            {kind: 'text', text: 'Between clashes, the open feeding basin releases **4–6 floating Bio-Specimens** (`Jaws`, `Siphon`, `Shell`, `Nerve`) inside sculpted scallop-shell cards (`1–6`, gamepad `LB/RB` + `X`, or click/tap)—including electric arcs, comb-jelly prism rays, pilot remoras, ink clouds, sargassum snares, urchin sea-mines, and leviathan dread-scutes. Hadal depths, comeback deficits, and Gauntlet Apex waves trigger **Double Feeding (Pick 2)**. Open **Bio-Codex** or press `Tab` anytime to browse all 40 specimens and inspect live organ anatomy.'},
           ],
         },
         {
           id: 'arenas',
-          title: 'Descending Trench & Thermal Boil',
+          title: 'Descending Trench, Apex Bosses & Thermal Boil',
           blocks: [
-            {kind: 'text', text: 'Matches descend across 12 physics arenas spanning **Sunlit Shallows** living coral reefs, **Twilight Kelp** canopies, **Thermal Vents** pillow-basalt shelves, and **Hadal Abyss** leviathan ribs, featuring buoyant pearl clams, nautilus shells, vent geodes, driftwood balance beams, ship anchors, hydro geysers, clam crushers, coral columns, and Abyss Drop undertow. After 22 seconds, superheated **Trench Boil** vents surge up from the floor.'},
+            {kind: 'text', text: 'Matches descend across 16 sculpted polygonal arenas spanning **Sunlit Shallows** coral atolls, **Twilight Kelp** shipwreck ribs, **Thermal Vents** magma chimneys, and **Hadal Abyss** leviathan spines. In **Abyss Gauntlet**, every 3rd wave unleashes an armored **Apex Boss** (**Dread Matriarch**, **Mantis Emperor**, **Abyssal Sovereign**). After 22 seconds, superheated **Trench Boil** vents surge up from the floor.'},
           ],
         },
         {
@@ -5767,7 +5769,8 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'facts', items: [
               {label: 'KB + Mouse', value: '`WASD` 360° swim, `Space` Fin-Kick Dash, Mouse aim, `Left-Click` fire, `Right-Click / Shift / E` Siphon Surge.'},
               {label: 'Split KB (P2)', value: '`Arrows` 360° swim, `M` Fin-Kick Dash, `K` fire, `L` Siphon Surge.'},
-              {label: 'Gamepads (1–4)', value: 'Left stick 360° swim, `A` Fin-Kick Dash, Right stick aim, `RT/X` fire, `LT/B` Siphon Surge.'},
+              {label: 'Gamepads (1–4)', value: 'Left stick 360° swim, `A` Fin-Kick Dash, Right stick aim, `RT/X` fire, `LT/B` Siphon Surge, `LB/RB` + `X` pick pod, `Start` pause.'},
+              {label: 'Mobile Touch', value: 'Left thumbstick 360° swim, Right thumbstick aim & fire, dedicated **Dash** and **Surge** buttons, tap scallop cards to chomp.'},
             ]},
           ],
         },

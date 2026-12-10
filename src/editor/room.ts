@@ -99,6 +99,8 @@ export type RoomEvent =
   // a game room changed (made, closed, renamed, its phase or who's in it), the list refetches. `scope`: this activity's
   // rooms or the global ones (every Activity hears those)
   | {t: 'rooms_changed', scope: 'server' | 'global'}
+  | {t: 'invite_received', code: string, kind: 'editor' | 'game' | 'linux', room_id: string, name: string | null, game: string | null, game_name: string | null, locked: boolean, watch_only: boolean, inviter: {user_id: string, username: string, avatar_url: string | null}, expires_at: number}
+  | {t: 'invite_sent', op_id: string | null, kind: 'editor' | 'game' | 'linux', room_id: string, target_user_id: string, expires_at: number}
   // live music & D&D tabletop mixer events pushed over the Activity socket
   | {t: 'music_state', community_id?: string, guild_id?: string, channel_id?: string, mode?: string}
   | {t: 'music_tabletop', community_id?: string, guild_id?: string, mode?: string, active_scene_id?: string | null}
@@ -883,6 +885,8 @@ export class EditorRoom {
       case 'render':
       case 'cursor':
       case 'rooms_changed':
+      case 'invite_received':
+      case 'invite_sent':
       case 'music_state':
       case 'music_tabletop':
       case 'music_sfx':

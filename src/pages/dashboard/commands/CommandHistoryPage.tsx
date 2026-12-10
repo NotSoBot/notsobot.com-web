@@ -141,7 +141,17 @@ export function CommandHistoryPage() {
       <div id='command-history-filters' hidden={!filtersOpen} className='card mb-4 grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3'>
         <label className='text-sm'>
           <span className='mb-1 block text-subtle'>{t('history.platform')}</span>
-          <select className='input' value={platform ?? ''} onChange={(event) => update({platform: event.target.value || null})}>
+          <select
+            className='input'
+            value={platform ?? ''}
+            onChange={(event) => {
+              const next = event.target.value || null;
+              update({
+                platform: next,
+                ...(next === 'telegram' && commandType !== null && commandType !== CommandTypes.APPLICATION_SLASH ? {type: null} : {}),
+              });
+            }}
+          >
             <option value=''>{t('history.any_platform')}</option>
             <option value='discord'>{t('platform.discord')}</option>
             <option value='telegram'>{t('platform.telegram')}</option>
@@ -159,13 +169,15 @@ export function CommandHistoryPage() {
             {(serverId && serverId !== DMS && !guildNames.has(serverId)) ? <option value={serverId}>{t('history.server_id', {id: serverId})}</option> : null}
           </select>
         </label>
-        <IdFilter label={t('history.channel_id')} placeholder={t('history.any_channel')} value={channelId} onChange={(value) => update({channel: value})}/>
+        <IdFilter signed label={t('history.channel_id')} placeholder={t('history.any_channel')} value={channelId} onChange={(value) => update({channel: value})}/>
         <CommandFilter value={commandId} commands={commands.data} onChange={(value) => update({command: value})}/>
         <label className='text-sm'>
           <span className='mb-1 block text-subtle'>{t('history.type')}</span>
           <select className='input' value={(commandType === null) ? '' : String(commandType)} onChange={(event) => update({type: event.target.value || null})}>
             <option value=''>{t('history.any_type')}</option>
-            {Object.entries(COMMAND_TYPE_LABELS).map(([ value, label ]) => <option key={value} value={value}>{label}</option>)}
+            {Object.entries(COMMAND_TYPE_LABELS)
+              .filter(([ value ]) => platform !== 'telegram' || Number(value) === CommandTypes.APPLICATION_SLASH)
+              .map(([ value, label ]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
         <label className='text-sm'>
@@ -363,7 +375,7 @@ function CommandRow({ use, communityId, serverName, variants, onFilter }: {
       </span>
       <div className='min-w-0 flex-1'>
         <div className='flex flex-wrap items-center gap-2'>
-          {(use.platform) ? <PlatformMark platform={usePlatform} ring='ring-surface'/> : null}
+          <PlatformMark platform={usePlatform} ring='ring-surface'/>
           {(linkable) ? (
             <Link to={commandVariantPath(use.command_id, {platform: usePlatform, type: use.command_type}, variants!)} className='font-mono font-medium text-white hover:text-brand-text hover:underline'>
               {label}

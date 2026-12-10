@@ -1199,6 +1199,8 @@ export function useEditorDocument(host: EditorHost, documentId: string, catalogu
         case 'lobby_deleted':
         case 'moderated':
         case 'rooms_changed':
+        case 'invite_received':
+        case 'invite_sent':
         case 'music_state':
         case 'music_tabletop':
         case 'music_sfx':

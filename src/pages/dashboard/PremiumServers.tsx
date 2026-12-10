@@ -7,6 +7,7 @@ import { useEffect, useId, useMemo, useReducer, useState } from 'react';
 import { Link } from 'react-router';
 
 import { useAuth } from '@/auth';
+import { isDiscordActivityContext } from '@/activity/context';
 import { Chip } from '@/components/ui/Chip';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DialogError } from '@/components/ui/DialogError';
@@ -29,7 +30,7 @@ import {
   usePutMePremiumServerMutation,
 } from '@/lib/api/dashboardQueries';
 import { SERVER_AI_MESSAGES_PER_SLOT } from '@/lib/credits';
-import { discordDmUrl, discordGuildUrl, formatDate, formatNumber, toDate } from '@/lib/utils';
+import { discordGuildUrl, formatDate, formatNumber, toDate } from '@/lib/utils';
 
 import { hasPremiumMax } from './premium';
 import { GuildIcon } from './servers/GuildIcon';
@@ -44,7 +45,7 @@ const LOCK_FORMAT: Intl.DateTimeFormatOptions = {month: 'short', day: 'numeric',
 
 
 function serverName(server: PremiumServer): string {
-  return server.guild?.name || translate((server.guild) ? 'pservers.unknown' : 'pservers.unknown_dm');
+  return server.community?.name || server.guild?.name || translate((server.guild) ? 'pservers.unknown' : 'pservers.unknown_dm');
 }
 
 
@@ -61,15 +62,16 @@ export function PremiumServers() {
   const [ stacking, setStacking ] = useState<PremiumServer | null>(null);
 
   const items = data?.items ?? [];
+  const inActivity = isDiscordActivityContext();
   const full = !!data && data.limit !== null && data.limit <= data.used;
-  // only Max makes a second slot on a server worth anything (more NotSoAI messages)
-  const canStack = !!data?.active && !full && hasPremiumMax(user);
+  // Max subscribers and paid Community Max Slot holders can stack slots on one community
+  const canStack = !!data?.active && !full && (data.can_stack ?? hasPremiumMax(user));
 
   const confirmRemove = () => {
     if (!removing) {
       return;
     }
-    remove.mutate(removing.server_id, {
+    remove.mutate(removing.community_id, {
       onSuccess: () => {
         toast(t((1 < removing.slots) ? 'pservers.slot_removed' : 'pservers.removed'));
         setRemoving(null);
@@ -81,7 +83,7 @@ export function PremiumServers() {
     if (!stacking) {
       return;
     }
-    stack.mutate(stacking.server_id, {
+    stack.mutate(stacking.community_id, {
       onSuccess: () => {
         toast(t('pservers.stacked', {name: serverName(stacking), count: stacking.slots + 1}));
         setStacking(null);
@@ -105,22 +107,29 @@ export function PremiumServers() {
             <Link to={`${Routes.PREMIUM}#premium-compare-servers`} className='text-brand-text hover:underline'>{t('pservers.see_what')}</Link>
           </p>
         </div>
-        {(data?.active) ? (
-          <div className='flex flex-col items-start gap-1 sm:items-end'>
-            <button
-              type='button'
-              className='btn btn-sm btn-primary'
-              disabled={full}
-              title={(full) ? t('pservers.full') : undefined}
-              onClick={() => setAdding(true)}
-            >
-              <Plus className='size-4'/>
-              {t('pservers.add')}
-            </button>
-            {/* why it's disabled, a tooltip doesn't show on touch */}
-            {(full) ? <p className='text-xs text-subtle'>{t('pservers.full')}</p> : null}
-          </div>
-        ) : null}
+        <div className='flex flex-wrap items-center gap-2'>
+          {(!inActivity) ? (
+            <Link to={`${Routes.PREMIUM}#premium-servers`} className='btn btn-sm btn-secondary'>
+              {t('pservers.buy_slots')}
+            </Link>
+          ) : null}
+          {(data?.active) ? (
+            <div className='flex flex-col items-start gap-1 sm:items-end'>
+              <button
+                type='button'
+                className='btn btn-sm btn-primary'
+                disabled={full}
+                title={(full) ? t('pservers.full') : undefined}
+                onClick={() => setAdding(true)}
+              >
+                <Plus className='size-4'/>
+                {t('pservers.add')}
+              </button>
+              {/* why it's disabled, a tooltip doesn't show on touch */}
+              {(full) ? <p className='text-xs text-subtle'>{t('pservers.full')}</p> : null}
+            </div>
+          ) : null}
+        </div>
       </div>
 
       {(isPending) ? (
@@ -149,7 +158,7 @@ export function PremiumServers() {
               <ul className='card divide-y divide-line'>
                 {items.map((server) => (
                   <ServerRow
-                    key={server.server_id}
+                    key={server.community_id}
                     server={server}
                     active={data.active}
                     // the dashboard can only add guilds, a group dm's extra slot is added with the bot
@@ -164,7 +173,7 @@ export function PremiumServers() {
       )}
 
       {(adding && data) ? (
-        <AddServerDialog taken={items.map((server) => server.server_id)} onClose={() => setAdding(false)}/>
+        <AddServerDialog taken={items.map((server) => server.community_id)} onClose={() => setAdding(false)}/>
       ) : null}
 
       {(stacking) ? (
@@ -230,7 +239,6 @@ function ServerRow({ server, active, onStack, onRemove }: {
   }, [active, removableAt]);
 
   const guildInfo = server.community ?? server.guild;
-  const displayId = server.community_id ?? server.server_id;
   const discordId = server.community?.discord_guild_id ?? server.guild?.discord_guild_id ?? server.guild?.id ?? null;
 
   return (
@@ -270,20 +278,10 @@ function ServerRow({ server, active, onStack, onRemove }: {
         </div>
         <div className='mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-subtle'>
           <ExactDate value={server.created} format={(value) => t('pservers.added', {date: formatDate(value)})}/>
-          <span className='font-mono'>{displayId}</span>
+          <span className='font-mono'>{server.community_id}</span>
           {(discordId) ? (
             <a
               href={discordGuildUrl(discordId)}
-              target='_blank'
-              rel='noopener noreferrer'
-              className='inline-flex items-center gap-1 text-code hover:underline'
-            >
-              {t('common.open_discord')}
-              <ExternalLink aria-hidden className='size-3'/>
-            </a>
-          ) : (!server.community && !server.guild && /^\d{15,21}$/.test(server.server_id)) ? (
-            <a
-              href={discordDmUrl(server.server_id)}
               target='_blank'
               rel='noopener noreferrer'
               className='inline-flex items-center gap-1 text-code hover:underline'
@@ -335,12 +333,12 @@ function AddServerDialog({ taken, onClose }: {taken: Array<string>, onClose: () 
   const available = useMemo(() => {
     const search = query.trim().toLowerCase();
     return (guilds.data ?? [])
-      .filter((guild) => !taken.includes(guild.id))
+      .filter((guild) => !taken.includes(guild.community_id ?? guild.id))
       .filter((guild) => !search || guild.name.toLowerCase().includes(search) || guild.id === search);
   }, [guilds.data, taken, query]);
 
   const add = (guild: UserGuildSummary) => {
-    put.mutate(guild.id, {
+    put.mutate(guild.community_id ?? guild.id, {
       onSuccess: () => {
         toast(t('pservers.given', {name: guild.name}));
         onClose();
@@ -393,7 +391,7 @@ function AddServerDialog({ taken, onClose }: {taken: Array<string>, onClose: () 
                         disabled={put.isPending}
                         onClick={() => add(guild)}
                       >
-                        {(put.isPending && put.variables === guild.id) ? <Spinner className='size-4'/> : null}
+                        {(put.isPending && put.variables === (guild.community_id ?? guild.id)) ? <Spinner className='size-4'/> : null}
                         {t('pservers.give')}
                       </button>
                     </li>

@@ -214,6 +214,7 @@ export interface DiscordContext {
 
 export interface ActivityVoiceParticipant {
   user_id: string,
+  discord_id?: string | null,
   username: string,
   global_name: string | null,
   avatar: string | null,

@@ -872,7 +872,7 @@ export function createCommandUses(): Array<MeCommandUse> {
       command_name: name,
       command_type: type,
       guild_id: guildId,
-      ...(platform ? {platform} : {}),
+      platform: platform ?? 'discord',
       result: results[(i * 3) % results.length],
       // denser towards now
       timestamp: new Date(first + (Date.now() - first) * Math.sqrt(i / 259)).toISOString(),
@@ -897,11 +897,13 @@ export function createReminders(): Array<Reminder> {
     const start = Date.now() + hours * hour;
     return {
       channel_id: (guildId) ? (1200000000000000000n + BigInt(i)).toString() : mockUser.channel_id,
+      community_id: guildId,
       content,
-      guild_id: guildId,
+      discord_guild_id: guildId ? String(BigInt(guildId) + 1000n) : null,
       id: (1320000000000000000n + BigInt(i) * 4194304n).toString(),
       is_all_day: isAllDay,
       message_id: (i % 2 === 0) ? (1330000000000000000n + BigInt(i)).toString() : null,
+      platform: 'discord',
       position: i + 1,
       timestamp_end: (length) ? new Date(start + length * hour).toISOString() : null,
       timestamp_start: new Date(start).toISOString(),
@@ -923,8 +925,8 @@ export function createLLMMemories(): Array<LLMMemory> {
   return rows.map(([ daysAgo, content, guildId ], i) => ({
     content,
     created: new Date(Date.now() - daysAgo * day).toISOString(),
-    guild: (guildId) ? {icon: null, id: guildId, name: 'Cool Gamers Club'} : null,
-    guild_id: guildId,
+    community: (guildId) ? {icon: null, icon_url: null, id: guildId, name: 'Cool Gamers Club'} : null,
+    community_id: guildId,
     id: (1340000000000000000n + BigInt(i) * 4194304n).toString(),
   }));
 }
@@ -998,7 +1000,7 @@ export function createCreditTransactions(users: Array<AdminUser>): Array<AdminCr
     transactions.push({
       amount, created: new Date(now - hoursAgo * hour).toISOString(), entitlement_id: entitlementId, id: String(id),
       // `reversed_by_id` is worked out by the mock route from the rows that point back at a grant
-      reversed_by_id: null, reverses_id: reversesId, server_id: serverId, type, user: ref(user), user_id: user.id,
+      reversed_by_id: null, reverses_id: reversesId, community_id: serverId, type, user: ref(user), user_id: user.id,
     });
     return String(id);
   };
@@ -1024,18 +1026,18 @@ export function createCreditTransactions(users: Array<AdminUser>): Array<AdminCr
 }
 
 
-export function createEntitlements(users: Array<AdminUser>): Array<AdminEntitlement> {
+export function createEntitlements(users: Array<AdminUser>, communityId: string): Array<AdminEntitlement> {
   const day = 24 * 3600000;
   const now = Date.now();
   const ref = (user: {avatar: string | null, discriminator: string, id: string, username: string}) => {
     return {avatar: user.avatar, discriminator: user.discriminator, id: user.id, username: user.username};
   };
-  const base = {consumed: false, deleted: false, granted_by: null, guild_id: null, type: 1};
+  const base = {community_id: null, consumed: false, deleted: false, granted_by: null, type: 1};
   const iso = (offset: number) => new Date(now + offset).toISOString();
 
   const entitlements: Array<AdminEntitlement> = [
     {
-      ...base, active: true, created_at: iso(-40 * day), ends_at: iso(20 * day), external_id: '1350000000000000101',
+      ...base, active: true, community_id: communityId, created_at: iso(-40 * day), ends_at: iso(20 * day), external_id: '1350000000000000101',
       id: '1350000000000000901', premium_type: 3, provider: 'discord', sku_id: PREMIUM_SKUS[3], starts_at: iso(-40 * day),
       updated_at: iso(-10 * day), user: ref(mockUser),
     },
@@ -1060,6 +1062,7 @@ export function createEntitlements(users: Array<AdminUser>): Array<AdminEntitlem
     entitlements.push({
       ...base,
       active: kind === 0 || kind === 3,
+      community_id: (i === 0) ? communityId : null,
       created_at: new Date(started).toISOString(),
       deleted: kind === 2,
       ends_at: (manual || kind === 3) ? null : (kind === 1) ? iso(-(i + 1) * day) : new Date(started + 30 * day + (i + 3) * 9 * day).toISOString(),
@@ -1071,7 +1074,7 @@ export function createEntitlements(users: Array<AdminUser>): Array<AdminEntitlem
       sku_id: PREMIUM_SKUS[premiumType],
       starts_at: (manual) ? null : new Date(started).toISOString(),
       updated_at: new Date(started).toISOString(),
-      user: ref(user),
+      user: (i === 0) ? null : ref(user),
     });
   }
   return entitlements;

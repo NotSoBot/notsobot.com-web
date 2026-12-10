@@ -45,6 +45,7 @@ import type {
   Application,
   ApplicationsPage,
   ApplicationWithToken,
+  BillingCheckoutRequest,
   ContentFlag,
   ContentFlagAutoReviewFilter,
   ContentFlagMatches,
@@ -849,6 +850,30 @@ export function useMeEntitlementsQuery() {
   return useQuery({
     queryKey: queryKeys.meEntitlements(token),
     queryFn: ({ signal }) => api.fetchMeEntitlements(signal),
+  });
+}
+
+
+export function useMeBillingQuery(enabled = true) {
+  const { token } = useAuth();
+  return useQuery({
+    queryKey: queryKeys.meBilling(token),
+    queryFn: ({ signal }) => api.fetchMeBilling(signal),
+    enabled: !!token && enabled,
+  });
+}
+
+
+export function useBillingCheckoutMutation() {
+  return useMutation({
+    mutationFn: (body: BillingCheckoutRequest) => api.createBillingCheckout(body),
+  });
+}
+
+
+export function useBillingPortalMutation() {
+  return useMutation({
+    mutationFn: (returnUrl: string) => api.createBillingPortal(returnUrl),
   });
 }
 
@@ -2016,7 +2041,8 @@ export function useControlTabletopMusicMutation(guildId: string) {
   const queryClient = useQueryClient();
   const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
   return useMutation({
-    mutationFn: (body: {action: 'set' | 'pause' | 'resume' | 'stop' | 'volume' | 'add' | 'remove' | 'next' | 'shuffle', asset?: AudioAssetRef, assets?: Array<AudioAssetRef>, volume?: number, loop?: boolean, shuffle?: boolean}) => api.controlTabletopMusic(scope, guildId, body),
+    scope: {id: `tabletop-music:${scope}:${guildId}`},
+    mutationFn: (body: {action: 'set' | 'pause' | 'resume' | 'stop' | 'volume' | 'intensity' | 'add' | 'remove' | 'next' | 'shuffle', asset?: AudioAssetRef, assets?: Array<AudioAssetRef>, volume?: number, intensity?: number, loop?: boolean, shuffle?: boolean}) => api.controlTabletopMusic(scope, guildId, body),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({queryKey: tabletopKey});
       queryClient.setQueryData<GuildTabletop>(tabletopKey, data);

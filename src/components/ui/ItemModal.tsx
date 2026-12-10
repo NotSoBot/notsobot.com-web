@@ -386,16 +386,17 @@ export function AdminTagModal({ labelledBy, previousId, nextId, onNavigate, onCl
 
 // `ModalFooter` for `AdminTagModal`, whose Previous / Next go through the modal so they slide too. With `children` (the
 // item's actions) they go between the two and the footer stays at the bottom of the window while scrolling.
-export function AdminModalFooter({ previousId, nextId, onNavigate, children }: {
+export function AdminModalFooter({ previousId, nextId, onNavigate, description, children }: {
   previousId: string | null,
   nextId: string | null,
   onNavigate: (id: string) => void,
+  description?: ReactNode,
   children?: ReactNode,
 }) {
   const navigation = useContext(SlideNavigation);
   const held = !!navigation?.held;
   return (
-    <ModalFooter previousId={(held) ? null : previousId} nextId={(held) ? null : nextId} onNavigate={navigation?.slide ?? onNavigate}>
+    <ModalFooter previousId={(held) ? null : previousId} nextId={(held) ? null : nextId} onNavigate={navigation?.slide ?? onNavigate} description={description}>
       {children}
     </ModalFooter>
   );

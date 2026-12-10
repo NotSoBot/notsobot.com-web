@@ -104,7 +104,7 @@ export function AIMemoryPage() {
         <>
           {/* the global ones have their own limit, and each server has its own on top. Shown with none saved too */}
           <p className='mb-3 text-sm text-subtle'>
-            {t('memory.count', {used: formatNumber(items.filter((memory) => !memory.guild_id).length), limit: formatNumber(data.limits.global), server: formatNumber(data.limits.server)})}
+            {t('memory.count', {used: formatNumber(items.filter((memory) => !memory.community_id).length), limit: formatNumber(data.limits.global), server: formatNumber(data.limits.server)})}
           </p>
           {(!items.length) ? (
             <EmptyState icon={<Brain className='size-10'/>} title={t('memory.empty')}>
@@ -177,8 +177,8 @@ function MemoryRow({ memory, onEdit, onDelete }: {
       <div className='min-w-0 flex-1'>
         <p className='whitespace-pre-wrap break-words text-fg'>{memory.content}</p>
         <div className='mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-subtle'>
-          {(memory.guild_id) ? (
-            <Chip tone='brand' title={t('memory.server_title')}>{t('memory.only_in', {server: memory.guild?.name ?? t('memory.a_server')})}</Chip>
+          {(memory.community_id) ? (
+            <Chip tone='brand' title={t('memory.server_title')}>{t('memory.only_in', {server: memory.community?.name ?? t('memory.a_server')})}</Chip>
           ) : (
             <Chip title={t('memory.everywhere_title')}>{t('memory.everywhere')}</Chip>
           )}

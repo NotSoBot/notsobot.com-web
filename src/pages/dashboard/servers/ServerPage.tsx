@@ -142,7 +142,7 @@ function ServerLayout({ guild, setDirty }: {guild: UserGuild, setDirty: ServerOu
 
   return (
     <>
-      <header className='mb-4 flex min-w-0 items-start gap-3'>
+      <header className='mb-4 flex min-w-0 items-start gap-3 max-lg:has-[+div_[data-tabletop-deck]]:hidden'>
         <GuildIcon guild={guild} size={48} className='size-12 shrink-0 text-sm'/>
         <div className='min-w-0 flex-1'>
           <div className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'>

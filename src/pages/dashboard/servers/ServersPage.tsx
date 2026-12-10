@@ -220,7 +220,7 @@ function ServerCard({ guild, pinned, onTogglePin }: {guild: UserGuildSummary, pi
       <div className='min-w-0 flex-1'>
         <Link
           to={dashboardServerPath(guild.id)}
-          className='line-clamp-2 font-medium break-words text-white after:absolute after:inset-0 after:rounded-lg'
+          className='block truncate font-medium text-white after:absolute after:inset-0 after:rounded-lg'
           title={guild.name}
         >
           {guild.name}
@@ -268,7 +268,7 @@ function AddServerCard({ guild }: {guild: UserGuildSummary}) {
           <PlatformMark platform='discord' className='absolute -right-1.5 -bottom-1.5' ring='ring-bg'/>
         </span>
         <div className='min-w-0 flex-1'>
-          <span className='line-clamp-2 font-medium break-words text-white' title={guild.name}>{guild.name}</span>
+          <span className='block truncate font-medium text-white' title={guild.name}>{guild.name}</span>
           <div className='mt-0.5 text-xs text-subtle'>{t((guild.owner) ? 'dash.role.owner' : 'dash.role.manager')}</div>
         </div>
         <span className='inline-flex shrink-0 items-center gap-1.5 rounded-md bg-surface-3 px-2.5 py-1.5 text-xs font-semibold text-fg transition-colors group-hover:bg-cta group-hover:text-cta-ink'>
@@ -297,7 +297,7 @@ function AddTelegramCard({ url }: {url: string}) {
           <PlatformMark platform='telegram' className='size-7' ring='ring-transparent'/>
         </span>
         <div className='min-w-0 flex-1'>
-          <span className='font-medium text-white'>{t('servers.add_telegram')}</span>
+          <span className='block truncate font-medium text-white'>{t('servers.add_telegram')}</span>
           <div className='mt-0.5 text-xs text-subtle'>{t('servers.add_telegram_hint')}</div>
         </div>
         <span className='inline-flex shrink-0 items-center gap-1.5 rounded-md bg-surface-3 px-2.5 py-1.5 text-xs font-semibold text-fg transition-colors group-hover:bg-telegram group-hover:text-cta-ink'>

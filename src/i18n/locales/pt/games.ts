@@ -367,6 +367,7 @@ export const Games: Record<keyof typeof English, string> = {
   'andarbahar.title': 'Andar Bahar',
   'letterHeap.title': 'Monte de letras',
   'crossings.title': 'Cruzadas',
+  'backgammon.title': 'Gamão',
   'games.retro.title': 'Retro',
 
   // Letter Trail (src/activity-games/LetterTrail.tsx)

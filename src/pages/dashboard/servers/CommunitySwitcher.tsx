@@ -65,11 +65,19 @@ export function CommunitySwitcher({ guild }: {guild: Pick<UserGuild, 'id' | 'nam
       }
     };
     const onViewport = () => close(false);
+    const onScroll = (event: Event) => {
+      if (popoverRef.current?.contains(event.target as Node)) {
+        return;
+      }
+      close(false);
+    };
     document.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('resize', onViewport);
+    window.addEventListener('scroll', onScroll, {capture: true, passive: true});
     return () => {
       document.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('resize', onViewport);
+      window.removeEventListener('scroll', onScroll, {capture: true});
     };
   }, [open]);
 
@@ -79,7 +87,7 @@ export function CommunitySwitcher({ guild }: {guild: Pick<UserGuild, 'id' | 'nam
       return;
     }
     const root = popoverRef.current;
-    const target = root?.querySelector<HTMLElement>('[aria-selected="true"] button') ?? root?.querySelector<HTMLElement>('input, [role="option"] button');
+    const target = root?.querySelector<HTMLElement>('[role="option"][aria-selected="true"]') ?? root?.querySelector<HTMLElement>('input, [role="option"], a[href]');
     target?.focus();
   }, [open]);
 
@@ -106,12 +114,22 @@ export function CommunitySwitcher({ guild }: {guild: Pick<UserGuild, 'id' | 'nam
       close(true);
       return;
     }
+    if (event.key === 'Tab') {
+      const stops = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('input, [role="option"], a[href]'));
+      const index = stops.indexOf(document.activeElement as HTMLElement);
+      const leavingStart = event.shiftKey && index <= 0;
+      const leavingEnd = !event.shiftKey && (index === -1 || index >= stops.length - 1);
+      if (leavingStart || leavingEnd) {
+        close(false);
+      }
+      return;
+    }
     const step = (event.key === 'ArrowDown') ? 1 : (event.key === 'ArrowUp') ? -1 : 0;
     if (!step) {
       return;
     }
     event.preventDefault();
-    const stops = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('input, [role="option"] button, a[href]'));
+    const stops = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('input, [role="option"], a[href]'));
     const index = stops.indexOf(document.activeElement as HTMLElement);
     stops[Math.min(Math.max(index + step, 0), stops.length - 1)]?.focus();
   };
@@ -144,6 +162,12 @@ export function CommunitySwitcher({ guild }: {guild: Pick<UserGuild, 'id' | 'nam
         <div
           ref={popoverRef}
           onKeyDown={onKeyDown}
+          onBlur={(event) => {
+            const next = event.relatedTarget as Node | null;
+            if (next && !popoverRef.current?.contains(next) && !buttonRef.current?.contains(next)) {
+              close(false);
+            }
+          }}
           style={{top: rect.bottom + 4, left, width}}
           className='fixed z-50 flex max-h-[min(26rem,calc(100dvh-8rem))] flex-col overflow-hidden rounded-lg border border-line-strong bg-surface shadow-[0_12px_32px_rgba(0,0,0,0.5)]'
         >
@@ -160,11 +184,14 @@ export function CommunitySwitcher({ guild }: {guild: Pick<UserGuild, 'id' | 'nam
               />
             </div>
           ) : null}
-          <ul role='listbox' aria-label={t('switcher.label')} className='min-h-0 flex-1 overflow-y-auto p-1'>
-            {shown.map((item) => (
-              <li key={item.id} role='option' aria-selected={item.id === guild.id}>
+          {(shown.length) ? (
+            <div role='listbox' aria-label={t('switcher.label')} className='min-h-0 flex-1 overflow-y-auto p-1'>
+              {shown.map((item) => (
                 <button
+                  key={item.id}
                   type='button'
+                  role='option'
+                  aria-selected={item.id === guild.id}
                   onClick={() => choose(item)}
                   className={cn(
                     'flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-2 text-left text-sm max-lg:min-h-11',
@@ -176,10 +203,11 @@ export function CommunitySwitcher({ guild }: {guild: Pick<UserGuild, 'id' | 'nam
                   <PlatformMarkStack platforms={communityPlatforms(item)} ring={(item.id === guild.id) ? 'ring-surface-3' : 'ring-surface'}/>
                   {(item.id === guild.id) ? <Check aria-hidden className='size-4 shrink-0 text-brand-text'/> : null}
                 </button>
-              </li>
-            ))}
-            {(!shown.length) ? <li className='px-3 py-4 text-center text-sm text-muted'>{t('servers.empty_search')}</li> : null}
-          </ul>
+              ))}
+            </div>
+          ) : (
+            <div role='status' className='px-3 py-4 text-center text-sm text-muted'>{t('servers.empty_search')}</div>
+          )}
           <Link
             to={Routes.DASHBOARD_COMMUNITIES}
             onClick={() => close(false)}

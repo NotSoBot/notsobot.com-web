@@ -1,24 +1,28 @@
 // The user's premium tier, the servers they gave it to, and the entitlements behind it (Discord subscriptions and
 // grants from staff). Subscriptions are bought, renewed and cancelled in Discord.
 
-import { Coins } from 'lucide-react';
-import { useMemo } from 'react';
-import { Link } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { AlertTriangle, CheckCircle2, Coins, ExternalLink, Layers } from 'lucide-react';
+import { useEffect, useMemo } from 'react';
+import { Link, useLocation } from 'react-router';
 
 import { useAuth } from '@/auth';
+import { isDiscordActivityContext } from '@/activity/context';
 import { currentShell } from '@/activity/shell';
 import { Chip } from '@/components/ui/Chip';
 import { NotSoPremiumIcon, NotSoPremiumNavIcon, PREMIUM_PILL_STYLES, premiumTierFromUser } from '@/components/ui/PremiumBadge';
+import { useToast } from '@/components/ui/Toast';
 import { ExactDate } from '@/components/ui/Tooltip';
 import { Routes, Urls } from '@/config';
 import { useI18n } from '@/i18n';
 import { AnalyticsEvents, trackEvent } from '@/lib/analytics';
-import { CreditTransactionTypes, EntitlementProviders, UserPremiumTypes, type CreditBalance, type CreditTransaction, type Entitlement } from '@/lib/api';
-import { errorMessage, useMeCreditsQuery, useMeEntitlementsQuery, useMeGuildsQuery } from '@/lib/api/dashboardQueries';
-import { CREDITS_PER_TTS_BYTE } from '@/lib/credits';
+import { CreditTransactionTypes, EntitlementProviders, UserPremiumTypes, type CreditBalance, type CreditTransaction, type Entitlement, type MeBilling } from '@/lib/api';
+import { errorMessage, useBillingPortalMutation, useMeBillingQuery, useMeCreditsQuery, useMeEntitlementsQuery, useMeGuildsQuery } from '@/lib/api/dashboardQueries';
+import { queryKeys } from '@/lib/api/queries';
+import { COMMUNITY_MAX_SLOT_SKU, CREDITS_PER_TTS_BYTE, formatUsd } from '@/lib/credits';
 import { cn, formatNumber, toDate } from '@/lib/utils';
 
-import { entitlementStatus, entitlementTierLabel, premiumLabel } from './premium';
+import { entitlementProviderLabel, entitlementStatus, entitlementTierLabel, premiumLabel } from './premium';
 import { MyLimitsCard } from './LimitsSummary';
 import { PremiumServers } from './PremiumServers';
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from './ui';
@@ -33,11 +37,44 @@ function useGuildNames(): Map<string, string> {
 
 
 export function PremiumPage() {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const { t, rich } = useI18n();
+  const toast = useToast();
+  const location = useLocation();
+  const queryClient = useQueryClient();
+  const inActivity = isDiscordActivityContext();
   const { data, isPending, error, isRefetching, refetch } = useMeEntitlementsQuery();
+  const { data: billing } = useMeBillingQuery(!inActivity);
+  const portal = useBillingPortalMutation();
   const guildNames = useGuildNames();
   const items = data?.items ?? [];
+
+  const checkoutState = useMemo(() => new URLSearchParams(location.search).get('checkout'), [location.search]);
+
+  useEffect(() => {
+    if (checkoutState === 'success') {
+      void Promise.all([
+        queryClient.invalidateQueries({queryKey: queryKeys.me(token)}),
+        queryClient.invalidateQueries({queryKey: queryKeys.meEntitlements(token)}),
+        queryClient.invalidateQueries({queryKey: queryKeys.meBilling(token)}),
+        queryClient.invalidateQueries({queryKey: queryKeys.meCredits(token)}),
+        queryClient.invalidateQueries({queryKey: queryKeys.mePremiumServers(token)}),
+      ]);
+    }
+  }, [checkoutState, queryClient, token]);
+
+  const openPortal = () => {
+    portal.mutate(window.location.href, {
+      onSuccess: (res) => {
+        if (res.url) {
+          window.location.assign(res.url);
+        }
+      },
+      onError: (err) => {
+        toast(errorMessage(err, t('dpremium.portal_error')));
+      },
+    });
+  };
 
   if (!user) {
     return null;
@@ -54,7 +91,53 @@ export function PremiumPage() {
         </Link>
       </DashboardHeader>
 
-      <CurrentTier premiumType={user.premium_type} items={(data) ? items : null}/>
+      {(checkoutState === 'success') ? (
+        <div className='mb-4 flex items-center gap-3 rounded-lg border border-success/40 bg-success/10 px-4 py-3 text-sm text-fg'>
+          <CheckCircle2 className='size-5 shrink-0 text-success-text' aria-hidden/>
+          <span>{t('dpremium.checkout_success')}</span>
+        </div>
+      ) : (checkoutState === 'cancel') ? (
+        <div className='mb-4 rounded-lg border border-line bg-surface-2 px-4 py-3 text-sm text-muted'>
+          {t('dpremium.checkout_cancel')}
+        </div>
+      ) : null}
+
+      {(billing?.overlap_notice) ? (
+        <div className='mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm'>
+          <div className='flex min-w-0 items-start gap-3'>
+            <AlertTriangle className='mt-0.5 size-5 shrink-0 text-warning-text' aria-hidden/>
+            <div className='min-w-0'>
+              <div className='font-semibold text-white'>{t('dpremium.overlap_title')}</div>
+              <p className='mt-0.5 text-fg'>{t('dpremium.overlap_description')}</p>
+              {(0 < billing.overlap_notice.credit_cents) ? (
+                <p className='mt-0.5 text-xs text-warning-text'>
+                  {t('dpremium.overlap_credit', {amount: formatUsd(billing.overlap_notice.credit_cents)})}
+                </p>
+              ) : null}
+            </div>
+          </div>
+          {(!inActivity && billing.has_stripe_customer) ? (
+            <button
+              type='button'
+              className='btn btn-sm btn-secondary shrink-0'
+              disabled={portal.isPending}
+              onClick={openPortal}
+            >
+              {t('dpremium.manage_billing')}
+              <ExternalLink className='size-3.5' aria-hidden/>
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      <CurrentTier
+        premiumType={user.premium_type}
+        items={(data) ? items : null}
+        billing={billing}
+        inActivity={inActivity}
+        portalPending={portal.isPending}
+        onOpenPortal={openPortal}
+      />
 
       <CreditsCard/>
 
@@ -99,7 +182,21 @@ export function PremiumPage() {
 }
 
 
-function CurrentTier({ premiumType, items }: {premiumType: number, items: Array<Entitlement> | null}) {
+function CurrentTier({
+  premiumType,
+  items,
+  billing,
+  inActivity,
+  portalPending,
+  onOpenPortal,
+}: {
+  premiumType: number,
+  items: Array<Entitlement> | null,
+  billing: MeBilling | undefined,
+  inActivity: boolean,
+  portalPending: boolean,
+  onOpenPortal: () => void,
+}) {
   const { t, plural } = useI18n();
   const premium = premiumType !== UserPremiumTypes.NONE;
   const tier = premiumTierFromUser({premium_type: premiumType, flags: 0});
@@ -132,28 +229,42 @@ function CurrentTier({ premiumType, items }: {premiumType: number, items: Array<
         </div>
         {(detail) ? <div className='mt-0.5 text-sm text-subtle'>{detail}</div> : null}
       </div>
-      {(!premium) ? (
-        // without premium the plans and the store are the next step, so they're here and not only at the bottom of the page
-        <div className='flex basis-full flex-wrap gap-2 sm:basis-auto'>
-          <Link to={Routes.PREMIUM} className='btn btn-sm btn-secondary'>{t('dpremium.see_plans')}</Link>
-          <a
-            href={Urls.DISCORD_STORE}
-            target='_blank'
-            rel='noreferrer'
-            className='btn btn-sm btn-primary'
-            onClick={(event) => {
-              trackEvent(AnalyticsEvents.STORE_CLICK, {item: 'store', place: 'dash-premium'});
-              const picker = currentShell()?.openPremiumPicker;
-              if (picker) {
-                event.preventDefault();
-                picker('dashboard_premium');
-              }
-            }}
+      <div className='flex basis-full flex-wrap gap-2 sm:basis-auto'>
+        {(!inActivity && billing?.has_stripe_customer) ? (
+          <button
+            type='button'
+            className='btn btn-sm btn-secondary'
+            disabled={portalPending}
+            onClick={onOpenPortal}
           >
-            {t('premium.how.open_store')}
-          </a>
-        </div>
-      ) : null}
+            {t('dpremium.manage_billing')}
+            <ExternalLink className='size-3.5' aria-hidden/>
+          </button>
+        ) : null}
+        {(!premium) ? (
+          <>
+            <Link to={Routes.PREMIUM} className='btn btn-sm btn-secondary'>{t('dpremium.see_plans')}</Link>
+            {(inActivity) ? (
+              <a
+                href={Urls.DISCORD_STORE}
+                target='_blank'
+                rel='noreferrer'
+                className='btn btn-sm btn-primary'
+                onClick={(event) => {
+                  trackEvent(AnalyticsEvents.STORE_CLICK, {item: 'store', place: 'dash-premium'});
+                  const picker = currentShell()?.openPremiumPicker;
+                  if (picker) {
+                    event.preventDefault();
+                    picker('dashboard_premium');
+                  }
+                }}
+              >
+                {t('premium.how.open_store')}
+              </a>
+            ) : null}
+          </>
+        ) : null}
+      </div>
     </section>
   );
 }
@@ -247,25 +358,25 @@ function CreditTransactionRow({ transaction, guildNames }: {transaction: CreditT
   const { t } = useI18n();
   const amount = formatNumber(Math.abs(transaction.amount));
   // the server by name when it's one of theirs (its id then goes small after the line), by id otherwise
-  const serverName = (transaction.server_id) ? guildNames.get(transaction.server_id) : undefined;
+  const serverName = (transaction.community_id) ? guildNames.get(transaction.community_id) : undefined;
   let text: string;
   if (transaction.type === CreditTransactionTypes.REFILL) {
     text = t('dcredits.type.refill', {amount});
   } else if (transaction.type === CreditTransactionTypes.GIVE) {
-    text = (serverName) ? t('dcredits.type.give_named', {amount, server: serverName}) : t('dcredits.type.give', {amount, server: transaction.server_id ?? ''});
+    text = (serverName) ? t('dcredits.type.give_named', {amount, server: serverName}) : t('dcredits.type.give', {amount, server: transaction.community_id ?? ''});
   } else if (transaction.type === CreditTransactionTypes.GRANT) {
     text = t((transaction.amount < 0) ? 'dcredits.type.grant_taken' : 'dcredits.type.grant', {amount});
   } else if (serverName) {
     text = t('dcredits.type.revoke_server_named', {amount, server: serverName});
   } else {
-    text = (transaction.server_id) ? t('dcredits.type.revoke_server', {amount, server: transaction.server_id}) : t('dcredits.type.revoke', {amount});
+    text = (transaction.community_id) ? t('dcredits.type.revoke_server', {amount, server: transaction.community_id}) : t('dcredits.type.revoke', {amount});
   }
   const named = !!serverName && (transaction.type === CreditTransactionTypes.GIVE || transaction.type === CreditTransactionTypes.REVOKE);
   return (
     <li className='flex items-center justify-between gap-3 py-2'>
       <span className={cn('min-w-0', (transaction.type === CreditTransactionTypes.REVOKE || transaction.amount < 0) ? 'text-[#ff8a8c]' : 'text-fg')}>
         {text}
-        {(named) ? <span className='ml-2 font-mono text-xs text-subtle'>{transaction.server_id}</span> : null}
+        {(named) ? <span className='ml-2 font-mono text-xs text-subtle'>{transaction.community_id}</span> : null}
       </span>
       <span className='shrink-0 text-xs text-subtle'>
         <DateLabel label='' value={transaction.created}/>
@@ -282,12 +393,20 @@ function DateLabel({ label, value }: {label: string, value: string | number}) {
 
 function EntitlementRow({ entitlement, guildNames }: {entitlement: Entitlement, guildNames: Map<string, string>}) {
   const { t, rich } = useI18n();
-  const serverName = (entitlement.guild_id) ? guildNames.get(entitlement.guild_id) : undefined;
+  const serverName = entitlement.community_id ? guildNames.get(entitlement.community_id) : undefined;
   const status = entitlementStatus(entitlement);
   const discord = entitlement.provider === EntitlementProviders.DISCORD;
+  const isSlot = entitlement.sku_id === COMMUNITY_MAX_SLOT_SKU;
   const started = entitlement.starts_at ?? entitlement.created_at;
   const ended = entitlement.ends_at !== null && toDate(entitlement.ends_at).getTime() < Date.now();
   const entTier = (entitlement.premium_type !== null) ? premiumTierFromUser({premium_type: entitlement.premium_type, flags: 0}) : null;
+  const providerChip = (entitlement.provider === EntitlementProviders.MANUAL)
+    ? t('dpremium.staff')
+    : (entitlement.provider === EntitlementProviders.DISCORD)
+      ? t('dpremium.discord')
+      : (entitlement.provider === EntitlementProviders.STRIPE)
+        ? t('dpremium.stripe')
+        : entitlementProviderLabel(entitlement.provider);
 
   return (
     <li className='flex items-start gap-3 px-4 py-3'>
@@ -298,7 +417,9 @@ function EntitlementRow({ entitlement, guildNames }: {entitlement: Entitlement, 
           (entitlement.active && entTier) ? PREMIUM_PILL_STYLES[entTier] : (entitlement.active) ? 'bg-code/15 text-code' : 'bg-surface-3 text-subtle',
         )}
       >
-        {(entitlement.premium_type === null) ? (
+        {(isSlot) ? (
+          <Layers className='size-5'/>
+        ) : (entitlement.premium_type === null) ? (
           <Coins className='size-5'/>
         ) : (entitlement.active && entTier) ? (
           <NotSoPremiumIcon tier={entTier} className='size-5'/>
@@ -310,21 +431,21 @@ function EntitlementRow({ entitlement, guildNames }: {entitlement: Entitlement, 
         <div className='flex flex-wrap items-center gap-2'>
           <span className='font-medium text-white'>{entitlementTierLabel(entitlement)}</span>
           <Chip tone={status.tone}>{status.label}</Chip>
-          <Chip>{t((discord) ? 'dpremium.discord' : 'dpremium.staff')}</Chip>
+          <Chip>{providerChip}</Chip>
         </div>
         <div className='mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-subtle'>
           {(started !== null) ? <DateLabel label={t('dpremium.started')} value={started}/> : null}
           {(entitlement.ends_at !== null) ? (
-            <DateLabel label={t((ended) ? 'dpremium.ended' : (discord) ? 'dpremium.period_ends' : 'dpremium.ends')} value={entitlement.ends_at}/>
+            <DateLabel label={t((ended) ? 'dpremium.ended' : (discord || entitlement.provider === EntitlementProviders.STRIPE) ? 'dpremium.period_ends' : 'dpremium.ends')} value={entitlement.ends_at}/>
           ) : (entitlement.active) ? (
             <span>{t('dpremium.no_end')}</span>
           ) : null}
           {/* the server by name when it's one of theirs, its id small after it */}
-          {(entitlement.guild_id) ? (
+          {(entitlement.community_id) ? (
             <span>
               {/* the name goes in as an element, not into the string: a `<b>` of its own would be read as markup */}
-              {rich('dpremium.server', {b: () => <span className={(serverName) ? 'text-fg' : 'font-mono'}>{serverName ?? entitlement.guild_id}</span>})}
-              {(serverName) ? <span className='ml-1.5 font-mono text-[11px]'>{entitlement.guild_id}</span> : null}
+              {rich('dpremium.server', {b: () => <span className={(serverName) ? 'text-fg' : 'font-mono'}>{serverName ?? entitlement.community_id}</span>})}
+              {(serverName) ? <span className='ml-1.5 font-mono text-[11px]'>{entitlement.community_id}</span> : null}
             </span>
           ) : null}
           <span className='font-mono' title={t('dpremium.entitlement_id')}>#{entitlement.id}</span>

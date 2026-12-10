@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 
-import { subscribeActivityMusicEvent } from '@/activity-games/voiceMusic';
+import { matchesMusicCommunity, subscribeActivityMusicEvent } from '@/activity-games/voiceMusic';
 import { useAuth } from '@/auth/AuthContext';
 import { Segmented } from '@/components/ui/Segmented';
 import { usePublishPipStatus } from '@/activity/pip';
@@ -77,7 +77,7 @@ export function ServerMusicPage() {
 
   useEffect(() => {
     return subscribeActivityMusicEvent((event) => {
-      if (event.guild_id && event.guild_id !== guild.id) {
+      if (!matchesMusicCommunity(event, guild.id, guild.discord_guild_id)) {
         return;
       }
       if (event.t === 'music_state') {
@@ -87,7 +87,7 @@ export function ServerMusicPage() {
         void queryClient.invalidateQueries({queryKey: queryKeys.guildMusic(token, scope, guild.id)});
       }
     });
-  }, [guild.id, queryClient, scope, token]);
+  }, [guild.id, guild.discord_guild_id, queryClient, scope, token]);
 
   return (
     <>

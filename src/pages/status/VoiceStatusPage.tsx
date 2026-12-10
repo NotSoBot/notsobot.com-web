@@ -1,4 +1,4 @@
-// The voice nodes (notsobot.voice) that play music, from `GET /info/voice`: enabled ones, and disabled ones while they
+// The voice nodes (notsobot.voice) that play music, from `GET /platforms/discord/info/voice`: enabled ones, and disabled ones while they
 // still have players. Their urls and why one couldn't be reached stay on the owner page
 
 import { InfoTip } from '@/components/ui/Tooltip';
@@ -8,7 +8,7 @@ import { useInfoVoiceQuery } from '@/lib/api/queries';
 import { cn, formatMemory, formatNumber, formatUptime } from '@/lib/utils';
 
 import { pollState } from './pollState';
-import { StatTile, StatusSwitcher } from './statusUi';
+import { StatTile } from './statusUi';
 
 
 type NodeStatus = 'online' | 'draining' | 'offline';
@@ -20,63 +20,54 @@ const NODE_STATUS_STYLES: Record<NodeStatus, {dot: string, text: string}> = {
   offline: {dot: 'bg-danger', text: 'text-danger-text'},
 };
 
-const LEGEND_ORDER: Array<NodeStatus> = ['online', 'draining', 'offline'];
-
-
 function nodeStatus(node: InfoVoiceNode): NodeStatus {
   return (!node.stats) ? 'offline' : (node.enabled) ? 'online' : 'draining';
 }
 
 
 export function VoiceStatusPage() {
-  const { t } = useI18n();
+  const { t, rich } = useI18n();
   const { data, isPending, isError } = useInfoVoiceQuery();
   const nodes = data?.nodes ?? [];
 
-  const totals = (data) ? nodes.reduce((total, node) => ({
-    effects_paused: total.effects_paused + (node.stats?.effects_paused ?? 0),
-    effects_playing: total.effects_playing + (node.stats?.effects_playing ?? 0),
-    online: total.online + ((node.stats) ? 1 : 0),
-    paused: total.paused + (node.stats?.paused ?? 0),
-    players: total.players + (node.stats?.players ?? 0),
-    playing: total.playing + (node.stats?.playing ?? 0),
-  }), {effects_paused: 0, effects_playing: 0, online: 0, paused: 0, players: 0, playing: 0}) : null;
+  const totals = data ? nodes.reduce((total, node) => {
+    total[nodeStatus(node)] += 1;
+    if (node.stats) {
+      total.effects_paused += node.stats.effects_paused ?? 0;
+      total.effects_playing += node.stats.effects_playing ?? 0;
+      total.paused += node.stats.paused;
+      total.players += node.stats.players;
+      total.playing += node.stats.playing;
+    }
+    return total;
+  }, {effects_paused: 0, effects_playing: 0, online: 0, draining: 0, offline: 0, paused: 0, players: 0, playing: 0}) : null;
 
   return (
-    <div className='container-page py-8' data-state={pollState({hasData: !!data, isPending, isError})}>
-      <h1 className='sr-only'>{t('voice_status.title')}</h1>
-      <StatusSwitcher/>
-
-      {(isError && data) ? (
-        <div className='mb-6 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning-text'>
-          {t('status.stale')}
-        </div>
-      ) : null}
-
-      <section aria-labelledby='voice-stats-heading' className='card mb-8 p-6'>
-        <h2 id='voice-stats-heading' className='mb-6 text-center text-2xl text-white'>{t('voice_status.music_stats')}</h2>
-        <div className='grid gap-4 sm:grid-cols-2'>
-          <StatTile
-            label={t('voice_status.nodes_online')}
-            className={(totals && totals.online < nodes.length) ? 'text-warning-text' : 'text-success-text'}
-            value={(totals) ? `${formatNumber(totals.online)}/${formatNumber(nodes.length)}` : null}
-          />
-          <PlayerCounts counts={totals} large/>
+    <div data-state={pollState({hasData: !!data, isPending, isError})}>
+      <section aria-labelledby='voice-stats-heading' className='card mb-6 p-4 sm:p-6'>
+        <h2 id='voice-stats-heading' className='text-2xl font-semibold text-white'>{t('status.voice_nodes')}</h2>
+        <p role='status' className='mt-1 flex min-h-6 items-center gap-2 text-sm text-muted'>
+          {(totals && !isError && nodes.length > 0) ? <>
+            <span aria-hidden className={cn('size-2 shrink-0 rounded-full', totals.online === nodes.length ? 'bg-success' : totals.online ? 'bg-warning' : 'bg-danger')}/>
+            <span>{rich('voice_status.capacity', {group: text => <span className='inline-block'>{text}</span>}, {
+              accepting: formatNumber(totals.online), draining: formatNumber(totals.draining), offline: formatNumber(totals.offline),
+            })}</span>
+          </> : t(isPending ? 'common.loading' : isError ? data ? 'status.stale' : 'voice_status.unavailable' : 'voice_status.none')}
+        </p>
+        <div className='mt-5 grid grid-cols-2 gap-4 border-t border-line-strong pt-4 sm:grid-cols-4'>
+          <StatTile label={t('voice_status.players')} value={totals ? formatNumber(totals.players) : null}/>
+          {(['playing', 'paused'] as const).map(key => <div key={key}>
+            <StatTile label={t(`voice_status.${key}`)} value={totals ? formatNumber(totals[key]) : null}/>
+            {!!totals?.[`effects_${key}`] && <small className='text-xs text-muted'>{t('voice_status.effects_count', {count: formatNumber(totals[`effects_${key}`])})}</small>}
+          </div>)}
+          <StatTile label={t('voice_status.idle')} value={totals ? formatNumber(totals.players - totals.playing - totals.paused) : null}/>
         </div>
       </section>
 
-      <section aria-labelledby='voice-nodes-heading' className='card p-6'>
-        <h2 id='voice-nodes-heading' className='mb-2 text-center text-2xl text-white'>{t('status.voice_nodes')}</h2>
-        <ul aria-label={t('status.colors')} className='mb-5 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-xs text-subtle'>
-          {LEGEND_ORDER.map((key) => (
-            <li key={key} className='flex items-center gap-1.5'>
-              <span className={cn('size-2 rounded-full opacity-90', NODE_STATUS_STYLES[key].dot)}/>
-              {t(`voice_status.${key}`)}
-            </li>
-          ))}
-        </ul>
+      <section aria-labelledby='voice-nodes-heading' className='@container'>
+        <h2 id='voice-nodes-heading' className='mb-3 text-xl font-semibold text-white'>{t('voice_status.node_details')}</h2>
         {(nodes.length) ? (
-          <ul className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>
+          <ul className='grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3'>
             {nodes.map((node) => <NodeCard key={node.id} node={node}/>)}
           </ul>
         ) : (data) ? (
@@ -103,7 +94,7 @@ function NodeCard({ node }: {node: InfoVoiceNode}) {
   const load = (stats) ? Math.round(stats.cpu * 100) : 0;
 
   return (
-    <li className={cn('flex flex-col rounded-lg bg-deep p-4', (status === 'offline') && 'ring-1 ring-danger')} data-node-id={node.id} data-status={status}>
+    <li className={cn('card flex min-w-0 flex-col p-4', (status === 'offline') && 'border-danger/60')} data-node-id={node.id} data-status={status}>
       <div className='flex items-center justify-between gap-3'>
         <span className='flex min-w-0 items-center gap-2'>
           <span className={cn('size-2.5 shrink-0 rounded-full', style.dot)}/>
@@ -151,38 +142,30 @@ function NodeCard({ node }: {node: InfoVoiceNode}) {
 
 type Counts = Pick<NonNullable<InfoVoiceNode['stats']>, 'effects_paused' | 'effects_playing' | 'paused' | 'players' | 'playing'>;
 
-// the total players and what they're doing under it, `large` for the page's totals (null while they load)
-function PlayerCounts({ counts, large = false, className }: {counts: Counts | null, large?: boolean, className?: string}) {
+// A node's players and their activity.
+function PlayerCounts({ counts, className }: {counts: Counts, className?: string}) {
   const { t } = useI18n();
   return (
-    <div className={cn('text-center', (large) ? 'rounded-lg bg-deep px-4 pt-4 pb-3' : 'rounded-md bg-surface px-2 pt-2.5 pb-2', className)}>
+    <div className={cn('rounded-md bg-deep px-2 pt-2.5 pb-2 text-center', className)}>
       <dl className='flex flex-col-reverse items-center'>
-        <dt className={cn('text-muted', (large) ? 'text-sm' : 'text-xs')}>{t('voice_status.players')}</dt>
-        {(counts) ? (
-          <dd className={cn('font-semibold tabular-nums', (large) ? 'mb-1 text-xl font-bold text-brand-text sm:text-2xl lg:text-3xl' : 'text-2xl text-white')}>
-            {formatNumber(counts.players)}
-          </dd>
-        ) : (
-          <dd className='mb-2 h-8 w-24 animate-pulse rounded bg-surface-3'/>
-        )}
+        <dt className='text-xs text-muted'>{t('voice_status.players')}</dt>
+        <dd className='text-2xl font-semibold text-white tabular-nums'>{formatNumber(counts.players)}</dd>
       </dl>
-      <dl className={cn('grid grid-cols-3 divide-x divide-line-strong border-t border-line-strong', (large) ? 'mt-3 pt-1.5' : 'mt-2.5 pt-1')}>
-        <Count large={large} label={t('voice_status.playing')} value={counts?.playing} effects={counts?.effects_playing} highlight/>
-        <Count large={large} label={t('voice_status.paused')} value={counts?.paused} effects={counts?.effects_paused}/>
+      <dl className='mt-2.5 grid grid-cols-3 divide-x divide-line-strong border-t border-line-strong pt-1'>
+        <Count label={t('voice_status.playing')} value={counts.playing} effects={counts.effects_playing}/>
+        <Count label={t('voice_status.paused')} value={counts.paused} effects={counts.effects_paused}/>
         {/* in a voice channel with nothing playing or paused */}
-        <Count large={large} label={t('voice_status.idle')} value={(counts) ? counts.players - counts.playing - counts.paused : undefined}/>
+        <Count label={t('voice_status.idle')} value={counts.players - counts.playing - counts.paused}/>
       </dl>
     </div>
   );
 }
 
 
-function Count({ label, value, effects = 0, highlight = false, large }: {
+function Count({ label, value, effects = 0 }: {
   label: string,
-  value: number | undefined,
+  value: number,
   effects?: number,
-  highlight?: boolean,
-  large: boolean,
 }) {
   const { t } = useI18n();
   return (
@@ -190,14 +173,10 @@ function Count({ label, value, effects = 0, highlight = false, large }: {
     // can't run into a long number and showing up never moves anything), the number and its label. the ⓘ spells the
     // short "fx" out on hover, focus or a tap, and is what a screen reader gets
     <div className='flex flex-col-reverse items-center px-1'>
-      <dt className={cn('text-muted', (large) ? 'text-xs' : 'text-[11px]')}>{label}</dt>
-      {(value !== undefined) ? (
-        <dd className={cn('font-semibold tabular-nums', (large) && 'text-lg', (highlight) ? 'text-brand-text' : 'text-white')}>{formatNumber(value)}</dd>
-      ) : (
-        <dd className='mb-1 h-5 w-8 animate-pulse rounded bg-surface-3'/>
-      )}
+      <dt className='text-[11px] text-muted'>{label}</dt>
+      <dd className='font-semibold text-white tabular-nums'>{formatNumber(value)}</dd>
       <dd
-        className={cn('flex max-w-full items-center gap-1 self-end text-subtle tabular-nums', (large) ? 'h-4 pr-1 text-xs leading-4 sm:pr-2' : 'h-3.5 pr-0.5 text-[11px] leading-3.5')}
+        className='flex h-3.5 max-w-full items-center gap-1 self-end pr-0.5 text-[11px] leading-3.5 text-subtle tabular-nums'
         aria-hidden={(!effects) || undefined}
       >
         {(effects) ? (

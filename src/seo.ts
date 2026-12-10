@@ -105,8 +105,10 @@ export const PAGES: Readonly<Record<keyof typeof PAGE_ROUTES, PageMeta>> = Objec
     description: 'What NotSoPremium, Plus and Max unlock: bigger files, longer time limits, custom commands, premium servers, more cloned voices and NotSoAI.',
     index: true,
   },
-  STATUS: {title: 'Status', description: 'Live NotSoBot shard and cluster health.', index: true},
-  STATUS_VOICE: {title: 'Voice Status', description: 'Live health of the NotSoBot voice nodes that play music.', index: true},
+  STATUS: {title: 'Status', description: 'Live status and quick stats for NotSoBot on Discord and Telegram.', index: true},
+  STATUS_DISCORD: {title: 'Discord Status', description: 'Live NotSoBot shard and cluster health on Discord.', index: true},
+  STATUS_DISCORD_VOICE: {title: 'Voice Status', description: 'Live health of the NotSoBot voice nodes that play music.', index: true},
+  STATUS_TELEGRAM: {title: 'Telegram Status', description: 'Connection status and activity of NotSoBot on Telegram.', index: true},
   TAG_DIRECTORY: {
     title: 'Tag Directory',
     description: 'Search community-made NotSoBot tags: custom commands you can use in any server.',
@@ -131,6 +133,7 @@ export const PAGES: Readonly<Record<keyof typeof PAGE_ROUTES, PageMeta>> = Objec
 export const PAGE_ALIASES: Readonly<Record<string, keyof typeof PAGE_ROUTES>> = Object.freeze({
   '/docs': 'TAG_DOCS',
   '/sandbox': 'TAG_SANDBOX',
+  '/status/voice': 'STATUS_DISCORD_VOICE',
   '/privacy': 'LEGAL_PRIVACY',
   '/terms': 'LEGAL_TERMS_OF_SERVICE',
   '/dashboard/admin': 'DASHBOARD_ADMIN_TAGS',

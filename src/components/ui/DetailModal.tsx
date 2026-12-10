@@ -67,11 +67,12 @@ export function DetailModalStrip({ className, children }: {className?: string, c
 // bottom padding, which sticky positioning would otherwise leave as a gap under it.
 // `start` takes Previous' slot in a footer that doesn't browse (e.g. a "Back" button).
 // Actions share the row on phones, so they go icon-less with short labels there (see the content flag modal's).
-export function ModalFooter({ previousId = null, nextId = null, onNavigate, start, children }: {
+export function ModalFooter({ previousId = null, nextId = null, onNavigate, start, description, children }: {
   previousId?: string | null,
   nextId?: string | null,
   onNavigate?: (id: string) => void,
   start?: ReactNode,
+  description?: ReactNode,
   children?: ReactNode,
 }) {
   const { t } = useI18n();
@@ -88,14 +89,16 @@ export function ModalFooter({ previousId = null, nextId = null, onNavigate, star
     <footer
       ref={ref}
       className={cn(
-        'flex items-center justify-between gap-3 border-t border-line',
+        'items-center gap-3 border-t border-line',
+        (description) ? 'grid grid-cols-[auto_minmax(0,1fr)_auto] gap-y-2 lg:grid-cols-[1fr_auto_1fr]' : 'flex justify-between',
         (sticky) ? 'sticky -bottom-6 z-10 rounded-b-xl bg-bg/95 px-3 py-3 backdrop-blur sm:-bottom-10 sm:px-4' : 'px-6 py-3',
       )}
     >
+      {(description) ? <div className='col-span-full text-xs leading-relaxed text-muted'>{description}</div> : null}
       {(onNavigate) ? (
         <button
           type='button'
-          className='btn btn-ghost shrink-0 px-2'
+          className='btn btn-ghost shrink-0 justify-self-start px-2'
           aria-label={t('common.previous')}
           title={t('ui.previous_key')}
           disabled={!previousId}
@@ -113,7 +116,7 @@ export function ModalFooter({ previousId = null, nextId = null, onNavigate, star
       {(onNavigate) ? (
         <button
           type='button'
-          className='btn btn-ghost shrink-0 px-2'
+          className='btn btn-ghost shrink-0 justify-self-end px-2'
           aria-label={t('common.next')}
           title={t('ui.next_key')}
           disabled={!nextId}

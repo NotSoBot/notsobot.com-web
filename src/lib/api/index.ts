@@ -90,7 +90,11 @@ import type {
   ContentFlagType,
   ContentFlagsPage,
   CommandStat,
+  BillingCheckoutRequest,
+  BillingCheckoutResponse,
+  BillingPortalResponse,
   EntitlementsPage,
+  MeBilling,
   MeCredits,
   GuildLLMKnowledge,
   GuildMusic,
@@ -162,6 +166,7 @@ import type {
   Home,
   InfoDiscord,
   InfoVoice,
+  InfoTelegram,
   JobResponse,
   Tag,
   TagAsset,
@@ -259,7 +264,7 @@ export const api = {
       });
     } catch (error) {
       // an api from before `/home` existed has no such route: the two big requests the page used to make, put
-      // together here the same way. the totals are left out (a dash) when only `/info/discord` fails
+      // together here the same way. the totals are left out (a dash) when only the shard request fails
       if (!(error instanceof ApiRequestError) || error.status !== 404) {
         throw error;
       }
@@ -280,6 +285,9 @@ export const api = {
 
   fetchInfoVoice: (signal?: AbortSignal) => {
     return apiRequest<InfoVoice>(ApiEndpoints.INFO_VOICE, {auth: false, signal, timeout: 5000});
+  },
+  fetchInfoTelegram: (signal?: AbortSignal) => {
+    return apiRequest<InfoTelegram>(ApiEndpoints.INFO_TELEGRAM, {auth: false, signal, timeout: 5000});
   },
 
   fetchTagDirectory: (params: {
@@ -788,6 +796,18 @@ export const api = {
     return apiRequest<EntitlementsPage>(ApiEndpoints.USER_ME_ENTITLEMENTS, {signal});
   },
 
+  fetchMeBilling: (signal?: AbortSignal) => {
+    return apiRequest<MeBilling>(ApiEndpoints.USER_ME_BILLING, {signal});
+  },
+
+  createBillingCheckout: (body: BillingCheckoutRequest) => {
+    return apiRequest<BillingCheckoutResponse>(ApiEndpoints.BILLING_CHECKOUT, {method: 'POST', body});
+  },
+
+  createBillingPortal: (returnUrl: string) => {
+    return apiRequest<BillingPortalResponse>(ApiEndpoints.BILLING_PORTAL, {method: 'POST', body: {return_url: returnUrl}});
+  },
+
   fetchMePremiumServers: (signal?: AbortSignal) => {
     return apiRequest<PremiumServersPage>(ApiEndpoints.USER_ME_PREMIUM_SERVERS, {signal});
   },
@@ -1162,7 +1182,7 @@ export const api = {
     return apiRequest<GuildTabletop>(guildEndpoints(scope, guildId).MUSIC_MODE, {method: 'POST', body});
   },
 
-  controlTabletopMusic: (scope: GuildScope, guildId: string, body: {action: 'set' | 'pause' | 'resume' | 'stop' | 'volume' | 'add' | 'remove' | 'next' | 'shuffle', asset?: AudioAssetRef, assets?: Array<AudioAssetRef>, volume?: number, loop?: boolean, shuffle?: boolean}) => {
+  controlTabletopMusic: (scope: GuildScope, guildId: string, body: {action: 'set' | 'pause' | 'resume' | 'stop' | 'volume' | 'intensity' | 'add' | 'remove' | 'next' | 'shuffle', asset?: AudioAssetRef, assets?: Array<AudioAssetRef>, volume?: number, intensity?: number, loop?: boolean, shuffle?: boolean}) => {
     return apiRequest<GuildTabletop>(guildEndpoints(scope, guildId).MUSIC_TABLETOP_MUSIC, {method: 'POST', body});
   },
 

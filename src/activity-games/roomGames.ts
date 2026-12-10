@@ -85,6 +85,7 @@ export const ROOM_GAMES = [
   {id: 'letter_heap', title: 'letterHeap.title'},
   {id: 'crossings', title: 'crossings.title'},
   {id: 'retro', title: 'games.retro.title'},
+  {id: 'backgammon', title: 'backgammon.title'},
 ] as const satisfies ReadonlyArray<{id: string, title: TranslationKey}>;
 
 // a room game's id (the api's `game`)

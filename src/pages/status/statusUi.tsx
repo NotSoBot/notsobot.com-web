@@ -1,55 +1,44 @@
-import { useMatch, useNavigate } from 'react-router';
+import { ChevronRight } from 'lucide-react';
+import { Link, NavLink, Outlet, useMatch } from 'react-router';
 
-import { Segmented } from '@/components/ui/Segmented';
+import { PlatformMark } from '@/components/ui/PlatformMark';
 import { Routes } from '@/config';
-import { useI18n, type TranslationKey } from '@/i18n';
+import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 
-type StatusView = 'shards' | 'voice';
-
-const VIEW_OPTIONS: Array<{value: StatusView, label: TranslationKey}> = [
-  {value: 'shards', label: 'status.shards'},
-  {value: 'voice', label: 'status.voice_nodes'},
-];
-
-const VIEW_PATHS: Readonly<Record<StatusView, string>> = {
-  shards: Routes.STATUS,
-  voice: Routes.STATUS_VOICE,
-};
-
-
-// the status pages' switcher
-export function StatusSwitcher() {
+export function StatusLayout() {
   const { t } = useI18n();
-  const navigate = useNavigate();
-  const view: StatusView = (useMatch(Routes.STATUS_VOICE)) ? 'voice' : 'shards';
+  const overview = useMatch(Routes.STATUS);
+  const telegram = useMatch(Routes.STATUS_TELEGRAM);
+  const platform = telegram ? 'telegram' : 'discord';
   return (
-    <div className='mb-6 flex justify-center'>
-      <Segmented
-        label={t('status.label')}
-        value={view}
-        options={VIEW_OPTIONS.map((option) => ({value: option.value, label: t(option.label)}))}
-        onChange={(value) => {
-          navigate(VIEW_PATHS[value as StatusView], {replace: true});
-          window.scrollTo({top: 0});
-        }}
-      />
+    <div className='container-page py-5 sm:py-8'>
+      {!overview && <header className='mb-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-1'>
+        <h1 className='flex items-center gap-2.5 text-base font-semibold text-white'>
+          <Link to={Routes.STATUS} className='inline-flex min-h-11 items-center text-muted hover:text-white'>{t('status.service_status')}</Link>
+          <ChevronRight aria-hidden className='size-4 text-subtle'/>
+          <span aria-hidden><PlatformMark platform={platform}/></span>{t(`platform.${platform}`)}
+        </h1>
+        {!telegram && <nav aria-label={t('page.STATUS_DISCORD')} className='inline-flex rounded-lg bg-deep p-1'>
+          {([[Routes.STATUS_DISCORD, 'status.nav_shards'], [Routes.STATUS_DISCORD_VOICE, 'status.nav_voice']] as const).map(([path, label]) =>
+            <NavLink key={path} end to={path} className={({isActive}) => cn('inline-flex min-h-11 items-center rounded-md px-4 text-sm font-medium',
+              isActive ? 'bg-surface-3 text-white' : 'text-muted hover:text-white')}>{t(label)}</NavLink>
+          )}
+        </nav>}
+      </header>}
+      <Outlet/>
     </div>
   );
 }
 
-
-// fills its grid row's height with the value and label centered, next to a taller tile
-export function StatTile({ label, value, className = 'text-brand-text' }: {label: string, value: string | null, className?: string}) {
+export function StatTile({ label, value, className = 'text-white' }: {label: string, value: string | null, className?: string}) {
   return (
-    <div className='flex flex-col justify-center rounded-lg bg-deep p-4 text-center'>
-      {(value !== null) ? (
-        <div className={cn('mb-1 text-xl font-bold whitespace-nowrap tabular-nums sm:text-2xl lg:text-3xl', className)}>{value}</div>
-      ) : (
-        <div className='mx-auto mb-2 h-8 w-24 animate-pulse rounded bg-surface-3'/>
-      )}
-      <div className='text-sm text-muted'>{label}</div>
-    </div>
+    <dl className='min-w-0'>
+      <dt className='text-sm text-muted'>{label}</dt>
+      <dd className={cn('mt-1 text-xl font-semibold tabular-nums sm:text-2xl', className)}>
+        {value ?? '—'}
+      </dd>
+    </dl>
   );
 }

@@ -198,11 +198,11 @@ function EntitlementOwner({ entitlement, onFilterUser }: EntitlementProps) {
       </div>
     );
   }
-  if (entitlement.guild_id) {
+  if (entitlement.community_id) {
     return (
       <div className='text-xs text-muted'>
         Server
-        <CopyableValue value={entitlement.guild_id} truncate={0} className='mt-0.5'/>
+        <CopyableValue value={entitlement.community_id} truncate={0} className='mt-0.5'/>
       </div>
     );
   }

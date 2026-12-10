@@ -40,7 +40,7 @@ import { ADMIN_CONTENT_FLAGS_PAGE_SIZE, errorMessage, useAcceptContentFlagSugges
 import { parseQueryBoolean, queryFlag } from '@/lib/queryBoolean';
 import { cn, formatDateTime, formatMemory, formatUptime, NO_AUTOFILL } from '@/lib/utils';
 
-import { DashboardHeader, EmptyState, ErrorPanel, Skeleton, Toggle } from '../ui';
+import { DashboardHeader, EmptyState, ErrorPanel, Skeleton, Toggle, UnsavedChangesGuard } from '../ui';
 import { AdminModalFooter, AdminTagModal, LinkedItemModal, REVIEW_KEYS, ReviewShortcutsToggle, useHoldModalNavigation, useOpenListItem, useReviewShortcuts } from './AdminTagModal';
 import { adminServerPath, adminUserPath, Chip, CopyableValue, DETAIL_LIST_STACKED, DetailList, ExactDate, FiltersButton, Pagination, selectAllScope, UserCell } from './adminUi';
 import { BLOCK_REASON_MAX, BlockDurationSelect, blockedUntilFromSeconds, canBlockUser } from './BlockUserDialog';
@@ -122,7 +122,7 @@ function autoReviewChip(review: ContentFlagAutoReview | null | undefined, key?: 
 function hasAcceptableSuggestion(flag: ContentFlag): boolean {
   const review = flag.auto_review;
   return flag.status === ContentFlagStatuses.PENDING && !!review && !review.error && !review.applied &&
-    (review.decision === 'confirm' || review.decision === 'dismiss');
+    ((review.decision === 'confirm' && !isChildSafetyFlag(flag)) || review.decision === 'dismiss');
 }
 
 function countLabel(count: number, word: string): string {
@@ -134,8 +134,9 @@ function AcceptSuggestionsBar({ flags }: {flags: Array<ContentFlag>}) {
   const titleId = useId();
   const toast = useToast();
   const accept = useAcceptContentFlagSuggestionsMutation();
-  const [ confirming, setConfirming ] = useState(false);
-  const acceptable = flags.filter(hasAcceptableSuggestion);
+  // Freeze the reviewed selection: a list refresh must not add unseen cases to an open confirmation.
+  const [ selection, setSelection ] = useState<Array<ContentFlag> | null>(null);
+  const acceptable = selection ?? flags.filter(hasAcceptableSuggestion);
   if (!acceptable.length) {
     return null;
   }
@@ -143,27 +144,30 @@ function AcceptSuggestionsBar({ flags }: {flags: Array<ContentFlag>}) {
   const summary = [
     (dismissals) ? countLabel(dismissals, 'dismissal') : null,
     (acceptable.length - dismissals) ? countLabel(acceptable.length - dismissals, 'confirmation') : null,
-  ].filter(Boolean).join(' • ');
+  ].filter(Boolean).join(' and ');
 
   return (
     <>
       <div className='card mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm'>
         <span className='text-muted'>Haiku suggests {summary} on this page</span>
-        <button type='button' className='btn btn-secondary' disabled={accept.isPending} onClick={() => setConfirming(true)}>
+        <button type='button' className='btn btn-secondary' disabled={accept.isPending} onClick={() => setSelection(acceptable)}>
           {(accept.isPending) ? <Spinner/> : null}
           Accept suggestions
         </button>
       </div>
-      {(confirming) ? (
-        <Modal labelledBy={titleId} onClose={() => !accept.isPending && setConfirming(false)} className='max-w-lg'>
+      {(selection) ? (
+        <Modal labelledBy={titleId} onClose={() => !accept.isPending && setSelection(null)} className='max-w-lg'>
           <div className='p-5 sm:p-6' data-state={(accept.isPending) ? 'accepting' : 'confirming'}>
             <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>Accept Haiku’s suggestions?</h2>
             <p className='mt-2 text-sm text-muted'>
-              {summary} on this page get the status Haiku suggested, reviewed by you. Pending flags with the same content get it too.
-              Escalations and failed reviews are left alone.
+              {countLabel(acceptable.length, 'flag')} selected on this page: {summary}. You’ll be recorded as the reviewer.
+            </p>
+            <p className='mt-2 text-sm text-muted'>
+              Pending copies of these suggestions will also change, even outside this page. The total is only known after saving.
+              There’s no batch Undo.
             </p>
             <div className='mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
-              <button type='button' className='btn btn-secondary' disabled={accept.isPending} onClick={() => setConfirming(false)}>Cancel</button>
+              <button type='button' className='btn btn-secondary' disabled={accept.isPending} onClick={() => setSelection(null)}>Cancel</button>
               <button
                 type='button'
                 className='btn btn-primary'
@@ -172,13 +176,13 @@ function AcceptSuggestionsBar({ flags }: {flags: Array<ContentFlag>}) {
                 // page this bar unmounts (the list turns into the empty state) before they'd run, losing the toast
                 onClick={() => {
                   accept.mutateAsync({flagIds: acceptable.map((flag) => flag.id)}).then(
-                    ({ count }) => toast(`Accepted ${countLabel(count, 'suggestion')}`),
+                    ({ count }) => toast(`${countLabel(count, 'flag')} updated in total`),
                     (error) => toast(errorMessage(error), 'error'),
-                  ).finally(() => setConfirming(false));
+                  ).finally(() => setSelection(null));
                 }}
               >
                 {(accept.isPending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
-                Accept {countLabel(acceptable.length, 'flag')}
+                Accept suggestions and copies
               </button>
             </div>
           </div>
@@ -345,14 +349,15 @@ export function AdminContentFlagsPage() {
   const auto = AUTO_REVIEW_OPTIONS.find((option) => option.value === searchParams.get('auto'))?.value ?? null;
   const autoConfirmed = (auto === 'hash') ? true : null;
   const autoReview = ContentFlagAutoReviewFilters.find((value) => value === auto) ?? null;
-  const promptHash = (searchParams.get('prompt_hash') || '').trim();
+  const requestedHash = (searchParams.get('prompt_hash') || '').trim();
+  const promptHash = PROMPT_HASH_PATTERN.test(requestedHash) ? requestedHash : '';
   const type = ContentFlagTypes.find((item) => item === searchParams.get('type')) ?? null;
   // flags of blocked users are hidden unless `blocked=true`
   const includeBlocked = queryFlag(searchParams.get('blocked'));
   const search = searchParams.get('q') || '';
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
   // collapsed on every visit, the count on its button says when any of them are set
-  const [ filtersOpen, setFiltersOpen ] = useState(false);
+  const [ filtersOpen, setFiltersOpen ] = useState(!!requestedHash && !promptHash);
 
   const { data, isPending, isError, error, isPlaceholderData, isFetching, isRefetching, refetch } = useAdminContentFlagsQuery({
     userId,
@@ -455,7 +460,7 @@ export function AdminContentFlagsPage() {
         </label>
         <IdFilter label='User id' placeholder='NotSoBot or Discord id' value={userId} onChange={(value) => update({user_id: value})}/>
         <IdFilter label='Server id' placeholder='NotSoBot or Discord id' value={guildId} pattern={SIGNED_ID_PATTERN} onChange={(value) => update({guild_id: value})}/>
-        <IdFilter label='Channel id' placeholder='Any channel' value={channelId} onChange={(value) => update({channel_id: value})}/>
+        <IdFilter label='Channel id' placeholder='Any channel or Telegram chat' value={channelId} pattern={SIGNED_ID_PATTERN} onChange={(value) => update({channel_id: value})}/>
         <IdFilter label='Tag id' placeholder='Any tag' value={tagId} onChange={(value) => update({tag_id: value})}/>
         {/* wider so the example in the placeholder isn't cut off */}
         <IdFilter
@@ -476,7 +481,7 @@ export function AdminContentFlagsPage() {
         <IdFilter
           label='Prompt hash'
           placeholder='Any, or none'
-          value={promptHash}
+          value={requestedHash}
           pattern={PROMPT_HASH_PATTERN}
           onChange={(value) => update({prompt_hash: value})}
         />
@@ -487,6 +492,11 @@ export function AdminContentFlagsPage() {
         </div>
       </div>
 
+      {(promptHash) ? (
+        <p className='mb-3 text-sm text-muted'>
+          Applied prompt hash: {(promptHash === 'none') ? 'flags without a recorded hash' : <code className='break-all'>{promptHash}</code>}
+        </p>
+      ) : null}
       {(isPending || steppingBack) ? (
         <ListSkeleton/>
       ) : (isError && !items.length) ? (
@@ -510,7 +520,7 @@ export function AdminContentFlagsPage() {
         </EmptyState>
       ) : (
         <>
-          {(auto === 'suggested') ? <AcceptSuggestionsBar flags={items}/> : null}
+          {(auto === 'suggested' && !isPlaceholderData) ? <AcceptSuggestionsBar flags={items}/> : null}
           <Pagination {...pagination} className='mt-0 mb-4'/>
           <ul className={cn('card divide-y divide-line transition-opacity', isPlaceholderData && 'opacity-60')}>
             {items.map((flag) => <ContentFlagRow key={flag.id} flag={flag} onOpen={open}/>)}
@@ -559,11 +569,27 @@ function IdFilter({ className = 'lg:col-span-4', label, placeholder, value, patt
   onChange: (value: string | null) => void,
 }) {
   const numeric = pattern === SNOWFLAKE_PATTERN || pattern === SIGNED_ID_PATTERN;
+  const helpId = useId();
   const [ input, setInput ] = useState(value);
-  useEffect(() => setInput(value), [value]);
+  // An update to the URL can finish after the next keystroke. Only replace the
+  // draft for an external navigation, not when our own change comes back.
+  const submitted = useRef<string | null>(null);
+  useEffect(() => {
+    if (value !== submitted.current) {
+      setInput(value);
+    }
+    submitted.current = null;
+  }, [value]);
   const debounced = useDebouncedValue(input.trim(), 400);
+  const invalid = debounced === input.trim() && !!debounced && !pattern.test(debounced);
+  const format = (pattern === PROMPT_HASH_PATTERN) ? 'Use 6–64 hexadecimal characters or “none”.' :
+    (pattern === COMMAND_ID_PATTERN) ? 'Use letters, numbers, spaces, dots, hyphens or underscores.' :
+    (pattern === SIGNED_ID_PATTERN) ? 'Use a numeric ID, with a leading minus if needed.' : 'Use a numeric ID.';
+  const appliedHint = (pattern === PROMPT_HASH_PATTERN && value === 'none') ? 'Still showing flags without a recorded hash.' :
+    (pattern.test(value)) ? `Still using ${value}.` : `No ${label.toLowerCase()} filter is active.`;
   useEffect(() => {
     if (debounced !== value && (!debounced || pattern.test(debounced))) {
+      submitted.current = debounced;
       onChange(debounced);
     }
     // only when the typed value settles
@@ -581,6 +607,9 @@ function IdFilter({ className = 'lg:col-span-4', label, placeholder, value, patt
           autoComplete='off'
           {...NO_AUTOFILL}
           placeholder={placeholder}
+          aria-label={label}
+          aria-invalid={invalid || undefined}
+          aria-describedby={(invalid || pattern === PROMPT_HASH_PATTERN) ? helpId : undefined}
           value={input}
           onChange={(event) => setInput(event.target.value)}
         />
@@ -591,6 +620,7 @@ function IdFilter({ className = 'lg:col-span-4', label, placeholder, value, patt
             className='absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer rounded p-1 text-subtle hover:text-fg'
             onClick={() => {
               setInput('');
+              submitted.current = '';
               onChange(null);
             }}
           >
@@ -598,6 +628,11 @@ function IdFilter({ className = 'lg:col-span-4', label, placeholder, value, patt
           </button>
         ) : null}
       </span>
+      {(invalid || pattern === PROMPT_HASH_PATTERN) ? (
+        <span id={helpId} aria-live='polite' className={cn('mt-1 block text-xs', (invalid) ? 'text-danger-text' : 'text-muted')}>
+          {(invalid) ? `Filter not applied. ${format} ${appliedHint}` : format}
+        </span>
+      ) : null}
     </label>
   );
 }
@@ -725,8 +760,8 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
   const ncmecFiled = flag.ncmec_report?.status === 'finished' && flag.ncmec_report.environment === 'production';
   const mutation = usePatchAdminContentFlagMutation();
   const translation = useTranslateAdminContentFlagMutation();
-  const [ notes, setNotes ] = useState(flag.notes ?? '');
-  useEffect(() => setNotes(flag.notes ?? ''), [flag.notes]);
+  const [ draftNote, setDraftNote ] = useState<string | null>(null);
+  const notes = draftNote ?? flag.notes ?? '';
   // trimmed like saving does: a note that only differs by spaces saves as what's there already, so nothing comes back
   // to reset this (Mark reported leaves it as typed) and it stayed "unsaved", holding Previous / Next for good
   const notesDirty = notes.trim() !== (flag.notes ?? '').trim();
@@ -769,9 +804,9 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
       patch.notes = notes.trim() || null;
     }
     mutation.mutateAsync({flagId: flag.id, patch}).then(
-      (updated) => {
+      () => {
         if (patch.notes !== undefined) {
-          setNotes(updated.notes ?? '');
+          setDraftNote((current) => current === draftNote ? null : current);
         }
         const label = statusInfo(value).label.toLowerCase();
         // no undo when matches changed too, the api doesn't say which flags those were so they can't be put back
@@ -829,9 +864,8 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
   const saveNotes = () => {
     // like `setStatus`, so closing mid-save still says whether it worked
     mutation.mutateAsync({flagId: flag.id, patch: {notes: notes.trim() || null}}).then(
-      (updated) => {
-        // saving trims, which leaves the notes as they were when that's all it changed (and the effect above quiet)
-        setNotes(updated.notes ?? '');
+      () => {
+        setDraftNote((current) => current === draftNote ? null : current);
         toast(`Flag ${flag.id}: notes saved`);
       },
       (error) => toast(errorMessage(error), 'error'),
@@ -891,6 +925,7 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
 
   return (
     <div data-state={reviewState}>
+      <UnsavedChangesGuard when={notesDirty}/>
       {/* the title can be cut off on phones, so there it's in the details below with a copy button too */}
       <DetailModalHeader
         titleId={TITLE_ID}
@@ -1162,11 +1197,11 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
             rows={2}
             value={notes}
             placeholder='Add a note for other reviewers (saved with the next status change too)...'
-            onChange={(event) => setNotes(event.target.value)}
+            onChange={(event) => setDraftNote(event.target.value)}
           />
           {(notesDirty) ? (
             <div className='mt-2 flex justify-end gap-2'>
-              <button type='button' className='btn btn-ghost btn-sm' disabled={mutation.isPending} onClick={() => setNotes(flag.notes ?? '')}>Discard</button>
+              <button type='button' className='btn btn-ghost btn-sm' disabled={mutation.isPending} onClick={() => setDraftNote(null)}>Discard</button>
               <button type='submit' className='btn btn-primary btn-sm' disabled={mutation.isPending}>
                 {(savingNotes) ? <Spinner className='size-3.5 border-cta-ink/35 border-t-cta-ink'/> : null}
                 Save notes
@@ -1180,7 +1215,14 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
           isn't a review verdict, it marks the content as reported elsewhere). The current status' slot turns into "Mark
           pending", so the buttons never move around. Four labels don't fit a phone's row, so there the unsure and
           report slots are only their icons, leaving the words for the verdicts */}
-      <AdminModalFooter {...navigation}>
+      <AdminModalFooter {...navigation} description={
+        <div className='space-y-0.5'>
+          <p id='flag-confirm-effect'><strong>Confirm:</strong> future matching flags can be confirmed automatically.</p>
+          <p id='flag-dismiss-effect'><strong>Dismiss:</strong> {(flag.prompt_hash && flag.sha256)
+            ? 'the exact content can pass future scans while scanner settings match.'
+            : 'future scans still check this content; no scan exception is recorded.'}</p>
+        </div>
+      }>
         {([ ContentFlagStatuses.CONFIRMED, ContentFlagStatuses.UNSURE, ContentFlagStatuses.DISMISSED, ContentFlagStatuses.REPORTED ] as Array<ContentFlagStatus>).map((slot) => {
           const value: ContentFlagStatus = (flag.status === slot) ? ContentFlagStatuses.PENDING : slot;
           const item = statusInfo(value);
@@ -1191,7 +1233,8 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
               <button
                 type='button'
                 className={cn('btn min-w-0 px-2 sm:flex-none sm:px-3', (iconOnPhones) ? 'flex-none' : 'flex-1', STATUS_BUTTON_CLASSES[item.value])}
-                disabled={changingStatus}
+                 disabled={changingStatus}
+                 aria-describedby={(value === ContentFlagStatuses.CONFIRMED) ? 'flag-confirm-effect' : (value === ContentFlagStatuses.DISMISSED) ? 'flag-dismiss-effect' : undefined}
                 title={(item.value === ContentFlagStatuses.REPORTED) ? REPORTED_DESCRIPTION : (item.value === ContentFlagStatuses.UNSURE) ? UNSURE_DESCRIPTION :
                   (item.value in STATUS_KEYS) ? shortcuts.title(item.action, STATUS_KEYS[item.value]) : (iconOnPhones) ? item.action : undefined}
                 onClick={() => changeStatus(value)}
@@ -1284,6 +1327,7 @@ function MatchesDialog({ flag, status, matches, onConfirm, onClose }: {
           />
         </div>
 
+        <p className='mt-4 text-sm text-muted'>If you include matches, you can’t undo the changes as a group.</p>
         <div className='mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
           <button type='button' className='btn btn-secondary' onClick={onClose}>Cancel</button>
           <button type='submit' className={cn('btn', (danger) ? 'btn-danger' : 'btn-primary')}>

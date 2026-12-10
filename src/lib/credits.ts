@@ -38,19 +38,35 @@ export const SERVER_AI_MESSAGES_PER_SLOT = Math.floor(CREDITS_WEEKLY_SERVER_AI_S
 // roughly how fast a cloned voice speaks, for turning credits into time
 const SPEECH_LETTERS_PER_SECOND = 14;
 
+export const COMMUNITY_MAX_SLOT_SKU = 'community_max_slot';
+export const COMMUNITY_MAX_SLOT_PRICE_CENTS = 399;
+export const COMMUNITY_MAX_SLOT_ANNUAL_CENTS = 3999;
+
+export const TIER_PRICES_CENTS: Record<'premium' | 'plus' | 'max', {month: number, year: number}> = {
+  premium: {month: 399, year: 3999},
+  plus: {month: 599, year: 5999},
+  max: {month: 999, year: 9999},
+};
+
 export interface CreditPack {
+  id: '50k' | '150k' | '325k' | '700k',
   credits: number,
   // extra credits over the smallest pack's price per credit, in percent
   bonus: number,
+  priceCents: number,
   sku: string,
 }
 
 export const CREDIT_PACKS: ReadonlyArray<CreditPack> = [
-  {credits: 50_000, bonus: 0, sku: DiscordSkus.USER_NOTSOCREDITS_50K},
-  {credits: 150_000, bonus: 20, sku: DiscordSkus.USER_NOTSOCREDITS_150K},
-  {credits: 325_000, bonus: 30, sku: DiscordSkus.USER_NOTSOCREDITS_325K},
-  {credits: 700_000, bonus: 40, sku: DiscordSkus.USER_NOTSOCREDITS_700K},
+  {id: '50k', credits: 50_000, bonus: 0, priceCents: 199, sku: DiscordSkus.USER_NOTSOCREDITS_50K},
+  {id: '150k', credits: 150_000, bonus: 20, priceCents: 499, sku: DiscordSkus.USER_NOTSOCREDITS_150K},
+  {id: '325k', credits: 325_000, bonus: 30, priceCents: 999, sku: DiscordSkus.USER_NOTSOCREDITS_325K},
+  {id: '700k', credits: 700_000, bonus: 40, priceCents: 1999, sku: DiscordSkus.USER_NOTSOCREDITS_700K},
 ];
+
+export function formatUsd(cents: number): string {
+  return `$${(cents / 100).toFixed(2)}`;
+}
 
 
 export function creditsToMessages(credits: number): number {

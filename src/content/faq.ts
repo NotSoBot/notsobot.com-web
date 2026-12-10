@@ -78,7 +78,7 @@ export const FAQ_QUESTIONS: Array<FaqQuestion> = [
   {
     id: 'download-videos',
     section: 'commands',
-    question: 'How do I download a video from TikTok, Instagram, YouTube and so on?',
+    question: 'How do I download a video from TikTok or Instagram?',
     answer: 'Use `/download` with the link, or right-click (or long-press) a message containing a link and choose **Apps → Download**. The prefix form is `.download <url>`.\n\nTo change the default video quality for your downloads, use `/settings set download-quality`.',
   },
   {

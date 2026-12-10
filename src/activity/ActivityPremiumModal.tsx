@@ -1,4 +1,4 @@
-import { ExternalLink, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { useId, useState } from 'react';
 
 import { Modal } from '@/components/ui/Modal';
@@ -33,12 +33,10 @@ export function ActivityPremiumModal({
   onPurchase,
   onOpenExternal,
   onClose,
-  siteUrl,
 }: {
   onPurchase: (skuId: string) => Promise<'purchased' | 'cancelled' | 'unavailable'>,
   onOpenExternal: (url: string) => void,
   onClose: () => void,
-  siteUrl: string,
 }) {
   const { t } = useI18n();
   const titleId = useId();
@@ -121,15 +119,7 @@ export function ActivityPremiumModal({
           ) : null}
         </div>
 
-        <footer className='flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-line bg-surface/60 px-5 py-3.5 sm:px-6'>
-          <button
-            type='button'
-            onClick={() => onOpenExternal(`${siteUrl}/premium`)}
-            className='inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-brand-text hover:text-white'
-          >
-            <span>{t('activity.premium.compare')}</span>
-            <ExternalLink aria-hidden className='size-3.5'/>
-          </button>
+        <footer className='flex shrink-0 items-center justify-end border-t border-line bg-surface/60 px-5 py-3.5 sm:px-6'>
           <button type='button' onClick={onClose} className='btn btn-secondary btn-sm min-h-10'>
             {t('ui.close')}
           </button>

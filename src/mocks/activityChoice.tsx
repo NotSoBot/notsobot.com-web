@@ -262,7 +262,6 @@ export function ActivityChoiceMockApp() {
           }}
           onOpenExternal={(url) => setClicked(`external:${url}`)}
           onClose={() => setPremiumOpen(false)}
-          siteUrl='https://notsobot.com'
         />
       ) : null}
       {(clicked) ? (

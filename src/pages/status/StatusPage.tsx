@@ -1,6 +1,6 @@
-import { ChevronDown, Crosshair, HardDrive, Layers, RefreshCw, Server } from 'lucide-react';
+import { ArrowRight, ChevronDown, Crosshair, HardDrive, Layers, RefreshCw, Server } from 'lucide-react';
 import { memo, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 
 import { SearchInput } from '@/components/ui/SearchInput';
 import { InfoTip } from '@/components/ui/Tooltip';
@@ -13,11 +13,9 @@ import { COUNTER_GROUPS, COUNTERS, FEATURED_COUNTERS, formatCompact, sumCounts, 
 import { cn, formatMemory, formatNumber, shardIdForGuild } from '@/lib/utils';
 
 import { pollState } from './pollState';
-import { StatTile, StatusSwitcher } from './statusUi';
+import { isClusterDead, useReportClock } from './discordHealth';
+import { StatTile } from './statusUi';
 
-
-// a cluster that hasn't reported in this long is considered dead
-const CLUSTER_DEAD_AFTER = 45 * 1000;
 
 type DisplayStatus = ShardStatus | 'DEAD';
 
@@ -34,93 +32,76 @@ const STATUS_STYLES: Record<DisplayStatus, {label: TranslationKey, className: st
 const LEGEND_ORDER: Array<DisplayStatus> = ['READY', 'RESUMING', 'IDENTIFYING', 'CONNECTING', 'OPEN', 'CLOSED', 'DEAD'];
 
 
-// how often the page re-checks the clock for dead clusters
-const NOW_TICK = 5 * 1000;
-
-function useNow(interval: number): number {
-  const [ now, setNow ] = useState(Date.now);
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), interval);
-    return () => window.clearInterval(timer);
-  }, [interval]);
-  return now;
-}
-
-
-// the newest report in a response, null when it has none to go by
-function newestReport(data: InfoDiscord): number | null {
-  let newest: number | null = null;
-  for (const cluster of data.clusters) {
-    const time = Date.parse(cluster.last_refresh);
-    if (Number.isFinite(time) && (newest === null || newest < time)) {
-      newest = time;
-    }
-  }
-  return newest;
-}
-
-// when a response is from: the api's own clock (`timestamp`), or the newest report in it for an api that doesn't send
-// one yet. null when it has neither
-function responseTime(data: InfoDiscord): number | null {
-  const time = (data.timestamp) ? Date.parse(data.timestamp) : NaN;
-  return (Number.isFinite(time)) ? time : newestReport(data);
-}
-
-// The time the page judges reports against (dead clusters, the verdict, the healthy count, "reported 5s ago"). Not the
-// visitor's clock, a wrong one called every cluster dead or none: it's the api's clock in the response, plus how
-// long this browser has been looking at that same one. The second part is only a difference of the visitor's clock,
-// and it's what still lets every cluster go dead while requests fail. The api's clock keeps moving when every
-// cluster stops reporting at once, so a page opened during that reads it right away; going by the newest report
-// (an api without `timestamp`) reads "normal" until this browser has watched it not move for CLUSTER_DEAD_AFTER.
-// A response without a usable time falls back to the visitor's clock
-function useReportClock(data: InfoDiscord | undefined): number {
-  // ticks on its own: react-query doesn't re-render for failed polls or identical data, so going by renders
-  // would never mark a cluster dead during an outage
-  const now = useNow(NOW_TICK);
-  const time = useMemo(() => (data) ? responseTime(data) : null, [data]);
-  // when this browser first saw that response's time
-  const [ seen, setSeen ] = useState<{time: number, at: number} | null>(null);
-  useEffect(() => {
-    if (time !== null) {
-      setSeen({time, at: Date.now()});
-    }
-  }, [time]);
-  if (time === null) {
-    return now;
-  }
-  // `now` is up to a tick behind `seen.at`, hence the max
-  return time + ((seen?.time === time) ? Math.max(0, now - seen.at) : 0);
-}
-
-
-function isClusterDead(cluster: InfoDiscordCluster, now: number): boolean {
-  return CLUSTER_DEAD_AFTER <= now - Date.parse(cluster.last_refresh);
-}
-
 function displayStatus(shard: InfoDiscordShard, dead: boolean): DisplayStatus {
   return (dead) ? 'DEAD' : (shard.status in STATUS_STYLES) ? shard.status : 'DEAD';
 }
 
 
-// `healthyShards` are the ready ones in a cluster that still reports: a cluster that went quiet keeps the (ready)
-// statuses it last sent, so going by those alone would call an outage normal. The "Healthy shards" tile and the
-// page's verdict both go by it, so they can't disagree
+type ShardIncident =
+  | {kind: 'shard', id: number, status: DisplayStatus}
+  | {kind: 'cluster', id: number}
+  | {kind: 'missing', id: number, last: number};
+
+// Use the same clock for the ready count, incident summary and grid. A silent cluster's last READY is not current.
 function computeTotals(data: InfoDiscord, now: number) {
   const totals = {guilds: 0, healthyShards: 0, ram: 0, users: 0};
+  const incidents: ShardIncident[] = [];
+  const reported = new Set<number>();
   for (const cluster of data.clusters) {
     const dead = isClusterDead(cluster, now);
+    if (dead) incidents.push({kind: 'cluster', id: cluster.cluster_id});
     totals.ram += cluster.ram_usage;
     for (const shard of cluster.shards) {
+      reported.add(shard.shard_id);
       totals.guilds += shard.counts.guilds;
       totals.users += shard.counts.users;
       if (!dead && shard.status === ShardStatuses.READY) {
         totals.healthyShards += 1;
+      } else if (!dead) {
+        incidents.push({kind: 'shard', id: shard.shard_id, status: displayStatus(shard, false)});
       }
     }
   }
-  return totals;
+  // A silent cluster still has a last report. Only never-reported IDs belong in the missing ranges.
+  if (reported.size < data.shard_count) {
+    let next = 0;
+    for (const id of [...reported].sort((a, b) => a - b)) {
+      if (next < id) incidents.push({kind: 'missing', id: next, last: id - 1});
+      next = id + 1;
+    }
+    if (next < data.shard_count) incidents.push({kind: 'missing', id: next, last: data.shard_count - 1});
+  }
+  return {...totals, incidents};
 }
 
+function IncidentSummary({incidents}: {incidents: ShardIncident[]}) {
+  const { t } = useI18n();
+  const [params] = useSearchParams();
+  const item = (incident: ShardIncident) => {
+    const {kind, id} = incident;
+    if (kind === 'missing') {
+      const range = id === incident.last ? t('status.shard', {id}) : t('status.shard_range', {first: id, last: incident.last});
+      return <span>{t('status.missing_report', {range})}</span>;
+    }
+    const search = new URLSearchParams(params);
+    search.set('lookup', `${kind} ${id}`);
+    const label = kind === 'cluster' ? t('status.silent_cluster', {id}) : t('status.shard_label', {id, status: t(STATUS_STYLES[incident.status].label)});
+    return <Link to={{search: search.toString(), hash: '#lookup-result'}} className='inline-flex min-h-10 items-center gap-2 font-medium text-fg underline decoration-subtle underline-offset-4 hover:text-white'>
+      {label}<ArrowRight aria-hidden className='size-4 shrink-0'/>
+    </Link>;
+  };
+  return (
+    <div className='mt-2 space-y-1 text-sm text-fg'>
+      {item(incidents[0])}
+      {incidents.length > 1 && <details>
+        <summary className='w-fit cursor-pointer py-2.5 text-muted hover:text-white'>{t('status.more_incidents', {count: formatNumber(incidents.length - 1)})}</summary>
+        <ul className='mt-1 max-h-60 space-y-1 overflow-y-auto'>
+          {incidents.slice(1).map(incident => <li key={`${incident.kind}-${incident.id}`}>{item(incident)}</li>)}
+        </ul>
+      </details>}
+    </div>
+  );
+}
 
 export function StatusPage() {
   const { t } = useI18n();
@@ -155,56 +136,22 @@ export function StatusPage() {
 
   return (
     <div
-      className='container-page py-8'
       data-state={pollState({hasData: !!data, isPending, isError})}
       data-verdict={(healthy === null) ? undefined : (healthy) ? 'normal' : 'degraded'}
     >
-      <h1 className='sr-only'>{t('page.STATUS')}</h1>
-      <StatusSwitcher/>
-
-      {/* always there, at the line's height, so the search box doesn't move down when the answer arrives */}
-      <p role='status' className='mb-6 flex min-h-7 items-center justify-center gap-2 text-center text-lg font-medium text-white'>
-        {(healthy !== null) ? (
-          <>
-            <span aria-hidden className={cn('size-2.5 shrink-0 rounded-full', (healthy) ? 'bg-success' : 'bg-warning')}/>
-            {t((healthy) ? 'status.verdict_normal' : 'status.verdict_degraded')}
-          </>
-        ) : null}
-      </p>
-
-      <div className='mb-8'>
-        <SearchInput
-          size='lg'
-          value={lookupInput}
-          onValueChange={setLookupInput}
-          // the full one doesn't fit at phone width
-          placeholder={t((wide) ? 'status.find_placeholder' : 'status.find_placeholder_short')}
-          aria-label={t('status.find_label')}
-          aria-describedby='lookup-hint'
-        />
-        {(!lookupInput) ? (
-          <p id='lookup-hint' className='mt-2 text-xs text-subtle'>
-            {t('status.find_hint')}
-          </p>
-        ) : (lookup?.kind === 'invalid') ? (
-          <p id='lookup-hint' className='mt-2 text-sm text-danger-text'>{lookup.message}</p>
-        ) : (lookup && !target) ? (
-          <p id='lookup-hint' className='mt-2 text-sm text-warning-text'>{t('status.lookup_not_reported')}</p>
-        ) : null}
-
-        {(target && data) ? <LookupResult lookup={target.lookup} cluster={target.cluster} shard={target.shard} now={now}/> : null}
-      </div>
-
-      {(isError && data) ? (
-        <div className='mb-6 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning-text'>
-          {t('status.stale')}
-        </div>
-      ) : null}
-
-      <section aria-labelledby='stats-heading' className='card mb-8 p-6'>
-        <h2 id='stats-heading' className='mb-6 text-center text-2xl text-white'>{t('status.bot_stats')}</h2>
-        <div className='grid grid-cols-2 gap-4 lg:grid-cols-4'>
-          <StatTile label={t('status.healthy_shards')} className='text-success-text' value={(data && totals) ? `${formatNumber(totals.healthyShards)}/${formatNumber(data.shard_count)}` : null}/>
+      <section aria-labelledby='stats-heading' className='card mb-6 p-4 sm:p-6'>
+        <h2 id='stats-heading' className='text-2xl font-semibold text-white'>{t('status.shards')}</h2>
+        <p role='status' className='mt-1 flex min-h-6 items-center gap-2 text-sm text-muted'>
+          {(healthy !== null) ? (
+            <>
+              <span aria-hidden className={cn('size-2 shrink-0 rounded-full', healthy ? 'bg-success' : 'bg-warning')}/>
+              {t(healthy ? 'status.verdict_normal' : 'status.verdict_degraded')}
+            </>
+          ) : t(isPending ? 'common.loading' : data ? 'status.stale' : 'status.unavailable')}
+        </p>
+        {healthy === false && totals && totals.incidents.length > 0 && <IncidentSummary incidents={totals.incidents}/>}
+        <div className='mt-5 grid grid-cols-2 gap-4 border-t border-line-strong pt-4 sm:grid-cols-4'>
+          <StatTile label={t('status.healthy_shards')} className={healthy === null ? 'text-muted' : healthy ? 'text-success-text' : 'text-warning-text'} value={(data && totals) ? `${formatNumber(totals.healthyShards)}/${formatNumber(data.shard_count)}` : null}/>
           <StatTile label={t('status.total_ram')} value={totals ? formatMemory(totals.ram, 2) : null}/>
           <StatTile label={t('status.total_guilds')} value={totals ? formatNumber(totals.guilds) : null}/>
           <StatTile label={t('status.total_users')} value={totals ? formatNumber(totals.users) : null}/>
@@ -212,26 +159,47 @@ export function StatusPage() {
         <AllTotals counts={allCounts}/>
       </section>
 
-      <section aria-labelledby='shards-heading' className='card p-6'>
-        <h2 id='shards-heading' className='mb-2 text-center text-2xl text-white'>{t('status.shard_status')}</h2>
-        <ul aria-label={t('status.colors')} className='mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-xs text-subtle'>
-          {LEGEND_ORDER.map((key) => (
-            <li key={key} className='flex items-center gap-1.5'>
-              <span className={cn('size-2 rounded-full opacity-90', STATUS_STYLES[key].className)}/>
-              {t(STATUS_STYLES[key].label)}
-            </li>
-          ))}
-        </ul>
-        <p className='mb-5 text-center text-xs text-subtle'>{t('status.legend_note')}</p>
+      <section aria-labelledby='shards-heading' className='card p-4 sm:p-6'>
+        <h2 id='shards-heading' className='mb-4 text-xl font-semibold text-white'>{t('status.shard_status')}</h2>
+        <div className={cn((data || isPending) && 'mb-5')}>
+          <SearchInput
+            className='[&_input:not(:focus)]:border-field-border'
+            value={lookupInput}
+            onValueChange={setLookupInput}
+            placeholder={t(wide ? 'status.find_placeholder' : 'status.find_placeholder_short')}
+            aria-label={t('status.find_label')}
+            aria-describedby={target ? undefined : 'lookup-hint'}
+          />
+          {(!lookupInput.trim()) ? (
+            <p id='lookup-hint' className='mt-2 text-xs text-subtle'>{t('status.find_hint')}</p>
+          ) : !data ? (
+            <p id='lookup-hint' role='status' className='mt-2 text-sm text-muted'>{t('status.lookup_waiting')}</p>
+          ) : (lookup?.kind === 'invalid') ? (
+            <p id='lookup-hint' className='mt-2 text-sm text-danger-text'>{lookup.message}</p>
+          ) : (lookup && !target) ? (
+            <p id='lookup-hint' className='mt-2 text-sm text-warning-text'>{t('status.lookup_not_reported')}</p>
+          ) : null}
+          {(target && data) ? <LookupResult lookup={target.lookup} cluster={target.cluster} shard={target.shard} now={now}/> : null}
+        </div>
+
+        {!!data?.clusters.length && <>
+          <ul aria-label={t('status.colors')} className='mb-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted'>
+            {LEGEND_ORDER.map((key) => (
+              <li key={key} className='flex items-center gap-1.5'>
+                <span className={cn('size-2 rounded-full opacity-90', STATUS_STYLES[key].className)}/>
+                {t(STATUS_STYLES[key].label)}
+              </li>
+            ))}
+          </ul>
+          <p className='mb-4 text-xs text-subtle'>{t('status.legend_note')}</p>
+        </>}
         {(data) ? (
           <ShardGrid data={data} now={now} highlightShardId={target?.shard?.shard_id ?? null} highlightClusterId={target?.cluster.cluster_id ?? null}/>
         ) : (isPending) ? (
           <div className='flex flex-wrap justify-center gap-2' aria-hidden>
             {Array.from({length: 40}, (_, i) => <div key={i} className='h-16 w-60 animate-pulse rounded bg-deep'/>)}
           </div>
-        ) : (
-          <p className='py-6 text-center text-muted'>{t('status.unavailable')}</p>
-        )}
+        ) : null}
       </section>
     </div>
   );
@@ -327,7 +295,7 @@ function ShardGrid({ data, now, highlightShardId, highlightClusterId }: {
     <>
       <div
         ref={gridRef}
-        className='flex flex-wrap justify-center gap-2'
+        className='flex flex-wrap gap-2'
         onPointerDown={(event) => { lastPointerType.current = event.pointerType; }}
         onPointerOver={onPointerOver}
         onPointerLeave={onPointerLeave}
@@ -391,7 +359,7 @@ const ClusterBlock = memo(function ClusterBlock({ cluster, dead, highlightShardI
           )}
         </span>
       </div>
-      <ul className='flex gap-0.5'>
+      <ul className='flex flex-wrap gap-0.5'>
         {cluster.shards.map((shard) => {
           const shown = displayStatus(shard, dead);
           const status = STATUS_STYLES[shown];
@@ -404,8 +372,8 @@ const ClusterBlock = memo(function ClusterBlock({ cluster, dead, highlightShardI
               data-status={shown}
               aria-label={t('status.shard_label', {id: shard.shard_id, status: t(status.label)})}
               className={cn(
-                'flex size-7 cursor-default items-center justify-center rounded text-[9px] font-medium text-white tabular-nums transition-transform [text-shadow:0_1px_1px_rgb(0_0_0/0.5)]',
-                status.className,
+                'flex size-7 cursor-default items-center justify-center rounded text-[10px] font-semibold tabular-nums transition-transform',
+                shown === 'READY' ? 'bg-shard-ready/15 text-success-text' : `${status.className} text-black underline underline-offset-2`,
                 highlighted && 'z-10 scale-110 ring-2 ring-brand',
                 hovered && !highlighted && 'z-10 scale-110 ring-2 ring-white/80',
               )}
@@ -554,6 +522,11 @@ function LookupResult({ lookup, cluster, shard, now }: {
   now: number,
 }) {
   const { t, rich } = useI18n();
+  const location = useLocation();
+  const resultRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (location.hash === '#lookup-result') resultRef.current?.focus();
+  }, [location.key, location.hash]);
   const dead = isClusterDead(cluster, now);
   const healthy = cluster.shards.filter((x) => x.status === ShardStatuses.READY).length;
   const total = cluster.shards.length;
@@ -585,13 +558,13 @@ function LookupResult({ lookup, cluster, shard, now }: {
   };
 
   return (
-    <section aria-live='polite' className='mt-4 animate-fade-in rounded-lg border border-brand/30 bg-brand/10 p-5'>
+    <section id='lookup-result' ref={resultRef} tabIndex={-1} aria-labelledby='lookup-heading' aria-live='polite' className='mt-4 scroll-mt-24 animate-fade-in rounded-lg border border-brand/30 bg-brand/10 p-5'>
       <div className='flex flex-col gap-4 md:flex-row md:items-start md:justify-between'>
         <div className='min-w-0'>
           {(lookup.kind === 'guild') ? (
             <p className='mb-1 truncate font-mono text-xs text-subtle'>{t('status.server', {id: lookup.guildId})}</p>
           ) : null}
-          <h2 className='flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl text-white'>
+          <h2 id='lookup-heading' className='flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl text-white'>
             {(shard) ? (
               <>
                 <span>{t('status.shard', {id: shard.shard_id})}</span>
@@ -617,7 +590,7 @@ function LookupResult({ lookup, cluster, shard, now }: {
                 rich('status.shards_ready', {b: (chunk) => <span className={(healthy === total) ? 'text-success-text' : 'text-warning-text'}>{chunk}</span>}, {healthy, total})
               )}
             </ResultFact>
-            <ResultFact icon={Layers}>{t('status.shard_range', {first: firstShard, last: lastShard})}</ResultFact>
+            {total > 0 && <ResultFact icon={Layers}>{t('status.shard_range', {first: firstShard, last: lastShard})}</ResultFact>}
             <ResultFact icon={HardDrive}>{t('status.ram', {ram: formatMemory(cluster.ram_usage, 2)})}</ResultFact>
             <ResultFact icon={RefreshCw}>{t('status.reported', {age: formatAge(now - Date.parse(cluster.last_refresh))})}</ResultFact>
           </ul>
@@ -721,7 +694,7 @@ function AllTotals({ counts }: {counts: ShardCounts | null}) {
         aria-expanded={open}
         disabled={!counts}
         onClick={() => setOpen((value) => !value)}
-        className='mx-auto flex cursor-pointer items-center gap-1.5 text-sm text-muted transition-colors hover:text-white disabled:cursor-default disabled:opacity-50'
+        className='flex cursor-pointer items-center gap-1.5 text-sm text-muted transition-colors hover:text-white disabled:cursor-default disabled:opacity-50'
       >
         {open ? t('status.hide_totals') : t('status.show_totals', {count: COUNTERS.length})}
         <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')}/>

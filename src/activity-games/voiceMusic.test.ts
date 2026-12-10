@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { GuildMusic, GuildMusicQueueItem } from '@/lib/api/types';
 
-import { formatVoiceTrackTitle, voiceTrackElapsed } from './voiceMusic';
+import { formatVoiceTrackTitle, matchesMusicCommunity, voiceTrackElapsed } from './voiceMusic';
 
 
 function makeItem(overrides: Partial<GuildMusicQueueItem> = {}): GuildMusicQueueItem {
@@ -68,6 +68,15 @@ function makeMusic(overrides: Partial<GuildMusic> = {}): GuildMusic {
     ...overrides,
   };
 }
+
+it('routes music by community, or by Discord guild for platform-only events', () => {
+  const event = {t: 'music_sfx', community_id: '11', guild_id: '22'} as const;
+  expect(matchesMusicCommunity(event, '11', '22')).toBe(true);
+  expect(matchesMusicCommunity(event, '22', '11')).toBe(false);
+  expect(matchesMusicCommunity({t: 'music_state', guild_id: '22'}, '11', '22')).toBe(true);
+  expect(matchesMusicCommunity({t: 'music_state', guild_id: '11'}, '11', '22')).toBe(false);
+  expect(matchesMusicCommunity({t: 'music_tabletop'}, '11', '22')).toBe(true);
+});
 
 describe('formatVoiceTrackTitle', () => {
   it('formats opus tracks with artist and title', () => {

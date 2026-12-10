@@ -1564,7 +1564,7 @@ export const GUIDES_SPANISH: GuideBook = {
         'Un número dice cuántas minas tocan esa casilla, contando las ocho de alrededor. Cava todas las casillas sin mina para despejar el terreno.',
         'Toca para cavar. Mantén pulsado, haz clic derecho o cambia a **Bandera** para poner una bandera en una casilla que sabes que es una mina.',
         'Toca un número con todas sus banderas puestas para cavar de golpe las demás casillas de alrededor.',
-        'En una carrera todos cavan un tablero del mismo tamaño, hecho alrededor de su primera excavación. Una mina cuesta 10 segundos y sigues jugando. Gana quien despeja antes.',
+        'En una carrera todos cavan el mismo tablero desde una zona segura ya abierta (o tableros separados desde su primera excavación). Una mina cuesta 10 segundos y sigues jugando. Gana quien despeja antes.',
         'Todos los tableros se despejan con lógica desde la primera excavación hasta la última casilla: nunca hay un 50/50 a ciegas.',
         'En las salas de carrera, despejar un tablero suma a tus [puntos de juego](guide:game-points), más cuanto mayor es el terreno y por cada jugador al que ganas.',
       ],
@@ -1587,7 +1587,7 @@ export const GUIDES_SPANISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'El terreno empieza cubierto de césped. Al cavar una casilla se levanta el césped y se ve el suelo: un número, o nada si ninguna mina la toca. Una casilla sin nada alrededor cava también a sus vecinas, así que una sola excavación puede abrir toda una zona.'},
             {kind: 'text', text: 'Un número cuenta las minas de las ocho casillas de alrededor, esquinas incluidas. Combina lo que dicen los números: un 1 junto a una sola casilla oculta significa que esa casilla es una mina, y un número con todas sus minas marcadas significa que sus otras casillas son seguras.'},
-            {kind: 'tip', text: 'Tu primera excavación siempre abre terreno, a solas y en las salas de carrera: tu tablero se prepara a su alrededor.'},
+            {kind: 'tip', text: 'A solas (y en las salas de carrera con tablero **Separado**), tu primera excavación siempre abre terreno. En un tablero **Compartido**, esa zona inicial ya viene cavada para todos.'},
           ],
         },
         {
@@ -1643,12 +1643,12 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'race',
           title: 'Salas de carrera',
           blocks: [
-            {kind: 'text', text: 'En una sala de carrera, todos empiezan en el mismo momento con un tablero del mismo tamaño y las mismas minas. No se cava nada por ti: tu tablero se prepara alrededor de tu primera excavación, así que siempre abre terreno y se despeja con lógica desde ahí. Cada uno cava su propio tablero; ves cuánto llevan los demás, nunca su tablero.'},
+            {kind: 'text', text: 'En una sala de carrera, todos empiezan en el mismo momento en el mismo tablero **Compartido** con una zona segura ya cavada. El anfitrión puede cambiar **Tablero** a **Separado** para que cada jugador tenga su propio tablero preparado alrededor de su primera excavación.'},
             {kind: 'list', items: [
               'Pisar una mina suma **10 segundos** a tu tiempo y muestra la mina. Sigues cavando.',
-              'Un tablero termina cuando todos lo han despejado o se acaba su tiempo: 2 minutos el pequeño, 5 el mediano y el alto, 10 el grande.',
-              'Los puestos van por tiempo con las penalizaciones incluidas. Quien no termina se ordena por cuánto cavó.',
-              'Después de cada tablero, se muestra dónde estaba cada mina de tu tablero.',
+              'Un tablero termina cuando todos lo han despejado o se acaba su tiempo **Estándar**: 2 minutos el pequeño, 5 el mediano y el alto, 10 el grande. Con tiempo **Sin límite** (solo en salas de servidor), no hay cuenta atrás y tras 3 minutos sin tocar no se espera al jugador.',
+              'Cuando despejas tu tablero, toca a cualquier jugador arriba para ver su tablero y sus banderas en directo. Quienes miran ven los tableros en directo en modo **Separado**, y solo el progreso durante un tablero **Compartido**.',
+              'Los puestos van por tiempo con las penalizaciones incluidas. Quien no termina se ordena por cuánto cavó. Después de cada tablero, toca cualquier fila para ver el tablero, las minas y las banderas erróneas de ese jugador.',
             ]},
           ],
         },
@@ -1660,6 +1660,8 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'facts', items: [
               {label: 'Terreno', value: '**Pequeño**, **Mediano** (por defecto), **Alto** o **Grande**.'},
               {label: 'Tableros', value: '**1** (por defecto), **3** o **5** tableros por partida.'},
+              {label: 'Tablero', value: '**Compartido** (por defecto, el mismo tablero y zona inicial para todos) o **Separado** (un tablero propio desde tu primera excavación).'},
+              {label: 'Tiempo límite', value: '**Estándar** (por defecto, según el tamaño) o **Sin límite** (sin cuenta atrás; no disponible en salas globales).'},
             ]},
           ],
         },
@@ -1669,7 +1671,7 @@ export const GUIDES_SPANISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Las salas funcionan igual que las de Flag Guesser: de este servidor o globales, con contraseña o solo para mirar, el anfitrión y el creador, quitar personas e invitaciones. Mira [las salas de Flag Guesser](guide:flag-guesser#rooms) para los detalles.'},
             {kind: 'list', items: [
-              'El anfitrión puede añadir hasta tres NotSoBots (**Fácil** o **Normal**) a la carrera. Cada uno cava su propio tablero a ritmo constante, y el Fácil pisa una mina de vez en cuando. Los NotSoBots nunca puntúan.',
+              'El anfitrión puede añadir hasta tres NotSoBots (**Fácil** o **Normal**) a la carrera. Cada uno cava a ritmo constante siguiendo su propio camino, y el Fácil pisa una mina de vez en cuando. Los NotSoBots nunca puntúan.',
               'Despejar un tablero da **2** en el pequeño, **4** en el mediano o el alto y **8** en el grande, más **2** por cada jugador que quedó por detrás de ti. Esa puntuación va a tus [puntos de juego](guide:game-points) cuando han jugado al menos dos personas.',
               'Tu historial de Minesweeper cuenta los tableros despejados, tu mejor tiempo por tamaño y los tableros despejados sin banderas.',
             ]},
@@ -3282,7 +3284,7 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'aim-guide',
           title: 'La guía de puntería',
           blocks: [
-            {kind: 'text', text: 'El ajuste **Guía de puntería** de la sala elige cuánta ayuda tienen todos al apuntar. Solo muestra lo que la blanca toca primero, nunca el tiro entero.'},
+            {kind: 'text', text: 'El ajuste **Guía de puntería** de la sala elige cuánta ayuda tienen todos al apuntar. Todos en la mesa y quienes miran ven en directo la guía de quien tira. Solo muestra lo que la blanca toca primero, nunca el tiro entero, y al apuntar a una bola que no puedes tocar primero la línea se acorta en el color de aviso y sin bola fantasma.'},
             {kind: 'facts', items: [
               {label: 'Completa', value: 'Por defecto. Una línea desde la blanca hasta la primera bola o banda que tocaría, una bola fantasma donde se encontrarían, y líneas cortas hacia donde irán esa bola y la blanca después.'},
               {label: 'Corta', value: 'Solo la línea y la bola fantasma.'},
@@ -5471,22 +5473,22 @@ export const GUIDES_SPANISH: GuideBook = {
 
     'tide-clash': {
       title: 'Tide Clash',
-      summary: 'Combates abisales de 2–4 jugadores: cambia entre especies asimétricas en el arrecife, desvía tiros con Sifón, estrella rivales contra rocas y devora especímenes vivos en el agua.',
+      summary: 'Combates abisales de 2–4 jugadores: cambia entre especies asimétricas en el arrecife, desvía tiros con Sifón, estrella rivales contra rocas y devora especímenes vivos en línea o en local.',
       quick: [
-        'Juega **Duelo 1v1**, **Frenesí 3–4p**, **Grupos 2v2** o **Fosa sin fin** contra bots o amigos.',
-        'Activa **Sifón** (`Clic derecho`, `Shift` o `E`) para lanzar un chorro direccional que desvía tiros y empuja rivales contra muros.',
-        'Entre combates, las fumarolas sueltan **4 bio-especímenes flotantes** en la arena: nada y muerde el órgano para injertarlo.',
-        'Cada choque desciende por 4 zonas oceánicas hasta que sube el **Hervor térmico** desde el fondo a los 22 segundos.',
+        'Juega **Duelo 1v1**, **Frenesí 3–4p**, **Grupos 2v2**, **Salas en Línea** o **Fosa sin fin** (con jefes Ápice cada 3 oleadas).',
+        'Activa **Sifón** (`Clic derecho`, `Shift`, `E`, `LT/B` o el botón táctil) para lanzar un chorro direccional que desvía tiros y empuja rivales contra muros.',
+        'Entre combates, las fumarolas sueltan **4–6 bio-especímenes flotantes** en la arena: nada y muerde órganos vivos (hasta **Doble festín** en rondas profundas) para injertarlos.',
+        'Cada choque desciende por 4 zonas oceánicas y 16 arenas esculpidas hasta que sube el **Hervor térmico** desde el fondo a los 22 segundos.',
       ],
       sections: [
         {
           id: 'starting',
           title: 'Cómo empezar',
           blocks: [
-            {kind: 'text', text: 'Tide Clash se juega en local para 1–4 jugadores (con hasta 3 bots) y no suma a tus [puntos de juego](guide:game-points). Apareces en el arrecife inicial: nada a una **Poza de especie** para mutar o mantente en el **Vórtice central** para sumergirte.'},
+            {kind: 'text', text: 'Tide Clash se juega en local para 1–4 jugadores, en **Salas de Fosa en Línea (2–4p)** o en solitario con bots (tus victorias individuales, mejor oleada y Bio-Códice se guardan en tu cuenta; las salas no suman a tus [puntos de juego](guide:game-points)). Apareces en el arrecife inicial: nada a una **Poza de especie** para mutar, abre **En línea** para crear o unirte a una sala, o mantente en el **Vórtice central** para sumergirte.'},
             {kind: 'list', items: [
-              '**En notsogames.com:** abre **Tide Clash** en **Solo dueños**, o entra en `notsogames.com/games/tide-clash`.',
-              '**En la Actividad:** abre **Juegos** y elige **Tide Clash** en **Solo dueños**.',
+              '**En notsogames.com:** abre **Tide Clash** en Juegos, o entra en `notsogames.com/games/tide-clash`.',
+              '**En la Actividad:** abre **Juegos** y elige **Tide Clash** en **Por tu cuenta**.',
             ]},
           ],
         },
@@ -5505,14 +5507,14 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'drafting',
           title: 'Frenesí de Alimento y Bio-Códice',
           blocks: [
-            {kind: 'text', text: 'Entre rondas, la poza de alimento muestra **4 bio-especímenes flotantes** (`Mandíbula`, `Sifón`, `Caparazón`, `Nervio`) con lectura inmediata de estadísticas (`1–4` o clic) e iconos bioluminiscentes —incluyendo arcos voltaicos, rémoras piloto, nubes de tinta, minas submarinas y señuelos sirena. Quien va detrás nada sobre la cápsula (`Impulso`/`Disparo`), elige su tarjeta o pulsa `1–4` para injertar ese órgano, o dispara a la **válvula** (`R`) para renovar. Abre el **Bio-Códice** o pulsa `Tab` para explorar los 36 especímenes y la anatomía en vivo.'},
+            {kind: 'text', text: 'Entre rondas, la poza de alimento muestra **4–6 bio-especímenes flotantes** (`Mandíbula`, `Sifón`, `Caparazón`, `Nervio`) en tarjetas de concha (`1–6`, mando `LB/RB` + `X` o clic/toque) —incluyendo arcos voltaicos, prismas ctenóforos, rémoras piloto, nubes de tinta, redes de sargazo y escudos de leviatán. En el Abismo Hadal, remontadas y oleadas Ápice obtienes **Doble festín (Elige 2)**. Abre el **Bio-Códice** o pulsa `Tab` para explorar los 40 especímenes.'},
           ],
         },
         {
           id: 'arenas',
-          title: 'Descenso y Hervor térmico',
+          title: 'Descenso, Jefes Ápice y Hervor térmico',
           blocks: [
-            {kind: 'text', text: 'Los combates descienden por 12 arenas desde corales vivos del **Arrecife Soleado**, algas del **Bosque Crepuscular** y basalto de **Fumarolas**, hasta costillas de leviatán en el **Abismo Hadal**, con almejas perla, nautilos, geodas, vigas hundidas, anclas, géiseres y pilares de coral. Tras 22 segundos, un **Hervor térmico** sube desde el fondo.'},
+            {kind: 'text', text: 'Los combates descienden por 16 arenas esculpidas desde el **Arrecife Soleado**, **Bosque Crepuscular** y **Fumarolas Térmicas**, hasta el **Abismo Hadal**. En **Fosa sin fin**, cada 3 oleadas aparece un **Jefe Ápice** acorazado. Tras 22 segundos, un **Hervor térmico** sube desde el fondo.'},
           ],
         },
         {
@@ -5522,7 +5524,8 @@ export const GUIDES_SPANISH: GuideBook = {
             {kind: 'facts', items: [
               {label: 'Teclado + Ratón', value: '`WASD` nadar 360°, `Espacio` impulso Fin-Kick, Ratón apuntar, `Clic` disparar, `Clic der. / Shift / E` Sifón.'},
               {label: 'Teclado div. (J2)', value: '`Flechas` nadar 360°, `M` impulso, `K` disparar, `L` Sifón.'},
-              {label: 'Mandos (1–4)', value: 'Stick izq. nadar 360°, `A` impulso, Stick der. apuntar, `RT/X` disparar, `LT/B` Sifón.'},
+              {label: 'Mandos (1–4)', value: 'Stick izq. nadar 360°, `A` impulso, Stick der. apuntar, `RT/X` disparar, `LT/B` Sifón, `LB/RB` + `X` elegir cápsula, `Start` pausa.'},
+              {label: 'Táctil móvil', value: 'Stick izq. nadar 360°, Stick der. apuntar y disparar, botones dedicados de **Impulso** y **Sifón**, toca tarjetas para devorar.'},
             ]},
           ],
         },

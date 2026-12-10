@@ -3,20 +3,26 @@
 // `TagLimitDefaults` (credits are in `lib/credits.ts`), keep them in sync. NotSoAI's copy of this page is
 // notsobot.api's `prompts/sections/premium.txt`, update it too when perks change.
 
-import { ArrowRight, Bot, Check, Clock, Coins, FileUp, Gamepad2, Layers, Link2, Minus, Music, Server, Store, type LucideIcon } from 'lucide-react';
-import { useEffect, useMemo, type MouseEvent, type ReactNode } from 'react';
+import { ArrowRight, Bot, Check, CheckCircle2, Clock, Coins, ExternalLink, FileUp, Gamepad2, Layers, Link2, Minus, Music, Plus, Server, Store, type LucideIcon } from 'lucide-react';
+import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 
+import { isDiscordActivityContext } from '@/activity/context';
 import { currentShell } from '@/activity/shell';
 
 import { useAuth } from '@/auth';
+import { CheckoutModal, type CheckoutIntent } from '@/components/premium/CheckoutModal';
 import { PageHero } from '@/components/ui/PageHero';
 import { NotSoPremiumIcon } from '@/components/ui/PremiumBadge';
 import { Routes, Urls } from '@/config';
 import { hasTranslation, useI18n, type TranslationKey } from '@/i18n';
 import { AnalyticsEvents, trackEvent } from '@/lib/analytics';
-import { DiscordSkus, UserPremiumTypes } from '@/lib/api';
+import { DiscordSkus, EntitlementProviders, UserPremiumTypes, type BillingCheckoutRequest, type BillingInterval, type Entitlement } from '@/lib/api';
+import { errorMessage, useBillingCheckoutMutation, useBillingPortalMutation, useMeBillingQuery } from '@/lib/api/dashboardQueries';
 import {
+  COMMUNITY_MAX_SLOT_ANNUAL_CENTS,
+  COMMUNITY_MAX_SLOT_PRICE_CENTS,
+  COMMUNITY_MAX_SLOT_SKU,
   CREDIT_PACKS,
   CREDITS_AI_MESSAGE,
   CREDITS_PER_TTS_BYTE,
@@ -33,12 +39,16 @@ import {
   MAX_VOICE_CLONES_PLUS,
   MAX_VOICE_CLONES_MAX,
   SERVER_AI_MESSAGES_PER_SLOT,
+  TIER_PRICES_CENTS,
   creditsLabel,
   creditsToMessages,
   creditsToSpeechHours,
+  formatUsd,
   type CreditPack,
 } from '@/lib/credits';
 import { cn, decodeHash, formatNumber } from '@/lib/utils';
+
+import { entitlementProviderLabel } from './dashboard/premium';
 
 
 type TierId = 'free' | 'premium' | 'plus' | 'max';
@@ -331,12 +341,28 @@ function currentTierId(premiumType: number | undefined): TierId | null {
 
 
 export function PremiumPage() {
-  const { user } = useAuth();
+  const { user, login } = useAuth();
   const { t, rich, language } = useI18n();
   // the numbers are formatted for the language, so that's when they change
   const variables = useMemo(() => creditVariables(), [language]);
   const current = currentTierId(user?.premium_type);
   const location = useLocation();
+  const inActivity = isDiscordActivityContext();
+
+  const [ interval, setInterval ] = useState<BillingInterval>('month');
+  const [ slotQuantity, setSlotQuantity ] = useState(1);
+  const [ pendingKey, setPendingKey ] = useState<string | null>(null);
+  const [ checkoutError, setCheckoutError ] = useState<string | null>(null);
+  const [ checkoutIntent, setCheckoutIntent ] = useState<CheckoutIntent | null>(null);
+
+  const { data: billing } = useMeBillingQuery(!!user && !inActivity);
+  const checkoutMutation = useBillingCheckoutMutation();
+  const portalMutation = useBillingPortalMutation();
+
+  const searchParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
+  const checkoutState = searchParams.get('checkout');
+  const rawBoostCommunity = searchParams.get('community');
+  const boostCommunityId = (rawBoostCommunity && /^\d+$/.test(rawBoostCommunity)) ? rawBoostCommunity : undefined;
 
   // `/premium#premium-compare-servers` (or any section's id) jumps to it, also when the hash changes on the page
   useEffect(() => {
@@ -345,6 +371,64 @@ export function PremiumPage() {
       document.getElementById(id)?.scrollIntoView({block: 'start'});
     }
   }, [location.hash]);
+
+  const startCheckout = async (key: string, body: Omit<BillingCheckoutRequest, 'return_url'>) => {
+    if (inActivity) {
+      return;
+    }
+    if (!user) {
+      login('login-page', `${location.pathname}${location.search}${location.hash}`);
+      return;
+    }
+    setCheckoutError(null);
+    setPendingKey(key);
+    try {
+      const returnUrl = `${window.location.origin}${location.pathname}${location.search}`;
+      const res = await checkoutMutation.mutateAsync({...body, provider: 'stripe', return_url: returnUrl});
+      if (res.url) {
+        window.location.assign(res.url);
+      }
+    } catch (error) {
+      setCheckoutError(errorMessage(error, t('premium.billing.checkout_error')));
+    } finally {
+      setPendingKey(null);
+    }
+  };
+
+  const openPortal = async () => {
+    if (inActivity) {
+      return;
+    }
+    setCheckoutError(null);
+    setPendingKey('portal');
+    try {
+      const res = await portalMutation.mutateAsync(window.location.href);
+      if (res.url) {
+        window.location.assign(res.url);
+      }
+    } catch (error) {
+      setCheckoutError(errorMessage(error, t('premium.billing.checkout_error')));
+    } finally {
+      setPendingKey(null);
+    }
+  };
+
+  const activePersonalSub = billing?.active_personal_subscription ?? null;
+
+  const openCheckoutModal = (intent: CheckoutIntent) => {
+    setCheckoutError(null);
+    setCheckoutIntent(intent);
+  };
+
+  const closeCheckoutModal = () => {
+    setCheckoutError(null);
+    setCheckoutIntent(null);
+  };
+
+  const confirmStripeCheckout = (intent: CheckoutIntent) => {
+    trackStoreClick(intent.stripeTrackItem, intent.stripeTrackPlace);
+    void startCheckout(intent.key, intent.stripeRequest);
+  };
 
   return (
     <>
@@ -357,14 +441,49 @@ export function PremiumPage() {
         )}
         description={t('premium.description')}
       >
-        <HowToSubscribe signedIn={!!user}/>
+        <HowToSubscribe signedIn={!!user} inActivity={inActivity} billing={billing} pending={pendingKey === 'portal'} onOpenPortal={openPortal}/>
       </PageHero>
 
       <div className='container-page pt-10 pb-16'>
+        {(!inActivity && checkoutState === 'success') ? (
+          <div role='status' className='mb-6 flex items-center gap-3 rounded-lg border border-success/40 bg-success/10 px-4 py-3 text-sm text-fg'>
+            <CheckCircle2 className='size-5 shrink-0 text-success-text' aria-hidden/>
+            <span>{t('premium.billing.checkout_success')}</span>
+          </div>
+        ) : (!inActivity && checkoutState === 'cancel') ? (
+          <div role='status' className='mb-6 rounded-lg border border-line bg-surface-2 px-4 py-3 text-sm text-muted'>
+            {t('premium.billing.checkout_cancel')}
+          </div>
+        ) : null}
+
+        {(!inActivity && !checkoutIntent && checkoutError) ? (
+          <div role='alert' className='mb-6 rounded-lg border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger-text'>
+            {checkoutError}
+          </div>
+        ) : null}
+
         <section id='premium-tiers' aria-labelledby='premium-tiers-title' className='mb-16 scroll-mt-24'>
-          <h2 id='premium-tiers-title' className='section-label mb-4'>{t('premium.tiers')}</h2>
+          <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
+            <h2 id='premium-tiers-title' className='section-label'>{t('premium.tiers')}</h2>
+            {(!inActivity) ? (
+              <BillingIntervalToggle interval={interval} onChange={setInterval}/>
+            ) : null}
+          </div>
           <div className='grid gap-6 lg:grid-cols-3'>
-            {TIERS.map((tier) => <TierCard key={tier.id} tier={tier} current={current === tier.id} variables={variables}/>)}
+            {TIERS.map((tier) => (
+              <TierCard
+                key={tier.id}
+                tier={tier}
+                current={current === tier.id}
+                variables={variables}
+                interval={interval}
+                inActivity={inActivity}
+                activePersonalSub={activePersonalSub}
+                disabled={pendingKey !== null}
+                onSelect={openCheckoutModal}
+                onOpenPortal={() => void openPortal()}
+              />
+            ))}
           </div>
           {/* a nod to NotSoSuper, the bot's original creator. english in every language, the pun is on the name */}
           <p className='mt-4 text-center text-sm italic text-subtle'>Isn’t this a NotSoSuper deal?</p>
@@ -372,25 +491,42 @@ export function PremiumPage() {
 
         <section id='premium-servers' aria-labelledby='premium-servers-title' className='mb-16 scroll-mt-24'>
           {/* how slots work, what they give a server is the comparison table at the bottom */}
-          <div className='card p-6 md:p-8'>
-            <h2 id='premium-servers-title' className='mb-2 flex items-center gap-3 text-2xl text-white'>
-              <Server aria-hidden className='size-6 shrink-0 text-muted'/>{t('premium.servers.title')}
-            </h2>
-            <div className='max-w-3xl'>
-              <p className='max-w-prose text-muted'>
-                {rich('premium.servers.description', {code: (chunk) => <code className='text-code'>{chunk}</code>})}
-              </p>
-              <p className='mt-3 max-w-prose text-muted'>{t('premium.servers.stacking', variables)}</p>
-              <p className='mt-3 text-sm text-subtle'>{t('premium.servers.owning')}</p>
+          <div className={cn('card p-6 md:p-8', (!inActivity) && 'grid gap-6 lg:grid-cols-[1.15fr_1fr]')}>
+            <div>
+              <h2 id='premium-servers-title' className='mb-2 flex items-center gap-3 text-2xl text-white'>
+                <Server aria-hidden className='size-6 shrink-0 text-muted'/>{t('premium.servers.title')}
+              </h2>
+              <div className='max-w-3xl'>
+                <p className='max-w-prose text-muted'>
+                  {rich('premium.servers.description', {code: (chunk) => <code className='text-code'>{chunk}</code>})}
+                </p>
+                <p className='mt-3 max-w-prose text-muted'>{t('premium.servers.stacking', variables)}</p>
+                <p className='mt-3 text-sm text-subtle'>{t('premium.servers.owning')}</p>
+              </div>
+              <a href='#premium-compare-servers' className='mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand-text hover:underline'>
+                {t('premium.servers.compare_link')}
+                <ArrowRight className='size-4' aria-hidden/>
+              </a>
             </div>
-            <a href='#premium-compare-servers' className='mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand-text hover:underline'>
-              {t('premium.servers.compare_link')}
-              <ArrowRight className='size-4' aria-hidden/>
-            </a>
+            {(!inActivity) ? (
+              <CommunityMaxSlotCard
+                interval={interval}
+                quantity={slotQuantity}
+                onQuantityChange={setSlotQuantity}
+                boostCommunityId={boostCommunityId}
+                disabled={pendingKey !== null}
+                onSelect={openCheckoutModal}
+              />
+            ) : null}
           </div>
         </section>
 
-        <CreditsSection variables={variables}/>
+        <CreditsSection
+          variables={variables}
+          inActivity={inActivity}
+          disabled={pendingKey !== null}
+          onSelect={openCheckoutModal}
+        />
 
         <section id='premium-compare' aria-labelledby='premium-compare-title' className='scroll-mt-24'>
           <AnchorHeading id='premium-compare-title' sectionId='premium-compare'>{t('premium.compare')}</AnchorHeading>
@@ -408,6 +544,18 @@ export function PremiumPage() {
           <p className='mt-1 text-xs text-subtle'>{t('premium.compare_credits_note')}</p>
         </section>
       </div>
+
+      {(!inActivity && checkoutIntent) ? (
+        <CheckoutModal
+          intent={checkoutIntent}
+          signedIn={!!user}
+          pending={pendingKey === checkoutIntent.key}
+          error={checkoutError}
+          onConfirmStripe={confirmStripeCheckout}
+          onTrackDiscord={trackStoreClick}
+          onClose={closeCheckoutModal}
+        />
+      ) : null}
     </>
   );
 }
@@ -434,28 +582,96 @@ function trackStoreClick(item: string, place: string): void {
 }
 
 
-function HowToSubscribe({ signedIn }: {signedIn: boolean}) {
-  const { t, rich } = useI18n();
+function BillingIntervalToggle({ interval, onChange }: {interval: BillingInterval, onChange: (next: BillingInterval) => void}) {
+  const { t } = useI18n();
   return (
-    <div className='flex flex-col gap-4 sm:flex-row sm:items-center'>
-      {/* the hint wraps instead of the buttons, which keep their text on one line */}
-      <div className='flex min-w-0 items-center gap-3 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm'>
-        <Store className='size-5 shrink-0 text-warning-text' aria-hidden/>
-        <span className='text-fg'>
-          {rich('premium.how.store', {b: (chunk) => <span className='font-semibold text-white'>{chunk}</span>})}
-        </span>
-      </div>
-      <a
-        href={Urls.DISCORD_STORE}
-        target='_blank'
-        rel='noreferrer'
-        className='btn btn-primary shrink-0 whitespace-nowrap'
-        onClick={() => trackStoreClick('store', 'premium-header')}
+    <div role='group' aria-label={t('premium.tiers')} className='inline-grid grid-cols-2 rounded-lg border border-line bg-surface p-1'>
+      <button
+        type='button'
+        aria-pressed={interval === 'month'}
+        className={cn(
+          'min-w-[7rem] rounded-md px-3 py-1.5 text-center text-sm font-medium whitespace-nowrap transition-colors',
+          (interval === 'month') ? 'bg-brand text-white' : 'text-muted hover:text-white',
+        )}
+        onClick={() => onChange('month')}
       >
-        {t('premium.how.open_store')}
+        {t('premium.billing.monthly')}
+      </button>
+      <button
+        type='button'
+        aria-pressed={interval === 'year'}
+        className={cn(
+          'flex min-w-[9.5rem] items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
+          (interval === 'year') ? 'bg-brand text-white' : 'text-muted hover:text-white',
+        )}
+        onClick={() => onChange('year')}
+      >
+        <span>{t('premium.billing.annual')}</span>
+        <span className={cn('rounded px-1.5 py-0.5 text-[11px] font-semibold', (interval === 'year') ? 'bg-white/20 text-white' : 'bg-warning/15 text-warning-text')}>
+          {t('premium.billing.save')}
+        </span>
+      </button>
+    </div>
+  );
+}
+
+
+function HowToSubscribe({
+  signedIn,
+  inActivity,
+  billing,
+  pending,
+  onOpenPortal,
+}: {
+  signedIn: boolean,
+  inActivity: boolean,
+  billing?: {has_stripe_customer?: boolean},
+  pending?: boolean,
+  onOpenPortal?: () => void,
+}) {
+  const { t, rich } = useI18n();
+  if (inActivity) {
+    return (
+      <div className='flex flex-col gap-4 sm:flex-row sm:items-center'>
+        <div className='flex min-w-0 items-center gap-3 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm'>
+          <Store className='size-5 shrink-0 text-warning-text' aria-hidden/>
+          <span className='text-fg'>
+            {rich('premium.how.store', {b: (chunk) => <span className='font-semibold text-white'>{chunk}</span>})}
+          </span>
+        </div>
+        <a
+          href={Urls.DISCORD_STORE}
+          target='_blank'
+          rel='noreferrer'
+          className='btn btn-primary shrink-0 whitespace-nowrap'
+          onClick={() => trackStoreClick('store', 'premium-header')}
+        >
+          {t('premium.how.open_store')}
+        </a>
+        {(signedIn) ? (
+          <Link to={Routes.DASHBOARD_PREMIUM} className='btn btn-secondary shrink-0 whitespace-nowrap'>{t('premium.how.manage')}</Link>
+        ) : (
+          <Link to={`${Routes.FAQ}#premium`} className='btn btn-ghost shrink-0 whitespace-nowrap'>{t('premium.how.faq')}</Link>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className='flex flex-wrap items-center gap-3'>
+      <a href='#premium-tiers' className='btn btn-primary shrink-0 whitespace-nowrap'>
+        {t('premium.tiers')}
       </a>
-      {(signedIn) ? (
-        <Link to={Routes.DASHBOARD_PREMIUM} className='btn btn-secondary shrink-0 whitespace-nowrap'>{t('premium.how.manage')}</Link>
+      <a href='#premium-servers' className='btn btn-secondary shrink-0 whitespace-nowrap'>
+        {t('premium.slots.title')}
+      </a>
+      {(signedIn && billing?.has_stripe_customer && onOpenPortal) ? (
+        <button type='button' className='btn btn-secondary shrink-0 whitespace-nowrap' disabled={pending} onClick={onOpenPortal}>
+          {t('premium.billing.manage')}
+          <ExternalLink className='size-4' aria-hidden/>
+        </button>
+      ) : (signedIn) ? (
+        <Link to={Routes.DASHBOARD_PREMIUM} className='btn btn-ghost shrink-0 whitespace-nowrap'>{t('premium.how.manage')}</Link>
       ) : (
         <Link to={`${Routes.FAQ}#premium`} className='btn btn-ghost shrink-0 whitespace-nowrap'>{t('premium.how.faq')}</Link>
       )}
@@ -477,9 +693,35 @@ function purchaseActivitySku(event: MouseEvent<HTMLAnchorElement>, sku: string, 
   });
 }
 
-function TierCard({ tier, current, variables }: {tier: Tier, current: boolean, variables: CreditVariables}) {
+function TierCard({
+  tier,
+  current,
+  variables,
+  interval,
+  inActivity,
+  activePersonalSub,
+  disabled,
+  onSelect,
+  onOpenPortal,
+}: {
+  tier: Tier,
+  current: boolean,
+  variables: CreditVariables,
+  interval: BillingInterval,
+  inActivity: boolean,
+  activePersonalSub: Entitlement | null,
+  disabled: boolean,
+  onSelect: (intent: CheckoutIntent) => void,
+  onOpenPortal: () => void,
+}) {
   const { t, rich } = useI18n();
   const ai = tier.id === 'max';
+  const prices = TIER_PRICES_CENTS[tier.id];
+  const cents = (interval === 'year') ? prices.year : prices.month;
+  const monthlyEquiv = Math.round(prices.year / 12);
+  const suffix = t((interval === 'year') ? 'premium.billing.per_year' : 'premium.billing.per_month');
+  const discordItem = (tier.id === 'premium') ? tier.id : `premium_${tier.id}`;
+
   return (
     <article
       className={cn(
@@ -494,7 +736,16 @@ function TierCard({ tier, current, variables }: {tier: Tier, current: boolean, v
         </h3>
         {(current) ? <span className='chip bg-warning/15 text-xs text-warning-text'>{t('premium.tier.yours')}</span> : null}
       </div>
-      <p className='mb-5 text-muted'>{t(`premium.${tier.id}.tagline`)}</p>
+      <p className='mb-4 text-muted'>{t(`premium.${tier.id}.tagline`)}</p>
+      <div className='mb-4 min-h-[3.5rem]'>
+        <div className='flex items-baseline gap-1 tabular-nums'>
+          <span className='text-3xl font-bold text-white'>{formatUsd(cents)}</span>
+          <span className='text-sm text-muted'>{suffix}</span>
+        </div>
+        <p className='mt-0.5 min-h-[1rem] text-xs text-subtle tabular-nums'>
+          {(interval === 'year') ? t('premium.billing.annual_equiv', {price: formatUsd(monthlyEquiv)}) : null}
+        </p>
+      </div>
       {(tier.includes) ? (
         <p className='mb-3 text-sm text-subtle'>
           {rich('premium.tier.includes', {b: (chunk) => <span className='text-fg'>{chunk}</span>}, {tier: tier.includes})}
@@ -506,24 +757,187 @@ function TierCard({ tier, current, variables }: {tier: Tier, current: boolean, v
           return <Perk key={key}>{t(key, variables)}</Perk>;
         })}
       </ul>
-      <a
-        href={`${Urls.DISCORD_STORE}/${tier.sku}`}
-        target='_blank'
-        rel='noreferrer'
-        className={cn('btn mt-auto w-full', (ai) ? 'btn-primary' : 'btn-secondary')}
-        onClick={(event) => {
-          trackStoreClick((tier.id === 'premium') ? tier.id : `premium_${tier.id}`, 'premium-tiers');
-          purchaseActivitySku(event, tier.sku, `${Urls.DISCORD_STORE}/${tier.sku}`);
-        }}
-      >
-        {(current) ? t('premium.tier.view_store') : t('premium.tier.get', {tier: tier.name})}
-      </a>
+      <div className='mt-auto flex flex-col gap-2'>
+        {(inActivity) ? (
+          <a
+            href={`${Urls.DISCORD_STORE}/${tier.sku}`}
+            target='_blank'
+            rel='noreferrer'
+            className={cn('btn w-full', (ai) ? 'btn-primary' : 'btn-secondary')}
+            onClick={(event) => {
+              trackStoreClick((tier.id === 'premium') ? tier.id : `premium_${tier.id}`, 'premium-tiers');
+              purchaseActivitySku(event, tier.sku, `${Urls.DISCORD_STORE}/${tier.sku}`);
+            }}
+          >
+            {(current) ? t('premium.tier.view_store') : t('premium.tier.get', {tier: tier.name})}
+          </a>
+        ) : (activePersonalSub) ? (
+          <>
+            {(activePersonalSub.provider === EntitlementProviders.STRIPE) ? (
+              <button
+                type='button'
+                disabled={disabled}
+                className={cn('btn w-full', (ai) ? 'btn-primary' : 'btn-secondary')}
+                onClick={onOpenPortal}
+              >
+                {t('premium.billing.manage')}
+                <ExternalLink className='size-4' aria-hidden/>
+              </button>
+            ) : (
+              <Link to={Routes.DASHBOARD_PREMIUM} className='btn btn-secondary w-full'>
+                {t('premium.billing.active_via', {provider: entitlementProviderLabel(activePersonalSub.provider)})}
+              </Link>
+            )}
+          </>
+        ) : (
+          <button
+            type='button'
+            disabled={disabled}
+            className={cn('btn w-full', (ai) ? 'btn-primary' : 'btn-secondary')}
+            onClick={() => onSelect({
+              key: `premium:${tier.id}:${interval}`,
+              title: tier.name,
+              visual: {kind: 'tier', tier: tier.id},
+              priceLabel: `${formatUsd(cents)}${suffix}`,
+              billingDetail: (interval === 'year')
+                ? t('premium.billing.annual_equiv', {price: formatUsd(monthlyEquiv)})
+                : t('premium.billing.billed_monthly'),
+              stripeRequest: {
+                kind: 'premium',
+                target_id: tier.id,
+                interval,
+              },
+              stripeTrackItem: discordItem,
+              stripeTrackPlace: 'premium-tiers-stripe',
+              discord: {
+                sku: tier.sku,
+                trackItem: discordItem,
+                trackPlace: 'premium-tiers',
+                note: (interval === 'year')
+                  ? t('premium.billing.method_discord_monthly', {price: `${formatUsd(prices.month)}${t('premium.billing.per_month')}`})
+                  : undefined,
+              },
+            })}
+          >
+            {t('premium.tier.get', {tier: tier.name})}
+          </button>
+        )}
+      </div>
     </article>
   );
 }
 
 
-function CreditsSection({ variables }: {variables: CreditVariables}) {
+function CommunityMaxSlotCard({
+  interval,
+  quantity,
+  onQuantityChange,
+  boostCommunityId,
+  disabled,
+  onSelect,
+}: {
+  interval: BillingInterval,
+  quantity: number,
+  onQuantityChange: (next: number) => void,
+  boostCommunityId: string | undefined,
+  disabled: boolean,
+  onSelect: (intent: CheckoutIntent) => void,
+}) {
+  const { t } = useI18n();
+  const unitCents = (interval === 'year') ? COMMUNITY_MAX_SLOT_ANNUAL_CENTS : COMMUNITY_MAX_SLOT_PRICE_CENTS;
+  const totalCents = unitCents * quantity;
+  const suffix = t((interval === 'year') ? 'premium.billing.per_year' : 'premium.billing.per_month');
+  const quantitySummary = (quantity === 1)
+    ? t('premium.slots.quantity_summary_one')
+    : t('premium.slots.quantity_summary', {count: formatNumber(quantity)});
+
+  return (
+    <div className='flex flex-col rounded-lg border border-warning/40 bg-surface-2 p-5'>
+      <div className='flex flex-wrap items-baseline justify-between gap-2'>
+        <h3 className='text-lg font-semibold text-white'>{t('premium.slots.title')}</h3>
+        <span className='text-sm font-medium text-warning-text tabular-nums'>
+          {t('premium.slots.per_slot', {price: `${formatUsd(unitCents)}${suffix}`})}
+        </span>
+      </div>
+      <p className='mt-1.5 text-sm text-muted'>{t('premium.slots.tagline')}</p>
+      <ul className='mt-4 grid gap-2'>
+        <Perk>{t('premium.slots.perk_1')}</Perk>
+        <Perk>{t('premium.slots.perk_2')}</Perk>
+        <Perk>{t('premium.slots.perk_3')}</Perk>
+      </ul>
+      <div className='mt-5 flex items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3.5 py-2.5'>
+        <div className='flex items-center gap-2'>
+          <span className='text-sm font-medium text-fg'>{t('premium.slots.quantity')}</span>
+          <div className='inline-flex items-center gap-1'>
+            <button
+              type='button'
+              aria-label={t('premium.slots.decrease')}
+              disabled={quantity <= 1 || disabled}
+              className='btn btn-ghost btn-sm min-h-9 min-w-9 px-2'
+              onClick={() => onQuantityChange(Math.max(1, quantity - 1))}
+            >
+              <Minus className='size-4' aria-hidden/>
+            </button>
+            <span className='min-w-[1.5rem] text-center text-base font-semibold text-white tabular-nums'>{quantity}</span>
+            <button
+              type='button'
+              aria-label={t('premium.slots.increase')}
+              disabled={quantity >= 25 || disabled}
+              className='btn btn-ghost btn-sm min-h-9 min-w-9 px-2'
+              onClick={() => onQuantityChange(Math.min(25, quantity + 1))}
+            >
+              <Plus className='size-4' aria-hidden/>
+            </button>
+          </div>
+        </div>
+        <div className='shrink-0 text-right tabular-nums'>
+          <div className='text-xs text-subtle'>{t('premium.slots.total')}</div>
+          <div className='text-lg font-bold text-white'>{formatUsd(totalCents)}<span className='text-xs font-normal text-muted'>{suffix}</span></div>
+        </div>
+      </div>
+      {(boostCommunityId) ? (
+        <p className='mt-2.5 text-xs text-warning-text'>{t('premium.slots.boosting_note')}</p>
+      ) : null}
+      <button
+        type='button'
+        disabled={disabled}
+        className='btn btn-primary mt-4 w-full'
+        onClick={() => onSelect({
+          key: `community_slot:${interval}:${quantity}:${boostCommunityId ?? ''}`,
+          title: t('premium.slots.title'),
+          subtitle: quantitySummary,
+          visual: {kind: 'community_slot'},
+          priceLabel: `${formatUsd(totalCents)}${suffix}`,
+          billingDetail: t((interval === 'year') ? 'premium.billing.billed_annually' : 'premium.billing.billed_monthly'),
+          stripeRequest: {
+            kind: 'community_slot',
+            target_id: COMMUNITY_MAX_SLOT_SKU,
+            interval,
+            quantity,
+            community_id: boostCommunityId,
+          },
+          stripeTrackItem: 'community_max_slot',
+          stripeTrackPlace: 'premium-servers-stripe',
+        })}
+      >
+        {t('premium.billing.checkout')}
+      </button>
+    </div>
+  );
+}
+
+
+function CreditsSection({
+  variables,
+  inActivity,
+  disabled,
+  onSelect,
+}: {
+  variables: CreditVariables,
+  inActivity: boolean,
+  disabled: boolean,
+  onSelect: (intent: CheckoutIntent) => void,
+}) {
   const { t, rich } = useI18n();
   return (
     <section id='premium-credits' aria-labelledby='premium-credits-title' className='mb-16 scroll-mt-24'>
@@ -541,7 +955,15 @@ function CreditsSection({ variables }: {variables: CreditVariables}) {
           </ul>
         </div>
         <ul className='grid content-start gap-4 sm:grid-cols-2'>
-          {CREDIT_PACKS.map((pack) => <CreditPackCard key={pack.sku} pack={pack}/>)}
+          {CREDIT_PACKS.map((pack) => (
+            <CreditPackCard
+              key={pack.sku}
+              pack={pack}
+              inActivity={inActivity}
+              disabled={disabled}
+              onSelect={onSelect}
+            />
+          ))}
         </ul>
       </div>
     </section>
@@ -549,37 +971,82 @@ function CreditsSection({ variables }: {variables: CreditVariables}) {
 }
 
 
-function CreditPackCard({ pack }: {pack: CreditPack}) {
+function CreditPackCard({
+  pack,
+  inActivity,
+  disabled,
+  onSelect,
+}: {
+  pack: CreditPack,
+  inActivity: boolean,
+  disabled: boolean,
+  onSelect: (intent: CheckoutIntent) => void,
+}) {
   const { t } = useI18n();
   // minutes under an hour and a half, half hours above
   const minutes = Math.round(creditsToSpeechHours(pack.credits) * 60);
   const hours = Math.round(minutes / 30) / 2;
+  const priceLabel = formatUsd(pack.priceCents);
+  const packTitle = t('premium.credits.pack_name', {amount: creditsLabel(pack.credits)});
+  const packTrackItem = `credits_${creditsLabel(pack.credits).toLowerCase()}`;
   return (
     <li className='flex flex-col rounded-lg border border-line bg-surface-2 p-4'>
-      <div className='mb-3 flex items-start justify-between gap-2'>
-        <h3 className='font-semibold text-white'>{t('premium.credits.pack_name', {amount: creditsLabel(pack.credits)})}</h3>
+      <div className='mb-1 flex items-start justify-between gap-2'>
+        <h3 className='font-semibold text-white'>{packTitle}</h3>
         {(pack.bonus) ? (
           <span className='chip shrink-0 bg-warning/15 text-xs text-warning-text'>{t('premium.credits.bonus', {percent: pack.bonus})}</span>
         ) : null}
       </div>
+      <div className='mb-3 text-lg font-bold text-white tabular-nums'>{priceLabel}</div>
       <ul className='mb-4 grid gap-2'>
         <Perk>{t('premium.credits.pack_messages', {count: formatNumber(creditsToMessages(pack.credits))})}</Perk>
         <Perk>
           {(minutes < 90) ? t('premium.credits.pack_speech_minutes', {count: formatNumber(minutes)}) : t('premium.credits.pack_speech_hours', {count: formatNumber(hours)})}
         </Perk>
       </ul>
-      <a
-        href={`${Urls.DISCORD_STORE}/${pack.sku}`}
-        target='_blank'
-        rel='noreferrer'
-        className='btn btn-secondary btn-sm mt-auto w-full'
-        onClick={(event) => {
-          trackStoreClick(`credits_${creditsLabel(pack.credits).toLowerCase()}`, 'premium-credits');
-          purchaseActivitySku(event, pack.sku, `${Urls.DISCORD_STORE}/${pack.sku}`);
-        }}
-      >
-        {t('premium.credits.get')}
-      </a>
+      <div className='mt-auto'>
+        {(inActivity) ? (
+          <a
+            href={`${Urls.DISCORD_STORE}/${pack.sku}`}
+            target='_blank'
+            rel='noreferrer'
+            className='btn btn-secondary btn-sm w-full'
+            onClick={(event) => {
+              trackStoreClick(packTrackItem, 'premium-credits');
+              purchaseActivitySku(event, pack.sku, `${Urls.DISCORD_STORE}/${pack.sku}`);
+            }}
+          >
+            {t('premium.credits.get')}
+          </a>
+        ) : (
+          <button
+            type='button'
+            disabled={disabled}
+            className='btn btn-secondary btn-sm w-full'
+            onClick={() => onSelect({
+              key: `credits:${pack.id}`,
+              title: packTitle,
+              subtitle: (pack.bonus) ? t('premium.credits.bonus', {percent: pack.bonus}) : undefined,
+              visual: {kind: 'credits'},
+              priceLabel,
+              billingDetail: t('premium.billing.one_time'),
+              stripeRequest: {
+                kind: 'credits',
+                target_id: pack.id,
+              },
+              stripeTrackItem: `credits_${pack.id}`,
+              stripeTrackPlace: 'premium-credits-stripe',
+              discord: {
+                sku: pack.sku,
+                trackItem: packTrackItem,
+                trackPlace: 'premium-credits',
+              },
+            })}
+          >
+            {t('premium.credits.buy_for', {price: priceLabel})}
+          </button>
+        )}
+      </div>
     </li>
   );
 }

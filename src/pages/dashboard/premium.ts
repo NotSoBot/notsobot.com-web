@@ -1,6 +1,6 @@
-import { translate, type TranslationKey } from '@/i18n';
+import { hasTranslation, translate, type TranslationKey } from '@/i18n';
 import { EntitlementProviders, UserPremiumTypes, type Entitlement } from '@/lib/api';
-import { CREDIT_PACKS, creditsLabel } from '@/lib/credits';
+import { COMMUNITY_MAX_SLOT_SKU, CREDIT_PACKS, creditsLabel } from '@/lib/credits';
 import { toDate } from '@/lib/utils';
 import { isOwner } from '@/auth/permissions';
 
@@ -59,6 +59,12 @@ export function entitlementTierLabel(entitlement: Entitlement): string {
   if (entitlement.premium_type !== null) {
     return premiumLabel(entitlement.premium_type);
   }
+  if (entitlement.sku_id === COMMUNITY_MAX_SLOT_SKU) {
+    const qty = Math.max(1, entitlement.quantity ?? 1);
+    return (qty > 1)
+      ? translate('dpremium.community_slot_other', {count: qty})
+      : translate('dpremium.community_slot_one');
+  }
   // a NotSoCredits pack, it's a one time purchase rather than a tier
   const pack = CREDIT_PACKS.find((item) => item.sku === entitlement.sku_id);
   return (pack) ? translate('dcredits.pack_name', {amount: creditsLabel(pack.credits)}) : translate('premium_type.unknown_sku');
@@ -66,13 +72,30 @@ export function entitlementTierLabel(entitlement: Entitlement): string {
 
 
 export const ENTITLEMENT_PROVIDERS: ReadonlyArray<{value: string, label: string}> = [
+  {value: EntitlementProviders.STRIPE, label: 'Stripe'},
   {value: EntitlementProviders.DISCORD, label: 'Discord'},
+  {value: EntitlementProviders.XSOLLA, label: 'Xsolla'},
+  {value: EntitlementProviders.TELEGRAM_STARS, label: 'Telegram Stars'},
   {value: EntitlementProviders.MANUAL, label: 'Staff grant'},
 ];
 
 export function entitlementProviderLabel(provider: string): string {
-  const key = (provider === EntitlementProviders.DISCORD) ? 'entitlement.discord' : (provider === EntitlementProviders.MANUAL) ? 'entitlement.manual' : null;
-  return (key) ? translate(key) : provider;
+  const entry = ENTITLEMENT_PROVIDERS.find((item) => item.value === provider);
+  const key = (provider === EntitlementProviders.STRIPE)
+    ? 'entitlement.stripe'
+    : (provider === EntitlementProviders.DISCORD)
+      ? 'entitlement.discord'
+      : (provider === EntitlementProviders.XSOLLA)
+        ? 'entitlement.xsolla'
+        : (provider === EntitlementProviders.TELEGRAM_STARS)
+          ? 'entitlement.telegram_stars'
+          : (provider === EntitlementProviders.MANUAL)
+            ? 'entitlement.manual'
+            : null;
+  if (key && hasTranslation(key)) {
+    return translate(key);
+  }
+  return entry?.label ?? provider;
 }
 
 

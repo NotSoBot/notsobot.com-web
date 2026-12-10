@@ -131,6 +131,7 @@ export function CommandsPage() {
 
   // every command, for the drawer (which can switch across any variant regardless of filters)
   const entries = useMemo(() => buildEntries(commands || [], stats), [commands, stats]);
+  const hasTelegramCommands = useMemo(() => entries.some((entry) => entry.platforms.includes('telegram')), [entries]);
   const totalRanked = useMemo(() => entries.filter((entry) => entry.rank).length, [entries]);
 
   // Platform, type, DM/scope and free/premium narrow everything (counts, trending, list) and pick the variants first.
@@ -150,10 +151,18 @@ export function CommandsPage() {
     return counts;
   }, [scoped]);
 
+  // Never strand the view on a category that has 0 commands on the active platform/scope (e.g. Discord-only MUSIC on Telegram)
+  const effectiveCategory = (category && (isPending || (categoryCounts.get(category) ?? 0) > 0)) ? category : null;
+  useEffect(() => {
+    if (!isPending && commands && category && !categoryCounts.get(category)) {
+      updateParams({category: null});
+    }
+  }, [isPending, commands, category, categoryCounts, updateParams]);
+
   const filtered = useMemo(() => {
     const needle = deferredQuery.trim().toLowerCase();
     const result = scoped.filter(({ variants, category: entryCategory }) => {
-      if (category && entryCategory !== category) {
+      if (effectiveCategory && entryCategory !== effectiveCategory) {
         return false;
       }
       // any of the card's variants, so the slash name finds the merged card too. the english name as well, a translated
@@ -169,15 +178,15 @@ export function CommandsPage() {
       return true;
     });
     return result.sort((sort === 'popular') ? compareByUses : compareByName);
-  }, [scoped, category, deferredQuery, sort]);
+  }, [scoped, effectiveCategory, deferredQuery, sort]);
 
   // Always shown (hiding it made the page jump); follows type/DM/category but not the search box.
   const trending = useMemo(() => {
     return scoped
-      .filter((entry) => entry.uses && (!category || entry.category === category))
+      .filter((entry) => entry.uses && (!effectiveCategory || entry.category === effectiveCategory))
       .sort(compareByUses)
       .slice(0, TRENDING_COUNT);
-  }, [scoped, category]);
+  }, [scoped, effectiveCategory]);
 
   // render in pages; the full list is ~760 cards
   const [ visible, setVisible ] = useState(PAGE_SIZE);
@@ -247,7 +256,7 @@ export function CommandsPage() {
 
   const activeFilterCount = Number(platform !== 'all')
     + Number(!telegramOnly && typeOption.types !== null)
-    + Number(!!category)
+    + Number(!!effectiveCategory)
     + Number(!telegramOnly && dmOnly)
     + Number(telegramOnly && scope !== 'all')
     + Number(access !== 'all');
@@ -431,7 +440,7 @@ export function CommandsPage() {
             <div className='relative'>
               <ul ref={categoriesRef} className='-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0 [scrollbar-width:none]'>
                 <li>
-                  <CategoryButton active={!category} count={scoped.length} onClick={() => updateParams({category: null})}>
+                  <CategoryButton active={!effectiveCategory} count={scoped.length} onClick={() => updateParams({category: null})}>
                     <LayoutGrid className='size-4 text-muted'/>
                     <span className='min-w-0 truncate'>{t('commands.all')}</span>
                   </CategoryButton>
@@ -442,10 +451,10 @@ export function CommandsPage() {
                   return (
                     <li key={value}>
                       <CategoryButton
-                        active={category === value}
+                        active={effectiveCategory === value}
                         count={categoryCounts.get(value) || 0}
                         color={meta.color}
-                        onClick={() => updateParams({category: (category === value) ? null : value.toLowerCase()})}
+                        onClick={() => updateParams({category: (effectiveCategory === value) ? null : value.toLowerCase()})}
                       >
                         <Icon className='size-4 text-[var(--cat)]'/>
                         <span className='min-w-0 truncate' title={t(meta.label)}>{t(meta.label)}</span>
@@ -462,7 +471,7 @@ export function CommandsPage() {
             <div className='mb-4 flex items-center justify-between gap-3 text-sm'>
               <span className='text-muted tabular-nums'>
                 {(isPending) ? t('commands.loading') : plural('commands.total', filtered.length)}
-                {(category) ? <> {rich('commands.in_category', {b: (chunk) => <span className='text-white'>{chunk}</span>}, {category: t(categoryMeta(category).label)})}</> : null}
+                {(effectiveCategory) ? <> {rich('commands.in_category', {b: (chunk) => <span className='text-white'>{chunk}</span>}, {category: t(categoryMeta(effectiveCategory).label)})}</> : null}
               </span>
               {(activeFilterCount || sort !== 'popular') ? (
                 <button
@@ -498,7 +507,7 @@ export function CommandsPage() {
                   </div>
                 ) : null}
               </>
-            ) : (telegramOnly && scoped.length === 0) ? (
+            ) : (telegramOnly && !hasTelegramCommands) ? (
               <div className='card flex flex-col items-center gap-3 p-10 text-center'>
                 <PlatformMark platform='telegram' className='size-9' ring='ring-surface'/>
                 <p className='max-w-md text-muted'>{t('commands.empty_telegram')}</p>

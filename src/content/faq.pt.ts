@@ -41,7 +41,7 @@ export const FAQ_PORTUGUESE: FaqTranslation = {
       answer: 'Sim, com `/media-aiv pipe` (ou `.pipe`). Separe os comandos com ponto e vírgula, por exemplo `/media-aiv pipe commands:flip; flop` ou `.pipe flip; flop`. Dá para encadear até 10 comandos, ou 5 se algum precisar rodar sozinho, e cada um é aplicado sobre o resultado do anterior.',
     },
     'download-videos': {
-      question: 'Como baixo um vídeo do TikTok, Instagram, YouTube etc.?',
+      question: 'Como baixo um vídeo do TikTok ou do Instagram?',
       answer: 'Use `/download` com o link, ou clique com o botão direito (ou segure) numa mensagem com um link e escolha **Apps → Download**. Com prefixo é `.download <url>`.\n\nPara mudar a qualidade de vídeo padrão dos seus downloads, use `/settings set download-quality`.',
     },
     'files-as-links': {

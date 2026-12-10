@@ -20,21 +20,14 @@ export function openModalCount(): number {
 }
 
 
-// Centered dialog over the current page: Escape / backdrop click close it, focus moves in, stays in (Tab wraps around
-// inside the top dialog) and is handed back to whatever opened it, and the page underneath doesn't scroll while it's open.
-// Rendered at the end of `body`, so it's never inside a transformed ancestor and a modal opened from another one stacks
-// over it (each one's dimming included).
-// A field marked `data-autofocus` gets the focus on open, on devices with a keyboard (see below).
-// `stickyClose` keeps the close button at the top of the window while scrolling on phones, for a modal whose header
-// sticks there too (at `-top-12`, this window's top padding on phones).
-export function Modal({ labelledBy, onClose, className, stickyClose = false, anchor = 'center', children }: {
+export function Modal({ labelledBy, onClose, className, stickyClose = false, anchor = 'center', contained = false, children }: {
   labelledBy: string,
   onClose: () => void,
   className?: string,
   stickyClose?: boolean,
-  // `top`: held at the top of the window, for a dialog whose content grows and shrinks while it's open (a choice that
-  // shows more fields): centred, every change would move the whole thing under the finger. It only grows downward
-  anchor?: 'center' | 'top',
+  anchor?: 'center' | 'top' | 'sheet' | 'sheet-top',
+  // `contained`: caps dialog height to the viewport so ModalHeader and ModalFooter stay pinned while ModalBody scrolls
+  contained?: boolean,
   children: ReactNode,
 }) {
   const { t } = useI18n();
@@ -43,8 +36,6 @@ export function Modal({ labelledBy, onClose, className, stickyClose = false, anc
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const self = useRef(Symbol('modal')).current;
-  // what had focus before the dialog rendered. read here and not in the effect: by then an autofocused field inside the
-  // dialog has taken it, and closing would hand focus back to that removed field instead of the button that opened it
   const openerRef = useRef<HTMLElement | null | undefined>(undefined);
   if (openerRef.current === undefined) {
     openerRef.current = document.activeElement as HTMLElement | null;
@@ -52,14 +43,9 @@ export function Modal({ labelledBy, onClose, className, stickyClose = false, anc
   useFocusTrap(dialogRef, () => openModals.at(-1) === self);
 
   useEffect(() => {
-    // when this dialog replaces another in the same render, the element read above was inside the old one. by now the
-    // old one has handed focus back to whatever opened it, which is the better place to return to
     const focusedNow = document.activeElement as HTMLElement | null;
     const fallback = (focusedNow && focusedNow !== document.body && !dialogRef.current?.contains(focusedNow)) ? focusedNow : null;
     const previouslyFocused = openerRef.current;
-    // a dialog built around one field marks it `data-autofocus`: with a keyboard and mouse it gets the focus (its text
-    // selected, for a rename), so typing works right away. on touch devices focus stays on the close button, focusing a
-    // field there opens the on-screen keyboard over half the dialog
     const field = dialogRef.current?.querySelector<HTMLElement>('[data-autofocus]');
     if (field && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       field.focus({preventScroll: true});
@@ -72,21 +58,22 @@ export function Modal({ labelledBy, onClose, className, stickyClose = false, anc
     if (!openModals.length) {
       pageStyles = {overflow: document.body.style.overflow, position: document.documentElement.style.position};
       document.body.style.overflow = 'hidden';
-      // so the dimming can cover the whole page, see below
       document.documentElement.style.position = 'relative';
     }
     openModals.push(self);
     const onKeyDown = (event: KeyboardEvent) => {
-      // an Escape something inside already used (leaving the tag editor's code field, cancelling an inline edit)
-      // calls preventDefault, and doesn't close the dialog too
       if (event.key === 'Escape' && !event.defaultPrevented && openModals.at(-1) === self) {
+        event.preventDefault();
         onCloseRef.current();
       }
     };
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      openModals.splice(openModals.indexOf(self), 1);
+      const index = openModals.indexOf(self);
+      if (index !== -1) {
+        openModals.splice(index, 1);
+      }
       if (!openModals.length && pageStyles) {
         document.body.style.overflow = pageStyles.overflow;
         document.documentElement.style.position = pageStyles.position;
@@ -98,14 +85,14 @@ export function Modal({ labelledBy, onClose, className, stickyClose = false, anc
 
   return createPortal(
     <>
-      {/* The dimming is part of the page (absolute over the whole document) rather than fixed to the window: iOS
-          Safari's floating toolbar sits below where the window's `bottom: 0` ends, the page shows through there, and
-          it clips fixed elements to the window, however far past the bottom they run */}
       <div aria-hidden className='absolute inset-0 z-50 min-h-lvh animate-fade-in bg-black/70'/>
-      {/* `my-auto` instead of `items-center`: centered when it fits, and when it's taller than the window it starts
-          below the top padding instead of being cut off above it */}
-      <div className='fixed inset-0 z-50 flex items-start justify-center overflow-y-auto px-3 pt-12 pb-6 sm:px-6 sm:pt-20 sm:pb-10'>
-        {/* the blur only needs to cover what's in the window, a blur the size of the whole page is slow */}
+      <div className={cn(
+        'fixed inset-0 z-50 flex items-start justify-center overflow-y-auto',
+        (contained)
+          ? 'px-3 pt-6 pb-6 sm:px-6 sm:py-8'
+          : 'px-3 pt-12 pb-6 sm:px-6 sm:pt-20 sm:pb-10',
+        (anchor === 'sheet' || anchor === 'sheet-top') && ((contained) ? 'max-sm:px-0 max-sm:pt-8 max-sm:pb-0' : 'max-sm:px-0 max-sm:pb-0'),
+      )}>
         <div aria-hidden className='fixed inset-0 animate-fade-in backdrop-blur-sm' onClick={onClose}/>
         <div
           ref={dialogRef}
@@ -114,11 +101,14 @@ export function Modal({ labelledBy, onClose, className, stickyClose = false, anc
           aria-labelledby={labelledBy}
           className={cn(
             'relative w-full max-w-4xl animate-modal-in rounded-xl border border-line-strong bg-bg shadow-2xl shadow-black/60',
+            (contained) && 'flex max-h-[min(calc(100dvh-3rem),42rem)] flex-col overflow-hidden sm:max-h-[min(calc(100dvh-4rem),42rem)]',
+            (contained && (anchor === 'sheet' || anchor === 'sheet-top')) && 'max-sm:max-h-[90dvh]',
             (anchor === 'center') && 'my-auto',
+            (anchor === 'sheet') && 'max-sm:mt-auto max-sm:max-w-none max-sm:animate-sheet-in max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 sm:my-auto',
+            (anchor === 'sheet-top') && 'max-sm:mt-auto max-sm:max-w-none max-sm:animate-sheet-in max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0',
             className,
           )}
         >
-          {/* a zero-height wrapper, so when it sticks it carries the button along without taking up any room */}
           <div className={cn(stickyClose && 'max-sm:sticky max-sm:-top-12 max-sm:z-20 max-sm:h-0')}>
             <button
               ref={closeRef}
@@ -126,8 +116,7 @@ export function Modal({ labelledBy, onClose, className, stickyClose = false, anc
               aria-label={t('ui.close')}
               onClick={onClose}
               className={cn(
-                'absolute top-3 right-3 z-10 cursor-pointer rounded-md p-2 text-muted transition-colors hover:bg-surface-2 hover:text-white max-sm:flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center max-sm:justify-center',
-                // stuck over scrolled content on phones (a modal whose header doesn't stick with it), it needs its own backing
+                'absolute top-2.5 right-2.5 z-20 flex size-11 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-white',
                 stickyClose && 'max-sm:bg-bg/90 max-sm:backdrop-blur',
               )}
             >
@@ -139,5 +128,32 @@ export function Modal({ labelledBy, onClose, className, stickyClose = false, anc
       </div>
     </>,
     document.body,
+  );
+}
+
+/** Pinned non-scrolling header for a `contained` Modal. */
+export function ModalHeader({ className, children }: {className?: string, children: ReactNode}) {
+  return (
+    <div data-modal-header className={cn('shrink-0 border-b border-line px-5 pt-5 pb-3.5 sm:px-6 sm:pt-5 sm:pb-4', className)}>
+      {children}
+    </div>
+  );
+}
+
+/** Scrollable interior for a `contained` Modal; keeps header and footer pinned. */
+export function ModalBody({ className, children }: {className?: string, children: ReactNode}) {
+  return (
+    <div data-modal-body className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6 sm:py-5', className)}>
+      {children}
+    </div>
+  );
+}
+
+/** Pinned action footer for a `contained` Modal; always visible without scrolling. */
+export function ModalFooter({ className, children }: {className?: string, children: ReactNode}) {
+  return (
+    <div data-modal-footer className={cn('shrink-0 border-t border-line bg-bg/95 px-5 pt-3 pb-[max(1rem,var(--saib,0px))] backdrop-blur sm:px-6 sm:py-3.5', className)}>
+      {children}
+    </div>
   );
 }

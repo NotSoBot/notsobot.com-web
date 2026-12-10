@@ -50,7 +50,6 @@ describe('ActivityPremiumModal', () => {
           onPurchase={onPurchase}
           onOpenExternal={onOpenExternal}
           onClose={onClose}
-          siteUrl='https://notsobot.com'
         />,
       );
     });
@@ -83,7 +82,6 @@ describe('ActivityPremiumModal', () => {
           onPurchase={onPurchase}
           onOpenExternal={onOpenExternal}
           onClose={vi.fn()}
-          siteUrl='https://notsobot.com'
         />,
       );
     });
@@ -109,7 +107,6 @@ describe('ActivityPremiumModal', () => {
           onPurchase={onPurchase}
           onOpenExternal={onOpenExternal}
           onClose={vi.fn()}
-          siteUrl='https://notsobot.com'
         />,
       );
     });
@@ -124,7 +121,7 @@ describe('ActivityPremiumModal', () => {
     expect(onOpenExternal).toHaveBeenCalledWith(`${Urls.DISCORD_STORE}/${DiscordSkus.USER_NOTSOPREMIUM_MAX}`);
   });
 
-  it('handles compare link and close action', () => {
+  it('handles close action without external web checkout links', () => {
     const onOpenExternal = vi.fn();
     const onClose = vi.fn();
 
@@ -134,20 +131,18 @@ describe('ActivityPremiumModal', () => {
           onPurchase={async () => 'cancelled'}
           onOpenExternal={onOpenExternal}
           onClose={onClose}
-          siteUrl='https://notsobot.com'
         />,
       );
     });
 
     const footerButtons = [...document.querySelectorAll('[data-activity-premium-modal] footer button')] as Array<HTMLButtonElement>;
-    expect(footerButtons).toHaveLength(2);
+    expect(footerButtons).toHaveLength(1);
 
     act(() => {
       footerButtons[0].click();
-      footerButtons[1].click();
     });
 
-    expect(onOpenExternal).toHaveBeenCalledWith('https://notsobot.com/premium');
+    expect(onOpenExternal).not.toHaveBeenCalled();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
