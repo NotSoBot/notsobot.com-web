@@ -355,7 +355,7 @@ export const api = {
     return apiRequest<{email: string, verified: boolean}>(ApiEndpoints.AUTH_EMAIL_VERIFY, {auth: false, method: 'POST', body});
   },
 
-  forgotPassword: (body: {email: string}) => {
+  forgotPassword: (body: {email: string, site?: string}) => {
     return apiRequest<{sent: boolean}>(ApiEndpoints.AUTH_PASSWORD_FORGOT, {auth: false, method: 'POST', body});
   },
 

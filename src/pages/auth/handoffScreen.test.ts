@@ -16,6 +16,7 @@ import {
   type HandoffInput,
   type HandoffRequest,
 } from './handoffScreen';
+import { extractHandoffSite } from './LoginPage';
 
 
 const AUTH: ReadonlyArray<AuthStatus> = ['anonymous', 'loading', 'authenticated', 'error'];
@@ -106,5 +107,15 @@ describe('the handoff page for each site', () => {
     const link = readHandoffLink(`?state=${state}&site=studio&origin=https://evil.example&redirect_uri=https://evil.example`);
     expect(link).toEqual({state, site: SiteIds.STUDIO, reauth: false});
     expect(handoffDestination(link!, 'en', 'abc')).toBe(`${siteOrigin(SiteIds.STUDIO)}/auth/callback?code=abc&state=${state}`);
+  });
+
+  it('extracts the originating site from the login next parameter', () => {
+    expect(extractHandoffSite(`/auth/handoff?state=${state}&site=games`)).toBe(SiteIds.GAMES);
+    expect(extractHandoffSite(`/es/auth/handoff?state=${state}&site=studio`)).toBe(SiteIds.STUDIO);
+    expect(extractHandoffSite(`/auth/handoff?state=${state}&site=fish`)).toBe(SiteIds.FISH);
+    expect(extractHandoffSite(`/auth/handoff?state=${state}&site=space`)).toBe(SiteIds.SPACE);
+    expect(extractHandoffSite(`/auth/handoff?state=${state}&site=unknown`)).toBe(SiteIds.NOTSOBOT);
+    expect(extractHandoffSite('/dashboard')).toBe(SiteIds.NOTSOBOT);
+    expect(extractHandoffSite('')).toBe(SiteIds.NOTSOBOT);
   });
 });

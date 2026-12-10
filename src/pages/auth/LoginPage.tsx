@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 
 import { clearReturnTo, peekReturnTo, sanitizeReturnTo, useAuth } from '@/auth';
+import { HANDOFF_PATH, HANDOFF_SITE_PARAM, isHandoffSite } from '@/auth/handoff';
 import { openTelegramLoginPopup } from '@/auth/telegramWidget';
 import { DiscordLogo } from '@/components/ui/DiscordLogo';
 import { FullPageMessage } from '@/components/ui/FullPageMessage';
@@ -13,9 +14,26 @@ import { config, Routes } from '@/config';
 import { useI18n } from '@/i18n';
 import { api, ApiRequestError } from '@/lib/api';
 import { useAuthProvidersQuery } from '@/lib/api/dashboardQueries';
+import { NOTSOBOT_SITE_URL, SiteIds, type SiteId } from '@/sites';
 
 
 type LoginStep = 'credentials' | 'mfa' | 'forgot';
+
+
+export function extractHandoffSite(nextPath: string): SiteId {
+  try {
+    const parsed = new URL(nextPath, NOTSOBOT_SITE_URL);
+    if (parsed.pathname === HANDOFF_PATH || /^\/[a-z]{2}\/auth\/handoff$/i.test(parsed.pathname)) {
+      const candidate = parsed.searchParams.get(HANDOFF_SITE_PARAM);
+      if (isHandoffSite(candidate)) {
+        return candidate;
+      }
+    }
+  } catch {
+    // fallback to NotSoBot for malformed paths
+  }
+  return SiteIds.NOTSOBOT;
+}
 
 
 // `/auth/login?next=/some/page` — unified sign-in screen (Discord OAuth or NotSoBot username/password + 2FA),
@@ -26,6 +44,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [ searchParams ] = useSearchParams();
   const next = sanitizeReturnTo(searchParams.get('next')) || peekReturnTo();
+  const originSite = extractHandoffSite(next);
   const directDiscord = searchParams.get('direct') === 'discord';
   const providersQuery = useAuthProvidersQuery();
   const telegramBotId = providersQuery.data?.telegram.enabled ? providersQuery.data.telegram.bot_id : null;
@@ -127,7 +146,7 @@ export function LoginPage() {
     setPending(true);
     setError(null);
     try {
-      await api.forgotPassword({email: forgotEmail.trim()});
+      await api.forgotPassword({email: forgotEmail.trim(), site: originSite});
       setForgotSent(true);
     } catch (err) {
       setError(extractError(err));
