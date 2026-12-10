@@ -231,6 +231,12 @@ const state = {
     display_name: sessionStorage.getItem('dashboardMocks:displayName') || null,
     avatar_url: sessionStorage.getItem('dashboardMocks:avatarUrl') || null,
     discord_linked: sessionStorage.getItem('dashboardMocks:discordUnlinked') !== '1',
+    telegram_linked: sessionStorage.getItem('dashboardMocks:telegramLinked') === '1',
+    telegram_user: {
+      first_name: 'Cake',
+      telegram_id: '712345678',
+      username: 'cake_tg',
+    },
     username: 'notsobot_user',
     email: 'user@notsobot.com' as string | null,
     email_verified: true,
@@ -477,12 +483,13 @@ function scopeIds(query: URLSearchParams | Record<string, unknown>): Record<TagS
 
 function meUser(): UserMe {
   const discordLinked = state.security.discord_linked;
+  const telegramLinked = state.security.telegram_linked;
   return {
     ...mockUser,
     discord_id: discordLinked ? (mockUser.discord_id ?? mockUser.id) : null,
     linked_accounts: {
       discord: discordLinked ? {avatar: mockUser.avatar, discord_id: mockUser.discord_id ?? mockUser.id, discriminator: mockUser.discriminator, global_name: mockUser.username, username: mockUser.username} : null,
-      telegram: null,
+      telegram: telegramLinked ? state.security.telegram_user : null,
     },
     username: discordLinked ? mockUser.username : (state.security.display_name || state.security.username),
     display_name: state.security.display_name,
@@ -501,7 +508,7 @@ function securityPayload() {
       discord: state.security.discord_linked
         ? {discord_id: mockUser.discord_id ?? mockUser.id, discriminator: mockUser.discriminator, global_name: mockUser.username, username: mockUser.username}
         : null,
-      telegram: null,
+      telegram: state.security.telegram_linked ? state.security.telegram_user : null,
     },
     login: {
       created_at: state.security.has_password ? '2026-10-01T12:00:00.000Z' : null,
@@ -520,6 +527,9 @@ function securityPayload() {
       display_name: u.display_name ?? null,
       username: u.username,
     },
+    telegram_bot_id: '777000',
+    telegram_bot_username: 'NotSoBot',
+    telegram_configured: true,
   };
 }
 
@@ -543,6 +553,22 @@ route('POST', '/users/@me/warnings/acknowledge', (_match, { body }) => {
 route('GET', '/auth/logout', () => {
   state.loggedOut = true;
   sessionStorage.setItem('dashboardMocks:loggedOut', '1');
+});
+route('GET', '/auth/providers', () => ({
+  discord: true,
+  telegram: {
+    bot_id: '777000',
+    bot_username: 'NotSoBot',
+    enabled: true,
+  },
+}));
+route('POST', '/auth/telegram', (_match, { body }) => {
+  if (!body.hash || !body.id) {
+    throw new MockError(400, ApiErrorCodes.AUTH_TELEGRAM_INVALID, 'Telegram sign-in signature is invalid');
+  }
+  state.loggedOut = false;
+  sessionStorage.removeItem('dashboardMocks:loggedOut');
+  return {token: MOCK_TOKEN, user: meUser()};
 });
 route('POST', '/auth/login', (_match, { body }) => {
   const username = String(body.username || '').trim().toLowerCase();
@@ -650,11 +676,12 @@ route('POST', '/users/@me/security/links/discord/start', () => {
   }
   return {url: '/dashboard/security?merge_token=mock-merge-token'};
 });
-route('GET', '/users/@me/security/links/discord/merge-preview', (_match, { query }) => {
+route('GET', '/users/@me/security/links/(?:discord/)?merge-preview', (_match, { query }) => {
   const token = query.get('token');
   if (!token || token === 'expired') {
-    throw new MockError(400, ApiErrorCodes.AUTH_MERGE_TOKEN_INVALID, 'This account link confirmation expired, start linking Discord again');
+    throw new MockError(400, ApiErrorCodes.AUTH_MERGE_TOKEN_INVALID, 'This account link confirmation expired, start linking again');
   }
+  const isTelegram = token === 'mock-tg-merge-token';
   const u = meUser();
   return {
     current_account: {
@@ -673,7 +700,7 @@ route('GET', '/users/@me/security/links/discord/merge-preview', (_match, { query
       ticket_balance: 450,
       username: u.username,
     },
-    discord_account: {
+    discord_account: isTelegram ? null : {
       avatar: mockUser.avatar,
       discord_id: '240000000000000099',
       discriminator: '0000',
@@ -687,7 +714,7 @@ route('GET', '/users/@me/security/links/discord/merge-preview', (_match, { query
       avatar_url: 'https://cdn.discordapp.com/embed/avatars/3.png',
       created_at: '2025-11-02T18:30:00.000Z',
       credits_total: 40,
-      discord: {discord_id: '240000000000000099', global_name: 'CakeAlt', username: 'cakealt'},
+      discord: isTelegram ? null : {discord_id: '240000000000000099', global_name: 'CakeAlt', username: 'cakealt'},
       files_count: 5,
       games_count: 11,
       id: '150000000000000099',
@@ -695,17 +722,30 @@ route('GET', '/users/@me/security/links/discord/merge-preview', (_match, { query
       premium_tier: null,
       premium_type: 0,
       tags_count: 6,
-      telegram: null,
+      telegram: isTelegram ? {first_name: 'CakeTG', telegram_id: '712345678', username: 'cake_tg'} : null,
       ticket_balance: 180,
-      username: 'cakealt',
+      username: isTelegram ? 'cake_tg' : 'cakealt',
     },
+    platform: isTelegram ? 'telegram' : 'discord',
     survivor_user_id: mockUser.id,
+    telegram_account: isTelegram ? {
+      first_name: 'CakeTG',
+      last_name: null,
+      photo_url: null,
+      telegram_id: '712345678',
+      username: 'cake_tg',
+    } : null,
     will_switch_session: false,
   };
 });
-route('POST', '/users/@me/security/links/discord/confirm', () => {
-  state.security.discord_linked = true;
-  sessionStorage.removeItem('dashboardMocks:discordUnlinked');
+route('POST', '/users/@me/security/links/(?:discord/)?confirm', (_match, { body }) => {
+  if (body.token === 'mock-tg-merge-token') {
+    state.security.telegram_linked = true;
+    sessionStorage.setItem('dashboardMocks:telegramLinked', '1');
+  } else {
+    state.security.discord_linked = true;
+    sessionStorage.removeItem('dashboardMocks:discordUnlinked');
+  }
   return {
     merged_from_user_id: '150000000000000099',
     security: securityPayload(),
@@ -714,13 +754,46 @@ route('POST', '/users/@me/security/links/discord/confirm', () => {
   };
 });
 route('POST', '/users/@me/security/links/discord/unlink', () => {
-  if (!state.security.has_password || (!state.security.email_verified && !state.security.totp_enabled)) {
+  if (!state.security.telegram_linked && (!state.security.has_password || (!state.security.email_verified && !state.security.totp_enabled))) {
     throw new MockError(400, ApiErrorCodes.AUTH_UNLINK_REQUIRES_RECOVERY, 'Set up a NotSoBot username and password plus a verified recovery email or 2FA before unlinking Discord');
   }
   state.security.discord_linked = false;
   sessionStorage.setItem('dashboardMocks:discordUnlinked', '1');
   return {
     released_premium_communities: 1,
+    security: securityPayload(),
+    user: meUser(),
+  };
+});
+route('POST', '/users/@me/security/links/telegram', (_match, { body }) => {
+  const nextTgId = String(body.id || '712345678');
+  if (state.security.telegram_linked && state.security.telegram_user.telegram_id !== nextTgId) {
+    throw new MockError(400, ApiErrorCodes.AUTH_PLATFORM_ALREADY_LINKED, 'Unlink your current Telegram account before linking another one');
+  }
+  if (body.username === 'merge_needed') {
+    return {merge_token: 'mock-tg-merge-token', status: 'merge_required'};
+  }
+  state.security.telegram_linked = true;
+  state.security.telegram_user = {
+    first_name: String(body.first_name || 'Cake'),
+    telegram_id: nextTgId,
+    username: typeof body.username === 'string' ? body.username : 'cake_tg',
+  };
+  sessionStorage.setItem('dashboardMocks:telegramLinked', '1');
+  return {
+    security: securityPayload(),
+    status: 'linked',
+    user: meUser(),
+  };
+});
+route('POST', '/users/@me/security/links/telegram/unlink', () => {
+  if (!state.security.discord_linked && (!state.security.has_password || (!state.security.email_verified && !state.security.totp_enabled))) {
+    throw new MockError(400, ApiErrorCodes.AUTH_UNLINK_REQUIRES_RECOVERY, 'Set up a NotSoBot username and password plus a verified recovery email or 2FA before unlinking Telegram');
+  }
+  state.security.telegram_linked = false;
+  sessionStorage.removeItem('dashboardMocks:telegramLinked');
+  return {
+    released_premium_communities: 0,
     security: securityPayload(),
     user: meUser(),
   };
@@ -8128,7 +8201,7 @@ registerCharacterMocks(route, mockUser.id, (status, code, message, metadata) => 
 registerHandoffMocks(route, (status, code, message, metadata) => new MockError(status, code, message, metadata));
 
 
-const MOCK_PUBLIC_PATHS = ['/auth/login', '/auth/login/mfa', '/auth/email/verify', '/auth/password/forgot', '/auth/password/reset', '/tags/directory', '/reports/anonymous', '/commands', '/commands/stats', '/home', '/info/voice', '/editor/effects', '/editor/access', '/srd5e'];
+const MOCK_PUBLIC_PATHS = ['/auth/login', '/auth/login/mfa', '/auth/providers', '/auth/telegram', '/auth/email/verify', '/auth/password/forgot', '/auth/password/reset', '/tags/directory', '/reports/anonymous', '/commands', '/commands/stats', '/home', '/info/voice', '/editor/effects', '/editor/access', '/srd5e'];
 // the template hub's list and a template's view answer logged out too (its staff queue doesn't)
 const MOCK_PUBLIC_PATTERN = /^(\/editor\/hub(\/(?!review$)[A-Za-z]+)?|\/srd5e\/[a-z]+|\/characters\/\d+\/showcase)$/;
 
@@ -8197,6 +8270,14 @@ export function installDashboardMocks({ signIn = true }: {signIn?: boolean} = {}
   } else if (signIn && tokenStorage.get() !== MOCK_TOKEN) {
     tokenStorage.set(MOCK_TOKEN);
   }
+
+  window.__NSB_MOCK_TELEGRAM_LOGIN__ = () => ({
+    auth_date: Math.floor(Date.now() / 1000),
+    first_name: 'Cake',
+    hash: 'mock-telegram-widget-hash',
+    id: 712345678,
+    username: 'cake_tg',
+  });
 
   window.__dashboardMocks = {
     // takes effect after a reload (the user is fetched once)

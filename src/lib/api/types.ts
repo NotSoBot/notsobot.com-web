@@ -653,6 +653,7 @@ export const ApiErrorCodes = {
   AUTH_UNLINK_REQUIRES_RECOVERY: 50086,
   AUTH_MERGE_BLOCKED_OR_HOLD: 50087,
   AUTH_MERGE_TOKEN_INVALID: 50088,
+  AUTH_TELEGRAM_INVALID: 50089,
 } as const;
 
 
@@ -1477,6 +1478,8 @@ export const ApplicationFlags = {
   DISABLED: 1 << 1,
   // notsobot.voice, the music node: gets the next track of a server's music queue, only changed in the database
   NOTSOMUSIC: 1 << 2,
+  // first-party Telegram bot application, shares internal bot endpoints with NOTSOBOT
+  TELEGRAM: 1 << 3,
 } as const;
 
 // an API application, for calling notsobot.api with `Authorization: Bot <token>`
@@ -3701,6 +3704,9 @@ export interface MeSecurity {
     display_name: string | null,
     username: string,
   },
+  telegram_bot_id?: string | null,
+  telegram_bot_username?: string | null,
+  telegram_configured?: boolean,
 }
 
 export interface TotpSetupPayload {
@@ -3717,6 +3723,29 @@ export interface TotpEnableResponse {
 export type AuthLoginResponse =
   | {mfa_required?: false, token: string, user: UserMe}
   | {mfa_required: true, challenge_token: string};
+
+export interface AuthProvidersResponse {
+  discord: boolean,
+  telegram: {
+    bot_id: string | null,
+    bot_username: string | null,
+    enabled: boolean,
+  },
+}
+
+export interface TelegramLoginPayload {
+  auth_date: number,
+  first_name: string,
+  hash: string,
+  id: number,
+  last_name?: string,
+  photo_url?: string,
+  username?: string,
+}
+
+export type TelegramLinkResponse =
+  | {security: MeSecurity, status: 'linked', user: UserMe}
+  | {merge_token: string, status: 'merge_required'};
 
 export interface MeAvatarResponse {
   avatar: string | null,
@@ -3759,12 +3788,20 @@ export interface DiscordMergePreview {
     discriminator: string,
     global_name: string | null,
     username: string,
-  },
+  } | null,
   dropped_login_username: string | null,
   kept_login_username: string | null,
   loser_user_id: string,
   other_account: DiscordMergeAccountSummary,
+  platform?: 'discord' | 'telegram',
   survivor_user_id: string,
+  telegram_account?: {
+    first_name: string,
+    last_name?: string | null,
+    photo_url?: string | null,
+    telegram_id: string,
+    username: string | null,
+  } | null,
   will_switch_session: boolean,
 }
 

@@ -5,6 +5,8 @@ export const ApiEndpoints = Object.freeze({
   AUTH_LOGIN: '/auth/login',
   AUTH_LOGIN_MFA: '/auth/login/mfa',
   AUTH_LOGOUT: '/auth/logout',
+  AUTH_PROVIDERS: '/auth/providers',
+  AUTH_TELEGRAM: '/auth/telegram',
   AUTH_EMAIL_VERIFY: '/auth/email/verify',
   AUTH_PASSWORD_FORGOT: '/auth/password/forgot',
   AUTH_PASSWORD_RESET: '/auth/password/reset',
@@ -35,6 +37,10 @@ export const ApiEndpoints = Object.freeze({
   USER_ME_SECURITY_DISCORD_MERGE_PREVIEW: '/users/@me/security/links/discord/merge-preview',
   USER_ME_SECURITY_DISCORD_CONFIRM: '/users/@me/security/links/discord/confirm',
   USER_ME_SECURITY_DISCORD_UNLINK: '/users/@me/security/links/discord/unlink',
+  USER_ME_SECURITY_TELEGRAM_LINK: '/users/@me/security/links/telegram',
+  USER_ME_SECURITY_TELEGRAM_UNLINK: '/users/@me/security/links/telegram/unlink',
+  USER_ME_SECURITY_LINK_MERGE_PREVIEW: '/users/@me/security/links/merge-preview',
+  USER_ME_SECURITY_LINK_CONFIRM: '/users/@me/security/links/confirm',
   USER_ME_SESSIONS: '/users/@me/sessions',
 
   // dashboard (docs/dashboard-api.md)

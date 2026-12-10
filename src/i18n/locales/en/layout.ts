@@ -114,6 +114,7 @@ export const Layout = {
   'login.logging_in': 'Logging You In…',
   'login.heading': 'Log in to NotSoBot',
   'login.continue_discord': 'Continue with Discord',
+  'login.continue_telegram': 'Continue with Telegram',
   'login.or_native': 'or sign in with NotSoBot',
   'login.username': 'Username',
   'login.username_placeholder': 'Enter your NotSoBot username',

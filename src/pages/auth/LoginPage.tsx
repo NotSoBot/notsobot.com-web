@@ -3,13 +3,16 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 
 import { clearReturnTo, peekReturnTo, sanitizeReturnTo, useAuth } from '@/auth';
+import { openTelegramLoginPopup } from '@/auth/telegramWidget';
 import { DiscordLogo } from '@/components/ui/DiscordLogo';
 import { FullPageMessage } from '@/components/ui/FullPageMessage';
 import { Spinner } from '@/components/ui/Spinner';
+import { TelegramLogo } from '@/components/ui/TelegramLogo';
 import { Field, InlineError } from '@/components/ui/form';
 import { config, Routes } from '@/config';
 import { useI18n } from '@/i18n';
 import { api, ApiRequestError } from '@/lib/api';
+import { useAuthProvidersQuery } from '@/lib/api/dashboardQueries';
 
 
 type LoginStep = 'credentials' | 'mfa' | 'forgot';
@@ -19,11 +22,13 @@ type LoginStep = 'credentials' | 'mfa' | 'forgot';
 // or redirects straight to `next` if the visitor is already signed in.
 export function LoginPage() {
   const { status, loginWithDiscord, completeLogin } = useAuth();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const navigate = useNavigate();
   const [ searchParams ] = useSearchParams();
   const next = sanitizeReturnTo(searchParams.get('next')) || peekReturnTo();
   const directDiscord = searchParams.get('direct') === 'discord';
+  const providersQuery = useAuthProvidersQuery();
+  const telegramBotId = providersQuery.data?.telegram.enabled ? providersQuery.data.telegram.bot_id : null;
 
   const [ step, setStep ] = useState<LoginStep>('credentials');
   const [ username, setUsername ] = useState('');
@@ -137,20 +142,54 @@ export function LoginPage() {
     setStep(target);
   }
 
+  async function onTelegramLogin() {
+    if (pending || !telegramBotId) {
+      return;
+    }
+    setPending(true);
+    setError(null);
+    try {
+      const payload = await openTelegramLoginPopup(telegramBotId, {lang: language});
+      if (!payload) {
+        return;
+      }
+      const res = await api.loginTelegram(payload);
+      clearReturnTo();
+      completeLogin(res.token, res.user);
+      navigate(next, {replace: true});
+    } catch (err) {
+      setError(extractError(err));
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
     <div className='mx-auto w-full max-w-md px-4 pt-6 pb-16 sm:pt-14'>
       <div className='card p-6 sm:p-7'>
         <h1 className='text-xl font-semibold text-white sm:text-2xl'>{t('login.heading')}</h1>
 
-        <div className='mt-5'>
+        <div className='mt-5 space-y-2.5'>
           <button
             type='button'
+            disabled={pending}
             onClick={() => loginWithDiscord('login-page', next, {page: next})}
             className='btn btn-discord w-full font-medium'
           >
             <DiscordLogo aria-hidden className='size-4 shrink-0'/>
             {t('login.continue_discord')}
           </button>
+          {telegramBotId ? (
+            <button
+              type='button'
+              disabled={pending}
+              onClick={() => void onTelegramLogin()}
+              className='btn w-full bg-[#229ED9] font-medium text-white hover:bg-[#1e8ec3]'
+            >
+              <TelegramLogo aria-hidden className='size-4 shrink-0'/>
+              {t('login.continue_telegram')}
+            </button>
+          ) : null}
         </div>
 
         <div className='my-5 flex items-center gap-3 text-xs text-subtle'>

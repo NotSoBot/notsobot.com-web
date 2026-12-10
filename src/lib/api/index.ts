@@ -7,6 +7,7 @@ import type {
   AdminApplication,
   AdminApplicationPatch,
   AuthLoginResponse,
+  AuthProvidersResponse,
   DiscordLinkStartResponse,
   DiscordMergeConfirmResponse,
   DiscordMergePreview,
@@ -14,6 +15,8 @@ import type {
   GuildIconResponse,
   MeAvatarResponse,
   MeSecurity,
+  TelegramLinkResponse,
+  TelegramLoginPayload,
   TotpEnableResponse,
   TotpSetupPayload,
   AdminApplicationDetail,
@@ -327,6 +330,14 @@ export const api = {
     return apiRequest<void>(ApiEndpoints.AUTH_LOGOUT);
   },
 
+  fetchAuthProviders: (signal?: AbortSignal) => {
+    return apiRequest<AuthProvidersResponse>(ApiEndpoints.AUTH_PROVIDERS, {auth: false, signal});
+  },
+
+  loginTelegram: (body: TelegramLoginPayload) => {
+    return apiRequest<{token: string, user: UserMe}>(ApiEndpoints.AUTH_TELEGRAM, {auth: false, method: 'POST', body});
+  },
+
   loginNative: (body: {password: string, username: string}) => {
     return apiRequest<AuthLoginResponse>(ApiEndpoints.AUTH_LOGIN, {auth: false, method: 'POST', body});
   },
@@ -406,14 +417,14 @@ export const api = {
   },
 
   fetchMeDiscordMergePreview: (token: string, signal?: AbortSignal) => {
-    return apiRequest<DiscordMergePreview>(ApiEndpoints.USER_ME_SECURITY_DISCORD_MERGE_PREVIEW, {
+    return apiRequest<DiscordMergePreview>(ApiEndpoints.USER_ME_SECURITY_LINK_MERGE_PREVIEW, {
       query: {token},
       signal,
     });
   },
 
   confirmMeDiscordMerge: (token: string) => {
-    return apiRequest<DiscordMergeConfirmResponse>(ApiEndpoints.USER_ME_SECURITY_DISCORD_CONFIRM, {
+    return apiRequest<DiscordMergeConfirmResponse>(ApiEndpoints.USER_ME_SECURITY_LINK_CONFIRM, {
       body: {token},
       method: 'POST',
     });
@@ -421,6 +432,20 @@ export const api = {
 
   unlinkMeDiscord: (body: {current_password?: string} = {}) => {
     return apiRequest<DiscordUnlinkResponse>(ApiEndpoints.USER_ME_SECURITY_DISCORD_UNLINK, {
+      body,
+      method: 'POST',
+    });
+  },
+
+  linkMeTelegram: (body: TelegramLoginPayload) => {
+    return apiRequest<TelegramLinkResponse>(ApiEndpoints.USER_ME_SECURITY_TELEGRAM_LINK, {
+      body,
+      method: 'POST',
+    });
+  },
+
+  unlinkMeTelegram: (body: {current_password?: string} = {}) => {
+    return apiRequest<DiscordUnlinkResponse>(ApiEndpoints.USER_ME_SECURITY_TELEGRAM_UNLINK, {
       body,
       method: 'POST',
     });

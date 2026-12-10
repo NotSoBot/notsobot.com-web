@@ -125,6 +125,7 @@ import type {
   WebsiteReportBody,
   DiscordMergePreview,
   MeSecurity,
+  TelegramLoginPayload,
   UserMe,
 } from './types';
 import { ApiErrorCodes, ReportStatuses, TAG_DIRECTORY_ASSETS_MAX } from './types';
@@ -3820,6 +3821,14 @@ export function useDeleteGuildIconMutation(guildId: string) {
   });
 }
 
+export function useAuthProvidersQuery() {
+  return useQuery({
+    queryKey: ['auth', 'providers'] as const,
+    queryFn: ({ signal }) => api.fetchAuthProviders(signal),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
 export function useStartDiscordLinkMutation() {
   return useMutation({
     mutationFn: () => api.startMeDiscordLink(),
@@ -3847,6 +3856,32 @@ export function useUnlinkDiscordMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: {current_password?: string} = {}) => api.unlinkMeDiscord(body),
+    onSuccess: (data) => {
+      queryClient.setQueryData<UserMe>(queryKeys.me(token), data.user);
+      queryClient.setQueryData<MeSecurity>(queryKeys.meSecurity(token), data.security);
+    },
+  });
+}
+
+export function useLinkTelegramMutation() {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: TelegramLoginPayload) => api.linkMeTelegram(body),
+    onSuccess: (data) => {
+      if (data.status === 'linked') {
+        queryClient.setQueryData<UserMe>(queryKeys.me(token), data.user);
+        queryClient.setQueryData<MeSecurity>(queryKeys.meSecurity(token), data.security);
+      }
+    },
+  });
+}
+
+export function useUnlinkTelegramMutation() {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: {current_password?: string} = {}) => api.unlinkMeTelegram(body),
     onSuccess: (data) => {
       queryClient.setQueryData<UserMe>(queryKeys.me(token), data.user);
       queryClient.setQueryData<MeSecurity>(queryKeys.meSecurity(token), data.security);

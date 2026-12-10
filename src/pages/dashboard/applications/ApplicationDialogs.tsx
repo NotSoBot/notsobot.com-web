@@ -20,15 +20,20 @@ export function isApplicationDisabled(application: Pick<Application, 'flags'>): 
   return (application.flags & ApplicationFlags.DISABLED) === ApplicationFlags.DISABLED;
 }
 
+export function isTelegramApplication(application: Pick<Application, 'flags'>): boolean {
+  return (application.flags & ApplicationFlags.TELEGRAM) === ApplicationFlags.TELEGRAM;
+}
+
 export function isNotSoBotApplication(application: Pick<Application, 'flags'>): boolean {
-  return (application.flags & ApplicationFlags.NOTSOBOT) === ApplicationFlags.NOTSOBOT;
+  return (application.flags & ApplicationFlags.NOTSOBOT) === ApplicationFlags.NOTSOBOT || isTelegramApplication(application);
 }
 
 export function ApplicationChips({ application }: {application: Pick<Application, 'flags'>}) {
   const { t } = useI18n();
   return (
     <>
-      {(isNotSoBotApplication(application)) ? <Chip tone='brand' title={t('apps.chip.notsobot_title')}>NotSoBot</Chip> : null}
+      {((application.flags & ApplicationFlags.NOTSOBOT) === ApplicationFlags.NOTSOBOT) ? <Chip tone='brand' title={t('apps.chip.notsobot_title')}>NotSoBot</Chip> : null}
+      {(isTelegramApplication(application)) ? <Chip tone='brand'>Telegram</Chip> : null}
       {(isApplicationDisabled(application)) ? <Chip tone='danger' title={t('apps.chip.disabled_title')}>{t('apps.chip.disabled')}</Chip> : null}
     </>
   );

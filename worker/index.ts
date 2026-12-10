@@ -536,6 +536,9 @@ const FRAME_POLICY = 'frame-ancestors \'none\'; object-src \'none\'; base-uri \'
 // into Content-Security-Policy (and add a report endpoint to hear about breakage)
 // cloudflare turnstile (the captcha on the report forms when logged out) loads its script and renders in an iframe
 const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
+// telegram login widget script & popup/iframe origin
+const TELEGRAM_SCRIPT_ORIGIN = 'https://telegram.org';
+const TELEGRAM_OAUTH_ORIGIN = 'https://oauth.telegram.org';
 // the home page's and a command's fan video (src/components/ui/YouTubeVideo.tsx): YouTube's player in an iframe, added
 // only once play is pressed. its poster image is a file of this site's
 const YOUTUBE_EMBED_ORIGIN = 'https://www.youtube-nocookie.com';
@@ -545,13 +548,13 @@ const YOUTUBE_EMBED_ORIGIN = 'https://www.youtube-nocookie.com';
 const STUDIO_API_ORIGINS = [STUDIO_SITE_URL, STUDIO_SITE_URL.replace('https://', 'https://beta.')].join(' ');
 const CONTENT_POLICY = [
   'default-src \'self\'',
-  `script-src 'self' ${new URL(UMAMI_SCRIPT_URL).origin} ${TURNSTILE_ORIGIN}`,
+  `script-src 'self' ${new URL(UMAMI_SCRIPT_URL).origin} ${TURNSTILE_ORIGIN} ${TELEGRAM_SCRIPT_ORIGIN}`,
   'style-src \'self\'',
   'font-src \'self\'',
   'img-src \'self\' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://cdn.nsb.gg',
   'media-src \'self\' blob: https://cdn.nsb.gg https://cdn.discordapp.com https://cdn.opus.rip',
   `connect-src 'self' ${STUDIO_API_ORIGINS} https://cdn.nsb.gg https://cdn.discordapp.com ${new URL(UMAMI_SCRIPT_URL).origin}`,
-  `frame-src ${TURNSTILE_ORIGIN} ${YOUTUBE_EMBED_ORIGIN}`,
+  `frame-src ${TURNSTILE_ORIGIN} ${YOUTUBE_EMBED_ORIGIN} ${TELEGRAM_OAUTH_ORIGIN}`,
   'form-action \'self\'',
 ].join('; ');
 

@@ -4,10 +4,12 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
 import { useAuth } from '@/auth';
+import { openTelegramLoginPopup } from '@/auth/telegramWidget';
 import { ModalFooter } from '@/components/ui/DetailModal';
 import { DiscordLogo } from '@/components/ui/DiscordLogo';
 import { Modal } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/Spinner';
+import { TelegramLogo } from '@/components/ui/TelegramLogo';
 import { useToast } from '@/components/ui/Toast';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useI18n } from '@/i18n';
@@ -21,6 +23,7 @@ import {
   useDisableMeTotpMutation,
   useDiscordMergePreviewQuery,
   useEnableMeTotpMutation,
+  useLinkTelegramMutation,
   useMeSecurityQuery,
   usePatchMeProfileMutation,
   usePutMeAvatarMutation,
@@ -31,6 +34,7 @@ import {
   useSetupMeTotpMutation,
   useStartDiscordLinkMutation,
   useUnlinkDiscordMutation,
+  useUnlinkTelegramMutation,
 } from '@/lib/api/dashboardQueries';
 import { queryKeys } from '@/lib/api/queries';
 import { isCustomAssetHash } from '@/lib/discord';
@@ -915,27 +919,32 @@ function LinkedPlatformsPanel({
 }) {
   const { completeLogin } = useAuth();
   const queryClient = useQueryClient();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [ searchParams, setSearchParams ] = useSearchParams();
   const unlinkTitleId = useId();
   const mergeTitleId = useId();
 
   const startLinkMut = useStartDiscordLinkMutation();
   const unlinkMut = useUnlinkDiscordMutation();
+  const linkTelegramMut = useLinkTelegramMutation();
+  const unlinkTelegramMut = useUnlinkTelegramMutation();
   const confirmMergeMut = useConfirmDiscordMergeMutation();
 
   const mergeToken = searchParams.get('merge_token');
   const mergePreviewQuery = useDiscordMergePreviewQuery(mergeToken);
 
-  const [ unlinkOpen, setUnlinkOpen ] = useState(false);
+  const [ unlinkPlatform, setUnlinkPlatform ] = useState<'discord' | 'telegram' | null>(null);
   const [ unlinkPassword, setUnlinkPassword ] = useState('');
   const [ unlinkError, setUnlinkError ] = useState<string | null>(null);
   const [ mergeError, setMergeError ] = useState<string | null>(null);
+  const [ telegramWidgetOpen, setTelegramWidgetOpen ] = useState(false);
 
   const discord = security.linked_accounts.discord;
   const telegram = security.linked_accounts.telegram;
   const hasPassword = security.login.has_password;
   const canUnlinkDiscord = Boolean(telegram) || (hasPassword && (security.login.email_verified || security.login.totp_enabled));
+  const canUnlinkTelegram = Boolean(discord) || (hasPassword && (security.login.email_verified || security.login.totp_enabled));
+  const telegramConfigured = Boolean(security.telegram_configured && security.telegram_bot_id);
 
   useEffect(() => {
     const linked = searchParams.get('linked');
@@ -973,17 +982,50 @@ function LinkedPlatformsPanel({
     }
   }
 
+  async function onLinkTelegram() {
+    if (linkTelegramMut.isPending || telegramWidgetOpen || !security.telegram_bot_id) {
+      return;
+    }
+    setTelegramWidgetOpen(true);
+    try {
+      const payload = await openTelegramLoginPopup(security.telegram_bot_id, {lang: language});
+      if (!payload) {
+        return;
+      }
+      const res = await linkTelegramMut.mutateAsync(payload);
+      if (res.status === 'linked') {
+        toast(t('security.linked.telegram_linked_toast'));
+        return;
+      }
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.set('merge_token', res.merge_token);
+      setSearchParams(nextParams, {replace: true});
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    } finally {
+      setTelegramWidgetOpen(false);
+    }
+  }
+
+  const activeUnlinkPending = unlinkPlatform === 'telegram' ? unlinkTelegramMut.isPending : unlinkMut.isPending;
+
   async function onUnlinkSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (unlinkMut.isPending || (hasPassword && !unlinkPassword)) {
+    if (!unlinkPlatform || activeUnlinkPending || (hasPassword && !unlinkPassword)) {
       return;
     }
     setUnlinkError(null);
     try {
-      await unlinkMut.mutateAsync(hasPassword ? {current_password: unlinkPassword} : {});
-      setUnlinkOpen(false);
+      const body = hasPassword ? {current_password: unlinkPassword} : {};
+      if (unlinkPlatform === 'telegram') {
+        await unlinkTelegramMut.mutateAsync(body);
+        toast(t('security.linked.telegram_unlinked_toast'));
+      } else {
+        await unlinkMut.mutateAsync(body);
+        toast(t('security.linked.unlinked_toast'));
+      }
+      setUnlinkPlatform(null);
       setUnlinkPassword('');
-      toast(t('security.linked.unlinked_toast'));
     } catch (err) {
       setUnlinkError(errorMessage(err));
     }
@@ -994,18 +1036,21 @@ function LinkedPlatformsPanel({
       return;
     }
     setMergeError(null);
+    const isTelegramMerge = preview?.platform === 'telegram';
     try {
       const res = await confirmMergeMut.mutateAsync(mergeToken);
       completeLogin(res.token, res.user);
       queryClient.setQueryData<MeSecurity>(queryKeys.meSecurity(res.token), res.security);
       clearMergeToken();
-      toast(t('security.linked.merged_toast'));
+      toast(t(isTelegramMerge ? 'security.linked.telegram_merged_toast' : 'security.linked.merged_toast'));
     } catch (err) {
       setMergeError(errorMessage(err));
     }
   }
 
   const preview = mergePreviewQuery.data;
+  const isTelegramPreview = preview?.platform === 'telegram';
+  const telegramLinking = telegramWidgetOpen || linkTelegramMut.isPending;
 
   return (
     <>
@@ -1042,7 +1087,7 @@ function LinkedPlatformsPanel({
                   onClick={() => {
                     setUnlinkError(null);
                     setUnlinkPassword('');
-                    setUnlinkOpen(true);
+                    setUnlinkPlatform('discord');
                   }}
                   className='btn btn-secondary btn-sm'
                 >
@@ -1063,42 +1108,82 @@ function LinkedPlatformsPanel({
             </div>
           </div>
 
-          <div className='flex items-center justify-between gap-3 rounded-lg border border-line bg-surface-2 px-4 py-3'>
+          <div className='flex flex-col gap-3 rounded-lg border border-line bg-surface-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between'>
             <div className='min-w-0'>
-              <p className='text-sm font-medium text-white'>{t('security.linked.telegram')}</p>
-              <p className='truncate text-xs text-muted'>
-                {telegram ? `${telegram.username || telegram.first_name || telegram.telegram_id} (${telegram.telegram_id})` : t('security.linked.not_linked')}
+              <div className='flex items-center gap-2'>
+                <p className='text-sm font-medium text-white'>{t('security.linked.telegram')}</p>
+                <span className={cn(
+                  'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium',
+                  telegram ? 'border-success/40 bg-success/15 text-success-text' : 'border-line text-subtle',
+                )}>
+                  {telegram ? <UserCheck aria-hidden className='size-3'/> : null}
+                  {t(telegram ? 'security.linked.connected' : 'security.linked.not_linked')}
+                </span>
+              </div>
+              <p className='mt-0.5 truncate text-xs text-muted'>
+                {telegram
+                  ? `${telegram.username ? `@${telegram.username}` : (telegram.first_name || telegram.telegram_id)} (${telegram.telegram_id})`
+                  : t('security.linked.not_linked')}
               </p>
+              {telegram && !canUnlinkTelegram ? (
+                <p className='mt-1 text-xs text-subtle'>{t('security.linked.telegram_unlink_hint')}</p>
+              ) : null}
             </div>
-            <span className={cn(
-              'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium',
-              telegram ? 'border-success/40 bg-success/15 text-success-text' : 'border-line text-subtle',
-            )}>
-              {telegram ? <UserCheck aria-hidden className='size-3.5'/> : null}
-              {t(telegram ? 'security.linked.connected' : 'security.linked.not_linked')}
-            </span>
+            {telegram ? (
+              <div className='flex shrink-0 items-center gap-2'>
+                <button
+                  type='button'
+                  disabled={!canUnlinkTelegram || unlinkTelegramMut.isPending}
+                  onClick={() => {
+                    setUnlinkError(null);
+                    setUnlinkPassword('');
+                    setUnlinkPlatform('telegram');
+                  }}
+                  className='btn btn-secondary btn-sm'
+                >
+                  <Unlink aria-hidden className='size-3.5'/>
+                  {t('security.linked.unlink')}
+                </button>
+              </div>
+            ) : telegramConfigured ? (
+              <div className='flex shrink-0 items-center gap-2'>
+                <button
+                  type='button'
+                  disabled={telegramLinking}
+                  onClick={() => void onLinkTelegram()}
+                  className='btn btn-sm bg-[#229ED9] text-white hover:bg-[#1e8ec3]'
+                >
+                  <TelegramLogo aria-hidden className='size-3.5'/>
+                  {t(telegramLinking ? 'security.linked.telegram_linking' : 'security.linked.link_telegram')}
+                </button>
+              </div>
+            ) : null}
           </div>
 
-          <p className='text-xs text-subtle'>{t('security.linked.telegram_soon')}</p>
+          {!telegram && !telegramConfigured ? (
+            <p className='text-xs text-subtle'>{t('security.linked.telegram_soon')}</p>
+          ) : null}
         </div>
       </Panel>
 
-      {unlinkOpen ? (
+      {unlinkPlatform ? (
         <Modal
           labelledBy={unlinkTitleId}
-          onClose={() => setUnlinkOpen(false)}
+          onClose={() => setUnlinkPlatform(null)}
           anchor='top'
           stickyClose
           className='max-w-lg'
         >
           <div className='border-b border-line px-4 pt-5 pb-3 pr-14 sm:px-6'>
             <h2 id={unlinkTitleId} className='text-base leading-6 font-semibold text-white sm:text-lg'>
-              {t('security.linked.unlink_title')}
+              {t(unlinkPlatform === 'telegram' ? 'security.linked.telegram_unlink_title' : 'security.linked.unlink_title')}
             </h2>
           </div>
           <form onSubmit={onUnlinkSubmit}>
             <div className='space-y-4 px-4 py-4 sm:px-6'>
-              <p className='text-sm leading-relaxed text-muted'>{t('security.linked.unlink_body')}</p>
+              <p className='text-sm leading-relaxed text-muted'>
+                {t(unlinkPlatform === 'telegram' ? 'security.linked.telegram_unlink_body' : 'security.linked.unlink_body')}
+              </p>
               {hasPassword ? (
                 <Field label={t('security.linked.unlink_password')}>
                   {(props) => (
@@ -1119,16 +1204,16 @@ function LinkedPlatformsPanel({
               {unlinkError ? <InlineError>{unlinkError}</InlineError> : null}
             </div>
             <ModalFooter>
-              <button type='button' onClick={() => setUnlinkOpen(false)} className='btn btn-secondary btn-sm'>
+              <button type='button' onClick={() => setUnlinkPlatform(null)} className='btn btn-secondary btn-sm'>
                 {t('security.linked.merge_cancel')}
               </button>
               <button
                 type='submit'
-                disabled={unlinkMut.isPending || (hasPassword && !unlinkPassword)}
+                disabled={activeUnlinkPending || (hasPassword && !unlinkPassword)}
                 className='btn btn-danger btn-sm'
               >
                 <Unlink aria-hidden className='size-3.5'/>
-                {t('security.linked.unlink_confirm')}
+                {t(unlinkPlatform === 'telegram' ? 'security.linked.telegram_unlink_confirm' : 'security.linked.unlink_confirm')}
               </button>
             </ModalFooter>
           </form>
@@ -1161,7 +1246,9 @@ function LinkedPlatformsPanel({
               <InlineError>{errorMessage(mergePreviewQuery.error)}</InlineError>
             ) : preview ? (
               <>
-                <p className='text-sm leading-relaxed text-muted'>{t('security.linked.merge_description')}</p>
+                <p className='text-sm leading-relaxed text-muted'>
+                  {t(isTelegramPreview ? 'security.linked.telegram_merge_description' : 'security.linked.merge_description')}
+                </p>
                 <div className='space-y-2.5'>
                   <AccountMergeSummaryCard
                     heading={t('security.linked.merge_current')}
@@ -1172,7 +1259,7 @@ function LinkedPlatformsPanel({
                     <ArrowRight aria-hidden className={cn('size-4', preview.survivor_user_id === preview.current_account.id ? '-rotate-90' : 'rotate-90')}/>
                   </div>
                   <AccountMergeSummaryCard
-                    heading={t('security.linked.merge_other')}
+                    heading={t(isTelegramPreview ? 'security.linked.telegram_merge_other' : 'security.linked.merge_other')}
                     account={preview.other_account}
                     survivorId={preview.survivor_user_id}
                   />

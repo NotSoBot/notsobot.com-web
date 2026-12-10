@@ -115,6 +115,7 @@ export const Layout: Record<keyof typeof English, string> = {
   'login.logging_in': 'Iniciando sesión…',
   'login.heading': 'Inicia sesión en NotSoBot',
   'login.continue_discord': 'Continuar con Discord',
+  'login.continue_telegram': 'Continuar con Telegram',
   'login.or_native': 'o entra con NotSoBot',
   'login.username': 'Usuario',
   'login.username_placeholder': 'Escribe tu usuario de NotSoBot',
