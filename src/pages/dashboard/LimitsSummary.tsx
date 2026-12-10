@@ -89,7 +89,7 @@ export function ServerLimitsSection({ guild }: {guild: UserGuild}) {
   const { data, isPending, error, isRefetching, refetch } = useGuildLimitsQuery(guild.id);
 
   return (
-    <Panel title={t('dlimits.server_title')} accent='#a38546' description={t('dlimits.server_description')}>
+    <Panel title={t('dlimits.server_title')} description={t('dlimits.server_description')}>
       {(isPending) ? (
         <Skeleton className='h-28 w-full bg-surface-2'/>
       ) : (!data) ? (

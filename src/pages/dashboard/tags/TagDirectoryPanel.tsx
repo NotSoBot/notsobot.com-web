@@ -226,7 +226,6 @@ function PublishForm({ tag, onDirtyChange }: {tag: Tag, onDirtyChange: (dirty: b
       <form onSubmit={onSubmit}>
         <Panel
           title={t('ddir.publish_title')}
-          accent='#3ba55c'
           description={t('ddir.publish_description')}
         >
           <ul className='mb-5 space-y-1.5 text-sm text-muted'>
@@ -345,7 +344,6 @@ function ListingForm({ tag, directory, onDirtyChange }: {
     <form onSubmit={onSubmit}>
       <Panel
         title={t('dtags.editor.directory_listing')}
-        accent='#3ba55c'
         description={verificationInfo(directory.verified).description}
         actions={(
           <Link to={tagDirectoryItemPath(directory.id)} className='btn btn-secondary btn-sm'>
@@ -426,7 +424,6 @@ function VerificationPanel({ tag, directory, listingDirty }: {tag: Tag, director
     <>
       <Panel
         title={t('tags.listing.verification')}
-        accent='#3ba55c'
         description={t((pending) ? 'ddir.pending_description' : 'ddir.request_description')}
       >
         <div className='text-sm text-muted'>
@@ -506,7 +503,6 @@ function EditRequestPanel({ tag, directory, onDirtyChange }: {tag: Tag, director
     return (
       <Panel
         title={t('ddir.request_changes')}
-        accent='#3ba55c'
         description={t('ddir.request_changes_description')}
         actions={(
           <button type='button' className='btn btn-primary btn-sm' disabled={mutation.isPending} onClick={() => mutation.mutate({start: true})}>
@@ -537,7 +533,6 @@ function EditRequestPanel({ tag, directory, onDirtyChange }: {tag: Tag, director
       ) : (
         <Panel
           title={t('ddir.change_request')}
-          accent='#faa61a'
           description={(request.submitted) ? t('ddir.waiting_submitted', {date: formatDateTime(request.submitted)}) : t('ddir.waiting')}
         >
           <dl className='space-y-3 text-sm'>
@@ -640,7 +635,6 @@ function EditRequestDraft({ tag, request, onDirtyChange, onDiscard }: {
   return (
     <Panel
       title={t('ddir.change_request')}
-      accent='#a38546'
       description={t('ddir.draft_description')}
     >
       <div className='grid grid-cols-1 gap-y-5'>

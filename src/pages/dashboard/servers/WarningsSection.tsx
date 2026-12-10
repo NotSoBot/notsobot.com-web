@@ -42,7 +42,6 @@ export function WarningsSection({ guild }: {guild: UserGuild}) {
   return (
     <Panel
       title={t('warnings.title')}
-      accent='#fee75c'
       description={rich('warnings.description', {code: (chunk) => <code className='text-code'>{chunk}</code>})}
       readOnly={(editable) ? undefined : readOnlyMessage('moderation')}
     >

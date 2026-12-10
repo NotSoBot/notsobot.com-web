@@ -86,7 +86,6 @@ export function SavedFontsPanel({ guildId, editable = true, readOnly, hideDescri
   return (
     <Panel
       title={t((guildId) ? 'fonts.server_title' : 'fonts.title')}
-      accent='#3ba55d'
       description={(hideDescription) ? undefined : rich('fonts.panel_description', {code: (chunk) => <code className='text-fg'>{chunk}</code>})}
       readOnly={(editable) ? undefined : readOnly}
     >

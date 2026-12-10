@@ -1,5 +1,6 @@
 import {
   AudioLines,
+  Brain,
   Crown,
   Download,
   Gamepad2,
@@ -13,7 +14,6 @@ import {
   Search,
   Server,
   Shield,
-  Sparkles,
   Tags,
   User,
   Wand2,
@@ -23,8 +23,62 @@ import {
 
 import type { TranslationKey } from '@/i18n';
 import { enabledCommandVariants } from '@/lib/commandAvailability';
-import { commandPath as commandPathFor, commandTypeFromPath, compareCommandTypes } from '@/lib/commandPaths';
-import { CommandCategories, CommandTypes, LegacyCommandCategories, type Command, type CommandMetadata, type CommandPremium, type CommandStat, type CommandType } from '@/lib/api';
+import {
+  commandVariantFromPath,
+  commandVariantPath,
+  compareCommandVariants,
+  type CommandVariantRef,
+} from '@/lib/commandPaths';
+import {
+  CommandCategories,
+  CommandTypes,
+  LegacyCommandCategories,
+  type Command,
+  type CommandMetadata,
+  type CommandPremium,
+  type CommandStat,
+  type CommandType,
+  type CommunityPlatform,
+} from '@/lib/api';
+
+
+export const PLATFORM_OPTIONS = [
+  {value: 'all', label: 'commands.platform_all'},
+  {value: 'discord', label: 'commands.platform_discord'},
+  {value: 'telegram', label: 'commands.platform_telegram'},
+] as const;
+export type PlatformFilter = (typeof PLATFORM_OPTIONS)[number]['value'];
+
+export function platformFromParam(param: string | null): PlatformFilter {
+  return (param === 'discord' || param === 'telegram') ? param : 'all';
+}
+
+export const SCOPE_OPTIONS = [
+  {value: 'all', label: 'commands.scope_filter.all'},
+  {value: 'groups', label: 'commands.scope_filter.groups'},
+  {value: 'private', label: 'commands.scope_filter.private'},
+] as const;
+export type ScopeFilter = (typeof SCOPE_OPTIONS)[number]['value'];
+
+export function scopeFromParam(param: string | null): ScopeFilter {
+  return (param === 'groups' || param === 'private') ? param : 'all';
+}
+
+export function matchesScope(metadata: Pick<CommandMetadata, 'scope'>, scope: ScopeFilter): boolean {
+  return scope === 'all' || (metadata.scope ?? 'all') === 'all' || metadata.scope === scope;
+}
+
+export function variantPlatform(metadata: Pick<CommandMetadata, 'platform'>): 'discord' | 'telegram' {
+  return (metadata.platform === 'telegram') ? 'telegram' : 'discord';
+}
+
+export function variantPrefix(metadata: Pick<CommandMetadata, 'platform' | 'type'>): string {
+  return (variantPlatform(metadata) === 'telegram') ? '/' : (PREFIXES[metadata.type] ?? '');
+}
+
+export function variantKey(commandId: string, metadata: Pick<CommandMetadata, 'platform' | 'type'>): string {
+  return `${commandId}:${variantPlatform(metadata)}:${metadata.type}`;
+}
 
 
 export interface TypeOption {
@@ -128,7 +182,7 @@ export interface CategoryMeta {
 // Order here is the sidebar order (roughly by how much they're used).
 export const CATEGORY_META: Record<string, CategoryMeta> = {
   [CommandCategories.CONVERSION]: {label: 'category.CONVERSION', icon: Download, color: '#22c55e'},
-  [CommandCategories.AI]: {label: 'category.AI', icon: Sparkles, color: '#a78bfa'},
+  [CommandCategories.AI]: {label: 'category.AI', icon: Brain, color: '#a78bfa'},
   [CommandCategories.EFFECTS]: {label: 'category.EFFECTS', icon: Wand2, color: '#ec4899'},
   [CommandCategories.TAGS]: {label: 'category.TAGS', icon: Tags, color: '#f59e0b'},
   [CommandCategories.SEARCH]: {label: 'category.SEARCH', icon: Search, color: '#3b82f6'},
@@ -180,15 +234,16 @@ export interface Variant {
   uses: number,
 }
 
-// One card: a command's prefix and slash variants share one (they're the same command typed two ways), each context
-// menu gets its own since it's used differently.
+// One card: a command's prefix, slash, and Telegram variants share one (same command invoked on each platform),
+// while each Discord context menu gets its own since it's used differently.
 export interface Entry {
   key: string,
   command: Command,
   // the variant the card shows, the slash one when there is one (prefix commands are ending)
   metadata: CommandMetadata,
-  // in `compareCommandTypes` order, so slash before prefix
+  // in `compareCommandVariants` order: Discord slash, Discord prefix, Telegram, context menus
   variants: Array<Variant>,
+  platforms: Array<CommunityPlatform>,
   // slash/context metadata has no category of its own; borrow it from a sibling
   category: string,
   // all of its variants' uses together
@@ -200,19 +255,26 @@ export interface Entry {
 
 const MERGED_TYPES: ReadonlySet<CommandType> = new Set([CommandTypes.PREFIXED, CommandTypes.APPLICATION_SLASH]);
 
+function isMergedVariant(metadata: CommandMetadata): boolean {
+  return variantPlatform(metadata) === 'telegram' || MERGED_TYPES.has(metadata.type);
+}
 
-export function entryKey(commandId: string, type: CommandType): string {
-  return `${commandId}:${type}`;
+
+export function entryKey(commandId: string, type: CommandType, platform: 'discord' | 'telegram' = 'discord'): string {
+  return (platform === 'discord') ? `${commandId}:${type}` : `${commandId}:${platform}:${type}`;
 }
 
 
 // every variant a command is offered as, filters aside (what its paths are worked out from)
-function commandTypes(command: Command): Array<CommandType> {
-  return enabledCommandVariants(command).filter((metadata) => metadata.name).map((metadata) => metadata.type);
+function commandVariants(command: Command): Array<CommandVariantRef> {
+  return enabledCommandVariants(command)
+    .filter((metadata) => metadata.name)
+    .map((metadata) => ({platform: variantPlatform(metadata), type: metadata.type}));
 }
 
-export function commandPath(command: Command, type: CommandType): string {
-  return commandPathFor(command.id, type, commandTypes(command));
+export function commandPath(command: Command, variant: CommandVariantRef | CommandType): string {
+  const ref: CommandVariantRef = (typeof variant === 'number') ? {platform: 'discord', type: variant} : variant;
+  return commandVariantPath(command.id, ref, commandVariants(command));
 }
 
 // the history state of the entry a card's click adds. the list is the entry before it, so closing the drawer can go
@@ -224,19 +286,34 @@ export function openedFromList(state: unknown): boolean {
 }
 
 // the entry (and which of its variants) a /commands/:commandId(/:commandType) path points at, undefined for an unknown
-// command or type
-export function entryFromPath(entries: Array<Entry>, commandId: string, slug: string | undefined): {entry: Entry, type: CommandType} | undefined {
+// command or variant
+export function entryFromPath(
+  entries: Array<Entry>,
+  commandId: string,
+  slug: string | undefined,
+): {entry: Entry, platform: 'discord' | 'telegram', type: CommandType} | undefined {
   const command = entries.find((entry) => entry.command.id === commandId)?.command;
-  const type = (command) ? commandTypeFromPath(slug, commandTypes(command)) : undefined;
-  if (type === undefined) {
-    return undefined;
+  const match = (command) ? commandVariantFromPath(slug, commandVariants(command)) : undefined;
+  if (match) {
+    const entry = entries.find((item) =>
+      item.command.id === commandId
+      && item.variants.some((variant) => variantPlatform(variant.metadata) === match.platform && variant.metadata.type === match.type),
+    );
+    if (entry) {
+      return {entry, platform: match.platform, type: match.type};
+    }
   }
-  const entry = entries.find((item) => item.command.id === commandId && item.variants.some((variant) => variant.metadata.type === type));
-  return (entry) ? {entry, type} : undefined;
+  if (!slug) {
+    const entry = entries.find((item) => item.command.id === commandId);
+    if (entry) {
+      return {entry, platform: variantPlatform(entry.metadata), type: entry.metadata.type};
+    }
+  }
+  return undefined;
 }
 
 
-// `include` narrows the variants first (type, DMs, free/premium), so a card's uses are only the ones that match
+// `include` narrows the variants first (platform, type, DMs, free/premium), so a card's uses are only the ones that match
 export function buildEntries(
   commands: Array<Command>,
   stats: Array<CommandStat> | undefined,
@@ -244,9 +321,10 @@ export function buildEntries(
 ): Array<Entry> {
   const usage = new Map<string, number>();
   for (const stat of stats || []) {
-    // `@NotSoBot cmd` runs the prefixed variant, its uses count toward it here (the dashboard's stats keep them apart)
-    const type = (stat.type === CommandTypes.MENTION) ? CommandTypes.PREFIXED : stat.type;
-    const key = entryKey(stat.id, type);
+    const platform = (stat.platform === 'telegram') ? 'telegram' : 'discord';
+    // `@NotSoBot cmd` runs the prefixed variant on Discord, its uses count toward it here
+    const type = (platform === 'discord' && stat.type === CommandTypes.MENTION) ? CommandTypes.PREFIXED : stat.type;
+    const key = variantKey(stat.id, {platform, type});
     usage.set(key, (usage.get(key) || 0) + stat.count);
   }
 
@@ -257,9 +335,12 @@ export function buildEntries(
     const fallbackCategory = command.metadata.find((x) => x.category)?.category || '';
     const variants = enabledCommandVariants(command)
       .filter((metadata) => metadata.name && (!include || include(metadata)))
-      .sort((x, y) => compareCommandTypes(x.type, y.type));
-    const merged = variants.filter((metadata) => MERGED_TYPES.has(metadata.type));
-    const groups = [ merged, ...variants.filter((metadata) => !MERGED_TYPES.has(metadata.type)).map((metadata) => [metadata]) ];
+      .sort((x, y) => compareCommandVariants(
+        {platform: variantPlatform(x), type: x.type},
+        {platform: variantPlatform(y), type: y.type},
+      ));
+    const merged = variants.filter(isMergedVariant);
+    const groups = [ merged, ...variants.filter((metadata) => !isMergedVariant(metadata)).map((metadata) => [metadata]) ];
     for (const group of groups) {
       if (!group.length) {
         continue;
@@ -269,12 +350,14 @@ export function buildEntries(
       if (HIDDEN_CATEGORIES.has(category)) {
         continue;
       }
-      const entryVariants = group.map((item) => ({metadata: item, uses: usage.get(entryKey(command.id, item.type)) || 0}));
+      const entryVariants = group.map((item) => ({metadata: item, uses: usage.get(variantKey(command.id, item)) || 0}));
+      const platforms = Array.from(new Set(entryVariants.map((variant) => variantPlatform(variant.metadata))));
       entries.push({
-        key: entryKey(command.id, metadata.type),
+        key: entryKey(command.id, metadata.type, variantPlatform(metadata)),
         command,
         metadata,
         variants: entryVariants,
+        platforms,
         category,
         uses: entryVariants.reduce((sum, variant) => sum + variant.uses, 0),
         rank: null,

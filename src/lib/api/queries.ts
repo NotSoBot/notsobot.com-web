@@ -54,6 +54,7 @@ export const queryKeys = {
   meFiles: (token: string | null, filters?: object) => ['users', '@me', token, 'files', ...((filters) ? [filters] : [])] as const,
   meGuilds: (token: string | null) => ['users', '@me', token, 'guilds'] as const,
   meGuild: (token: string | null, guildId: string) => ['users', '@me', token, 'guilds', guildId] as const,
+  communityJoinCandidates: (token: string | null, communityId: string) => ['users', '@me', token, 'guilds', communityId, 'join-candidates'] as const,
   // a server's AI knowledge and music, yours (`me`) or through the admin panel (`admin`), apart so one never shows the other's
   guildLLMKnowledge: (token: string | null, scope: GuildScope, guildId: string) => ['users', '@me', token, 'guild-llm-knowledge', scope, guildId] as const,
   guildMusic: (token: string | null, scope: GuildScope, guildId: string) => ['users', '@me', token, 'guild-music', scope, guildId] as const,

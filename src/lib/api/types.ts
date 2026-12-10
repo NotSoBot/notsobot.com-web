@@ -116,6 +116,10 @@ export interface CommandArg {
 }
 
 export interface CommandMetadata {
+  // the platform the bot runs the command on, missing from an api from before Telegram (Discord)
+  platform?: CommunityPlatform,
+  // Telegram only: where the command works, in private chats, in groups or everywhere
+  scope?: 'all' | 'groups' | 'private',
   aliases: Array<string>,
   args: Array<CommandArg>,
   category: CommandCategory | string,
@@ -187,6 +191,7 @@ export interface CommandStat {
   count: number,
   id: string,
   name: string,
+  platform?: CommunityPlatform,
   since: number,
   type: CommandType,
 }
@@ -538,6 +543,8 @@ export const ApiErrorCodes = {
   UNKNOWN_PREMIUM_SERVER: 10025,
   UNKNOWN_IDENTITY: 10027,
   UNKNOWN_SERVER: 10012,
+  // the community was joined into another one (`survivor_id` in the body), its old id still resolves to that error
+  COMMUNITY_MERGED: 10052,
   UNKNOWN_REPORT: 10017,
   UNKNOWN_REMINDER: 10007,
   UNKNOWN_FILE: 10002,
@@ -1665,6 +1672,21 @@ export interface TagBlobsPut extends TagStorageScope {
 }
 
 
+// where a community lives. One community has at most one place per platform (a Discord server, a Telegram chat), `role` is
+// the caller's on that platform
+export type CommunityPlatform = 'discord' | 'telegram';
+
+export interface CommunityPlace {
+  bot_present: boolean,
+  icon_url: string | null,
+  id: string,
+  name: string,
+  platform: CommunityPlatform,
+  role: 'owner' | 'manager' | 'member',
+  // https://discord.com/channels/<id>, https://t.me/<username>; null for a private chat
+  url: string | null,
+}
+
 export interface UserGuildSummary {
   can_manage: boolean,
   community_id?: string,
@@ -1675,6 +1697,8 @@ export interface UserGuildSummary {
   name: string,
   owner: boolean,
   permissions: string,
+  // every place the community is on, at least one. Missing from an api from before Telegram (one Discord server)
+  platforms?: Array<CommunityPlace>,
   premium_server?: boolean,
   premium_tier?: 'plus' | 'max' | null,
 }
@@ -1687,6 +1711,55 @@ export interface UserGuildListing {
   communities?: Array<UserGuildSummary>,
   complete: boolean,
   guilds: Array<UserGuildSummary>,
+  // `https://t.me/<bot>?startgroup=true`, null while the Telegram bot isn't set up
+  telegram_add_url?: string | null,
+}
+
+// `GET /users/@me/communities/<id>/join-candidates`: the caller's other communities that could be joined to this one
+export interface CommunityJoinCandidate {
+  icon_url: string | null,
+  id: string,
+  name: string,
+  platforms: Array<CommunityPlace>,
+}
+
+export interface CommunityJoinCandidates {
+  candidates: Array<CommunityJoinCandidate>,
+}
+
+export interface CommunityJoinSummary {
+  counts: {campaigns: number, credits: number, fonts: number, knowledge: number, premium_slots: number, tags: number, voices: number},
+  icon_url: string | null,
+  id: string,
+  name: string,
+  platforms: Array<CommunityPlace>,
+}
+
+export type CommunityJoinClashKind = 'credits_sum' | 'font_rename' | 'points_sum' | 'premium_slot' | 'tag_rename';
+
+// `POST .../join/preview`: what a join would do. The older community (`survivor_id`) stays, the other one joins into it
+export interface CommunityJoinPreview {
+  a: CommunityJoinSummary,
+  b: CommunityJoinSummary,
+  clashes: Array<{count: number, detail: string | null, kind: CommunityJoinClashKind}>,
+  loser_id: string,
+  survivor_id: string,
+}
+
+export interface CommunityJoinPreviewResponse {
+  preview: CommunityJoinPreview,
+  token: string,
+}
+
+export interface CommunityJoinConfirmResponse {
+  community: UserGuild,
+  loser_id: string,
+  survivor_id: string,
+}
+
+export interface CommunityDetachResponse {
+  community_id: string,
+  source_community_id: string,
 }
 
 export type GuildRuleTargetType = 'channel' | 'guild' | 'role' | 'user';
@@ -1849,6 +1922,10 @@ export type GuildEditableArea = 'prefixes' | 'rules' | 'rules_admin' | 'loggers'
 
 // `Guild.to_dict()` + the caller's permissions and what they may edit
 export interface UserGuild {
+  // platforms this community lacks that the caller could add by joining another of their communities to it
+  joinable_platforms?: Array<CommunityPlatform>,
+  platforms?: Array<CommunityPlace>,
+  telegram?: {chat_id: string, title: string, type: string, username: string | null} | null,
   blocked: boolean,
   blocked_reason: string | null,
   blocked_until: string | null,
@@ -3413,7 +3490,7 @@ export interface GuildCommandStats extends AdminStatsWindow {
   count: number,
   users: number,
   series: DailySeries<{count: number}>,
-  top: Array<{command_id: string, command_type: CommandType, count: number, name: string | null, users: number}>,
+  top: Array<{command_id: string, command_type: CommandType, count: number, name: string | null, platform?: CommunityPlatform, users: number}>,
 }
 
 // `/admin/stats/api`: requests the api logged. Times are ms; `application: null` is requests without an application

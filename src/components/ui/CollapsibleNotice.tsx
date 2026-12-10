@@ -49,7 +49,7 @@ export function CollapsibleNotice({ children, className, defaultOpen, onDismiss,
       </details>
       {(onDismiss) ? (
         // outside the <details>, a button inside its summary would also open and close it
-        <button type='button' aria-label={t('ui.dismiss')} onClick={onDismiss} className='-my-0.5 -mr-1 shrink-0 cursor-pointer rounded p-1 text-fg transition-colors hover:text-white'>
+        <button type='button' aria-label={t('ui.dismiss')} onClick={onDismiss} className='hit-44 -my-0.5 -mr-1 shrink-0 cursor-pointer rounded p-1 text-fg transition-colors hover:text-white'>
           <X aria-hidden className='size-4'/>
         </button>
       ) : null}

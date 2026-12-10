@@ -126,7 +126,7 @@ export function Modal({ labelledBy, onClose, className, stickyClose = false, anc
               aria-label={t('ui.close')}
               onClick={onClose}
               className={cn(
-                'absolute top-3 right-3 z-10 cursor-pointer rounded-md p-2 text-muted transition-colors hover:bg-surface-2 hover:text-white',
+                'absolute top-3 right-3 z-10 cursor-pointer rounded-md p-2 text-muted transition-colors hover:bg-surface-2 hover:text-white max-sm:flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center max-sm:justify-center',
                 // stuck over scrolled content on phones (a modal whose header doesn't stick with it), it needs its own backing
                 stickyClose && 'max-sm:bg-bg/90 max-sm:backdrop-blur',
               )}

@@ -26,6 +26,7 @@ import type {
   UserGuildSummary,
   UserMe,
   UserSettings,
+  CommunityPlace,
 } from '@/lib/api/types';
 import deepfryPreview from '@/assets/logos/effects/deepfry.webp';
 import magikPreview from '@/assets/logos/effects/magik-animated.webp';
@@ -270,12 +271,27 @@ export function mockRule(options: {
   };
 }
 
+type PlaceRole = CommunityPlace['role'];
+
+export function discordPlace(id: string, name: string, role: PlaceRole, botPresent = true): CommunityPlace {
+  return {bot_present: botPresent, icon_url: null, id, name, platform: 'discord', role, url: `https://discord.com/channels/${id}`};
+}
+
+export function telegramPlace(chatId: string, title: string, username: string | null, role: PlaceRole, botPresent = true): CommunityPlace {
+  return {bot_present: botPresent, icon_url: null, id: chatId, name: title, platform: 'telegram', role, url: (username) ? `https://t.me/${username}` : null};
+}
+
 function guild(id: string, name: string, icon: string | null, permissions: bigint, owner = false): MockGuild {
   const added = new Date(Date.now() - 86400000 * 30).toISOString();
   const canManage = owner || !!(permissions & (MANAGE_GUILD | ADMINISTRATOR));
+  const role: PlaceRole = (owner) ? 'owner' : (canManage) ? 'manager' : 'member';
+  const places = [discordPlace(id, name, role)];
   return {
-    summary: {id, name, icon, icon_url: null, discord_guild_id: id, owner, permissions: permissions.toString(), can_manage: canManage},
+    summary: {id, name, icon, icon_url: null, discord_guild_id: id, owner, permissions: permissions.toString(), can_manage: canManage, platforms: places},
     detail: {
+      platforms: places,
+      telegram: null,
+      joinable_platforms: [],
       blocked: false,
       blocked_reason: null,
       blocked_until: null,
@@ -302,12 +318,59 @@ function guild(id: string, name: string, icon: string | null, permissions: bigin
 }
 
 
+// a Telegram chat attached to a community that already exists as a Discord server (joined), `role` is the caller's in the chat
+function withTelegram(entry: MockGuild, place: CommunityPlace, chat: {chat_id: string, title: string, type: string, username: string | null}): MockGuild {
+  const places = [...(entry.summary.platforms ?? []), place];
+  entry.summary.platforms = places;
+  entry.summary.can_manage = entry.summary.can_manage || place.role !== 'member';
+  entry.summary.owner = entry.summary.owner || place.role === 'owner';
+  entry.detail.platforms = places;
+  entry.detail.telegram = chat;
+  return entry;
+}
+
+// a community that only exists as a Telegram chat: no Discord server behind it, so nothing Discord-only to configure
+function telegramOnly(id: string, title: string, username: string | null, role: PlaceRole): MockGuild {
+  const base = guild(id, title, null, 0n, role === 'owner');
+  const place = telegramPlace('-100' + id.slice(-9), title, username, role);
+  base.summary.discord_guild_id = null;
+  base.summary.permissions = '0';
+  base.summary.can_manage = role !== 'member';
+  base.summary.owner = role === 'owner';
+  base.summary.platforms = [place];
+  base.detail.discord_guild_id = null;
+  base.detail.loggers = [];
+  base.detail.prefixes = [];
+  base.detail.rules = [];
+  base.detail.platforms = [place];
+  base.detail.telegram = {chat_id: place.id, title, type: 'supergroup', username};
+  return base;
+}
+
 export function createGuilds(): Array<MockGuild> {
+  const support = guild('1100000000000000001', 'NotSoBot Support', null, ADMINISTRATOR | MANAGE_GUILD, true);
+  // the owner has a Telegram-only community (Pixel Pals) they could join to this one
+  support.detail.joinable_platforms = ['telegram'];
+  const pixelPals = telegramOnly('1100000000000000005', 'Pixel Pals', 'pixelpals', 'owner');
+  pixelPals.detail.joinable_platforms = ['discord'];
   return [
-    guild('1100000000000000001', 'NotSoBot Support', null, ADMINISTRATOR | MANAGE_GUILD, true),
+    support,
     guild('1100000000000000002', 'Cool Gamers Club', null, MANAGE_GUILD),
     guild('1100000000000000003', 'Art & Memes', null, 0n),
     guild('1100000000000000004', 'A server with a really long name that should truncate nicely', null, ADMINISTRATOR),
+    pixelPals,
+    // already joined: one community on Discord and Telegram
+    withTelegram(
+      guild('1100000000000000006', 'Raid Night', null, ADMINISTRATOR | MANAGE_GUILD, true),
+      telegramPlace('-1001234567890', 'Raid Night', 'raidnight', 'owner'),
+      {chat_id: '-1001234567890', title: 'Raid Night', type: 'supergroup', username: 'raidnight'},
+    ),
+    // the bot was removed from its Telegram chat
+    withTelegram(
+      guild('1100000000000000007', 'Garden Club', null, MANAGE_GUILD),
+      telegramPlace('-1009876543210', 'Garden Club chat', null, 'manager', false),
+      {chat_id: '-1009876543210', title: 'Garden Club chat', type: 'group', username: null},
+    ),
   ];
 }
 
@@ -405,7 +468,21 @@ export function guildEditable(summary: UserGuildSummary): UserGuild['editable'] 
   const moderate = admin || !!(permissions & MODERATE_MEMBERS);
   const messages = admin || !!(permissions & MANAGE_MESSAGES);
   const ban = admin || !!(permissions & BAN_MEMBERS);
-  return {prefixes: manage, rules: manage, rules_admin: admin, loggers: manage, settings: manage, music: manage, moderation: moderate, reminders: messages, tags: manage || ban};
+  // the Telegram chat's owner or admins can change what's shared (settings, tags, reminders), never what's Discord's
+  const places = summary.platforms ?? [];
+  const telegram = places.some((place) => place.platform === 'telegram' && place.role !== 'member');
+  const hasDiscord = !!summary.discord_guild_id;
+  return {
+    prefixes: hasDiscord && manage,
+    rules: hasDiscord && manage,
+    rules_admin: hasDiscord && admin,
+    loggers: hasDiscord && manage,
+    settings: (hasDiscord && manage) || telegram,
+    music: hasDiscord && manage,
+    moderation: hasDiscord && moderate,
+    reminders: (hasDiscord && messages) || telegram,
+    tags: (hasDiscord && (manage || ban)) || telegram,
+  };
 }
 
 
@@ -767,11 +844,12 @@ export function syncReportReplies(report: Report, messages: Array<ReportMessage>
 // the mock user's command history (`/users/@me/commands`), newest first: a few hundred uses over ~2 years, mostly in
 // their servers (and a server they've left), some in DMs, a few with commands the bot doesn't list anymore
 export function createCommandUses(): Array<MeCommandUse> {
-  // [command id, name, type]
-  const commands: Array<[string, string | null, MeCommandUse['command_type']]> = [
+  // [command id, name, type, platform]
+  const commands: Array<[string, string | null, MeCommandUse['command_type'], ('discord' | 'telegram')?]> = [
     ['tag.show', 'tag', 0], ['tag.show', 'tag show', 1], ['tag.create', 'tag create', 0], ['ping', 'ping', 0],
     ['image.caption', 'caption', 0], ['image.caption', 'caption', 1], ['ai.chat', 'chat', 1], ['image.reverse', 'reverse', 3],
     ['info.user', 'userinfo', 2], ['reminder.create', 'reminder create', 1], ['oldcommand', null, 0], ['ai.chat', 'chat', 4],
+    ['ai', 'ai', 0, 'telegram'], ['media.iv.manipulation.magik', 'magik', 0, 'telegram'],
     // a custom command (`.<tagname>`), the fallback's prefixed variant has no name
     ['tag.show.custom.command', '', 0],
   ];
@@ -784,14 +862,17 @@ export function createCommandUses(): Array<MeCommandUse> {
   const first = Date.now() - 730 * 86400000;
   const uses: Array<MeCommandUse> = [];
   for (let i = 0; i < 260; i++) {
-    const [ commandId, name, type ] = commands[(i * 7) % commands.length];
-    const [ guildId, channelId ] = places[(i * 5) % places.length];
+    const [ commandId, name, type, platform ] = commands[(i * 7) % commands.length];
+    const [ guildId, channelId ] = (platform === 'telegram')
+      ? ['1100000000000000006', '-1001998877665']
+      : places[(i * 5) % places.length];
     uses.push({
       channel_id: channelId,
       command_id: commandId,
       command_name: name,
       command_type: type,
       guild_id: guildId,
+      ...(platform ? {platform} : {}),
       result: results[(i * 3) % results.length],
       // denser towards now
       timestamp: new Date(first + (Date.now() - first) * Math.sqrt(i / 259)).toISOString(),

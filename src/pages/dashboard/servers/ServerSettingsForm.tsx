@@ -207,7 +207,6 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
     >
       <Panel
         title={info.title}
-        accent={info.accent}
         description={info.description}
         readOnly={(editable) ? undefined : readOnlyMessage('settings')}
       >
@@ -397,7 +396,6 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
         <>
           <Panel
             title={t('ssettings.autoembed.title')}
-            accent='#3ba55d'
             description={rich('ssettings.autoembed.hint', {code})}
             help={<HelpDisclosure summary={t('sections.how_it_works')}><p>{t('ssettings.autoembed.hint_more')}</p></HelpDisclosure>}
             readOnly={(editable) ? undefined : readOnlyMessage('settings')}

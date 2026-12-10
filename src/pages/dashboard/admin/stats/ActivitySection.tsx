@@ -180,7 +180,7 @@ export function ActivitySectionContent({ data }: {data: AdminActivityLaunchStats
 export function ActivitySection({ days }: {days: number}) {
   const query = useAdminStatsQuery<AdminActivityLaunchStats>('activity-launches', days);
   return (
-    <StatsSection id='activity' title='Activity launches' accent={STAT_COLORS.secondary} query={query} description={RECORDED_SINCE}>
+    <StatsSection id='activity' title='Activity launches' query={query} description={RECORDED_SINCE}>
       {(data) => <ActivitySectionContent data={data}/>}
     </StatsSection>
   );

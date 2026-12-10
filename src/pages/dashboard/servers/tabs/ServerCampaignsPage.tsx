@@ -35,7 +35,6 @@ import { dashboardServerPath } from '../guildMeta';
 import { useServer } from '../ServerPage';
 
 
-const ACCENT = '#cfb172';
 const STATUSES: ReadonlyArray<CampaignStatus> = ['active', 'paused', 'archived'];
 
 // the campaign's table on notsogames.com, which loads it (and its roster's heroes) from the api
@@ -90,7 +89,6 @@ function CampaignsPanel({ guildId }: {guildId: string}) {
   return (
     <Panel
       title={t('camp.title')}
-      accent={ACCENT}
       description={t('camp.description')}
       actions={(
         <>

@@ -32,6 +32,10 @@ import {
   type AdminUserRef,
   type AdminUserWarning,
   type ContentFlag,
+  type CommunityJoinPreview,
+  type CommunityJoinSummary,
+  type CommunityPlace,
+  type CommunityPlatform,
   type ContentFlagStatus,
   type GuildLLMKnowledge,
   type SavedFont,
@@ -105,6 +109,7 @@ import {
   emptyVariables,
   createGuildSettings,
   guildEditable,
+  type MockGuild,
   MOCK_TOKEN,
   mockRule,
   mockUser,
@@ -231,7 +236,7 @@ const state = {
     display_name: sessionStorage.getItem('dashboardMocks:displayName') || null,
     avatar_url: sessionStorage.getItem('dashboardMocks:avatarUrl') || null,
     discord_linked: sessionStorage.getItem('dashboardMocks:discordUnlinked') !== '1',
-    telegram_linked: sessionStorage.getItem('dashboardMocks:telegramLinked') === '1',
+    telegram_linked: sessionStorage.getItem('dashboardMocks:telegramHidden') !== '1',
     telegram_user: {
       first_name: 'Cake',
       telegram_id: '712345678',
@@ -280,6 +285,10 @@ const state = {
   // browse as a logged out visitor (`__dashboardMocks.loggedOut(true)`), for the anonymous report forms
   loggedOut: sessionStorage.getItem('dashboardMocks:loggedOut') === '1',
   latency: 350,
+  // Telegram chats in the community list (`__dashboardMocks.telegramLinked(false)`, then reload, hides them like a user who never linked)
+  telegramPlaces: sessionStorage.getItem('dashboardMocks:telegramHidden') !== '1',
+  // communities joined into another one: old id -> the id that stays
+  mergedCommunities: new Map<string, string>(),
 };
 
 
@@ -455,6 +464,10 @@ function findTag(tagId: string): Tag {
 
 function findGuild(guildId: string) {
   const entry = state.guilds.find((item) => item.summary.id === guildId);
+  const survivor = state.mergedCommunities.get(guildId);
+  if (!entry && survivor) {
+    throw new MockError(404, ApiErrorCodes.COMMUNITY_MERGED, 'This community was joined into another one', {survivor_id: survivor});
+  }
   if (!entry) {
     throw new MockError(404, ApiErrorCodes.UNKNOWN_SERVER, 'Unknown Server');
   }
@@ -1663,24 +1676,186 @@ const ADDABLE_GUILDS: Array<UserGuildSummary> = [
   {can_manage: true, icon: null, id: '1300000000000000902', name: 'Pixel Art Club', owner: false, permissions: '32'},
 ];
 
+// without a linked Telegram the user has no Telegram chats: those places (and communities only on Telegram) are left out
+function telegramVisible(entry: MockGuild): boolean {
+  return state.telegramPlaces || !(entry.summary.platforms ?? []).every((place) => place.platform === 'telegram');
+}
+
+function withoutTelegram<T extends {platforms?: Array<CommunityPlace>}>(item: T): T {
+  if (state.telegramPlaces || !item.platforms) {
+    return item;
+  }
+  return {...item, platforms: item.platforms.filter((place) => place.platform !== 'telegram')};
+}
+
 route('GET', '/users/@me/communities', () => {
   throwGuildsError();
-  const guilds = state.guilds.map((entry) => ({
+  const guilds = state.guilds.filter(telegramVisible).map((entry) => withoutTelegram({
     ...entry.summary,
     premium_server: guildPremiumServer(entry.summary.id),
     premium_tier: guildPremiumTier(entry.summary.id),
   }));
+  const telegram_add_url = 'https://t.me/NotSoBot?startgroup=true';
   // without the scope it's the servers the bot has seen them in, so some are missing
   if (state.guildsError === 'scope') {
     const partial = guilds.filter((_, index) => index % 2 === 0);
-    return {addable: [], complete: false, communities: partial, guilds: partial};
+    return {addable: [], complete: false, communities: partial, guilds: partial, telegram_add_url};
   }
-  return {addable: ADDABLE_GUILDS, complete: true, communities: guilds, guilds};
+  return {addable: ADDABLE_GUILDS, complete: true, communities: guilds, guilds, telegram_add_url};
 });
 
 route('GET', '/users/@me/communities/(\\d+)', ([ , guildId ]) => {
   throwGuildsError();
-  return guildDetail(guildId);
+  return withoutTelegram(guildDetail(guildId));
+});
+
+// ---- joining two communities into one (the owner of both, a Discord server and a Telegram chat) ----
+
+function placeOwnership(entry: MockGuild): boolean {
+  return (entry.summary.platforms ?? []).every((place) => place.role === 'owner');
+}
+
+function platformsOf(entry: MockGuild): Array<CommunityPlatform> {
+  return (entry.summary.platforms ?? []).map((place) => place.platform);
+}
+
+function joinCandidates(entry: MockGuild): Array<MockGuild> {
+  if (!placeOwnership(entry)) {
+    return [];
+  }
+  const own = new Set(platformsOf(entry));
+  return state.guilds.filter((other) => {
+    return other !== entry && telegramVisible(other) && placeOwnership(other) && platformsOf(other).every((platform) => !own.has(platform));
+  });
+}
+
+// numbers that stay the same for the same community, so a preview looks like data
+function joinSummary(entry: MockGuild): CommunityJoinSummary {
+  const seed = Number(BigInt(entry.summary.id) % 97n);
+  return {
+    counts: {campaigns: seed % 3, credits: 4000 + seed * 100, fonts: seed % 4, knowledge: seed % 5, premium_slots: seed % 2, tags: 3 + (seed % 9), voices: seed % 3},
+    icon_url: entry.summary.icon_url ?? null,
+    id: entry.summary.id,
+    name: entry.summary.name,
+    platforms: entry.summary.platforms ?? [],
+  };
+}
+
+route('GET', '/users/@me/communities/(\\d+)/join-candidates', ([ , guildId ]) => {
+  const entry = findGuild(guildId);
+  return {
+    candidates: joinCandidates(entry).map((other) => ({
+      icon_url: other.summary.icon_url ?? null,
+      id: other.summary.id,
+      name: other.summary.name,
+      platforms: other.summary.platforms ?? [],
+    })),
+  };
+});
+
+route('POST', '/users/@me/communities/(\\d+)/join/preview', ([ , guildId ], { body }) => {
+  const entry = findGuild(guildId);
+  const other = joinCandidates(entry).find((item) => item.summary.id === String(body.other_community_id));
+  if (!other) {
+    throw new MockError(400, ApiErrorCodes.UNKNOWN_SERVER, 'These communities can not be joined');
+  }
+  // the older one (the smaller id) stays
+  const survivor = (BigInt(entry.summary.id) <= BigInt(other.summary.id)) ? entry : other;
+  const loser = (survivor === entry) ? other : entry;
+  const a = joinSummary(entry);
+  const b = joinSummary(other);
+  return {
+    token: `mock-join:${entry.summary.id}:${other.summary.id}`,
+    preview: {
+      a,
+      b,
+      clashes: [
+        {count: 2, detail: 'rules → rules-2, welcome → welcome-2', kind: 'tag_rename'},
+        {count: 1, detail: 'Added by the same person to both, one slot goes back to them', kind: 'premium_slot'},
+        {count: 1, detail: `${a.counts.credits.toLocaleString('en')} + ${b.counts.credits.toLocaleString('en')}`, kind: 'credits_sum'},
+      ],
+      loser_id: loser.summary.id,
+      survivor_id: survivor.summary.id,
+    } satisfies CommunityJoinPreview,
+  };
+});
+
+route('POST', '/users/@me/communities/(\\d+)/join/confirm', ([ , guildId ], { body }) => {
+  const entry = findGuild(guildId);
+  const match = /^mock-join:(\d+):(\d+)$/.exec(String(body.token || ''));
+  if (!match || match[1] !== entry.summary.id) {
+    throw new MockError(400, ApiErrorCodes.UNKNOWN_SERVER, 'This join expired, start again');
+  }
+  const other = findGuild(match[2]);
+  const settingsFrom = String(body.settings_from || '');
+  const survivor = (BigInt(entry.summary.id) <= BigInt(other.summary.id)) ? entry : other;
+  const loser = (survivor === entry) ? other : entry;
+  const source = (settingsFrom === loser.summary.id) ? loser : survivor;
+
+  // the survivor gets the other's place (and what only that platform has)
+  survivor.summary.platforms = [...(survivor.summary.platforms ?? []), ...(loser.summary.platforms ?? [])];
+  survivor.detail.platforms = survivor.summary.platforms;
+  survivor.summary.owner = survivor.summary.owner || loser.summary.owner;
+  survivor.summary.can_manage = survivor.summary.can_manage || loser.summary.can_manage;
+  if (loser.detail.telegram) {
+    survivor.detail.telegram = loser.detail.telegram;
+  }
+  if (loser.summary.discord_guild_id) {
+    survivor.summary.discord_guild_id = loser.summary.discord_guild_id;
+    survivor.summary.permissions = loser.summary.permissions;
+    Object.assign(survivor.detail, {
+      discord_guild_id: loser.detail.discord_guild_id,
+      loggers: loser.detail.loggers,
+      prefixes: loser.detail.prefixes,
+      rules: loser.detail.rules,
+    });
+  }
+  if (source === loser) {
+    survivor.summary.name = survivor.detail.name = loser.summary.name;
+    survivor.summary.icon = survivor.detail.icon = loser.summary.icon;
+  }
+  survivor.detail.joinable_platforms = [];
+
+  state.guilds.splice(state.guilds.indexOf(loser), 1);
+  state.mergedCommunities.set(loser.summary.id, survivor.summary.id);
+  const pins = state.settings.dashboard_pinned_communities ?? [];
+  const pinned = pins.map((id) => (id === loser.summary.id) ? survivor.summary.id : id);
+  state.settings.dashboard_pinned_communities = pinned.filter((id, index) => pinned.indexOf(id) === index);
+  state.settings.dashboard_pinned_guilds = state.settings.dashboard_pinned_communities;
+  return {community: guildDetail(survivor.summary.id), loser_id: loser.summary.id, survivor_id: survivor.summary.id};
+});
+
+route('POST', '/users/@me/communities/(\\d+)/platforms/(discord|telegram)/detach', ([ , guildId, platform ]) => {
+  const entry = findGuild(guildId);
+  const places = entry.summary.platforms ?? [];
+  const place = places.find((item) => item.platform === platform);
+  if (!place || places.length < 2) {
+    throw new MockError(400, ApiErrorCodes.UNKNOWN_SERVER, 'A community needs at least one place');
+  }
+  if (place.role !== 'owner') {
+    throw new MockError(403, ApiErrorCodes.UNKNOWN_SERVER, 'Only the owner can detach it');
+  }
+  const newId = (BigInt(entry.summary.id) + 1000n).toString();
+  const moved = structuredClone(entry);
+  moved.summary.id = moved.detail.id = newId;
+  moved.summary.name = moved.detail.name = place.name;
+  moved.summary.platforms = moved.detail.platforms = [place];
+  moved.summary.can_manage = moved.summary.owner = true;
+  moved.detail.joinable_platforms = [];
+  if (platform === 'telegram') {
+    moved.summary.discord_guild_id = moved.detail.discord_guild_id = null;
+    moved.summary.permissions = '0';
+    Object.assign(moved.detail, {loggers: [], prefixes: [], rules: []});
+    entry.detail.telegram = null;
+  } else {
+    moved.detail.telegram = null;
+    entry.summary.discord_guild_id = entry.detail.discord_guild_id = null;
+    entry.summary.permissions = '0';
+    Object.assign(entry.detail, {loggers: [], prefixes: [], rules: []});
+  }
+  entry.summary.platforms = entry.detail.platforms = places.filter((item) => item !== place);
+  state.guilds.push(moved);
+  return {community_id: newId, source_community_id: entry.summary.id};
 });
 
 // with the default null resets one to
@@ -4512,13 +4687,16 @@ route('POST', '/users/@me/files/delete', (_match, { body }) => {
 // mirrors `views/me_commands.py`
 route('GET', '/users/@me/commands', (_match, { query }) => {
   const guildId = query.get('community_id') || query.get('guild_id');
+  const platform = query.get('platform');
   const channelId = query.get('channel_id');
   const commandId = (query.get('command_id') ?? '').trim().toLowerCase().split(/\s+/).join('.');
   const commandType = query.get('command_type');
   const result = query.get('result');
   // mirrors `views/me_commands.py`: the breakdown matches every filter but the result's
   const unresulted = state.commandUses.filter((use) => {
-    return (guildId === null || (use.guild_id ?? '0') === guildId)
+    const usePlatform = (use.platform === 'telegram') ? 'telegram' : 'discord';
+    return (guildId === null || (use.community_id ?? use.guild_id ?? '0') === guildId)
+      && (!platform || usePlatform === platform)
       && (channelId === null || use.channel_id === channelId)
       && (!commandId || use.command_id === commandId || use.command_id.startsWith(`${commandId}.`))
       && (commandType === null || use.command_type === Number(commandType));
@@ -4715,7 +4893,7 @@ const MOCK_GUILD_TOP_COMMANDS: Array<[string, number, string]> = [
 ];
 
 route('GET', '/(users/@me|admin)/communities/(\\d+)/commands/stats', ([ , scope, guildId ], { query }) => {
-  scopedGuildView(scope, guildId, 'settings');
+  const entry = scopedGuildView(scope, guildId, 'settings');
   const days = Math.min(Math.max(Number(query.get('days')) || 30, 1), 90);
   const seed = Number(BigInt(guildId) % 97n);
   const today = new Date();
@@ -4724,11 +4902,15 @@ route('GET', '/(users/@me|admin)/communities/(\\d+)/commands/stats', ([ , scope,
     return {date: date.toISOString().slice(0, 10), count: 20 + ((seed * 7 + i * 13) % 60) + ((date.getUTCDay() % 6 === 0) ? 35 : 0)};
   });
   const count = series.reduce((sum, item) => sum + item.count, 0);
+  const platforms = entry.summary.platforms ?? [];
+  const hasTelegram = platforms.some((place) => place.platform === 'telegram');
+  const hasDiscord = platforms.some((place) => place.platform === 'discord');
   const top = MOCK_GUILD_TOP_COMMANDS.map(([ command_id, command_type, name ], i) => ({
     command_id,
     command_type,
     count: Math.round(count / (2.2 + i * 1.6)),
     name,
+    platform: (hasTelegram && (!hasDiscord || i % 3 === 1)) ? ('telegram' as const) : ('discord' as const),
     users: Math.max(1, 14 - i * 2),
   }));
   return {count, days, series, starts_at: `${series[0].date}T00:00:00+00:00`, top, users: 23 + (seed % 9)};
@@ -7982,6 +8164,7 @@ declare global {
       owner: (value: boolean) => void,
       moderator: (value: boolean) => void,
       handoffFails: (value: boolean) => void,
+      telegramLinked: (value: boolean) => void,
     },
   }
 }
@@ -8020,8 +8203,10 @@ function mockCommand(id: string, name: string, category: string, description: st
       external_id: (type === 0) ? null : '1430000000000000999',
       name,
       name_localizations: {} as MockLocalizations,
+      platform: 'discord' as 'discord' | 'telegram',
       premium,
       ratelimits: [],
+      scope: undefined as 'all' | 'private' | 'groups' | undefined,
       type,
       usage: '',
     })),
@@ -8029,11 +8214,46 @@ function mockCommand(id: string, name: string, category: string, description: st
   };
 }
 
+function mockTelegramMetadata(
+  name: string,
+  category: string,
+  description: string,
+  scope: 'all' | 'private' | 'groups',
+  premium: null | string = null,
+) {
+  return {
+    aliases: [],
+    args: [] as Array<MockCommandArg>,
+    category,
+    credits: [],
+    description,
+    description_localizations: {} as MockLocalizations,
+    dmable: scope !== 'groups',
+    enabled: true,
+    examples: [name],
+    external_id: null,
+    name,
+    name_localizations: {} as MockLocalizations,
+    platform: 'telegram' as const,
+    premium,
+    ratelimits: [],
+    scope,
+    type: 0,
+    usage: '',
+  };
+}
+
 const mockCommands = [
   mockCommand('music.play', 'music play', 'MUSIC', 'Search for a song to pick from (or play a track link, or a link to a file) in your voice channel', 'premium_server', [0, 1]),
   mockCommand('music.skip', 'music skip', 'MUSIC', 'Skip to the next track in the music queue', 'premium_server', [0, 1]),
   mockCommand('music.queue', 'music queue', 'MUSIC', 'Show what the music is playing and what is queued after it', 'premium_server'),
-  mockCommand('ai', 'ai', 'AI', 'Talk to NotSoAI', 'premium_server', [0, 1]),
+  {
+    ...mockCommand('ai', 'ai', 'AI', 'Talk to NotSoAI', 'premium_server', [0, 1]),
+    metadata: [
+      ...mockCommand('ai', 'ai', 'AI', 'Talk to NotSoAI', 'premium_server', [0, 1]).metadata,
+      mockTelegramMetadata('ai', 'AI', 'Talk to NotSoAI in Telegram direct messages', 'private', 'premium_server'),
+    ],
+  },
   mockCommand('voice.clone', 'tts voice create', 'AUDIO', 'Clone a voice for Text-to-Speech', null),
   mockCommand('tag.show', 'tag', 'TAGS', 'Show a tag', null, [0, 1]),
   // slash only, it launches the Activity on its game rooms (nothing for the editor's "Try it")
@@ -8048,7 +8268,19 @@ const mockCommands = [
   },
   // one or two of each preview layout (./commandPreviews): slider, animated slider, side by side, video, audio, several inputs
   mockCommand('media.iv.manipulation.swirl', 'swirl', 'EFFECTS', 'Swirl an Image or Video from the center', null, [0, 1]),
-  mockCommand('media.iv.manipulation.magik', 'magik', 'EFFECTS', 'Liquid rescale an Image or Video', null, [0, 1]),
+  {
+    ...mockCommand('media.iv.manipulation.magik', 'magik', 'EFFECTS', 'Liquid rescale an Image or Video', null, [0, 1]),
+    metadata: [
+      ...mockCommand('media.iv.manipulation.magik', 'magik', 'EFFECTS', 'Liquid rescale an Image or Video', null, [0, 1]).metadata,
+      mockTelegramMetadata('magik', 'EFFECTS', 'Liquid rescale an image, sticker, or video in Telegram chats', 'all'),
+    ],
+  },
+  {
+    ...mockCommand('telegram.stickers', 'sticker', 'UTILITY', 'Convert a Telegram sticker pack or reply into a downloadable image', null, []),
+    metadata: [
+      mockTelegramMetadata('sticker', 'UTILITY', 'Convert a Telegram sticker pack or reply into a downloadable image', 'groups'),
+    ],
+  },
   mockCommand('media.iv.manipulation.deepfry', 'deepfry', 'EFFECTS', 'Deepfry an Image or Video', null),
   mockCommand('media.iv.manipulation.magik.animated', 'magik gif', 'EFFECTS', 'Liquid rescale an Image into a gif', null),
   mockCommand('media.iv.manipulation.caption', 'caption', 'EFFECTS', 'Add a caption bar above an Image or Video', null, [0, 1]),
@@ -8117,35 +8349,51 @@ function mockLocalized(text: string, localizations: MockLocalizations | undefine
   return (key) ? localizations[key] : text;
 }
 
-// `GET /commands?language=` sends one language and none of the translation maps
+// `GET /commands?language=&platform=` sends one language and none of the translation maps
 route('GET', '/commands', (_match, { query }) => {
   const language = query.get('language');
-  return mockCommands.map((command) => ({
-    ...command,
-    metadata: command.metadata.map(({ description_localizations, name_localizations, ...metadata }) => ({
-      ...metadata,
-      default_name: metadata.name,
-      description: mockLocalized(metadata.description, description_localizations, language),
-      name: mockLocalized(metadata.name, name_localizations, language),
-      args: metadata.args.map(({ description_localizations, name_localizations, ...arg }) => ({
-        ...arg,
-        choices: arg.choices.map(({ description_localizations, ...choice }) => ({
-          ...choice,
-          description: mockLocalized(choice.description, description_localizations, language),
+  const platform = query.get('platform');
+  return mockCommands.flatMap((command) => {
+    const metadata = command.metadata.filter((item) => !platform || item.platform === platform);
+    if (metadata.length === 0) {
+      return [];
+    }
+    return [{
+      ...command,
+      metadata: metadata.map(({ description_localizations, name_localizations, ...item }) => ({
+        ...item,
+        default_name: item.name,
+        description: mockLocalized(item.description, description_localizations, language),
+        name: mockLocalized(item.name, name_localizations, language),
+        args: item.args.map(({ description_localizations, name_localizations, ...arg }) => ({
+          ...arg,
+          choices: arg.choices.map(({ description_localizations, ...choice }) => ({
+            ...choice,
+            description: mockLocalized(choice.description, description_localizations, language),
+          })),
+          description: mockLocalized(arg.description, description_localizations, language),
+          name: mockLocalized(arg.name, name_localizations, language),
         })),
-        description: mockLocalized(arg.description, description_localizations, language),
-        name: mockLocalized(arg.name, name_localizations, language),
       })),
-    })),
-  }));
+    }];
+  });
 });
-route('GET', '/commands/stats', () => mockCommands.flatMap((command, index) => command.metadata.map((metadata) => ({
-  count: 5000 - index * 600,
-  id: command.id,
-  name: metadata.name,
-  since: Date.now() - 7 * 24 * 60 * 60 * 1000,
-  type: metadata.type,
-}))));
+route('GET', '/commands/stats', () => mockCommands.flatMap((command, index) => command.metadata.map((metadata) => {
+  const base = Math.max(180, 5000 - index * 220);
+  const count = (metadata.platform === 'telegram')
+    ? (1200 + index * 90)
+    : (metadata.type === 1)
+      ? base
+      : Math.max(90, Math.round(base * 0.42));
+  return {
+    count,
+    id: command.id,
+    name: metadata.name,
+    platform: metadata.platform,
+    since: Date.now() - 7 * 24 * 60 * 60 * 1000,
+    type: metadata.type,
+  };
+})));
 
 
 // `GET /home`, picked like `views/home.py`: every command with a result that isn't audio, shown as its first named
@@ -8337,6 +8585,19 @@ export function installDashboardMocks({ signIn = true }: {signIn?: boolean} = {}
       } else {
         sessionStorage.removeItem('dashboardMocks:moderator');
         sessionStorage.removeItem('dashboardMocks:notOwner');
+      }
+    },
+    // the user has (or hasn't) a Telegram account: their Telegram chats show in the communities (then reload), the Security page's
+    // Telegram row follows
+    telegramLinked: (value) => {
+      state.telegramPlaces = value;
+      state.security.telegram_linked = value;
+      if (value) {
+        sessionStorage.removeItem('dashboardMocks:telegramHidden');
+        sessionStorage.setItem('dashboardMocks:telegramLinked', '1');
+      } else {
+        sessionStorage.setItem('dashboardMocks:telegramHidden', '1');
+        sessionStorage.removeItem('dashboardMocks:telegramLinked');
       }
     },
     // the handoff's code request fails (its page's `failed` screen), from the next try on

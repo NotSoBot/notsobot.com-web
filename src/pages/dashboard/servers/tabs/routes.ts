@@ -15,6 +15,7 @@ export const SERVER_TAB_ROUTES: Array<RouteObject> = [
   {path: 'discord/music', lazy: async () => ({Component: (await import('./ServerMusicPage')).ServerMusicPage})},
   {path: 'music', lazy: async () => ({Component: (await import('./ServerMusicPage')).ServerMusicPage})},
   {path: 'notsoai', lazy: async () => ({Component: (await import('./ServerNotSoAIPage')).ServerNotSoAIPage})},
+  {path: 'platforms', lazy: async () => ({Component: (await import('./ServerPlatformsPage')).ServerPlatformsPage})},
   {path: 'reminders', lazy: async () => ({Component: (await import('./ServerRemindersPage')).ServerRemindersPage})},
   {path: 'tags', lazy: async () => ({Component: (await import('./ServerTagsPage')).ServerTagsPage})},
   {path: 'voices', lazy: async () => ({Component: (await import('./ServerVoicesPage')).ServerVoicesPage})},

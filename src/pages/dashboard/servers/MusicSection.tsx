@@ -155,7 +155,6 @@ export function MusicSection({ guild, onOpenTabletop }: {guild: UserGuild, onOpe
   return (
     <Panel
       title={t('music.title')}
-      accent='#1db954'
       description={rich('music.description', {code})}
       readOnly={(editable) ? undefined : readOnlyMessage('music')}
       actions={(music && playing) ? (

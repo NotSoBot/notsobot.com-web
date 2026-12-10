@@ -22,7 +22,7 @@ export function ServerCreditsSection({ guild }: {guild: UserGuild}) {
   const code = (chunk: ReactNode) => <code className='text-fg'>{chunk}</code>;
 
   return (
-    <Panel title={t('scredits.title')} accent='#faa81a' description={rich('scredits.description', {code})}>
+    <Panel title={t('scredits.title')} description={rich('scredits.description', {code})}>
       {(isPending) ? (
         <div aria-hidden className='grid gap-3 sm:grid-cols-2'>
           <Skeleton className='h-28 w-full bg-surface-2'/>

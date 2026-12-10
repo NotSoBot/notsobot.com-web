@@ -11,20 +11,21 @@ import { FilterButton } from '@/components/ui/FilterButton';
 import { FiltersButton } from '@/components/ui/FiltersButton';
 import { IdFilter } from '@/components/ui/IdFilter';
 import { Pagination } from '@/components/ui/Pagination';
+import { PlatformMark } from '@/components/ui/PlatformMark';
 import { PrefixSunsetNotice } from '@/components/ui/PrefixSunsetNotice';
 import { ExactDate } from '@/components/ui/Tooltip';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useSearchParamState, useStepBackFromEmptyPage } from '@/hooks/useSearchParamState';
 import { useI18n } from '@/i18n';
-import { CommandTypes, type Command, type CommandType, type MeCommandUse } from '@/lib/api';
+import { CommandTypes, type Command, type MeCommandUse } from '@/lib/api';
 import { ME_COMMANDS_PAGE_SIZE, errorMessage, useMeCommandsQuery, useMeGuildsQuery } from '@/lib/api/dashboardQueries';
 import { useCommandsQuery } from '@/lib/api/queries';
 import { enabledCommandVariants } from '@/lib/commandAvailability';
-import { commandPath } from '@/lib/commandPaths';
-import { cn, formatDateTime, formatNumber, NO_AUTOFILL } from '@/lib/utils';
+import { commandVariantPath, type CommandVariantRef } from '@/lib/commandPaths';
+import { cn, formatDate, formatDateTime, formatNumber, NO_AUTOFILL } from '@/lib/utils';
 
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
-import { COMMAND_TYPE_LABELS, RESULT_LABELS, resultInfo, TONE_FILLS } from './commandLabels';
+import { COMMAND_TYPE_LABELS, RESULT_LABELS, resultFill, resultInfo } from './commandLabels';
 
 
 // the api doesn't page past this offset
@@ -38,7 +39,7 @@ function commandLabel(use: MeCommandUse, customCommand: string): string {
     return customCommand;
   }
   const name = use.command_name ?? use.command_id;
-  return (use.command_type === CommandTypes.APPLICATION_SLASH) ? `/${name}` : name;
+  return (use.platform === 'telegram' || use.command_type === CommandTypes.APPLICATION_SLASH) ? `/${name}` : name;
 }
 
 function channelUrl(use: MeCommandUse): string | null {
@@ -60,18 +61,21 @@ export function CommandHistoryPage() {
   const { t, language } = useI18n();
   const { searchParams, page, update, setPage } = useSearchParamState();
   const serverId = searchParams.get('community') || searchParams.get('server') || null;
+  const platformParam = searchParams.get('platform');
+  const platform = (platformParam === 'discord' || platformParam === 'telegram') ? platformParam : null;
   const channelId = searchParams.get('channel') || '';
   const commandId = searchParams.get('command') || '';
   const typeParam = searchParams.get('type');
   const commandType = (typeParam !== null && typeParam in COMMAND_TYPE_LABELS) ? Number(typeParam) : null;
   const result = searchParams.get('result') || null;
-  const filtered = !!(serverId || channelId || commandId || commandType !== null || result);
+  const filtered = !!(serverId || platform || channelId || commandId || commandType !== null || result);
   // the panel starts closed like the other dashboard pages', the button counts the ones in use
   const [ filtersOpen, setFiltersOpen ] = useState(false);
-  const activeFilters = [serverId, channelId, commandId, commandType !== null, result].filter(Boolean).length;
+  const activeFilters = [serverId, platform, channelId, commandId, commandType !== null, result].filter(Boolean).length;
 
   const { data, isPending, isError, error, isPlaceholderData, isFetching, isRefetching, refetch } = useMeCommandsQuery({
     guildId: serverId,
+    platform,
     channelId: channelId || null,
     commandId: commandId || null,
     commandType,
@@ -85,9 +89,12 @@ export function CommandHistoryPage() {
   // only the variants still offered get a link; a disabled (removed) command shows its name without one, since its
   // page on the commands site no longer exists. same for a nameless variant (the custom command fallback's prefixed one),
   // the commands site doesn't list those
-  const commandTypes = useMemo(() => new Map((commands.data ?? []).map((command) => {
-    return [command.id, enabledCommandVariants(command).filter((x) => x.name).map((x) => x.type)];
-  })), [commands.data]);
+  const commandVariants = useMemo(() => new Map((commands.data ?? []).map((command) => [
+    command.id,
+    enabledCommandVariants(command)
+      .filter((x) => x.name)
+      .map((x): CommandVariantRef => ({platform: (x.platform === 'telegram') ? 'telegram' : 'discord', type: x.type})),
+  ])), [commands.data]);
 
   const items = data?.items ?? [];
   const steppingBack = useStepBackFromEmptyPage({page, setPage, data, isPlaceholderData, pageSize: ME_COMMANDS_PAGE_SIZE});
@@ -122,9 +129,7 @@ export function CommandHistoryPage() {
         <SummaryCard
           label={t('history.first')}
           color='#3ba55c'
-          value={(isPending) ? null : (data?.first_used) ? (
-            <ExactDate value={data.first_used}/>
-          ) : '—'}
+          value={(isPending) ? null : (data?.first_used) ? formatDate(data.first_used) : '—'}
           detail={(data?.first_used) ? formatDateTime(data.first_used) : undefined}
         />
       </div>
@@ -135,8 +140,16 @@ export function CommandHistoryPage() {
 
       <div id='command-history-filters' hidden={!filtersOpen} className='card mb-4 grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3'>
         <label className='text-sm'>
+          <span className='mb-1 block text-subtle'>{t('history.platform')}</span>
+          <select className='input' value={platform ?? ''} onChange={(event) => update({platform: event.target.value || null})}>
+            <option value=''>{t('history.any_platform')}</option>
+            <option value='discord'>{t('platform.discord')}</option>
+            <option value='telegram'>{t('platform.telegram')}</option>
+          </select>
+        </label>
+        <label className='text-sm'>
           <span className='mb-1 block text-subtle'>{t('history.server')}</span>
-          <select className='input' value={serverId ?? ''} onChange={(event) => update({server: event.target.value})}>
+          <select className='input' value={serverId ?? ''} onChange={(event) => update({community: null, server: event.target.value})}>
             <option value=''>{t('history.any_server')}</option>
             <option value={DMS}>{t('history.dms')}</option>
             {(guilds.data ?? []).slice().sort((a, b) => a.name.localeCompare(b.name)).map((guild) => (
@@ -167,7 +180,7 @@ export function CommandHistoryPage() {
 
       {(filtered) ? (
         <div className='mb-4'>
-          <button type='button' className='btn btn-secondary btn-sm' onClick={() => update({server: null, channel: null, command: null, type: null, result: null})}>
+          <button type='button' className='btn btn-secondary btn-sm' onClick={() => update({community: null, server: null, platform: null, channel: null, command: null, type: null, result: null})}>
             <X aria-hidden className='size-4'/>
             {t('commands.clear_filters')}
           </button>
@@ -194,7 +207,7 @@ export function CommandHistoryPage() {
                 use={use}
                 communityId={cid}
                 serverName={use.community_name ?? serverName(cid)}
-                commandTypes={commandTypes.get(use.command_id)}
+                variants={commandVariants.get(use.command_id)}
                 onFilter={update}
               />
               );
@@ -236,11 +249,11 @@ function ResultBreakdown({ results, selected, onSelect }: {
   const percent = (count: number) => (total) ? count / total * 100 : 0;
   return (
     <section aria-label={t('history.breakdown')} className='card mb-4 p-4 sm:p-5'>
-      <div aria-hidden className='flex h-2 overflow-hidden rounded-full bg-surface-3'>
+      <div aria-hidden className='flex h-2 gap-px overflow-hidden rounded-full bg-surface-3'>
         {results.map((item) => (
           <span
             key={item.result}
-            className={cn('h-full transition-opacity', TONE_FILLS[resultInfo(item.result).tone], selected && selected !== item.result && 'opacity-30')}
+            className={cn('h-full transition-opacity', resultFill(item.result), selected && selected !== item.result && 'opacity-30')}
             style={{width: `${percent(item.count)}%`}}
           />
         ))}
@@ -256,12 +269,12 @@ function ResultBreakdown({ results, selected, onSelect }: {
                 aria-pressed={active}
                 title={(active) ? t('history.show_all') : t('history.only_result', {result: info.label.toLowerCase()})}
                 className={cn(
-                  'flex cursor-pointer items-center gap-2 rounded-md border px-2.5 py-1.5 text-sm transition-colors',
+                  'flex cursor-pointer items-center gap-2 rounded-md border px-2.5 py-1.5 text-sm transition-colors max-sm:min-h-11',
                   (active) ? 'border-brand/70 bg-surface-3 text-white' : 'border-line text-muted hover:bg-surface-2 hover:text-white',
                 )}
                 onClick={() => onSelect((active) ? null : item.result)}
               >
-                <span aria-hidden className={cn('size-2 rounded-full', TONE_FILLS[info.tone])}/>
+                <span aria-hidden className={cn('size-2 rounded-full', resultFill(item.result))}/>
                 {info.label}
                 <span className='font-semibold text-white tabular-nums'>{formatNumber(item.count)}</span>
                 <span className='text-xs text-subtle tabular-nums'>{Math.round(percent(item.count))}%</span>
@@ -327,37 +340,39 @@ function CommandFilter({ value, commands, onChange }: {value: string, commands: 
 }
 
 
-function CommandRow({ use, communityId, serverName, commandTypes, onFilter }: {
+function CommandRow({ use, communityId, serverName, variants, onFilter }: {
   use: MeCommandUse,
   communityId: string | null,
   // null for a server they aren't in anymore
   serverName: string | null,
   // every variant the command has, for linking to it on the commands page (undefined if it isn't listed)
-  commandTypes: Array<CommandType> | undefined,
+  variants: Array<CommandVariantRef> | undefined,
   onFilter: (changes: Record<string, string | null>) => void,
 }) {
   const { t } = useI18n();
   const result = (use.result) ? resultInfo(use.result) : null;
   const label = commandLabel(use, t('history.custom_command'));
-  const linkable = !!commandTypes?.includes(use.command_type);
+  const usePlatform = (use.platform === 'telegram') ? 'telegram' : 'discord';
+  const linkable = !!variants?.some((variant) => variant.platform === usePlatform && variant.type === use.command_type);
   const openUrl = channelUrl(use);
 
   return (
     <li className='flex items-start gap-3 px-4 py-3'>
-      <span aria-hidden className='flex size-9 shrink-0 items-center justify-center rounded-md bg-brand/15'>
-        <SquareTerminal className='size-5 text-brand-text'/>
+      <span aria-hidden className='flex size-9 shrink-0 items-center justify-center rounded-md bg-surface-2'>
+        <SquareTerminal className='size-5 text-muted'/>
       </span>
       <div className='min-w-0 flex-1'>
         <div className='flex flex-wrap items-center gap-2'>
+          {(use.platform) ? <PlatformMark platform={usePlatform} ring='ring-surface'/> : null}
           {(linkable) ? (
-            <Link to={commandPath(use.command_id, use.command_type, commandTypes!)} className='font-mono font-medium text-white hover:text-brand-text hover:underline'>
+            <Link to={commandVariantPath(use.command_id, {platform: usePlatform, type: use.command_type}, variants!)} className='font-mono font-medium text-white hover:text-brand-text hover:underline'>
               {label}
             </Link>
           ) : (
             <span className='font-mono font-medium text-white'>{label}</span>
           )}
           <FilterButton label={t('history.only_command', {command: use.command_id})} onClick={() => onFilter({command: use.command_id})}/>
-          <Chip>{COMMAND_TYPE_LABELS[use.command_type] ?? t('history.command')}</Chip>
+          <Chip>{(usePlatform === 'telegram') ? t('command_type.slash') : (COMMAND_TYPE_LABELS[use.command_type] ?? t('history.command'))}</Chip>
           {(result) ? <Chip tone={result.tone}>{result.label}</Chip> : null}
         </div>
         <div className='mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-subtle'>
@@ -375,7 +390,9 @@ function CommandRow({ use, communityId, serverName, commandTypes, onFilter }: {
                 <ExternalLink aria-hidden className='size-3'/>
               </a>
             ) : (
-              <span className='font-mono'>{use.channel_id}</span>
+              <span className='font-mono'>
+                {t((usePlatform === 'telegram') ? 'history.telegram_chat' : 'history.channel_fallback', {id: use.channel_id})}
+              </span>
             )}
             <FilterButton label={t('history.only_channel')} onClick={() => onFilter({channel: use.channel_id})}/>
           </span>

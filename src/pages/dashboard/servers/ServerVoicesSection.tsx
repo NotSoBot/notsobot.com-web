@@ -15,7 +15,6 @@ export function ServerVoicesSection({ guild }: {guild: UserGuild}) {
   return (
     <Panel
       title={t('voices.server_title')}
-      accent='#eb459e'
       description={rich('voices.server_description', {code: (chunk) => <code className='text-fg'>{chunk}</code>})}
       readOnly={(editable) ? undefined : readOnlyMessage('settings')}
     >

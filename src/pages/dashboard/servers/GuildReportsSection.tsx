@@ -147,7 +147,6 @@ export function GuildReportsSection({ guild }: {guild: UserGuild}) {
   return (
     <Panel
       title={t('greports.title')}
-      accent='#ed4245'
       description={t('greports.description')}
       help={<HelpDisclosure summary={t('sections.how_it_works')}><p>{t('greports.description_more')}</p></HelpDisclosure>}
       readOnly={(editable) ? undefined : readOnlyMessage('moderation')}

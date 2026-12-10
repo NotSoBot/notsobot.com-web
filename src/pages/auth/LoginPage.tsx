@@ -184,7 +184,7 @@ export function LoginPage() {
               type='button'
               disabled={pending}
               onClick={() => void onTelegramLogin()}
-              className='btn w-full bg-[#229ED9] font-medium text-white hover:bg-[#1e8ec3]'
+              className='btn btn-telegram w-full font-medium'
             >
               <TelegramLogo aria-hidden className='size-4 shrink-0'/>
               {t('login.continue_telegram')}

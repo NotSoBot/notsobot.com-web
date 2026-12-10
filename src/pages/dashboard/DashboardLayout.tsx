@@ -1,4 +1,5 @@
-import { AlarmClock, ArrowLeft, AudioLines, ChevronsUpDown, Blocks, Brain, ChartColumn, Coins, Files, Fingerprint, Flag, Inbox, KeyRound, LayoutDashboard, MessageSquareWarning, RadioTower, Server, Settings, Shield, ShieldCheck, SquareTerminal, Swords, Tags, Type, type LucideIcon, Users } from 'lucide-react';
+import { AlarmClock, ArrowLeft, AudioLines, Bell, ChevronsUpDown, Blocks, Brain, ChartColumn, Coins, Files, Fingerprint, Flag, Inbox, KeyRound, LayoutDashboard, MessageSquareWarning, RadioTower, Server, Settings, Shield, ShieldCheck, SquareTerminal, Swords, Tags, Type, type LucideIcon, Users } from 'lucide-react';
+import { useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router';
 
 import { isOwner, isStaff, useAuth } from '@/auth';
@@ -14,8 +15,12 @@ import { cn, formatNumber } from '@/lib/utils';
 
 import { CHARACTER_VAULT_PUBLIC } from './characters/access';
 import { premiumLabel } from './premium';
-import { GuildIcon } from './servers/GuildIcon';
-import { dashboardServerPath, useServerTabGroups } from './servers/guildMeta';
+import { communityPlatforms } from '@/components/ui/CommunityIcon';
+import { PlatformMarkStack } from '@/components/ui/PlatformMark';
+import { useCanScrollDown } from '@/hooks/useCanScrollRight';
+import { CommunitySwitcher } from './servers/CommunitySwitcher';
+import { CommunityTabs } from './servers/CommunityTabs';
+import { dashboardServerPath, sortedTabs, useServerTabGroups } from './servers/guildMeta';
 
 
 interface Section {
@@ -111,7 +116,11 @@ export function DashboardLayout() {
               links) could only be reached by scrolling the page all the way down */}
           <aside
             aria-label={t('dash.label')}
-            className='lg:sticky lg:top-24 lg:-mr-2 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:pr-2 lg:pb-2 lg:[scrollbar-width:thin]'
+            className={cn(
+              'lg:sticky lg:top-20 lg:-mr-2 lg:max-h-[calc(100dvh-5.5rem)] lg:self-start lg:pr-2 lg:pb-2',
+              // a community's own sidebar keeps its last group (Settings) in view and scrolls the pages above it instead
+              (activeCommunityId) ? 'lg:flex lg:flex-col lg:overflow-hidden' : 'lg:overflow-y-auto lg:[scrollbar-width:thin]',
+            )}
           >
             {(activeCommunityId) ? (
               <ServerSidebar guildId={activeCommunityId}/>
@@ -119,7 +128,19 @@ export function DashboardLayout() {
               <>
                 {(user) ? (
                   <div className='mb-4 hidden items-center gap-3 px-1 lg:flex'>
-                    <UserAvatar user={user} size={64} className='size-10 rounded-full bg-surface-3'/>
+                    <span className='relative inline-flex shrink-0'>
+                      <UserAvatar user={user} size={64} className='size-10 rounded-full bg-surface-3'/>
+                      {(() => {
+                        const linked: Array<'discord' | 'telegram'> = [];
+                        if (user.linked_accounts?.discord || user.discord_id) {
+                          linked.push('discord');
+                        }
+                        if (user.linked_accounts?.telegram) {
+                          linked.push('telegram');
+                        }
+                        return (linked.length) ? <PlatformMarkStack platforms={linked} className='absolute -right-1.5 -bottom-1' ring='ring-bg'/> : null;
+                      })()}
+                    </span>
                     <div className='min-w-0'>
                       <div className='truncate font-semibold text-white'>{user.username}</div>
                       {(() => {
@@ -155,47 +176,61 @@ export function DashboardLayout() {
 }
 
 
-// One of your servers' pages in its groups, with the way back to the server list on top. The server's name and icon
-// come from the page's own query (it's the same one, so it's only fetched once)
+// One of your communities' pages in its groups. On a computer the open community is a switcher on top, its pages scroll
+// under it and the last group (Settings among them) stays in view at the bottom; on a phone the pages are the groups' rows
+// (`CommunityTabs`). The community's name and icon come from the page's own query (it's the same one, so it's only fetched once)
 function ServerSidebar({ guildId }: {guildId: string}) {
   const { t } = useI18n();
-  const tabGroups = useServerTabGroups();
   const { data: guild } = useMeGuildQuery(guildId);
+  const tabGroups = useServerTabGroups((guild) ? communityPlatforms(guild) : undefined);
+  const groups = tabGroups.map((group) => ({
+    id: group.id,
+    label: t(`server_tab.group.${group.id}`),
+    // Home first, the beta page last, the rest alphabetical in the language on screen
+    sections: sortedTabs(group.tabs, (id) => t(`server_tab.${id}`)).map((tab) => ({
+      id: tab.id,
+      to: dashboardServerPath(guildId, tab.id),
+      label: t(`server_tab.${tab.id}`),
+      icon: tab.icon,
+      color: tab.color,
+      // Home is the community's own url, every other page is under it
+      end: tab.id === 'home',
+    })),
+  }));
+  const footer = groups.filter((group) => group.id === 'community');
+  const upper = groups.filter((group) => group.id !== 'community');
+  const upperRef = useRef<HTMLDivElement>(null);
+  const canScrollUpper = useCanScrollDown(upperRef, `${guildId}:${upper.length}`);
+  const list = (group: typeof groups[number], first: boolean) => (
+    <nav
+      key={group.id}
+      aria-label={t('dash.sections', {group: group.label})}
+      className={cn(!first && 'mt-2')}
+    >
+      <h2 className='section-label mb-0.5 px-1'>{group.label}</h2>
+      <SectionList sections={group.sections} compact/>
+    </nav>
+  );
   return (
-    <>
-      <Link to={Routes.DASHBOARD_COMMUNITIES} className='mb-3 inline-flex items-center gap-1.5 px-1 text-sm text-muted hover:text-white lg:mb-4'>
+    <div className='flex min-h-0 flex-col lg:flex-1'>
+      <Link to={Routes.DASHBOARD_COMMUNITIES} className='mb-1.5 inline-flex items-center gap-1.5 px-1 text-sm text-muted hover:text-white max-lg:min-h-11'>
         <ArrowLeft aria-hidden className='size-4'/>
         {t('dash.all_servers')}
       </Link>
-      {(guild) ? (
-        <div className='mb-4 hidden items-center gap-3 px-1 lg:flex'>
-          <GuildIcon guild={guild} size={64} className='size-10 shrink-0 text-xs'/>
-          <div className='min-w-0'>
-            <div className='truncate font-semibold text-white' title={guild.name}>{guild.name}</div>
-            <div className='flex min-w-0 items-center gap-1.5'>
-              <span className='truncate text-xs text-subtle'>{t((guild.owner) ? 'dash.role.owner' : (Object.values(guild.editable).some(Boolean)) ? 'dash.role.manager' : 'dash.role.member')}</span>
-              <PremiumBadge tier={guild.premium_tier} short/>
-            </div>
-          </div>
+      {(guild) ? <CommunitySwitcher guild={guild}/> : <div aria-hidden className='h-[3rem] rounded-lg bg-surface-2'/>}
+      <CommunityTabs guildId={guildId} groups={groups}/>
+      <div className='relative mt-2 hidden min-h-0 flex-1 lg:flex lg:flex-col'>
+        <div ref={upperRef} className='min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-width:thin]'>
+          {upper.map((group, i) => list(group, i === 0))}
+        </div>
+        {(canScrollUpper) ? <div aria-hidden className='pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-bg to-transparent'/> : null}
+      </div>
+      {(footer.length) ? (
+        <div className='mt-2 hidden shrink-0 border-t border-line-strong pt-2 lg:block'>
+          {footer.map((group) => list(group, true))}
         </div>
       ) : null}
-      <SectionMenu
-        groups={tabGroups.map((group) => ({
-          label: `server_tab.group.${group.id}`,
-          // alphabetical in the language on screen, Home stays first
-          sections: [...group.tabs].sort((a, b) => {
-            return Number(b.id === 'home') - Number(a.id === 'home') || t(`server_tab.${a.id}`).localeCompare(t(`server_tab.${b.id}`));
-          }).map((tab) => ({
-            to: dashboardServerPath(guildId, tab.id),
-            label: `server_tab.${tab.id}`,
-            icon: tab.icon,
-            color: tab.color,
-            // Home is the server's own url, every other page is under it
-            end: tab.id === 'home',
-          })),
-        }))}
-      />
-    </>
+    </div>
   );
 }
 
@@ -246,7 +281,8 @@ function SectionSelect({ groups }: {groups: ReadonlyArray<SectionGroup>}) {
   const current = all
     .filter((section) => path === section.to || path.startsWith(`${section.to}/`))
     .sort((a, b) => b.to.length - a.to.length)[0];
-  const elsewhere = all.some((section) => section !== current && section.badge);
+  const elsewhereCount = all.filter((section) => section !== current).reduce((sum, section) => sum + section.badge, 0);
+  const elsewhere = elsewhereCount > 0;
 
   return (
     <div className='relative lg:hidden'>
@@ -256,7 +292,12 @@ function SectionSelect({ groups }: {groups: ReadonlyArray<SectionGroup>}) {
         {(current?.badge) ? (
           <span className='min-w-5 rounded-full bg-brand px-1.5 text-center text-xs leading-5 font-semibold text-brand-ink tabular-nums'>{formatNumber(current.badge)}</span>
         ) : null}
-        {(elsewhere) ? <span className='size-2 shrink-0 rounded-full bg-brand'/> : null}
+        {(elsewhere) ? (
+          <span className='inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-medium text-brand-text tabular-nums'>
+            <Bell aria-hidden className='size-3'/>
+            {formatNumber(elsewhereCount)}
+          </span>
+        ) : null}
         <ChevronsUpDown className='size-4 shrink-0 text-muted'/>
       </div>
       <select
@@ -283,7 +324,7 @@ function SectionSelect({ groups }: {groups: ReadonlyArray<SectionGroup>}) {
 
 // A group's links, desktop only (phones get `SectionSelect`). `badges`: counts by section path, shown on the right of the
 // link when there's any
-function SectionList({ sections, badges }: {sections: ReadonlyArray<Section>, badges?: Record<string, number>}) {
+function SectionList({ sections, badges, compact = false }: {sections: ReadonlyArray<Section>, badges?: Record<string, number>, compact?: boolean}) {
   const { t } = useI18n();
   const { pathname } = useLocation();
   // a section with pages nested under it only steps back for those: its own item urls (`/tags/<id>` under Tags, beside
@@ -309,7 +350,8 @@ function SectionList({ sections, badges }: {sections: ReadonlyArray<Section>, ba
             to={section.to}
             end={(section.children) ? section.end && underChild(section) : section.end}
             className={({ isActive }) => cn(
-              'group flex items-center gap-2.5 rounded-md border border-transparent px-3 py-2 text-sm whitespace-nowrap transition-colors',
+              'group flex items-center gap-2.5 rounded-md border border-transparent px-3 text-sm whitespace-nowrap transition-colors',
+              compact ? 'py-1' : 'py-2',
               (isActive) ? 'bg-surface-3 text-white' : 'text-muted hover:bg-surface-2 hover:text-white',
             )}
           >

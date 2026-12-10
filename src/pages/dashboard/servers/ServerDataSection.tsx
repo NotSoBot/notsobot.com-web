@@ -57,7 +57,6 @@ export function ServerDataSection({ guild }: {guild: UserGuild}) {
   return (
     <Panel
       title={t('sdata.title')}
-      accent='#ed4245'
       description={t('sdata.description')}
       readOnly={readOnly}
     >

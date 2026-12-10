@@ -1,9 +1,9 @@
-import { AlarmClock, AtSign, AudioLines, ChartColumn, Coins, Hash, LayoutDashboard, ListChecks, MessageSquareWarning, Music, Server, Settings, Shield, Sparkles, Swords, Tags, TriangleAlert, Type } from 'lucide-react';
+import { AlarmClock, AtSign, AudioLines, Brain, ChartColumn, Coins, Hash, LayoutDashboard, ListChecks, MessageSquareWarning, Music, Server, Settings, Shield, Swords, Tags, TriangleAlert, Type, Waypoints } from 'lucide-react';
 
 import { useAuth } from '@/auth';
 import { DASHBOARD_COMMUNITY_TABS, Routes } from '@/config';
 import { translate, translatePlural, useI18n, type TranslationKey } from '@/i18n';
-import type { GuildEditableArea, UserGuild } from '@/lib/api';
+import type { CommunityPlatform, GuildEditableArea, UserGuild } from '@/lib/api';
 import { useGuildScope } from '@/lib/api/dashboardQueries';
 import { discordChannelUrl, discordGuildUrl } from '@/lib/utils';
 
@@ -11,9 +11,10 @@ import { characterVaultOpenTo } from '../characters/access';
 import type { Choice } from '../settings/botChoices';
 
 
-// a server's pages (`/dashboard/servers/:guildId/<id>`, Home is the server's own url), grouped like the dashboard's
-// sidebar lists them while a server is open. Alphabetical in English (the admin modal's tabs), the sidebar sorts them by
-// the label on screen with Home first. A group's label is `server_tab.group.<id>`, a tab's `server_tab.<id>`
+// a community's pages (`/dashboard/communities/:communityId/<id>`, Home is the community's own url), grouped like the
+// dashboard's sidebar lists them while a community is open. A group with a `platform` is that platform's own pages: it's only
+// there for a community that lives on it. `community` is last, it's what the sidebar keeps in view at its bottom. A group's
+// label is `server_tab.group.<id>`, a tab's `server_tab.<id>`
 export const SERVER_TAB_GROUPS = [
   {id: 'overview', tabs: [
     {id: 'home', icon: LayoutDashboard, color: '#cfb172'},
@@ -22,24 +23,26 @@ export const SERVER_TAB_GROUPS = [
   {id: 'features', tabs: [
     {id: 'campaigns', icon: Swords, color: '#cfb172'},
     {id: 'fonts', icon: Type, color: '#3ba55d'},
-    {id: 'music', icon: Music, color: '#eb459e'},
-    {id: 'notsoai', icon: Sparkles, color: '#a855f7'},
+    {id: 'notsoai', icon: Brain, color: '#a855f7'},
     {id: 'reminders', icon: AlarmClock, color: '#faa81a'},
     {id: 'tags', icon: Tags, color: '#3ba55c'},
     {id: 'voices', icon: AudioLines, color: '#eb459e'},
   ]},
-  {id: 'moderation', tabs: [
+  {id: 'discord', platform: 'discord', tabs: [
+    {id: 'music', icon: Music, color: '#eb459e'},
     {id: 'reports', icon: MessageSquareWarning, color: '#ed4245'},
     {id: 'rules', icon: ListChecks, color: '#cfb172'},
     {id: 'warnings', icon: TriangleAlert, color: '#fee75c'},
   ]},
-  {id: 'server', tabs: [
+  {id: 'community', tabs: [
     {id: 'credits', icon: Coins, color: '#faa81a'},
+    {id: 'platforms', icon: Waypoints, color: '#7cb8db'},
     {id: 'settings', icon: Settings, color: '#00b0f4'},
   ]},
 ] as const;
 
 export type ServerTab = (typeof SERVER_TAB_GROUPS)[number]['tabs'][number]['id'];
+export type ServerTabGroupId = (typeof SERVER_TAB_GROUPS)[number]['id'];
 
 export const SERVER_TAB_PATH: Record<Exclude<ServerTab, 'home'>, (typeof DASHBOARD_COMMUNITY_TABS)[number]> = {
   campaigns: 'campaigns',
@@ -48,6 +51,7 @@ export const SERVER_TAB_PATH: Record<Exclude<ServerTab, 'home'>, (typeof DASHBOA
   fonts: 'fonts',
   music: 'discord/music',
   notsoai: 'notsoai',
+  platforms: 'platforms',
   reminders: 'reminders',
   reports: 'discord/reports',
   rules: 'discord/rules',
@@ -64,14 +68,27 @@ void ROUTED_TABS;
 void KNOWN_TABS;
 void (Object.values(SERVER_TAB_PATH) as ReadonlyArray<(typeof DASHBOARD_COMMUNITY_TABS)[number]>);
 
-// pages only some people get: Campaigns is behind the Character Vault beta (characters/access.ts)
+// pages only some people get: Campaigns is behind the Character Vault beta (characters/access.ts), and it goes last
 const BETA_TABS: ReadonlySet<ServerTab> = new Set<ServerTab>(['campaigns']);
 
-// `SERVER_TAB_GROUPS` with the pages this person can't open left out, for the sidebar and the Activity's tab strip
-export function useServerTabGroups() {
+type TabGroup = {id: ServerTabGroupId, platform?: CommunityPlatform, tabs: ReadonlyArray<{id: ServerTab, icon: typeof Server, color: string}>};
+
+// `SERVER_TAB_GROUPS` with the pages this person can't open left out, for the sidebar and the Activity's tab strip. A
+// platform's group only for a community that lives on it: without the community loaded yet (`platforms` undefined) those
+// wait, so a Telegram chat's sidebar doesn't start with Discord's pages
+export function useServerTabGroups(platforms?: ReadonlyArray<CommunityPlatform>): Array<TabGroup> {
   const { user } = useAuth();
   const beta = characterVaultOpenTo(user);
-  return SERVER_TAB_GROUPS.map((group) => ({...group, tabs: group.tabs.filter((tab) => beta || !BETA_TABS.has(tab.id))}));
+  return (SERVER_TAB_GROUPS as ReadonlyArray<TabGroup>)
+    .filter((group) => !group.platform || !!platforms?.includes(group.platform))
+    .map((group) => ({...group, tabs: group.tabs.filter((tab) => beta || !BETA_TABS.has(tab.id))}));
+}
+
+// a group's pages in the order the sidebar shows them: Home first, the beta page last, the rest alphabetical in the
+// language on screen (`label` is how a tab reads there)
+export function sortedTabs<T extends {id: ServerTab}>(tabs: ReadonlyArray<T>, label: (id: ServerTab) => string): Array<T> {
+  const rank = (id: ServerTab) => (id === 'home') ? 0 : (BETA_TABS.has(id)) ? 2 : 1;
+  return [...tabs].sort((a, b) => rank(a.id) - rank(b.id) || label(a.id).localeCompare(label(b.id)));
 }
 
 export function dashboardServerPath(communityId: string, tab: ServerTab = 'home'): string {
@@ -79,6 +96,43 @@ export function dashboardServerPath(communityId: string, tab: ServerTab = 'home'
   return (tab === 'home') ? base : `${base}/${SERVER_TAB_PATH[tab]}`;
 }
 
+// older urls of a page that moved or was merged into another
+const TAB_ALIASES: Record<string, ServerTab> = {
+  ai: 'notsoai',
+  data: 'settings',
+  music: 'music',
+  reports: 'reports',
+  rules: 'rules',
+  warnings: 'warnings',
+  'discord/loggers': 'settings',
+  'discord/moderation': 'warnings',
+};
+
+// the page a url under a community is on (`/dashboard/communities/1/discord/music` is music, the community's own url is home)
+export function tabFromPathname(pathname: string, communityId: string): ServerTab {
+  const base = dashboardServerPath(communityId);
+  const rest = (pathname.startsWith(base)) ? pathname.slice(base.length).replace(/^\/+|\/+$/g, '') : '';
+  if (!rest) {
+    return 'home';
+  }
+  const known = (Object.entries(SERVER_TAB_PATH) as Array<[ServerTab, string]>).find(([ , path ]) => path === rest);
+  return known?.[0] ?? TAB_ALIASES[rest] ?? 'home';
+}
+
+// whether a community on these platforms has this page: a platform's own pages need the community to be on it
+export function tabAvailable(tab: ServerTab, platforms: ReadonlyArray<CommunityPlatform>): boolean {
+  const group = (SERVER_TAB_GROUPS as ReadonlyArray<TabGroup>).find((item) => item.tabs.some((other) => other.id === tab));
+  return !group?.platform || platforms.includes(group.platform);
+}
+
+// where choosing another community from the switcher goes: the page you're on if it has it too, its Home if not
+export function switchTargetTab(current: ServerTab, platforms: ReadonlyArray<CommunityPlatform>): ServerTab {
+  return (tabAvailable(current, platforms)) ? current : 'home';
+}
+
+
+// what a community on any platform shares, the other areas are Discord's own
+export const SHARED_AREAS: ReadonlySet<GuildEditableArea> = new Set<GuildEditableArea>(['settings', 'reminders', 'tags']);
 
 // permission the bot command for each area needs (owners always pass)
 // Discord's own names for them, so they match its settings in either language. These and the labels below are getters,

@@ -56,7 +56,7 @@ export function MusicStatsSection({ guild }: {guild: UserGuild}) {
   });
 
   return (
-    <Panel title={t('mstats.title')} accent='#1db954' description={rich('mstats.description', {code: (chunk) => <code className='text-code'>{chunk}</code>})}>
+    <Panel title={t('mstats.title')} description={rich('mstats.description', {code: (chunk) => <code className='text-code'>{chunk}</code>})}>
       <div className='space-y-4'>
         <div className='flex flex-wrap gap-2'>
           <Segmented

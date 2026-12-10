@@ -48,7 +48,6 @@ export function GuildTagsSection({ guild }: {guild: UserGuild}) {
   return (
     <Panel
       title={t('stags.title')}
-      accent='#eb459e'
       description={(canRemove) ? t('stags.description_manage') : t('stags.description', {permission: AREA_PERMISSION.tags})}
     >
       <div data-state={listState} className='space-y-3'>

@@ -106,7 +106,6 @@ function StorageGroup({ tagId, scope, meta, storageId, variables, readOnly, setD
     <Panel
       headingLevel={3}
       title={meta.label}
-      accent={meta.color}
       description={(storageId && storageId !== '0') ? <>{meta.description} <span className='font-mono text-subtle'>{storageId}</span></> : meta.description}
       actions={(storageId) ? (
         <>

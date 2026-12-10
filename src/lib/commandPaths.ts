@@ -51,3 +51,47 @@ export function commandTypeFromPath(slug: string | undefined, types: Array<Comma
   }
   return types.find((type) => COMMAND_TYPE_SLUGS[type] === slug.toLowerCase());
 }
+
+
+export interface CommandVariantRef {
+  platform: 'discord' | 'telegram',
+  type: CommandType,
+}
+
+const PLATFORM_ORDER: Record<'discord' | 'telegram', number> = {
+  discord: 0,
+  telegram: 1,
+};
+
+// Discord slash -> Discord prefix -> Telegram -> Discord context menus
+export function compareCommandVariants(a: CommandVariantRef, b: CommandVariantRef): number {
+  const rank = (v: CommandVariantRef) => (v.platform === 'telegram') ? 1.5 : VARIANT_ORDER[v.type];
+  return (rank(a) - rank(b)) || (PLATFORM_ORDER[a.platform] - PLATFORM_ORDER[b.platform]);
+}
+
+export function defaultCommandVariant(variants: ReadonlyArray<CommandVariantRef>): CommandVariantRef | undefined {
+  return [...variants].sort(compareCommandVariants)[0];
+}
+
+export function commandVariantPath(commandId: string, variant: CommandVariantRef, variants: ReadonlyArray<CommandVariantRef>): string {
+  const path = Routes.COMMAND.replace(':commandId', encodeURIComponent(commandId));
+  const first = defaultCommandVariant(variants);
+  if (first && first.platform === variant.platform && first.type === variant.type) {
+    return path;
+  }
+  if (variant.platform === 'telegram') {
+    return `${path}/telegram`;
+  }
+  return `${path}/${COMMAND_TYPE_SLUGS[variant.type]}`;
+}
+
+export function commandVariantFromPath(slug: string | undefined, variants: ReadonlyArray<CommandVariantRef>): CommandVariantRef | undefined {
+  if (!slug) {
+    return defaultCommandVariant(variants);
+  }
+  const lower = slug.toLowerCase();
+  if (lower === 'telegram') {
+    return variants.find((variant) => variant.platform === 'telegram');
+  }
+  return variants.find((variant) => variant.platform === 'discord' && COMMAND_TYPE_SLUGS[variant.type] === lower);
+}

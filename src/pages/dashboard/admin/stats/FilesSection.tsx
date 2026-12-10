@@ -54,7 +54,7 @@ export function FilesSection({ days }: {days: number}) {
     <StatsSection
       id='files'
       title='Files'
-      accent={COLORS.temporary}
+
       query={query}
       // when the api computed them, next to Refresh like the other sections' (theirs is when they were fetched)
       asOf={query.data?.generated_at}

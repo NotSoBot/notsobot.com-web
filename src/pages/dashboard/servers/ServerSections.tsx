@@ -284,7 +284,6 @@ export function PrefixesSection({ guild }: {guild: UserGuild}) {
   return (
     <Panel
       title={t('prefixes.title')}
-      accent='#a38546'
       description={t('prefixes.description')}
       readOnly={(editable) ? undefined : readOnlyMessage('prefixes')}
     >
@@ -572,7 +571,6 @@ export function RulesSection({ guild }: {guild: UserGuild}) {
   return (
     <Panel
       title={t('rules.title')}
-      accent='#ed4245'
       description={t('rules.description')}
       readOnly={(editable) ? undefined : readOnlyMessage('rules')}
     >
@@ -852,7 +850,6 @@ export function LoggersSection({ guild }: {guild: UserGuild}) {
   return (
     <Panel
       title={t('loggers.title')}
-      accent='#eb459e'
       description={t('loggers.description')}
       readOnly={(editable) ? undefined : readOnlyMessage('loggers')}
     >

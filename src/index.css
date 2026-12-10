@@ -38,6 +38,11 @@
   /* reserved strictly for Discord actions (Add to Discord, Log in with Discord, Support Server) */
   --color-blurple: #5865f2;
   --color-blurple-hover: #4752c4;
+  /* reserved strictly for Telegram actions and marks (Link Telegram, Add to a Telegram group). Dark ink on it: 7.1:1 */
+  --color-telegram: #2aabee;
+  --color-telegram-hover: #5bbdf2;
+  /* the border of a field (input, select, textarea): 3.1:1 on surface-2, 3.5:1 on surface, 3.8:1 on the field's own deep fill (WCAG 1.4.11) */
+  --color-field-border: #74747e;
   --color-success: #2e9e5b;
   --color-success-text: #6ec98e;
   --color-success-strong: #1f7a44;
@@ -165,7 +170,7 @@
 
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-center text-sm font-semibold
-      transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer select-none;
+      transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45 disabled:saturate-50 cursor-pointer select-none;
   }
   .btn-lg {
     @apply px-8 py-4 text-lg font-medium;
@@ -175,6 +180,9 @@
   }
   .btn-discord {
     @apply bg-blurple text-white hover:bg-blurple-hover;
+  }
+  .btn-telegram {
+    @apply bg-telegram text-cta-ink hover:bg-telegram-hover;
   }
   .btn-outline-discord {
     @apply border border-blurple bg-surface-2 text-fg hover:bg-surface-3;
@@ -191,15 +199,23 @@
   .btn-danger {
     @apply bg-danger-strong text-white hover:bg-[#a62a36];
   }
-  /* 36px tall on phones, where it's pressed with a finger */
+  .btn-outline-danger {
+    @apply border border-danger/60 bg-transparent text-danger-text hover:bg-danger/15;
+  }
+  /* 44px tall on phones for primary small actions */
   .btn-sm {
-    @apply px-3 py-1.5 text-xs max-sm:min-h-9;
+    @apply px-3 py-1.5 text-xs max-sm:min-h-11;
+  }
+
+  /* expands tiny icon controls to 44px tap targets on narrow touch screens without changing layout box */
+  .hit-44 {
+    @apply relative max-sm:after:absolute max-sm:after:-inset-2.5 max-sm:after:content-[''];
   }
 
   /* form controls (dashboard) */
   /* 16px on phones: iOS zooms the page in when a field with smaller text is focused, and leaves it zoomed */
   .input {
-    @apply block w-full min-w-0 rounded-md border border-line bg-deep px-3 py-2 text-base text-fg placeholder:text-subtle
+    @apply block w-full min-w-0 rounded-md border border-field-border bg-deep px-3 py-2 text-base text-fg placeholder:text-subtle
       transition-colors outline-none focus:border-brand disabled:cursor-not-allowed disabled:opacity-70 sm:text-sm;
   }
   .input[aria-invalid='true'] {

@@ -1,20 +1,22 @@
-import { Check, Flame, Info, LayoutGrid } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Flame, Info, LayoutGrid } from 'lucide-react';
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 
 import { FiltersButton } from '@/components/ui/FiltersButton';
 import { PageHero } from '@/components/ui/PageHero';
+import { PlatformMark } from '@/components/ui/PlatformMark';
 import { PrefixSunsetNotice } from '@/components/ui/PrefixSunsetNotice';
 import { SearchInput } from '@/components/ui/SearchInput';
-import { Routes } from '@/config';
 import { Segmented } from '@/components/ui/Segmented';
+import { Routes, Urls } from '@/config';
+import { useCanScrollRight } from '@/hooks/useCanScrollRight';
 import { readStored, writeStored } from '@/hooks/usePersistentState';
 import { useI18n } from '@/i18n';
 import { AnalyticsEvents, trackEvent } from '@/lib/analytics';
 import { eventText } from '@/lib/analyticsData';
-import type { CommandType } from '@/lib/api';
+import type { CommandVariantRef } from '@/lib/commandPaths';
 import { useCommandsQuery, useCommandStatsQuery } from '@/lib/api/queries';
-import { cn, formatCompact, formatNumber } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 
 import { CommandCard, TrendingCard } from './CommandCards';
 import { CommandDrawer } from './CommandDrawer';
@@ -29,9 +31,15 @@ import {
   compareByUses,
   entryFromPath,
   matchesAccess,
+  matchesScope,
   openedFromList,
+  PLATFORM_OPTIONS,
+  platformFromParam,
+  SCOPE_OPTIONS,
+  scopeFromParam,
   TYPE_OPTIONS,
   typeOptionFromParam,
+  variantPlatform,
   type Entry,
   type StatsState,
 } from './commandMeta';
@@ -40,7 +48,7 @@ import {
 // Filters live in the URL (shareable) and the last-used set is remembered, so coming back to a
 // plain /commands (e.g. from the navbar) restores them. An explicit filter in the URL wins.
 // The search text is in the URL too but isn't remembered: days later it would quietly cut the list down to an old search.
-const REMEMBERED_PARAMS = ['type', 'category', 'in', 'access', 'sort'] as const;
+const REMEMBERED_PARAMS = ['platform', 'type', 'category', 'in', 'scope', 'access', 'sort'] as const;
 const FILTER_PARAMS = [...REMEMBERED_PARAMS, 'q'] as const;
 const STORAGE_FILTERS = 'commands:filters';
 
@@ -60,12 +68,15 @@ export function CommandsPage() {
   // the type/access/dm/sort panel starts closed, the button shows how many are set meanwhile
   const [ filtersOpen, setFiltersOpen ] = useState(false);
 
+  const platform = platformFromParam(searchParams.get('platform'));
   const typeOption = typeOptionFromParam(searchParams.get('type'));
   const category = (searchParams.get('category') || '').toUpperCase() || null;
   const dmOnly = searchParams.get('in') === 'dms';
+  const scope = scopeFromParam(searchParams.get('scope'));
   const access = accessFromParam(searchParams.get('access'));
   const sort: Sort = (searchParams.get('sort') === 'az') ? 'az' : 'popular';
   const query = searchParams.get('q') || '';
+  const telegramOnly = platform === 'telegram';
   // the open command is the path, /commands/:commandId(/:commandType)
   const { commandId, commandType } = useParams();
   const navigate = useNavigate();
@@ -118,16 +129,18 @@ export function CommandsPage() {
   // (a failed refetch keeps the ones it has)
   const statsState: StatsState = (stats) ? 'ready' : (statsError) ? 'failed' : 'pending';
 
-  // every command, for the header and the drawer (which shows all of a command's variants whatever the filters)
+  // every command, for the drawer (which can switch across any variant regardless of filters)
   const entries = useMemo(() => buildEntries(commands || [], stats), [commands, stats]);
-  const weekTotal = useMemo(() => entries.reduce((sum, entry) => sum + entry.uses, 0), [entries]);
   const totalRanked = useMemo(() => entries.filter((entry) => entry.rank).length, [entries]);
 
-  // Type, DM and free/premium narrow everything (counts, trending, list) and pick the variants first, so the Slash
-  // filter shows slash names and slash uses; category and search only narrow the list.
+  // Platform, type, DM/scope and free/premium narrow everything (counts, trending, list) and pick the variants first.
   const scoped = useMemo(() => buildEntries(commands || [], stats, (metadata) => {
-    return (!typeOption.types || typeOption.types.includes(metadata.type)) && (!dmOnly || metadata.dmable) && matchesAccess(metadata, access);
-  }), [commands, stats, typeOption, dmOnly, access]);
+    const itemPlatform = variantPlatform(metadata);
+    const matchesPlatform = platform === 'all' || itemPlatform === platform;
+    const matchesType = telegramOnly || !typeOption.types || typeOption.types.includes(metadata.type);
+    const matchesPlace = (telegramOnly) ? matchesScope(metadata, scope) : (!dmOnly || metadata.dmable);
+    return matchesPlatform && matchesType && matchesPlace && matchesAccess(metadata, access);
+  }), [commands, stats, platform, telegramOnly, typeOption, dmOnly, scope, access]);
 
   const categoryCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -169,6 +182,10 @@ export function CommandsPage() {
   // render in pages; the full list is ~760 cards
   const [ visible, setVisible ] = useState(PAGE_SIZE);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const trendingListRef = useRef<HTMLUListElement>(null);
+  const categoriesRef = useRef<HTMLUListElement>(null);
+  const canScrollTrending = useCanScrollRight(trendingListRef, `${platform}:${typeOption.param}:${category}:${dmOnly}:${scope}:${access}:${trending.length}`);
+  const canScrollCategories = useCanScrollRight(categoriesRef, `${platform}:${scoped.length}`);
   const isFirstFilterRender = useRef(true);
   useEffect(() => {
     setVisible(PAGE_SIZE);
@@ -182,7 +199,7 @@ export function CommandsPage() {
     if (results && results.getBoundingClientRect().top < 0) {
       results.scrollIntoView({block: 'start'});
     }
-  }, [typeOption.param, category, dmOnly, access, deferredQuery, sort]);
+  }, [platform, typeOption.param, category, dmOnly, scope, access, deferredQuery, sort]);
 
   const selected = (commandId) ? entryFromPath(entries, commandId, commandType) : undefined;
   const siblings = (selected) ? entries.filter((entry) => entry.command.id === selected.entry.command.id && entry.key !== selected.entry.key) : [];
@@ -192,8 +209,9 @@ export function CommandsPage() {
   }, [navigate]);
   // from inside the open drawer (another variant, a command it links to): the same history entry and its state, so
   // Back still closes the drawer however many were looked at
-  const openCommand = useCallback((entry: Entry, type: CommandType = entry.metadata.type) => {
-    goTo(commandPath(entry.command, type), location.search, location.state);
+  const openCommand = useCallback((entry: Entry, variant?: CommandVariantRef) => {
+    const target = variant ?? {platform: variantPlatform(entry.metadata), type: entry.metadata.type};
+    goTo(commandPath(entry.command, target), location.search, location.state);
   }, [goTo, location.search, location.state]);
   // A card's click added a history entry, so closing goes back to the list's like the browser's Back does (adding the
   // list again instead would make Back reopen the drawer). One opened by its url has no list behind it, its entry
@@ -227,9 +245,18 @@ export function CommandsPage() {
 
   const categories = useMemo(() => categoryOrder(t), [t]);
 
-  const activeFilterCount = Number(typeOption.types !== null) + Number(!!category) + Number(dmOnly) + Number(access !== 'all');
-  // the ones in the toolbar's panel, the category is picked in the sidebar and stays visible
-  const panelFilterCount = Number(typeOption.types !== null) + Number(dmOnly) + Number(access !== 'all') + Number(sort !== 'popular');
+  const activeFilterCount = Number(platform !== 'all')
+    + Number(!telegramOnly && typeOption.types !== null)
+    + Number(!!category)
+    + Number(!telegramOnly && dmOnly)
+    + Number(telegramOnly && scope !== 'all')
+    + Number(access !== 'all');
+  // the ones in the toolbar's panel (platform and category stay outside)
+  const panelFilterCount = Number(!telegramOnly && typeOption.types !== null)
+    + Number(!telegramOnly && dmOnly)
+    + Number(telegramOnly && scope !== 'all')
+    + Number(access !== 'all')
+    + Number(sort !== 'popular');
 
   // a search that found nothing (once the list has loaded), as the event sends it: what people look for that isn't
   // there. once per query per visit, typing it again or going back to it isn't another
@@ -250,142 +277,198 @@ export function CommandsPage() {
   return (
     <>
       <PageHero
+        compact
         title={t('nav.commands')}
         description={t('commands.description')}
-        aside={(entries.length) ? (
-          <p className='text-sm text-subtle tabular-nums'>
-            {plural('commands.total', entries.length)}
-            {(weekTotal) ? <> • {rich('commands.week_uses', {b: (chunk) => <span className='text-muted'>{chunk}</span>}, {count: formatCompact(weekTotal)})}</> : null}
-          </p>
-        ) : null}
-      />
+      >
+        <div className='flex flex-wrap items-center gap-2'>
+          <SearchInput
+            className='min-w-[14rem] flex-1'
+            value={query}
+            onValueChange={(value) => updateParams({q: value || null})}
+            placeholder={t('commands.search_placeholder')}
+            aria-label={t('commands.search_label')}
+          />
+          <Segmented
+            label={t('commands.platform_label')}
+            value={platform}
+            options={PLATFORM_OPTIONS.map((option) => ({value: option.value, label: t(option.label)}))}
+            onChange={(value) => updateParams({platform: (value === 'all') ? null : value})}
+          />
+          <FiltersButton open={filtersOpen} onToggle={() => setFiltersOpen((value) => !value)} active={panelFilterCount} controls='commands-filters'/>
+        </div>
+        <div id='commands-filters' hidden={!filtersOpen} className='mt-3 flex flex-wrap items-center gap-2'>
+          {(!telegramOnly) ? (
+            <Segmented
+              label={t('commands.type_label')}
+              value={typeOption.param}
+              options={TYPE_OPTIONS.map((option) => ({value: option.param, label: t(option.label)}))}
+              onChange={(value) => updateParams({type: (value === 'all') ? null : value})}
+            />
+          ) : null}
+          <Segmented
+            label={t('commands.access_label')}
+            value={access}
+            options={ACCESS_OPTIONS.map((option) => ({value: option.value, label: t(option.label)}))}
+            onChange={(value) => updateParams({access: (value === 'all') ? null : value})}
+          />
+          {(telegramOnly) ? (
+            <Segmented
+              label={t('commands.scope_label')}
+              value={scope}
+              options={SCOPE_OPTIONS.map((option) => ({value: option.value, label: t(option.label)}))}
+              onChange={(value) => updateParams({scope: (value === 'all') ? null : value})}
+            />
+          ) : (
+            <DmToggle checked={dmOnly} onChange={(value) => updateParams({in: value ? 'dms' : null})}/>
+          )}
+          <Segmented
+            label={t('commands.sort_label')}
+            value={sort}
+            options={[{value: 'popular', label: t('commands.sort_popular')}, {value: 'az', label: t('commands.sort_az')}]}
+            onChange={(value) => updateParams({sort: (value === 'popular') ? null : value})}
+          />
+        </div>
+      </PageHero>
 
-      <div className='container-page py-8'>
+      <div className='container-page py-5 sm:py-6'>
         {(missing) ? (
           <p role='status' className='mb-4 flex items-start gap-3 rounded-md border border-line bg-surface px-4 py-3 text-sm text-fg'>
             <Info aria-hidden className='mt-0.5 size-5 shrink-0 text-muted'/>
             {t('commands.missing')}
           </p>
         ) : null}
-        <PrefixSunsetNotice className='mb-8'/>
-        {/* there from the first render (a skeleton until the commands and their uses are in), so the list below doesn't
-            jump down when it fills in. left out when the uses couldn't be loaded */}
+        {(!telegramOnly) ? <PrefixSunsetNotice variant='inline' className='mb-4'/> : null}
+        {/* compact trending strip on sm+, collapsible on narrow phones so command cards start above the fold */}
         {((isPending || entries.length) && statsState !== 'failed') ? (
-          <section aria-labelledby='trending-heading' className='mb-10'>
-            <h2 id='trending-heading' className='mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xl text-white'>
-              <Flame className='size-5 text-warning-text'/>
-              {t('commands.trending')}
-              {(category || typeOption.types) ? (
-                <span className='text-sm text-subtle'>
-                  • {[category && t(categoryMeta(category).label), typeOption.types && t(typeOption.label)].filter(Boolean).join(' • ')}
+          <>
+            <details className='group mb-4 rounded-lg border border-line bg-surface sm:hidden'>
+              <summary className='flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-sm font-medium text-white [&::-webkit-details-marker]:hidden'>
+                <span className='flex items-center gap-2'>
+                  <Flame className='size-4 text-warning-text'/>
+                  {t('commands.trending')}
                 </span>
-              ) : null}
-            </h2>
-            {/* one row that only scrolls sideways (cards are a constant height), so switching filters never shifts the page */}
-            {(isPending || statsState === 'pending') ? (
-              <div aria-hidden className='-mx-4 sm:mx-0'>
-                <ul className='grid auto-cols-[15.5rem] grid-flow-col gap-3 overflow-hidden px-4 pb-2 sm:px-0'>
-                  {Array.from({length: TRENDING_COUNT}, (_, i) => <li key={i} className='card h-[11.5rem] animate-pulse'/>)}
+                <ChevronDown aria-hidden className='size-4 text-muted transition-transform group-open:rotate-180'/>
+              </summary>
+              <div className='border-t border-line px-3 py-2.5'>
+                {(trending.length) ? (
+                  <ul className='grid auto-cols-[13.5rem] grid-flow-col gap-2.5 overflow-x-auto pb-1 snap-x snap-mandatory [&>li]:snap-start'>
+                    {trending.map((entry) => (
+                      <TrendingCard key={entry.key} entry={entry} max={trending[0].uses}/>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className='text-xs text-muted'>{t('commands.trending_empty')}</p>
+                )}
+              </div>
+            </details>
+
+            <section aria-labelledby='trending-heading' className='mb-6 hidden sm:block'>
+              <div className='mb-3 flex items-center justify-between gap-2'>
+                <h2 id='trending-heading' className='flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold text-white'>
+                  <Flame className='size-4 text-warning-text'/>
+                  {t('commands.trending')}
+                  {(category || (!telegramOnly && typeOption.types)) ? (
+                    <span className='text-xs font-normal text-subtle'>
+                      • {[category && t(categoryMeta(category).label), !telegramOnly && typeOption.types && t(typeOption.label)].filter(Boolean).join(' • ')}
+                    </span>
+                  ) : null}
+                </h2>
+                {(trending.length > 0 && canScrollTrending) ? (
+                  <div className='flex items-center gap-1'>
+                    <button
+                      type='button'
+                      aria-label={t('ui.previous_key')}
+                      onClick={() => trendingListRef.current?.scrollBy({left: -320, behavior: 'smooth'})}
+                      className='cursor-pointer rounded border border-line bg-surface p-1 text-muted transition-colors hover:border-line-strong hover:text-white'
+                    >
+                      <ChevronLeft aria-hidden className='size-4'/>
+                    </button>
+                    <button
+                      type='button'
+                      aria-label={t('ui.next_key')}
+                      onClick={() => trendingListRef.current?.scrollBy({left: 320, behavior: 'smooth'})}
+                      className='cursor-pointer rounded border border-line bg-surface p-1 text-muted transition-colors hover:border-line-strong hover:text-white'
+                    >
+                      <ChevronRight aria-hidden className='size-4'/>
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+              {(isPending || statsState === 'pending') ? (
+                <ul aria-hidden className='grid auto-cols-[14.5rem] grid-flow-col gap-3 overflow-hidden pb-1'>
+                  {Array.from({length: TRENDING_COUNT}, (_, i) => <li key={i} className='card h-[4.25rem] animate-pulse'/>)}
                 </ul>
-              </div>
-            ) : (trending.length) ? (
-              <div className='-mx-4 sm:mx-0'>
-                <ul
-                  key={`${typeOption.param}:${category}:${dmOnly}:${access}`}
-                  className={cn(
-                    'grid animate-fade-in auto-cols-[15.5rem] grid-flow-col gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain px-4 pb-2 sm:px-0',
-                    'snap-x snap-mandatory scroll-px-4 sm:scroll-px-0 [&>li]:snap-start',
-                  )}
-                >
-                  {trending.map((entry) => (
-                    <TrendingCard key={entry.key} entry={entry} max={trending[0].uses}/>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              // same height as the row above, so an empty category doesn't shift the page either
-              <div className='flex h-[12rem] animate-fade-in items-center justify-center rounded-lg border border-dashed border-line-strong pb-2 text-sm text-muted'>
-                {t('commands.trending_empty')}
-              </div>
-            )}
-          </section>
+              ) : (trending.length) ? (
+                <div className='relative'>
+                  <ul
+                    ref={trendingListRef}
+                    key={`${platform}:${typeOption.param}:${category}:${dmOnly}:${scope}:${access}`}
+                    className={cn(
+                      'grid animate-fade-in auto-cols-[14.5rem] grid-flow-col gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain pb-1',
+                      canScrollTrending && 'pr-8',
+                      'snap-x snap-mandatory [&>li]:snap-start',
+                    )}
+                  >
+                    {trending.map((entry) => (
+                      <TrendingCard key={entry.key} entry={entry} max={trending[0].uses}/>
+                    ))}
+                  </ul>
+                  {(canScrollTrending) ? <div aria-hidden className='pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-bg to-transparent'/> : null}
+                </div>
+              ) : (
+                <div className='flex h-[4.25rem] animate-fade-in items-center justify-center rounded-lg border border-dashed border-line-strong text-sm text-muted'>
+                  {t('commands.trending_empty')}
+                </div>
+              )}
+            </section>
+          </>
         ) : null}
 
-        <div className='grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[260px_minmax(0,1fr)]'>
-          <aside aria-label={t('commands.categories')} className='lg:sticky lg:top-24 lg:self-start'>
+        <div className='grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8'>
+          <aside aria-label={t('commands.categories')} className='lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]'>
             <h2 className='section-label mb-2 hidden px-1 lg:block'>{t('commands.categories')}</h2>
-            <ul className='-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0'>
-              <li>
-                <CategoryButton active={!category} count={scoped.length} onClick={() => updateParams({category: null})}>
-                  <LayoutGrid className='size-4 text-muted'/>
-                  <span className='min-w-0 truncate'>{t('commands.all')}</span>
-                </CategoryButton>
-              </li>
-              {categories.filter((value) => categoryCounts.get(value)).map((value) => {
-                const meta = categoryMeta(value);
-                const Icon = meta.icon;
-                return (
-                  <li key={value}>
-                    <CategoryButton
-                      active={category === value}
-                      count={categoryCounts.get(value) || 0}
-                      color={meta.color}
-                      onClick={() => updateParams({category: (category === value) ? null : value.toLowerCase()})}
-                    >
-                      <Icon className='size-4 text-[var(--cat)]'/>
-                      <span className='min-w-0 truncate' title={t(meta.label)}>{t(meta.label)}</span>
-                    </CategoryButton>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className='relative'>
+              <ul ref={categoriesRef} className='-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0 [scrollbar-width:none]'>
+                <li>
+                  <CategoryButton active={!category} count={scoped.length} onClick={() => updateParams({category: null})}>
+                    <LayoutGrid className='size-4 text-muted'/>
+                    <span className='min-w-0 truncate'>{t('commands.all')}</span>
+                  </CategoryButton>
+                </li>
+                {categories.filter((value) => categoryCounts.get(value)).map((value) => {
+                  const meta = categoryMeta(value);
+                  const Icon = meta.icon;
+                  return (
+                    <li key={value}>
+                      <CategoryButton
+                        active={category === value}
+                        count={categoryCounts.get(value) || 0}
+                        color={meta.color}
+                        onClick={() => updateParams({category: (category === value) ? null : value.toLowerCase()})}
+                      >
+                        <Icon className='size-4 text-[var(--cat)]'/>
+                        <span className='min-w-0 truncate' title={t(meta.label)}>{t(meta.label)}</span>
+                      </CategoryButton>
+                    </li>
+                  );
+                })}
+              </ul>
+              {(canScrollCategories) ? <div aria-hidden className='pointer-events-none absolute inset-y-0 -right-4 w-8 bg-gradient-to-l from-bg to-transparent lg:hidden'/> : null}
+            </div>
           </aside>
 
           <div ref={resultsRef} className='min-w-0 scroll-mt-20'>
-            <div className='mb-4'>
-              <div className='flex gap-2'>
-                <SearchInput
-                  className='min-w-0 flex-1'
-                  value={query}
-                  onValueChange={(value) => updateParams({q: value || null})}
-                  placeholder={t('commands.search_placeholder')}
-                  aria-label={t('commands.search_label')}
-                />
-                <FiltersButton open={filtersOpen} onToggle={() => setFiltersOpen((value) => !value)} active={panelFilterCount} controls='commands-filters'/>
-              </div>
-              <div id='commands-filters' hidden={!filtersOpen} className='mt-3 flex flex-wrap items-center gap-2'>
-                <Segmented
-                  label={t('commands.type_label')}
-                  value={typeOption.param}
-                  options={TYPE_OPTIONS.map((option) => ({value: option.param, label: t(option.label)}))}
-                  onChange={(value) => updateParams({type: (value === 'all') ? null : value})}
-                />
-                <Segmented
-                  label={t('commands.access_label')}
-                  value={access}
-                  options={ACCESS_OPTIONS.map((option) => ({value: option.value, label: t(option.label)}))}
-                  onChange={(value) => updateParams({access: (value === 'all') ? null : value})}
-                />
-                <DmToggle checked={dmOnly} onChange={(value) => updateParams({in: value ? 'dms' : null})}/>
-                <Segmented
-                  label={t('commands.sort_label')}
-                  value={sort}
-                  options={[{value: 'popular', label: t('commands.sort_popular')}, {value: 'az', label: t('commands.sort_az')}]}
-                  onChange={(value) => updateParams({sort: (value === 'popular') ? null : value})}
-                />
-              </div>
-            </div>
-
             <div className='mb-4 flex items-center justify-between gap-3 text-sm'>
               <span className='text-muted tabular-nums'>
                 {(isPending) ? t('commands.loading') : plural('commands.total', filtered.length)}
                 {(category) ? <> {rich('commands.in_category', {b: (chunk) => <span className='text-white'>{chunk}</span>}, {category: t(categoryMeta(category).label)})}</> : null}
               </span>
-              {(activeFilterCount) ? (
+              {(activeFilterCount || sort !== 'popular') ? (
                 <button
                   type='button'
-                  onClick={() => updateParams({type: null, category: null, in: null, access: null, q: null})}
-                  className='cursor-pointer text-muted transition-colors hover:text-white'
+                  onClick={() => updateParams({platform: null, type: null, category: null, in: null, scope: null, access: null, sort: null, q: null})}
+                  className='cursor-pointer text-muted transition-colors hover:text-white max-sm:min-h-11 max-sm:px-2'
                 >
                   {t('commands.clear_filters')}
                 </button>
@@ -404,7 +487,7 @@ export function CommandsPage() {
               <>
                 <ul className='grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3'>
                   {filtered.slice(0, visible).map((entry) => (
-                    <CommandCard key={entry.key} entry={entry} stats={statsState}/>
+                    <CommandCard key={entry.key} entry={entry} stats={statsState} showPlatforms={platform === 'all'}/>
                   ))}
                 </ul>
                 {(visible < filtered.length) ? (
@@ -415,6 +498,14 @@ export function CommandsPage() {
                   </div>
                 ) : null}
               </>
+            ) : (telegramOnly && scoped.length === 0) ? (
+              <div className='card flex flex-col items-center gap-3 p-10 text-center'>
+                <PlatformMark platform='telegram' className='size-9' ring='ring-surface'/>
+                <p className='max-w-md text-muted'>{t('commands.empty_telegram')}</p>
+                <a href={Urls.TELEGRAM_ADD} target='_blank' rel='noopener noreferrer' className='btn btn-telegram'>
+                  {t('commands.add_telegram')}
+                </a>
+              </div>
             ) : (
               <div className='card p-12 text-center text-muted'>{t('commands.empty')}</div>
             )}
@@ -425,6 +516,7 @@ export function CommandsPage() {
       {(selected) ? (
         <CommandDrawer
           entry={selected.entry}
+          platform={selected.platform}
           type={selected.type}
           siblings={siblings}
           entries={entries}
@@ -453,7 +545,7 @@ function CategoryButton({ active, count, color, onClick, children }: {
       onClick={onClick}
       style={(color) ? {'--cat': color} as CSSProperties : undefined}
       className={cn(
-        'flex w-full shrink-0 cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2 text-left text-sm whitespace-nowrap transition-colors [&>svg]:shrink-0',
+        'flex w-full shrink-0 cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2 text-left text-sm whitespace-nowrap transition-colors max-lg:min-h-11 [&>svg]:shrink-0',
         'lg:border-transparent',
         active
           ? 'border-line-strong bg-surface-3 text-white'
@@ -485,7 +577,7 @@ function DmToggle({ checked, onChange }: {checked: boolean, onChange: (value: bo
           checked ? 'border-brand bg-brand' : 'border-[#4e5058] bg-surface-3 group-hover:border-brand',
         )}
       >
-        {checked ? <Check className='size-3.5 text-white'/> : null}
+        {checked ? <Check className='size-3.5 text-brand-ink'/> : null}
       </span>
       {t('commands.dms')}
     </label>

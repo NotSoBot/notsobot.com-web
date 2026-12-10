@@ -5,11 +5,12 @@ import { tokenStorage } from '@/auth/tokenStorage';
 import { Routes } from '@/config';
 import { PremiumBadge } from '@/components/ui/PremiumBadge';
 import { useI18n } from '@/i18n';
-import { ApiErrorCodes, ApiRequestError, type UserGuild } from '@/lib/api';
+import { ApiErrorCodes, ApiRequestError, type CommunityPlatform, type UserGuild } from '@/lib/api';
 import { errorMessage, useMeGuildQuery } from '@/lib/api/dashboardQueries';
 import { queryKeys } from '@/lib/api/queries';
 import { GuildIcon } from '@/pages/dashboard/servers/GuildIcon';
-import { dashboardServerPath, useServerTabGroups, type ServerTab } from '@/pages/dashboard/servers/guildMeta';
+import { communityPlatforms } from '@/components/ui/CommunityIcon';
+import { dashboardServerPath, sortedTabs, useServerTabGroups, type ServerTab } from '@/pages/dashboard/servers/guildMeta';
 import { HomeQueries, ServerNotices, YourStuffLinks, type ServerOutletContext } from '@/pages/dashboard/servers/ServerPage';
 import { SERVER_TAB_ROUTES } from '@/pages/dashboard/servers/tabs/routes';
 import { useDirtyGroups, type SettingsGroup } from '@/pages/dashboard/servers/useDirtyGroups';
@@ -110,7 +111,7 @@ function SettingsBody({ guild, home, setDirty }: {guild: UserGuild, home: boolea
         subtitle={t('activity.server.title')}
         heading
       />
-      <TabStrip guildId={guild.id}/>
+      <TabStrip guildId={guild.id} platforms={communityPlatforms(guild)}/>
       {/* the site's lists filtered to this server, opened in the browser */}
       {(home) ? <YourStuffLinks guildId={guild.id}/> : null}
       <div className='space-y-4'>
@@ -125,15 +126,13 @@ function SettingsBody({ guild, home, setDirty }: {guild: UserGuild, home: boolea
 
 // Every one of the server's pages, grouped like the dashboard's sidebar (alphabetical in the language on screen, Home
 // first)
-function TabStrip({ guildId }: {guildId: string}) {
+function TabStrip({ guildId, platforms }: {guildId: string, platforms: ReadonlyArray<CommunityPlatform>}) {
   const { t } = useI18n();
-  const tabGroups = useServerTabGroups();
+  const tabGroups = useServerTabGroups(platforms);
   return (
     <SettingsTabStrip
       label={t('activity.server.pages')}
-      groups={tabGroups.map((group) => [...group.tabs].sort((a, b) => {
-        return Number(b.id === 'home') - Number(a.id === 'home') || t(`server_tab.${a.id}`).localeCompare(t(`server_tab.${b.id}`));
-      }).map(({ id, icon, color }) => ({
+      groups={tabGroups.map((group) => sortedTabs(group.tabs, (id) => t(`server_tab.${id}`)).map(({ id, icon, color }) => ({
         id,
         to: dashboardServerPath(guildId, id),
         label: t(`server_tab.${id}`),

@@ -18,7 +18,7 @@ function signed(value: number): string {
 export function GrowthSection({ days }: {days: number}) {
   const query = useAdminStatsQuery<AdminGrowthStats>('growth', days);
   return (
-    <StatsSection id='growth' title='Growth' accent={STAT_COLORS.secondary} query={query}>
+    <StatsSection id='growth' title='Growth' query={query}>
       {({ users, servers, installs, deletions, days: windowDays }) => {
         const net = servers.joins - servers.leaves;
         return (
@@ -124,7 +124,7 @@ export function GrowthSection({ days }: {days: number}) {
 export function PremiumSection({ days }: {days: number}) {
   const query = useAdminStatsQuery<AdminPremiumStats>('premium', days);
   return (
-    <StatsSection id='premium' title='Premium' accent='#f0b232' query={query}>
+    <StatsSection id='premium' title='Premium' query={query}>
       {(data) => (
         <>
           <MetricGrid>
@@ -263,7 +263,7 @@ const PREMIUM_EVENT_DETAILS: Record<string, string> = {
 export function ReferralsSection({ days }: {days: number}) {
   const query = useAdminStatsQuery<AdminReferralStats>('referrals', days);
   return (
-    <StatsSection id='referrals' title='Referrals & promos' accent='#23a55a' query={query}>
+    <StatsSection id='referrals' title='Referrals & promos' query={query}>
       {({ referrals, promos, days: windowDays }) => {
         const ticketsTotal = referrals.referred_tickets + referrals.referrer_tickets + promos.tickets_granted;
         return (

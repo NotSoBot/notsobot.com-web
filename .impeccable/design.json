@@ -814,8 +814,13 @@
         "section": "colors"
       },
       {
-        "name": "The Blurple Means Discord Rule",
-        "body": "`blurple` appears only on Discord-linked entry points (`Add to Discord`, `Log in with Discord`, Discord outline actions). Never borrow blurple for generic primary CTAs or decorative pills.",
+        "name": "The Platform Wears Its Own Color Rule",
+        "body": "`blurple` appears only on Discord-linked entry points (`Add to Discord`, `Log in with Discord`, Discord outline actions) and Discord marks; `telegram` (`#2aabee` / hover `#5bbdf2`, paired with `cta-ink` `#141417`) appears only on Telegram-linked entry points (`Link Telegram`, `Add to a Telegram group`) and Telegram marks. Never borrow a platform color for generic primary CTAs, status, or decorative pills.",
+        "section": "colors"
+      },
+      {
+        "name": "The Field Border Contrast Rule",
+        "body": "Form fields (`.input`, `select`, `textarea`) use `border-field-border` (`#74747e`) so field boundaries maintain >=3:1 contrast against both `surface` and `deep`.",
         "section": "colors"
       },
       {

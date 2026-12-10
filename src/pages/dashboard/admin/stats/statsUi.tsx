@@ -68,10 +68,9 @@ function asOfLabel(value: string | number): string {
 // loads the old numbers stay, dimmed. `id` is its link (`/dashboard/owner/stats#growth`), scrolled to once it has loaded.
 // "as of" next to Refresh is when its numbers are from: when they were fetched, or `asOf` for a section the api says
 // it for (Files, computed there ahead of time)
-export function StatsSection<T>({ id, title, accent, description, query, asOf, children }: {
+export function StatsSection<T>({ id, title, description, query, asOf, children }: {
   id: string,
   title: string,
-  accent: string,
   description?: ReactNode,
   query: UseQueryResult<T>,
   asOf?: string | number | null,
@@ -108,7 +107,6 @@ export function StatsSection<T>({ id, title, accent, description, query, asOf, c
               <CopySectionLink id={id} title={title}/>
             </span>
           )}
-          accent={accent}
           description={description}
           actions={(
             <>

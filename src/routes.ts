@@ -103,6 +103,7 @@ export const DASHBOARD_COMMUNITY_TABS = Object.freeze([
   'data',
   'fonts',
   'notsoai',
+  'platforms',
   'reminders',
   'settings',
   'tags',

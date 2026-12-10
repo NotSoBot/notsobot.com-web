@@ -62,7 +62,6 @@ export function AIKnowledgeSection({ guild }: {guild: UserGuild}) {
   return (
     <Panel
       title={t('knowledge.title')}
-      accent='#a855f7'
       description={t('knowledge.description')}
       readOnly={(editable) ? undefined : readOnlyMessage('settings')}
     >

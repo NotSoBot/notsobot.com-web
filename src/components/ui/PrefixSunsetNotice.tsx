@@ -1,5 +1,6 @@
+import { TriangleAlert, X } from 'lucide-react';
 import { useI18n } from '@/i18n';
-import { formatDate } from '@/lib/utils';
+import { cn, formatDate } from '@/lib/utils';
 
 import { CollapsibleNotice, useNoticeDismissed } from './CollapsibleNotice';
 
@@ -14,8 +15,14 @@ export const PREFIX_COMMANDS_SILENT = Date.UTC(2027, 1, 1);
 
 const STORAGE_DISMISSED = 'notice:prefix-sunset-dismissed';
 
+const DAYS_30_MS = 30 * 86400 * 1000;
+
 export function prefixCommandsEnded(): boolean {
   return PREFIX_COMMANDS_END <= Date.now();
+}
+
+export function prefixSunsetUrgent(): boolean {
+  return Date.now() >= PREFIX_COMMANDS_END - DAYS_30_MS && Date.now() < PREFIX_COMMANDS_SILENT;
 }
 
 // the day in the page's language. utc, or the americas would read December 31
@@ -26,7 +33,7 @@ export function formatPrefixCommandsEnd(timestamp: number = PREFIX_COMMANDS_END)
 
 // the warning at the top of the home, commands and dashboard pages, pointing people at slash commands (and mentions).
 // closing it on one page closes it on all of them, they share the one stored answer
-export function PrefixSunsetNotice({ className }: {className?: string}) {
+export function PrefixSunsetNotice({ className, variant = 'banner' }: {className?: string, variant?: 'banner' | 'inline'}) {
   const { t, rich } = useI18n();
   const [ dismissed, setDismissed ] = useNoticeDismissed(STORAGE_DISMISSED);
   if (dismissed) {
@@ -35,6 +42,32 @@ export function PrefixSunsetNotice({ className }: {className?: string}) {
   const ended = prefixCommandsEnded();
   const date = formatPrefixCommandsEnd();
   const code = (chunk: string) => <code className='font-mono text-code'>{chunk}</code>;
+  if (variant === 'inline') {
+    const urgent = prefixSunsetUrgent();
+    return (
+      <div
+        role='status'
+        className={cn(
+          'flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs',
+          (urgent) ? 'border-warning/35 bg-warning/10 text-fg' : 'border-line-strong bg-surface text-muted',
+          className,
+        )}
+      >
+        <TriangleAlert aria-hidden className={cn('size-3.5 shrink-0', (urgent) ? 'text-warning-text' : 'text-subtle')}/>
+        <span className='min-w-0 flex-1 leading-snug'>
+          {t((ended) ? 'ui.prefix_sunset.title_ended' : 'ui.prefix_sunset.title', {date})}
+        </span>
+        <button
+          type='button'
+          onClick={() => setDismissed(true)}
+          aria-label={t('ui.dismiss')}
+          className='hit-44 shrink-0 cursor-pointer rounded p-1 text-subtle transition-colors hover:text-white'
+        >
+          <X aria-hidden className='size-3.5'/>
+        </button>
+      </div>
+    );
+  }
   return (
     <CollapsibleNotice
       className={className}

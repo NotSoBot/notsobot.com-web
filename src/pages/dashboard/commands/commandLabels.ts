@@ -47,3 +47,23 @@ export const TONE_FILLS: Record<Tone, string> = {
   brand: 'bg-brand',
   neutral: 'bg-subtle',
 };
+
+// distinct design-token fills per result category so segments in ResultBreakdown never collapse to identical colors
+export const RESULT_FILLS: Record<string, string> = {
+  [MeCommandResults.RAN]: 'bg-success',
+  [MeCommandResults.RUN_ERROR]: 'bg-danger',
+  [MeCommandResults.FAIL]: 'bg-danger',
+  [MeCommandResults.ARGUMENT_ERROR]: 'bg-warning',
+  [MeCommandResults.SCRIPT_ERROR]: 'bg-warning',
+  [MeCommandResults.RATELIMITED]: 'bg-code',
+  [MeCommandResults.BLOCKED]: 'bg-brand',
+  [MeCommandResults.CONTENT_BLOCKED]: 'bg-brand',
+  [MeCommandResults.MISSING_PERMISSIONS]: 'bg-brand',
+  [MeCommandResults.BOT_MISSING_PERMISSIONS]: 'bg-brand',
+  [MeCommandResults.CANCELLED]: 'bg-line-strong',
+  [UNTRACKED_RESULT]: 'bg-subtle',
+};
+
+export function resultFill(result: string): string {
+  return RESULT_FILLS[result] ?? TONE_FILLS[resultInfo(result).tone];
+}

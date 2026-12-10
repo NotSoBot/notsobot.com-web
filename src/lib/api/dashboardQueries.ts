@@ -84,6 +84,7 @@ import type {
   GuildReportMessagesPage,
   UserGuildListing,
   UserGuildSummary,
+  CommunityPlatform,
   Reminder,
   ReminderPatch,
   RemindersPage,
@@ -909,6 +910,7 @@ export const ME_COMMANDS_PAGE_SIZE = 50;
 export interface MeCommandsFilters {
   // '0' is DMs
   guildId: string | null,
+  platform?: 'discord' | 'telegram' | null,
   channelId: string | null,
   commandId: string | null,
   // `CommandTypes`
@@ -925,6 +927,7 @@ export function useMeCommandsQuery(filters: MeCommandsFilters) {
     queryKey: queryKeys.meCommands(token, filters),
     queryFn: ({ signal }) => api.fetchMeCommands({
       guildId: filters.guildId,
+      platform: filters.platform,
       channelId: filters.channelId,
       commandId: filters.commandId,
       commandType: filters.commandType,
@@ -1502,6 +1505,65 @@ export function useMeGuildQuery(guildId: string) {
     queryKey: queryKeys.meGuild(token, guildId),
     queryFn: ({ signal }) => api.fetchMeGuild(guildId, signal),
     retry: retryDiscordRefresh,
+  });
+}
+
+
+/* joining two communities (one on Discord, one on Telegram) into one, and moving a platform back out */
+
+export function useCommunityJoinCandidatesQuery(communityId: string, enabled = true) {
+  const { token } = useAuth();
+  return useQuery({
+    enabled,
+    queryKey: queryKeys.communityJoinCandidates(token, communityId),
+    queryFn: ({ signal }) => api.fetchCommunityJoinCandidates(communityId, signal),
+  });
+}
+
+export function usePreviewCommunityJoinMutation(communityId: string) {
+  return useMutation({
+    mutationFn: (otherCommunityId: string) => api.previewCommunityJoin(communityId, otherCommunityId),
+  });
+}
+
+// after a join the other community's id is gone (it resolves to the survivor), so every list of communities is stale
+function useRefreshCommunities() {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return () => Promise.all([
+    queryClient.invalidateQueries({queryKey: queryKeys.meGuilds(token)}),
+    queryClient.invalidateQueries({queryKey: queryKeys.meSettings(token)}),
+  ]);
+}
+
+export function useConfirmCommunityJoinMutation(communityId: string) {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  const refresh = useRefreshCommunities();
+  return useMutation({
+    mutationFn: ({ token: joinToken, settingsFrom }: {token: string, settingsFrom: string}) => {
+      return api.confirmCommunityJoin(communityId, joinToken, settingsFrom);
+    },
+    onSuccess: async (data) => {
+      queryClient.setQueryData(queryKeys.meGuild(token, data.survivor_id), data.community);
+      queryClient.removeQueries({queryKey: queryKeys.meGuild(token, data.loser_id)});
+      await refresh();
+    },
+  });
+}
+
+export function useDetachCommunityPlatformMutation(communityId: string) {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  const refresh = useRefreshCommunities();
+  return useMutation({
+    mutationFn: (platform: CommunityPlatform) => api.detachCommunityPlatform(communityId, platform),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({queryKey: queryKeys.meGuild(token, communityId)}),
+        refresh(),
+      ]);
+    },
   });
 }
 

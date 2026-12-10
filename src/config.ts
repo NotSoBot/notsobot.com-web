@@ -59,6 +59,7 @@ export const Urls = Object.freeze({
   FOXBOT: 'https://discord.com/users/66078337084162048',
   // the bot's store tab in discord's app directory, lists every premium sku
   DISCORD_STORE: 'https://discord.com/application-directory/439205512425504771/store',
+  TELEGRAM_ADD: 'https://t.me/NotSoBot?startgroup=true',
   CONTACT_EMAIL: 'privacy@notsocompany.com',
 });
 

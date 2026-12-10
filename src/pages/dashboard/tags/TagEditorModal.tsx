@@ -374,7 +374,7 @@ function TagContentForm({ tag, readOnly, onDirtyChange }: {tag: Tag, readOnly: b
         save();
       }}
     >
-      <Panel title={t('dtags.editor.panel')} accent='#3ba55c'>
+      <Panel title={t('dtags.editor.panel')}>
         {(readOnly) ? (
           <ReadOnlyNote>{t('dtags.editor.locked')}</ReadOnlyNote>
         ) : (tag.locked) ? (

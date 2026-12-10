@@ -81,7 +81,7 @@ function ExportPanel() {
   };
 
   return (
-    <Panel headingLevel={3} title={t('data.export.title')} accent='#a38546' description={t('data.export.description')}>
+    <Panel headingLevel={3} title={t('data.export.title')} description={t('data.export.description')}>
       <ul className='max-w-prose list-disc space-y-1 pl-5 text-sm text-muted'>
         <li>{t('data.export.item_1')}</li>
         <li>{t('data.export.item_2')}</li>
@@ -112,7 +112,7 @@ function DeletePanel() {
   const unavailable = isNotAvailableYet(remove.error);
 
   return (
-    <Panel headingLevel={3} title={t('data.delete.title')} accent='#ed4245' description={t('data.delete.description')}>
+    <Panel headingLevel={3} title={t('data.delete.title')} description={t('data.delete.description')}>
       <ul className='max-w-prose list-disc space-y-1 pl-5 text-sm text-muted'>
         <li>{t('data.delete.item_1')}</li>
         <li>{t('data.delete.item_2')}</li>

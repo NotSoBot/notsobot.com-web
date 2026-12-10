@@ -209,7 +209,8 @@ Radius: sm 4px, md 6px, lg 8px, xl 12px, 2xl 16px, squircle 22%, full 9999px
 North Star: "The Studio Bench in Charcoal"
 Rules:
 - The Pewter First, Brass Rare Rule. Primary actions use Quiet Pewter (`cta` with `cta-ink`); Antique Brass (`brand` / `brand-text`) is reserved for focus rings, active selection states, and small craft accents so it stays scarce and unmistakable.
-- The Blurple Means Discord Rule. `blurple` appears only on Discord-linked entry points (`Add to Discord`, `Log in with Discord`, Discord outline actions).
+- The Platform Wears Its Own Color Rule. `blurple` appears only on Discord-linked entry points (`Add to Discord`, `Log in with Discord`, Discord outline actions) and Discord marks; `telegram` (`#2aabee` / hover `#5bbdf2`, paired with `cta-ink`) appears only on Telegram-linked entry points (`Link Telegram`, `Add to a Telegram group`) and Telegram marks. Never use a platform color for status or unrelated buttons.
+- Field Border Contrast Rule. Form fields (`.input`, `select`, `textarea`) use `border-field-border` (`#74747e`) so borders keep >=3:1 contrast against both `surface` and `deep`.
 - (+8 more)
 Elevation:
 - Well Inset: inset 0 2px 6px rgb(0 0 0 / 0.6)

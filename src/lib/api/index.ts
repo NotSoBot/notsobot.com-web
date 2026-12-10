@@ -8,6 +8,11 @@ import type {
   AdminApplicationPatch,
   AuthLoginResponse,
   AuthProvidersResponse,
+  CommunityDetachResponse,
+  CommunityJoinCandidates,
+  CommunityJoinConfirmResponse,
+  CommunityJoinPreviewResponse,
+  CommunityPlatform,
   DiscordLinkStartResponse,
   DiscordMergeConfirmResponse,
   DiscordMergePreview,
@@ -699,11 +704,12 @@ export const api = {
     return apiRequest<AnonymousReport>(ApiEndpoints.REPORTS_ANONYMOUS, {method: 'POST', body});
   },
 
-  fetchMeCommands: (params: {communityId?: string | null, guildId?: string | null, channelId?: string | null, commandId?: string | null, commandType?: number | null, result?: string | null, offset?: number, limit?: number}, signal?: AbortSignal) => {
+  fetchMeCommands: (params: {communityId?: string | null, guildId?: string | null, platform?: 'discord' | 'telegram' | null, channelId?: string | null, commandId?: string | null, commandType?: number | null, result?: string | null, offset?: number, limit?: number}, signal?: AbortSignal) => {
     return apiRequest<MeCommandsPage>(ApiEndpoints.USER_ME_COMMANDS, {
       signal,
       query: {
         community_id: params.communityId ?? params.guildId,
+        platform: params.platform,
         channel_id: params.channelId,
         command_id: params.commandId,
         command_type: params.commandType,
@@ -950,6 +956,30 @@ export const api = {
 
   fetchMeGuild: (guildId: string, signal?: AbortSignal) => {
     return apiRequest<UserGuild>(ApiEndpoints.USER_ME_GUILD(guildId), {signal});
+  },
+
+  // the caller's other communities that could be joined to this one (they share no platform with it)
+  fetchCommunityJoinCandidates: (communityId: string, signal?: AbortSignal) => {
+    return apiRequest<CommunityJoinCandidates>(ApiEndpoints.USER_ME_COMMUNITY_JOIN_CANDIDATES(communityId), {signal});
+  },
+
+  previewCommunityJoin: (communityId: string, otherCommunityId: string) => {
+    return apiRequest<CommunityJoinPreviewResponse>(ApiEndpoints.USER_ME_COMMUNITY_JOIN_PREVIEW(communityId), {
+      body: {other_community_id: otherCommunityId},
+      method: 'POST',
+    });
+  },
+
+  // `settingsFrom`: the id of the community whose name, icon and settings the joined one keeps
+  confirmCommunityJoin: (communityId: string, token: string, settingsFrom: string) => {
+    return apiRequest<CommunityJoinConfirmResponse>(ApiEndpoints.USER_ME_COMMUNITY_JOIN_CONFIRM(communityId), {
+      body: {settings_from: settingsFrom, token},
+      method: 'POST',
+    });
+  },
+
+  detachCommunityPlatform: (communityId: string, platform: CommunityPlatform) => {
+    return apiRequest<CommunityDetachResponse>(ApiEndpoints.USER_ME_COMMUNITY_DETACH(communityId, platform), {method: 'POST'});
   },
 
   // what the server's admins told NotSoAI about it, any member can read it and Manage Server changes it (staff: any

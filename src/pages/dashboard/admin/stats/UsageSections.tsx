@@ -18,7 +18,7 @@ const ERROR_RESULTS: ReadonlyArray<string> = [MeCommandResults.RUN_ERROR, MeComm
 export function CommandsSection({ days }: {days: number}) {
   const query = useAdminStatsQuery<AdminCommandStats>('commands', days);
   return (
-    <StatsSection id='commands' title='Commands' accent={STAT_COLORS.primary} query={query}>
+    <StatsSection id='commands' title='Commands' query={query}>
       {(data) => {
         const tracked = data.results.filter((item) => item.result !== 'untracked').reduce((sum, item) => sum + item.count, 0);
         const errors = data.results.filter((item) => ERROR_RESULTS.includes(item.result)).reduce((sum, item) => sum + item.count, 0);
@@ -259,7 +259,7 @@ export function ApiSection({ days }: {days: number}) {
     <StatsSection
       id='api'
       title='API'
-      accent={STAT_COLORS.secondary}
+
       query={query}
       description='Requests the API logged, the bot’s own aren’t.'
     >

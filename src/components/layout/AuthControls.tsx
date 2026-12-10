@@ -94,7 +94,10 @@ function UserMenu({ compact }: {compact: boolean}) {
         <span className='relative shrink-0'>
           <UserAvatar user={user} size={80} className='size-9 rounded-full bg-surface-3'/>
           {(unreadReports) ? (
-            <span className='absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-surface-2 bg-brand'>
+            <span
+              title={plural('account.report_updates', unreadReports)}
+              className='absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-surface-2 bg-brand'
+            >
               <span className='sr-only'>{plural('account.report_updates', unreadReports)}</span>
             </span>
           ) : null}

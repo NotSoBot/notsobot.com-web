@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { PlatformMark } from '@/components/ui/PlatformMark';
 import { Segmented } from '@/components/ui/Segmented';
 import { useI18n, type TranslationKey } from '@/i18n';
 import { CommandTypes, type UserGuild } from '@/lib/api';
@@ -47,7 +48,6 @@ export function GuildCommandsSection({ guild }: {guild: UserGuild}) {
   return (
     <Panel
       title={t('scommands.title')}
-      accent={STAT_COLORS.primary}
       description={t('scommands.description')}
       readOnly={(visible) ? undefined : readOnlyMessage('settings')}
     >
@@ -79,13 +79,25 @@ export function GuildCommandsSection({ guild }: {guild: UserGuild}) {
                 <SubHeading>{t('scommands.top')}</SubHeading>
                 <RankedList
                   empty={t('scommands.empty')}
-                  items={data.top.map((item) => ({
-                    key: `${item.command_id}.${item.command_type}`,
-                    label: <span className='font-mono text-[13px]'>{(item.name) ? `${prefixFor(item.command_type)}${item.name}` : item.command_id}</span>,
-                    value: item.count,
-                    display: compact(item.count),
-                    detail: `${COMMAND_TYPE_LABELS[item.command_type] ?? t('scommands.type', {type: item.command_type})} • ${plural('scommands.members', item.users)}`,
-                  }))}
+                  items={data.top.map((item) => {
+                    const itemPlatform = item.platform;
+                    const itemPrefix = (itemPlatform === 'telegram') ? '/' : prefixFor(item.command_type);
+                    const typeLabel = (itemPlatform === 'telegram')
+                      ? t('commands.platform_telegram')
+                      : (COMMAND_TYPE_LABELS[item.command_type] ?? t('scommands.type', {type: item.command_type}));
+                    return {
+                      key: `${item.command_id}.${itemPlatform ?? 'discord'}.${item.command_type}`,
+                      label: (
+                        <span className='inline-flex items-center gap-1.5 font-mono text-[13px]'>
+                          {(itemPlatform) ? <PlatformMark platform={itemPlatform} ring='ring-surface'/> : null}
+                          {(item.name) ? `${itemPrefix}${item.name}` : item.command_id}
+                        </span>
+                      ),
+                      value: item.count,
+                      display: compact(item.count),
+                      detail: `${typeLabel} • ${plural('scommands.members', item.users)}`,
+                    };
+                  })}
                 />
               </section>
             </>

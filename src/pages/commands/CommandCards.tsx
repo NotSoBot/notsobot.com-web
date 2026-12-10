@@ -1,14 +1,25 @@
-import { MessageSquare, TrendingUp, User } from 'lucide-react';
+import { MessageSquare, User } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 
+import { PlatformMarkStack } from '@/components/ui/PlatformMark';
 import { NotSoPremiumIcon, PREMIUM_PILL_STYLES, type PremiumTier } from '@/components/ui/PremiumBadge';
 
 import { useI18n } from '@/i18n';
 import { CommandTypes, type CommandPremium, type CommandType } from '@/lib/api';
 import { cn, formatCompact, formatNumber } from '@/lib/utils';
 
-import { categoryMeta, commandPath, OPENED_FROM_LIST, PREFIXES, premiumMeta, TYPE_LABELS, type Entry, type StatsState } from './commandMeta';
+import {
+  categoryMeta,
+  commandPath,
+  OPENED_FROM_LIST,
+  premiumMeta,
+  TYPE_LABELS,
+  variantPlatform,
+  variantPrefix,
+  type Entry,
+  type StatsState,
+} from './commandMeta';
 
 
 // cards read their accent from `--cat`
@@ -17,31 +28,48 @@ export function categoryStyle(category: string): CSSProperties {
 }
 
 
-export function CommandName({ type, name, className }: {type: CommandType, name: string, className?: string}) {
-  const Icon = (type === CommandTypes.APPLICATION_MENU_USER) ? User : (type === CommandTypes.APPLICATION_MENU_MESSAGE) ? MessageSquare : null;
+export function CommandName({
+  type,
+  name,
+  platform = 'discord',
+  className,
+}: {
+  type: CommandType,
+  name: string,
+  platform?: 'discord' | 'telegram',
+  className?: string,
+}) {
+  const Icon = (platform === 'discord' && type === CommandTypes.APPLICATION_MENU_USER)
+    ? User
+    : (platform === 'discord' && type === CommandTypes.APPLICATION_MENU_MESSAGE)
+      ? MessageSquare
+      : null;
+  const prefix = variantPrefix({platform, type});
   return (
     <span className={cn('inline-flex min-w-0 items-center gap-1.5 font-mono', className)}>
       {(Icon) ? <Icon aria-hidden className='size-4 shrink-0 text-muted'/> : null}
       {/* the full name on hover, long ones are cut off */}
-      <span className='truncate' title={`${PREFIXES[type]}${name}`}>{(Icon) ? null : <span className='text-subtle'>{PREFIXES[type]}</span>}{name}</span>
+      <span className='truncate' title={`${prefix}${name}`}>{(Icon) ? null : <span className='text-subtle'>{prefix}</span>}{name}</span>
     </span>
   );
 }
 
 
-// The card's name, plus a `/` when the command can also be run as a slash command (prefix and slash share a card).
-// The slash name is often a different one (`.alien` is `/media-iv-face alien`), so it's in the tooltip.
+// The card's name, plus a readable "also .name" pill when a command has a differently named/prefixed sibling.
 function EntryName({ entry, className }: {entry: Entry, className?: string}) {
   const { t } = useI18n();
-  const other = entry.variants.find((variant) => variant.metadata !== entry.metadata)?.metadata;
-  const otherLabel = (other) ? `${t(TYPE_LABELS[other.type])}: ${PREFIXES[other.type]}${other.name}` : '';
+  const activePlatform = variantPlatform(entry.metadata);
+  const other = entry.variants.find((variant) =>
+    variant.metadata !== entry.metadata && variantPlatform(variant.metadata) === activePlatform,
+  )?.metadata;
+  const otherText = (other) ? `${variantPrefix(other)}${other.name || '…'}` : '';
+  const otherLabel = (other) ? `${t(TYPE_LABELS[other.type])}: ${otherText}` : '';
   return (
-    <span className='flex min-w-0 items-center gap-2'>
-      <CommandName type={entry.metadata.type} name={entry.metadata.name} className={className}/>
+    <span className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'>
+      <CommandName platform={activePlatform} type={entry.metadata.type} name={entry.metadata.name} className={className}/>
       {(other) ? (
-        <span title={otherLabel} className='shrink-0 rounded bg-surface-3 px-1.5 py-0.5 font-mono text-xs text-muted'>
-          {/* a lone `/` or `.` says nothing to a screen reader, it gets the tooltip's text */}
-          <span aria-hidden>{PREFIXES[other.type]}</span>
+        <span title={otherLabel} className='max-w-[11rem] shrink-0 truncate rounded bg-surface-3 px-1.5 py-0.5 font-mono text-xs text-muted'>
+          <span aria-hidden>{t('commands.also_variant', {name: otherText})}</span>
           <span className='sr-only'>{otherLabel}</span>
         </span>
       ) : null}
@@ -114,13 +142,11 @@ function UsesLabel({ entry, stats = 'ready' }: {entry: Entry, stats?: StatsState
   if (!entry.uses) {
     return <span className='text-xs text-subtle'>{t('commands.no_uses')}</span>;
   }
-  const hot = entry.rank !== null && entry.rank <= 10;
   return (
     <span
       title={t('commands.uses_title', {uses: formatNumber(entry.uses), rank: entry.rank})}
-      className={cn('inline-flex items-center gap-1 text-xs tabular-nums', hot ? 'text-white' : 'text-muted')}
+      className='inline-flex items-center text-xs text-muted tabular-nums'
     >
-      {(hot) ? <TrendingUp aria-hidden className='size-3.5 text-success-text'/> : null}
       {formatCompact(entry.uses)}<span className='text-subtle'>{t('commands.per_week')}</span>
     </span>
   );
@@ -134,7 +160,10 @@ function CardLink({ entry, className, children }: {entry: Entry, className?: str
   const { search } = useLocation();
   return (
     <Link
-      to={{pathname: commandPath(entry.command, entry.metadata.type), search}}
+      to={{
+        pathname: commandPath(entry.command, {platform: variantPlatform(entry.metadata), type: entry.metadata.type}),
+        search,
+      }}
       state={OPENED_FROM_LIST}
       preventScrollReset
       style={categoryStyle(entry.category)}
@@ -146,9 +175,11 @@ function CardLink({ entry, className, children }: {entry: Entry, className?: str
 }
 
 
-export function CommandCard({ entry, stats }: {entry: Entry, stats?: StatsState}) {
+export function CommandCard({ entry, stats, showPlatforms = false }: {entry: Entry, stats?: StatsState, showPlatforms?: boolean}) {
   const { t } = useI18n();
   const { metadata } = entry;
+  const activePlatform = variantPlatform(metadata);
+  const showPlatformMarks = showPlatforms && (entry.platforms.includes('telegram') || entry.platforms.length > 1);
   return (
     <li>
       <CardLink
@@ -165,8 +196,13 @@ export function CommandCard({ entry, stats }: {entry: Entry, stats?: StatsState}
         <p className='mt-1.5 mb-3 line-clamp-2 text-sm text-muted'>{metadata.description || t('commands.no_description')}</p>
         <div className='mt-auto flex items-center justify-between gap-2'>
           <div className='flex min-w-0 items-center gap-1.5'>
+            {(showPlatformMarks) ? <PlatformMarkStack platforms={entry.platforms} ring='ring-surface'/> : null}
             <PremiumBadge premium={metadata.premium}/>
-            {(metadata.dmable) ? (
+            {(activePlatform === 'telegram') ? (
+              <span className='rounded bg-surface-3 px-1.5 py-0.5 text-xs text-muted'>
+                {t(`commands.scope.${metadata.scope ?? 'all'}`)}
+              </span>
+            ) : (metadata.dmable) ? (
               <span title={t('commands.dms')} className='rounded bg-success/15 px-1.5 py-0.5 text-xs font-medium text-success-text'>
                 <span aria-hidden>{t('commands.dm_badge')}</span>
                 <span className='sr-only'>{t('commands.dms')}</span>
@@ -183,30 +219,26 @@ export function CommandCard({ entry, stats }: {entry: Entry, stats?: StatsState}
 
 export function TrendingCard({ entry, max }: {entry: Entry, max: number}) {
   const { t } = useI18n();
-  const meta = categoryMeta(entry.category);
-  const Icon = meta.icon;
   return (
     <li>
       <CardLink
         entry={entry}
-        className='group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-lg border border-line bg-surface p-4 text-left transition-colors hover:border-[var(--cat)]'
+        className='group flex h-[4.25rem] w-full cursor-pointer flex-col justify-between rounded-lg border border-line bg-surface px-3 py-2.5 text-left transition-colors hover:border-line-strong hover:bg-surface-2'
       >
-        <div className='mb-3 flex items-center justify-between'>
-          <span className='text-sm font-bold text-subtle tabular-nums'>#{entry.rank}</span>
-          <span className='flex size-8 items-center justify-center rounded-md bg-[color-mix(in_srgb,var(--cat)_18%,transparent)]'>
-            <Icon aria-hidden className='size-4 text-[var(--cat)]'/>
+        <div className='flex items-center gap-2'>
+          <span className='shrink-0 text-xs font-semibold text-subtle tabular-nums'>#{entry.rank}</span>
+          <CommandName
+            platform={variantPlatform(entry.metadata)}
+            type={entry.metadata.type}
+            name={entry.metadata.name}
+            className='min-w-0 flex-1 text-sm font-semibold text-white'
+          />
+          <span className='shrink-0 text-xs text-muted tabular-nums'>
+            {formatCompact(entry.uses)}{t('commands.per_week')}
           </span>
         </div>
-        <EntryName entry={entry} className='text-lg font-semibold text-white'/>
-        <p className='mt-1 mb-4 line-clamp-1 text-sm text-muted'>{entry.metadata.description || t(meta.label)}</p>
-        <div className='mt-auto'>
-          <div className='mb-1.5 flex items-baseline justify-between'>
-            <span className='text-xl font-bold text-white tabular-nums'>{formatCompact(entry.uses)}</span>
-            <span className='text-xs text-subtle'>{t('commands.uses_this_week')}</span>
-          </div>
-          <div className='h-1 overflow-hidden rounded-full bg-deep'>
-            <div className='h-full rounded-full bg-[var(--cat)]' style={{width: `${Math.max(4, (entry.uses / max) * 100)}%`}}/>
-          </div>
+        <div className='h-1 overflow-hidden rounded-full bg-deep'>
+          <div className='h-full rounded-full bg-subtle/60' style={{width: `${Math.max(4, (entry.uses / max) * 100)}%`}}/>
         </div>
       </CardLink>
     </li>

@@ -57,7 +57,7 @@ function creditReasonLabel(reason: string): string {
 export function AISection({ days }: {days: number}) {
   const query = useAdminStatsQuery<AdminAIStats>('ai', days);
   return (
-    <StatsSection id='ai' title='NotSoAI and credits' accent={STAT_COLORS.primary} query={query} description={RECORDED_SINCE}>
+    <StatsSection id='ai' title='NotSoAI and credits' query={query} description={RECORDED_SINCE}>
       {({ generations, credits }) => {
         const failed = generations.count - generations.ok;
         const cached = generations.tokens.cache_read + generations.tokens.cache_write;
@@ -197,7 +197,7 @@ export function JobsSection({ days }: {days: number}) {
     <StatsSection
       id='jobs'
       title='Jobs and code'
-      accent={STAT_COLORS.neutral}
+
       query={query}
       description={`${RECORDED_SINCE} Job and yt-dlp counts are rolled up from Prometheus every hour.`}
     >
@@ -354,7 +354,7 @@ const WARNING_DELETE_LABELS: Record<string, string> = {
 export function ToolsSection({ days }: {days: number}) {
   const query = useAdminStatsQuery<AdminToolStats>('tools', days);
   return (
-    <StatsSection id='tools' title='Warnings, bans and reminders' accent={STAT_COLORS.secondary} query={query} description={RECORDED_SINCE}>
+    <StatsSection id='tools' title='Warnings, bans and reminders' query={query} description={RECORDED_SINCE}>
       {({ warnings, timed_bans: bans, reminders }) => {
         const created = warnings.items.filter((item) => item.kind === 'create');
         const deleted = warnings.items.filter((item) => item.kind !== 'create');

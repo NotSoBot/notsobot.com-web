@@ -5,7 +5,7 @@ import type { AdminContentStats, AdminModerationStats } from '@/lib/api';
 import { useAdminStatsQuery } from '@/lib/api/dashboardQueries';
 import { formatExactDateTime, formatNumber, toDate } from '@/lib/utils';
 
-import { compact, Metric, plural, RankedList, STAT_COLORS, StatsSection, SubHeading } from './statsUi';
+import { compact, Metric, plural, RankedList, StatsSection, SubHeading } from './statsUi';
 
 
 // how long the oldest item has been waiting, roughly
@@ -32,7 +32,7 @@ function oldestTitle(label: string, value: string | null): string | undefined {
 export function ModerationSection({ days }: {days: number}) {
   const query = useAdminStatsQuery<AdminModerationStats>('moderation', days);
   return (
-    <StatsSection id='moderation' title='Moderation' accent={STAT_COLORS.bad} query={query} description='What’s waiting on staff.'>
+    <StatsSection id='moderation' title='Moderation' query={query} description='What’s waiting on staff.'>
       {({ content_flags: flags, reports, directory, days: windowDays }) => (
         <>
           {/* a row per queue from lg up: the three flag tiles, then reports and the directory two each */}
@@ -138,7 +138,7 @@ function AutoReviewLine({ review }: {review: AdminModerationStats['content_flags
 export function ContentSection({ days }: {days: number}) {
   const query = useAdminStatsQuery<AdminContentStats>('content', days);
   return (
-    <StatsSection id='content' title='Content' accent={STAT_COLORS.primary} query={query} description='Everything users have made.'>
+    <StatsSection id='content' title='Content' query={query} description='Everything users have made.'>
       {({ tags, reminders, voices, ai_memories: memories, applications, days: windowDays }) => {
         const added = (count: number) => (count) ? `+${formatNumber(count)} in ${plural(windowDays, 'day')}` : null;
         return (

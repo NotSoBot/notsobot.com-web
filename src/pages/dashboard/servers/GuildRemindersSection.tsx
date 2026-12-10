@@ -54,7 +54,6 @@ export function GuildRemindersSection({ guild }: {guild: UserGuild}) {
   return (
     <Panel
       title={t('sreminders.title')}
-      accent='#fee75c'
       description={t('sreminders.description')}
       readOnly={(editable) ? undefined : readOnlyMessage('reminders')}
     >

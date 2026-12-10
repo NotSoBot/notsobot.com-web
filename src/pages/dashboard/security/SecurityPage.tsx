@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Check, Copy, GitMerge, KeyRound, Mail, RotateCcw, Shield, ShieldCheck, ShieldOff, Unlink, Upload, UserCheck } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentType } from 'react';
 import { useSearchParams } from 'react-router';
 
 import { useAuth } from '@/auth';
@@ -8,12 +8,13 @@ import { openTelegramLoginPopup } from '@/auth/telegramWidget';
 import { ModalFooter } from '@/components/ui/DetailModal';
 import { DiscordLogo } from '@/components/ui/DiscordLogo';
 import { Modal } from '@/components/ui/Modal';
+import { PLATFORM_LABEL, PlatformMark } from '@/components/ui/PlatformMark';
 import { Spinner } from '@/components/ui/Spinner';
 import { TelegramLogo } from '@/components/ui/TelegramLogo';
 import { useToast } from '@/components/ui/Toast';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useI18n } from '@/i18n';
-import type { DiscordMergeAccountSummary, MeSecurity, TotpSetupPayload } from '@/lib/api';
+import type { CommunityPlatform, DiscordMergeAccountSummary, MeSecurity, TotpSetupPayload } from '@/lib/api';
 import {
   errorMessage,
   useChangeMePasswordMutation,
@@ -41,6 +42,7 @@ import { isCustomAssetHash } from '@/lib/discord';
 import { cn } from '@/lib/utils';
 
 import { DashboardHeader, ErrorPanel, Field, InlineError, Panel, PanelSkeleton } from '../ui';
+import { canUnlinkPlatform } from './linkedPlatforms';
 
 
 type TotpModalMode =
@@ -89,11 +91,11 @@ export function SecurityPage() {
   return (
     <div className='space-y-6'>
       <DashboardHeader title={t('security.title')} description={t('security.description')}/>
+      <LinkedPlatformsPanel security={security} toast={toast}/>
       <ProfilePanel security={security} toast={toast}/>
       <NativeLoginPanel security={security} toast={toast}/>
       <RecoveryEmailPanel security={security} toast={toast}/>
       <TwoFactorPanel security={security} toast={toast}/>
-      <LinkedPlatformsPanel security={security} toast={toast}/>
     </div>
   );
 }
@@ -154,7 +156,6 @@ function ProfilePanel({ security, toast }: {security: MeSecurity, toast: (text: 
     <Panel
       title={t('security.profile.title')}
       description={t('security.profile.description')}
-      accent='#f0b232'
     >
       <div className='space-y-6'>
         <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
@@ -189,7 +190,7 @@ function ProfilePanel({ security, toast }: {security: MeSecurity, toast: (text: 
               onClick={onResetAvatar}
             >
               <RotateCcw aria-hidden className='size-4'/>
-              {t('security.profile.reset_avatar')}
+              {t('security.profile.reset_avatar', {platform: t(PLATFORM_LABEL[(user?.primary_platform === 'telegram') ? 'telegram' : 'discord'])})}
             </button>
           </div>
         </div>
@@ -274,7 +275,6 @@ function NativeLoginPanel({ security, toast }: {security: MeSecurity, toast: (te
     <Panel
       title={t('security.login.title')}
       description={hasPassword ? t('security.login.description') : t('security.login.create_hint')}
-      accent='#00b0f4'
     >
       <form onSubmit={onSubmit} className='space-y-4'>
         <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
@@ -426,7 +426,6 @@ function RecoveryEmailPanel({ security, toast }: {security: MeSecurity, toast: (
     <Panel
       title={t('security.email.title')}
       description={t('security.email.description')}
-      accent='#3ba55c'
       actions={
         <span
           className={cn(
@@ -471,7 +470,7 @@ function RecoveryEmailPanel({ security, toast }: {security: MeSecurity, toast: (
             </Field>
 
             {(needsPasswordForChange || confirmRemove) ? (
-              <Field label={t('security.login.current_password')}>
+              <Field label={t('security.login.current_password')} hint={(confirmRemove) ? t('security.email.remove_hint') : undefined}>
                 {(props) => (
                   <input
                     {...props}
@@ -490,34 +489,53 @@ function RecoveryEmailPanel({ security, toast }: {security: MeSecurity, toast: (
 
           {error ? <InlineError>{error}</InlineError> : null}
 
-          <div className='flex flex-wrap items-center justify-end gap-2'>
-            {(savedEmail && !emailVerified && security.email_delivery_configured) ? (
+          {/* Remove is a quiet outline on its own side, away from Save: the loudest button on the page was one mis-tap from it */}
+          <div className='flex flex-wrap items-center justify-between gap-2'>
+            <div className='flex flex-wrap items-center gap-2'>
+              {savedEmail ? (
+                <button
+                  type='button'
+                  disabled={pending || (confirmRemove && emailVerified && !currentPassword)}
+                  onClick={() => void onRemove()}
+                  className='btn btn-outline-danger btn-sm'
+                >
+                  {t(confirmRemove ? 'security.email.confirm_remove' : 'security.email.remove')}
+                </button>
+              ) : null}
+              {confirmRemove ? (
+                <button
+                  type='button'
+                  disabled={pending}
+                  onClick={() => {
+                    setConfirmRemove(false);
+                    setCurrentPassword('');
+                    setError(null);
+                  }}
+                  className='btn btn-secondary btn-sm'
+                >
+                  {t('common.cancel')}
+                </button>
+              ) : null}
+            </div>
+            <div className='flex flex-wrap items-center justify-end gap-2'>
+              {(savedEmail && !emailVerified && security.email_delivery_configured) ? (
+                <button
+                  type='button'
+                  disabled={pending}
+                  onClick={() => void onResend()}
+                  className='btn btn-secondary btn-sm'
+                >
+                  {t('security.email.resend')}
+                </button>
+              ) : null}
               <button
-                type='button'
-                disabled={pending}
-                onClick={() => void onResend()}
-                className='btn btn-secondary btn-sm'
+                type='submit'
+                disabled={pending || !normalized || normalized === savedEmail || (needsPasswordForChange && !currentPassword)}
+                className='btn btn-primary btn-sm'
               >
-                {t('security.email.resend')}
+                {t('security.email.save')}
               </button>
-            ) : null}
-            {savedEmail ? (
-              <button
-                type='button'
-                disabled={pending || (confirmRemove && emailVerified && !currentPassword)}
-                onClick={() => void onRemove()}
-                className='btn btn-danger btn-sm'
-              >
-                {t('security.email.remove')}
-              </button>
-            ) : null}
-            <button
-              type='submit'
-              disabled={pending || !normalized || (needsPasswordForChange && !currentPassword)}
-              className='btn btn-primary btn-sm'
-            >
-              {t('security.email.save')}
-            </button>
+            </div>
           </div>
         </form>
       )}
@@ -626,7 +644,6 @@ function TwoFactorPanel({ security, toast }: {security: MeSecurity, toast: (text
       <Panel
         title={t('security.totp.title')}
         description={t('security.totp.description')}
-        accent='#eb459e'
         actions={
           <span
             className={cn(
@@ -893,6 +910,25 @@ function AccountMergeSummaryCard({
 }
 
 
+// one platform in the connected accounts list, what its row needs
+interface LinkedPlatformRow {
+  id: CommunityPlatform,
+  Logo: ComponentType<{className?: string}>,
+  buttonClass: string,
+  // how they're called there (`@name`), null when it isn't linked; `rawId` is the platform's own id
+  handle: string | null,
+  rawId: string | null,
+  linked: boolean,
+  // whether it can be linked at all yet (Telegram needs its bot set up)
+  available: boolean,
+  unlinkPending: boolean,
+  linking: boolean,
+  linkLabel: string,
+  unlinkHint: string,
+  unavailableHint: string | null,
+  onLink: () => void,
+}
+
 const LINK_ERROR_KEYS = {
   already_linked: 'security.linked.error_already_linked',
   blocked: 'security.linked.error_blocked',
@@ -933,7 +969,7 @@ function LinkedPlatformsPanel({
   const mergeToken = searchParams.get('merge_token');
   const mergePreviewQuery = useDiscordMergePreviewQuery(mergeToken);
 
-  const [ unlinkPlatform, setUnlinkPlatform ] = useState<'discord' | 'telegram' | null>(null);
+  const [ unlinkPlatform, setUnlinkPlatform ] = useState<CommunityPlatform | null>(null);
   const [ unlinkPassword, setUnlinkPassword ] = useState('');
   const [ unlinkError, setUnlinkError ] = useState<string | null>(null);
   const [ mergeError, setMergeError ] = useState<string | null>(null);
@@ -942,8 +978,8 @@ function LinkedPlatformsPanel({
   const discord = security.linked_accounts.discord;
   const telegram = security.linked_accounts.telegram;
   const hasPassword = security.login.has_password;
-  const canUnlinkDiscord = Boolean(telegram) || (hasPassword && (security.login.email_verified || security.login.totp_enabled));
-  const canUnlinkTelegram = Boolean(discord) || (hasPassword && (security.login.email_verified || security.login.totp_enabled));
+  // what else could sign them in if this one went: another linked platform, or their own login with a way to reset it
+  const loginAlternative = hasPassword && (security.login.email_verified || security.login.totp_enabled);
   const telegramConfigured = Boolean(security.telegram_configured && security.telegram_bot_id);
 
   useEffect(() => {
@@ -1048,122 +1084,95 @@ function LinkedPlatformsPanel({
     }
   }
 
+  // The platforms that can be linked, one row each: a platform is an entry here, not another copy of the markup
+  const platforms: Array<LinkedPlatformRow> = [
+    {
+      id: 'discord',
+      Logo: DiscordLogo,
+      buttonClass: 'btn-discord',
+      handle: (discord) ? (discord.username || discord.global_name || discord.discord_id || '') : null,
+      rawId: discord?.discord_id ?? null,
+      linked: Boolean(discord),
+      available: true,
+      unlinkPending: unlinkMut.isPending,
+      linking: startLinkMut.isPending,
+      linkLabel: t(startLinkMut.isPending ? 'security.linked.linking' : 'security.linked.link_discord'),
+      unlinkHint: t('security.linked.unlink_hint'),
+      unavailableHint: null,
+      onLink: () => void onStartDiscordLink(),
+    },
+    {
+      id: 'telegram',
+      Logo: TelegramLogo,
+      buttonClass: 'btn-telegram',
+      handle: (telegram) ? ((telegram.username) ? `@${telegram.username}` : (telegram.first_name || telegram.telegram_id || '')) : null,
+      rawId: telegram?.telegram_id ?? null,
+      linked: Boolean(telegram),
+      available: telegramConfigured,
+      unlinkPending: unlinkTelegramMut.isPending,
+      linking: telegramWidgetOpen || linkTelegramMut.isPending,
+      linkLabel: t((telegramWidgetOpen || linkTelegramMut.isPending) ? 'security.linked.telegram_linking' : 'security.linked.link_telegram'),
+      unlinkHint: t('security.linked.telegram_unlink_hint'),
+      unavailableHint: t('security.linked.telegram_soon'),
+      onLink: () => void onLinkTelegram(),
+    },
+  ];
+
   const preview = mergePreviewQuery.data;
   const isTelegramPreview = preview?.platform === 'telegram';
-  const telegramLinking = telegramWidgetOpen || linkTelegramMut.isPending;
 
   return (
     <>
       <Panel
         title={t('security.linked.title')}
         description={t('security.linked.description')}
-        accent='#7b84f5'
       >
-        <div className='space-y-3'>
-          <div className='flex flex-col gap-3 rounded-lg border border-line bg-surface-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between'>
-            <div className='min-w-0'>
-              <div className='flex items-center gap-2'>
-                <p className='text-sm font-medium text-white'>{t('security.linked.discord')}</p>
-                <span className={cn(
-                  'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium',
-                  discord ? 'border-success/40 bg-success/15 text-success-text' : 'border-line text-subtle',
-                )}>
-                  {discord ? <UserCheck aria-hidden className='size-3'/> : null}
-                  {t(discord ? 'security.linked.connected' : 'security.linked.not_linked')}
-                </span>
-              </div>
-              <p className='mt-0.5 truncate text-xs text-muted'>
-                {discord ? `${discord.username || discord.global_name || discord.discord_id} (${discord.discord_id})` : t('security.linked.not_linked')}
-              </p>
-              {discord && !canUnlinkDiscord ? (
-                <p className='mt-1 text-xs text-subtle'>{t('security.linked.unlink_hint')}</p>
-              ) : null}
-            </div>
-            <div className='flex shrink-0 items-center gap-2'>
-              {discord ? (
-                <button
-                  type='button'
-                  disabled={!canUnlinkDiscord || unlinkMut.isPending}
-                  onClick={() => {
-                    setUnlinkError(null);
-                    setUnlinkPassword('');
-                    setUnlinkPlatform('discord');
-                  }}
-                  className='btn btn-secondary btn-sm'
-                >
-                  <Unlink aria-hidden className='size-3.5'/>
-                  {t('security.linked.unlink')}
-                </button>
-              ) : (
-                <button
-                  type='button'
-                  disabled={startLinkMut.isPending}
-                  onClick={() => void onStartDiscordLink()}
-                  className='btn btn-discord btn-sm'
-                >
-                  <DiscordLogo aria-hidden className='size-3.5'/>
-                  {t(startLinkMut.isPending ? 'security.linked.linking' : 'security.linked.link_discord')}
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className='flex flex-col gap-3 rounded-lg border border-line bg-surface-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between'>
-            <div className='min-w-0'>
-              <div className='flex items-center gap-2'>
-                <p className='text-sm font-medium text-white'>{t('security.linked.telegram')}</p>
-                <span className={cn(
-                  'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium',
-                  telegram ? 'border-success/40 bg-success/15 text-success-text' : 'border-line text-subtle',
-                )}>
-                  {telegram ? <UserCheck aria-hidden className='size-3'/> : null}
-                  {t(telegram ? 'security.linked.connected' : 'security.linked.not_linked')}
-                </span>
-              </div>
-              <p className='mt-0.5 truncate text-xs text-muted'>
-                {telegram
-                  ? `${telegram.username ? `@${telegram.username}` : (telegram.first_name || telegram.telegram_id)} (${telegram.telegram_id})`
-                  : t('security.linked.not_linked')}
-              </p>
-              {telegram && !canUnlinkTelegram ? (
-                <p className='mt-1 text-xs text-subtle'>{t('security.linked.telegram_unlink_hint')}</p>
-              ) : null}
-            </div>
-            {telegram ? (
-              <div className='flex shrink-0 items-center gap-2'>
-                <button
-                  type='button'
-                  disabled={!canUnlinkTelegram || unlinkTelegramMut.isPending}
-                  onClick={() => {
-                    setUnlinkError(null);
-                    setUnlinkPassword('');
-                    setUnlinkPlatform('telegram');
-                  }}
-                  className='btn btn-secondary btn-sm'
-                >
-                  <Unlink aria-hidden className='size-3.5'/>
-                  {t('security.linked.unlink')}
-                </button>
-              </div>
-            ) : telegramConfigured ? (
-              <div className='flex shrink-0 items-center gap-2'>
-                <button
-                  type='button'
-                  disabled={telegramLinking}
-                  onClick={() => void onLinkTelegram()}
-                  className='btn btn-sm bg-[#229ED9] text-white hover:bg-[#1e8ec3]'
-                >
-                  <TelegramLogo aria-hidden className='size-3.5'/>
-                  {t(telegramLinking ? 'security.linked.telegram_linking' : 'security.linked.link_telegram')}
-                </button>
-              </div>
-            ) : null}
-          </div>
-
-          {!telegram && !telegramConfigured ? (
-            <p className='text-xs text-subtle'>{t('security.linked.telegram_soon')}</p>
-          ) : null}
-        </div>
+        <ul className='divide-y divide-line-strong'>
+          {platforms.map((platform) => {
+            const canUnlink = canUnlinkPlatform(platform.id, Object.fromEntries(platforms.map((other) => [other.id, other.linked])), loginAlternative);
+            return (
+              <li key={platform.id} className='flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between'>
+                <div className='flex min-w-0 items-center gap-3'>
+                  <PlatformMark platform={platform.id}/>
+                  <div className='min-w-0'>
+                    <p className='text-sm font-medium text-white'>{t(PLATFORM_LABEL[platform.id])}</p>
+                    {/* one status: who it is when it's linked (the id is its tooltip), or that it isn't */}
+                    <p className='mt-0.5 truncate text-xs text-muted' title={platform.rawId ?? undefined}>
+                      {(platform.linked) ? (
+                        <span className='inline-flex items-center gap-1'>
+                          <UserCheck aria-hidden className='size-3 text-success-text'/>
+                          {t('security.linked.connected_as', {handle: platform.handle ?? ''})}
+                        </span>
+                      ) : t('security.linked.not_linked')}
+                    </p>
+                    {(platform.linked && !canUnlink) ? <p className='mt-1 text-xs text-subtle'>{platform.unlinkHint}</p> : null}
+                    {(!platform.linked && !platform.available && platform.unavailableHint) ? <p className='mt-1 text-xs text-subtle'>{platform.unavailableHint}</p> : null}
+                  </div>
+                </div>
+                {(platform.linked) ? (
+                  <button
+                    type='button'
+                    disabled={!canUnlink || platform.unlinkPending}
+                    onClick={() => {
+                      setUnlinkError(null);
+                      setUnlinkPassword('');
+                      setUnlinkPlatform(platform.id);
+                    }}
+                    className='btn btn-secondary btn-sm shrink-0'
+                  >
+                    <Unlink aria-hidden className='size-3.5'/>
+                    {t('security.linked.unlink')}
+                  </button>
+                ) : (platform.available) ? (
+                  <button type='button' disabled={platform.linking} onClick={platform.onLink} className={cn('btn btn-sm shrink-0', platform.buttonClass)}>
+                    <platform.Logo aria-hidden className='size-3.5'/>
+                    {platform.linkLabel}
+                  </button>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
       </Panel>
 
       {unlinkPlatform ? (

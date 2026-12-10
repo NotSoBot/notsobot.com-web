@@ -172,18 +172,17 @@ function useSettingsSection<K extends keyof Values>(name: TranslationKey, settin
 
 
 // `id` is the section's anchor (`/dashboard/settings#media`)
-function SectionForm({ id, title, description, accent, section, children }: {
+function SectionForm({ id, title, description, section, children }: {
   id: string,
   title: string,
   description: string,
-  accent: string,
   section: {dirty: boolean, submit: (event: FormEvent) => void, discard: () => void, mutation: ReturnType<typeof usePatchMeSettingsMutation>},
   children: ReactNode,
 }) {
   const { t } = useI18n();
   return (
     <form id={id} className='scroll-mt-24' onSubmit={section.submit}>
-      <Panel title={title} description={description} accent={accent}>
+      <Panel title={title} description={description}>
         <div className='grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-2'>{children}</div>
         {(section.mutation.isError) ? <InlineError>{errorMessage(section.mutation.error, t('settings.save_error'))}</InlineError> : null}
         <SaveBar
@@ -211,7 +210,7 @@ function AiSection({ settings, onDirtyChange }: SectionProps) {
     ? 'elevenlabs'
     : ((section.values.ml_audio_elevenlabs === false) ? 'stable_audio' : null);
   return (
-    <SectionForm id='ai' title={t('settings.ai.title')} accent='#a38546' description={t('settings.ai.description')} section={section}>
+    <SectionForm id='ai' title={t('settings.ai.title')} description={t('settings.ai.description')} section={section}>
       <Field
         className='md:col-span-2'
         label={t('settings.ai.personality')}
@@ -263,7 +262,7 @@ function RegionSection({ settings, onDirtyChange }: SectionProps) {
   const { t } = useI18n();
   const section = useSettingsSection('settings.region.title', settings, ['locale', 'timezone', 'units'], onDirtyChange);
   return (
-    <SectionForm id='region' title={t('settings.region.title')} accent='#3ba55c' description={t('settings.region.description')} section={section}>
+    <SectionForm id='region' title={t('settings.region.title')} description={t('settings.region.description')} section={section}>
       <Field label={t('settings.region.language')} hint={t('settings.region.language_hint')}>
         {(props) => <ChoiceSelect {...props} noneLabel={t('settings.region.auto_language')} choices={LOCALE_CHOICES} value={section.values.locale} onChange={(value) => section.set('locale', value)}/>}
       </Field>
@@ -305,7 +304,7 @@ function MediaSection({ settings, onDirtyChange }: SectionProps) {
     },
   };
   return (
-    <SectionForm id='media' title={t('settings.media.title')} accent='#faa81a' description={t('settings.media.description')} section={guardedSection}>
+    <SectionForm id='media' title={t('settings.media.title')} description={t('settings.media.description')} section={guardedSection}>
       <Field label={t('settings.media.download_quality')} hint={t('settings.media.download_quality_hint')}>
         {(props) => <ChoiceSelect {...props} noneLabel={t('settings.default')} choices={DOWNLOAD_QUALITY_CHOICES} value={section.values.download_quality} onChange={(value) => section.set('download_quality', value)}/>}
       </Field>
@@ -357,7 +356,7 @@ function DisplaySection({ settings, onDirtyChange }: SectionProps) {
   const { t } = useI18n();
   const section = useSettingsSection('settings.display.title', settings, ['response_display', 'application_command_response_type', 'post_gallery', 'premium_badge_hidden'], onDirtyChange);
   return (
-    <SectionForm id='display' title={t('settings.display.title')} accent='#00b0f4' description={t('settings.display.description')} section={section}>
+    <SectionForm id='display' title={t('settings.display.title')} description={t('settings.display.description')} section={section}>
       <Field label={t('settings.display.response')}>
         {(props) => <ChoiceSelect {...props} noneLabel={t('settings.server_default')} choices={RESPONSE_DISPLAY_CHOICES} value={section.values.response_display} onChange={(value) => section.set('response_display', value)}/>}
       </Field>
@@ -388,7 +387,7 @@ function AutoEmbedSection({ settings, onDirtyChange }: SectionProps) {
   const sites = section.values.auto_embed ?? [];
   const premium = useHasPremium();
   return (
-    <SectionForm id='auto-embed' title={t('settings.autoembed.title')} accent='#f0b232' description={t('settings.autoembed.description')} section={section}>
+    <SectionForm id='auto-embed' title={t('settings.autoembed.title')} description={t('settings.autoembed.description')} section={section}>
       <div className='space-y-3 md:col-span-2'>
         <div className='grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2'>
           {GUILD_AUTO_EMBED_SITES.map((site) => (
@@ -429,7 +428,7 @@ function GamesSection({ settings, onDirtyChange }: SectionProps) {
   const { t } = useI18n();
   const section = useSettingsSection('settings.games.title', settings, ['game_points_hidden', 'game_points_hidden_guilds'], onDirtyChange);
   return (
-    <SectionForm id='games' title={t('settings.games.title')} accent='#3ba55c' description={t('settings.games.description')} section={section}>
+    <SectionForm id='games' title={t('settings.games.title')} description={t('settings.games.description')} section={section}>
       <div className='md:col-span-2'>
         <Toggle
           label={t('settings.games.hidden')}
@@ -477,7 +476,7 @@ function SearchSection({ settings, onDirtyChange }: SectionProps) {
   const { t } = useI18n();
   const section = useSettingsSection('settings.search.title', settings, ['search_provider_web', 'search_provider_images'], onDirtyChange);
   return (
-    <SectionForm id='search' title={t('settings.search.title')} accent='#57f287' description={t('settings.search.description')} section={section}>
+    <SectionForm id='search' title={t('settings.search.title')} description={t('settings.search.description')} section={section}>
       <Field label={t('settings.search.web')} hint={t('settings.search.web_hint')}>
         {(props) => <ChoiceSelect {...props} noneLabel={t('settings.server_default')} choices={SEARCH_PROVIDER_CHOICES} value={section.values.search_provider_web} onChange={(value) => section.set('search_provider_web', value)}/>}
       </Field>
@@ -493,7 +492,7 @@ function VoiceSection({ settings, onDirtyChange }: SectionProps) {
   const { t, rich } = useI18n();
   const section = useSettingsSection('settings.tts.title', settings, ['tts_voice'], onDirtyChange);
   return (
-    <SectionForm id='tts' title={t('settings.tts.title')} accent='#eb459e' description={t('settings.tts.description')} section={section}>
+    <SectionForm id='tts' title={t('settings.tts.title')} description={t('settings.tts.description')} section={section}>
       <Field
         label={t('settings.tts.voice')}
         hint={<>{t('settings.tts.voice_hint')} {rich('settings.tts.voices_link', {link: (chunk) => <Link to={Routes.DASHBOARD_VOICES} className='text-brand-text hover:underline'>{chunk}</Link>})}</>}
