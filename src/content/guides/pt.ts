@@ -5834,7 +5834,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           title: 'Emuladores e código',
           blocks: [
             {kind: 'text', text: 'O Retro usa emuladores de código aberto no seu navegador. **Emuladores e código**, no fim da tela do Retro, mostra quais são, com as licenças.'},
-            {kind: 'text', text: 'O código do player, com cada mudança que fizemos nos emuladores, está no [GitHub](https://github.com/NotSoBot/notsogames.retro).'},
+            {kind: 'text', text: 'O código do player, com cada mudança que fizemos nos emuladores, está no [GitHub](https://github.com/NotSoLLC/notsogames.retro).'},
           ],
         },
       ],

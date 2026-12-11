@@ -130,7 +130,7 @@ export const TERMS_OF_SERVICE: LegalDocument = {
       title: "Section 9 - Third-party Services",
       blocks: [
         {type: 'paragraph', text: "The Service depends on Third-party Services, including Discord, AI providers, search and media sources, and infrastructure and error-monitoring providers. Content You request from websites such as YouTube, Reddit, Google or TikTok is fetched only to complete your command. Each Third-party Service has its own terms and privacy policy, and We are not responsible for their content, policies or practices."},
-        {type: 'paragraph', text: "Retro's emulators, FCEUmm (GPL-2.0) and mGBA (MPL-2.0), are third-party open-source software under their own licenses, and run in a separate player page whose source is available at https://github.com/NotSoBot/notsogames.retro. Those licenses only apply to the emulators, and don't change these Terms for the rest of the Service."},
+        {type: 'paragraph', text: "Retro's emulators, FCEUmm (GPL-2.0) and mGBA (MPL-2.0), are third-party open-source software under their own licenses, and run in a separate player page whose source is available at https://github.com/NotSoLLC/notsogames.retro. Those licenses only apply to the emulators, and don't change these Terms for the rest of the Service."},
       ],
     },
     {

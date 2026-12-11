@@ -6079,7 +6079,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Emulators and source',
           blocks: [
             {kind: 'text', text: 'Retro runs open-source emulators in your browser. **Emulators and source**, at the bottom of Retro, lists them with their licences.'},
-            {kind: 'text', text: 'The player’s source, with every change we made to the emulators, is on [GitHub](https://github.com/NotSoBot/notsogames.retro).'},
+            {kind: 'text', text: 'The player’s source, with every change we made to the emulators, is on [GitHub](https://github.com/NotSoLLC/notsogames.retro).'},
           ],
         },
       ],
