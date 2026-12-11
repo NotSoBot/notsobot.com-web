@@ -1,7 +1,6 @@
 import { GitMerge, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import { communityPlatforms } from '@/components/ui/CommunityIcon';
 import { usePersistentState } from '@/hooks/usePersistentState';
 import { useI18n } from '@/i18n';
 import type { UserGuildSummary } from '@/lib/api';
@@ -11,26 +10,28 @@ import { JoinCommunitiesDialog } from './JoinCommunitiesDialog';
 
 const STORAGE_DISMISSED = 'communities:join-dismissed';
 
-// finds one pair of the user's owned single-platform communities (one Discord, one Telegram) that look like they could be
-// joined into one. Sorted deterministically so dismissals stay keyed to the same pair
-function pickJoinCandidatePair(communities: ReadonlyArray<UserGuildSummary>): {discord: UserGuildSummary, telegram: UserGuildSummary, key: string} | null {
-  const ownedSingle = (platform: 'discord' | 'telegram') => communities.filter((item) => {
-    const places = communityPlatforms(item);
-    return item.owner && places.length === 1 && places[0] === platform;
-  });
-  const discords = ownedSingle('discord');
-  const telegrams = ownedSingle('telegram');
-  if (!discords.length || !telegrams.length) {
-    return null;
+function matchingName(name: string) {
+  return name.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
+}
+
+// A listing without platform details is a legacy Discord server.
+function pickJoinCandidatePair(communities: ReadonlyArray<UserGuildSummary>) {
+  const eligible = communities.filter((item) => item.owner && (
+    !item.platforms?.length || (item.platforms.length === 1 && item.platforms[0].bot_present && item.platforms[0].role === 'owner')
+  ));
+  const places = eligible.map((item) => ({
+    id: item.id,
+    name: item.platforms?.[0]?.name || item.name,
+    platform: item.platforms?.[0]?.platform ?? 'discord',
+  }));
+  const discords = places.filter((place) => place.platform === 'discord');
+  for (const telegram of places.filter((place) => place.platform === 'telegram')) {
+    const name = matchingName(telegram.name);
+    if (!name) continue;
+    const discord = discords.find((place) => matchingName(place.name) === name);
+    if (discord) return {discord, telegram, key: `${discord.id}:${telegram.id}`};
   }
-  // prefer a matching name if one exists, otherwise the first pair in list order
-  for (const tg of telegrams) {
-    const same = discords.find((dc) => dc.name.trim().toLowerCase() === tg.name.trim().toLowerCase());
-    if (same) {
-      return {discord: same, telegram: tg, key: `${same.id}:${tg.id}`};
-    }
-  }
-  return {discord: discords[0], telegram: telegrams[0], key: `${discords[0].id}:${telegrams[0].id}`};
+  return null;
 }
 
 

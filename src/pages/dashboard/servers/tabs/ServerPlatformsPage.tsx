@@ -22,6 +22,7 @@ import {
 
 import { Panel, Skeleton } from '../../ui';
 import { communityPlaces } from '../CommunityPlaces';
+import { OwnerMergeRequests } from '../OwnerMergeRequests';
 import { JoinCommunitiesDialog } from '../JoinCommunitiesDialog';
 import { useServer } from '../ServerPage';
 
@@ -143,6 +144,10 @@ export function ServerPlatformsPage() {
           })}
         </ul>
       </Panel>
+
+      {(places.length === 1 && places[0].role === 'owner') ? (
+        <OwnerMergeRequests key={guild.id} communityId={guild.id} platform={places[0].platform} communities={listingQuery.data?.guilds ?? []}/>
+      ) : null}
 
       {missing.map((platform) => {
         const label = t(PLATFORM_LABEL[platform]);

@@ -17,7 +17,6 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "deploy": "npm run build && wrangler deploy --secrets-file .dev.vars",
-    "deploy:beta": "CLOUDFLARE_ENV=beta npm run build && wrangler deploy --secrets-file .dev.vars.beta",
     "preview:worker": "npm run build && wrangler dev"
   },
   "dependencies": {

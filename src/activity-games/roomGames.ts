@@ -85,6 +85,32 @@ export const ROOM_GAMES = [
   {id: 'letter_heap', title: 'letterHeap.title'},
   {id: 'crossings', title: 'crossings.title'},
   {id: 'retro', title: 'games.retro.title'},
+  // Close Enough's rooms (owners only for now, like Retro's: catalog.ts `IMAGINE_ROOM_GAME`). Its name isn't final: one
+  // string, `imagine.title`, which notsobot.com-web needs too when this line goes there
+  {id: 'imagine', title: 'imagine.title'},
+  // Cue Cards' rooms (owners only for now: catalog.ts `CUE_CARDS_ROOM_GAME`). Its name isn't final: one string,
+  // `cuecards.title`, which notsobot.com-web needs too when this line goes there
+  {id: 'cue_cards', title: 'cuecards.title'},
+  // remaining owners-only trick games (catalog.ts)
+  {id: 'briscola', title: 'games.briscola.title'},
+  {id: 'sueca', title: 'games.sueca.title'},
+  {id: 'tute', title: 'games.tute.title'},
+  {id: 'twenty_nine', title: 'games.twentyNine.title'},
+  {id: 'belote', title: 'games.belote.title'},
+  {id: 'skat', title: 'games.skat.title'},
+  {id: 'tarneeb', title: 'games.tarneeb.title'},
+  {id: 'trix', title: 'games.trix.title'},
+  // Stump's rooms (owners only for now: catalog.ts `STUMP_ROOM_GAME`)
+  {id: 'stump', title: 'stump.title'},
+  // Speed's rooms (owners only for now: catalog.ts `SPEED_ROOM_GAME`)
+  {id: 'speed', title: 'speed.title'},
+  // Slap Stack's rooms (owners only for now: catalog.ts `SLAP_STACK_ROOM_GAME`)
+  {id: 'slap_stack', title: 'slapstack.title'},
+  // Gate Rush's rooms (owners only for now: catalog.ts `GATE_RUSH_ROOM_GAME`)
+  {id: 'gate_rush', title: 'gateRush.title'},
+  // Canasta's and Buraco's rooms (owners only for now: catalog.ts `CANASTA_ROOM_GAME`, `BURACO_ROOM_GAME`)
+  {id: 'canasta', title: 'canasta.title'},
+  {id: 'buraco', title: 'buraco.title'},
   {id: 'backgammon', title: 'backgammon.title'},
 ] as const satisfies ReadonlyArray<{id: string, title: TranslationKey}>;
 

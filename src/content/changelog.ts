@@ -28,6 +28,21 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-12-11',
+    title: 'Telegram game rooms, community linking, and NotSoSpace tags',
+    items: [
+      {kind: 'new', text: 'On Telegram, use `/rooms` to browse games or join an invite. Use `/tag list` to browse community tags in a group or personal tags in a private chat.'},
+      {kind: 'new', text: 'Use `/merge` in a Telegram group to open the dashboard. The group owner can request a link to a Discord community, and its owner can review and approve the merge.'},
+      {kind: 'new', text: '**TagScript:** use `{notsospace.user.name}`, `{notsospace.user.handle}`, and `{notsospace.user.url}` for profile details. User and community IDs, community names, and public community links are available too.'},
+      {kind: 'new', text: 'Game rooms support chat, quick phrases, and sticker reactions. Choose what appears during play in Settings. Community admins can turn chat and reactions off for their rooms.'},
+      {kind: 'new', text: 'Manage sign-in methods, blocked players, leaderboard visibility, room invitations, and billing from your NotSoSpace account page.'},
+      {kind: 'improved', text: 'Back in the Discord Activity remembers where you opened a game room or Studio session.'},
+      {kind: 'fixed', text: 'Fixed large downloads failing during Discord reply delivery and song identification failing when a result has no artist.'},
+      {kind: 'fixed', text: 'Trimming after background removal now follows visible pixels and leaves a small margin around the subject.'},
+      {kind: 'fixed', text: 'GIF exports preserve frame timing when only part of an animation is loaded. Video downloads can also keep the original tracks if a compatibility conversion fails.'},
+    ],
+  },
+  {
     date: '2026-12-08',
     title: '31 new NotSoGames, Studio Editor template previews & render counts, and command fan videos',
     items: [

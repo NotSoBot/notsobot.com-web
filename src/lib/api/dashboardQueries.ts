@@ -1545,9 +1545,9 @@ export function useCommunityJoinCandidatesQuery(communityId: string, enabled = t
   });
 }
 
-export function usePreviewCommunityJoinMutation(communityId: string) {
+export function usePreviewCommunityJoinMutation(communityId: string, scope: GuildScope = 'me') {
   return useMutation({
-    mutationFn: (otherCommunityId: string) => api.previewCommunityJoin(communityId, otherCommunityId),
+    mutationFn: (otherCommunityId: string) => api.previewCommunityJoin(communityId, otherCommunityId, scope),
   });
 }
 
@@ -1561,16 +1561,24 @@ function useRefreshCommunities() {
   ]);
 }
 
-export function useConfirmCommunityJoinMutation(communityId: string) {
+export function useConfirmCommunityJoinMutation(communityId: string, scope: GuildScope = 'me') {
   const { token } = useAuth();
   const queryClient = useQueryClient();
   const refresh = useRefreshCommunities();
   return useMutation({
-    mutationFn: ({ token: joinToken, settingsFrom }: {token: string, settingsFrom: string}) => {
+    mutationFn: async ({ token: joinToken, settingsFrom }: {token: string, settingsFrom: string}) => {
+      if (scope === 'admin') {
+        const ids = await api.confirmAdminCommunityJoin(communityId, joinToken, settingsFrom);
+        return {...ids, community: null};
+      }
       return api.confirmCommunityJoin(communityId, joinToken, settingsFrom);
     },
     onSuccess: async (data) => {
-      queryClient.setQueryData(queryKeys.meGuild(token, data.survivor_id), data.community);
+      if (data.community) {
+        queryClient.setQueryData(queryKeys.meGuild(token, data.survivor_id), data.community);
+      } else {
+        await queryClient.invalidateQueries({queryKey: [...queryKeys.admin(token), 'guilds']});
+      }
       queryClient.removeQueries({queryKey: queryKeys.meGuild(token, data.loser_id)});
       await refresh();
     },

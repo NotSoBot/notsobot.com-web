@@ -35,6 +35,27 @@ describe('TagScript helpers', () => {
 });
 
 describe('runTagScript', () => {
+  it('keeps shared identity separate from messaging-platform IDs', async () => {
+    const script = '{notsospace.user.id}|{notsospace.community.id}|{userid}|{guildid}';
+    const result = await runTagScript(script, {context: {platform: 'telegram', notsoUserId: '901', notsoCommunityId: '902'}});
+    expect(result.text).toBe('901|902|439205512425504771|560595518129045504');
+    const dm = await runTagScript('{or:{notsospace.community.id}|personal}|{guildid}|{notsospace.community.name}|{notsospace.community.url}', {context: {server: {
+      id: '42', name: 'DM', memberCount: 2, isDm: true,
+    }}});
+    expect(dm.text).toBe('personal|0||');
+  });
+
+  it('uses public Space links, optional handles and shared names', async () => {
+    const script = [
+      '{notsospace.user.name}', '{notsospace.user.handle}', '{notsospace.user.url}',
+      '{notsospace.community.name}', '{notsospace.community.url}',
+    ].join('|');
+    const context = {notsoUserName: 'Sky', notsoUserHandle: 'sky', notsoUserId: '97', notsoCommunityName: 'Club', notsoCommunityId: '98'};
+    expect((await runTagScript(script, {context})).text).toBe('Sky|sky|https://notso.space/@sky|Club|https://notso.space/s/98');
+    expect((await runTagScript(script, {context: {...context, notsoUserHandle: ''}})).text).toContain('|https://notso.space/u/97|');
+    expect((await runTagScript(script, {context: {...context, notsoProfileHidden: true, notsoCommunityPublic: false}})).text).toBe('Sky|||Club|');
+  });
+
   it('evaluates nested functions, case-insensitive names, and passthrough unknown functions', async () => {
     const res = await runTagScript('{UPPER:{user}} {notafn:hi} {unclosed');
     expect(res.text).toBe('CAKE {notafn:hi} {unclosed');

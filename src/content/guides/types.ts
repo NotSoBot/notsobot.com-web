@@ -37,7 +37,7 @@ export type UpcomingGuideSlug = typeof UPCOMING_GUIDE_SLUGS[number];
 // a guide's section ids, the same in every language: they're the sections' anchors (`/guides/flag-guesser#scoring`)
 // and what the Activity's sheet can open a guide on
 export interface GuideSectionIds {
-  'flag-guesser': 'starting' | 'solo' | 'rooms' | 'host' | 'settings' | 'scoring' | 'hints' | 'watching' | 'invites' | 'chat' | 'keys',
+  'flag-guesser': 'starting' | 'solo' | 'rooms' | 'room-chat' | 'host' | 'settings' | 'scoring' | 'hints' | 'watching' | 'invites' | 'chat' | 'keys',
   'letter-trail': 'starting' | 'playing' | 'scoring' | 'only-you' | 'bonus' | 'settings' | 'solo' | 'rooms' | 'keys',
   'drop-four': 'starting' | 'playing' | 'winning' | 'clock' | 'settings' | 'solo' | 'rooms' | 'keys',
   'mancala': 'starting' | 'playing' | 'kalah' | 'oware' | 'relay' | 'mangala' | 'winning' | 'clock' | 'settings' | 'solo' | 'rooms' | 'keys',

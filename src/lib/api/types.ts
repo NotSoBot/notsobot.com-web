@@ -1498,14 +1498,14 @@ export interface VoiceNodeTest {
 
 // `ApplicationFlags` bits on `Application.flags`
 export const ApplicationFlags = {
-  // the bot's own application, only changed in the database
-  NOTSOBOT: 1 << 0,
+  // first-party NotSoBot Discord application
+  NSB_DISCORD: 1 << 0,
   // staff turned it off, its token doesn't work (it doesn't either while the owner has no API access)
   DISABLED: 1 << 1,
   // notsobot.voice, the music node: gets the next track of a server's music queue, only changed in the database
   NOTSOMUSIC: 1 << 2,
-  // first-party Telegram bot application, shares internal bot endpoints with NOTSOBOT
-  TELEGRAM: 1 << 3,
+  // first-party Telegram bot application, shares internal bot endpoints with NSB_DISCORD
+  NSB_TELEGRAM: 1 << 3,
 } as const;
 
 // an API application, for calling notsobot.api with `Authorization: Bot <token>`
@@ -1742,6 +1742,15 @@ export interface CommunityJoinCandidate {
   platforms: Array<CommunityPlace>,
 }
 
+export interface CommunityMergeRequest {
+  id: string,
+  source_id: string,
+  target_id: string,
+  source_name: string,
+  target_name: string,
+  expires_at: number,
+}
+
 export interface CommunityJoinCandidates {
   candidates: Array<CommunityJoinCandidate>,
 }
@@ -1862,6 +1871,8 @@ export interface GuildSettings {
   auto_embed_screenshot?: boolean,
   // auto-embeds post the post's text and author above the media too (on by default)
   auto_embed_text: boolean,
+  game_chat: boolean,
+  game_reactions: boolean,
   // seconds of a member's messages the bot's `ban` deletes when the moderator doesn't pick, 0: none
   ban_clean: number,
   // `MediaMemeFonts` key caption/meme/recaption fall back to after a member's own
@@ -2061,6 +2072,8 @@ export interface UserGuildPatch {
   auto_embed_screenshot?: boolean | null,
   // null resets it to on
   auto_embed_text?: boolean | null,
+  game_chat?: boolean,
+  game_reactions?: boolean,
   // seconds (0 to 7 days), null resets it to 1 day
   ban_clean?: number | null,
   // null resets it to 0 (every dm)
@@ -2535,6 +2548,16 @@ export const ContentFlagStatuses = {
 } as const;
 export type ContentFlagStatus = (typeof ContentFlagStatuses)[keyof typeof ContentFlagStatuses];
 
+// these never get a "Show media" button, and the api refuses them too (`admin_get_content_flag_media`)
+const CHILD_SAFETY_CATEGORIES: ReadonlyArray<string> = ['unsafe_child_safety', 'review_child_safety'];
+const CHILD_SAFETY_LABEL = 'child_safety';
+
+export function isChildSafetyFlag(flag: ContentFlag): boolean {
+  return CHILD_SAFETY_CATEGORIES.includes(flag.category ?? '') ||
+    (flag.flagged ?? []).includes(CHILD_SAFETY_LABEL) ||
+    (flag.flagged_for_review ?? []).includes(CHILD_SAFETY_LABEL);
+}
+
 export const ContentFlagCategories = ['unsafe', 'unsafe_child_safety', 'unsafe_nudity', 'review_child_safety', 'review'] as const;
 export const ContentFlagTypes = ['media', 'text'] as const;
 export type ContentFlagType = (typeof ContentFlagTypes)[number];
@@ -2766,6 +2789,7 @@ export const ReportTypes = {
   SERVER: 2,
   MESSAGE: 3,
   TAG: 4,
+  ROOM_CHAT: 5,
 } as const;
 export type ReportType = (typeof ReportTypes)[keyof typeof ReportTypes];
 
@@ -2777,6 +2801,12 @@ export const ReportStatuses = {
 export type ReportStatus = (typeof ReportStatuses)[keyof typeof ReportStatuses];
 
 export interface Report {
+  // Staff only. The copied lines are the room's delivered text or quick phrase, never profile data.
+  chat_evidence?: {
+    room_id: string,
+    message_id: string,
+    messages: Array<{id: string, user_id: string, at: number | string, text?: string, phrase?: string}>,
+  } | null,
   channel_id: string | null,
   community_id?: string | null,
   content: string,

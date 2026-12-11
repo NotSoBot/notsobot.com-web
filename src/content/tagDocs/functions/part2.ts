@@ -854,6 +854,76 @@ export const TAG_DOC_FUNCTIONS_PART2: Array<TagDocFunction> = [
     ],
   },
   {
+    id: 'NOTSOSPACE_USER_ID',
+    names: ['notsospace.user.id'],
+    category: 'meta',
+    summary: 'Outputs the NotSoSpace user ID of the person running the tag. Linked accounts share this ID.',
+    syntax: '{notsospace.user.id}',
+    examples: [
+      {code: '{notsospace.user.id}', result: '900000000000000001'},
+    ],
+  },
+  {
+    id: 'NOTSOSPACE_COMMUNITY_ID',
+    names: ['notsospace.community.id'],
+    category: 'meta',
+    summary: 'Outputs the NotSoSpace community ID. Linked groups share this ID. In a personal DM it outputs nothing.',
+    syntax: '{notsospace.community.id}',
+    examples: [
+      {code: '{notsospace.community.id}', result: '900000000000000002'},
+    ],
+  },
+  {
+    id: 'NOTSOSPACE_USER_NAME',
+    names: ['notsospace.user.name'],
+    category: 'meta',
+    summary: 'Outputs the caller’s NotSoSpace display name, using the same name fallback as their Space profile.',
+    syntax: '{notsospace.user.name}',
+    examples: [
+      {code: '{notsospace.user.name}', result: 'Cake'},
+    ],
+  },
+  {
+    id: 'NOTSOSPACE_USER_HANDLE',
+    names: ['notsospace.user.handle'],
+    category: 'meta',
+    summary: 'Outputs the caller’s public NotSoSpace handle without `@`. Empty if the handle is unset or the profile is hidden.',
+    syntax: '{notsospace.user.handle}',
+    examples: [
+      {code: '{notsospace.user.handle}', result: 'cake'},
+    ],
+  },
+  {
+    id: 'NOTSOSPACE_USER_URL',
+    names: ['notsospace.user.url'],
+    category: 'meta',
+    summary: 'Links to the caller’s public Space profile by handle, or by user ID if no handle is set. Empty if the profile is unavailable.',
+    syntax: '{notsospace.user.url}',
+    examples: [
+      {code: '{notsospace.user.url}', result: 'https://notso.space/@cake'},
+    ],
+  },
+  {
+    id: 'NOTSOSPACE_COMMUNITY_NAME',
+    names: ['notsospace.community.name'],
+    category: 'meta',
+    summary: 'Outputs the shared community’s display name, including its custom name. Empty in a personal DM.',
+    syntax: '{notsospace.community.name}',
+    examples: [
+      {code: '{notsospace.community.name}', result: 'NotSoBot Support'},
+    ],
+  },
+  {
+    id: 'NOTSOSPACE_COMMUNITY_URL',
+    names: ['notsospace.community.url'],
+    category: 'meta',
+    summary: 'Links to the current community’s public Space page. Empty in a personal DM or when the page is unavailable.',
+    syntax: '{notsospace.community.url}',
+    examples: [
+      {code: '{notsospace.community.url}', result: 'https://notso.space/s/900000000000000002'},
+    ],
+  },
+  {
     id: 'PLATFORM',
     names: ['platform'],
     category: 'meta',

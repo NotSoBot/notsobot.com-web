@@ -113,8 +113,6 @@ export const ApiEndpoints = Object.freeze({
   USER_ME_GUILDS: '/users/@me/communities',
   USER_ME_GUILD: (guildId: string) => `/users/@me/communities/${guildId}`,
   USER_ME_COMMUNITY_JOIN_CANDIDATES: (communityId: string) => `/users/@me/communities/${communityId}/join-candidates`,
-  USER_ME_COMMUNITY_JOIN_PREVIEW: (communityId: string) => `/users/@me/communities/${communityId}/join/preview`,
-  USER_ME_COMMUNITY_JOIN_CONFIRM: (communityId: string) => `/users/@me/communities/${communityId}/join/confirm`,
   USER_ME_COMMUNITY_DETACH: (communityId: string, platform: string) => `/users/@me/communities/${communityId}/platforms/${platform}/detach`,
   USER_ME_AUDIO_ASSETS: '/users/@me/audio/assets',
   USER_ME_AUDIO_ASSETS_UPLOAD: '/users/@me/audio/assets/upload',
@@ -243,6 +241,8 @@ export function communityEndpoints(scope: GuildScope, communityId: string) {
   const discordBase = `${base}/discord`;
   return {
     GUILD: base,
+    JOIN_PREVIEW: `${base}/join/preview`,
+    JOIN_CONFIRM: `${base}/join/confirm`,
     ICON: `${base}/icon`,
     PREFIXES: `${discordBase}/prefixes`,
     PREFIXES_DELETE: `${discordBase}/prefixes/delete`,

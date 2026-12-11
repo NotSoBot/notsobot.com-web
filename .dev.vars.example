@@ -1,7 +1,6 @@
-# the worker's secrets. copy to .dev.vars for production and .dev.vars.beta for beta.notsobot.com: `npm run deploy`
-# uploads .dev.vars (`npm run deploy:beta` uploads .dev.vars.beta), and `npm run dev`/`preview`/`preview:worker` read .dev.vars.
+# Copy to .dev.vars for local use and deployment with npm run deploy.
 # not the site's VITE_* settings, those are in .env
 
-# notsobot.com's website id from oasis.notsocompany.com's website settings (beta's own website in .dev.vars.beta),
+# notsobot.com's website id from oasis.notsocompany.com's website settings,
 # empty leaves analytics off
 UMAMI_WEBSITE_ID=

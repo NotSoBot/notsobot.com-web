@@ -1,5 +1,5 @@
-import { Check, ChevronDown, Gamepad2, RotateCcw, Settings, SlidersHorizontal, Volume2 } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { Check, ChevronDown, Gamepad2, LayoutGrid, RotateCcw, Settings, SlidersHorizontal, Volume2 } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ComponentType, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 
 import { currentShell, type ProfileStatus, type ProfileStatusAsk } from '@/activity/shell';
 import { GuideInline } from '@/components/guides/GuideBlocks';
@@ -37,7 +37,7 @@ import { forgetPlayedGames } from './howTo';
 // The Discord profile switch is the shell's (src/activity/shell.ts `profileStatus`, saved on their NotSoBot account):
 // both halves' sheets show the same one.
 
-export type SettingsTabId = 'general' | 'sound' | 'games';
+export type SettingsTabId = 'general' | 'sound' | 'games' | 'controller';
 export type SettingsGameGroupId = 'cards' | 'cup_toss' | 'pool' | 'darts' | 'star_cluster_ball' | 'bowling' | 'cornhole';
 
 const SETTINGS_GAME_BY_SLUG: Readonly<Record<string, SettingsGameGroupId>> = {
@@ -101,10 +101,19 @@ const LANGUAGE_SOURCES = {
   default: 'games.settings.language_default',
 } as const;
 
+// The game host provides controller remapping. The Activity shell uses the same sheet without that panel.
+const controllerPanels = import.meta.glob<ComponentType<{titleId: string}>>('./ControllerSettings.tsx', {
+  eager: true,
+  import: 'ControllerTab',
+});
+const ControllerTab = controllerPanels['./ControllerSettings.tsx'];
+const hasController = Boolean(ControllerTab);
+
 const TAB_ORDER: ReadonlyArray<{id: SettingsTabId, icon: typeof SlidersHorizontal, labelKey: string}> = [
   {id: 'general', icon: SlidersHorizontal, labelKey: 'games.settings.tab_general'},
   {id: 'sound', icon: Volume2, labelKey: 'games.settings.tab_sound'},
-  {id: 'games', icon: Gamepad2, labelKey: 'games.settings.tab_games'},
+  {id: 'games', icon: hasController ? LayoutGrid : Gamepad2, labelKey: 'games.settings.tab_games'},
+  ...(hasController ? [{id: 'controller' as const, icon: Gamepad2, labelKey: 'games.settings.tab_controller'}] : []),
 ];
 
 const BASE_GAME_ORDER: ReadonlyArray<SettingsGameGroupId> = [
@@ -211,10 +220,13 @@ export function ActivitySettings({
 
   return (
     <Modal
-      anchor='top'
+      contained={hasController}
+      anchor={hasController ? 'center' : 'top'}
       labelledBy={titleId}
       onClose={onClose}
-      className='flex h-[min(36rem,calc(100dvh-4.5rem))] max-w-lg flex-col overflow-hidden sm:h-[min(35rem,calc(100dvh-7rem))]'
+      className={hasController
+        ? 'h-[min(calc(100dvh-3rem),54rem)] !max-h-none max-w-lg sm:h-[min(calc(100dvh-4rem),56rem)]'
+        : 'flex h-[min(36rem,calc(100dvh-4.5rem))] max-w-lg flex-col overflow-hidden sm:h-[min(35rem,calc(100dvh-7rem))]'}
     >
       <div className='shrink-0 border-b border-line px-4 pt-4 pb-3 sm:px-6 sm:pt-5 sm:pb-3.5'>
         <header className='flex flex-col gap-0.5 pr-10'>
@@ -228,7 +240,7 @@ export function ActivitySettings({
           role='tablist'
           aria-label={t('games.settings.tabs_label')}
           onKeyDown={onTabKeyDown}
-          className='mt-3 grid grid-cols-3 gap-1 rounded-xl border border-line bg-deep p-1'
+          className={cn('mt-3 grid gap-1 rounded-xl border border-line bg-deep p-1', hasController ? 'grid-cols-2' : 'grid-cols-3')}
         >
           {TAB_ORDER.map((item) => {
             const Icon = item.icon;
@@ -290,6 +302,8 @@ export function ActivitySettings({
             prefs={prefs}
             updatePrefs={updatePrefs}
           />
+        ) : (tab === 'controller' && hasController) ? (
+          <ControllerTab titleId={titleId}/>
         ) : (
           <GamesTabPanel
             titleId={titleId}
@@ -376,6 +390,14 @@ function GeneralTab({
             {(reset) ? <><Check aria-hidden className='size-3.5 shrink-0'/><span>{t('games.settings.reset_done')}</span></> : null}
           </span>
         </div>
+      </section>
+
+      <section aria-labelledby={`${titleId}-social`} className='flex flex-col gap-3.5 rounded-xl border border-line bg-surface p-4'>
+        <h3 id={`${titleId}-social`} className='section-label'>{t('games.settings.room_social')}</h3>
+        <Toggle checked={prefs.showChat} onChange={(showChat) => updatePrefs({showChat})} label={t('games.settings.show_chat')}/>
+        <Toggle checked={prefs.chatPreviews} disabled={!prefs.showChat} onChange={(chatPreviews) => updatePrefs({chatPreviews})} label={t('games.settings.chat_previews')}/>
+        <Toggle checked={prefs.showReactions} onChange={(showReactions) => updatePrefs({showReactions})} label={t('games.settings.show_reactions')}/>
+        <Toggle checked={prefs.reactionSounds} disabled={!prefs.showReactions || !prefs.sound} onChange={(reactionSounds) => updatePrefs({reactionSounds})} label={t('games.settings.reaction_sounds')}/>
       </section>
 
       <section

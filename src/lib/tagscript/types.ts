@@ -39,6 +39,13 @@ export interface SandboxTagContext {
 }
 
 export interface SandboxContext {
+  notsoUserName: string,
+  notsoUserHandle: string,
+  notsoProfileHidden: boolean,
+  notsoCommunityName: string,
+  notsoCommunityPublic: boolean,
+  notsoUserId: string,
+  notsoCommunityId: string,
   platform?: 'discord' | 'telegram',
   prefix: string,
   user: SandboxUserContext,
@@ -181,6 +188,13 @@ export interface SandboxResult {
 }
 
 export const DEFAULT_SANDBOX_CONTEXT: SandboxContext = {
+  notsoUserName: 'Cake',
+  notsoUserHandle: 'cake',
+  notsoProfileHidden: false,
+  notsoCommunityName: 'NotSoBot Support',
+  notsoCommunityPublic: true,
+  notsoUserId: '900000000000000001',
+  notsoCommunityId: '900000000000000002',
   platform: 'discord',
   prefix: '.',
   user: {

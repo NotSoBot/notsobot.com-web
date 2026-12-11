@@ -144,9 +144,9 @@ export function studioStartLaunch(mediaUrl: string | null, surface: string | nul
 
 
 // the mode choice's Edit: the studio half's room list when a room is running right now, otherwise a new edit for
-// everyone (the room list is one press back from it)
+// everyone, with a way straight back to Activity home
 export function studioEditLaunch(hasLobbies: boolean): StudioLaunch {
-  return (hasLobbies) ? {screen: 'lobbies'} : {screen: 'start', mode: 'public'};
+  return (hasLobbies) ? {screen: 'lobbies'} : {screen: 'start', mode: 'public', backTo: 'activity'};
 }
 
 

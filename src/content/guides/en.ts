@@ -102,6 +102,15 @@ export const GUIDES_ENGLISH: GuideBook = {
           ],
         },
         {
+          id: 'room-chat',
+          title: 'Room chat',
+          blocks: [
+            {kind: 'text', text: 'Open **Chat** in the lobby, during a game or on the final scores. Guests can read. Sign in to send a quick phrase or type up to 200 characters. Everyone in the room can read what you send, including spectators.'},
+            {kind: 'text', text: 'Keep it friendly and keep private information out of chat. Typed messages are checked before delivery. Strong language is masked in global rooms. The host can limit sending to players or turn chat off, mute a sender or remove a message.'},
+            {kind: 'text', text: 'Use **Report** on a message to send it to the NotSoBot team with up to 20 nearby messages. The room keeps only its last 50 messages and deletes them when it closes. Copies kept with reports or child-safety flags remain available for review.'},
+          ],
+        },
+        {
           id: 'host',
           title: 'The host and the creator',
           blocks: [

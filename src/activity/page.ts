@@ -99,6 +99,12 @@ export function validateUserSettingsPath(path: string | undefined): string | und
   return path;
 }
 
+function isGamesRoomsPage(value: unknown): boolean {
+  return isRecord(value) && value.screen === 'rooms'
+    && (value.game === undefined || isNonEmptyString(value.game))
+    && (value.backTo === undefined || value.backTo === 'activity');
+}
+
 function isValidGamesSavedPage(value: unknown): value is GamesSavedPage {
   if (!isRecord(value) || typeof value.screen !== 'string') {
     return false;
@@ -107,11 +113,12 @@ function isValidGamesSavedPage(value: unknown): value is GamesSavedPage {
     case 'tab':
       return true;
     case 'rooms':
-      return value.game === undefined || isNonEmptyString(value.game);
+      return isGamesRoomsPage(value);
     case 'room':
       return (
         isNonEmptyString(value.roomId)
         && (value.watch === undefined || typeof value.watch === 'boolean')
+        && (value.backTo === undefined || value.backTo === 'activity' || value.backTo === 'games' || isGamesRoomsPage(value.backTo))
         && (value.game === undefined || isNonEmptyString(value.game))
       );
     case 'carry':
@@ -137,9 +144,9 @@ function isValidStudioSavedPage(value: unknown): value is StudioSavedPage {
     case 'lobbies':
       return true;
     case 'start':
-      return isLobbyMode(value.mode);
+      return isLobbyMode(value.mode) && (value.backTo === undefined || value.backTo === 'activity');
     case 'editor':
-      return isNonEmptyString(value.documentId) && typeof value.solo === 'boolean';
+      return isNonEmptyString(value.documentId) && typeof value.solo === 'boolean' && (value.backTo === undefined || value.backTo === 'activity');
     default:
       return false;
   }
@@ -264,9 +271,9 @@ export function initialGamesPageOf(launch: GamesLaunch): GamesSavedPage {
     case 'play':
       return {screen: 'tab'};
     case 'rooms':
-      return (launch.game) ? {screen: 'rooms', game: launch.game} : {screen: 'rooms'};
+      return {screen: 'rooms', game: launch.game, backTo: launch.backTo};
     case 'room':
-      return {screen: 'room', roomId: launch.roomId};
+      return {screen: 'room', roomId: launch.roomId, backTo: launch.backTo};
     case 'carry':
       return {screen: 'carry', carry: launch.carry};
     case 'solo':
@@ -286,9 +293,9 @@ export function initialStudioPageOf(launch: StudioLaunch): StudioSavedPage {
     case 'lobbies':
       return {screen: 'lobbies'};
     case 'start':
-      return {screen: 'start', mode: launch.mode};
+      return {screen: 'start', mode: launch.mode, backTo: launch.backTo};
     case 'editor':
-      return {screen: 'editor', documentId: launch.documentId, solo: launch.solo};
+      return {screen: 'editor', documentId: launch.documentId, solo: launch.solo, backTo: launch.backTo};
     case 'template':
     case 'media':
       return {screen: 'start', mode: 'public'};

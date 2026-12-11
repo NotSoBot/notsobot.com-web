@@ -422,6 +422,13 @@ function studioLobbies(notice?: string): Phase {
   return {kind: 'studio_frame', launch: (notice) ? {screen: 'lobbies', notice} : {screen: 'lobbies'}};
 }
 
+function joinedStudioRoom(documentId: string, result: EditingResult, from: Phase): Phase {
+  if (result.result !== 'ok') {
+    return studioLobbies(result.message || translate('editor.session.failed'));
+  }
+  return {kind: 'studio_frame', launch: {screen: 'editor', documentId, solo: false, backTo: (from.kind === 'choice') ? 'activity' : undefined}};
+}
+
 // a first screen (./launch) as a phase, with why they're there (an invite that couldn't be opened). `start`: what a new
 // edit was launched on (`studioStartLaunch`)
 function screenPhase(screen: ActivityLaunchScreen, notice?: string, start: StudioLaunch = {screen: 'start', mode: 'public'}): Phase {
@@ -1325,11 +1332,6 @@ function ActivityScreens() {
           }
           return result;
         };
-        // the studio half's launch for an editor room: in it, or its room list saying why not
-        const roomLaunch = (documentId: string, result: EditingResult): Phase => (result.result === 'ok')
-          ? {kind: 'studio_frame', launch: {screen: 'editor', documentId, solo: false}}
-          : studioLobbies(result.message || t('editor.session.failed'));
-
         const mediaUrl = (typeof context.launch?.media_url === 'string') ? context.launch.media_url : null;
         // a template link someone shared in chat (`shareLink`'s custom id), or `/editor template:` (the bot's launch):
         // the studio half fetches it and puts its steps on whatever's picked on the start screen
@@ -1375,7 +1377,7 @@ function ActivityScreens() {
               }
               // into the games half, straight to its room: a password room now lets them in, a watch-only one makes
               // them a watcher
-              return {kind: 'games_frame', launch: {screen: 'room', roomId: target.room_id}};
+              return {kind: 'games_frame', launch: {screen: 'room', roomId: target.room_id, backTo: (from.kind === 'choice') ? 'activity' : undefined}};
             }
             if (target.kind === 'linux') {
               // into the games half's Linux, which joins the host's session: the invite lets them in past joins the
@@ -1386,7 +1388,7 @@ function ActivityScreens() {
               // into the room with the invite first (a password room lets them in with it), then the studio half
               // opens on the edit
               const result = await enterRoom(target.room_id, code, from);
-              return (result) ? roomLaunch(target.room_id, result) : null;
+              return (result) ? joinedStudioRoom(target.room_id, result, from) : null;
             }
             return screenPhase('choice', t('editor.invite.open_failed'));
           } catch (error) {
@@ -1808,7 +1810,7 @@ function ActivityScreens() {
             // the room lists themselves, even with nothing running (each has its own New)
             onRooms={{
               editor: () => setPhase(studioLobbies()),
-              games: () => setPhase({kind: 'games_frame', launch: {screen: 'rooms'}}),
+              games: () => setPhase({kind: 'games_frame', launch: {screen: 'rooms', backTo: 'activity'}}),
             }}
             first={setup.joinedUserId}
             lobbyCount={setup.lobbies.length}
@@ -1821,16 +1823,14 @@ function ActivityScreens() {
                   setPhase({kind: 'fish_frame', launch: {screen: 'room', roomId: target.roomId, invitedOnly: !setup.owner}}, phase);
                   return;
                 }
-                setPhase({kind: 'games_frame', launch: {screen: 'room', roomId: target.roomId}}, phase);
+                setPhase({kind: 'games_frame', launch: {screen: 'room', roomId: target.roomId, backTo: 'activity'}}, phase);
                 return;
               }
               const result = await setup.enterRoom(target.documentId, undefined, phase);
               if (!result) {
                 return;
               }
-              setPhase((result.result === 'ok')
-                ? {kind: 'studio_frame', launch: {screen: 'editor', documentId: target.documentId, solo: false}}
-                : studioLobbies(result.message || t('editor.session.failed')), phase);
+              setPhase(joinedStudioRoom(target.documentId, result, phase), phase);
             }}
             onYourSettings={() => setPhase({kind: 'user_settings'})}
             server={(settingsGuild) ? {guild: settingsGuild, onOpen: () => setPhase({kind: 'server_settings', guildId: settingsGuild.id})} : null}

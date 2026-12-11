@@ -128,6 +128,6 @@ describe('studioStartLaunch', () => {
 describe('studioEditLaunch', () => {
   it('opens the room list when a room is running, a new edit otherwise', () => {
     expect(studioEditLaunch(true)).toEqual({screen: 'lobbies'});
-    expect(studioEditLaunch(false)).toEqual({screen: 'start', mode: 'public'});
+    expect(studioEditLaunch(false)).toEqual({screen: 'start', mode: 'public', backTo: 'activity'});
   });
 });

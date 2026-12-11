@@ -2,8 +2,7 @@ import { useCallback, useState } from 'react';
 
 
 // the settings are split into groups that each sit on their own server page, with their own save bar.
-// Saving one never touches another's edits. `general` is two panels, the server settings and auto-embed, over one draft
-// and one save bar
+// Saving one never touches another's edits. The general settings panels share one draft and one save bar.
 export type SettingsGroup = 'general' | 'ai' | 'moderation' | 'warnings';
 
 

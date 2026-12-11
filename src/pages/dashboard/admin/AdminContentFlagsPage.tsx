@@ -28,6 +28,7 @@ import {
   type ContentFlag,
   type ContentFlagAutoReview,
   ContentFlagAutoReviewFilters,
+  isChildSafetyFlag,
   type ContentFlagMatchCounts,
   type ContentFlagMatches,
   type ContentFlagPatch,
@@ -54,15 +55,15 @@ type Tone = 'warning' | 'danger' | 'neutral' | 'brand' | 'fuchsia';
 // `short` is the action's label in the phone-width action bar, where the buttons share one row
 // `description` is what the status means, shown on hover over its chip
 const REPORTED_DESCRIPTION = 'Reported: staff reported this content outside NotSoBot (like Discord Trust & Safety, or NCMEC for child safety). ' +
-  'It’s only a marker, nothing is sent from here. It counts as confirmed, so matching uploads are auto-confirmed too.';
+  'It’s only a marker, nothing is sent from here. New flags that match a reported case go to staff for individual review.';
 
-const UNSURE_DESCRIPTION = 'Unsure: a reviewer couldn’t decide and left it for someone else. It counts as neither confirmed nor dismissed, ' +
+const UNSURE_DESCRIPTION = 'Unsure: this case needs individual review. It counts as neither confirmed nor dismissed, ' +
   'so matching uploads aren’t auto-confirmed or let through.';
 
 const STATUSES: Array<{value: ContentFlagStatus, label: string, action: string, short: string, tone: Tone, icon: LucideIcon, description: string}> = [
   {value: ContentFlagStatuses.PENDING, label: 'Pending', action: 'Mark pending', short: 'Pending', tone: 'warning', icon: Clock, description: 'Pending: waiting for a staff review.'},
   {value: ContentFlagStatuses.UNSURE, label: 'Unsure', action: 'Mark unsure', short: 'Unsure', tone: 'fuchsia', icon: CircleHelp, description: UNSURE_DESCRIPTION},
-  {value: ContentFlagStatuses.CONFIRMED, label: 'Confirmed', action: 'Confirm', short: 'Confirm', tone: 'danger', icon: Check, description: 'Confirmed: staff agreed the content breaks the rules. Matching uploads are auto-confirmed.'},
+  {value: ContentFlagStatuses.CONFIRMED, label: 'Confirmed', action: 'Confirm', short: 'Confirm', tone: 'danger', icon: Check, description: 'Confirmed: staff agreed the content breaks the rules. Eligible matching uploads can be auto-confirmed.'},
   {value: ContentFlagStatuses.DISMISSED, label: 'Dismissed', action: 'Dismiss', short: 'Dismiss', tone: 'neutral', icon: X, description: 'Dismissed: staff decided it was a false positive.'},
   {value: ContentFlagStatuses.REPORTED, label: 'Reported', action: 'Mark reported', short: 'Report', tone: 'brand', icon: Flag, description: REPORTED_DESCRIPTION},
 ];
@@ -80,7 +81,7 @@ const TYPE_LABELS: Record<ContentFlagType, string> = {media: 'Media', text: 'Tex
 // the "Auto review" filter: `hash` is a flag auto-confirmed from an already confirmed one with the same media (the
 // api's `auto_confirmed`), the rest are the model review's `auto_review`
 const AUTO_REVIEW_OPTIONS = [
-  {value: 'hash', label: 'Hash match (auto-confirmed)'},
+  {value: 'hash', label: 'Hash match'},
   {value: 'applied', label: 'Haiku: applied'},
   {value: 'suggested', label: 'Haiku: suggestion only'},
   {value: 'escalate', label: 'Haiku: escalate'},
@@ -92,16 +93,14 @@ const AUTO_REVIEW_OPTIONS = [
 
 const AUTO_REVIEW_DECISION_TONES: Record<string, 'danger' | 'success' | 'warning'> = {confirm: 'danger', dismiss: 'success', escalate: 'warning'};
 
-// the row and header chip for a flag the model review looked at
-// a flag made from a hash match (`auto_confirmed_from`). One that matched a flag reported to NCMEC isn't confirmed by
-// itself: the api leaves it unsure, for a person to decide whether it needs a report of its own
+// A hash match can identify related content without deciding the new case.
 function hashMatchLabel(flag: ContentFlag): string {
-  return (flag.status === ContentFlagStatuses.UNSURE) ? 'matches a reported flag' : 'auto-confirmed';
+  return (flag.status === ContentFlagStatuses.UNSURE) ? 'hash match for review' : 'auto-confirmed';
 }
 
 function hashMatchTitle(flag: ContentFlag): string {
   if (flag.status === ContentFlagStatuses.UNSURE) {
-    return `Same media as #${flag.auto_confirmed_from}, which was reported to NCMEC. It's blocked, decide whether this upload needs its own report`;
+    return `Hash match to #${flag.auto_confirmed_from}. Review this case individually.`;
   }
   return `Same media as #${flag.auto_confirmed_from}, which was already confirmed`;
 }
@@ -163,7 +162,7 @@ function AcceptSuggestionsBar({ flags }: {flags: Array<ContentFlag>}) {
               {countLabel(acceptable.length, 'flag')} selected on this page: {summary}. You’ll be recorded as the reviewer.
             </p>
             <p className='mt-2 text-sm text-muted'>
-              Pending copies of these suggestions will also change, even outside this page. The total is only known after saving.
+              Eligible pending copies will also change, even outside this page. Child-safety confirmations require individual review. The total is only known after saving.
               There’s no batch Undo.
             </p>
             <div className='mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
@@ -289,16 +288,6 @@ function parseStatus(value: string | null): number | null {
     return null;
   }
   return Number(value);
-}
-
-// these never get a "Show media" button, and the api refuses them too (`admin_get_content_flag_media`)
-const CHILD_SAFETY_CATEGORIES: ReadonlyArray<string> = ['unsafe_child_safety', 'review_child_safety'];
-const CHILD_SAFETY_LABEL = 'child_safety';
-
-function isChildSafetyFlag(flag: ContentFlag): boolean {
-  return CHILD_SAFETY_CATEGORIES.includes(flag.category ?? '') ||
-    (flag.flagged ?? []).includes(CHILD_SAFETY_LABEL) ||
-    (flag.flagged_for_review ?? []).includes(CHILD_SAFETY_LABEL);
 }
 
 // the default reason when warning or blocking someone from one of their flags
@@ -1180,11 +1169,11 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
             <label htmlFor={`flag-notes-${flag.id}`} className='section-label'>Notes</label>
             {(flag.reviewed_at || flag.reviewed_by) ? (
               <p className='text-xs text-subtle'>
-                Reviewed
+                {(flag.auto_confirmed_from) ? 'Matched' : 'Reviewed'}
                 {(flag.reviewed_at) ? <> <ExactDate value={flag.reviewed_at} format={formatDateTime}/></> : null}
                 {/* TODO: have the api send `reviewed_by` as a user object (like `user`) and show a UserCell here instead of the id */}
                 {(flag.reviewed_by) ? (
-                  <> by <Link to={adminUserPath(flag.reviewed_by)} title='Open in users' className='font-mono text-code underline-offset-2 hover:underline'>{flag.reviewed_by}</Link></>
+                  <>{(flag.auto_confirmed_from) ? ' · source reviewer ' : ' by '}<Link to={adminUserPath(flag.reviewed_by)} title='Open in users' className='font-mono text-code underline-offset-2 hover:underline'>{flag.reviewed_by}</Link></>
                 ) : (flag.auto_review?.applied) ? (
                   <> by <span className='font-mono text-code'>{flag.auto_review.model ?? 'Haiku'}</span></>
                 ) : null}
@@ -1882,7 +1871,7 @@ function ReportFlagDialog({ flag, notes, onClose }: {flag: ContentFlag, notes?: 
         <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>Mark flag #{flag.id} reported?</h2>
         <p className='mt-2 text-sm text-muted'>
           For content you’ve reported outside NotSoBot, like to Discord Trust &amp; Safety or to NCMEC for child safety. This only
-          marks the flag, nothing is sent from here. It counts as confirmed, so matching uploads are auto-confirmed too.
+          marks the flag, nothing is sent from here. New flags that match a reported case go to staff for individual review.
         </p>
 
         <div className='mt-3 rounded-md border border-line bg-deep p-3'>

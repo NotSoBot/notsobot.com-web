@@ -3,7 +3,7 @@ import type { LegalDocument } from './legal';
 export const TERMS_OF_SERVICE: LegalDocument = {
   title: "Terms of Service",
   effective: "November 12, 2026",
-  lastUpdated: "December 5, 2026",
+  lastUpdated: "December 11, 2026",
   intro: "Please read these Terms of Service carefully before using NotSoBot. They explain what you can and can't do with the Service, what we store when you use it, and how to reach us. Changed on November 28, 2026: the Service now includes the games website at notsogames.com and Retro, Retro has its own rules for the game files You load, and Section 11 names Our copyright agent and how to send a copyright notice. Changes that limit what You can do take effect on December 28, 2026.",
   sections: [
     {
@@ -80,6 +80,7 @@ export const TERMS_OF_SERVICE: LegalDocument = {
           "Tags: names, content, variables, attached media, usage counts and directory listings for tags You create.",
           "Reminders: reminder text, times, and the channel and message they belong to.",
           "Reports You send with the report command, including the text, the server, channel and message IDs involved, and Our review notes.",
+          "Game room chat: signed-in users can send messages under the same conduct rules as the rest of the Service. We scan typed messages before showing them. Only the last 50 messages are kept in the room, and its chat is deleted when it closes. Our team keeps copies of reported messages with up to 20 nearby messages for context, and keeps blocked text with a child-safety flag, as described in Our Privacy Policy.",
           "Uploaded files: files You ask NotSoBot to host, their file names, sizes, dimensions and a file hash (BLAKE2b).",
           "Media editor: a copy of the file You open in the editor, your edits, the files You add to it as overlays or audio, preview copies, and for the Discord Activity, the Activity, server and channel it was opened in, who launched it, and its rooms' names and a hash of their passwords, templates You save: their names, edits and the files they use, how many times they've been used, and a hash of the password if You lock one, the description and preview of templates You publish to the Template Hub, which templates You've used or reported, invites You make, game rooms with their players' scores and words, and game points.",
           "AI requests: the prompt, including any messages You replied to with the ai command, along with the instructions, model, generated response, any error and token counts.",

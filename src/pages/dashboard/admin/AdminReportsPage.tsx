@@ -14,6 +14,7 @@ import { useToast, type ToastAction } from '@/components/ui/Toast';
 import { Routes } from '@/config';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useSearchParamState, useStepBackFromEmptyPage } from '@/hooks/useSearchParamState';
+import { hasTranslation, useI18n } from '@/i18n';
 import { ReportStatuses, ReportTypes, type Report, type ReportPatch, type ReportStatus, type ReportTranslation } from '@/lib/api';
 import {
   ADMIN_PAGE_SIZE,
@@ -26,7 +27,7 @@ import {
   useTranslateAdminReportMutation,
 } from '@/lib/api/dashboardQueries';
 import { parseQueryBoolean } from '@/lib/queryBoolean';
-import { cn, formatDateTime } from '@/lib/utils';
+import { cn, formatDate, formatDateTime, formatExactDateTime } from '@/lib/utils';
 
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
 import { REPORT_TARGET_LABELS, REPORT_TONE_FILLS, REPORT_TYPES, ROW_EDGE_BAR, type ReportTone, reportJumpUrl, reportTypeInfo } from '../reports/reportLabels';
@@ -181,7 +182,7 @@ export function AdminReportsPage() {
     <>
       <DashboardHeader
         title='Reports'
-        description={<>Bug, user, server, message and tag reports sent with the bot’s report commands, and bug and tag reports from the website (anonymous when logged out), newest first. Search what they wrote, or an id: a bare one matches the report, reporter, target or server; <code className='text-code'>#&lt;id&gt;</code>, <code className='text-code'>user:</code>, <code className='text-code'>target:</code> or <code className='text-code'>server:</code> match only that, with any other text still searched (<code className='text-code'>user:&lt;id&gt; foo</code>).</>}
+        description={<>Reports from the bot’s report commands, the website and game room chat, newest first. Search report text or an id: a bare one matches the report, reporter, target or server; <code className='text-code'>#&lt;id&gt;</code>, <code className='text-code'>user:</code>, <code className='text-code'>target:</code> or <code className='text-code'>server:</code> match only that, with any other text still searched (<code className='text-code'>user:&lt;id&gt; foo</code>).</>}
       />
 
       <div className='mb-4 flex gap-2'>
@@ -350,6 +351,8 @@ function ReportDetails({ report, onFilterReporter, onFilterTarget, navigation, o
   navigation: {previousId: string | null, nextId: string | null, onNavigate: (id: string) => void},
   onDraftChange: (unsent: boolean) => void,
 }) {
+  const { t } = useI18n();
+  const chat = report.chat_evidence;
   const toast = useToast();
   const mutation = usePatchAdminReportMutation();
   const undoAction = useUndoStatusAction();
@@ -431,7 +434,7 @@ function ReportDetails({ report, onFilterReporter, onFilterTarget, navigation, o
   const { user } = report;
   // the target id opens whatever it is: the user, the tag (searched in tags) or the server
   const targetLink = (!report.target_id) ? {} :
-    (report.type === ReportTypes.USER || report.type === ReportTypes.MESSAGE) ? {to: adminUserPath(report.target_id), linkTitle: 'Open this user'} :
+    (report.type === ReportTypes.USER || report.type === ReportTypes.MESSAGE || report.type === ReportTypes.ROOM_CHAT) ? {to: adminUserPath(report.target_id), linkTitle: 'Open this user'} :
     (report.type === ReportTypes.TAG) ? {to: `${Routes.DASHBOARD_ADMIN_TAGS}?q=${report.target_id}`, linkTitle: 'Find this tag in tags'} :
     (report.type === ReportTypes.SERVER) ? {to: adminServerPath(report.target_id), linkTitle: 'Open this server'} :
     {};
@@ -532,7 +535,10 @@ function ReportDetails({ report, onFilterReporter, onFilterTarget, navigation, o
           {/* where the report command was used, or where the reported message is for message reports */}
           <DetailList
             className={DETAIL_LIST_STACKED}
-            items={[
+            items={chat ? [
+              [t('report_chat.room'), <CopyableValue value={chat.room_id} truncate={0}/>],
+              [t('report_chat.reported'), <CopyableValue value={chat.message_id} truncate={0}/>],
+            ] : [
               ['Server', (communityId) ? (
                 <span className='inline-flex flex-wrap items-center gap-x-2.5 gap-y-0.5'>
                   <CopyableValue value={communityId} truncate={0} to={adminServerPath(communityId)} linkTitle='Open this server'/>
@@ -579,7 +585,31 @@ function ReportDetails({ report, onFilterReporter, onFilterTarget, navigation, o
           />
         </div>
 
-        <div className='mt-4'>
+        {chat ? (
+          <section className='mt-4'>
+            <h3 className='section-label'>{t('report_chat.excerpt')}</h3>
+            <ol className='mt-2 divide-y divide-line'>
+              {chat.messages.map((line) => {
+                const author = [report.user, report.target_user].find((user) => user?.id === line.user_id);
+                const phraseKey = `report_chat.phrase.${line.phrase}`;
+                return (
+                  <li key={line.id} className='py-2'>
+                    <div className='flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-subtle'>
+                      {line.id === chat.message_id && <strong className='text-warning-text'>{t('report_chat.reported')}</strong>}
+                      <Link className='text-code hover:underline' to={adminUserPath(line.user_id)} title={line.user_id}>{author?.username ?? line.user_id}</Link>
+                      <span className='tabular-nums' title={formatExactDateTime(line.at)}>
+                        {formatDate(line.at, {hour: 'numeric', minute: '2-digit', second: '2-digit'})}
+                      </span>
+                    </div>
+                    <p className='mt-1 text-sm break-words text-fg' dir='auto'>
+                      {line.text ?? t('report_chat.phrase', {phrase: hasTranslation(phraseKey) ? t(phraseKey) : line.phrase ?? '—'})}
+                    </p>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        ) : <div className='mt-4'>
           <div className='mb-1 flex min-h-8 items-center justify-between gap-2'>
             <h3 className='section-label'>Report</h3>
             <div className='flex items-center gap-1'>
@@ -597,7 +627,7 @@ function ReportDetails({ report, onFilterReporter, onFilterTarget, navigation, o
           {(translation && !translation.translation && translation.translation_language === 'en') ? (
             <p className='mt-2 text-xs text-subtle'>Already in English, no translation needed.</p>
           ) : null}
-        </div>
+        </div>}
 
         {/* like the content flags' translation, but not stored */}
         {(translation?.translation) ? (

@@ -40,7 +40,10 @@ const HOME_GROUPS: ReadonlyArray<HomeGroup> = ['overview', 'discord', 'features'
 export function ServerHome({ guild, onOpen }: {guild: UserGuild, onOpen?: (tab: ServerTab) => void}) {
   const { t } = useI18n();
   const staff = useGuildScope() === 'admin';
-  const moderator = guild.editable.moderation || staff;
+  const places = communityPlaces(guild);
+  // The detail omits Discord's settings when the viewer reaches the community only via Telegram.
+  const hasDiscord = places.some((place) => place.platform === 'discord') && Array.isArray(guild.rules);
+  const moderator = hasDiscord && (guild.editable.moderation || staff);
   const manager = guild.editable.settings || staff;
   // a member without Manage Server or Timeout Members gets the rules and loggers empty, no count for them
   const seesModeration = !isModerationHidden(guild);
@@ -57,10 +60,8 @@ export function ServerHome({ guild, onOpen }: {guild: UserGuild, onOpen?: (tab: 
   const reports = useGuildReportsQuery(guild.id, {awaitingReply: null, page: 0, query: '', queue: false, status: ReportStatuses.OPEN, type: null}, moderator);
 
   const created = guild.created_at ?? notsoSnowflakeTimestamp(guild.id);
-  const places = communityPlaces(guild);
-  const hasDiscord = places.some((place) => place.platform === 'discord');
-  const blockRules = guild.rules.filter((rule) => !rule.value.allow).length;
-  const allowRules = guild.rules.length - blockRules;
+  const blockRules = hasDiscord ? guild.rules.filter((rule) => !rule.value.allow).length : 0;
+  const allowRules = hasDiscord ? guild.rules.length - blockRules : 0;
   const language = LOCALE_CHOICES.find((choice) => choice.value === guild.locale)?.label ?? t('shome.auto');
   const timezone = TIMEZONE_CHOICES.find((choice) => choice.value === guild.timezone)?.label ?? guild.timezone ?? 'UTC';
   // still loading is "…", a count that failed to load is "—" instead of loading forever

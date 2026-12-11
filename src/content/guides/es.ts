@@ -86,6 +86,15 @@ export const GUIDES_SPANISH: GuideBook = {
           ],
         },
         {
+          id: 'room-chat',
+          title: 'Chat de la sala',
+          blocks: [
+            {kind: 'text', text: 'Abre el **chat** en la sala de espera, durante la partida o en los resultados. Como invitado puedes leer. Inicia sesión para enviar una frase rápida o escribir hasta 200 caracteres. Todos en la sala pueden leer lo que envías, incluidos los espectadores.'},
+            {kind: 'text', text: 'Trata bien a los demás y evita compartir datos personales. Los mensajes se revisan antes de mostrarse. En las salas globales se ocultan las palabrotas. El anfitrión puede permitir que solo escriban los jugadores, desactivar el chat, silenciar a alguien o quitar un mensaje.'},
+            {kind: 'text', text: 'Usa **Denunciar** en un mensaje para enviarlo al equipo de NotSoBot junto con un máximo de 20 mensajes anteriores o posteriores. La sala solo guarda los últimos 50 mensajes y los borra al cerrarse. Las copias asociadas a denuncias o alertas de seguridad infantil se conservan para su revisión.'},
+          ],
+        },
+        {
           id: 'host',
           title: 'El anfitrión y quien crea la sala',
           blocks: [

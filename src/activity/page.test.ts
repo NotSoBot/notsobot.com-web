@@ -89,6 +89,9 @@ describe('path validators', () => {
 
 describe('initialGamesPageOf and savedPageOfPhase', () => {
   it('maps GamesLaunch variants to initial GamesSavedPage', () => {
+    for (const launch of [{screen: 'room', roomId: 'r-1', backTo: 'activity'}, {screen: 'rooms', backTo: 'activity'}] as const) {
+      expect(initialGamesPageOf(launch)).toEqual(launch);
+    }
     expect(initialGamesPageOf({screen: 'tab'})).toEqual({screen: 'tab'});
     expect(initialGamesPageOf({screen: 'rooms', game: 'chess', notice: 'gone'})).toEqual({screen: 'rooms', game: 'chess'});
     expect(initialGamesPageOf({screen: 'room', roomId: 'r-1'})).toEqual({screen: 'room', roomId: 'r-1'});
@@ -144,6 +147,13 @@ describe('initialGamesPageOf and savedPageOfPhase', () => {
 
 
 describe('initialStudioPageOf', () => {
+  it('preserves the Activity home destination before the Studio frame reports its page', () => {
+    const room = {screen: 'editor', documentId: 'd', solo: false, backTo: 'activity'} as const;
+    expect(initialStudioPageOf(room)).toEqual(room);
+    const start = {screen: 'start', mode: 'public', backTo: 'activity'} as const;
+    expect(initialStudioPageOf(start)).toEqual(start);
+  });
+
   it('is the screen of each StudioLaunch, never its notice or questions', () => {
     expect(initialStudioPageOf({screen: 'lobbies', notice: 'gone'})).toEqual({screen: 'lobbies'});
     expect(initialStudioPageOf({screen: 'start', mode: 'solo'})).toEqual({screen: 'start', mode: 'solo'});

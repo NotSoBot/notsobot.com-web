@@ -82,6 +82,8 @@ const BUILTIN_FUNCTIONS = new Set([
   'randomonline', 'randonline', 'randomonlineid', 'randonlineid',
   'randomonlinetag', 'randonlinetag', 'randomusertag', 'randusertag',
   'guild', 'server', 'guildcount', 'membercount', 'servercount',
+  'notsospace.user.id', 'notsospace.user.name', 'notsospace.user.handle', 'notsospace.user.url',
+  'notsospace.community.id', 'notsospace.community.name', 'notsospace.community.url',
   'guildid', 'serverid', 'gid', 'sid',
   'channel', 'channelid', 'channelmention',
   'randchannel', 'randchannelid', 'randchannelmention',

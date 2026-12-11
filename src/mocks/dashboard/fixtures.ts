@@ -30,7 +30,7 @@ import type {
 } from '@/lib/api/types';
 import deepfryPreview from '@/assets/logos/effects/deepfry.webp';
 import magikPreview from '@/assets/logos/effects/magik-animated.webp';
-import { DiscordSkus, TagDirectoryCategories, VoiceCloneTypes } from '@/lib/api/types';
+import { DiscordSkus, ReportTypes, TagDirectoryCategories, VoiceCloneTypes } from '@/lib/api/types';
 import { toDate } from '@/lib/utils';
 
 
@@ -222,6 +222,8 @@ export function createGuildSettings(): UserGuild['settings'] {
     auto_embed: [],
     auto_embed_gallery: null,
     auto_embed_members: true,
+    game_chat: true,
+    game_reactions: true,
     auto_embed_screenshot: false,
     auto_embed_text: true,
     ban_clean: 24 * 60 * 60,
@@ -522,7 +524,8 @@ export function createContentFlags(users: Array<AdminUser>): Array<ContentFlag> 
   for (let i = 0; i < 64; i++) {
     const user = users[owners[i % owners.length]];
     const category = CATEGORIES[i % CATEGORIES.length];
-    const status = [0, 0, 1, 2, 0, 3, 2][i % 7];
+    // Case 9048 matches an earlier file with a different category and awaits individual review.
+    const status = (i === 16) ? 4 : [0, 0, 1, 2, 0, 3, 2][i % 7];
     // filtered text (tag outputs, prompts): no media, the text lives in `query`
     const text = i % 8 === 5;
     const video = !text && i % 4 === 0;
@@ -530,18 +533,18 @@ export function createContentFlags(users: Array<AdminUser>): Array<ContentFlag> 
     const flagged = [LABELS[i % LABELS.length], ...((i % 3 === 0) ? [LABELS[(i + 2) % LABELS.length]] : [])];
     const created = new Date(Date.now() - i * 5 * 3600000).toISOString();
     // some confirmed ones came in already matching an earlier confirmed flag (the hashes repeat every 16)
-    const autoConfirmed = status === 1 && i >= 16 && i % 2 === 0;
+    const hashMatch = i === 16 || (status === 1 && i >= 16 && i % 2 === 0);
     // tag outputs made by a mediascript: the script is the query, and there's no source url (it loads its own media)
     const mediascript = !text && i % 5 === 4;
     const prompt = !text && !mediascript && i % 3 === 0;
     // the daily haiku review: the newest flags haven't been reviewed yet, mediascript ones have no media to look at
     const needsReview = category.startsWith('review') || i % 9 === 0;
     // auto-confirmed ones are never pending, so never auto reviewed
-    const autoReviewed = i >= 6 && i < 40 && !needsReview && !category.includes('child_safety') && !autoConfirmed;
+    const autoReviewed = i >= 6 && i < 40 && !needsReview && !category.includes('child_safety') && !hashMatch;
     const haikuApplied = autoReviewed && (status === 1 || status === 2) && i % 3 !== 1 && (text || i % 7 !== 3);
     flags.push({
       action: ACTIONS[i % ACTIONS.length],
-      auto_confirmed_from: (autoConfirmed) ? String(9000 + 64 - (i - 16)) : null,
+      auto_confirmed_from: (hashMatch) ? String(9000 + 64 - (i - 16)) : null,
       // mediascript flags would fail the same way (no source url), but the mock's are all flagged for human review
       auto_review: (!autoReviewed) ? null : (!text && i % 7 === 3) ? {
         applied: false,
@@ -801,6 +804,22 @@ export function createReports(users: Array<AdminUser>): Array<Report> {
       target_user: (type === 1 || type === 3) && i % 9 !== 0 ? reportUser(users[[4, 12, 4, 21][Math.floor(i / 6) % 4]]) : null,
     });
   }
+  const roomId = 'table-24';
+  const author = reportUser(users[4]);
+  const reporter = reportUser(users[1]);
+  const now = Date.now();
+  reports.unshift({
+    ...reports[0], id: '7038', type: ReportTypes.ROOM_CHAT, channel_id: null, guild_id: null, message_id: null,
+    user: reporter, target_user: author, target_id: author.id, content: `Game room chat · ${roomId} · message m2`,
+    chat_evidence: {
+      room_id: roomId, message_id: 'm2',
+      messages: [
+        {id: 'm1', at: now - 16000, user_id: reporter.id, phrase: 'good_luck'},
+        {id: 'm2', at: now - 12000, user_id: author.id, text: 'Leave the table. I already told you twice.'},
+        {id: 'm3', at: now - 8000, user_id: reporter.id, text: 'I just joined to play.'},
+      ],
+    },
+  });
   return reports;
 }
 

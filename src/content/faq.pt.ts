@@ -26,6 +26,10 @@ export const FAQ_PORTUGUESE: FaqTranslation = {
       question: 'Como uso um comando?',
       answer: 'Tem três jeitos:\n\n- Use os comandos de barra digitando `/` e escolhendo um\n- Mencione o bot, como `@NotSoBot magik`\n- Digite o prefixo e o nome do comando, como `.magik` (o prefixo padrão é `.`). Os comandos com prefixo acabam em 1º de janeiro de 2027, porque o Discord exige que bots usem comandos de barra; os outros dois jeitos continuam funcionando\n\nA [lista de comandos](/commands) mostra todos os comandos, como usá-los e exemplos.',
     },
+    'telegram-commands': {
+      question: 'Quais comandos posso usar para salas e comunidades no Telegram?',
+      answer: 'Use `/rooms` para procurar salas de jogo ou entrar com um convite, e `/tag list` para ver as tags do grupo ou suas tags pessoais em um chat privado. Use `/merge` no grupo para abrir o painel. Quem é dono do grupo do Telegram envia o pedido e quem é dono da comunidade do Discord o analisa.',
+    },
     'not-responding': {
       question: 'O bot não responde aos meus comandos. O que houve?',
       answer: 'Normalmente é uma destas coisas:\n\n- **Faltam permissões.** O NotSoBot precisa de Ver canal, Enviar mensagens, Inserir links, Anexar arquivos e Ver histórico de mensagens nesse canal. Use `/help-permissions-check` para ver o que falta.\n- **Outro prefixo.** O servidor pode ter definido um prefixo personalizado, que substitui o `.`. Mencione o bot (`@NotSoBot prefixes`) para ver quais estão ativos.\n- **O canal, seu cargo ou o comando estão restritos.** Os administradores podem limitar onde e quem usa o bot (veja [Configurar o servidor](#section-server)).',

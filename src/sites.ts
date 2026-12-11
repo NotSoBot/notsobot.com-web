@@ -28,13 +28,13 @@ const SITE_URLS: Readonly<Record<SiteId, string>> = Object.freeze({
   [SiteIds.SPACE]: SPACE_SITE_URL,
 });
 
-// the hosts that get each site. `beta.` is the beta script's (wrangler.jsonc's env.beta)
+// the production hosts for each site
 export const SITE_HOSTS: Readonly<Record<SiteId, ReadonlyArray<string>>> = Object.freeze({
-  [SiteIds.NOTSOBOT]: ['notsobot.com', 'www.notsobot.com', 'beta.notsobot.com'],
-  [SiteIds.GAMES]: ['notsogames.com', 'www.notsogames.com', 'beta.notsogames.com'],
-  [SiteIds.STUDIO]: ['notsostudio.com', 'www.notsostudio.com', 'beta.notsostudio.com'],
-  [SiteIds.FISH]: ['notsofish.com', 'www.notsofish.com', 'beta.notsofish.com'],
-  [SiteIds.SPACE]: ['notsospace.com', 'www.notsospace.com', 'beta.notsospace.com'],
+  [SiteIds.NOTSOBOT]: ['notsobot.com', 'www.notsobot.com'],
+  [SiteIds.GAMES]: ['notsogames.com', 'www.notsogames.com'],
+  [SiteIds.STUDIO]: ['notsostudio.com', 'www.notsostudio.com'],
+  [SiteIds.FISH]: ['notsofish.com', 'www.notsofish.com'],
+  [SiteIds.SPACE]: ['notsospace.com', 'www.notsospace.com'],
 });
 
 // `vite dev` and `vite preview` keep the request's own host: `localhost` is notsobot.com, `games.localhost` is
@@ -108,7 +108,7 @@ export function siteForHost(hostname: string): HostSite | null {
 
 
 // The other site's origin for a page on one of them, in the same environment: production's for production's
-// (www. too), beta's for beta's, the other repo's dev server for a dev server (`LOCAL_SITE_PORTS`, the same port when
+// (www. too), the other repo's dev server for a dev server (`LOCAL_SITE_PORTS`, the same port when
 // it's the same site). Null for an origin that's none of the sites': nothing links or hands a sign-in anywhere else.
 // This is the handoff's whole allowlist, the target is never read from a url
 export function counterpartOrigin(origin: string, target: SiteId): string | null {
@@ -133,9 +133,7 @@ export function counterpartOrigin(origin: string, target: SiteId): string | null
   if (url.protocol !== 'https:' || url.port) {
     return null;
   }
-  const beta = url.hostname.toLowerCase().startsWith('beta.');
-  const apex = new URL(SITE_URLS[target]).hostname;
-  return `https://${(beta) ? `beta.${apex}` : apex}`;
+  return SITE_URLS[target];
 }
 
 
@@ -158,7 +156,7 @@ export function siteOrigin(target: SiteId): string {
 }
 
 // `siteOrigin`, but production's short domain for a link people share (an invite): it redirects to the site with the
-// path kept. Beta and dev servers have no short domain, their links stay on their own origin
+// path kept. Dev servers keep their own origin
 export function shareOrigin(target: SiteId): string {
   const origin = siteOrigin(target);
   return (origin === SITE_URLS[target]) ? SHORT_SITE_URLS[target] : origin;

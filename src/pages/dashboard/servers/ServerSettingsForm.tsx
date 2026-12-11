@@ -58,6 +58,8 @@ function savedValues(guild: UserGuild): Values {
     auto_embed_members: guild.settings.auto_embed_members ?? true,
     auto_embed_screenshot: guild.settings.auto_embed_screenshot ?? false,
     auto_embed_text: guild.settings.auto_embed_text ?? true,
+    game_chat: guild.settings.game_chat,
+    game_reactions: guild.settings.game_reactions,
     locale: guild.locale,
     name: guild.custom_name ?? null,
     timezone: guild.timezone,
@@ -165,7 +167,7 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
   useEffect(() => () => latestOnDirtyChange.current(false), []);
 
   // long panels end off screen, so with unsaved edits the bar follows the bottom of the window. The general group's sits
-  // under its two panels as its own card, so it can follow along both
+  // below the panels as its own card, so it can follow the whole group
   const below = group === 'general' && !staff;
   const footer = (
     <>
@@ -394,6 +396,28 @@ export function ServerSettingsForm({ guild, group, onDirtyChange }: {guild: User
       </Panel>
       {(group === 'general') ? (
         <>
+          <Panel
+            title={t('ssettings.games.title')}
+            description={t('ssettings.games.hint')}
+            readOnly={(editable) ? undefined : readOnlyMessage('settings')}
+          >
+            <div className='space-y-5'>
+              <Toggle
+                label={t('ssettings.games.chat')}
+                buttonClassName='hit-44'
+                checked={values.game_chat}
+                disabled={!editable}
+                onChange={(value) => set('game_chat', value)}
+              />
+              <Toggle
+                label={t('ssettings.games.reactions')}
+                buttonClassName='hit-44'
+                checked={values.game_reactions}
+                disabled={!editable}
+                onChange={(value) => set('game_reactions', value)}
+              />
+            </div>
+          </Panel>
           <Panel
             title={t('ssettings.autoembed.title')}
             description={rich('ssettings.autoembed.hint', {code})}

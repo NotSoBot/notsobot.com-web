@@ -11,7 +11,7 @@ import { ServerSettingsForm } from '../ServerSettingsForm';
 export function ServerSettingsPage() {
   const { t } = useI18n();
   const { guild, setDirty } = useServer();
-  const hasDiscord = communityPlaces(guild).some((place) => place.platform === 'discord');
+  const hasDiscord = communityPlaces(guild).some((place) => place.platform === 'discord') && Array.isArray(guild.prefixes);
   return (
     <>
       <ServerSettingsForm guild={guild} group='general' onDirtyChange={setDirty('general')}/>

@@ -13,6 +13,10 @@ export interface ActivityPrefs {
   lobbyRules: LobbyRulesPref,
   // the dot on a How to play button whose guide they haven't opened
   guideDots: boolean,
+  showChat: boolean,
+  chatPreviews: boolean,
+  showReactions: boolean,
+  reactionSounds: boolean,
   // animations and transitions off, as with the system's reduce motion (which always applies too)
   lessMotion: boolean,
   // the card games' four-colour suits (diamonds blue, clubs green), off by default
@@ -71,7 +75,10 @@ export const MUSIC_VOLUME_DEFAULT = 35;
 
 const STORAGE_KEY = 'nsb.activity.prefs';
 
-export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, voice: true, music: true, musicVolume: MUSIC_VOLUME_DEFAULT, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', cornholeThrowStyle: 'flick', connectionStats: 'high', connectionPingThreshold: CONNECTION_PING_THRESHOLD_DEFAULT, playerColor: null, playerIcon: null};
+export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {
+  showChat: true, chatPreviews: true, showReactions: true, reactionSounds: true,
+  lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, voice: true, music: true, musicVolume: MUSIC_VOLUME_DEFAULT, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', cornholeThrowStyle: 'flick', connectionStats: 'high', connectionPingThreshold: CONNECTION_PING_THRESHOLD_DEFAULT, playerColor: null, playerIcon: null,
+};
 
 const LOBBY_RULES: ReadonlyArray<LobbyRulesPref> = ['until_played', 'always', 'never'];
 const CUP_TOSS_THROWS: ReadonlyArray<CupTossThrowPref> = ['flick', 'pull'];
@@ -105,6 +112,10 @@ function readStored(): ActivityPrefs | null {
   return {
     lobbyRules: (LOBBY_RULES.includes(stored.lobbyRules as LobbyRulesPref)) ? stored.lobbyRules as LobbyRulesPref : DEFAULT_ACTIVITY_PREFS.lobbyRules,
     guideDots: (typeof stored.guideDots === 'boolean') ? stored.guideDots : DEFAULT_ACTIVITY_PREFS.guideDots,
+    showChat: stored.showChat !== false,
+    chatPreviews: stored.chatPreviews !== false,
+    showReactions: stored.showReactions !== false,
+    reactionSounds: stored.reactionSounds !== false,
     lessMotion: (typeof stored.lessMotion === 'boolean') ? stored.lessMotion : DEFAULT_ACTIVITY_PREFS.lessMotion,
     fourColourSuits: (typeof stored.fourColourSuits === 'boolean') ? stored.fourColourSuits : DEFAULT_ACTIVITY_PREFS.fourColourSuits,
     autoDone: (typeof stored.autoDone === 'boolean') ? stored.autoDone : DEFAULT_ACTIVITY_PREFS.autoDone,

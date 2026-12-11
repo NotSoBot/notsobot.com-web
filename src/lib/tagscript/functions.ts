@@ -1,3 +1,4 @@
+import { SHORT_SITE_URLS, SiteIds } from '../../sites';
 import {
   bigIntGenerateBetween,
   countNestedComponents,
@@ -879,6 +880,32 @@ export async function executeTagFunction(
       return {handled: true};
     case 'isdm':
       appendText(state, state.context.server.isDm ? 'true' : 'false');
+      return {handled: true};
+    case 'notsospace.user.id':
+      appendText(state, state.context.notsoUserId);
+      return {handled: true};
+    case 'notsospace.community.id':
+      appendText(state, state.context.server.isDm ? '' : state.context.notsoCommunityId);
+      return {handled: true};
+    case 'notsospace.user.name':
+      appendText(state, state.context.notsoUserName);
+      return {handled: true};
+    case 'notsospace.user.handle':
+      appendText(state, state.context.user.bot || state.context.notsoProfileHidden ? '' : state.context.notsoUserHandle);
+      return {handled: true};
+    case 'notsospace.user.url': {
+      const {notsoUserHandle, notsoUserId, notsoProfileHidden} = state.context;
+      const path = notsoUserHandle ? `/@${notsoUserHandle}` : `/u/${notsoUserId}`;
+      appendText(state, notsoProfileHidden || state.context.user.bot ? '' : SHORT_SITE_URLS[SiteIds.SPACE] + path);
+      return {handled: true};
+    }
+    case 'notsospace.community.name':
+      appendText(state, state.context.server.isDm ? '' : state.context.notsoCommunityName);
+      return {handled: true};
+    case 'notsospace.community.url':
+      if (!state.context.server.isDm && state.context.notsoCommunityPublic) {
+        appendText(state, `${SHORT_SITE_URLS[SiteIds.SPACE]}/s/${state.context.notsoCommunityId}`);
+      }
       return {handled: true};
     case 'platform':
       appendText(state, state.context.platform ?? 'discord');

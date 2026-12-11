@@ -40,9 +40,9 @@ interface Env {
   ASSETS: Fetcher,
   // hostname used for canonical urls, og:url and the sitemap, e.g. "notsobot.com"
   SITE_DOMAIN: string,
-  // "true" lets search engines index the site. anything else (beta) marks every page noindex
+  // "true" lets search engines index the site. anything else marks every page noindex
   ALLOW_INDEXING: string,
-  // from Umami's website settings. a secret from .dev.vars (.dev.vars.beta for beta), uploaded by
+  // from Umami's website settings. a secret from .dev.vars, uploaded by
   // `npm run deploy`. empty or unset leaves analytics off
   UMAMI_WEBSITE_ID?: string,
   // the deployed version, when wrangler.jsonc has a `version_metadata` binding under this name. part of every page's
@@ -543,9 +543,8 @@ const TELEGRAM_OAUTH_ORIGIN = 'https://oauth.telegram.org';
 // only once play is pressed. its poster image is a file of this site's
 const YOUTUBE_EMBED_ORIGIN = 'https://www.youtube-nocookie.com';
 // the api's studio surface (src/config.ts `studioApiBase`): the dashboard's files, fonts and jobs, and the editor's
-// access and effects, fetched from notsostudio.com/api (beta's from beta's). Fetched only, the files themselves load
+// access and effects, fetched from notsostudio.com/api. Fetched only, the files themselves load
 // from cdn.nsb.gg and a font's file and thumbnail come back as blobs
-const STUDIO_API_ORIGINS = [STUDIO_SITE_URL, STUDIO_SITE_URL.replace('https://', 'https://beta.')].join(' ');
 const CONTENT_POLICY = [
   'default-src \'self\'',
   `script-src 'self' 'wasm-unsafe-eval' ${new URL(UMAMI_SCRIPT_URL).origin} ${TURNSTILE_ORIGIN} ${TELEGRAM_SCRIPT_ORIGIN}`,
@@ -553,7 +552,7 @@ const CONTENT_POLICY = [
   'font-src \'self\'',
   'img-src \'self\' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://cdn.nsb.gg',
   'media-src \'self\' blob: https://cdn.nsb.gg https://cdn.discordapp.com https://cdn.opus.rip',
-  `connect-src 'self' ${STUDIO_API_ORIGINS} https://cdn.nsb.gg https://cdn.discordapp.com ${new URL(UMAMI_SCRIPT_URL).origin}`,
+  `connect-src 'self' ${STUDIO_SITE_URL} https://cdn.nsb.gg https://cdn.discordapp.com ${new URL(UMAMI_SCRIPT_URL).origin}`,
   `frame-src ${TURNSTILE_ORIGIN} ${YOUTUBE_EMBED_ORIGIN} ${TELEGRAM_OAUTH_ORIGIN}`,
   'form-action \'self\'',
 ].join('; ');
@@ -896,7 +895,7 @@ async function renderPage(request: Request, env: Env, context: ExecutionContext 
 // The pages that moved to notsostudio.com (domain-split-plan.md decisions 2-4): the media editor and everything under
 // it (its template hub, documents, template links), the MediaScript docs and the media editor's guide, in every
 // language (`/es/editor/...`). Their links are posted where nobody can edit them, so they get a 301 to the same path and
-// query on the studio site in the same environment: production's for production's, beta's for beta's, the studio's dev
+// query on the studio site in the same environment: production's for production's, the studio's dev
 // server for a dev server (src/sites.ts). The fragment is the browser's, a `#ms-caption` stays on the new url
 const MOVED_TO_STUDIO = /^\/(?:editor(?:\/.*)?|docs\/mediascript\/*|guides\/media-editor\/*)$/i;
 
@@ -912,8 +911,8 @@ function studioRedirect(url: URL): ApiRedirect | null {
 const router = new FetchRouter();
 
 // notsobot.com's hosts (src/sites.ts). production's routes catch every subdomain of notsobot.com (wrangler.jsonc),
-// anything not here or in the redirects below matches no route and gets cf-worker-router's 404, like nsb.gg. The beta.
-// host is the beta script's (`CLOUDFLARE_ENV=beta` build), and `wrangler dev` sends requests in as notsobot.com.
+// anything not here or in the redirects below matches no route and gets cf-worker-router's 404, like nsb.gg.
+// `wrangler dev` sends requests in as notsobot.com.
 // `vite dev` and `vite preview` keep the request's own host (`localhost`), the routes never send those to the worker
 // in production. notsogames.com and notso.games are notsogames.com-web's worker's
 for (const host of [...SITE_HOSTS[SiteIds.NOTSOBOT], ...LOCAL_SITE_HOSTS[SiteIds.NOTSOBOT]]) {

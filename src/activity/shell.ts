@@ -34,11 +34,14 @@ export interface PromoLaunchNotice {
   items: ReadonlyArray<string>,
 }
 
+export type GamesRoomsPage = {screen: 'rooms', game?: string, backTo?: 'activity'};
+export type GamesRoomBack = 'activity' | 'games' | GamesRoomsPage;
+
 // a page inside the games half that can be saved and restored across Discord pop-outs / reloads
 export type GamesSavedPage =
   | {screen: 'tab'}
-  | {screen: 'rooms', game?: string}
-  | {screen: 'room', roomId: string, watch?: boolean, game?: string}
+  | GamesRoomsPage
+  | {screen: 'room', roomId: string, watch?: boolean, game?: string, backTo?: GamesRoomBack}
   | {screen: 'carry', carry: {difficulty: 'easy' | 'medium' | 'hard', has_flag: boolean}}
   | {screen: 'linux', sessionId?: string}
   | {screen: 'screen', kind: string};
@@ -48,9 +51,9 @@ export type GamesLaunch =
   // the Games tab
   | {screen: 'tab', promo?: PromoLaunchNotice}
   // a game's room list (`notice`: why they're there, an invite that couldn't be opened)
-  | {screen: 'rooms', game?: string, notice?: string}
+  | (GamesRoomsPage & {notice?: string})
   // a room, from an invite the shell already redeemed (it's the shell's: an editor invite stays there)
-  | {screen: 'room', roomId: string}
+  | {screen: 'room', roomId: string, backTo?: 'activity'}
   // Open in Activity on the in-chat Flag Guesser: offers a room continuing it (`carry` is FlagCarry's)
   | {screen: 'carry', carry: {difficulty: 'easy' | 'medium' | 'hard', has_flag: boolean}}
   // a game played alone, straight in: Play on a game's result the bot posted (`game`: activityLaunch's `SharedGame`).
@@ -69,22 +72,22 @@ export type GamesLaunch =
 export type StudioLobbyMode = 'solo' | 'public' | 'password';
 
 // a page inside the studio half that can be saved and restored across Discord pop-outs / reloads (`reportStudioPage`).
-// Each is also a `StudioLaunch`: the shell hands a saved one back as it is
+// Each is also a `StudioLaunch`. Direct entries from Activity home return there. Other edits return to the room list.
 export type StudioSavedPage =
   | {screen: 'lobbies'}
-  | {screen: 'start', mode: StudioLobbyMode}
-  | {screen: 'editor', documentId: string, solo: boolean};
+  | {screen: 'start', mode: StudioLobbyMode, backTo?: 'activity'}
+  | {screen: 'editor', documentId: string, solo: boolean, backTo?: 'activity'};
 
 // what the studio half opens on, the shell worked it out from the launch (activityLaunch) and hands it over once
 export type StudioLaunch =
   // the editor's room list (`notice`: why they're there: an invite that couldn't be opened, a room they couldn't get into)
   | {screen: 'lobbies', notice?: string}
   // a new edit, for `mode`
-  | {screen: 'start', mode: StudioLobbyMode}
+  | {screen: 'start', mode: StudioLobbyMode, backTo?: 'activity'}
   // an edit. `solo: false` is a room (a lobby): the shell has entered it already when it was an invite or the mode
   // choice's Join; when the socket isn't in it (a restored page), the studio half enters it and lands on the room list
   // with why when that's refused. `fill`: made from a template just now, its questions are asked
-  | {screen: 'editor', documentId: string, solo: boolean, fill?: boolean}
+  | {screen: 'editor', documentId: string, solo: boolean, fill?: boolean, backTo?: 'activity'}
   // a template launched on (a shared template link's `custom_id` `template:<code>`, `/editor template:`): the start screen
   // with its steps on whatever's picked. One that's gone opens the room list, as a launch whose template is gone always did
   | {screen: 'template', code: string}

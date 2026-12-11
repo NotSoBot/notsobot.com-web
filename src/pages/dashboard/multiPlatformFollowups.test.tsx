@@ -15,6 +15,8 @@ import { createCommandUses, createGuilds } from '@/mocks/dashboard/fixtures';
 import { CommandCard } from '@/pages/commands/CommandCards';
 import { buildEntries } from '@/pages/commands/commandMeta';
 import { CommunitySwitcher } from '@/pages/dashboard/servers/CommunitySwitcher';
+import { JoinSuggestion } from '@/pages/dashboard/servers/JoinSuggestion';
+import { ServerHome } from '@/pages/dashboard/servers/ServerHome';
 
 
 let root: Root | null = null;
@@ -41,6 +43,37 @@ describe('Multi-platform dashboard & commands follow-ups', () => {
     container = null;
     document.body.innerHTML = '';
     vi.useRealTimers();
+  });
+
+  it('suggests an owned server with the same platform name and skips unrelated or managed servers', () => {
+    const [discord, , , , telegram] = createGuilds().map((entry) => entry.summary);
+    const name = 'NotSoServer';
+    const group = {...telegram, platforms: [{...telegram.platforms![0], name}]};
+    const server = {...discord, platforms: [{...discord.platforms![0], name: ' NOTSOSERVER '}]};
+    const other = {...discord, id: 'other', name: "Cake's Emojis"};
+    const render = (communities: typeof discord[]) => act(() => root!.render(<JoinSuggestion communities={communities}/>));
+    render([other, {...server, owner: false, can_manage: true}, group]);
+    expect(container!.querySelector('[role="status"]')).toBeNull();
+    render([other, server, group]);
+    expect(container!.textContent).toContain('Is NotSoServer on Telegram the same community as  NOTSOSERVER  on Discord?');
+  });
+
+  it('opens a Telegram community when the API omits Discord collections', () => {
+    const entry = createGuilds()[4];
+    const guild = {...entry.summary, ...entry.detail, premium_server: false, editable: {
+      settings: true, prefixes: false, rules: false, rules_admin: false, loggers: false, music: false, moderation: false, reminders: true, tags: true,
+    }};
+    for (const field of ['rules', 'prefixes', 'loggers']) Reflect.deleteProperty(guild, field);
+    const auth: AuthContextValue = {
+      status: 'anonymous', user: null, token: null, isAuthenticated: false, loggedOut: false,
+      login: vi.fn(), loginWithDiscord: vi.fn(), logout: vi.fn(async () => {}), completeLogin: vi.fn(), retry: vi.fn(),
+    };
+    const client = new QueryClient();
+    const html = renderToStaticMarkup(
+      <QueryClientProvider client={client}><AuthContext.Provider value={auth}><MemoryRouter><ServerHome guild={guild}/></MemoryRouter></AuthContext.Provider></QueryClientProvider>,
+    );
+    expect(html).toContain('Language');
+    expect(html).not.toContain('Block rules');
   });
 
   it('validates negative Telegram chat IDs in IdFilter when signed is enabled', () => {

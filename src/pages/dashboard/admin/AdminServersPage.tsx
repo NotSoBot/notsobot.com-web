@@ -1,7 +1,9 @@
-import { Ban, ChevronRight, Flag, MessageSquareWarning, Server, Tags as TagsIcon, type LucideIcon } from 'lucide-react';
-import { useState } from 'react';
+import { Ban, ChevronRight, Flag, GitMerge, MessageSquareWarning, Server, Tags as TagsIcon, type LucideIcon } from 'lucide-react';
+import { useId, useState } from 'react';
 import { Link } from 'react-router';
 
+import { isOwner, useAuth } from '@/auth';
+import { Modal, ModalBody, ModalFooter, ModalHeader } from '@/components/ui/Modal';
 import { PremiumBadge } from '@/components/ui/PremiumBadge';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Routes } from '@/config';
@@ -11,6 +13,7 @@ import type { AdminGuildSummary, AdminGuildsSortBy } from '@/lib/api';
 import { ADMIN_PAGE_SIZE, errorMessage, useAdminGuildsQuery } from '@/lib/api/dashboardQueries';
 import { cn } from '@/lib/utils';
 
+import { JoinCommunitiesDialog } from '../servers/JoinCommunitiesDialog';
 import { GuildIcon } from '../servers/GuildIcon';
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
 import { AdminServerModal, BotChip } from './AdminServerModal';
@@ -38,6 +41,8 @@ const BOT_FILTERS = [
 
 
 export function AdminServersPage() {
+  const { user } = useAuth();
+  const [ merging, setMerging ] = useState(false);
   const { searchParams, page, update, setPage } = useSearchParamState();
   const sortBy = SORTS.find((sort) => sort.value === searchParams.get('sort'))?.value ?? 'newest';
   const bot = BOT_FILTERS.find((item) => item.value === searchParams.get('bot')) ?? BOT_FILTERS[0];
@@ -76,7 +81,13 @@ export function AdminServersPage() {
       <DashboardHeader
         title='Servers'
         description='Every server NotSoBot knows about: ones it’s in now and ones that saved settings before it left. Open one to manage its settings.'
-      />
+      >
+        {isOwner(user) && (
+          <button type='button' className='btn btn-secondary' onClick={() => setMerging(true)}>
+            <GitMerge aria-hidden className='size-4'/> Merge communities
+          </button>
+        )}
+      </DashboardHeader>
 
       <div className='mb-4 flex gap-2'>
         <SearchInput
@@ -135,8 +146,58 @@ export function AdminServersPage() {
         </>
       )}
 
+      {merging && isOwner(user) && <AdminMergeDialog onClose={() => setMerging(false)} onJoined={open}/>}
       {(serverId) ? <AdminServerModal guildId={serverId} previousId={previousId} nextId={nextId} onNavigate={open} onClose={close}/> : null}
     </>
+  );
+}
+
+
+function AdminMergeDialog({ onClose, onJoined }: {onClose: () => void, onJoined: (id: string) => void}) {
+  const titleId = useId();
+  const formId = useId();
+  const [ discordId, setDiscordId ] = useState('');
+  const [ telegramId, setTelegramId ] = useState('');
+  const [ reviewing, setReviewing ] = useState(false);
+  const validId = /^[1-9]\d{0,18}$/;
+  const valid = validId.test(discordId) && validId.test(telegramId) && discordId !== telegramId;
+
+  if (reviewing) {
+    return (
+      <JoinCommunitiesDialog
+        scope='admin'
+        communityId={discordId}
+        otherCommunityId={telegramId}
+        onBack={() => setReviewing(false)}
+        onClose={onClose}
+        onJoined={onJoined}
+      />
+    );
+  }
+
+  return (
+    <Modal labelledBy={titleId} onClose={onClose} anchor='top' contained className='max-w-lg'>
+      <ModalHeader>
+        <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>Merge communities</h2>
+        <p className='mt-1 text-sm text-muted'>Use the NotSoBot community ID from each server’s admin page.</p>
+      </ModalHeader>
+      <ModalBody>
+        <form id={formId} className='space-y-4' onSubmit={(event) => { event.preventDefault(); if (valid) setReviewing(true); }}>
+          <label className='block text-sm font-medium'>
+            Discord community ID
+            <input className='input mt-1.5 font-mono' inputMode='numeric' value={discordId} onChange={(event) => setDiscordId(event.target.value.trim())}/>
+          </label>
+          <label className='block text-sm font-medium'>
+            Telegram community ID
+            <input className='input mt-1.5 font-mono' inputMode='numeric' value={telegramId} onChange={(event) => setTelegramId(event.target.value.trim())}/>
+          </label>
+        </form>
+      </ModalBody>
+      <ModalFooter className='flex justify-end gap-2'>
+        <button type='button' className='btn btn-secondary' onClick={onClose}>Cancel</button>
+        <button type='submit' form={formId} className='btn btn-primary' disabled={!valid}>Review merge</button>
+      </ModalFooter>
+    </Modal>
   );
 }
 

@@ -668,6 +668,27 @@ export const FUNCTIONS_PORTUGUESE_2: TagDocsTranslation['functions'] = {
       '',
     ],
   },
+  NOTSOSPACE_USER_ID: {
+    summary: 'Retorna o ID de usuário do NotSoSpace de quem executa a tag. Contas vinculadas compartilham esse ID.',
+  },
+  NOTSOSPACE_COMMUNITY_ID: {
+    summary: 'Retorna o ID da comunidade do NotSoSpace. Grupos vinculados compartilham esse ID. Em uma mensagem direta pessoal, retorna uma string vazia.',
+  },
+  NOTSOSPACE_USER_NAME: {
+    summary: 'Retorna o nome de exibição de quem executa a tag, como aparece no perfil do NotSoSpace.',
+  },
+  NOTSOSPACE_USER_HANDLE: {
+    summary: 'Retorna o nome de usuário público do NotSoSpace sem `@`. Se ele não estiver definido ou o perfil estiver oculto, retorna uma string vazia.',
+  },
+  NOTSOSPACE_USER_URL: {
+    summary: 'Retorna o link do perfil público pelo nome de usuário ou, se ele não estiver definido, pelo ID. Se o perfil estiver indisponível, retorna uma string vazia.',
+  },
+  NOTSOSPACE_COMMUNITY_NAME: {
+    summary: 'Retorna o nome de exibição da comunidade compartilhada, inclusive o nome personalizado. Em uma mensagem direta pessoal, retorna uma string vazia.',
+  },
+  NOTSOSPACE_COMMUNITY_URL: {
+    summary: 'Retorna o link da página pública da comunidade atual no Space. Em uma mensagem direta pessoal ou quando a página está indisponível, retorna uma string vazia.',
+  },
   PLATFORM: {
     summary: 'Retorna a plataforma de mensagens em que a tag está sendo executada (`discord` ou `telegram`).',
     results: [

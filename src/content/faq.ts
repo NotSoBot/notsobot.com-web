@@ -56,6 +56,12 @@ export const FAQ_QUESTIONS: Array<FaqQuestion> = [
     answer: 'There are three ways:\n\n- Use slash commands by typing `/` and picking one\n- Mention the bot, like `@NotSoBot magik`\n- Type the prefix and the command name, like `.magik` (the default prefix is `.`). Prefix commands end on January 1, 2027, since Discord requires bots to use slash commands; the other two ways keep working\n\nThe [command list](/commands) shows every command, its usage and examples.',
   },
   {
+    id: 'telegram-commands',
+    section: 'start',
+    question: 'Which commands can I use for Telegram rooms and communities?',
+    answer: 'Use `/rooms` to browse game rooms or join an invite, and `/tag list` to list group tags or your personal tags in a private chat. Use `/merge` in a group to open the dashboard. The Telegram group owner sends the request and the Discord community owner reviews it.',
+  },
+  {
     id: 'not-responding',
     section: 'start',
     question: 'The bot isn\'t responding to my commands. What\'s wrong?',

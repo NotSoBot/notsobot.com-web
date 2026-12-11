@@ -345,7 +345,7 @@ function ReportDetails({ report, navigation, onDraftChange }: {
           <DetailList
             className={DETAIL_LIST_STACKED}
             items={[
-              [t('reports.server'), (report.guild_id) ? (
+              [t('reports.server'), (report.type === ReportTypes.ROOM_CHAT) ? '—' : (report.guild_id) ? (
                 <span className='inline-flex max-w-full flex-wrap items-center gap-x-2'>
                   {(guildName) ? <span className='min-w-0 break-words'>{guildName}</span> : null}
                   <CopyableValue value={report.guild_id} truncate={0}/>

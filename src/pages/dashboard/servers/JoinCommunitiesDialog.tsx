@@ -11,6 +11,7 @@ import { useToast } from '@/components/ui/Toast';
 import { useI18n } from '@/i18n';
 import type { CommunityJoinClashKind, CommunityJoinSummary } from '@/lib/api';
 import { errorMessage, useConfirmCommunityJoinMutation, usePreviewCommunityJoinMutation } from '@/lib/api/dashboardQueries';
+import type { GuildScope } from '@/lib/api/endpoints';
 import { cn, formatNumber } from '@/lib/utils';
 
 import { InlineError } from '../ui';
@@ -25,16 +26,20 @@ const CLASH_KEYS: Record<CommunityJoinClashKind, `join.clash.${CommunityJoinClas
   tag_rename: 'join.clash.tag_rename',
 };
 
-// joins two communities owned by the caller (e.g. a Discord server and a Telegram chat) into one.
+// Reviews both the community-owner and bot-owner merge flows.
 // anchored at the top with fixed header/footer and an inner scrolling body so the primary action never leaves view
 export function JoinCommunitiesDialog({
   communityId,
+  scope = 'me',
   otherCommunityId,
   onJoined,
+  onBack,
   onClose,
 }: {
   communityId: string,
+  scope?: GuildScope,
   otherCommunityId: string,
+  onBack?: () => void,
   onJoined?: (survivorId: string) => void,
   onClose: () => void,
 }) {
@@ -44,8 +49,8 @@ export function JoinCommunitiesDialog({
   const titleId = useId();
   const checkId = useId();
 
-  const previewMutation = usePreviewCommunityJoinMutation(communityId);
-  const confirmMutation = useConfirmCommunityJoinMutation(communityId);
+  const previewMutation = usePreviewCommunityJoinMutation(communityId, scope);
+  const confirmMutation = useConfirmCommunityJoinMutation(communityId, scope);
   const [ settingsFrom, setSettingsFrom ] = useState('');
   const [ acknowledged, setAcknowledged ] = useState(false);
 
@@ -63,14 +68,14 @@ export function JoinCommunitiesDialog({
   const chosenSettingsFrom = settingsFrom || preview?.survivor_id || '';
 
   const submit = () => {
-    if (!data || !acknowledged || confirmMutation.isPending) {
+    if (!data || !preview || !acknowledged || confirmMutation.isPending) {
       return;
     }
     confirmMutation.mutate(
       {settingsFrom: chosenSettingsFrom, token: data.token},
       {
         onSuccess: (res) => {
-          toast(t('join.success_toast', {name: res.community.name}));
+          toast(res.community ? t('join.success_toast', {name: res.community.name}) : 'Communities merged');
           onClose();
           if (onJoined) {
             onJoined(res.survivor_id);
@@ -85,9 +90,9 @@ export function JoinCommunitiesDialog({
   return (
     <Modal
       labelledBy={titleId}
-      onClose={onClose}
+      onClose={() => { if (!confirmMutation.isPending) onClose(); }}
       anchor='top'
-      className='flex max-h-[calc(100dvh-4.5rem)] max-w-2xl flex-col overflow-hidden sm:max-h-[calc(100dvh-7.5rem)]'
+      className='flex h-[min(38rem,calc(100dvh-4.5rem))] max-h-[calc(100dvh-4.5rem)] max-w-2xl flex-col overflow-hidden sm:max-h-[calc(100dvh-7.5rem)]'
     >
       <header className='shrink-0 border-b border-line px-4 pt-5 pb-3 pr-14 sm:px-6'>
         <div className='flex items-center gap-2.5'>
@@ -112,7 +117,7 @@ export function JoinCommunitiesDialog({
               <SummaryCard summary={preview.b} survives={preview.b.id === preview.survivor_id}/>
             </div>
 
-            <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
+            <div className='flex flex-col gap-2 [&_[role=radio]]:min-w-0 [&_[role=radio]]:flex-1'>
               <span className='text-sm font-medium text-fg'>{t('join.settings_from')}</span>
               <Segmented
                 label={t('join.settings_from')}
@@ -121,18 +126,18 @@ export function JoinCommunitiesDialog({
                   {
                     value: preview.a.id,
                     label: (
-                      <span className='inline-flex items-center gap-1.5'>
+                      <span className='inline-flex max-w-full items-center gap-1.5 align-middle'>
                         <PlatformMarkStack platforms={communityPlatforms(preview.a)} ring='ring-deep'/>
-                        <span>{preview.a.name}</span>
+                        <span className='truncate' title={preview.a.name}>{preview.a.name}</span>
                       </span>
                     ),
                   },
                   {
                     value: preview.b.id,
                     label: (
-                      <span className='inline-flex items-center gap-1.5'>
+                      <span className='inline-flex max-w-full items-center gap-1.5 align-middle'>
                         <PlatformMarkStack platforms={communityPlatforms(preview.b)} ring='ring-deep'/>
-                        <span>{preview.b.name}</span>
+                        <span className='truncate' title={preview.b.name}>{preview.b.name}</span>
                       </span>
                     ),
                   },
@@ -175,8 +180,8 @@ export function JoinCommunitiesDialog({
       </div>
 
       <footer className='flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-line bg-bg px-4 py-3 sm:px-6'>
-        <button type='button' onClick={onClose} disabled={confirmMutation.isPending} className='btn btn-secondary btn-sm'>
-          {t('common.cancel')}
+        <button type='button' onClick={onBack ?? onClose} disabled={confirmMutation.isPending} className='btn btn-secondary btn-sm'>
+          {onBack ? 'Back' : t('common.cancel')}
         </button>
         <button
           type='button'

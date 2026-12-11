@@ -2,7 +2,7 @@ import { CircleCheck, Copy, Download, FileText, ShieldAlert } from 'lucide-react
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 import { DialogError } from '@/components/ui/DialogError';
-import { Modal } from '@/components/ui/Modal';
+import { Modal, ModalBody, ModalFooter, ModalHeader } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/Spinner';
 import { useToast } from '@/components/ui/Toast';
 import { ApiRequestError, api, type ContentFlag, type NcmecReportDetail, type NcmecReportSummary } from '@/lib/api';
@@ -315,9 +315,9 @@ export function NcmecReportDialog({ flag, onClose }: {flag: ContentFlag, onClose
   };
 
   return (
-    <Modal labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-xl'>
+    <Modal contained anchor='top' labelledBy={titleId} onClose={() => !pending && onClose()} className='max-w-xl'>
       <form
-        className='p-5 sm:p-6'
+        className='flex min-h-0 flex-col'
         data-state={ncmecFormState({pending, error: report.isError, done})}
         data-setup={setup}
         data-report-status={done?.status}
@@ -328,140 +328,144 @@ export function NcmecReportDialog({ flag, onClose }: {flag: ContentFlag, onClose
           }
         }}
       >
-        <h2 id={titleId} className='flex items-center gap-2 pr-10 text-lg font-semibold text-white'>
-          <ShieldAlert aria-hidden className='size-5 text-danger-text'/>
-          Report flag #{flag.id} to NCMEC?
-        </h2>
+        <ModalHeader>
+          <h2 id={titleId} className='flex items-center gap-2 pr-10 text-lg font-semibold text-white'>
+            <ShieldAlert aria-hidden className='size-5 text-danger-text'/>
+            Report flag #{flag.id} to NCMEC?
+          </h2>
+        </ModalHeader>
 
-        {(setup === 'checking') ? (
-          <p className='mt-3 text-sm text-muted'>Checking NCMEC setup…</p>
-        ) : (setup === 'failed') ? (
-          // not "isn't set up": that's only known once the api says so, and the button says what it'll do by it
-          <DialogError className='mt-3'>
-            Couldn’t check NCMEC setup: {ncmecErrorMessage(status.error)}{' '}
-            <button type='button' className='underline' disabled={status.isFetching} onClick={() => status.refetch()}>Retry</button>
-          </DialogError>
-        ) : (!configured) ? (
-          <div className='mt-3 rounded-md border border-danger/40 bg-danger/15 p-3 text-sm'>
-            <p className='font-semibold text-white'>NCMEC reporting isn’t set up.</p>
-            <p className='mt-1 text-muted'>
-              The api needs {(status.data?.missing ?? []).join(', ') || 'its NCMEC settings'}. Credentials come from NCMEC once
-              Not So LLC is registered as an electronic service provider.
-            </p>
-            <p className='mt-1 text-muted'>
-              Until then this still places the hold{(block) ? ' and the block' : ''}, saves the files, and writes the report out
-              as text for you to file on NCMEC’s website. Nothing is sent.
-            </p>
-          </div>
-        ) : (
-          <div className={cn('mt-3 rounded-md border p-3 text-sm', (production) ? 'border-danger/40 bg-danger/15' : 'border-warning/40 bg-warning/15')}>
-            <p className='font-semibold text-white'>
-              {(production) ? 'Production: this files a real CyberTipline report.' : 'Test environment: NCMEC won’t act on this, and the flag isn’t marked reported.'}
-            </p>
-            <p className='mt-1 text-muted'>Contact on the report: {status.data?.reporter_email}</p>
-            <button type='button' className='btn btn-secondary btn-sm mt-2' disabled={check.isPending} onClick={() => check.mutate()}>
-              {(check.isPending) ? <Spinner className='size-3.5'/> : null}
-              Check connection
-            </button>
-            {(check.data?.check) ? (
-              <p className={cn('mt-1.5 break-words', (check.data.check.ok) ? 'text-success' : 'text-danger-text')}>{check.data.check.description}</p>
-            ) : (check.isError) ? <p className='mt-1.5 text-danger-text'>{ncmecErrorMessage(check.error)}</p> : null}
-          </div>
-        )}
+        <ModalBody>
+          {(setup === 'checking') ? (
+            <p className='mt-3 text-sm text-muted'>Checking NCMEC setup…</p>
+          ) : (setup === 'failed') ? (
+            // not "isn't set up": that's only known once the api says so, and the button says what it'll do by it
+            <DialogError className='mt-3'>
+              Couldn’t check NCMEC setup: {ncmecErrorMessage(status.error)}{' '}
+              <button type='button' className='underline' disabled={status.isFetching} onClick={() => status.refetch()}>Retry</button>
+            </DialogError>
+          ) : (!configured) ? (
+            <div className='mt-3 rounded-md border border-danger/40 bg-danger/15 p-3 text-sm'>
+              <p className='font-semibold text-white'>NCMEC reporting isn’t set up.</p>
+              <p className='mt-1 text-muted'>
+                The api needs {(status.data?.missing ?? []).join(', ') || 'its NCMEC settings'}. Credentials come from NCMEC once
+                Not So LLC is registered as an electronic service provider.
+              </p>
+              <p className='mt-1 text-muted'>
+                Until then this still places the hold{(block) ? ' and the block' : ''}, saves the files, and writes the report out
+                as text for you to file on NCMEC’s website. Nothing is sent.
+              </p>
+            </div>
+          ) : (
+            <div className={cn('mt-3 rounded-md border p-3 text-sm', (production) ? 'border-danger/40 bg-danger/15' : 'border-warning/40 bg-warning/15')}>
+              <p className='font-semibold text-white'>
+                {(production) ? 'Production: this files a real CyberTipline report.' : 'Test environment: NCMEC won’t act on this, and the flag isn’t marked reported.'}
+              </p>
+              <p className='mt-1 text-muted'>Contact on the report: {status.data?.reporter_email}</p>
+              <button type='button' className='btn btn-secondary btn-sm mt-2' disabled={check.isPending} onClick={() => check.mutate()}>
+                {(check.isPending) ? <Spinner className='size-3.5'/> : null}
+                Check connection
+              </button>
+              {(check.data?.check) ? (
+                <p className={cn('mt-1.5 break-words', (check.data.check.ok) ? 'text-success' : 'text-danger-text')}>{check.data.check.description}</p>
+              ) : (check.isError) ? <p className='mt-1.5 text-danger-text'>{ncmecErrorMessage(check.error)}</p> : null}
+            </div>
+          )}
 
-        <div className='mt-3 rounded-md border border-line bg-deep p-3 text-sm'>
-          <UserCell user={user} fallbackId={flag.user_id}/>
-          <ul className='mt-2 list-disc space-y-0.5 pl-5 text-muted'>
-            <li>Their Discord id, username and profile, and the addresses of their own dashboard logins</li>
-            <li>Where it happened: server, channel and message{(flag.command_id) ? `, the ${flag.command_id} command` : ''}{(flag.query) ? ', their prompt or script' : ''}</li>
-            <li>{(flag.frames_kept) ? 'The flagged frames kept for review' : 'No flagged frames: they weren’t kept or have expired'}</li>
-            {(flag.source_url) ? <li>The image they attached, if Discord still serves it</li> : null}
-            {(review?.model) ? (
-              <li>
-                The Anthropic review: {String(review.model)}
-                {(review.batch_id) ? <>, batch <span className='font-mono'>{String(review.batch_id)}</span></> : null}
-                {(review.message_id) ? <>, message <span className='font-mono'>{String(review.message_id)}</span></> : null}
-                {(review.decision) ? `, verdict ${String(review.decision)}` : ''}
-              </li>
-            ) : null}
-          </ul>
-        </div>
+          <div className='mt-3 rounded-md border border-line bg-deep p-3 text-sm'>
+            <UserCell user={user} fallbackId={flag.user_id}/>
+            <ul className='mt-2 list-disc space-y-0.5 pl-5 text-muted'>
+              <li>Their Discord id, username and profile, and the addresses of their own dashboard logins</li>
+              <li>Where it happened: server, channel and message{(flag.command_id) ? `, the ${flag.command_id} command` : ''}{(flag.query) ? ', their prompt or script' : ''}</li>
+              <li>{(flag.frames_kept) ? 'The flagged frames kept for review' : 'No flagged frames: they weren’t kept or have expired'}</li>
+              {(flag.source_url) ? <li>The image they attached, if Discord still serves it</li> : null}
+              {(review?.model) ? (
+                <li>
+                  The Anthropic review: {String(review.model)}
+                  {(review.batch_id) ? <>, batch <span className='font-mono'>{String(review.batch_id)}</span></> : null}
+                  {(review.message_id) ? <>, message <span className='font-mono'>{String(review.message_id)}</span></> : null}
+                  {(review.decision) ? `, verdict ${String(review.decision)}` : ''}
+                </li>
+              ) : null}
+            </ul>
+          </div>
 
-        {(done?.status === 'draft') ? (
-          <div className='mt-4'>
-            <NcmecDraftView report={done}/>
-            <p className='mt-2 text-sm text-muted'>{(user) ? `${user.username} is on legal hold${(block) ? ' and blocked' : ''}.` : ''}</p>
-          </div>
-        ) : (done) ? (
-          <div className='mt-4 rounded-md border border-line p-3'>
-            <NcmecReportLine report={done}/>
-            <p className='mt-1 text-sm text-muted'>{done.files} file(s) attached. {(user) ? `${user.username} is on legal hold${(block) ? ' and blocked' : ''}.` : ''}</p>
-          </div>
-        ) : (
-          <>
+          {(done?.status === 'draft') ? (
             <div className='mt-4'>
-              <label htmlFor={incidentId} className='mb-1.5 block text-sm text-muted'>Incident type</label>
-              <select id={incidentId} className='input' value={incidentType} disabled={pending} onChange={(event) => setIncidentType(event.target.value)}>
-                {(status.data?.incident_types ?? [incidentType]).map((type) => <option key={type} value={type}>{type}</option>)}
-              </select>
+              <NcmecDraftView report={done}/>
+              <p className='mt-2 text-sm text-muted'>{(user) ? `${user.username} is on legal hold${(block) ? ' and blocked' : ''}.` : ''}</p>
             </div>
-
-            <div className='mt-4 space-y-3 rounded-md border border-line p-3'>
-              {(flag.frames_kept) ? (
-                <Check checked={fileViewed} onChange={setFileViewed} disabled={pending} hint='This applies only to retained frames, not the image the user attached.'>
-                  I viewed all of the flagged frames
-                </Check>
-              ) : <p className='text-sm text-muted'>No retained frames to review.</p>}
-              <Check checked={generativeAi} onChange={setGenerativeAi} disabled={pending} hint='Marks the frames as AI generated, as anything from an imagine or edit command is.'>
-                Generated by AI
-              </Check>
-              {(flag.source_url) ? (
-                <Check checked={includeInput} onChange={setIncludeInput} disabled={pending} hint='Fetched again from Discord and attached as supporting material.'>
-                  Attach the image they sent
-                </Check>
-              ) : null}
-              {(user && !user.blocked) ? (
-                <Check checked={block} onChange={setBlock} disabled={pending} hint='Permanent. They get a DM with the reason below, which says nothing about the report.'>
-                  Block {user.username} from NotSoBot
-                </Check>
-              ) : null}
-              {(block && user && !user.blocked) ? <Field label='Block reason (DMed to them)' value={blockReason} onChange={setBlockReason} disabled={pending} max={BLOCK_REASON_MAX}/> : null}
-              <p className='text-xs text-subtle'>They also go on legal hold before anything is sent: nothing of theirs can be deleted, and the frames stop expiring.</p>
+          ) : (done) ? (
+            <div className='mt-4 rounded-md border border-line p-3'>
+              <NcmecReportLine report={done}/>
+              <p className='mt-1 text-sm text-muted'>{done.files} file(s) attached. {(user) ? `${user.username} is on legal hold${(block) ? ' and blocked' : ''}.` : ''}</p>
             </div>
+          ) : (
+            <>
+              <div className='mt-4'>
+                <label htmlFor={incidentId} className='mb-1.5 block text-sm text-muted'>Incident type</label>
+                <select id={incidentId} className='input' value={incidentType} disabled={pending} onChange={(event) => setIncidentType(event.target.value)}>
+                  {(status.data?.incident_types ?? [incidentType]).map((type) => <option key={type} value={type}>{type}</option>)}
+                </select>
+              </div>
 
-            <Field
-              label='Related reports (optional)'
-              value={relatedReports}
-              onChange={setRelatedReports}
-              disabled={pending}
-              max={3000}
-              placeholder='Like another CyberTipline report about the same content, and its reference'
-            />
-            <Field label='Notes for NCMEC (optional)' value={notes} onChange={setNotes} disabled={pending} max={5000} rows={3}/>
-            <Field
-              label='Escalate as high priority (optional)'
-              value={escalate}
-              onChange={setEscalate}
-              disabled={pending}
-              max={3000}
-              placeholder='Only if a child may be in immediate danger: say why'
-            />
+              <div className='mt-4 space-y-3 rounded-md border border-line p-3'>
+                {(flag.frames_kept) ? (
+                  <Check checked={fileViewed} onChange={setFileViewed} disabled={pending} hint='This applies only to retained frames, not the image the user attached.'>
+                    I viewed all of the flagged frames
+                  </Check>
+                ) : <p className='text-sm text-muted'>No retained frames to review.</p>}
+                <Check checked={generativeAi} onChange={setGenerativeAi} disabled={pending} hint='Marks the frames as AI generated, as anything from an imagine or edit command is.'>
+                  Generated by AI
+                </Check>
+                {(flag.source_url) ? (
+                  <Check checked={includeInput} onChange={setIncludeInput} disabled={pending} hint='Fetched again from Discord and attached as supporting material.'>
+                    Attach the image they sent
+                  </Check>
+                ) : null}
+                {(user && !user.blocked) ? (
+                  <Check checked={block} onChange={setBlock} disabled={pending} hint='Permanent. They get a DM with the reason below, which says nothing about the report.'>
+                    Block {user.username} from NotSoBot
+                  </Check>
+                ) : null}
+                {(block && user && !user.blocked) ? <Field label='Block reason (DMed to them)' value={blockReason} onChange={setBlockReason} disabled={pending} max={BLOCK_REASON_MAX}/> : null}
+                <p className='text-xs text-subtle'>They also go on legal hold before anything is sent: nothing of theirs can be deleted, and the frames stop expiring.</p>
+              </div>
 
-            <div className='mt-4 rounded-md border border-danger/40 p-3'>
-              <Check checked={confirmed} onChange={setConfirmed} disabled={pending || !canSubmit}>
-                This is apparent child sexual exploitation and I’m reporting it to NCMEC
-              </Check>
-            </div>
-          </>
-        )}
+              <Field
+                label='Related reports (optional)'
+                value={relatedReports}
+                onChange={setRelatedReports}
+                disabled={pending}
+                max={3000}
+                placeholder='Like another CyberTipline report about the same content, and its reference'
+              />
+              <Field label='Notes for NCMEC (optional)' value={notes} onChange={setNotes} disabled={pending} max={5000} rows={3}/>
+              <Field
+                label='Escalate as high priority (optional)'
+                value={escalate}
+                onChange={setEscalate}
+                disabled={pending}
+                max={3000}
+                placeholder='Only if a child may be in immediate danger: say why'
+              />
 
-        {(report.isError) ? (
-          <DialogError className='mt-4'>
-            {ncmecErrorMessage(report.error)} The hold and block (if chosen) are in place, so you can try again.
-          </DialogError>
-        ) : null}
+              <div className='mt-4 rounded-md border border-danger/40 p-3'>
+                <Check checked={confirmed} onChange={setConfirmed} disabled={pending || !canSubmit}>
+                  This is apparent child sexual exploitation and I’m reporting it to NCMEC
+                </Check>
+              </div>
+            </>
+          )}
 
-        <div className='mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
+          {(report.isError) ? (
+            <DialogError className='mt-4'>
+              {ncmecErrorMessage(report.error)} The hold and block (if chosen) are in place, so you can try again.
+            </DialogError>
+          ) : null}
+        </ModalBody>
+
+        <ModalFooter className='flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
           <button type='button' className='btn btn-secondary' onClick={onClose} disabled={pending}>{(done) ? 'Close' : 'Cancel'}</button>
           {(!done) ? (
             <button type='submit' className='btn btn-danger' disabled={pending || !canSubmit || !confirmed}>
@@ -469,7 +473,7 @@ export function NcmecReportDialog({ flag, onClose }: {flag: ContentFlag, onClose
               {(setup === 'unconfigured') ? 'Hold and draft report' : (setup === 'test') ? 'Send test report' : 'Report to NCMEC'}
             </button>
           ) : null}
-        </div>
+        </ModalFooter>
       </form>
     </Modal>
   );

@@ -20,6 +20,7 @@ import {
   ApiErrorCodes,
   CommandTypes,
   CONTENT_FLAG_TEXT_MIMETYPE,
+  isChildSafetyFlag,
   CreditTransactionTypes,
   TAG_DIRECTORY_ASSET_SIZE_MAX,
   TAG_DIRECTORY_ASSETS_MAX,
@@ -1754,27 +1755,38 @@ route('GET', '/users/@me/communities/(\\d+)/join-candidates', ([ , guildId ]) =>
   };
 });
 
-route('POST', '/users/@me/communities/(\\d+)/join/preview', ([ , guildId ], { body }) => {
-  const entry = findGuild(guildId);
-  const other = joinCandidates(entry).find((item) => item.summary.id === String(body.other_community_id));
-  if (!other) {
-    throw new MockError(400, ApiErrorCodes.UNKNOWN_SERVER, 'These communities can not be joined');
+function joinPair(scope: string, communityId: string, otherId: string) {
+  if (scope === 'admin') requireBotOwner();
+  const entry = scopedGuildRead(scope, communityId);
+  const other = scopedGuildRead(scope, otherId);
+  const first = platformsOf(entry);
+  const second = platformsOf(other);
+  if (entry.detail.blocked || other.detail.blocked || first.length !== 1 || second.length !== 1 || first[0] === second[0]) {
+    throw new MockError(400, ApiErrorCodes.INVALID_FORM_BODY, 'Choose a separate Discord community and Telegram community.');
   }
+  if (scope !== 'admin' && !joinCandidates(entry).includes(other)) {
+    throw new MockError(403, ApiErrorCodes.MISSING_ACCESS, 'Both communities must belong to you.');
+  }
+  return {entry, other};
+}
+
+route('POST', '/(users/@me|admin)/communities/(\\d+)/join/preview', ([ , scope, guildId ], { body }) => {
+  const { entry, other } = joinPair(scope, guildId, String(body.other_community_id));
   // the older one (the smaller id) stays
   const survivor = (BigInt(entry.summary.id) <= BigInt(other.summary.id)) ? entry : other;
   const loser = (survivor === entry) ? other : entry;
   const a = joinSummary(entry);
   const b = joinSummary(other);
   return {
-    token: `mock-join:${entry.summary.id}:${other.summary.id}`,
+    token: `mock-join:${scope}:${entry.summary.id}:${other.summary.id}`,
     preview: {
       a,
       b,
       clashes: [
-        {count: 2, detail: 'rules → rules-2, welcome → welcome-2', kind: 'tag_rename'},
+        {count: 2, detail: 'rules, welcome', kind: 'tag_rename'},
         {count: 1, detail: 'poster', kind: 'font_rename'},
         {count: 1, detail: 'Added by the same person to both, one slot goes back to them', kind: 'premium_slot'},
-        {count: 1, detail: `${a.counts.credits.toLocaleString('en')} + ${b.counts.credits.toLocaleString('en')}`, kind: 'credits_sum'},
+        {count: 1, detail: (a.counts.credits + b.counts.credits).toLocaleString('en'), kind: 'credits_sum'},
       ],
       loser_id: loser.summary.id,
       survivor_id: survivor.summary.id,
@@ -1782,14 +1794,16 @@ route('POST', '/users/@me/communities/(\\d+)/join/preview', ([ , guildId ], { bo
   };
 });
 
-route('POST', '/users/@me/communities/(\\d+)/join/confirm', ([ , guildId ], { body }) => {
-  const entry = findGuild(guildId);
-  const match = /^mock-join:(\d+):(\d+)$/.exec(String(body.token || ''));
-  if (!match || match[1] !== entry.summary.id) {
+route('POST', '/(users/@me|admin)/communities/(\\d+)/join/confirm', ([ , scope, guildId ], { body }) => {
+  const match = /^mock-join:(users\/@me|admin):(\d+):(\d+)$/.exec(String(body.token || ''));
+  if (!match || match[1] !== scope || match[2] !== guildId) {
     throw new MockError(400, ApiErrorCodes.UNKNOWN_SERVER, 'This join expired, start again');
   }
-  const other = findGuild(match[2]);
+  const { entry, other } = joinPair(scope, guildId, match[3]);
   const settingsFrom = String(body.settings_from || '');
+  if (settingsFrom !== entry.summary.id && settingsFrom !== other.summary.id) {
+    throw new MockError(400, ApiErrorCodes.INVALID_FORM_BODY, 'Choose settings from one of the two communities.');
+  }
   const survivor = (BigInt(entry.summary.id) <= BigInt(other.summary.id)) ? entry : other;
   const loser = (survivor === entry) ? other : entry;
   const source = (settingsFrom === loser.summary.id) ? loser : survivor;
@@ -1818,13 +1832,18 @@ route('POST', '/users/@me/communities/(\\d+)/join/confirm', ([ , guildId ], { bo
   }
   survivor.detail.joinable_platforms = [];
 
-  state.guilds.splice(state.guilds.indexOf(loser), 1);
+  if (state.guilds.includes(loser)) {
+    state.guilds.splice(state.guilds.indexOf(loser), 1);
+    if (!state.guilds.includes(survivor)) state.guilds.push(survivor);
+  }
+  state.adminGuilds = state.adminGuilds.filter((item) => item.entry !== loser);
   state.mergedCommunities.set(loser.summary.id, survivor.summary.id);
   const pins = state.settings.dashboard_pinned_communities ?? [];
   const pinned = pins.map((id) => (id === loser.summary.id) ? survivor.summary.id : id);
   state.settings.dashboard_pinned_communities = pinned.filter((id, index) => pinned.indexOf(id) === index);
   state.settings.dashboard_pinned_guilds = state.settings.dashboard_pinned_communities;
-  return {community: guildDetail(survivor.summary.id), loser_id: loser.summary.id, survivor_id: survivor.summary.id};
+  const result = {loser_id: loser.summary.id, survivor_id: survivor.summary.id};
+  return (scope === 'admin') ? result : {...result, community: guildDetail(survivor.summary.id)};
 });
 
 route('POST', '/users/@me/communities/(\\d+)/platforms/(discord|telegram)/detach', ([ , guildId, platform ]) => {
@@ -1937,7 +1956,7 @@ route('PATCH', '/users/@me/communities/(\\d+)', ([ , guildId ], { body }) => {
   if (ADMIN_BYPASS_SETTINGS.some((key) => key in body)) {
     requireEditable(guildId, 'rules_admin');
   }
-  const settingsKeys = ['auto_embed_gallery', 'media_font', 'ml_diffusion_model', 'ml_llm_model', 'ml_llm_personality', 'post_gallery', 'response_display', 'search_provider_images', 'search_provider_web', 'warnings_expire'] as const;
+  const settingsKeys = ['auto_embed_gallery', 'game_chat', 'game_reactions', 'media_font', 'ml_diffusion_model', 'ml_llm_model', 'ml_llm_personality', 'post_gallery', 'response_display', 'search_provider_images', 'search_provider_web', 'warnings_expire'] as const;
   if ('warnings_actions' in body) {
     // the api sorts the ladder, null turns it off
     detail.settings.warnings_actions = [...((body.warnings_actions as UserGuild['settings']['warnings_actions'] | null) || [])].sort((x, y) => x.threshold - y.threshold);
@@ -3033,8 +3052,8 @@ function hexDistance(a: string, b: string): number {
 
 function contentFlagMatches(flag: ContentFlag, sha256: boolean, pdq: boolean): Array<ContentFlag> {
   return state.contentFlags.filter((other) => other.id !== flag.id && (
-    (sha256 && other.sha256 === flag.sha256) ||
-    (pdq && !!flag.pdq && !!other.pdq && other.sha256 !== flag.sha256 && hexDistance(other.pdq, flag.pdq) <= PDQ_MATCH_DISTANCE)
+    (sha256 && !!flag.sha256 && other.sha256 === flag.sha256 && (!isChildSafetyFlag(other) || isChildSafetyFlag(flag))) ||
+    (pdq && !isChildSafetyFlag(other) && !!flag.pdq && !!other.pdq && other.sha256 !== flag.sha256 && hexDistance(other.pdq, flag.pdq) <= PDQ_MATCH_DISTANCE)
   ));
 }
 
@@ -3071,7 +3090,7 @@ route('POST', '/admin/content-flags/(\\d+)/media', ([ , flagId ]) => {
   if (!flag) {
     throw new MockError(404, 10000, 'Unknown Content Flag');
   }
-  if (['unsafe_child_safety', 'review_child_safety'].includes(flag.category ?? '') || (flag.flagged ?? []).includes('child_safety') || (flag.flagged_for_review ?? []).includes('child_safety')) {
+  if (isChildSafetyFlag(flag)) {
     throw new MockError(403, ApiErrorCodes.MISSING_ACCESS, 'Media flagged for child safety can\'t be viewed');
   }
   if (!flag.source_url) {
@@ -3114,7 +3133,7 @@ route('GET', '/admin/content-flags/(\\d+)/frames', ([ , flagId ]) => {
   if (!flag) {
     throw new MockError(404, 10000, 'Unknown Content Flag');
   }
-  if (['unsafe_child_safety', 'review_child_safety'].includes(flag.category ?? '') || (flag.flagged ?? []).includes('child_safety') || (flag.flagged_for_review ?? []).includes('child_safety')) {
+  if (isChildSafetyFlag(flag)) {
     throw new MockError(403, ApiErrorCodes.MISSING_ACCESS, 'Media flagged for child safety can\'t be viewed');
   }
   if (!flag.frames_kept) {
@@ -3317,11 +3336,13 @@ route('POST', '/admin/content-flags/accept-suggestions', (_match, { body }) => {
   const ids = new Set<string>((Array.isArray(body.flag_ids)) ? body.flag_ids.map(String) : []);
   const statuses: Record<string, ContentFlagStatus> = {confirm: 1, dismiss: 2};
   const accepted = state.contentFlags.filter((flag) => ids.has(flag.id) && flag.status === 0 && flag.auto_review &&
-    !flag.auto_review.error && !flag.auto_review.applied && statuses[flag.auto_review.decision ?? '']);
+    !flag.auto_review.error && !flag.auto_review.applied && statuses[flag.auto_review.decision ?? ''] &&
+    (flag.auto_review.decision !== 'confirm' || !isChildSafetyFlag(flag)));
   let count = 0;
   for (const flag of accepted) {
     const status = statuses[flag.auto_review?.decision ?? ''];
-    const copies = state.contentFlags.filter((other) => other.status === 0 && other.auto_review?.propagated_from === flag.id);
+    const copies = state.contentFlags.filter((other) => other.status === 0 && other.auto_review?.propagated_from === flag.id &&
+      (status !== 1 || !isChildSafetyFlag(other)));
     for (const target of [flag, ...copies]) {
       target.status = status;
       target.reviewed_at = new Date().toISOString();
@@ -3634,7 +3655,7 @@ route('PATCH', '/admin/communities/(\\d+)', ([ , guildId ], { body }) => {
     requireBotOwner();
   }
   const { detail } = findAdminGuild(guildId).entry;
-  const settingsKeys = ['auto_embed_gallery', 'media_font', 'ml_diffusion_model', 'ml_llm_model', 'ml_llm_personality', 'post_gallery', 'response_display', 'search_provider_images', 'search_provider_web', 'warnings_expire'] as const;
+  const settingsKeys = ['auto_embed_gallery', 'game_chat', 'game_reactions', 'media_font', 'ml_diffusion_model', 'ml_llm_model', 'ml_llm_personality', 'post_gallery', 'response_display', 'search_provider_images', 'search_provider_web', 'warnings_expire'] as const;
   if ('warnings_actions' in body) {
     // the api sorts the ladder, null turns it off
     detail.settings.warnings_actions = [...((body.warnings_actions as UserGuild['settings']['warnings_actions'] | null) || [])].sort((x, y) => x.threshold - y.threshold);
@@ -4569,7 +4590,7 @@ function reportUnread(report: Report): boolean {
 }
 
 function ownReportPayload(report: Report) {
-  const { notes: _notes, reviewed_by: _reviewedBy, user: _user, ip_hash: _ipHash, ...rest } = report;
+  const { notes: _notes, reviewed_by: _reviewedBy, user: _user, ip_hash: _ipHash, chat_evidence: _chat, ...rest } = report;
   return {...rest, unread: reportUnread(report)};
 }
 

@@ -10,6 +10,7 @@ import type {
   AuthProvidersResponse,
   CommunityDetachResponse,
   CommunityJoinCandidates,
+  CommunityMergeRequest,
   CommunityJoinConfirmResponse,
   CommunityJoinPreviewResponse,
   CommunityPlatform,
@@ -979,12 +980,23 @@ export const api = {
   },
 
   // the caller's other communities that could be joined to this one (they share no platform with it)
+  fetchMergeRequests: (id: string, signal?: AbortSignal) =>
+    apiRequest<{requests: CommunityMergeRequest[]}>(`${ApiEndpoints.USER_ME_GUILD(id)}/join-requests`, {signal}),
+
+  sendMergeRequest: (id: string, otherId: string) =>
+    apiRequest<CommunityMergeRequest>(`${ApiEndpoints.USER_ME_GUILD(id)}/join-requests`, {method: 'POST', body: {other_community_id: otherId}}),
+
+  decideMergeRequest: (id: string, requestId: string, decision: 'approve' | 'decline' | 'withdraw') =>
+    apiRequest<{survivor_id: string | null}>(`${ApiEndpoints.USER_ME_GUILD(id)}/join-requests/decision`, {
+      method: 'POST', body: {request_id: requestId, decision},
+    }),
+
   fetchCommunityJoinCandidates: (communityId: string, signal?: AbortSignal) => {
     return apiRequest<CommunityJoinCandidates>(ApiEndpoints.USER_ME_COMMUNITY_JOIN_CANDIDATES(communityId), {signal});
   },
 
-  previewCommunityJoin: (communityId: string, otherCommunityId: string) => {
-    return apiRequest<CommunityJoinPreviewResponse>(ApiEndpoints.USER_ME_COMMUNITY_JOIN_PREVIEW(communityId), {
+  previewCommunityJoin: (communityId: string, otherCommunityId: string, scope: GuildScope = 'me') => {
+    return apiRequest<CommunityJoinPreviewResponse>(guildEndpoints(scope, communityId).JOIN_PREVIEW, {
       body: {other_community_id: otherCommunityId},
       method: 'POST',
     });
@@ -992,7 +1004,14 @@ export const api = {
 
   // `settingsFrom`: the id of the community whose name, icon and settings the joined one keeps
   confirmCommunityJoin: (communityId: string, token: string, settingsFrom: string) => {
-    return apiRequest<CommunityJoinConfirmResponse>(ApiEndpoints.USER_ME_COMMUNITY_JOIN_CONFIRM(communityId), {
+    return apiRequest<CommunityJoinConfirmResponse>(guildEndpoints('me', communityId).JOIN_CONFIRM, {
+      body: {settings_from: settingsFrom, token},
+      method: 'POST',
+    });
+  },
+
+  confirmAdminCommunityJoin: (communityId: string, token: string, settingsFrom: string) => {
+    return apiRequest<Pick<CommunityJoinConfirmResponse, 'survivor_id' | 'loser_id'>>(guildEndpoints('admin', communityId).JOIN_CONFIRM, {
       body: {settings_from: settingsFrom, token},
       method: 'POST',
     });

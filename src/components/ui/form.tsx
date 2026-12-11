@@ -45,7 +45,7 @@ export function CharCounter({ length, max }: {length: number, max: number}) {
 }
 
 
-export function Toggle({ checked, onChange, label, description, disabled = false, busy = false }: {
+export function Toggle({ checked, onChange, label, description, disabled = false, busy = false, buttonClassName }: {
   checked: boolean,
   onChange: (value: boolean) => void,
   label: ReactNode,
@@ -53,6 +53,7 @@ export function Toggle({ checked, onChange, label, description, disabled = false
   disabled?: boolean,
   // a spinner next to the switch while its change is being saved
   busy?: boolean,
+  buttonClassName?: string,
 }) {
   const id = useId();
   return (
@@ -74,6 +75,7 @@ export function Toggle({ checked, onChange, label, description, disabled = false
           className={cn(
             'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60',
             checked ? 'bg-success' : 'bg-[#72767d]',
+            buttonClassName,
           )}
         >
           <span className={cn('inline-block size-[1.125rem] rounded-full bg-white shadow transition-transform', checked ? 'translate-x-[1.375rem]' : 'translate-x-[0.1875rem]')}/>

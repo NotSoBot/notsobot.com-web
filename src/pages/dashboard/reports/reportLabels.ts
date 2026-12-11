@@ -35,6 +35,7 @@ export const REPORT_TYPES: Array<{value: number, label: string, tone: ReportTone
   {value: ReportTypes.SERVER, get label() { return translate('report_type.server'); }, tone: 'warning' as ReportTone},
   {value: ReportTypes.MESSAGE, get label() { return translate('report_type.message'); }, tone: 'danger' as ReportTone},
   {value: ReportTypes.TAG, get label() { return translate('report_type.tag'); }, tone: 'warning' as ReportTone},
+  {value: ReportTypes.ROOM_CHAT, get label() { return translate('report_type.room_chat'); }, tone: 'danger' as ReportTone},
 ];
 
 // what `target_id` is, by type. Message reports are only for the bot's own responses, they target whoever used the command
@@ -43,6 +44,7 @@ export const REPORT_TARGET_LABELS: Record<number, string> = {
   get [ReportTypes.SERVER]() { return translate('report_target.server'); },
   get [ReportTypes.MESSAGE]() { return translate('report_target.message'); },
   get [ReportTypes.TAG]() { return translate('report_target.tag'); },
+  get [ReportTypes.ROOM_CHAT]() { return translate('report_target.user'); },
 };
 
 export function reportStatusInfo(status: number) {
