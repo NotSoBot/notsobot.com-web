@@ -121,7 +121,7 @@ export function ServerReportsTab() {
         ) : (
           <>
             {(pagination.count > ME_REPORTS_PAGE_SIZE) ? <Pagination {...pagination} className='mt-0 mb-4'/> : null}
-            <ul className={cn('card divide-y divide-line transition-opacity', isPlaceholderData && 'opacity-60')}>
+            <ul className={cn('dashboard-records transition-opacity', isPlaceholderData && 'opacity-60')}>
               {items.map((report) => <ReportRow key={report.id} report={report} onOpen={open}/>)}
             </ul>
             {(pagination.count > ME_REPORTS_PAGE_SIZE) ? <Pagination {...pagination}/> : null}
@@ -357,7 +357,7 @@ function status(report: SentGuildReport): string {
 
 function ListSkeleton() {
   return (
-    <ul aria-hidden className='card divide-y divide-line'>
+    <ul aria-hidden className='dashboard-records'>
       {Array.from({length: 4}, (_, i) => (
         <li key={i} className='grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-4 sm:px-5'>
           <Skeleton className='h-5 w-32'/>

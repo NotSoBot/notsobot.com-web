@@ -29,11 +29,11 @@ export function StatTile({ className, label, value, to, onClick, tone = 'text-wh
   const name = (action) ? `${label}: ${value}, ${action}` : `${label}: ${value}`;
   return (
     <div className={cn('relative rounded-md px-3 py-2', interactive && 'group/stat transition-colors hover:bg-surface-2', className)}>
-      <p className={cn('text-xs text-subtle', tip && 'flex items-center gap-1.5')}>
+      <p className={cn('text-xs font-medium text-muted', tip && 'flex items-center gap-1.5')}>
         {label}
         {(tip) ? <InfoTip text={tip} className='relative z-10'/> : null}
       </p>
-      <p className={cn('mt-0.5 text-sm font-semibold tabular-nums', interactive && 'group-hover/stat:underline', (value === '0') ? 'text-subtle' : tone)}>{value}</p>
+      <p className={cn('mt-0.5 text-xl font-semibold leading-tight break-words tabular-nums', interactive && 'group-hover/stat:underline', (value === '0') ? 'text-subtle' : tone)}>{value}</p>
       {/* after the text, so the label stays the tile's first child for callers styling it */}
       {(onClick) ? (
         <button type='button' aria-label={name} aria-expanded={expanded} title={action} onClick={onClick} className='absolute inset-0 cursor-pointer rounded-md'/>

@@ -169,7 +169,7 @@ export function PremiumPage() {
         </EmptyState>
       ) : (
         <>
-          <ul className='card divide-y divide-line'>
+          <ul className='dashboard-records'>
             {items.map((entitlement) => <EntitlementRow key={entitlement.id} entitlement={entitlement} guildNames={guildNames}/>)}
           </ul>
           {(items.length < (data?.count ?? 0)) ? (
@@ -313,9 +313,9 @@ function CreditBalances({ balance }: {balance: CreditBalance}) {
   const { t } = useI18n();
   const used = (balance.weekly) ? Math.min(100, Math.round(((balance.weekly - balance.weekly_left) / balance.weekly) * 100)) : 0;
   return (
-    <div className={cn('grid gap-4', (balance.weekly) && 'sm:grid-cols-2', (balance.rollover_max) && 'lg:grid-cols-3')}>
+    <div className='grid gap-x-5 divide-y divide-line-strong/60 border-y border-line-strong/60 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] sm:divide-y-0'>
       {(balance.weekly) ? (
-        <div className='rounded-lg bg-surface-2 p-4'>
+        <div className='min-w-0 py-3'>
           <div className='text-sm text-muted'>{t('dcredits.weekly')}</div>
           <div className='mt-1 text-xl font-bold text-white tabular-nums'>
             {t('dcredits.weekly_value', {left: formatNumber(balance.weekly_left), weekly: formatNumber(balance.weekly)})}
@@ -336,7 +336,7 @@ function CreditBalances({ balance }: {balance: CreditBalance}) {
         </div>
       ) : null}
       {(balance.rollover_max) ? (
-        <div className='rounded-lg bg-surface-2 p-4'>
+        <div className='min-w-0 py-3'>
           <div className='text-sm text-muted'>{t('dcredits.rollover')}</div>
           <div className='mt-1 text-xl font-bold text-white tabular-nums'>
             {t('dcredits.weekly_value', {left: formatNumber(balance.rollover_left), weekly: formatNumber(balance.rollover_max)})}
@@ -344,7 +344,7 @@ function CreditBalances({ balance }: {balance: CreditBalance}) {
           <div className='mt-2 text-xs text-subtle'>{t('dcredits.rollover_hint')}</div>
         </div>
       ) : null}
-      <div className='rounded-lg bg-surface-2 p-4'>
+      <div className='min-w-0 py-3'>
         <div className='text-sm text-muted'>{t('dcredits.bought')}</div>
         <div className='mt-1 text-xl font-bold text-white tabular-nums'>{formatNumber(balance.refill_left)}</div>
         <div className='mt-2 text-xs text-subtle'>{t((balance.weekly) ? 'dcredits.bought_hint' : 'dcredits.bought_hint_no_weekly')}</div>
@@ -458,7 +458,7 @@ function EntitlementRow({ entitlement, guildNames }: {entitlement: Entitlement, 
 
 function ListSkeleton() {
   return (
-    <div aria-hidden className='card divide-y divide-line'>
+    <div aria-hidden className='dashboard-records'>
       {Array.from({length: 2}, (_, i) => (
         <div key={i} className='flex items-start gap-3 px-4 py-3'>
           <Skeleton className='size-9 rounded-md'/>

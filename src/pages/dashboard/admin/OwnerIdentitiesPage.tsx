@@ -4,7 +4,7 @@
 // A saved login (for signing in again to export new cookies) and the proxy's password can be revealed, the api writes
 // down every reveal. The proxies themselves are managed on the Proxies page (`OwnerProxiesPage`).
 
-import { ArrowDown, ArrowRightLeft, ArrowUp, EyeOff, Fingerprint, KeyRound, ListPlus, Network, Pause, Pencil, Play, Plus, Power, RefreshCw, RotateCcw, Trash2, Upload, X } from 'lucide-react';
+import { ArrowDown, ArrowRightLeft, ArrowUp, ChevronRight, EyeOff, Fingerprint, KeyRound, ListPlus, Network, Pause, Pencil, Play, Plus, Power, RefreshCw, RotateCcw, Trash2, Upload, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -33,7 +33,7 @@ import {
 import { cn, NO_AUTOFILL } from '@/lib/utils';
 
 import { DashboardHeader, EmptyState, ErrorPanel, Field, InlineError, Skeleton } from '../ui';
-import { Chip, DetailList, ExactDate, FiltersButton, Hint, InfoTip, StatTile } from './adminUi';
+import { AdminFilters, Chip, DetailList, ExactDate, FiltersButton, Hint, InfoTip, StatTile } from './adminUi';
 import { BulkAddIdentitiesDialog } from './BulkAddIdentitiesDialog';
 import { bulkPhase, keysToSend, mergeRuns, sendInChunks, type BulkRun } from './bulkSend';
 import { AuditHistory, LabelChips, ProxyCredentials, ProxyPicker, REVEAL_MS, SecretValue, SortSelect, TwoFactorValue, ago, descending, formatSpan, proxyLabel, serviceTitle, useNow } from './identitiesUi';
@@ -275,7 +275,7 @@ export function OwnerIdentitiesPage() {
     <>
       <DashboardHeader
         title='Identities'
-        description='The accounts the api signs in with and the proxies they’re used through. A proxy can be in any number of services.'
+        description='Accounts and proxies used by the API. A proxy can serve multiple services.'
       >
         <button
           type='button'
@@ -394,16 +394,40 @@ function IdentitiesTab({ data, now, onShowProxies }: {data: AdminIdentities, now
   return (
     // the room the floating selection bar takes, so it never covers the last rows (and nothing moves when it shows)
     <div className='pb-20'>
-      <div className='mb-6 grid gap-4 md:grid-cols-2'>
-        {services.map((item) => (
-          <ServiceCard
-            key={item.service}
-            service={item}
-            selected={service === item.service}
-            // the same card again clears it
-            onSelect={() => update({service: (service === item.service) ? null : item.service})}
-          />
-        ))}
+      <details className='group/services mb-4'>
+        <summary className='flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-line-strong bg-surface px-3 text-sm font-medium text-fg hover:bg-surface-2 [&::-webkit-details-marker]:hidden'>
+          <ChevronRight aria-hidden className='size-4 text-muted group-open/services:rotate-90'/>
+          Service health
+          <span className='ml-auto text-xs text-muted'>{services.length} services</span>
+          {services.some((item) => item.paused_for) && <Chip tone='danger'>Service paused</Chip>}
+        </summary>
+        <div className='mt-3 grid gap-3 md:grid-cols-2'>
+          {services.map((item) => (
+            <ServiceCard
+              key={item.service}
+              service={item}
+              selected={service === item.service}
+              // the same card again clears it
+              onSelect={() => update({service: (service === item.service) ? null : item.service})}
+            />
+          ))}
+        </div>
+      </details>
+
+      <div className='mb-4 flex flex-wrap items-center gap-2'>
+        <button type='button' className='btn btn-secondary btn-sm' onClick={() => setDialog('cookies')} title='Cookie files for many identities at once, like the ones waiting for theirs'>
+          <Upload className='size-4'/>
+          <span>Upload cookies</span>
+          {(pendingCount) ? <span className='rounded bg-warning/10 px-1.5 text-xs text-warning-text tabular-nums'>{pendingCount}</span> : null}
+        </button>
+        <button type='button' className='btn btn-secondary btn-sm' onClick={() => setDialog('logins')} title='Many accounts at once from a pasted list of logins, each on the next free proxy'>
+          <ListPlus className='size-4'/>
+          <span>Add from logins</span>
+        </button>
+        <button type='button' className='btn btn-primary btn-sm' onClick={() => setDialog('add')}>
+          <Plus className='size-4'/>
+          <span>Add identity</span>
+        </button>
       </div>
 
       <div className='mb-4 flex gap-2'>
@@ -415,50 +439,35 @@ function IdentitiesTab({ data, now, onShowProxies }: {data: AdminIdentities, now
           aria-label='Search identities'
         />
         <FiltersButton open={filtersOpen} onToggle={() => setFiltersOpen((value) => !value)} active={activeFilters} controls='identity-filters'/>
-        <button type='button' className='btn btn-secondary shrink-0' onClick={() => setDialog('cookies')} title='Cookie files for many identities at once, like the ones waiting for theirs'>
-          <Upload className='size-4'/>
-          <span className='max-sm:sr-only'>Upload cookies</span>
-          {(pendingCount) ? <span className='rounded bg-warning/10 px-1.5 text-xs text-warning-text tabular-nums'>{pendingCount}</span> : null}
-        </button>
-        <button type='button' className='btn btn-secondary shrink-0' onClick={() => setDialog('logins')} title='Many accounts at once from a pasted list of logins, each on the next free proxy'>
-          <ListPlus className='size-4'/>
-          <span className='max-sm:sr-only'>Add from logins</span>
-        </button>
-        <button type='button' className='btn btn-primary shrink-0' onClick={() => setDialog('add')}>
-          <Plus className='size-4'/>
-          <span className='max-sm:sr-only'>Add identity</span>
-        </button>
       </div>
 
-      <div id='identity-filters' hidden={!filtersOpen} className='card mb-4 p-4'>
-        <div className='flex flex-wrap items-center gap-3'>
-          <label className='flex items-center gap-2 text-sm text-muted'>
-            Service
-            <select className='input w-36' value={service} onChange={(event) => update({service: event.target.value})}>
-              <option value=''>Any</option>
-              {data.services.map((item) => <option key={item.service} value={item.service}>{item.service}</option>)}
-            </select>
-          </label>
-          <label className='flex items-center gap-2 text-sm text-muted'>
-            Status
-            <select className='input w-40' value={status} onChange={(event) => update({status: event.target.value})}>
-              <option value=''>Any</option>
-              {(Object.keys(STATUS_LABELS) as Array<IdentityStatus>).map((value) => <option key={value} value={value}>{STATUS_LABELS[value]}</option>)}
-            </select>
-          </label>
-          {/* what the badges say right now, cooldowns and benches end on their own so the list changes as it's watched */}
-          <label className='flex items-center gap-2 text-sm text-muted'>
-            State
-            <select className='input w-48' value={state} onChange={(event) => update({state: event.target.value})}>
-              <option value=''>Any</option>
-              {STATE_FILTERS.map((item) => (
-                <option key={item.value} value={item.value}>{item.label} ({(stateCounts.get(item.value) ?? 0).toLocaleString()})</option>
-              ))}
-            </select>
-          </label>
-          <SortSelect options={IDENTITY_SORTS} value={sort} defaultValue='service' onChange={(value) => update({sort: value})}/>
-        </div>
-      </div>
+      <AdminFilters id='identity-filters' open={filtersOpen}>
+        <label className='text-sm'>
+          <span className='mb-1 block text-subtle'>Service</span>
+          <select className='input' value={service} onChange={(event) => update({service: event.target.value})}>
+            <option value=''>Any</option>
+            {data.services.map((item) => <option key={item.service} value={item.service}>{item.service}</option>)}
+          </select>
+        </label>
+        <label className='text-sm'>
+          <span className='mb-1 block text-subtle'>Status</span>
+          <select className='input' value={status} onChange={(event) => update({status: event.target.value})}>
+            <option value=''>Any</option>
+            {(Object.keys(STATUS_LABELS) as Array<IdentityStatus>).map((value) => <option key={value} value={value}>{STATUS_LABELS[value]}</option>)}
+          </select>
+        </label>
+        {/* what the badges say right now, cooldowns and benches end on their own so the list changes as it's watched */}
+        <label className='text-sm'>
+          <span className='mb-1 block text-subtle'>State</span>
+          <select className='input' value={state} onChange={(event) => update({state: event.target.value})}>
+            <option value=''>Any</option>
+            {STATE_FILTERS.map((item) => (
+              <option key={item.value} value={item.value}>{item.label} ({(stateCounts.get(item.value) ?? 0).toLocaleString()})</option>
+            ))}
+          </select>
+        </label>
+        <SortSelect options={IDENTITY_SORTS} value={sort} defaultValue='service' onChange={(value) => update({sort: value})}/>
+      </AdminFilters>
 
       {(!data.identities.length) ? (
         <EmptyState icon={<Fingerprint className='size-10'/>} title='No identities yet'>
@@ -468,8 +477,8 @@ function IdentitiesTab({ data, now, onShowProxies }: {data: AdminIdentities, now
       ) : (!identities.length) ? (
         <EmptyState icon={<Fingerprint className='size-10'/>} title='No identities match'>Try a different search or filter.</EmptyState>
       ) : (
-        <ul className='card divide-y divide-line'>
-          <li className='flex items-center text-xs text-subtle'>
+        <ul className='dashboard-records'>
+          <li className='dashboard-table-head flex items-center'>
             <label className='flex shrink-0 cursor-pointer items-center self-stretch py-2.5 pr-1 pl-4 sm:pl-5'>
               <input
                 type='checkbox'
@@ -1678,7 +1687,7 @@ function PageSkeleton() {
       <div className='mb-6 grid gap-4 md:grid-cols-2'>
         <Skeleton className='h-44'/>
       </div>
-      <div className='card divide-y divide-line'>
+      <div className='dashboard-records'>
         {Array.from({length: 8}, (_, i) => (
           <div key={i} className={cn('flex items-center gap-3 px-4 py-3')}>
             <Skeleton className='h-4 w-40'/>

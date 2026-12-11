@@ -68,6 +68,10 @@ export function ServerHome({ guild, onOpen }: {guild: UserGuild, onOpen?: (tab: 
   const count = (value: number | undefined, failed = false) => (value !== undefined) ? formatNumber(value) : (failed) ? '—' : '…';
   const open = (tab: ServerTab) => (onOpen) ? {onClick: () => onOpen(tab)} : {to: dashboardServerPath(guild.id, tab)};
 
+  // what's waiting on someone, only there when something is
+  const openReports = (moderator && hasDiscord) ? reports.data?.count ?? 0 : 0;
+  const activeWarnings = (moderator && hasDiscord) ? warnings.data?.active ?? 0 : 0;
+
   // a card's rows, the ones this person can't see left out (a card with none isn't shown)
   const rows: Record<HomeGroup, Array<ReactNode>> = {
     overview: [
@@ -85,8 +89,8 @@ export function ServerHome({ guild, onOpen }: {guild: UserGuild, onOpen?: (tab: 
     ],
     // only a community on Discord has these
     discord: (!hasDiscord) ? [] : [
-      (moderator) ? <HomeRow key='reports' label={t('shome.reports')} value={count(reports.data?.count, reports.isError)} tone='text-danger-text' {...open('reports')}/> : null,
-      (moderator) ? <HomeRow key='warnings' label={t('shome.warnings')} value={count(warnings.data?.active, warnings.isError)} tone='text-warning-text' {...open('warnings')}/> : null,
+      (!openReports && moderator) ? <HomeRow key='reports' label={t('shome.reports')} value={count(reports.data?.count, reports.isError)} tone='text-danger-text' {...open('reports')}/> : null,
+      (!activeWarnings && moderator) ? <HomeRow key='warnings' label={t('shome.warnings')} value={count(warnings.data?.active, warnings.isError)} tone='text-warning-text' {...open('warnings')}/> : null,
       (seesModeration) ? <HomeRow key='block' label={t('shome.block_rules')} value={count(blockRules)} {...open('rules')}/> : null,
       (seesModeration) ? <HomeRow key='allow' label={t('shome.allow_rules')} value={count(allowRules)} {...open('rules')}/> : null,
       <HomeRow key='prefixes' label={t('shome.prefixes')} value={count(guild.prefixes.length)} {...open('settings')}/>,
@@ -110,9 +114,6 @@ export function ServerHome({ guild, onOpen }: {guild: UserGuild, onOpen?: (tab: 
     ],
   };
 
-  // what's waiting on someone, only there when something is
-  const openReports = (moderator && hasDiscord) ? reports.data?.count ?? 0 : 0;
-  const activeWarnings = (moderator && hasDiscord) ? warnings.data?.active ?? 0 : 0;
   const botMissing = places.filter((place) => !place.bot_present);
 
   return (
@@ -148,7 +149,7 @@ export function ServerHome({ guild, onOpen }: {guild: UserGuild, onOpen?: (tab: 
           <div className='grid items-start gap-3 sm:grid-cols-2'>
             {(botMissing.length > 0) ? (
               <section className='card min-w-0 overflow-hidden sm:col-span-2'>
-                <h2 className='section-label border-b border-line px-3 py-2'>{t('shome.places')}</h2>
+                <h2 className='border-b border-line-strong bg-surface-2 px-3 py-2 text-sm font-semibold text-fg'>{t('shome.places')}</h2>
                 <ul className='divide-y divide-line'>
                   {places.map((place) => (
                     <li key={`${place.platform}:${place.id}`} className='flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm'>
@@ -175,7 +176,7 @@ export function ServerHome({ guild, onOpen }: {guild: UserGuild, onOpen?: (tab: 
                     spanBoth && 'sm:col-span-2',
                   )}
                 >
-                  <h2 className='section-label border-b border-line px-3 py-2'>{t((group === 'discord') ? 'shome.group_discord' : `server_tab.group.${group}`)}</h2>
+                  <h2 className='border-b border-line-strong bg-surface-2 px-3 py-2 text-sm font-semibold text-fg'>{t((group === 'discord') ? 'shome.group_discord' : `server_tab.group.${group}`)}</h2>
                   <ul className={cn('divide-y divide-line', spanBoth && 'sm:grid sm:grid-cols-2 sm:divide-y-0 sm:[&>*:nth-child(odd):not(:last-child)]:border-r sm:[&>*:nth-child(odd)]:border-line sm:[&>*]:border-b sm:[&>*]:border-line')}>{shown}</ul>
                 </section>
               );
@@ -215,8 +216,8 @@ function HomeRow({ label, value, tone = 'text-white', to, onClick }: {
   const interactive = 'group/row cursor-pointer transition-colors hover:bg-surface-2';
   const content = (
     <>
-      <span className='shrink-0 text-muted'>{label}</span>
-      <span className={cn('min-w-0 flex-1 text-right font-semibold break-words tabular-nums', (value === '0') ? 'text-subtle' : tone)}>{value}</span>
+      <span className='min-w-0 text-fg'>{label}</span>
+      <span className={cn('min-w-0 flex-1 text-right font-bold break-words tabular-nums', (value === '0') ? 'text-subtle' : tone)}>{value}</span>
       {(to || onClick) ? <ChevronRight aria-hidden className='size-3.5 shrink-0 self-center text-subtle transition-colors group-hover/row:text-white'/> : null}
     </>
   );

@@ -93,7 +93,7 @@ export function StatsSection<T>({ id, title, description, query, asOf, children 
   }, [id, loaded, navigationKey]);
 
   return (
-    <section id={id} aria-label={title} className='scroll-mt-24' data-state={state}>
+    <section id={id} aria-label={title} className='scroll-mt-24 [&_section]:min-w-0' data-state={state}>
       {(isPending) ? (
         <SectionSkeleton/>
       ) : (data === undefined) ? (
@@ -187,13 +187,13 @@ export function Metric({ className, label, value, detail, color, title, to, tone
   return (
     <div className={cn('relative min-w-0 rounded-md px-3 py-2.5', to && 'group/metric transition-colors hover:bg-surface-2', className)}>
       {(to) ? <Link to={to} aria-label={label} className='absolute inset-0 rounded-md'/> : null}
-      <p className='flex items-center gap-1.5 text-xs text-subtle'>
+      <p className='flex items-center gap-1.5 text-sm font-medium text-muted'>
         {(color) ? <span aria-hidden className='size-2 shrink-0 rounded-full' style={{background: color}}/> : null}
         {label}
         {(title) ? <InfoTip text={title} className='relative z-10'/> : null}
       </p>
       <p className={cn(
-        'mt-1 text-xl font-semibold tabular-nums',
+        'mt-1 text-2xl leading-tight font-bold break-words tabular-nums',
         (tone === 'warning') ? 'text-warning-text' : (tone === 'danger') ? 'text-danger-text' : 'text-white',
         to && 'group-hover/metric:underline',
       )}>
@@ -208,7 +208,7 @@ export function Metric({ className, label, value, detail, color, title, to, tone
 export function SubHeading({ children, actions }: {children: ReactNode, actions?: ReactNode}) {
   return (
     <div className='mb-2 flex flex-wrap items-center justify-between gap-2'>
-      <h3 className='text-sm font-semibold text-white'>{children}</h3>
+      <h3 className='text-base font-semibold text-white'>{children}</h3>
       {actions}
     </div>
   );

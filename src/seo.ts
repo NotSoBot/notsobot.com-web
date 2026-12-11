@@ -77,7 +77,7 @@ export const PAGES: Readonly<Record<keyof typeof PAGE_ROUTES, PageMeta>> = Objec
   DASHBOARD_ADMIN_FLAG: {title: 'Content Flag', description: ADMIN_DESCRIPTION},
   DASHBOARD_ADMIN_REPORTS: {title: 'Reports', description: ADMIN_DESCRIPTION},
   DASHBOARD_ADMIN_REPORT: {title: 'Report', description: ADMIN_DESCRIPTION},
-  DASHBOARD_ADMIN_COMMUNITIES: {title: 'Servers', description: ADMIN_DESCRIPTION},
+  DASHBOARD_ADMIN_COMMUNITIES: {title: 'Communities', description: ADMIN_DESCRIPTION},
   DASHBOARD_ADMIN_COMMUNITY: {title: 'Server', description: ADMIN_DESCRIPTION},
   DASHBOARD_ADMIN_VOICES: {title: 'Voices', description: ADMIN_DESCRIPTION},
   DASHBOARD_OWNER_API_ACCESS: {title: 'API Access', description: ADMIN_DESCRIPTION},

@@ -119,22 +119,17 @@ export function ApplicationsPage() {
         </>
       ) : (
         <>
-          <ul className='card divide-y divide-line'>
+          <ul className='dashboard-records'>
             {items.map((application) => (
               <li key={application.id} className='flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center'>
-                <div className='flex min-w-0 flex-1 items-center gap-3'>
-                  <span aria-hidden className='flex size-9 shrink-0 items-center justify-center rounded-md bg-[#3ba55c]/15'>
-                    <Blocks className='size-5 text-[#3ba55c]'/>
-                  </span>
-                  <div className='min-w-0 flex-1'>
-                    <div className='flex min-w-0 items-center gap-2'>
-                      <span className='truncate font-medium text-white'>{application.name}</span>
-                      <ApplicationChips application={application}/>
-                    </div>
-                    <div className='mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-subtle'>
-                      <CopyableValue value={application.id} truncate={0}/>
-                      <span>{t('apps.created', {date: formatDate(application.created)})}</span>
-                    </div>
+                <div className='min-w-0 flex-1'>
+                  <div className='flex min-w-0 items-center gap-2'>
+                    <span className='truncate font-medium text-white'>{application.name}</span>
+                    <ApplicationChips application={application}/>
+                  </div>
+                  <div className='mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-subtle'>
+                    <CopyableValue value={application.id} truncate={0}/>
+                    <span>{t('apps.created', {date: formatDate(application.created)})}</span>
                   </div>
                 </div>
                 <div className='flex shrink-0 flex-wrap gap-1.5 sm:justify-end'>
@@ -251,10 +246,9 @@ export function ApplicationsPage() {
 
 function ListSkeleton() {
   return (
-    <div aria-hidden className='card divide-y divide-line'>
+    <div aria-hidden className='dashboard-records'>
       {Array.from({length: 2}, (_, i) => (
         <div key={i} className='flex items-center gap-3 px-4 py-3'>
-          <Skeleton className='size-9 rounded-md'/>
           <div className='flex-1'>
             <Skeleton className='h-4 w-40'/>
             <Skeleton className='mt-1.5 h-3 w-28 bg-surface-2'/>

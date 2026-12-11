@@ -18,9 +18,9 @@ import { NsfwBadge, VerificationBadge } from '@/pages/tags/tagDirectory';
 
 import { ServerFilterChip } from '../servers/ServerFilterChip';
 
-import { DashboardHeader, EmptyState, ErrorPanel, Skeleton, Toggle } from '../ui';
+import { DashboardHeader, EmptyState, ErrorPanel, HelpDisclosure, Skeleton, Toggle } from '../ui';
 import { AdminModalFooter, AdminTagModal, LinkedItemModal, useOpenListItem } from './AdminTagModal';
-import { adminServerPath, adminTagDirectoryPath, adminUserPath, Chip, CopyableValue, DETAIL_LIST_STACKED, DetailList, ExactDate, FiltersButton, Pagination, selectAllScope, UserCell } from './adminUi';
+import { AdminFilters, adminServerPath, adminTagDirectoryPath, adminUserPath, Chip, CopyableValue, DETAIL_LIST_STACKED, DetailList, ExactDate, FiltersButton, Pagination, selectAllScope, UserCell } from './adminUi';
 import { TagOwnerStrip } from './DeleteUserTagsDialog';
 import { DeleteTagDialog } from './DeleteTagDialog';
 import { ReplaceTagDialog } from './ReplaceTagDialog';
@@ -106,7 +106,7 @@ export function AdminAllTagsPage() {
     <>
       <DashboardHeader
         title='Tags'
-        description={<>Every tag, personal, server and aliases. A bare id matches the tag, owner or server (NotSoBot or Discord); <code className='text-code'>user:&lt;id&gt;</code>, <code className='text-code'>server:&lt;id&gt;</code> or <code className='text-code'>id:&lt;tag id&gt;</code> match only that, with any other text still searched (<code className='text-code'>user:&lt;id&gt; foo</code>).</>}
+        description='Personal tags, community tags and aliases across NotSoBot.'
       />
 
       <div className='mb-4 flex gap-2'>
@@ -120,22 +120,24 @@ export function AdminAllTagsPage() {
         <FiltersButton open={filtersOpen} onToggle={() => setFiltersOpen((value) => !value)} active={activeFilters} controls='admin-tag-filters'/>
       </div>
 
-      <div id='admin-tag-filters' hidden={!filtersOpen} className='card mb-4 p-4'>
-        <div className='flex flex-wrap items-center gap-3'>
-          <label className='flex items-center gap-2 text-sm text-muted'>
-            Sort
-            <select className='input w-40' value={sortBy} onChange={(event) => update({sort: (event.target.value === 'newest') ? null : event.target.value})}>
-              {SORTS.map((sort) => <option key={sort.value} value={sort.value}>{sort.label}</option>)}
-            </select>
-          </label>
-          <div className='rounded-md border border-line bg-surface px-3 py-2'>
-            <Toggle label='Search content' checked={searchContent} onChange={(value) => update({content: (value) ? 'true' : null})}/>
-          </div>
-          <div className='rounded-md border border-line bg-surface px-3 py-2'>
-            <Toggle label='Show NSFW' checked={!hideNsfw} onChange={(value) => update({nsfw: (value) ? null : 'hide'})}/>
-          </div>
+      <HelpDisclosure summary='Search tips' className='-mt-2 mb-4 [&_code]:text-code'>
+        <p>Enter a NotSoBot or Discord ID to match a tag, owner or server. Use <code>user:&lt;id&gt;</code>, <code>server:&lt;id&gt;</code> or <code>id:&lt;tag id&gt;</code> to narrow the match. You can combine these with text, such as <code>user:&lt;id&gt; foo</code>.</p>
+      </HelpDisclosure>
+
+      <AdminFilters id='admin-tag-filters' open={filtersOpen} className='sm:grid-cols-3'>
+        <label className='text-sm'>
+          <span className='mb-1 block text-subtle'>Sort</span>
+          <select className='input' value={sortBy} onChange={(event) => update({sort: (event.target.value === 'newest') ? null : event.target.value})}>
+            {SORTS.map((sort) => <option key={sort.value} value={sort.value}>{sort.label}</option>)}
+          </select>
+        </label>
+        <div className='rounded-md border border-line bg-surface px-3 py-2'>
+          <Toggle label='Search content' checked={searchContent} onChange={(value) => update({content: (value) ? 'true' : null})}/>
         </div>
-      </div>
+        <div className='rounded-md border border-line bg-surface px-3 py-2'>
+          <Toggle label='Show NSFW' checked={!hideNsfw} onChange={(value) => update({nsfw: (value) ? null : 'hide'})}/>
+        </div>
+      </AdminFilters>
 
       {(serverId) ? <ServerFilterChip guildId={serverId} name={null} to={adminServerPath(serverId)} onClear={() => update({server: null})}/> : null}
 
@@ -218,7 +220,7 @@ function TagCard({ item, onOpen, onDelete }: {item: AdminTagItem, onOpen: (id: s
       <div className='mb-3 flex items-start justify-between gap-3'>
         <div className='min-w-0 flex-1'>
           <div className='flex items-center gap-2'>
-            <h2 className='truncate font-medium text-white transition-colors group-hover:text-brand-text'>
+            <h2 className='truncate font-semibold text-white transition-colors group-hover:text-brand-text'>
               {/* stretched: the whole card opens the tag */}
               <button
                 type='button'

@@ -142,27 +142,25 @@ function ServerLayout({ guild, setDirty }: {guild: UserGuild, setDirty: ServerOu
 
   return (
     <>
-      <header className='mb-4 flex min-w-0 items-start gap-3 max-lg:has-[+div_[data-tabletop-deck]]:hidden'>
+      <header className='mb-4 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 max-lg:has-[+div_[data-tabletop-deck]]:hidden'>
         <GuildIcon guild={guild} size={48} className='size-12 shrink-0 text-sm'/>
-        <div className='min-w-0 flex-1'>
-          <div className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'>
-            <h1 className='min-w-0 truncate text-2xl font-semibold text-white sm:text-3xl' title={guild.name}>{guild.name}</h1>
-            {/* one chip for what you are here, next to the name: owner, can manage (some or all), or view only */}
-            {(guild.owner) ? (
-              <Chip tone='warning' title={t('server.owner_title')} className='gap-1'><Crown aria-hidden className='size-3'/>{t('dash.role.owner')}</Chip>
-            ) : (
-              <Chip
-                tone={(canEditAnything) ? 'success' : 'neutral'}
-                title={t((canEditAnything) ? ((lockedAreas.length) ? 'server.can_manage_some' : 'server.can_manage_all') : 'server.view_only_title')}
-              >
-                {t((canEditAnything) ? 'dash.role.manager' : 'dash.view_only')}
-              </Chip>
-            )}
-            <PremiumBadge tier={guild.premium_tier} short/>
-            {(guild.blocked) ? <Chip tone='danger' title={guild.blocked_reason || t('server.blocked_title')}>{t('server.blocked')}</Chip> : null}
-          </div>
-          <CommunityPlaces guild={guild} className='mt-2'/>
+        <div className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'>
+          <h1 className='min-w-0 truncate text-2xl font-semibold text-white sm:text-3xl' title={guild.name}>{guild.name}</h1>
+          {/* one chip for what you are here, next to the name: owner, can manage (some or all), or view only */}
+          {(guild.owner) ? (
+            <Chip tone='warning' title={t('server.owner_title')} className='gap-1'><Crown aria-hidden className='size-3'/>{t('dash.role.owner')}</Chip>
+          ) : (
+            <Chip
+              tone={(canEditAnything) ? 'success' : 'neutral'}
+              title={t((canEditAnything) ? ((lockedAreas.length) ? 'server.can_manage_some' : 'server.can_manage_all') : 'server.view_only_title')}
+            >
+              {t((canEditAnything) ? 'dash.role.manager' : 'dash.view_only')}
+            </Chip>
+          )}
+          <PremiumBadge tier={guild.premium_tier} short/>
+          {(guild.blocked) ? <Chip tone='danger' title={guild.blocked_reason || t('server.blocked_title')}>{t('server.blocked')}</Chip> : null}
         </div>
+        <CommunityPlaces guild={guild} className='col-span-2 sm:col-span-1 sm:col-start-2'/>
       </header>
 
       <div className='flex flex-col gap-4'>

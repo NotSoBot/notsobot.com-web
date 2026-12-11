@@ -3,7 +3,7 @@
 // `?type=`, `?result=`), `?server=0` is DMs.
 
 import { ExternalLink, SquareTerminal, X } from 'lucide-react';
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { Chip } from '@/components/ui/Chip';
@@ -119,16 +119,14 @@ export function CommandHistoryPage() {
       {/* the prefix commands in this list stop working then, like on the commands page */}
       <PrefixSunsetNotice className='mb-6'/>
 
-      <div className='mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2'>
-        <SummaryCard
+      <div className='card mb-6 grid divide-y divide-line-strong/60 sm:grid-cols-2 sm:divide-x sm:divide-y-0'>
+        <SummaryStat
           label={t((filtered) ? 'history.matching' : 'history.used')}
-          color='#cfb172'
           value={(isPending) ? null : (data) ? formatNumber(data.count) : '—'}
           detail={(filtered && data) ? t('history.of_total', {total: formatNumber(data.total)}) : undefined}
         />
-        <SummaryCard
+        <SummaryStat
           label={t('history.first')}
-          color='#3ba55c'
           value={(isPending) ? null : (data?.first_used) ? formatDate(data.first_used) : '—'}
           detail={(data?.first_used) ? formatDateTime(data.first_used) : undefined}
         />
@@ -210,7 +208,7 @@ export function CommandHistoryPage() {
       ) : (
         <>
           {(pagination.count > ME_COMMANDS_PAGE_SIZE) ? <Pagination {...pagination} className='mt-0 mb-4'/> : null}
-          <ul className={cn('card divide-y divide-line transition-opacity', isPlaceholderData && 'opacity-60')}>
+          <ul className={cn('dashboard-records transition-opacity', isPlaceholderData && 'opacity-60')}>
             {items.map((use, index) => {
               const cid = use.community_id ?? use.guild_id ?? null;
               return (
@@ -233,14 +231,11 @@ export function CommandHistoryPage() {
 }
 
 
-function SummaryCard({ label, value, detail, color }: {label: string, value: ReactNode | null, detail?: string, color: string}) {
+function SummaryStat({ label, value, detail }: {label: string, value: ReactNode | null, detail?: string}) {
   return (
-    <div className='card p-4 sm:p-5' style={{'--cat': color} as CSSProperties}>
-      <div className='flex items-center gap-2 text-sm text-muted'>
-        <span aria-hidden className='size-2 rounded-full bg-[var(--cat)]'/>
-        {label}
-      </div>
-      <div className='mt-2 text-3xl font-bold text-white tabular-nums'>
+    <div className='px-4 py-3'>
+      <div className='text-sm text-muted'>{label}</div>
+      <div className='mt-1 text-2xl font-semibold text-fg tabular-nums'>
         {(value === null) ? <Skeleton className='h-9 w-24'/> : value}
       </div>
       {(detail) ? <div className='mt-1 text-xs text-subtle'>{detail}</div> : null}
@@ -418,7 +413,7 @@ function CommandRow({ use, communityId, serverName, variants, onFilter }: {
 
 function ListSkeleton() {
   return (
-    <div aria-hidden className='card divide-y divide-line'>
+    <div aria-hidden className='dashboard-records'>
       {Array.from({length: 5}, (_, i) => (
         <div key={i} className='flex items-start gap-3 px-4 py-3'>
           <Skeleton className='size-9 rounded-md'/>

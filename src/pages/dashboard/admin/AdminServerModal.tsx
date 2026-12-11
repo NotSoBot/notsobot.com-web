@@ -318,7 +318,7 @@ function ServerDetails({ guild, navigation, onDirtyChange }: {guild: AdminGuild,
             <div className='grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] lg:gap-4'>
               {(flags) ? <ContentFlagTiles flags={flags} flagsPath={flagsPath}/> : null}
               <section>
-                <h3 className='section-label mb-2'>Activity</h3>
+                <h3 className='mb-2 text-base font-semibold text-fg'>Activity</h3>
                 <div className='grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2'>
                   <StatTile label='Commands run' value={(guild.commands ?? 0).toLocaleString()} hint='Commands run in this server, ever'/>
                   <DateTile label='First seen' value={guild.first_seen ?? null} empty='Never' title='When the first command was run in this server'/>
@@ -353,7 +353,7 @@ function ServerDetails({ guild, navigation, onDirtyChange }: {guild: AdminGuild,
             </div>
 
             <section>
-              <h3 className='section-label mb-2'>Has</h3>
+              <h3 className='mb-2 text-base font-semibold text-fg'>Has</h3>
               <div className='grid grid-cols-2 gap-2 sm:grid-cols-3'>
                 <div className='col-span-2 rounded-md border border-line bg-deep px-3 py-2'>
                   <p className='text-xs text-subtle'>Features</p>

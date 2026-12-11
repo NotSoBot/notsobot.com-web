@@ -1,3 +1,4 @@
+import { courtGuidesEN } from './courts';
 // The English guides, the source the other languages follow (es.ts, pt.ts, same section ids). Facts here are checked
 // against the code as of 2026-11-26, keep them in step when a rule changes:
 // - Flag Guesser in the Activity: notsobot.api `utilities/tools/activity_games/flag.py` (points, hints, settings,
@@ -18,6 +19,14 @@
 //   generate.ts sizes, levels.ts and difficulty.ts the ramp: easy to hard up to LEVELS_TO_HARD, hard after, the Daily
 //   medium-hard; progress.ts). The guide never says how many pairs a level has
 
+import {Backgammon} from '@/i18n/locales/en/backgammon';
+import {AIR_HOCKEY_GUIDE} from './wave2/air-hockey';
+import {ROUNDNET_GUIDE} from './wave2/roundnet';
+import {backgammonGuide} from './wave2/backgammon';
+import {Baduk} from '@/i18n/locales/en/baduk';
+import {badukGuide} from './wave2/go';
+import {bridgeGuide} from './wave2/bridge';
+import {hanafudaGuide} from './wave2/hanafuda';
 import type { GuideBook } from './types';
 
 
@@ -37,6 +46,13 @@ export const GUIDES_ENGLISH: GuideBook = {
   },
 
   guides: {
+    ...courtGuidesEN,
+    hanafuda: hanafudaGuide.en,
+    bridge: bridgeGuide.en,
+    'go': badukGuide(Baduk),
+    'air-hockey': AIR_HOCKEY_GUIDE.en,
+    'roundnet': ROUNDNET_GUIDE.en,
+    'backgammon': backgammonGuide(Backgammon),
     'flag-guesser': {
       title: 'Flag Guesser',
       summary: 'Name the country behind each flag before time runs out, together in the Activity or in chat.',

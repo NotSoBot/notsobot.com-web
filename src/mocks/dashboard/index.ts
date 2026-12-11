@@ -2295,6 +2295,10 @@ function adminListingAsPublic(item: AdminTagDirectoryItem): TagDirectoryItem {
   };
 }
 
+function adminDirectoryListings() {
+  return [...state.adminDirectory, ...[...state.directory.values()].map(ownListingAsAdmin)];
+}
+
 route('GET', '/admin/tags/directory', (_match, { query }) => {
   requireStaff();
   const search = query.get('query') || '';
@@ -2302,7 +2306,7 @@ route('GET', '/admin/tags/directory', (_match, { query }) => {
   const nsfw = parseBool(query.get('nsfw'));
   const editRequest = parseBool(query.get('edit_request'));
   const category = parseCategory(query.get('category'));
-  const matching = [...state.adminDirectory, ...[...state.directory.values()].map(ownListingAsAdmin)]
+  const matching = adminDirectoryListings()
     .filter((item) => category === undefined || item.category === category)
     .filter((item) => verified === null || verified === '' || item.verified === Number(verified))
     .filter((item) => nsfw === null || item.tag.nsfw === nsfw)
@@ -4226,8 +4230,9 @@ route('GET', '/admin/stats/moderation', (_match, { query }) => {
   const pendingFlags = state.contentFlags.filter((flag) => flag.status === 0 && !flag.user?.blocked);
   const unsureFlags = state.contentFlags.filter((flag) => flag.status === 4 && !flag.user?.blocked);
   const openReports = state.reports.filter((report) => report.status === 0);
-  const pendingListings = state.adminDirectory.filter((item) => item.verified === 1);
-  const editRequests = state.adminDirectory.filter((item) => item.edit_request?.status === 1);
+  const listings = adminDirectoryListings();
+  const pendingListings = listings.filter((item) => item.verified === 1);
+  const editRequests = listings.filter((item) => item.edit_request?.status === 1);
   return {
     days,
     starts_at,

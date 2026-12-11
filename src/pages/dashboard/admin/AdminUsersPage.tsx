@@ -1,4 +1,4 @@
-import { Ban, ChevronRight, Clock, Flag, type LucideIcon, MessageSquareWarning, SquareTerminal, Users } from 'lucide-react';
+import { Ban, ChevronRight, Users } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 
@@ -11,10 +11,10 @@ import type { AdminUserEntry, AdminUsersSortBy } from '@/lib/api';
 import { ADMIN_PAGE_SIZE, errorMessage, useAdminUsersQuery } from '@/lib/api/dashboardQueries';
 import { userDisplayTag } from '@/lib/discord';
 import { queryFlag } from '@/lib/queryBoolean';
-import { cn, formatCompact, formatDateTime } from '@/lib/utils';
+import { cn, formatDateTime } from '@/lib/utils';
 
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
-import { adminUserPath, BLOCKED_FILTERS, Chip, FiltersButton, FLAGGED_WITHIN, Hint, Pagination } from './adminUi';
+import { AdminFilters, adminUserPath, BLOCKED_FILTERS, Chip, FiltersButton, DirectoryCounts, DirectoryList, FLAGGED_WITHIN, Pagination } from './adminUi';
 import { useOpenListItem } from './AdminTagModal';
 import { AdminUserModal, userChips } from './AdminUserModal';
 
@@ -69,7 +69,7 @@ export function AdminUsersPage() {
 
   return (
     <>
-      <DashboardHeader title='Users' description='Everyone NotSoBot knows about, with their content flag history.'/>
+      <DashboardHeader title='Users' description='Look up a user’s content flags and moderation history.'/>
 
       <div className='mb-4 flex gap-2'>
         <SearchInput
@@ -83,7 +83,7 @@ export function AdminUsersPage() {
       </div>
 
       {/* hidden until asked for, like the content flags page's: one labelled select each */}
-      <div id='admin-user-filters' hidden={!filtersOpen} className='card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4'>
+      <AdminFilters id='admin-user-filters' open={filtersOpen}>
         <label className='text-sm'>
           <span className='mb-1 block text-subtle'>Last flagged</span>
           <select className='input' value={flaggedWithin.value} onChange={(event) => update({within: (event.target.value === 'any') ? null : event.target.value})}>
@@ -109,7 +109,7 @@ export function AdminUsersPage() {
             {SORTS.map((sort) => <option key={sort.value} value={sort.value}>{sort.label}</option>)}
           </select>
         </label>
-      </div>
+      </AdminFilters>
 
       {(isPending || steppingBack) ? (
         <TableSkeleton/>
@@ -122,9 +122,9 @@ export function AdminUsersPage() {
       ) : (
         <>
           <Pagination {...pagination} className='mt-0 mb-4'/>
-          <ul className={cn('card divide-y divide-line transition-opacity', isPlaceholderData && 'opacity-60')}>
+          <DirectoryList title='User' columns={COUNTS} refreshing={isPlaceholderData}>
             {items.map((entry) => <UserRow key={entry.user.id} entry={entry} onOpen={open}/>)}
-          </ul>
+          </DirectoryList>
           <Pagination {...pagination}/>
         </>
       )}
@@ -161,21 +161,20 @@ function UserRow({ entry, onOpen }: {entry: AdminUserEntry, onOpen: (userId: str
           }
         }}
         className={cn(
-          'flex items-center gap-3 px-4 py-3 first:rounded-t-[inherit] last:rounded-b-[inherit] hover:bg-surface-2 sm:px-5',
-          user.blocked && 'bg-danger/[0.04] shadow-[inset_3px_0_0_var(--color-danger)]',
+          'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 hover:bg-surface-2 @2xl:flex @2xl:px-5',
+          user.blocked && 'bg-danger/[0.07]',
         )}
       >
         <UserAvatar user={user} size={80} className='size-10 shrink-0 rounded-full bg-surface-3'/>
         <div className='min-w-0 flex-1'>
-          <div className='truncate font-medium text-white' title={userDisplayTag(user)}>{userDisplayTag(user)}</div>
+          <div className='truncate font-semibold text-white' title={userDisplayTag(user)}>{userDisplayTag(user)}</div>
           <div className='truncate font-mono text-xs text-subtle'>
             {user.id}
             {(user.discord_id && user.discord_id !== user.id) ? ` • Discord ${user.discord_id}` : ''}
             {(user.telegram_id) ? ` • TG ${user.telegram_id}` : ''}
           </div>
-          <UserCounts entry={entry} className='mt-1 sm:hidden'/>
         </div>
-        <div className='flex shrink-0 flex-wrap justify-end gap-1.5'>
+        <div className='col-span-full row-start-2 flex min-w-0 flex-wrap gap-1.5 empty:hidden @2xl:max-w-36 @2xl:justify-end'>
           {(user.blocked) ? (
             <Chip tone='danger' title={[user.blocked_reason || 'No reason given', (user.blocked_until) ? `Until ${formatDateTime(user.blocked_until)}` : null].filter(Boolean).join('\n')}>
               <Ban aria-hidden className='mr-1 size-3'/>
@@ -184,8 +183,8 @@ function UserRow({ entry, onOpen }: {entry: AdminUserEntry, onOpen: (userId: str
           ) : null}
           {userChips(user)}
         </div>
-        <UserCounts entry={entry} className='hidden sm:flex'/>
-        <ChevronRight aria-hidden className='size-4 shrink-0 text-subtle'/>
+        <UserCounts entry={entry}/>
+        <ChevronRight aria-hidden className='col-start-3 row-start-1 size-4 shrink-0 text-subtle'/>
       </Link>
     </li>
   );
@@ -194,42 +193,21 @@ function UserRow({ entry, onOpen }: {entry: AdminUserEntry, onOpen: (userId: str
 
 // a user row's counts, like the server rows': commands they've run, the scanner's hard flags, the flags still waiting on
 // staff, and reports about them
-const COUNTS: Array<{icon: LucideIcon, label: string, value: (entry: AdminUserEntry) => number, alert?: boolean}> = [
-  {icon: SquareTerminal, label: 'commands run', value: (entry) => entry.commands},
-  {icon: Flag, label: 'flagged', value: (entry) => entry.content_flags.flagged, alert: true},
-  {icon: Clock, label: 'flags to review', value: (entry) => entry.content_flags.pending, alert: true},
-  {icon: MessageSquareWarning, label: 'reports about them', value: (entry) => entry.reports, alert: true},
+const COUNTS = [
+  {label: 'Commands', hint: 'commands run', value: (entry: AdminUserEntry) => entry.commands},
+  {label: 'Flagged', hint: 'hard flags', value: (entry: AdminUserEntry) => entry.content_flags.flagged},
+  {label: 'To review', hint: 'flags awaiting review', value: (entry: AdminUserEntry) => entry.content_flags.pending, attention: true},
+  {label: 'Reports', hint: 'reports about this user', value: (entry: AdminUserEntry) => entry.reports},
 ];
 
-function UserCounts({ entry, className }: {entry: AdminUserEntry, className?: string}) {
-  return (
-    <div className={cn('flex shrink-0 items-center gap-3 text-xs tabular-nums', className)}>
-      {COUNTS.map(({ icon: Icon, label, value: getValue, alert }) => {
-        const value = getValue(entry);
-        const text = `${value.toLocaleString()} ${label}`;
-        return (
-          <Hint
-            key={label}
-            text={text}
-            className={cn(
-              'inline-flex items-center gap-1 sm:min-w-12',
-              (!value) ? 'text-subtle/60' : (alert) ? 'text-warning-text' : 'text-muted',
-            )}
-          >
-            <Icon className='size-3.5 shrink-0'/>
-            <span>{formatCompact(value)}</span>
-          </Hint>
-        );
-      })}
-    </div>
-  );
+function UserCounts({ entry }: {entry: AdminUserEntry}) {
+  return <DirectoryCounts items={COUNTS.map((column) => ({...column, value: column.value(entry)}))}/>;
 }
-
 
 
 function TableSkeleton() {
   return (
-    <div aria-hidden className='card divide-y divide-line'>
+    <div aria-hidden className='dashboard-records'>
       {Array.from({length: 8}, (_, i) => (
         <div key={i} className='flex items-center gap-3 px-4 py-3'>
           <Skeleton className='size-8 rounded-full'/>

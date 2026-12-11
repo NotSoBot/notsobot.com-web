@@ -155,7 +155,7 @@ export function PremiumServers() {
           ) : (
             <>
               <p className='mb-3 text-sm text-subtle'>{(data.limit === null) ? t('pservers.used', {used: formatNumber(data.used)}) : t('pservers.used_of', {used: formatNumber(data.used), limit: formatNumber(data.limit)})}</p>
-              <ul className='card divide-y divide-line'>
+              <ul className='dashboard-records'>
                 {items.map((server) => (
                   <ServerRow
                     key={server.community_id}
@@ -409,7 +409,7 @@ function AddServerDialog({ taken, onClose }: {taken: Array<string>, onClose: () 
 
 function ListSkeleton() {
   return (
-    <div aria-hidden className='card divide-y divide-line'>
+    <div aria-hidden className='dashboard-records'>
       {Array.from({length: 2}, (_, i) => (
         <div key={i} className='flex items-center gap-3 px-4 py-3'>
           <Skeleton className='size-9 rounded-lg'/>

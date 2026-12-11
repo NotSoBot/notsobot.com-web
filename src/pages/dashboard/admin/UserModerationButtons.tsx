@@ -14,9 +14,10 @@ import { WarnUserDialog } from './UserWarnings';
 // the user it's about, a flag's uploader or a tag's owner. Same rules as the user page: owners can't be warned or
 // blocked, moderators can't do either to other moderators, unblocking is owner only, and bots can't be warned (`bot`
 // is only on a report's users, the others don't say). `defaultReason` fills both dialogs
-export function UserModerationButtons({ user, defaultReason = '', className }: {
+export function UserModerationButtons({ user, defaultReason = '', showLabels = false, className }: {
   user: ContentFlagUser & {bot?: boolean},
   defaultReason?: string,
+  showLabels?: boolean,
   className?: string,
 }) {
   const { user: me } = useAuth();
@@ -38,7 +39,7 @@ export function UserModerationButtons({ user, defaultReason = '', className }: {
         onClick={() => setDialog('warn')}
       >
         <MessageSquareWarning aria-hidden className='size-4'/>
-        <span className='sr-only sm:not-sr-only'>Warn</span>
+        <span className={showLabels ? undefined : 'sr-only sm:not-sr-only'}>Warn</span>
       </button>
       <button
         type='button'
@@ -48,7 +49,7 @@ export function UserModerationButtons({ user, defaultReason = '', className }: {
         onClick={() => setDialog('block')}
       >
         {(user.blocked) ? <ShieldCheck aria-hidden className='size-4'/> : <Ban aria-hidden className='size-4'/>}
-        <span className='sr-only sm:not-sr-only'>{(user.blocked) ? 'Unblock' : 'Block'}</span>
+        <span className={showLabels ? undefined : 'sr-only sm:not-sr-only'}>{(user.blocked) ? 'Unblock' : 'Block'}</span>
       </button>
       <button
         type='button'
@@ -58,7 +59,7 @@ export function UserModerationButtons({ user, defaultReason = '', className }: {
         onClick={() => setDialog('hold')}
       >
         {(user.legal_hold) ? <LockOpen aria-hidden className='size-4'/> : <Lock aria-hidden className='size-4'/>}
-        <span className='sr-only sm:not-sr-only'>{(user.legal_hold) ? 'Lift hold' : 'Hold'}</span>
+        <span className={showLabels ? undefined : 'sr-only sm:not-sr-only'}>{(user.legal_hold) ? 'Lift hold' : 'Hold'}</span>
       </button>
 
       {(dialog === 'warn') ? <WarnUserDialog user={user} defaultReason={defaultReason} onClose={() => setDialog(null)}/> : null}

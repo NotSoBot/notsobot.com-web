@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react';
+
 import { StatTile } from '@/components/ui/StatTile';
 import { ExactDate } from '@/components/ui/Tooltip';
 import { Routes } from '@/config';
 import type { AdminUserContentFlags } from '@/lib/api';
-import { cn } from '@/lib/utils';
+import { cn, formatCompact } from '@/lib/utils';
 
 // the pieces the rest of the site uses too live in src/components/ui, re-exported here for the admin pages
 export { Chip } from '@/components/ui/Chip';
@@ -18,7 +20,58 @@ export { UserCell } from '@/components/ui/UserCell';
 export { adminTagDirectoryPath, adminTagsPath } from '@/lib/adminPaths';
 
 
-// the admin community list with that community open over it
+// Compact records use two columns once both fit. Each page sets its own cutoff for the wider data table.
+export const ADMIN_RECORD_CARDS = cn(
+  'dashboard-records transition-opacity',
+  '@min-[600px]/results:grid @min-[600px]/results:grid-cols-2',
+  '@min-[600px]/results:[&>li:nth-child(odd)]:border-r @min-[600px]/results:[&>li]:border-line',
+);
+
+
+// The same filter tray for staff directories and owner inventories. The query and disclosure state stay with each page.
+export function AdminFilters({ id, open, className = 'sm:grid-cols-2 lg:grid-cols-4', children }: {
+  id: string,
+  open: boolean,
+  className?: string,
+  children: ReactNode,
+}) {
+  return <div id={id} hidden={!open} className={cn('card mb-4 grid grid-cols-1 items-end gap-3 p-4', className)}>{children}</div>;
+}
+
+
+// The wide header and its rows share column widths. Narrow rows carry their own labels.
+const COUNT_COLUMNS = 'grid grid-flow-col auto-cols-fr gap-2 @2xl:auto-cols-[4.5rem]';
+
+export function DirectoryList({ title, columns, refreshing, children }: {title: string, columns: ReadonlyArray<{label: string}>, refreshing: boolean, children: ReactNode}) {
+  return (
+    <div className={cn('@container rounded-lg border border-line-strong/75 bg-surface transition-opacity', refreshing && 'opacity-60')}>
+      <div aria-hidden className='dashboard-table-head hidden items-center gap-3 rounded-t-lg px-5 py-2.5 @2xl:flex'>
+        <span className='flex-1'>{title}</span>
+        <div className={cn(COUNT_COLUMNS, 'text-right')}>{columns.map(({ label }) => <span key={label}>{label}</span>)}</div>
+        <span className='w-4'/>
+      </div>
+      <ul className='divide-y divide-line-strong/65'>{children}</ul>
+    </div>
+  );
+}
+
+export function DirectoryCounts({ items }: {items: ReadonlyArray<{label: string, hint?: string, value: number, attention?: boolean}>}) {
+  return (
+    <dl className={cn(COUNT_COLUMNS, 'col-span-full col-start-1 border-t border-line-strong/60 pt-2 @2xl:border-0 @2xl:pt-0 @2xl:text-right')}>
+      {items.map(({ label, hint, value, attention }) => (
+        <div key={label} title={`${value.toLocaleString()} ${hint ?? label}`} className='flex min-w-0 flex-col-reverse'>
+          <dt className='text-xs text-muted @2xl:sr-only'>{label}</dt>
+          <dd className={cn('text-base leading-5 tabular-nums', value === 0 ? 'text-subtle' : attention ? 'font-bold text-warning-text' : 'font-semibold text-fg')}>
+            <span aria-hidden>{formatCompact(value)}</span><span className='sr-only'>{value.toLocaleString()}</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+
+// The admin community list with that community open over it.
 export function adminServerPath(guildId: string): string {
   return `${Routes.DASHBOARD_ADMIN_COMMUNITIES}/${guildId}`;
 }
@@ -80,7 +133,7 @@ export const FLAG_STATUS_TITLES: Record<string, string> = {
 export function ContentFlagTiles({ flags, flagsPath }: {flags: AdminUserContentFlags, flagsPath: (status: string) => string}) {
   return (
     <section>
-      <h3 className='section-label mb-2'>Content flags</h3>
+      <h3 className='mb-2 text-base font-semibold text-fg'>Content flags</h3>
       <div className='grid grid-cols-2 gap-2 sm:grid-cols-5'>
         <StatTile label='Flagged' to={flagsPath('all')} value={flags.flagged.toLocaleString()} hint={FLAGGED_TITLE}/>
         <StatTile label='Borderline' value={(flags.total - flags.flagged).toLocaleString()} hint={BORDERLINE_TITLE}/>

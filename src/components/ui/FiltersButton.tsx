@@ -17,10 +17,11 @@ export function FiltersButton({ open, onToggle, active, controls }: {open: boole
     >
       <SlidersHorizontal aria-hidden className='size-4'/>
       <span>{t('common.filters')}</span>
-      {(active) ? (
-        <span className='rounded-full bg-brand px-1.5 text-xs leading-5 font-semibold text-brand-ink' aria-label={t('ui.filters_active', {count: active})}>{active}</span>
-      ) : null}
-      {(open) ? <ChevronUp aria-hidden className='size-4'/> : <ChevronDown aria-hidden className='size-4'/>}
+      <span className='inline-flex size-5 items-center justify-center'>
+        {(active) ? (
+          <span className='min-w-5 rounded-full bg-brand px-1 text-xs leading-5 font-semibold text-brand-ink tabular-nums' aria-label={t('ui.filters_active', {count: active})}>{active}</span>
+        ) : (open) ? <ChevronUp aria-hidden className='size-4'/> : <ChevronDown aria-hidden className='size-4'/>}
+      </span>
     </button>
   );
 }

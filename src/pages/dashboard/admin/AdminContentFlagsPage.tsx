@@ -39,11 +39,11 @@ import {
 import { useSearchParamState, useStepBackFromEmptyPage } from '@/hooks/useSearchParamState';
 import { ADMIN_CONTENT_FLAGS_PAGE_SIZE, errorMessage, useAcceptContentFlagSuggestionsMutation, useAdminContentFlagQuery, useAdminContentFlagsQuery, useFetchContentFlagMatches, useFlagAdminContentFlagPromptMutation, usePatchAdminContentFlagMutation, usePatchAdminUserMutation, useTranslateAdminContentFlagMutation } from '@/lib/api/dashboardQueries';
 import { parseQueryBoolean, queryFlag } from '@/lib/queryBoolean';
-import { cn, formatDateTime, formatMemory, formatUptime, NO_AUTOFILL } from '@/lib/utils';
+import { cn, formatDate, formatDateTime, formatMemory, formatUptime, NO_AUTOFILL } from '@/lib/utils';
 
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton, Toggle, UnsavedChangesGuard } from '../ui';
 import { AdminModalFooter, AdminTagModal, LinkedItemModal, REVIEW_KEYS, ReviewShortcutsToggle, useHoldModalNavigation, useOpenListItem, useReviewShortcuts } from './AdminTagModal';
-import { adminServerPath, adminUserPath, Chip, CopyableValue, DETAIL_LIST_STACKED, DetailList, ExactDate, FiltersButton, Pagination, selectAllScope, UserCell } from './adminUi';
+import { AdminFilters, adminServerPath, adminUserPath, Chip, CopyableValue, DETAIL_LIST_STACKED, DetailList, ExactDate, FiltersButton, Pagination, selectAllScope, UserCell } from './adminUi';
 import { BLOCK_REASON_MAX, BlockDurationSelect, blockedUntilFromSeconds, canBlockUser } from './BlockUserDialog';
 import { dialogFormState } from './moderationState';
 import { NcmecReportDialog, NcmecReportLine } from './NcmecReportDialog';
@@ -261,16 +261,6 @@ const STATUS_BUTTON_CLASSES: Record<number, string> = {
   [ContentFlagStatuses.UNSURE]: 'border border-[#eb459e]/50 bg-transparent text-[#f47fbf] hover:bg-[#eb459e]/15',
 };
 
-// the status bar down the left edge of each row, by the status' tone (pending orange, confirmed red, dismissed grey,
-// unsure pink)
-const STATUS_PILL_FILLS: Record<Tone, string> = {
-  warning: 'bg-warning',
-  danger: 'bg-danger',
-  neutral: 'bg-subtle',
-  brand: 'bg-brand',
-  fuchsia: 'bg-[#eb459e]',
-};
-
 function statusInfo(status: number) {
   return STATUSES.find((item) => item.value === status) ?? {value: status, label: `Status ${status}`, action: '', short: '', tone: 'neutral' as Tone, icon: Flag, description: ''};
 }
@@ -390,8 +380,9 @@ export function AdminContentFlagsPage() {
   return (
     <>
       <DashboardHeader
-        title='Content Flags'
-        description='Media the safety scan flagged. Shown as metadata, media is only loaded when you ask for it.'
+        title={status === DEFAULT_STATUS ? 'Flags to review' : 'Content Flags'}
+        count={isPlaceholderData || isError ? null : data?.count ?? null}
+        description='Review flagged media using its metadata. Media loads only when you choose to view it.'
       />
 
       <div className='mb-4 flex gap-2'>
@@ -405,7 +396,7 @@ export function AdminContentFlagsPage() {
         <FiltersButton open={filtersOpen} onToggle={() => setFiltersOpen((value) => !value)} active={activeFilters} controls='admin-content-flag-filters'/>
       </div>
 
-      <div id='admin-content-flag-filters' hidden={!filtersOpen} className='card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-12'>
+      <AdminFilters id='admin-content-flag-filters' open={filtersOpen} className='sm:grid-cols-2 lg:grid-cols-12'>
         <label className='text-sm lg:col-span-3'>
           <span className='mb-1 block text-subtle'>Status</span>
           <select
@@ -479,7 +470,7 @@ export function AdminContentFlagsPage() {
             <Toggle label='Show blocked users' checked={includeBlocked} onChange={(value) => update({blocked: (value) ? 'true' : null})}/>
           </div>
         </div>
-      </div>
+      </AdminFilters>
 
       {(promptHash) ? (
         <p className='mb-3 text-sm text-muted'>
@@ -510,11 +501,11 @@ export function AdminContentFlagsPage() {
       ) : (
         <>
           {(auto === 'suggested' && !isPlaceholderData) ? <AcceptSuggestionsBar flags={items}/> : null}
-          <Pagination {...pagination} className='mt-0 mb-4'/>
-          <ul className={cn('card divide-y divide-line transition-opacity', isPlaceholderData && 'opacity-60')}>
-            {items.map((flag) => <ContentFlagRow key={flag.id} flag={flag} onOpen={open}/>)}
+          {pagination.count > pagination.pageSize && <Pagination {...pagination} className='mt-0 mb-4'/>}
+          <ul className={cn('dashboard-records transition-opacity', isPlaceholderData && 'opacity-60')}>
+            {items.map((flag) => <ContentFlagRow key={flag.id} flag={flag} reviewQueue={status === DEFAULT_STATUS && !isPlaceholderData} onOpen={open}/>)}
           </ul>
-          <Pagination {...pagination}/>
+          {pagination.count > pagination.pageSize && <Pagination {...pagination}/>}
         </>
       )}
 
@@ -664,11 +655,10 @@ function AutoReviewSection({ review }: {review: ContentFlagAutoReview}) {
 }
 
 // Plain content only inside (no buttons, links or focusable dates), since the whole row is a link.
-// From sm up it's three columns: what it is and who posted it, why it was flagged stacked in the middle, the status and
-// date on the right. On phones the middle doesn't fit, so the reasons go centred under the rest: the type and id in the
-// top left with the status across from them, and the poster with the date across from them, like the reports list.
-function ContentFlagRow({ flag, onOpen }: {flag: ContentFlag, onOpen: (id: string) => void}) {
+// On narrow rows the reasons wrap below the case and reporter.
+function ContentFlagRow({ flag, reviewQueue, onOpen }: {flag: ContentFlag, reviewQueue: boolean, onOpen: (id: string) => void}) {
   const status = statusInfo(flag.status);
+  const showStatus = !reviewQueue || flag.status !== DEFAULT_STATUS;
   const isText = flag.mimetype === CONTENT_FLAG_TEXT_MIMETYPE;
   const { user } = flag;
   const reasons = [
@@ -687,17 +677,10 @@ function ContentFlagRow({ flag, onOpen }: {flag: ContentFlag, onOpen: (id: strin
     (user?.blocked) ? <Chip key='blocked' tone='danger'>user blocked</Chip> : null,
   ].filter(Boolean);
   return (
-    <li className='group/row relative'>
-      {/* the status at a glance, the full height of the left edge. The first and last rows round it into the card's
-          corners (its 8px radius less the 1px border) */}
-      <span
-        aria-hidden
-        title={status.label}
-        className={cn('pointer-events-none absolute inset-y-0 left-0 w-1 group-first/row:rounded-tl-[7px] group-last/row:rounded-bl-[7px]', STATUS_PILL_FILLS[status.tone])}
-      />
+    <li>
       <Link
         to={`${Routes.DASHBOARD_ADMIN_FLAGS}/${flag.id}`}
-        className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 first:rounded-t-[inherit] last:rounded-b-[inherit] hover:bg-surface-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-x-4 sm:px-5'
+        className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 first:rounded-t-[inherit] last:rounded-b-[inherit] hover:bg-surface-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_auto] sm:gap-x-4 sm:px-5'
         onClick={(event) => {
           // a plain click opens it over the list (keeping the filters), new tabs and copied links still get the url
           if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
@@ -707,25 +690,26 @@ function ContentFlagRow({ flag, onOpen }: {flag: ContentFlag, onOpen: (id: strin
         }}
       >
         {/* what it is and its id (fixed widths, so rows line up) */}
-        <span className='col-start-1 row-start-1 flex min-w-0 items-center gap-3'>
+        <span className='col-span-2 row-start-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 sm:col-span-1'>
           <Chip className='w-12 shrink-0 justify-center'>{(isText) ? 'text' : 'media'}</Chip>
-          <span className='min-w-0 truncate font-mono text-sm leading-5 text-white'>#{flag.id}</span>
+          <span className='font-mono text-sm leading-5 text-white'>#{flag.id}</span>
+          {showStatus && <Chip tone={status.tone} title={status.description} className='ml-auto min-w-20 justify-center sm:hidden'>{status.label}</Chip>}
         </span>
         {/* who posted it, under the type */}
         <span className='col-start-1 row-start-2 min-w-0'>
           <UserCell user={user} fallbackId={flag.user_id} size='sm'/>
         </span>
-        {/* why it was flagged: a centred wrapping line across the bottom on phones, stacked in the middle column from sm up */}
         {(reasons.length) ? (
-          <span className='col-span-2 row-start-3 flex flex-wrap items-center justify-center gap-1 sm:col-span-1 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:flex-col sm:flex-nowrap'>
+          <span className='col-span-2 row-start-3 flex min-w-0 flex-wrap items-center gap-1 sm:col-span-1 sm:col-start-2 sm:row-span-2 sm:row-start-1'>
             {reasons}
           </span>
         ) : null}
-        {/* the review status, and when it was flagged under it. On phones this wrapper drops out of the layout so the
-            status sits across from the id and the date across from the poster */}
         <span className='contents sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:flex sm:min-w-0 sm:flex-col sm:items-end sm:gap-2'>
-          <Chip tone={status.tone} title={status.description} className='col-start-2 row-start-1 w-20 justify-center justify-self-end'>{status.label}</Chip>
-          <span className='col-start-2 row-start-2 justify-self-end text-xs whitespace-nowrap text-subtle'>{formatDateTime(flag.created)}</span>
+          {showStatus && <Chip tone={status.tone} title={status.description} className='hidden w-20 justify-center sm:inline-flex'>{status.label}</Chip>}
+          <span title={formatDateTime(flag.created)} className='col-start-2 row-start-2 justify-self-end text-xs whitespace-nowrap text-subtle'>
+            <span className='sm:hidden'>{formatDate(flag.created)}</span>
+            <span className='hidden sm:inline'>{formatDateTime(flag.created)}</span>
+          </span>
         </span>
       </Link>
     </li>
@@ -1953,7 +1937,7 @@ function formatScore(value: unknown): string {
 
 function ListSkeleton() {
   return (
-    <ul aria-hidden className='card divide-y divide-line'>
+    <ul aria-hidden className='dashboard-records'>
       {Array.from({length: 6}, (_, i) => (
         <li key={i} className='flex items-center gap-3 px-4 py-3 sm:px-5'>
           <Skeleton className='h-4 w-44'/>

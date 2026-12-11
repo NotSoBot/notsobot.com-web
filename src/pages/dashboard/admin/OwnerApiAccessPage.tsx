@@ -56,25 +56,20 @@ export function OwnerApiAccessPage() {
     <>
       <DashboardHeader
         title='API Access'
-        description='Who can create API applications.'
-      />
-      <div className='mb-4 flex flex-col gap-3 sm:flex-row sm:items-center'>
-        <SearchInput
-          className='flex-1'
-          value={query}
-          onValueChange={(value) => update({q: value})}
-          placeholder='Search by username, NotSoBot id, or Discord id...'
-          aria-label='Search users with API access'
-        />
+        description='Grant access to create API applications. Revoking access pauses the user’s applications until access is restored. Bot owners always have access and are excluded from this list.'
+      >
         <button type='button' className='btn btn-primary shrink-0' onClick={() => setGranting(true)}>
           <Plus className='size-4'/>
           Grant access
         </button>
-      </div>
-      <p className='mb-4 text-sm text-muted'>
-        Users here can create applications, and their applications’ tokens work. Taking access away pauses their
-        applications until it’s given back. Bot owners always have it, so they aren’t listed.
-      </p>
+      </DashboardHeader>
+      <SearchInput
+        className='mb-4'
+        value={query}
+        onValueChange={(value) => update({q: value})}
+        placeholder='Search by username, NotSoBot id, or Discord id...'
+        aria-label='Search users with API access'
+      />
 
       {(isPending || steppingBack) ? (
         <ListSkeleton/>
@@ -89,7 +84,7 @@ export function OwnerApiAccessPage() {
           <Pagination {...pagination} className='mt-0 mb-4'/>
           {/* one line per user, like the other admin lists: who, how many applications they have (opening those), and
               taking access away */}
-          <ul className={cn('card divide-y divide-line transition-opacity', isPlaceholderData && 'opacity-60')}>
+          <ul className={cn('dashboard-records transition-opacity', isPlaceholderData && 'opacity-60')}>
             {items.map((item) => (
               <li key={item.user.id} className='flex items-center gap-3 px-4 py-3 first:rounded-t-[inherit] last:rounded-b-[inherit] sm:px-5'>
                 <div className='min-w-0 flex-1'><UserCell user={item.user} to={adminUserPath(item.user.id)}/></div>
@@ -215,7 +210,7 @@ function GrantAccessDialog({ onClose }: {onClose: () => void}) {
 
 function ListSkeleton() {
   return (
-    <div aria-hidden className='card divide-y divide-line'>
+    <div aria-hidden className='dashboard-records'>
       {Array.from({length: 6}, (_, i) => (
         <div key={i} className='flex items-center gap-3 px-4 py-3'>
           <Skeleton className='size-8 rounded-full'/>

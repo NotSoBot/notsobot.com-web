@@ -1,5 +1,5 @@
-import { AlarmClock, ArrowLeft, AudioLines, Bell, ChevronsUpDown, Blocks, Brain, ChartColumn, Coins, Files, Fingerprint, Flag, Inbox, KeyRound, LayoutDashboard, MessageSquareWarning, RadioTower, Server, Settings, Shield, ShieldCheck, SquareTerminal, Swords, Tags, Type, type LucideIcon, Users } from 'lucide-react';
-import { useRef } from 'react';
+import { AlarmClock, ArrowLeft, AudioLines, Bell, ChevronDown, Blocks, Brain, ChevronRight, ChevronsUpDown, ChartColumn, Coins, Files, Fingerprint, Flag, Inbox, KeyRound, LayoutDashboard, MessageSquareWarning, RadioTower, Server, Settings, Shield, ShieldCheck, SquareTerminal, Swords, Tags, Type, type LucideIcon, Users } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router';
 
 import { isOwner, isStaff, useAuth } from '@/auth';
@@ -29,15 +29,17 @@ interface Section {
   // a translation key, or plain English on the staff pages
   label: string,
   icon: LucideIcon,
-  color: string,
   end?: boolean,
   // shown indented under this one, its own option in the phone menu
   children?: ReadonlyArray<Section>,
 }
 
+// The Discord Activity uses category colors for its personal settings tabs.
+type PersonalSection = Section & {color: string};
+
 // the account (export/delete your data is at the bottom of Settings). Shown with Overview first and the rest alphabetical
 // in the language on screen (`sortedByLabel`), this is the English order
-export const DASHBOARD_SECTIONS: ReadonlyArray<Section> = [
+export const DASHBOARD_SECTIONS: ReadonlyArray<PersonalSection> = [
   {to: Routes.DASHBOARD, label: 'dash.nav.overview', icon: LayoutDashboard, color: '#cfb172', end: true},
   {to: Routes.DASHBOARD_APPLICATIONS, label: 'dash.nav.applications', icon: Blocks, color: '#3ba55c'},
   {to: Routes.DASHBOARD_COMMANDS, label: 'dash.nav.commands', icon: SquareTerminal, color: '#cfb172'},
@@ -48,7 +50,7 @@ export const DASHBOARD_SECTIONS: ReadonlyArray<Section> = [
 ];
 
 // things the user made with the bot, alphabetical in the language on screen too
-export const CONTENT_SECTIONS: ReadonlyArray<Section> = [
+export const CONTENT_SECTIONS: ReadonlyArray<PersonalSection> = [
   {to: Routes.DASHBOARD_AI_MEMORY, label: 'dash.nav.ai_memory', icon: Brain, color: '#eb459e'},
   ...(CHARACTER_VAULT_PUBLIC ? [{to: Routes.DASHBOARD_CHARACTERS, label: 'dash.nav.characters', icon: Swords, color: '#cfb172'}] : []),
   {to: Routes.DASHBOARD_FILES, label: 'dash.nav.files', icon: Files, color: '#00b0f4'},
@@ -61,36 +63,35 @@ export const CONTENT_SECTIONS: ReadonlyArray<Section> = [
 
 // only shown to NotSoBot staff, owners and moderators (the routes are guarded by <RequireStaff/> too); alphabetical
 export const ADMIN_SECTIONS: ReadonlyArray<Section> = [
-  {to: Routes.DASHBOARD_ADMIN_APPLICATIONS, label: 'Applications', icon: Blocks, color: '#3ba55c'},
-  {to: Routes.DASHBOARD_ADMIN_FLAGS, label: 'Content Flags', icon: Flag, color: '#ed4245'},
-  {to: Routes.DASHBOARD_ADMIN_REPORTS, label: 'Reports', icon: Inbox, color: '#faa81a'},
-  {to: Routes.DASHBOARD_ADMIN_COMMUNITIES, label: 'Servers', icon: Server, color: '#faa81a'},
+  {to: Routes.DASHBOARD_ADMIN_APPLICATIONS, label: 'Applications', icon: Blocks},
+  {to: Routes.DASHBOARD_ADMIN_COMMUNITIES, label: 'Communities', icon: Server},
+  {to: Routes.DASHBOARD_ADMIN_FLAGS, label: 'Content Flags', icon: Flag},
+  {to: Routes.DASHBOARD_ADMIN_REPORTS, label: 'Reports', icon: Inbox},
   {
     to: Routes.DASHBOARD_ADMIN_TAGS,
     label: 'Tags',
     icon: Tags,
-    color: '#00b0f4',
     end: true,
-    children: [{to: Routes.DASHBOARD_ADMIN_TAG_DIRECTORY, label: 'Tag Directory', icon: ShieldCheck, color: '#3ba55c'}],
+    children: [{to: Routes.DASHBOARD_ADMIN_TAG_DIRECTORY, label: 'Tag Directory', icon: ShieldCheck}],
   },
-  {to: Routes.DASHBOARD_ADMIN_USERS, label: 'Users', icon: Users, color: '#cfb172'},
-  {to: Routes.DASHBOARD_ADMIN_VOICES, label: 'Voices', icon: AudioLines, color: '#eb459e'},
+  {to: Routes.DASHBOARD_ADMIN_USERS, label: 'Users', icon: Users},
+  {to: Routes.DASHBOARD_ADMIN_VOICES, label: 'Voices', icon: AudioLines},
 ];
 
 // only shown to NotSoBot owners, not moderators (the routes are guarded by <RequireStaff owner/> too); alphabetical
 export const OWNER_SECTIONS: ReadonlyArray<Section> = [
-  {to: Routes.DASHBOARD_OWNER_API_ACCESS, label: 'API Access', icon: KeyRound, color: '#3ba55c'},
-  ...(!CHARACTER_VAULT_PUBLIC ? [{to: Routes.DASHBOARD_CHARACTERS, label: 'Character Vault (Beta)', icon: Swords, color: '#cfb172'}] : []),
-  {to: Routes.DASHBOARD_OWNER_CREDITS, label: 'Credits', icon: Coins, color: '#7b84f5'},
-  {to: Routes.DASHBOARD_OWNER_ENTITLEMENTS, label: 'Entitlements', icon: NotSoPremiumNavIcon, color: '#f0b232'},
-  {to: Routes.DASHBOARD_OWNER_IDENTITIES, label: 'Identities', icon: Fingerprint, color: '#eb459e'},
-  {to: Routes.DASHBOARD_OWNER_STATS, label: 'Stats', icon: ChartColumn, color: '#00b0f4'},
-  {to: Routes.DASHBOARD_OWNER_VOICE_NODES, label: 'Voice Nodes', icon: RadioTower, color: '#cfb172'},
+  {to: Routes.DASHBOARD_OWNER_API_ACCESS, label: 'API Access', icon: KeyRound},
+  ...(!CHARACTER_VAULT_PUBLIC ? [{to: Routes.DASHBOARD_CHARACTERS, label: 'Character Vault (Beta)', icon: Swords}] : []),
+  {to: Routes.DASHBOARD_OWNER_CREDITS, label: 'Credits', icon: Coins},
+  {to: Routes.DASHBOARD_OWNER_ENTITLEMENTS, label: 'Entitlements', icon: NotSoPremiumNavIcon},
+  {to: Routes.DASHBOARD_OWNER_IDENTITIES, label: 'Identities', icon: Fingerprint},
+  {to: Routes.DASHBOARD_OWNER_STATS, label: 'Stats', icon: ChartColumn},
+  {to: Routes.DASHBOARD_OWNER_VOICE_NODES, label: 'Voice Nodes', icon: RadioTower},
 ];
 
 // Alphabetical by the translated label like the Overview page's tiles and a server's pages, Overview stays first. The
 // staff groups are plain English and keep the order they're written in
-export function sortedByLabel(sections: ReadonlyArray<Section>): Array<Section> {
+export function sortedByLabel<T extends Section>(sections: ReadonlyArray<T>): Array<T> {
   return [...sections].sort((a, b) => {
     return Number(b.to === Routes.DASHBOARD) - Number(a.to === Routes.DASHBOARD) || maybeTranslate(a.label).localeCompare(maybeTranslate(b.label));
   });
@@ -198,7 +199,6 @@ function ServerSidebar({ guildId }: {guildId: string}) {
       to: dashboardServerPath(guildId, tab.id),
       label: t(`server_tab.${tab.id}`),
       icon: tab.icon,
-      color: tab.color,
       // Home is the community's own url, every other page is under it
       end: tab.id === 'home',
     })),
@@ -219,11 +219,13 @@ function ServerSidebar({ guildId }: {guildId: string}) {
   );
   const navigation = (
     <>
-      <Link to={Routes.DASHBOARD_COMMUNITIES} className='mb-1.5 inline-flex items-center gap-1.5 px-1 text-sm text-muted hover:text-white max-lg:min-h-11'>
-        <ArrowLeft aria-hidden className='size-4'/>
-        {t('dash.all_servers')}
-      </Link>
-      {(guild) ? <CommunitySwitcher guild={guild}/> : <div aria-hidden className='h-[3rem] rounded-lg bg-surface-2'/>}
+      <div className='flex min-w-0 items-center justify-between gap-2 lg:block'>
+        <Link to={Routes.DASHBOARD_COMMUNITIES} className='inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-white lg:mb-1.5 lg:min-h-0 lg:px-1'>
+          <ArrowLeft aria-hidden className='size-4 shrink-0'/>
+          {t('dash.all_servers')}
+        </Link>
+        {guild ? <CommunitySwitcher guild={guild}/> : <div aria-hidden className='h-11 w-32 rounded-md bg-surface-2 lg:w-full'/>}
+      </div>
       <CommunityTabs guildId={guildId} groups={groups}/>
     </>
   );
@@ -264,54 +266,96 @@ interface SectionGroup {
 // A sidebar's sections in their groups: a list per group on desktop, one menu on phones (`SectionSelect`) instead of a
 // row of buttons per group
 function SectionMenu({ groups }: {groups: ReadonlyArray<SectionGroup>}) {
-  const { t } = useI18n();
+  const { pathname } = useLocation();
+  const path = pathname.replace(/\/$/, '');
+  const options = groups.map((group) => ({
+    ...group,
+    sections: group.sections.flatMap((section) => [section, ...(section.children ?? [])]).map((section) => ({
+      ...section,
+      group: group.label,
+      badge: group.badges?.[section.to] ?? 0,
+    })),
+  }));
+  const all = options.flatMap((group) => group.sections);
+  // Longest match keeps a detail route in its section and distinguishes the tag directory from all tags.
+  const current = all.filter((section) => path === section.to || path.startsWith(`${section.to}/`))
+    .sort((a, b) => b.to.length - a.to.length)[0];
+  const elsewhereCount = all.reduce((sum, section) => sum + (section !== current ? section.badge : 0), 0);
+  const staffGroups = groups.some((group) => group.label === 'Admin');
+
   return (
     <>
-      <SectionSelect groups={groups}/>
-      {groups.map((group, i) => (
-        <nav key={group.label} aria-label={t('dash.sections', {group: maybeTranslate(group.label)})} className={cn('hidden lg:block', (i) ? 'lg:mt-6' : null)}>
-          <h2 className='section-label mb-2 px-1'>{maybeTranslate(group.label)}</h2>
-          <SectionList sections={group.sections} badges={group.badges}/>
-        </nav>
-      ))}
+      <SectionSelect groups={options} current={current} elsewhereCount={elsewhereCount}/>
+      <div className='hidden space-y-1 lg:block'>
+        {groups.map((group) => (
+          <DesktopSectionGroup key={group.label} group={group} active={current?.group === group.label} initiallyOpen={!staffGroups}/>
+        ))}
+      </div>
     </>
   );
 }
 
 
-// Phones: what looks like a button with the open page's icon is the native <select> (invisible, over it), so tapping
-// it opens the phone's own picker with the groups in it. The open page is the longest section path the url is under,
-// so a tag's url (`/dashboard/tags/<id>`) is Tags and the tag directory beats admin Tags. A count from `badges` shows
-// in the option's name, on the button when it's the open page, and as a dot when it's another one
-function SectionSelect({ groups }: {groups: ReadonlyArray<SectionGroup>}) {
+// Open the current group on entry and on cross-group navigation. Other groups keep the state the user chose.
+function DesktopSectionGroup({ group, active, initiallyOpen }: {group: SectionGroup, active: boolean, initiallyOpen: boolean}) {
   const { t } = useI18n();
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const path = pathname.replace(/\/$/, '');
-  const options = groups.map((group) => ({
-    label: group.label,
-    sections: group.sections.flatMap((section) => [section, ...(section.children ?? [])]).map((section) => ({
-      ...section,
-      badge: group.badges?.[section.to] ?? 0,
-    })),
-  }));
-  const all = options.flatMap((group) => group.sections);
-  const current = all
-    .filter((section) => path === section.to || path.startsWith(`${section.to}/`))
-    .sort((a, b) => b.to.length - a.to.length)[0];
-  const elsewhereCount = all.filter((section) => section !== current).reduce((sum, section) => sum + section.badge, 0);
-  const elsewhere = elsewhereCount > 0;
+  const [open, setOpen] = useState(active || initiallyOpen);
+  const listId = useId();
+  const unread = Object.values(group.badges ?? {}).reduce((total, count) => total + count, 0);
+  const label = maybeTranslate(group.label);
+  useEffect(() => {
+    if (active) {
+      setOpen(true);
+    }
+  }, [active]);
 
   return (
-    <div className='relative lg:hidden'>
-      <div aria-hidden className='flex items-center gap-2.5 rounded-md border border-brand/70 bg-surface-3 px-3 py-2.5 text-sm text-white'>
-        {(current) ? <current.icon className='size-4 shrink-0 text-muted'/> : null}
+    <nav aria-label={t('dash.sections', {group: label})} className='border-b border-line-strong/60 pb-1 last:border-b-0'>
+      <h2>
+        <button
+          type='button'
+          aria-controls={listId}
+          aria-expanded={open}
+          className={cn('flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-md px-3 text-sm font-semibold hover:bg-surface-2', active ? 'text-fg' : 'text-muted')}
+          onClick={() => setOpen(!open)}
+        >
+          {label}
+          {unread > 0 && !open && <span className='ml-auto inline-flex items-center rounded-full bg-brand-text px-2 text-xs leading-5 font-bold text-brand-ink'>{t('dash.new_count', {count: formatNumber(unread)})}</span>}
+          <ChevronDown aria-hidden className={cn('size-4 shrink-0 text-subtle', !open && '-rotate-90')}/>
+        </button>
+      </h2>
+      <div hidden={!open} id={listId} className='pb-1'>
+        <SectionList sections={group.sections} badges={group.badges}/>
+      </div>
+    </nav>
+  );
+}
+
+
+type MenuOption = Section & {group: string, badge: number};
+
+// A native grouped picker on phones and tablets. The closed face identifies the scope as well as the page.
+function SectionSelect({ groups, current, elsewhereCount }: {
+  groups: ReadonlyArray<{label: string, sections: ReadonlyArray<MenuOption>}>,
+  current?: MenuOption,
+  elsewhereCount: number,
+}) {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const elsewhere = elsewhereCount > 0 && current?.group !== 'Admin' && current?.group !== 'Owner';
+
+  return (
+    <div className='relative rounded-lg focus-within:outline-2 focus-within:outline-brand lg:hidden'>
+      <div aria-hidden className='flex min-h-11 items-center gap-2 rounded-lg border border-line-strong bg-surface px-3 text-sm text-white'>
+        {current && <span className='shrink-0 text-muted'>{maybeTranslate(current.group)}</span>}
+        {current && <ChevronRight aria-hidden className='size-3.5 shrink-0 text-subtle'/>}
+        {current && <current.icon className='size-4 shrink-0 text-brand-text'/>}
         <span className='min-w-0 flex-1 truncate'>{(current) ? maybeTranslate(current.label) : t('dash.choose_page')}</span>
         {(current?.badge) ? (
-          <span className='min-w-5 rounded-full bg-brand px-1.5 text-center text-xs leading-5 font-semibold text-brand-ink tabular-nums'>{formatNumber(current.badge)}</span>
+          <span className='min-w-5 rounded-full bg-brand-text px-1.5 text-center text-xs leading-5 font-bold text-brand-ink tabular-nums'>{formatNumber(current.badge)}</span>
         ) : null}
         {(elsewhere) ? (
-          <span className='inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-medium text-brand-text tabular-nums'>
+          <span className='inline-flex items-center gap-1 rounded-full bg-brand-text px-2 py-0.5 text-xs font-bold text-brand-ink tabular-nums'>
             <Bell aria-hidden className='size-3'/>
             {formatNumber(elsewhereCount)}
           </span>
@@ -325,7 +369,7 @@ function SectionSelect({ groups }: {groups: ReadonlyArray<SectionGroup>}) {
         onChange={(event) => navigate(event.target.value)}
       >
         {(current) ? null : <option value='' disabled>{t('dash.choose_page')}</option>}
-        {options.map((group) => (
+        {groups.map((group) => (
           <optgroup key={group.label} label={maybeTranslate(group.label)}>
             {group.sections.map((section) => (
               <option key={section.to} value={section.to}>
@@ -370,13 +414,13 @@ function SectionList({ sections, badges, compact = false }: {sections: ReadonlyA
             className={({ isActive }) => cn(
               'group flex items-center gap-2.5 rounded-md border border-transparent px-3 text-sm whitespace-nowrap transition-colors',
               compact ? 'py-1' : 'py-2',
-              (isActive) ? 'bg-surface-3 text-white' : 'text-muted hover:bg-surface-2 hover:text-white',
+              (isActive) ? 'border-brand/45 bg-surface-3 font-semibold text-white' : 'text-muted hover:bg-surface-2 hover:text-white',
             )}
           >
-            <section.icon aria-hidden className='size-4 shrink-0 text-muted transition-colors group-hover:text-white group-aria-[current=page]:text-white'/>
+            <section.icon aria-hidden className='size-4 shrink-0 text-muted transition-colors group-hover:text-white group-aria-[current=page]:text-brand-text'/>
             {maybeTranslate(section.label)}
             {(badges?.[section.to]) ? (
-              <span className='ml-auto min-w-5 rounded-full bg-brand px-1.5 text-center text-xs leading-5 font-semibold text-brand-ink tabular-nums'>
+              <span className='ml-auto min-w-5 rounded-full bg-brand-text px-1.5 text-center text-xs leading-5 font-bold text-brand-ink tabular-nums'>
                 {formatNumber(badges[section.to])}
                 <span className='sr-only'>{t('dash.with_updates')}</span>
               </span>

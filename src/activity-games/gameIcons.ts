@@ -1,4 +1,12 @@
+import roundnetIcon from '@/assets/game-icons/roundnet.svg';
+import airhockeyIcon from '@/assets/game-icons/air_hockey.svg';
 import bingoIcon from '@/assets/game-icons/bingo.svg';
+import foursquareIcon from '@/assets/game-icons/four_square.svg';
+import tetherballIcon from '@/assets/game-icons/tetherball.svg';
+import dietossIcon from '@/assets/game-icons/die_toss.svg';
+import hanafudaIcon from '@/assets/game-icons/hanafuda.svg';
+import badukIcon from '@/assets/game-icons/baduk.svg';
+import bridgeIcon from '@/assets/game-icons/bridge.svg';
 import backgammonIcon from '@/assets/game-icons/backgammon.svg';
 import blackjackIcon from '@/assets/game-icons/blackjack.svg';
 import bowlingIcon from '@/assets/game-icons/bowling.svg';
@@ -86,6 +94,14 @@ const GAME_ICON_MAP: Partial<Record<GameKind, string>> = {
   blackjack: blackjackIcon,
   tic_tac_toe: ticTacToeIcon,
   reversi: reversiIcon,
+  four_square: foursquareIcon,
+  tetherball: tetherballIcon,
+  die_toss: dietossIcon,
+  hanafuda: hanafudaIcon,
+  air_hockey: airhockeyIcon,
+  roundnet: roundnetIcon,
+  baduk: badukIcon,
+  bridge: bridgeIcon,
   backgammon: backgammonIcon,
   martial_grid: martialGridIcon,
   wall_maze: wallMazeIcon,

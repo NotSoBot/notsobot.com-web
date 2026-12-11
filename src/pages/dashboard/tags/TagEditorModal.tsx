@@ -50,7 +50,7 @@ export function TagEditorModal({ tagId, onBack, onClose }: {tagId: string, onBac
   const notFound = isTagNotFound(error);
 
   return (
-    <Modal labelledBy={TITLE_ID} onClose={onClose} stickyClose={!!tag}>
+    <Modal labelledBy={TITLE_ID} onClose={onClose} anchor='top' stickyClose={!!tag}>
       {(tag) ? (
         // keyed so switching tags starts with a clean form
         <TagEditor key={tag.id} tag={tag} onBack={onBack}/>

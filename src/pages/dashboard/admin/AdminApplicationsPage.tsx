@@ -26,7 +26,7 @@ import { cn, formatDate } from '@/lib/utils';
 
 import { ApplicationChips, ApplicationNameDialog, isApplicationDisabled, isNotSoBotApplication } from '../applications/ApplicationDialogs';
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
-import { adminUserPath, Chip, CopyableValue, DateTile, ExactDate, FiltersButton, IdFilter, Pagination, StatTile, UserCell } from './adminUi';
+import { AdminFilters, adminUserPath, Chip, CopyableValue, DateTile, ExactDate, FiltersButton, IdFilter, Pagination, StatTile, UserCell } from './adminUi';
 import { AdminModalFooter, AdminTagModal, LinkedItemModal, useOpenListItem } from './AdminTagModal';
 
 
@@ -44,7 +44,7 @@ export function AdminApplicationsPage() {
     <>
       <DashboardHeader
         title='Applications'
-        description='Every API application. Staff never see tokens: resetting one only revokes the old token.'
+        description='Staff can revoke an application’s current token. Only its owner can retrieve the replacement.'
       />
       <ApplicationsTab state={state}/>
     </>
@@ -107,7 +107,7 @@ function ApplicationsTab({ state }: {state: SearchParamState}) {
       </div>
 
       {/* hidden until asked for, like the other admin pages' */}
-      <div id='admin-application-filters' hidden={!filtersOpen} className='card mb-4 grid gap-3 p-4 sm:grid-cols-2'>
+      <AdminFilters id='admin-application-filters' open={filtersOpen} className='sm:grid-cols-2'>
         <label className='text-sm'>
           <span className='mb-1 block text-subtle'>Status</span>
           <select className='input' value={status} onChange={(event) => update({status: event.target.value || null})}>
@@ -115,7 +115,7 @@ function ApplicationsTab({ state }: {state: SearchParamState}) {
           </select>
         </label>
         <IdFilter label='Owner id' placeholder='NotSoBot or Discord id' value={userId} onChange={(value) => update({user_id: value})}/>
-      </div>
+      </AdminFilters>
 
       {(isPending || steppingBack) ? (
         <ListSkeleton/>
@@ -128,7 +128,7 @@ function ApplicationsTab({ state }: {state: SearchParamState}) {
       ) : (
         <>
           <Pagination {...pagination} className='mt-0 mb-4'/>
-          <ul className={cn('card divide-y divide-line transition-opacity', isPlaceholderData && 'opacity-60')}>
+          <ul className={cn('dashboard-records transition-opacity', isPlaceholderData && 'opacity-60')}>
             {items.map((application) => <ApplicationRow key={application.id} application={application} onOpen={open}/>)}
           </ul>
           <Pagination {...pagination}/>
@@ -450,7 +450,7 @@ function ApplicationDetails({ application, navigation, onFilterOwner, onDeleted 
 
 function ListSkeleton() {
   return (
-    <div aria-hidden className='card divide-y divide-line'>
+    <div aria-hidden className='dashboard-records'>
       {Array.from({length: 6}, (_, i) => (
         <div key={i} className='flex items-center gap-3 px-4 py-3'>
           <Skeleton className='size-10 rounded-xl'/>

@@ -130,7 +130,7 @@ import type {
   TelegramLoginPayload,
   UserMe,
 } from './types';
-import { ApiErrorCodes, ReportStatuses, TAG_DIRECTORY_ASSETS_MAX } from './types';
+import { ApiErrorCodes, ContentFlagStatuses, ReportStatuses, TAG_DIRECTORY_ASSETS_MAX, TagDirectoryVerificationStates } from './types';
 
 
 export const ME_TAGS_PAGE_SIZE = 50;
@@ -2369,6 +2369,33 @@ export function useAdminTagsQuery(filters: AdminTagsFilters) {
   });
 }
 
+
+// The same filtered totals as the staff lists. The API's smallest page is one record.
+// Keep the page shape in each list's cache so its existing mutations also refresh the overview.
+const queueCountOptions = {select: (page: {count: number}) => page.count, refetchInterval: 60_000};
+
+export function useAdminQueueCounts() {
+  const { token } = useAuth();
+  const reportsFilter = {awaitingReply: true, limit: 1};
+  const flagsFilter = {status: ContentFlagStatuses.PENDING, limit: 1};
+  const listingsFilter = {verified: TagDirectoryVerificationStates.PENDING_VERIFICATION, limit: 1};
+  const reports = useQuery({
+    ...queueCountOptions,
+    queryKey: queryKeys.adminReports(token, reportsFilter),
+    queryFn: ({ signal }) => api.fetchAdminReports(reportsFilter, signal),
+  });
+  const flags = useQuery({
+    ...queueCountOptions,
+    queryKey: queryKeys.adminContentFlags(token, flagsFilter),
+    queryFn: ({ signal }) => api.fetchAdminContentFlags(flagsFilter, signal),
+  });
+  const listings = useQuery({
+    ...queueCountOptions,
+    queryKey: queryKeys.adminTagDirectory(token, listingsFilter),
+    queryFn: ({ signal }) => api.fetchAdminTagDirectory(listingsFilter, signal),
+  });
+  return {reports, flags, listings};
+}
 
 export interface AdminTagDirectoryFilters {
   query: string,

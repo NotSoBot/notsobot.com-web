@@ -6,7 +6,6 @@ import { DetailModalHeader } from '@/components/ui/DetailModal';
 import { DialogError } from '@/components/ui/DialogError';
 import { Markdown, stripMarkdown } from '@/components/ui/Markdown';
 import { SearchInput } from '@/components/ui/SearchInput';
-import { Segmented } from '@/components/ui/Segmented';
 import { Spinner } from '@/components/ui/Spinner';
 import { useToast, type ToastAction } from '@/components/ui/Toast';
 import { Routes } from '@/config';
@@ -34,11 +33,11 @@ import {
 import { useSearchParamState, useStepBackFromEmptyPage } from '@/hooks/useSearchParamState';
 import { cn, formatDate, formatDateTime, formatMemory, NO_AUTOFILL } from '@/lib/utils';
 import { TAG_NAME_MAX } from '@/pages/dashboard/tags/tagMeta';
-import { CategoryBadge, categoryLabel, categoryOptionFromParam, CategorySelect, DescriptionEditor, NsfwBadge, TAG_DIRECTORY_CATEGORY_OPTIONS, VerificationBadge, verificationRequirement } from '@/pages/tags/tagDirectory';
+import { categoryLabel, categoryOptionFromParam, CategorySelect, DescriptionEditor, NsfwBadge, TAG_DIRECTORY_CATEGORY_OPTIONS, VerificationBadge, verificationInfo, verificationRequirement } from '@/pages/tags/tagDirectory';
 
 import { CharCounter, DashboardHeader, EmptyState, ErrorPanel, Field, Skeleton, Toggle } from '../ui';
 import { AdminModalFooter, AdminTagModal, LinkedItemModal, REVIEW_KEYS, ReviewShortcutsToggle, useHoldModalNavigation, useOpenListItem, useReviewShortcuts } from './AdminTagModal';
-import { adminUserPath, Chip, CopyableValue, DETAIL_LIST_STACKED, DetailList, ExactDate, FiltersButton, Pagination, selectAllScope, UserCell } from './adminUi';
+import { AdminFilters, adminUserPath, Chip, CopyableValue, DETAIL_LIST_STACKED, DetailList, ExactDate, FiltersButton, Pagination, selectAllScope, UserCell } from './adminUi';
 import { DeleteDirectoryTagFlow } from './DeleteDirectoryTagFlow';
 import { TagOwnerStrip } from './DeleteUserTagsDialog';
 import { AssetProvenanceLine } from './AssetProvenance';
@@ -118,8 +117,9 @@ export function AdminTagsPage() {
   return (
     <>
       <DashboardHeader
-        title='Tag Directory'
-        description='Review tags published to the tag directory. Verified tags are marked safe and can’t be edited by their owner.'
+        title={filter.value === 'pending' ? 'Pending tag listings' : 'Tag Directory'}
+        count={isPlaceholderData || isError ? null : data?.count ?? null}
+        description='Owners can’t edit a tag once staff verify it as safe.'
       />
 
       <div className='mb-4 flex gap-2'>
@@ -127,65 +127,54 @@ export function AdminTagsPage() {
           className='min-w-0 flex-1'
           value={query}
           onValueChange={(value) => update({q: value})}
-          placeholder='Search title, name, description or content...'
-          aria-label='Search directory tags'
+          placeholder='Search listings…'
+          aria-label='Search directory listings by title, name, description or content'
         />
         <FiltersButton open={filtersOpen} onToggle={() => setFiltersOpen((value) => !value)} active={activeFilters} controls='admin-tag-directory-filters'/>
       </div>
 
-      <div id='admin-tag-directory-filters' hidden={!filtersOpen} className='card mb-4 p-4'>
-        <div className='flex flex-wrap items-center gap-3'>
-          <div className='overflow-x-auto'>
-            <Segmented
-              label='Verification'
-              value={filter.value}
-              options={FILTERS.map(({ value, label }) => ({value, label}))}
-              onChange={(value) => update({status: (value === DEFAULT_FILTER.value) ? null : value})}
-            />
-          </div>
-          <div className='flex flex-wrap items-center gap-3 sm:ml-auto'>
-            <label className='flex items-center gap-2 text-sm text-muted'>
-              Category
-              <select className='input w-36' value={category?.param ?? ''} onChange={(event) => update({category: event.target.value || null})}>
-                <option value=''>All</option>
-                {TAG_DIRECTORY_CATEGORY_OPTIONS.map((option) => <option key={option.param} value={option.param}>{categoryLabel(option.value)}</option>)}
-              </select>
-            </label>
-            <label className='flex items-center gap-2 text-sm text-muted'>
-              Sort
-              <select className='input w-36' value={sortBy} onChange={(event) => update({sort: (event.target.value === 'newest') ? null : event.target.value})}>
-                {SORTS.map((sort) => <option key={sort.value} value={sort.value}>{sort.label}</option>)}
-              </select>
-            </label>
-            <div className='rounded-md border border-line bg-surface px-3 py-2'>
-              <Toggle label='Show NSFW' checked={!hideNsfw} onChange={(value) => update({nsfw: (value) ? null : 'hide'})}/>
-            </div>
-          </div>
+      <AdminFilters id='admin-tag-directory-filters' open={filtersOpen}>
+        <label className='text-sm'>
+          <span className='mb-1 block text-subtle'>Verification</span>
+          <select className='input' value={filter.value} onChange={(event) => update({status: event.target.value === DEFAULT_FILTER.value ? null : event.target.value})}>
+            {FILTERS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+        </label>
+        <label className='text-sm'>
+          <span className='mb-1 block text-subtle'>Category</span>
+          <select className='input' value={category?.param ?? ''} onChange={(event) => update({category: event.target.value || null})}>
+            <option value=''>All</option>
+            {TAG_DIRECTORY_CATEGORY_OPTIONS.map((option) => <option key={option.param} value={option.param}>{categoryLabel(option.value)}</option>)}
+          </select>
+        </label>
+        <label className='text-sm'>
+          <span className='mb-1 block text-subtle'>Sort</span>
+          <select className='input' value={sortBy} onChange={(event) => update({sort: (event.target.value === 'newest') ? null : event.target.value})}>
+            {SORTS.map((sort) => <option key={sort.value} value={sort.value}>{sort.label}</option>)}
+          </select>
+        </label>
+        <div className='rounded-md border border-line bg-surface px-3 py-2'>
+          <Toggle label='Show NSFW' checked={!hideNsfw} onChange={(value) => update({nsfw: (value) ? null : 'hide'})}/>
         </div>
-      </div>
+      </AdminFilters>
 
       {(isPending || steppingBack) ? (
         <ListSkeleton/>
       ) : (isError && !items.length) ? (
         <ErrorPanel title='Couldn’t load directory tags' message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
       ) : (!items.length) ? (
-        <EmptyState icon={<ShieldCheck className='size-10'/>} title='Nothing here'>
-          {(debouncedQuery) ? (
-            (filter.verified === null) ? 'No directory tags match that search.' : (
-              <>
-                No {filter.label.toLowerCase()} directory tags match that search.{' '}
-                <button type='button' className='cursor-pointer text-brand-text hover:underline' onClick={() => update({status: 'all'})}>Search all tags</button>
-              </>
-            )
-          ) : `No ${filter.label.toLowerCase()} directory tags.`}
+        <EmptyState icon={<ShieldCheck className='size-10'/>} title={debouncedQuery ? 'No matching listings' : 'No listings in this view'}>
+          {(filter !== FILTERS[0]) ? (
+            <button type='button' className='cursor-pointer text-brand-text hover:underline' onClick={() => update({status: 'all'})}>Show all verification statuses</button>
+          ) : (debouncedQuery || category || hideNsfw) ? 'Try another search or change the filters.' : null}
         </EmptyState>
       ) : (
         <>
-          <Pagination {...pagination} className='mt-0 mb-4'/>
-          <ul className={cn('grid grid-cols-1 gap-3 transition-opacity sm:grid-cols-2 xl:grid-cols-3', isPlaceholderData && 'opacity-60')}>
-            {items.map((item) => <DirectoryTagCard key={item.id} item={item} onOpen={open}/>)}
+          {pagination.count > pagination.pageSize && <Pagination {...pagination} className='mt-0 mb-4'/>}
+          <ul className={cn('@container card divide-y divide-line-strong/60 transition-opacity', isPlaceholderData && 'opacity-60')}>
+            {items.map((item) => <DirectoryTagRow key={item.id} item={item} pendingQueue={filter.value === 'pending' && !isPlaceholderData} onOpen={open}/>)}
           </ul>
-          <Pagination {...pagination}/>
+          {pagination.count > pagination.pageSize && <Pagination {...pagination}/>}
         </>
       )}
 
@@ -211,49 +200,43 @@ export function AdminTagsPage() {
 }
 
 
-// laid out like the dashboard's own tag cards: just enough to triage, the review tools are in `DirectoryTagDetails`
-function DirectoryTagCard({ item, onOpen }: {item: AdminTagDirectoryItem, onOpen: (id: string) => void}) {
+// Listing review is a queue. Keep the title, verification blockers, owner, and sort values visible together.
+function DirectoryTagRow({ item, pendingQueue, onOpen }: {item: AdminTagDirectoryItem, pendingQueue: boolean, onOpen: (id: string) => void}) {
   const { tag } = item;
   const ownerId = item.user?.id ?? tag.user_id ?? null;
+  const state = verificationInfo(item.verified);
   return (
-    <li className='group relative flex min-w-0 flex-col rounded-lg border border-line bg-surface p-4 transition-colors hover:border-subtle/50'>
-      <div className='mb-3 flex items-start justify-between gap-3'>
-        <div className='min-w-0 flex-1'>
-          <div className='flex items-center gap-2'>
-            <h2 className='truncate font-medium text-white transition-colors group-hover:text-brand-text'>
-              {/* stretched: the whole card opens the tag */}
-              <button
-                type='button'
-                className='cursor-pointer text-left after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-brand'
-                onClick={() => onOpen(item.id)}
-              >
-                {item.title || <span className='text-subtle italic'>Untitled</span>}
-              </button>
-            </h2>
-            {(tag.nsfw) ? <NsfwBadge/> : null}
-          </div>
-          <p className='mt-0.5 truncate font-mono text-sm text-code'>{tag.name}</p>
-        </div>
-        <div className='flex shrink-0 flex-col items-end gap-1.5'>
-          <VerificationBadge verified={item.verified}/>
-          <CategoryBadge category={item.category}/>
-          {(tag.locked) ? <Chip tone='warning'>Locked</Chip> : null}
+    <li className='group relative grid min-w-0 gap-x-5 gap-y-2 px-4 py-3 hover:bg-surface-2 @2xl:grid-cols-[minmax(0,1fr)_minmax(9rem,12rem)]'>
+      <div className='min-w-0'>
+        <div className='flex flex-wrap items-baseline gap-x-2 gap-y-1'>
+          <h2 className='min-w-0 text-base font-bold text-white'>
+            <button
+              type='button'
+              className='cursor-pointer text-left [overflow-wrap:anywhere] after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-brand'
+              onClick={() => onOpen(item.id)}
+            >
+              {item.title || tag.name}
+            </button>
+          </h2>
+          {(!pendingQueue || item.verified !== TagDirectoryVerificationStates.PENDING_VERIFICATION) && (
+            <span title={state.description} className={cn('inline-flex items-center gap-1.5 text-xs font-semibold', state.textClassName)}><span aria-hidden className='size-1.5 rounded-full bg-current'/>{state.shortLabel}</span>
+          )}
+          {(tag.nsfw) ? <NsfwBadge/> : null}
           {(item.edit_request) ? <Chip tone='brand'>Change request</Chip> : null}
         </div>
+        <div className='mt-0.5 flex flex-wrap items-baseline gap-x-2 text-xs text-subtle'>
+          {item.title && <span className='max-w-full truncate font-mono text-code'>{tag.name}</span>}
+          <span>{categoryLabel(item.category)}</span>
+          {tag.locked && <span className='text-warning-text'>Locked</span>}
+        </div>
+        <p className={cn('mt-1 line-clamp-2 text-sm break-words', item.description ? 'text-muted' : 'font-medium text-warning-text')}>{item.description ? stripMarkdown(item.description) : 'Missing description'}</p>
       </div>
-      {(item.description) ? (
-        <p className='mb-3 line-clamp-2 text-sm break-words text-muted'>{stripMarkdown(item.description)}</p>
-      ) : (
-        <p className='mb-3 text-sm text-subtle italic'>No description</p>
-      )}
-      <div className='mb-3'>
+      <div className='flex min-w-0 flex-wrap items-center justify-between gap-2 @2xl:block'>
         <UserCell user={item.user} fallbackId={ownerId} size='sm' to={(ownerId) ? adminUserPath(ownerId) : undefined}/>
-      </div>
-      <div className='mt-auto flex items-center justify-between gap-3 border-t border-line pt-3 text-xs text-subtle'>
-        <span className='tabular-nums'>
-          {(tag.uses ?? 0).toLocaleString()} uses • {(item.server_count ?? 0).toLocaleString()} {(item.server_count === 1) ? 'server' : 'servers'}
-        </span>
-        <span>{(item.created) ? `Listed ${formatDate(item.created)}` : `Created ${formatDate(tag.created)}`}</span>
+        <div className='text-xs text-subtle tabular-nums @2xl:mt-1.5'>
+          <p>{(item.created) ? `Listed ${formatDate(item.created)}` : `Created ${formatDate(tag.created)}`}</p>
+          <p>{(tag.uses ?? 0).toLocaleString()} {(tag.uses === 1) ? 'use' : 'uses'} · {(item.server_count ?? 0).toLocaleString()} {(item.server_count === 1) ? 'server' : 'servers'}</p>
+        </div>
       </div>
     </li>
   );
@@ -935,13 +918,12 @@ function ActionButton({ label, icon, className, disabled, title, pending, onClic
 
 function ListSkeleton() {
   return (
-    <ul aria-hidden className='grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3'>
+    <ul aria-hidden className='card divide-y divide-line-strong/60'>
       {Array.from({length: 9}, (_, i) => (
-        <li key={i} className='rounded-lg border border-line bg-surface p-4'>
+        <li key={i} className='p-4'>
           <Skeleton className='h-4 w-40'/>
           <Skeleton className='mt-2 h-3 w-24 bg-surface-2'/>
-          <Skeleton className='mt-4 h-8 w-full bg-surface-2'/>
-          <Skeleton className='mt-6 h-3 w-full bg-surface-2'/>
+          <Skeleton className='mt-2 h-3 w-2/3 bg-surface-2'/>
         </li>
       ))}
     </ul>

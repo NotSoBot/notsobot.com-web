@@ -75,9 +75,9 @@ export function SortSelect<T extends string>({ options, value, defaultValue, onC
   onChange: (sort: string | null) => void,
 }) {
   return (
-    <label className='flex items-center gap-2 text-sm text-muted'>
-      Sort
-      <select className='input w-52' value={value} onChange={(event) => onChange((event.target.value === defaultValue) ? null : event.target.value)}>
+    <label className='text-sm'>
+      <span className='mb-1 block text-subtle'>Sort</span>
+      <select className='input' value={value} onChange={(event) => onChange((event.target.value === defaultValue) ? null : event.target.value)}>
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
     </label>

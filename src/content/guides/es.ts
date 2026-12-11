@@ -1,7 +1,16 @@
+import { courtGuidesES } from './courts';
 // The Spanish guides, following en.ts (same section ids and facts). Button names match the Activity's and the bot's
 // Spanish strings, command names stay in English like the FAQ's. "Flag Guesser", "Letter Trail", "Hold the Line",
 // "Loose Ends" and "Retro" stay as names.
 
+import {Backgammon} from '@/i18n/locales/es/backgammon';
+import {AIR_HOCKEY_GUIDE} from './wave2/air-hockey';
+import {ROUNDNET_GUIDE} from './wave2/roundnet';
+import {backgammonGuide} from './wave2/backgammon';
+import {Baduk} from '@/i18n/locales/es/baduk';
+import {badukGuide} from './wave2/go';
+import {bridgeGuide} from './wave2/bridge';
+import {hanafudaGuide} from './wave2/hanafuda';
 import type { GuideBook } from './types';
 
 
@@ -21,6 +30,13 @@ export const GUIDES_SPANISH: GuideBook = {
   },
 
   guides: {
+    ...courtGuidesES,
+    hanafuda: hanafudaGuide.es,
+    bridge: bridgeGuide.es,
+    'go': badukGuide(Baduk),
+    'air-hockey': AIR_HOCKEY_GUIDE.es,
+    'roundnet': ROUNDNET_GUIDE.es,
+    'backgammon': backgammonGuide(Backgammon),
     'flag-guesser': {
       title: 'Flag Guesser',
       summary: 'Di de qué país es cada bandera antes de que se acabe el tiempo, juntos en la Actividad o en el chat.',

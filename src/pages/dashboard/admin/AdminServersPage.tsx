@@ -1,4 +1,4 @@
-import { Ban, ChevronRight, Flag, GitMerge, MessageSquareWarning, Server, Tags as TagsIcon, type LucideIcon } from 'lucide-react';
+import { Ban, ChevronRight, GitMerge, Server } from 'lucide-react';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -17,7 +17,7 @@ import { JoinCommunitiesDialog } from '../servers/JoinCommunitiesDialog';
 import { GuildIcon } from '../servers/GuildIcon';
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
 import { AdminServerModal, BotChip } from './AdminServerModal';
-import { adminServerPath, BLOCKED_FILTERS, Chip, FiltersButton, FLAGGED_WITHIN, Hint, Pagination } from './adminUi';
+import { AdminFilters, adminServerPath, BLOCKED_FILTERS, Chip, FiltersButton, DirectoryCounts, DirectoryList, FLAGGED_WITHIN, Pagination } from './adminUi';
 import { useOpenListItem } from './AdminTagModal';
 
 
@@ -79,8 +79,8 @@ export function AdminServersPage() {
   return (
     <>
       <DashboardHeader
-        title='Servers'
-        description='Every server NotSoBot knows about: ones it’s in now and ones that saved settings before it left. Open one to manage its settings.'
+        title='Communities'
+        description='Includes communities with saved settings after the bot has left.'
       >
         {isOwner(user) && (
           <button type='button' className='btn btn-secondary' onClick={() => setMerging(true)}>
@@ -95,13 +95,13 @@ export function AdminServersPage() {
           value={query}
           onValueChange={(value) => update({q: value})}
           placeholder='Search by name, NotSoBot id, or Discord server id...'
-          aria-label='Search servers'
+          aria-label='Search communities'
         />
         <FiltersButton open={filtersOpen} onToggle={() => setFiltersOpen((value) => !value)} active={activeFilters} controls='admin-server-filters'/>
       </div>
 
       {/* hidden until asked for, like the content flags page's: one labelled select each */}
-      <div id='admin-server-filters' hidden={!filtersOpen} className='card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4'>
+      <AdminFilters id='admin-server-filters' open={filtersOpen}>
         <label className='text-sm'>
           <span className='mb-1 block text-subtle'>Bot</span>
           <select className='input' value={bot.value} onChange={(event) => update({bot: (event.target.value === 'any') ? null : event.target.value})}>
@@ -126,22 +126,22 @@ export function AdminServersPage() {
             {SORTS.map((sort) => <option key={sort.value} value={sort.value}>{sort.label}</option>)}
           </select>
         </label>
-      </div>
+      </AdminFilters>
 
       {(isPending || steppingBack) ? (
         <ListSkeleton/>
       ) : (isError && !items.length) ? (
-        <ErrorPanel title='Couldn’t load servers' message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
+        <ErrorPanel title='Couldn’t load communities' message={errorMessage(error)} onRetry={() => refetch()} retrying={isRefetching}/>
       ) : (!items.length) ? (
-        <EmptyState icon={<Server className='size-10'/>} title='No servers found'>
+        <EmptyState icon={<Server className='size-10'/>} title='No communities found'>
           {(filtered) ? 'Try a different search or filter.' : null}
         </EmptyState>
       ) : (
         <>
           <Pagination {...pagination} className='mt-0 mb-4'/>
-          <ul className={cn('card divide-y divide-line transition-opacity', isPlaceholderData && 'opacity-60')}>
+          <DirectoryList title='Community' columns={COUNTS} refreshing={isPlaceholderData}>
             {items.map((guild) => <ServerRow key={guild.id} guild={guild} onOpen={open}/>)}
-          </ul>
+          </DirectoryList>
           <Pagination {...pagination}/>
         </>
       )}
@@ -215,22 +215,21 @@ function ServerRow({ guild, onOpen }: {guild: AdminGuildSummary, onOpen: (guildI
           }
         }}
         className={cn(
-          'flex items-center gap-3 px-4 py-3 first:rounded-t-[inherit] last:rounded-b-[inherit] hover:bg-surface-2 sm:px-5',
-          guild.blocked && 'bg-danger/[0.04] shadow-[inset_3px_0_0_var(--color-danger)]',
+          'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 hover:bg-surface-2 @2xl:flex @2xl:px-5',
+          guild.blocked && 'bg-danger/[0.07]',
         )}
       >
         <GuildIcon guild={{...guild, name: guild.name ?? ''}} size={40} className='size-10 rounded-xl text-xs'/>
         <div className='min-w-0 flex-1'>
-          <div className={cn('truncate font-medium', (guild.name) ? 'text-white' : 'text-subtle italic')} title={guild.name ?? undefined}>
+          <div className={cn('truncate font-semibold', (guild.name) ? 'text-white' : 'text-subtle italic')} title={guild.name ?? undefined}>
             {guild.name || 'Never saved'}
           </div>
           <div className='truncate font-mono text-xs text-subtle'>
             {guild.id}
             {(guild.discord_guild_id && guild.discord_guild_id !== guild.id) ? ` • Discord ${guild.discord_guild_id}` : ''}
           </div>
-          <ServerCounts counts={guild.counts} className='mt-1 sm:hidden'/>
         </div>
-        <div className='flex shrink-0 flex-wrap justify-end gap-1.5'>
+        <div className='col-span-full row-start-2 flex min-w-0 flex-wrap gap-1.5 empty:hidden @2xl:max-w-36 @2xl:justify-end'>
           <PremiumBadge tier={guild.premium_tier} short/>
           {(guild.blocked) ? (
             <Chip tone='danger' title={guild.blocked_reason ?? 'No reason given'}>
@@ -240,8 +239,8 @@ function ServerRow({ guild, onOpen }: {guild: AdminGuildSummary, onOpen: (guildI
           ) : null}
           <BotChip bot={guild.bot}/>
         </div>
-        <ServerCounts counts={guild.counts} className='hidden sm:flex'/>
-        <ChevronRight aria-hidden className='size-4 shrink-0 text-subtle'/>
+        <ServerCounts counts={guild.counts}/>
+        <ChevronRight aria-hidden className='col-start-3 row-start-1 size-4 shrink-0 text-subtle'/>
       </Link>
     </li>
   );
@@ -249,44 +248,21 @@ function ServerRow({ guild, onOpen }: {guild: AdminGuildSummary, onOpen: (guildI
 
 
 // the modal's shortcut counts, so staff can spot busy or troublesome servers without opening each one
-const COUNTS: Array<{key: keyof AdminGuildSummary['counts'], icon: LucideIcon, label: string, alert?: boolean}> = [
-  {key: 'tags', icon: TagsIcon, label: 'tags'},
-  {key: 'content_flags', icon: Flag, label: 'content flags', alert: true},
-  {key: 'reports', icon: MessageSquareWarning, label: 'reports', alert: true},
-];
+const COUNTS = [
+  {label: 'Tags', key: 'tags'},
+  {label: 'Flags', key: 'content_flags'},
+  {label: 'Reports', key: 'reports'},
+] as const;
 
-function ServerCounts({ counts, className }: {counts: AdminGuildSummary['counts'] | undefined, className?: string}) {
-  // an API from before `counts` was added leaves it out
-  if (!counts) {
-    return null;
-  }
-  return (
-    <div className={cn('flex shrink-0 items-center gap-3 text-xs tabular-nums', className)}>
-      {COUNTS.map(({ key, icon: Icon, label, alert }) => {
-        const value = counts[key];
-        const text = `${value.toLocaleString()} ${label}`;
-        return (
-          <Hint
-            key={key}
-            text={text}
-            className={cn(
-              'inline-flex items-center gap-1 sm:min-w-12',
-              (!value) ? 'text-subtle/60' : (alert) ? 'text-warning-text' : 'text-muted',
-            )}
-          >
-            <Icon className='size-3.5 shrink-0'/>
-            <span>{value.toLocaleString()}</span>
-          </Hint>
-        );
-      })}
-    </div>
-  );
+function ServerCounts({ counts }: {counts: AdminGuildSummary['counts'] | undefined}) {
+  if (!counts) return null;
+  return <DirectoryCounts items={COUNTS.map(({label, key}) => ({label, value: counts[key]}))}/>;
 }
 
 
 function ListSkeleton() {
   return (
-    <ul aria-hidden className='card divide-y divide-line'>
+    <ul aria-hidden className='dashboard-records'>
       {Array.from({length: 8}, (_, i) => (
         <li key={i} className='flex items-center gap-3 px-4 py-3 sm:px-5'>
           <Skeleton className='size-10 rounded-xl'/>

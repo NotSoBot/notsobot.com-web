@@ -1,5 +1,5 @@
 import { GitMerge } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { CommunityIcon, communityPlatforms } from '@/components/ui/CommunityIcon';
@@ -55,22 +55,30 @@ export function JoinCommunitiesDialog({
   const [ acknowledged, setAcknowledged ] = useState(false);
 
   const previewMutate = previewMutation.mutate;
-  useEffect(() => {
+  const resetConfirmation = confirmMutation.reset;
+  const refreshPreview = useCallback(() => {
     setAcknowledged(false);
+    resetConfirmation();
+    previewMutate(otherCommunityId);
+  }, [otherCommunityId, previewMutate, resetConfirmation]);
+
+  useEffect(() => {
     setSettingsFrom('');
-    previewMutate(otherCommunityId, {
-      onSuccess: (res) => setSettingsFrom(res.preview.survivor_id),
-    });
-  }, [communityId, otherCommunityId, previewMutate]);
+    refreshPreview();
+  }, [communityId, scope, refreshPreview]);
 
   const data = previewMutation.data;
   const preview = data?.preview;
   const chosenSettingsFrom = settingsFrom || preview?.survivor_id || '';
+  // Confirmation consumes its token even if a later step fails. Review a fresh preview before trying again.
+  const needsPreview = previewMutation.isError || confirmMutation.isError;
+  const confirmLabel = t(confirmMutation.isPending ? 'join.confirm_pending' : 'join.confirm_button');
 
   const submit = () => {
-    if (!data || !preview || !acknowledged || confirmMutation.isPending) {
+    if (!data || !preview || !acknowledged || needsPreview || confirmMutation.isPending) {
       return;
     }
+    setAcknowledged(false);
     confirmMutation.mutate(
       {settingsFrom: chosenSettingsFrom, token: data.token},
       {
@@ -143,7 +151,7 @@ export function JoinCommunitiesDialog({
                   },
                 ]}
                 onChange={setSettingsFrom}
-                disabled={confirmMutation.isPending}
+                disabled={confirmMutation.isPending || needsPreview}
               />
             </div>
 
@@ -168,28 +176,29 @@ export function JoinCommunitiesDialog({
                 type='checkbox'
                 checked={acknowledged}
                 onChange={(event) => setAcknowledged(event.target.checked)}
-                disabled={confirmMutation.isPending}
+                disabled={confirmMutation.isPending || needsPreview}
                 className='mt-0.5 size-4 shrink-0 cursor-pointer accent-brand'
               />
               <span>{t('join.confirm_check')}</span>
             </label>
-
-            {(confirmMutation.isError) ? <InlineError>{errorMessage(confirmMutation.error)}</InlineError> : null}
           </>
         ) : null}
       </div>
 
       <footer className='flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-line bg-bg px-4 py-3 sm:px-6'>
+        {confirmMutation.isError && (
+          <div className='w-full'><InlineError>{errorMessage(confirmMutation.error)}</InlineError></div>
+        )}
         <button type='button' onClick={onBack ?? onClose} disabled={confirmMutation.isPending} className='btn btn-secondary btn-sm'>
           {onBack ? 'Back' : t('common.cancel')}
         </button>
         <button
           type='button'
-          onClick={submit}
-          disabled={!preview || !acknowledged || confirmMutation.isPending}
-          className='btn btn-primary btn-sm min-w-36'
+          onClick={needsPreview ? refreshPreview : submit}
+          disabled={!needsPreview && (!preview || !acknowledged || confirmMutation.isPending)}
+          className='btn btn-primary btn-sm w-40'
         >
-          {t(confirmMutation.isPending ? 'join.confirm_pending' : 'join.confirm_button')}
+          {needsPreview ? t('join.refresh_button') : confirmLabel}
         </button>
       </footer>
     </Modal>

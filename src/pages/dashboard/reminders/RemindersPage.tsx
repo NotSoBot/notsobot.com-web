@@ -119,7 +119,7 @@ export function RemindersPage() {
               </select>
             </label>
           </div>
-          <ul className='card divide-y divide-line'>
+          <ul className='dashboard-records'>
             {items.map((reminder) => (
               <ReminderRow
                 key={reminder.id}
@@ -172,9 +172,6 @@ function ReminderRow({ reminder, where, onEdit, onDelete }: {
 
   return (
     <li className='flex items-start gap-3 px-4 py-3'>
-      <span aria-hidden className='flex size-9 shrink-0 items-center justify-center rounded-md bg-[#faa81a]/15'>
-        <AlarmClock className='size-5 text-[#faa81a]'/>
-      </span>
       <div className='min-w-0 flex-1'>
         <div className='font-medium text-white'>
           <ExactDate value={reminder.timestamp_start} format={(reminder.is_all_day) ? formatDate : formatDateTime}/>
@@ -216,10 +213,9 @@ function ReminderRow({ reminder, where, onEdit, onDelete }: {
 
 function ListSkeleton() {
   return (
-    <div aria-hidden className='card divide-y divide-line'>
+    <div aria-hidden className='dashboard-records'>
       {Array.from({length: 3}, (_, i) => (
         <div key={i} className='flex items-start gap-3 px-4 py-3'>
-          <Skeleton className='size-9 rounded-md'/>
           <div className='flex-1'>
             <Skeleton className='h-4 w-48'/>
             <Skeleton className='mt-1.5 h-3 w-64 bg-surface-2'/>

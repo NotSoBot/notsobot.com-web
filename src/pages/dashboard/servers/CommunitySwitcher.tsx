@@ -145,18 +145,18 @@ export function CommunitySwitcher({ guild }: {guild: Pick<UserGuild, 'id' | 'nam
         aria-haspopup='listbox'
         aria-expanded={open}
         onClick={toggle}
-        className='flex w-full cursor-pointer items-center gap-3 rounded-lg border border-line-strong bg-surface-2 px-3 py-1.5 text-left transition-colors hover:border-subtle/50 max-lg:min-h-11'
+        className='flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-line-strong px-3 py-1.5 text-left text-sm text-fg transition-colors hover:bg-surface-2 lg:w-full lg:gap-3 lg:bg-surface-2 lg:hover:border-subtle/50'
       >
-        <GuildIcon guild={guild} size={64} className='size-9 shrink-0 text-xs'/>
-        <span className='min-w-0 flex-1'>
+        <GuildIcon guild={guild} size={64} className='hidden size-9 shrink-0 text-xs lg:flex'/>
+        <span className='hidden min-w-0 flex-1 lg:block'>
           <span className='block truncate text-sm font-semibold text-white' title={guild.name}>{guild.name}</span>
           <span className='mt-0.5 flex items-center gap-1.5 text-xs text-subtle'>
             <PlatformMarkStack platforms={communityPlatforms(guild)} ring='ring-surface-2'/>
             <span className='truncate'>{t((guild.owner) ? 'dash.role.owner' : (Object.values(guild.editable).some(Boolean)) ? 'dash.role.manager' : 'dash.role.member')}</span>
           </span>
         </span>
+        <span className='lg:sr-only'>{t('switcher.label')}</span>
         <ChevronsUpDown aria-hidden className='size-4 shrink-0 text-muted'/>
-        <span className='sr-only'>{t('switcher.label')}</span>
       </button>
       {(open && rect) ? createPortal(
         <div

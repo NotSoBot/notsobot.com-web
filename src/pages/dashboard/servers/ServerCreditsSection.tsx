@@ -56,10 +56,10 @@ function CreditsDetails({ credits }: {credits: GuildCredits}) {
         </p>
       ) : null}
 
-      <div className='grid gap-3 sm:grid-cols-3'>
+      <div className='grid gap-x-5 divide-y divide-line-strong/60 border-y border-line-strong/60 sm:grid-cols-3 sm:divide-y-0'>
         <WeekTile label={t('scredits.ai_week')} week={balance} empty='scredits.no_ai_weekly'/>
         <WeekTile label={t('scredits.voices_week')} week={credits.voices} empty='scredits.no_voices_weekly'/>
-        <div className='rounded-md border border-line bg-deep p-4'>
+        <div className='min-w-0 py-3'>
           <div className='text-sm text-muted'>{t('scredits.given')}</div>
           <div className='mt-1 text-xl font-bold text-white tabular-nums'>{t('scredits.given_left', {left: formatNumber(balance.refill_left)})}</div>
           <div className='mt-2 text-xs text-subtle'>
@@ -69,7 +69,7 @@ function CreditsDetails({ credits }: {credits: GuildCredits}) {
         </div>
       </div>
 
-      <div className='grid gap-2 sm:grid-cols-2'>
+      <div className='grid gap-3 sm:grid-cols-2'>
         <SlotTile
           label={t('scredits.ai_slots')}
           value={formatNumber(slots.ai)}
@@ -96,7 +96,7 @@ function CreditsDetails({ credits }: {credits: GuildCredits}) {
                 <li key={transaction.id} className='flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 text-sm'>
                   <span className='flex min-w-0 items-center gap-1.5'>
                     <Owner user={transaction.user}/>
-                    <span className={(revoked) ? 'text-[#ff8a8c]' : 'text-fg'}>
+                    <span className={(revoked) ? 'text-danger-text' : 'text-fg'}>
                       {t((revoked) ? 'scredits.revoked' : 'scredits.gave', {amount: formatNumber(Math.abs(transaction.amount))})}
                     </span>
                   </span>
@@ -117,7 +117,7 @@ function CreditsDetails({ credits }: {credits: GuildCredits}) {
 // how many premium slots of a kind the server has, with what each gives it written on the tile (not only on hover)
 function SlotTile({ label, value, detail }: {label: string, value: string, detail: string}) {
   return (
-    <div className='rounded-md border border-line bg-deep px-3 py-2'>
+    <div className='min-w-0'>
       <p className='text-xs text-subtle'>{label}</p>
       <p className={cn('mt-0.5 text-sm font-semibold tabular-nums', (value === '0') ? 'text-subtle' : 'text-white')}>{value}</p>
       <p className='mt-1 text-xs text-subtle'>{detail}</p>
@@ -173,7 +173,7 @@ function WeekTile({ label, week, empty }: {
   const usedPercent = (week.weekly) ? Math.min(100, Math.round((used / week.weekly) * 100)) : 0;
   const premiumLink = (chunk: ReactNode) => <Link to={Routes.DASHBOARD_PREMIUM} className='text-code hover:underline'>{chunk}</Link>;
   return (
-    <div className='rounded-md border border-line bg-deep p-4'>
+    <div className='min-w-0 py-3'>
       <div className='text-sm text-muted'>{label}</div>
       {(week.weekly) ? (
         <>

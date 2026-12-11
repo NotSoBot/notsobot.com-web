@@ -34,9 +34,8 @@ function adminListPath(route: string, params: Record<string, string>): string {
   return `${route}?${new URLSearchParams(params).toString()}`;
 }
 
-// the modal's footer actions: they share the row on phones (short labels, no icons there, sized to their labels since four
-// even slots are too narrow for them); destructive ones tinted red
-const ACTION = 'btn min-w-0 flex-auto px-1.5 sm:flex-none sm:px-3';
+// Equal mobile slots leave room for the longest status label. The review navigation has its own row.
+const ACTION = 'btn min-h-11 min-w-0 px-1 sm:min-h-0 sm:px-2';
 const DANGER_TINT = 'border border-danger/40 bg-danger/10 text-danger-text hover:bg-danger/20';
 
 const TITLE_ID = 'admin-user-modal-title';
@@ -67,14 +66,14 @@ export function AdminUserModal({ userId, entry = null, fallback = null, navigati
       {details}
     </AdminTagModal>
   ) : (
-    <Modal labelledBy={TITLE_ID} onClose={onClose} stickyClose>{details}</Modal>
+    <Modal labelledBy={TITLE_ID} onClose={onClose} anchor='top' stickyClose>{details}</Modal>
   );
 }
 
 
 // the modal's footer: between Previous / Next over the user list, on its own anywhere else
 function UserModalFooter({ navigation, children }: {navigation?: Navigation, children: ReactNode}) {
-  return (navigation) ? <AdminModalFooter {...navigation}>{children}</AdminModalFooter> : <ModalFooter>{children}</ModalFooter>;
+  return (navigation) ? <AdminModalFooter {...navigation} wrapActions>{children}</AdminModalFooter> : <ModalFooter wrapActions>{children}</ModalFooter>;
 }
 
 
@@ -181,7 +180,7 @@ function UserDetails({ entry, navigation }: {entry: AdminUserEntry, navigation?:
         <div className='grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] lg:gap-4'>
           <ContentFlagTiles flags={flags} flagsPath={(status) => adminFlagsPath({user_id: user.id, status})}/>
           <section>
-            <h3 className='section-label mb-2'>Activity</h3>
+            <h3 className='mb-2 text-base font-semibold text-fg'>Activity</h3>
             <div className='grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2'>
               <StatTile label='Commands run' value={entry.commands.toLocaleString()} hint='Commands they’ve run, ever'/>
               <DateTile label='First seen' value={entry.first_seen} empty='Never' title='When they ran their first command'/>
@@ -192,7 +191,7 @@ function UserDetails({ entry, navigation }: {entry: AdminUserEntry, navigation?:
         </div>
 
         <section className='mt-5 lg:mt-4'>
-          <h3 className='section-label mb-2'>Has</h3>
+          <h3 className='mb-2 text-base font-semibold text-fg'>Has</h3>
           <div className='grid grid-cols-2 gap-2 sm:grid-cols-5'>
             <StatTile label='Applications' to={adminListPath(Routes.DASHBOARD_ADMIN_APPLICATIONS, {user_id: user.id})} value={entry.owned.applications.toLocaleString()}/>
             <StatTile
@@ -220,42 +219,40 @@ function UserDetails({ entry, navigation }: {entry: AdminUserEntry, navigation?:
           "Unblock" and the ones this viewer can't use are disabled rather than left out, so the buttons never move around */}
       <UserModalFooter navigation={navigation}>
         {(viewerIsOwner) ? (
-          <button type='button' className={cn(ACTION, 'btn-secondary')} onClick={() => setDialog('edit')}>
+          <button type='button' className={cn(ACTION, 'btn-secondary col-span-3')} onClick={() => setDialog('edit')}>
             <Pencil aria-hidden className='hidden size-4 shrink-0 sm:block'/>
-            <span className='truncate sm:hidden'>Edit</span>
+            <span className='sm:hidden'>Edit flags</span>
             <span className='hidden sm:inline'>Edit flags & premium</span>
           </button>
         ) : null}
-        <Link to={adminTagsPath(`user:${user.id}`)} className={cn(ACTION, 'btn-secondary')}>
+        <Link to={adminTagsPath(`user:${user.id}`)} className={cn(ACTION, 'btn-secondary', viewerIsOwner ? 'col-span-3' : 'col-span-full')}>
           <Tags aria-hidden className='hidden size-4 shrink-0 sm:block'/>
-          <span className='truncate sm:hidden'>Tags</span>
-          <span className='hidden sm:inline'>View tags</span>
+          View tags
         </Link>
-        <span aria-hidden className='mx-0.5 h-6 w-px shrink-0 self-center bg-line-strong sm:mx-1'/>
+        <span aria-hidden className='mx-1 hidden h-6 w-px shrink-0 self-center bg-line-strong sm:block'/>
         <button
           type='button'
-          className={cn(ACTION, (user.blocked) ? 'btn-secondary' : 'btn-danger')}
+          className={cn(ACTION, 'col-span-2 sm:min-w-[6.5rem]', (user.blocked) ? 'btn-secondary' : 'btn-danger')}
           disabled={!canToggleBlock}
           title={cantToggleBlockReason ?? undefined}
           onClick={() => setDialog('block')}
         >
           {(user.blocked) ? <ShieldCheck aria-hidden className='hidden size-4 shrink-0 sm:block'/> : <Ban aria-hidden className='hidden size-4 shrink-0 sm:block'/>}
-          <span className='truncate'>{(user.blocked) ? 'Unblock' : 'Block'}</span>
+          <span>{(user.blocked) ? 'Unblock' : 'Block'}</span>
         </button>
         <button
           type='button'
-          className={cn(ACTION, 'btn-secondary', user.legal_hold && 'text-warning-text')}
+          className={cn(ACTION, 'btn-secondary col-span-2 sm:min-w-[6.5rem]', user.legal_hold && 'text-warning-text')}
           disabled={!canToggleLegalHold(user, viewerIsOwner)}
           title={legalHoldTitle(user, viewerIsOwner)}
           onClick={() => setDialog('hold')}
         >
           {(user.legal_hold) ? <LockOpen aria-hidden className='hidden size-4 shrink-0 sm:block'/> : <Lock aria-hidden className='hidden size-4 shrink-0 sm:block'/>}
-          <span className='truncate'>{(user.legal_hold) ? 'Lift hold' : 'Hold'}</span>
+          <span>{(user.legal_hold) ? 'Lift hold' : 'Legal hold'}</span>
         </button>
-        <button type='button' className={cn(ACTION, DANGER_TINT)} disabled={!canDeleteTags} title={cantDeleteTagsReason ?? undefined} onClick={() => setDialog('delete-tags')}>
+        <button type='button' className={cn(ACTION, 'col-span-2', DANGER_TINT)} disabled={!canDeleteTags} title={cantDeleteTagsReason ?? undefined} onClick={() => setDialog('delete-tags')}>
           <Trash2 aria-hidden className='hidden size-4 shrink-0 sm:block'/>
-          <span className='truncate sm:hidden'>Delete</span>
-          <span className='hidden sm:inline'>Delete tags</span>
+          Delete tags
         </button>
       </UserModalFooter>
 
@@ -283,7 +280,7 @@ function CopyrightStrikes({ userId }: {userId: string}) {
 
   return (
     <section className='mt-5 lg:mt-4'>
-      <h3 className='section-label mb-2'>Copyright</h3>
+      <h3 className='mb-2 text-base font-semibold text-fg'>Copyright</h3>
       <div className='grid grid-cols-2 gap-2 sm:grid-cols-5'>
         <StatTile
           label='Strikes'

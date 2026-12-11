@@ -24,6 +24,8 @@ export interface ActivityPrefs {
   // Durak's "Skip throw-ins I can't make": a throw-in window you hold nothing for is Done by itself after a moment, on
   // by default
   autoDone: boolean,
+  backgammonAutoRoll: boolean,
+  backgammonAutoForced: boolean,
   // the games' sounds (notsogames.com-web src/lib/gameSound.ts), on by default
   sound: boolean,
   // every game's volume, 0-100 (the default 100: the full mix): the synthesized table sounds and Retro's emulator alike
@@ -77,7 +79,7 @@ const STORAGE_KEY = 'nsb.activity.prefs';
 
 export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {
   showChat: true, chatPreviews: true, showReactions: true, reactionSounds: true,
-  lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, sound: true, volume: 100, voice: true, music: true, musicVolume: MUSIC_VOLUME_DEFAULT, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', cornholeThrowStyle: 'flick', connectionStats: 'high', connectionPingThreshold: CONNECTION_PING_THRESHOLD_DEFAULT, playerColor: null, playerIcon: null,
+  lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, backgammonAutoRoll: false, backgammonAutoForced: true, sound: true, volume: 100, voice: true, music: true, musicVolume: MUSIC_VOLUME_DEFAULT, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', cornholeThrowStyle: 'flick', connectionStats: 'high', connectionPingThreshold: CONNECTION_PING_THRESHOLD_DEFAULT, playerColor: null, playerIcon: null,
 };
 
 const LOBBY_RULES: ReadonlyArray<LobbyRulesPref> = ['until_played', 'always', 'never'];
@@ -118,6 +120,8 @@ function readStored(): ActivityPrefs | null {
     reactionSounds: stored.reactionSounds !== false,
     lessMotion: (typeof stored.lessMotion === 'boolean') ? stored.lessMotion : DEFAULT_ACTIVITY_PREFS.lessMotion,
     fourColourSuits: (typeof stored.fourColourSuits === 'boolean') ? stored.fourColourSuits : DEFAULT_ACTIVITY_PREFS.fourColourSuits,
+    backgammonAutoRoll: stored.backgammonAutoRoll === true,
+    backgammonAutoForced: stored.backgammonAutoForced !== false,
     autoDone: (typeof stored.autoDone === 'boolean') ? stored.autoDone : DEFAULT_ACTIVITY_PREFS.autoDone,
     sound: (typeof stored.sound === 'boolean') ? stored.sound : DEFAULT_ACTIVITY_PREFS.sound,
     volume: (typeof stored.volume === 'number' && Number.isFinite(stored.volume)) ? Math.max(0, Math.min(100, Math.round(stored.volume))) : DEFAULT_ACTIVITY_PREFS.volume,

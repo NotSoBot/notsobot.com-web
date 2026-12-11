@@ -43,7 +43,7 @@ import { Segmented } from '@/components/ui/Segmented';
 
 import { listView } from '../files/listView';
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
-import { REPORT_STATUSES, REPORT_TARGET_LABELS, reportJumpUrl, reportStatusInfo, reportTypeInfo, ROW_EDGE_BAR } from './reportLabels';
+import { REPORT_STATUSES, REPORT_TARGET_LABELS, reportJumpUrl, reportStatusInfo, reportTypeInfo } from './reportLabels';
 import { REPORT_STAFF_NAME, ReportThread } from './ReportThread';
 import { ServerReportsTab } from './ServerReportsTab';
 import { useReplyGuard } from './useReplyGuard';
@@ -211,7 +211,7 @@ function BotReportsTab() {
         ) : (
           <>
             {(pagination.count > ME_REPORTS_PAGE_SIZE) ? <Pagination {...pagination} className='mt-0 mb-4'/> : null}
-            <ul className={cn('card divide-y divide-line transition-opacity', isPlaceholderData && 'opacity-60')}>
+            <ul className={cn('dashboard-records transition-opacity', isPlaceholderData && 'opacity-60')}>
               {items.map((report) => <ReportRow key={report.id} report={report} showUpdated={sortBy === 'updated'} onOpen={open}/>)}
             </ul>
             {(pagination.count > ME_REPORTS_PAGE_SIZE) ? <Pagination {...pagination}/> : null}
@@ -247,15 +247,14 @@ function ReportRow({ report, showUpdated, onOpen }: {report: MeReport, showUpdat
   const edited = showUpdated && updated !== report.created;
   return (
     <li className='group/row relative'>
-      {/* an unread bar down the left edge while staff sent something they haven't opened yet */}
-      {(report.unread) ? <span aria-hidden title={t('reports.unread_title')} className={cn(ROW_EDGE_BAR, 'bg-brand')}/> : null}
       <button
         type='button'
-        className='grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 text-left first:rounded-t-[inherit] last:rounded-b-[inherit] hover:bg-surface-2 sm:gap-x-4 sm:px-5'
+        className={cn('grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 text-left first:rounded-t-[inherit] last:rounded-b-[inherit] hover:bg-surface-2 sm:gap-x-4 sm:px-5', report.unread && 'bg-brand/10 hover:bg-brand/15')}
         onClick={() => onOpen(report.id)}
       >
         {/* what it is and its id (a width to start from so rows line up, a longer label in another language grows it) */}
-        <span className='col-start-1 row-start-1 flex min-w-0 items-center gap-3'>
+        <span className='col-start-1 row-start-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'>
+          {report.unread && <span title={t('reports.unread_title')} className='rounded bg-brand-text px-2 py-0.5 text-xs font-bold text-brand-ink'>{t('overview.unread_update')}</span>}
           <Chip tone={type.tone} className='min-w-16 shrink-0 justify-center'>{type.label}</Chip>
           <span className='min-w-0 truncate font-mono text-sm leading-5 text-white'>#{report.id}</span>
         </span>
@@ -456,7 +455,7 @@ function ReportConversation({ report, onDraftChange }: {report: MeReport, onDraf
 
 function ListSkeleton() {
   return (
-    <ul aria-hidden className='card divide-y divide-line'>
+    <ul aria-hidden className='dashboard-records'>
       {Array.from({length: 4}, (_, i) => (
         <li key={i} className='grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-4 sm:px-5'>
           <Skeleton className='h-5 w-32'/>

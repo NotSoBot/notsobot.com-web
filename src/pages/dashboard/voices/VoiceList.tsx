@@ -231,9 +231,6 @@ function VoiceCard({ guildId, voice, creator, editable, canUpload, canMove, move
   return (
     <li className={(guildId) ? 'rounded-md border border-line bg-deep' : 'card'}>
       <div className='flex flex-wrap items-center gap-3 px-4 py-3'>
-        <span aria-hidden className='flex size-9 shrink-0 items-center justify-center rounded-md bg-[#eb459e]/15'>
-          <AudioLines className='size-5 text-[#eb459e]'/>
-        </span>
         <div className='min-w-0 flex-1'>
           <div className='truncate font-medium text-white'>{voice.name}</div>
           <div className='mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-subtle'>
@@ -547,7 +544,6 @@ function ListSkeleton() {
       {Array.from({length: 2}, (_, i) => (
         <div key={i} className='card'>
           <div className='flex items-center gap-3 px-4 py-3'>
-            <Skeleton className='size-9 rounded-md'/>
             <div className='flex-1'>
               <Skeleton className='h-4 w-40'/>
               <Skeleton className='mt-1.5 h-3 w-28 bg-surface-2'/>

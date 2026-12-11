@@ -336,7 +336,7 @@ function TagCard({ tag, user, guildNames, period, onOpen, onDelete }: {
       <div className='mb-3 flex items-start justify-between gap-3'>
         <div className='min-w-0 flex-1'>
           <div className='flex items-center gap-2'>
-            <h2 className='truncate font-medium text-white transition-colors group-hover:text-brand-text'>
+            <h2 className='truncate font-semibold text-white transition-colors group-hover:text-brand-text'>
               {/* stretched: the whole card opens the tag */}
               <button
                 type='button'

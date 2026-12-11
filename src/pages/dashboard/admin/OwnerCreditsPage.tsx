@@ -19,7 +19,7 @@ import {
 import { cn, formatDateTime } from '@/lib/utils';
 
 import { DashboardHeader, EmptyState, ErrorPanel, InlineError, Skeleton } from '../ui';
-import { adminUserPath, Chip, CopyableValue, ExactDate, FilterButton, Pagination, UserCell } from './adminUi';
+import { ADMIN_RECORD_CARDS, AdminFilters, adminUserPath, Chip, CopyableValue, ExactDate, FilterButton, FiltersButton, Pagination, UserCell } from './adminUi';
 import { grantAttempt, type GrantAttempt } from './creditGrant';
 import { queryViewState } from './queryState';
 
@@ -63,6 +63,8 @@ export function OwnerCreditsPage() {
   const revoke = useRevokeAdminEntitlementCreditsMutation();
   const [ revoking, setRevoking ] = useState<AdminCreditTransaction | null>(null);
   const grant = useGrantAdminUserCreditsMutation();
+  const [ grantOpen, setGrantOpen ] = useState(false);
+  const [ filtersOpen, setFiltersOpen ] = useState(false);
   const [ grantUserId, setGrantUserId ] = useState('');
   const [ grantAmount, setGrantAmount ] = useState('');
   // the grant form above the list, emptied once it's done. `requestId` is made when the dialog opens and sent with every
@@ -111,10 +113,16 @@ export function OwnerCreditsPage() {
     <>
       <DashboardHeader
         title='Credits'
-        description='NotSoCredits refills bought on Discord, given to servers, taken back and granted by staff, newest first. Balances themselves live in Redis.'
-      />
+        description='NotSoCredits purchases, community transfers and staff adjustments.'
+      >
+        <button type='button' className='btn btn-primary' aria-expanded={grantOpen} aria-controls='credit-adjustment' onClick={() => setGrantOpen(!grantOpen)}>
+          <Coins aria-hidden className='size-4'/>
+          Adjust credits
+        </button>
+      </DashboardHeader>
 
       <form
+        id='credit-adjustment' hidden={!grantOpen}
         className='card mb-4 flex flex-wrap items-end gap-3 p-4'
         onSubmit={(event) => {
           event.preventDefault();
@@ -148,26 +156,32 @@ export function OwnerCreditsPage() {
         <button type='submit' className='btn btn-primary' disabled={!canGrant}>Grant</button>
       </form>
 
-      <div className='mb-4 space-y-3'>
-        <div className='grid gap-3 sm:grid-cols-2'>
-          <SearchInput
-            value={userId}
-            onValueChange={(value) => update({user_id: value})}
-            placeholder='Filter by NotSoBot or Discord user id...'
-            aria-label='Filter by user id'
-          />
-          <SearchInput
+      <div className='mb-4 flex gap-2'>
+        <SearchInput
+          className='min-w-0 flex-1'
+          value={userId}
+          onValueChange={(value) => update({user_id: value})}
+          placeholder='Filter by user ID…'
+          aria-label='Filter by NotSoBot or Discord user id'
+        />
+        <FiltersButton open={filtersOpen} onToggle={() => setFiltersOpen(!filtersOpen)} active={Number(!!serverId) + Number(type !== null)} controls='credit-filters'/>
+      </div>
+      <AdminFilters id='credit-filters' open={filtersOpen} className='sm:grid-cols-2'>
+        <label className='text-sm'>
+          <span className='mb-1 block text-subtle'>Community ID</span>
+          <input
+            className='input'
+            inputMode='numeric'
+            autoComplete='off'
             value={serverId}
-            onValueChange={(value) => update({server_id: value})}
-            placeholder='Filter by NotSoBot or Discord server id...'
-            aria-label='Filter by server id'
+            onChange={(event) => update({server_id: event.target.value})}
+            placeholder='NotSoBot or Discord server ID'
           />
-        </div>
-        {(badId) ? <p className='text-xs text-warning-text'>Enter an id (numbers only).</p> : null}
-        <label className='flex items-center gap-2 text-sm text-muted'>
-          Type
+        </label>
+        <label className='text-sm'>
+          <span className='mb-1 block text-subtle'>Transaction type</span>
           <select
-            className='input w-36'
+            className='input'
             value={(type === null) ? '' : String(type)}
             onChange={(event) => update({type: event.target.value})}
           >
@@ -175,7 +189,8 @@ export function OwnerCreditsPage() {
             {TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
           </select>
         </label>
-      </div>
+      </AdminFilters>
+      {(badId) ? <p className='mb-4 text-xs text-warning-text'>User and community IDs must contain only numbers.</p> : null}
 
       {(isPending || steppingBack) ? (
         <TableSkeleton/>
@@ -186,7 +201,7 @@ export function OwnerCreditsPage() {
           {(filtered) ? 'Try different filters.' : 'Refills show up here once someone buys one, grants once you give some.'}
         </EmptyState>
       ) : (
-        <div data-state={listState}>
+        <div data-state={listState} className='@container/results'>
           {/* a failed refresh (after a grant or take back, say) left the old rows looking current */}
           {(listState === 'stale') ? (
             <div className='mb-4'><InlineError onRetry={() => refetch()} retrying={isRefetching}>Couldn’t refresh, these are from before: {errorMessage(error)}</InlineError></div>
@@ -194,7 +209,7 @@ export function OwnerCreditsPage() {
           <Pagination {...pagination} className='mt-0 mb-4'/>
           {/* phones: one stacked row per transaction like the Users and Servers lists, the table is wider than the screen
               and left the server, the time and Take back off it */}
-          <ul className={cn('card divide-y divide-line transition-opacity sm:hidden', isPlaceholderData && 'opacity-60')}>
+          <ul className={cn(ADMIN_RECORD_CARDS, '@min-[820px]/results:hidden', isPlaceholderData && 'opacity-60')}>
             {items.map((transaction) => (
               <TransactionCard
                 key={transaction.id}
@@ -209,9 +224,9 @@ export function OwnerCreditsPage() {
           </ul>
           {/* `relative`: the last column's sr-only heading is absolutely positioned, and without a positioned scroller it
               escapes the clipping and makes the whole page scroll sideways */}
-          <div className={cn('card relative hidden overflow-x-auto transition-opacity sm:block', isPlaceholderData && 'opacity-60')}>
+          <div className={cn('card relative hidden overflow-x-auto transition-opacity @min-[820px]/results:block', isPlaceholderData && 'opacity-60')}>
             <table className='w-full min-w-[820px] text-left text-sm'>
-              <thead className='border-b border-line text-sm text-subtle'>
+              <thead className='dashboard-table-head'>
                 <tr>
                   <th scope='col' className='px-4 py-2.5 font-medium'>User</th>
                   <th scope='col' className='px-4 py-2.5 font-medium'>Type</th>
@@ -237,7 +252,7 @@ export function OwnerCreditsPage() {
                           </div>
                         ) : null}
                       </td>
-                      <td className={cn('px-4 py-3 text-right font-mono whitespace-nowrap', (transaction.amount < 0) ? 'text-[#ff8a8c]' : 'text-white')}>
+                      <td className={cn('px-4 py-3 text-right text-base font-bold whitespace-nowrap tabular-nums', (transaction.amount < 0) ? 'text-danger-text' : 'text-white')}>
                         <SignedAmount transaction={transaction}/>
                       </td>
                       <td className='px-4 py-3'>
@@ -371,7 +386,7 @@ function TransactionCard({ transaction, revoked, onFilterUser, onFilterServer, o
       <TransactionUser transaction={transaction} onFilterUser={onFilterUser}/>
       <div className='mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1'>
         <Chip tone={kind?.tone ?? 'neutral'}>{kind?.label ?? `Type ${transaction.type}`}</Chip>
-        <span className={cn('font-mono whitespace-nowrap', (transaction.amount < 0) ? 'text-[#ff8a8c]' : 'text-white')}>
+        <span className={cn('text-lg font-bold whitespace-nowrap tabular-nums', (transaction.amount < 0) ? 'text-danger-text' : 'text-white')}>
           <SignedAmount transaction={transaction}/>
         </span>
         {(transaction.entitlement_id) ? (
@@ -460,7 +475,7 @@ function GrantUser({ userId }: {userId: string}) {
 
 function TableSkeleton() {
   return (
-    <div aria-hidden className='card divide-y divide-line'>
+    <div aria-hidden className='dashboard-records'>
       {Array.from({length: 6}, (_, i) => (
         <div key={i} className='flex items-center gap-3 px-4 py-3'>
           <Skeleton className='size-8 rounded-full'/>

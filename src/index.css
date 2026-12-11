@@ -230,6 +230,12 @@
   .card {
     @apply rounded-lg border border-line bg-surface;
   }
+  .dashboard-records {
+    @apply divide-y divide-line-strong/65 rounded-lg border border-line-strong/75 bg-surface;
+  }
+  .dashboard-table-head {
+    @apply border-b border-line-strong bg-surface-2 text-sm font-semibold text-fg;
+  }
   .card-hover {
     @apply transition-colors hover:border-line-strong;
   }

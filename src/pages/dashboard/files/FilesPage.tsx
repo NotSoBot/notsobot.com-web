@@ -342,8 +342,8 @@ function FilePreview({ file, className, iconClassName = 'size-6' }: {file: UserF
     );
   }
   return (
-    <span aria-hidden className={cn('flex shrink-0 items-center justify-center bg-[#00b0f4]/15', className)}>
-      <Icon className={cn('text-[#00b0f4]', iconClassName)}/>
+    <span aria-hidden className={cn('flex shrink-0 items-center justify-center bg-surface-2', className)}>
+      <Icon className={cn('text-muted', iconClassName)}/>
     </span>
   );
 }
@@ -377,7 +377,7 @@ function DeleteButton({ onClick, label = true }: {onClick: () => void, label?: b
 function FilesList({ files, onDelete }: {files: Array<UserFile>, onDelete: (file: UserFile) => void}) {
   const { t } = useI18n();
   return (
-    <ul className='card divide-y divide-line'>
+    <ul className='dashboard-records'>
       {files.map((file) => {
         const { metadata } = file;
         const kind = fileKind(metadata.mimetype);
@@ -486,7 +486,7 @@ function FilesTable({ files, selected, onSelectedChange, onDelete, onDeleteSelec
       </div>
       <div className='card overflow-x-auto'>
         <table className='w-full min-w-[760px] table-fixed text-left text-sm'>
-          <thead className='border-b border-line text-sm text-subtle'>
+          <thead className='dashboard-table-head'>
             <tr>
               <th scope='col' className='w-11 py-2.5 pl-4'>
                 <input
@@ -547,7 +547,7 @@ function FilesTable({ files, selected, onSelectedChange, onDelete, onDeleteSelec
 
 function ListSkeleton() {
   return (
-    <div aria-hidden className='card divide-y divide-line'>
+    <div aria-hidden className='dashboard-records'>
       {Array.from({length: 4}, (_, i) => (
         <div key={i} className='flex items-start gap-3 px-4 py-3'>
           <Skeleton className='size-12 rounded-md'/>

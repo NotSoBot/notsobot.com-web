@@ -1,0 +1,40 @@
+import type {Guide} from '../types';
+
+export const AIR_HOCKEY_GUIDE = {
+  en: {title: "Air Hockey", summary: "Slide your mallet and drive the puck through the opposite goal.", quick: ["The puck starts in the middle after a three-second countdown.", "Drag your mallet, use the arrow keys or use the left stick."],
+    sections: [
+      {id: "starting", title: "Face-off", blocks: [{kind: 'text', text: "The puck starts in the middle after a three-second countdown. After a goal it returns on the side that conceded."}]},
+      {id: "playing", title: "Protect your goal", blocks: [{kind: 'text', text: "Stay in your half. Move behind the puck and drive through it toward the slot in the far rail. Bank shots off a side rail to get past a defender."}]},
+      {id: "doubles-and-pucks", title: "Doubles and the extra puck", blocks: [{kind: 'text', text: "Partners share a goal. One can guard while the other attacks. With Extra puck enabled, a second puck drops after 20 seconds without a goal. Either puck can score."}]},
+      {id: "views", title: "Table views", blocks: [{kind: 'text', text: "Use the view button to switch between the overhead table and the view from behind your goal. Your device remembers the view."}]},
+      {id: "controls", title: "Move and jab", blocks: [{kind: 'text', text: "Drag your mallet, use the arrow keys or use the left stick. Click or press Space, Enter or A to jab. Your mallet stays in your half."}]},
+      {id: "solo", title: "Solo match", blocks: [{kind: 'text', text: "Choose Play solo in the lobby to face NotSoBot. In doubles, a bot also plays beside you."}]},
+      {id: "settings", title: "Winning score", blocks: [{kind: 'text', text: "The host sets the target to 5, 7 or 11 goals. At the eight-minute limit, the leading side wins. A tie goes to sudden death."}]},
+      {id: "rooms", title: "Room matches", blocks: [{kind: 'text', text: "Invite a second player for singles or fill the other three seats for doubles. The room keeps one shared score and pauses if a player disconnects during play."}]},
+    ],
+  },
+  es: {title: "Hockey de aire", summary: "Desliza el mazo y mete el disco en la portería contraria.", quick: ["El disco sale del centro tras una cuenta de tres segundos.", "Arrastra el mazo o muévelo con las flechas o la palanca izquierda."],
+    sections: [
+      {id: "starting", title: "Saque inicial", blocks: [{kind: 'text', text: "El disco sale del centro tras una cuenta de tres segundos. Tras un gol, vuelve al lado que lo recibió."}]},
+      {id: "playing", title: "Protege tu portería", blocks: [{kind: 'text', text: "Quédate en tu mitad. Colócate detrás del disco y golpéalo hacia la ranura del borde contrario. Usa las bandas para esquivar al rival."}]},
+      {id: "doubles-and-pucks", title: "Dobles y disco extra", blocks: [{kind: 'text', text: "Los compañeros comparten portería. Uno puede defender mientras el otro ataca. Con Disco extra aparece otro disco tras 20 segundos sin gol. Ambos pueden marcar."}]},
+      {id: "views", title: "Vistas de la mesa", blocks: [{kind: 'text', text: "El botón de vista alterna entre la mesa desde arriba y la perspectiva desde tu portería. El dispositivo recuerda la vista."}]},
+      {id: "controls", title: "Mover y golpear", blocks: [{kind: 'text', text: "Arrastra el mazo o muévelo con las flechas o la palanca izquierda. Haz clic o pulsa Espacio, Intro o A para golpear. El mazo se queda en tu mitad."}]},
+      {id: "solo", title: "Partida individual", blocks: [{kind: 'text', text: "Elige Jugar solo en la sala para enfrentarte a NotSoBot. En dobles, un bot también te acompaña."}]},
+      {id: "settings", title: "Puntuación para ganar", blocks: [{kind: 'text', text: "El anfitrión elige una meta de 5, 7 u 11 goles. Tras ocho minutos gana quien vaya por delante. Un empate lleva a muerte súbita."}]},
+      {id: "rooms", title: "Partidas en sala", blocks: [{kind: 'text', text: "Invita a un jugador para individuales o completa las otras tres plazas para dobles. La sala lleva el marcador y pausa la partida si alguien se desconecta."}]},
+    ],
+  },
+  pt: {title: "Hóquei de mesa", summary: "Deslize o rebatedor e acerte o gol adversário.", quick: ["O disco começa no centro após três segundos.", "Arraste o rebatedor ou use as setas ou o analógico esquerdo."],
+    sections: [
+      {id: "starting", title: "Saída", blocks: [{kind: 'text', text: "O disco começa no centro após três segundos. Depois de um gol, volta para o lado que o sofreu."}]},
+      {id: "playing", title: "Proteja seu gol", blocks: [{kind: 'text', text: "Fique na sua metade. Vá para trás do disco e empurre-o em direção à abertura na borda oposta. Use as laterais para desviar da defesa."}]},
+      {id: "doubles-and-pucks", title: "Duplas e disco extra", blocks: [{kind: 'text', text: "Os parceiros defendem o mesmo gol. Um pode defender enquanto o outro ataca. Com Disco extra, outro disco entra após 20 segundos sem gol. Qualquer um pode marcar."}]},
+      {id: "views", title: "Vistas da mesa", blocks: [{kind: 'text', text: "O botão de vista alterna entre a mesa vista de cima e a visão de trás do seu gol. O dispositivo lembra a vista."}]},
+      {id: "controls", title: "Mover e rebater", blocks: [{kind: 'text', text: "Arraste o rebatedor ou use as setas ou o analógico esquerdo. Clique ou aperte Espaço, Enter ou A para rebater. O rebatedor fica na sua metade."}]},
+      {id: "solo", title: "Partida solo", blocks: [{kind: 'text', text: "Escolha Jogar solo na sala para enfrentar o NotSoBot. Em duplas, um bot joga ao seu lado."}]},
+      {id: "settings", title: "Placar da vitória", blocks: [{kind: 'text', text: "O anfitrião escolhe 5, 7 ou 11 gols. Aos oito minutos, vence quem estiver na frente. Um empate vai para o gol de ouro."}]},
+      {id: "rooms", title: "Partidas em sala", blocks: [{kind: 'text', text: "Convide alguém para uma partida individual ou complete os outros três lugares para duplas. A sala registra o placar e pausa a partida se alguém se desconectar."}]},
+    ],
+  },
+} satisfies Record<'en'|'es'|'pt', Guide<'air-hockey'>>;

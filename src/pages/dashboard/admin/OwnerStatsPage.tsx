@@ -2,7 +2,7 @@
 // own. The window (`?range=`, in days) applies to every section that looks back over time; expiring files have their own.
 // Each section has a link (`#growth`), from the jump links or its own copy button.
 
-import { Link, useLocation } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 import { Segmented } from '@/components/ui/Segmented';
 import { useSearchParamState } from '@/hooks/useSearchParamState';
@@ -44,12 +44,13 @@ const SECTIONS = [
 export function OwnerStatsPage() {
   const { searchParams, update } = useSearchParamState();
   const location = useLocation();
+  const navigate = useNavigate();
   const range = RANGES.find((item) => item.value === searchParams.get('range'))?.value ?? DEFAULT_RANGE;
   const days = Number(range);
 
   return (
     <>
-      <DashboardHeader title='Stats' description='Numbers across the whole API.'>
+      <DashboardHeader title='Stats'>
         <div className='max-w-full overflow-x-auto'>
           <Segmented
             label='Stats window'
@@ -58,25 +59,16 @@ export function OwnerStatsPage() {
             onChange={(value) => update({range: (value === DEFAULT_RANGE) ? null : value})}
           />
         </div>
+        <select
+          aria-label='Jump to stats section'
+          className='input min-h-11 w-fit max-w-full'
+          value=''
+          onChange={(event) => navigate({search: location.search, hash: event.target.value}, {replace: true, preventScrollReset: true})}
+        >
+          <option value='' disabled>Jump to section…</option>
+          {SECTIONS.map((section) => <option key={section.id} value={section.id}>{section.label}</option>)}
+        </select>
       </DashboardHeader>
-
-      <nav aria-label='Stats sections' className='-mx-4 mb-6 overflow-x-auto px-4 sm:mx-0 sm:px-0'>
-        <ul className='flex gap-2'>
-          {SECTIONS.map((section) => (
-            <li key={section.id} className='shrink-0'>
-              {/* the hash goes in the url (so it can be copied from there too), the section scrolls itself into view */}
-              <Link
-                to={{search: location.search, hash: section.id}}
-                replace
-                preventScrollReset
-                className='block rounded-full border border-line bg-surface px-3 py-1 text-sm text-muted transition-colors hover:border-line-strong hover:text-white'
-              >
-                {section.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
 
       <div className='space-y-6'>
         <ModerationSection days={days}/>

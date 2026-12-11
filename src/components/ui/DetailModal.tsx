@@ -67,11 +67,12 @@ export function DetailModalStrip({ className, children }: {className?: string, c
 // bottom padding, which sticky positioning would otherwise leave as a gap under it.
 // `start` takes Previous' slot in a footer that doesn't browse (e.g. a "Back" button).
 // Actions share the row on phones, so they go icon-less with short labels there (see the content flag modal's).
-export function ModalFooter({ previousId = null, nextId = null, onNavigate, start, description, children }: {
+export function ModalFooter({ previousId = null, nextId = null, onNavigate, start, description, wrapActions = false, children }: {
   previousId?: string | null,
   nextId?: string | null,
   onNavigate?: (id: string) => void,
   start?: ReactNode,
+  wrapActions?: boolean,
   description?: ReactNode,
   children?: ReactNode,
 }) {
@@ -90,7 +91,8 @@ export function ModalFooter({ previousId = null, nextId = null, onNavigate, star
       ref={ref}
       className={cn(
         'items-center gap-3 border-t border-line',
-        (description) ? 'grid grid-cols-[auto_minmax(0,1fr)_auto] gap-y-2 lg:grid-cols-[1fr_auto_1fr]' : 'flex justify-between',
+        (description) ? 'grid grid-cols-[auto_minmax(0,1fr)_auto] gap-y-2 lg:grid-cols-[1fr_auto_1fr]'
+          : (wrapActions) ? 'grid grid-cols-2 gap-y-1 lg:grid-cols-[1fr_auto_1fr]' : 'flex justify-between',
         (sticky) ? 'sticky -bottom-6 z-10 rounded-b-xl bg-bg/95 px-3 py-3 backdrop-blur sm:-bottom-10 sm:px-4' : 'px-6 py-3',
       )}
     >
@@ -105,24 +107,24 @@ export function ModalFooter({ previousId = null, nextId = null, onNavigate, star
           onClick={() => previousId && onNavigate(previousId)}
         >
           <ChevronLeft className='size-4'/>
-          <span className={cn(actions && 'hidden lg:inline')}>{t('common.previous')}</span>
+          <span className={cn(actions && !wrapActions && 'hidden lg:inline')}>{t('common.previous')}</span>
         </button>
       ) : start}
       {(actions) ? (
-        <div className='flex min-w-0 flex-1 justify-center gap-2'>{children}</div>
+        <div className={cn('min-w-0 gap-2', wrapActions ? 'order-first col-span-full grid grid-cols-6 sm:flex sm:flex-wrap sm:justify-center lg:order-none lg:col-span-1 lg:col-start-2 lg:flex-nowrap' : 'flex flex-1 justify-center')}>{children}</div>
       ) : (onNavigate) ? (
         <span className='hidden text-xs text-subtle sm:block'>{t('tags.detail.browse_hint')}</span>
       ) : null}
       {(onNavigate) ? (
         <button
           type='button'
-          className='btn btn-ghost shrink-0 justify-self-end px-2'
+          className={cn('btn btn-ghost shrink-0 justify-self-end px-2', wrapActions && 'col-start-2 lg:col-start-3')}
           aria-label={t('common.next')}
           title={t('ui.next_key')}
           disabled={!nextId}
           onClick={() => nextId && onNavigate(nextId)}
         >
-          <span className={cn(actions && 'hidden lg:inline')}>{t('common.next')}</span>
+          <span className={cn(actions && !wrapActions && 'hidden lg:inline')}>{t('common.next')}</span>
           <ChevronRight className='size-4'/>
         </button>
       ) : null}

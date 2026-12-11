@@ -1372,8 +1372,10 @@ function useDragReorder(keys: Array<string>, enabled: boolean, onDrop: (from: nu
 export type MusicItemLike = Pick<GuildMusicQueueItem, 'filename' | 'source' | 'track' | 'url'>;
 
 export function TrackCover({ item, className }: {item: MusicItemLike, className?: string}) {
-  if (item.track?.thumbnail) {
-    return <img src={item.track.thumbnail} alt='' loading='lazy' className={cn('shrink-0 rounded object-cover', className)}/>;
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const thumbnail = item.track?.thumbnail;
+  if (thumbnail && thumbnail !== failedUrl) {
+    return <img src={thumbnail} alt='' loading='lazy' onError={() => setFailedUrl(thumbnail)} className={cn('shrink-0 rounded object-cover', className)}/>;
   }
   return (
     <div aria-hidden className={cn('flex shrink-0 items-center justify-center rounded bg-surface-3 text-subtle', className)}>

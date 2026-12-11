@@ -29,13 +29,13 @@ import {
 import { parseQueryBoolean } from '@/lib/queryBoolean';
 import { cn, formatDate, formatDateTime, formatExactDateTime } from '@/lib/utils';
 
-import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
-import { REPORT_TARGET_LABELS, REPORT_TONE_FILLS, REPORT_TYPES, ROW_EDGE_BAR, type ReportTone, reportJumpUrl, reportTypeInfo } from '../reports/reportLabels';
+import { DashboardHeader, EmptyState, ErrorPanel, HelpDisclosure, Skeleton } from '../ui';
+import { REPORT_TARGET_LABELS, REPORT_TYPES, type ReportTone, reportJumpUrl, reportTypeInfo } from '../reports/reportLabels';
 import { ReportThread } from '../reports/ReportThread';
 import { useReplyGuard } from '../reports/useReplyGuard';
 import { AdminModalFooter, AdminTagModal, LinkedItemModal, REVIEW_KEYS, ReviewShortcutsToggle, useHoldModalNavigation, useOpenListItem, useReviewShortcuts } from './AdminTagModal';
 import { UserModerationButtons } from './UserModerationButtons';
-import { adminServerPath, adminUserPath, Chip, CopyableValue, DETAIL_LIST_STACKED, DetailList, ExactDate, FilterButton, FiltersButton, Pagination, selectAllScope, UserCell } from './adminUi';
+import { AdminFilters, adminServerPath, adminUserPath, Chip, CopyableValue, DETAIL_LIST_STACKED, DetailList, ExactDate, FilterButton, FiltersButton, Pagination, selectAllScope, UserCell } from './adminUi';
 
 
 type Tone = ReportTone;
@@ -181,8 +181,9 @@ export function AdminReportsPage() {
   return (
     <>
       <DashboardHeader
-        title='Reports'
-        description={<>Reports from the bot’s report commands, the website and game room chat, newest first. Search report text or an id: a bare one matches the report, reporter, target or server; <code className='text-code'>#&lt;id&gt;</code>, <code className='text-code'>user:</code>, <code className='text-code'>target:</code> or <code className='text-code'>server:</code> match only that, with any other text still searched (<code className='text-code'>user:&lt;id&gt; foo</code>).</>}
+        title={awaiting ? 'Reports awaiting a reply' : 'Reports'}
+        count={isPlaceholderData || isError ? null : data?.count ?? null}
+        description='Reports from bot commands, the website and game room chat.'
       />
 
       <div className='mb-4 flex gap-2'>
@@ -190,13 +191,17 @@ export function AdminReportsPage() {
           className='min-w-0 flex-1'
           value={query}
           onValueChange={(value) => update({q: value})}
-          placeholder='Search what they wrote, #id, user:, target: or server:...'
+          placeholder='Search reports…'
           aria-label='Search reports'
         />
         <FiltersButton open={filtersOpen} onToggle={() => setFiltersOpen((value) => !value)} active={activeFilters} controls='admin-report-filters'/>
       </div>
 
-      <div id='admin-report-filters' hidden={!filtersOpen} className='card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4'>
+      <HelpDisclosure summary='Search tips' className='-mt-2 mb-4 [&_code]:text-code'>
+        <p>Search the report text or enter an ID to match a report, reporter, target or server. Use <code>#&lt;id&gt;</code>, <code>user:</code>, <code>target:</code> or <code>server:</code> to narrow the match. You can combine these with text, such as <code>user:&lt;id&gt; foo</code>.</p>
+      </HelpDisclosure>
+
+      <AdminFilters id='admin-report-filters' open={filtersOpen}>
         <label className='text-sm'>
           <span className='mb-1 block text-subtle'>Status</span>
           <select
@@ -231,7 +236,7 @@ export function AdminReportsPage() {
             <option value='true'>Anonymous</option>
           </select>
         </label>
-      </div>
+      </AdminFilters>
 
       {(isPending || steppingBack) ? (
         <ListSkeleton/>
@@ -250,11 +255,11 @@ export function AdminReportsPage() {
         </EmptyState>
       ) : (
         <>
-          <Pagination {...pagination} className='mt-0 mb-4'/>
-          <ul className={cn('card divide-y divide-line transition-opacity', isPlaceholderData && 'opacity-60')}>
-            {items.map((report) => <ReportRow key={report.id} report={report} onOpen={open}/>)}
+          {pagination.count > pagination.pageSize && <Pagination {...pagination} className='mt-0 mb-4'/>}
+          <ul className={cn('dashboard-records transition-opacity', isPlaceholderData && 'opacity-60')}>
+            {items.map((report) => <ReportRow key={report.id} report={report} replyQueue={awaiting === true && !isPlaceholderData} onOpen={open}/>)}
           </ul>
-          <Pagination {...pagination}/>
+          {pagination.count > pagination.pageSize && <Pagination {...pagination}/>}
         </>
       )}
 
@@ -280,15 +285,11 @@ export function AdminReportsPage() {
 
 // one line per report, just enough to triage from; the rest is in `ReportDetails` a click away.
 // Plain content only inside (no buttons, links or focusable dates), since the whole row is a link.
-// The type and id in the top left with the reporter (and who or what they reported) under them, the status in the top
-// right with the date under it, and what they wrote across the bottom.
-function ReportRow({ report, onOpen }: {report: Report, onOpen: (id: string) => void}) {
+function ReportRow({ report, replyQueue, onOpen }: {report: Report, replyQueue: boolean, onOpen: (id: string) => void}) {
   const status = statusInfo(report.status);
   const type = typeInfo(report.type);
   return (
-    <li className='group/row relative'>
-      {/* the status at a glance, down the left edge like the content flags' */}
-      <span aria-hidden title={status.label} className={cn(ROW_EDGE_BAR, REPORT_TONE_FILLS[status.tone])}/>
+    <li>
       <Link
         to={`${Routes.DASHBOARD_ADMIN_REPORTS}/${report.id}`}
         className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 first:rounded-t-[inherit] last:rounded-b-[inherit] hover:bg-surface-2 sm:gap-x-4 sm:px-5'
@@ -300,13 +301,15 @@ function ReportRow({ report, onOpen }: {report: Report, onOpen: (id: string) => 
           }
         }}
       >
-        {/* what it is and its id (fixed widths, so rows line up) */}
-        <span className='col-start-1 row-start-1 flex min-w-0 items-center gap-3'>
+        {/* The excerpt spans the row so a narrow screen still shows what the report is about. */}
+        <span className='col-span-2 row-start-2 line-clamp-2 text-base leading-snug font-medium wrap-anywhere text-fg'>{report.content}</span>
+        <span className='col-start-1 row-start-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'>
+          {!replyQueue && awaitingReply(report) && <span className='rounded bg-brand-text px-2 py-0.5 text-xs font-bold text-brand-ink' title='The reporter replied last'>Awaiting reply</span>}
           <Chip tone={type.tone} className='w-16 shrink-0 justify-center'>{type.label}</Chip>
           <span className='min-w-0 truncate font-mono text-sm leading-5 text-white'>#{report.id}</span>
         </span>
         {/* who sent it and who or what it's about (bugs have no target), under the type */}
-        <span className='col-start-1 row-start-2 flex min-w-0 items-center gap-2'>
+        <span className='col-span-2 row-start-3 flex min-w-0 items-center gap-2 sm:col-span-1'>
           {(report.user) ? <UserCell user={report.user} size='sm'/> : <AnonymousReporter/>}
           {(report.target_user || report.target_id) ? (
             <>
@@ -320,22 +323,15 @@ function ReportRow({ report, onOpen }: {report: Report, onOpen: (id: string) => 
             </>
           ) : null}
         </span>
-        {/* what they wrote, across the bottom in a code box like the modal's */}
-        <span className='col-span-2 row-start-3 flex min-w-0 items-center gap-2 text-sm text-muted'>
+        <span className='col-span-2 row-start-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-subtle sm:col-span-1 sm:col-start-2 sm:row-start-3 sm:justify-end'>
           {(report.replies) ? (
-            <span
-              className={cn('inline-flex shrink-0 items-center gap-1 text-xs', (awaitingReply(report)) ? 'font-medium text-warning-text' : 'text-subtle')}
-              title={(awaitingReply(report)) ? 'The reporter replied last, waiting on staff' : `${report.replies} ${(report.replies === 1) ? 'reply' : 'replies'}`}
-            >
-              <MessagesSquare aria-hidden className='size-3.5'/>
-              {report.replies}
+            <span className='inline-flex shrink-0 items-center gap-1 text-xs text-muted' title={`${report.replies} ${report.replies === 1 ? 'reply' : 'replies'}`}>
+              <MessagesSquare aria-hidden className='size-3.5'/>{report.replies}
             </span>
           ) : null}
-          <span className='min-w-0 flex-1 truncate rounded-md border border-line bg-deep px-2.5 py-1 font-mono text-xs text-fg'>{report.content}</span>
+          <span>{formatDateTime(report.created)}</span>
         </span>
-        {/* the status in the top right, when it was sent under it */}
         <Chip tone={status.tone} className='col-start-2 row-start-1 w-20 justify-center justify-self-end'>{status.label}</Chip>
-        <span className='col-start-2 row-start-2 justify-self-end text-xs whitespace-nowrap text-subtle'>{formatDateTime(report.created)}</span>
       </Link>
     </li>
   );
@@ -458,14 +454,14 @@ function ReportDetails({ report, onFilterReporter, onFilterTarget, navigation, o
       />
 
       {/* who sent it and what it's about. The reporter links to their admin page, the target id to whatever it is */}
-      <DetailModalStrip className='grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-3 gap-y-1'>
+      <DetailModalStrip className='grid grid-cols-1 items-center gap-x-3 gap-y-1 sm:grid-cols-[max-content_minmax(0,1fr)]'>
         <span className='text-xs text-subtle'>Reporter</span>
         {(user) ? (
-          <div className='flex min-h-8 min-w-0 items-center gap-2'>
+          <div className='flex min-h-8 min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap'>
             <Link
               to={adminUserPath(user.id)}
               title='Open in users'
-              className='group/user -ml-1.5 flex min-w-0 items-center gap-1.5 rounded-md py-1 pr-2 pl-1.5 transition-colors hover:bg-surface-3'
+              className='group/user -ml-1.5 flex min-w-0 max-w-[calc(100%-3rem)] items-center gap-1.5 rounded-md py-1 pr-2 pl-1.5 transition-colors hover:bg-surface-3'
             >
               <UserCell user={user} size='sm'/>
               <ArrowUpRight aria-hidden className='size-3.5 shrink-0 text-subtle transition-colors group-hover/user:text-brand-text'/>
@@ -479,12 +475,12 @@ function ReportDetails({ report, onFilterReporter, onFilterTarget, navigation, o
             {/* on phones the Unblock button says it, the name needs the room */}
             {(user.blocked) ? <Chip tone='danger' title={user.blocked_reason ?? undefined} className='max-sm:hidden'>Blocked</Chip> : null}
             {/* for people spamming the report system */}
-            <UserModerationButtons user={user} defaultReason={`Abusing the report system (report #${report.id})`} className='ml-auto'/>
+            <UserModerationButtons user={user} defaultReason={`Abusing the report system (report #${report.id})`} showLabels className='max-sm:w-full max-sm:pb-1 sm:ml-auto'/>
           </div>
         ) : (
           // sent from the website logged out: no account, just a hash of where it came from (the same on reports from
           // the same place)
-          <div className='flex min-h-8 min-w-0 items-center gap-2'>
+          <div className='flex min-h-8 min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap'>
             <AnonymousReporter/>
             {(report.ip_hash) ? (
               <span className='font-mono text-xs text-subtle' title={`Source ${report.ip_hash}: anonymous reports with the same source came from the same IP address`}>
@@ -496,14 +492,14 @@ function ReportDetails({ report, onFilterReporter, onFilterTarget, navigation, o
         {(report.type !== ReportTypes.BUG) ? (
           <>
             <span className='text-xs text-subtle'>Reported {REPORT_TARGET_LABELS[report.type] ?? 'target'}</span>
-            <div className='flex min-h-8 min-w-0 items-center gap-2'>
+            <div className='flex min-h-8 min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap'>
               {(report.target_user) ? (
                 // in our database, shown like the reporter
                 <>
                   <Link
                     to={adminUserPath(report.target_user.id)}
                     title='Open in users'
-                    className='group/user -ml-1.5 flex min-w-0 items-center gap-1.5 rounded-md py-1 pr-2 pl-1.5 transition-colors hover:bg-surface-3'
+                    className='group/user -ml-1.5 flex min-w-0 max-w-[calc(100%-3rem)] items-center gap-1.5 rounded-md py-1 pr-2 pl-1.5 transition-colors hover:bg-surface-3'
                   >
                     <UserCell user={report.target_user} size='sm'/>
                     <ArrowUpRight aria-hidden className='size-3.5 shrink-0 text-subtle transition-colors group-hover/user:text-brand-text'/>
@@ -513,7 +509,7 @@ function ReportDetails({ report, onFilterReporter, onFilterTarget, navigation, o
                     <CopyButton value={report.target_user.id}/>
                   </div>
                   {(report.target_user.blocked) ? <Chip tone='danger' title={report.target_user.blocked_reason ?? undefined} className='max-sm:hidden'>Blocked</Chip> : null}
-                  <UserModerationButtons user={report.target_user} defaultReason={`Reported in report #${report.id}`} className='ml-auto'/>
+                  <UserModerationButtons user={report.target_user} defaultReason={`Reported in report #${report.id}`} showLabels className='max-sm:w-full max-sm:pb-1 sm:ml-auto'/>
                 </>
               ) : (report.target_id) ? (
                 <>
@@ -771,7 +767,7 @@ function ReportConversation({ report, onDraftChange }: {report: Report, onDraftC
 
 function ListSkeleton() {
   return (
-    <ul aria-hidden className='card divide-y divide-line'>
+    <ul aria-hidden className='dashboard-records'>
       {Array.from({length: 6}, (_, i) => (
         <li key={i} className='flex items-center gap-3 px-4 py-3 sm:px-5'>
           <Skeleton className='h-4 w-44'/>

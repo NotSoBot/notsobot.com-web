@@ -30,7 +30,7 @@ import {
 import { cn, NO_AUTOFILL } from '@/lib/utils';
 
 import { EmptyState, Field } from '../ui';
-import { Chip, FiltersButton, Hint } from './adminUi';
+import { AdminFilters, Chip, FiltersButton, Hint } from './adminUi';
 import { LabelChips, ProxyCredentials, SortSelect, descending, proxyAddress, proxyLabel, useNow } from './identitiesUi';
 
 
@@ -122,6 +122,13 @@ export function ProxiesTab({ data }: {data: AdminIdentities}) {
     // the room the floating selection bar takes, so it never covers the last rows (and nothing moves when it shows)
     <div className='pb-20'>
           <div className='mb-4 flex gap-2'>
+            <button type='button' className='btn btn-primary btn-sm' onClick={() => setDialog('add')}>
+              <Plus className='size-4'/>
+              Add proxies
+            </button>
+          </div>
+
+          <div className='mb-4 flex gap-2'>
             <SearchInput
               className='min-w-0 flex-1'
               value={query}
@@ -130,45 +137,39 @@ export function ProxiesTab({ data }: {data: AdminIdentities}) {
               aria-label='Search proxies'
             />
             <FiltersButton open={filtersOpen} onToggle={() => setFiltersOpen((value) => !value)} active={activeFilters} controls='proxy-filters'/>
-            <button type='button' className='btn btn-primary shrink-0' onClick={() => setDialog('add')}>
-              <Plus className='size-4'/>
-              <span className='max-sm:sr-only'>Add proxies</span>
-            </button>
           </div>
 
-          <div id='proxy-filters' hidden={!filtersOpen} className='card mb-4 p-4'>
-            <div className='flex flex-wrap items-center gap-3'>
-              <label className='flex items-center gap-2 text-sm text-muted'>
-                Label
-                <select className='input w-40' value={label} onChange={(event) => update({label: event.target.value})}>
-                  <option value=''>Any</option>
-                  {data.labels.map((item) => <option key={item.id} value={item.name}>{item.name} ({item.proxies})</option>)}
-                </select>
-              </label>
-              <label className='flex items-center gap-2 text-sm text-muted'>
-                Used by
-                <select className='input w-40' value={used} onChange={(event) => update({used: event.target.value})}>
-                  <option value=''>Anything</option>
-                  <option value='unused'>Nothing (unused)</option>
-                  {data.services.map((service) => <option key={service.service} value={service.service}>{service.service}</option>)}
-                </select>
-              </label>
-              <label className='flex items-center gap-2 text-sm text-muted'>
-                Status
-                <select className='input w-32' value={status} onChange={(event) => update({status: event.target.value})}>
-                  <option value=''>Any</option>
-                  <option value='active'>Active</option>
-                  <option value='disabled'>Disabled</option>
-                  <option value='down'>Down</option>
-                </select>
-              </label>
-              <SortSelect options={PROXY_SORTS} value={sort} defaultValue='address' onChange={(value) => update({sort: value})}/>
-              <button type='button' className='btn btn-ghost btn-sm' onClick={() => setDialog('labels')} disabled={!data.labels.length}>
-                <Tag className='size-4'/>
-                Manage labels
-              </button>
-            </div>
-          </div>
+          <AdminFilters id='proxy-filters' open={filtersOpen}>
+            <label className='text-sm'>
+              <span className='mb-1 block text-subtle'>Label</span>
+              <select className='input' value={label} onChange={(event) => update({label: event.target.value})}>
+                <option value=''>Any</option>
+                {data.labels.map((item) => <option key={item.id} value={item.name}>{item.name} ({item.proxies})</option>)}
+              </select>
+            </label>
+            <label className='text-sm'>
+              <span className='mb-1 block text-subtle'>Used by</span>
+              <select className='input' value={used} onChange={(event) => update({used: event.target.value})}>
+                <option value=''>Anything</option>
+                <option value='unused'>Nothing (unused)</option>
+                {data.services.map((service) => <option key={service.service} value={service.service}>{service.service}</option>)}
+              </select>
+            </label>
+            <label className='text-sm'>
+              <span className='mb-1 block text-subtle'>Status</span>
+              <select className='input' value={status} onChange={(event) => update({status: event.target.value})}>
+                <option value=''>Any</option>
+                <option value='active'>Active</option>
+                <option value='disabled'>Disabled</option>
+                <option value='down'>Down</option>
+              </select>
+            </label>
+            <SortSelect options={PROXY_SORTS} value={sort} defaultValue='address' onChange={(value) => update({sort: value})}/>
+            <button type='button' className='btn btn-ghost btn-sm' onClick={() => setDialog('labels')} disabled={!data.labels.length}>
+              <Tag className='size-4'/>
+              Manage labels
+            </button>
+          </AdminFilters>
 
           {/* fixed to the bottom of the window, so selecting doesn't push the list down */}
           {(selectedIds.length) ? (
@@ -201,7 +202,7 @@ export function ProxiesTab({ data }: {data: AdminIdentities}) {
           ) : (
             <>
               {/* phones: stacked rows, the table is wider than the screen and its checkboxes scrolled away with it */}
-              <ul className='card divide-y divide-line sm:hidden'>
+              <ul className='dashboard-records sm:hidden'>
                 <li className='px-4 py-2.5'>
                   <label className='flex cursor-pointer items-center gap-3 text-xs text-subtle'>
                     <input type='checkbox' checked={allSelected} onChange={toggleAll}/>
@@ -232,7 +233,7 @@ export function ProxiesTab({ data }: {data: AdminIdentities}) {
               </ul>
               <div className='card hidden overflow-x-auto sm:block'>
                 <table className='w-full min-w-[720px] text-left text-sm'>
-                  <thead className='border-b border-line text-sm text-subtle'>
+                  <thead className='dashboard-table-head'>
                     <tr>
                       <th scope='col' className='w-10 px-4 py-2.5'>
                         <input

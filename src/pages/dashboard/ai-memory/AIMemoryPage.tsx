@@ -111,7 +111,7 @@ export function AIMemoryPage() {
               {rich('memory.empty_description', {code: (chunk) => <code className='text-fg'>{chunk}</code>})}
             </EmptyState>
           ) : (
-            <ul className='card divide-y divide-line'>
+            <ul className='dashboard-records'>
               {items.map((memory) => (
                 <MemoryRow
                   key={memory.id}
@@ -171,9 +171,6 @@ function MemoryRow({ memory, onEdit, onDelete }: {
   const { t } = useI18n();
   return (
     <li className='flex items-start gap-3 px-4 py-3'>
-      <span aria-hidden className='flex size-9 shrink-0 items-center justify-center rounded-md bg-[#eb459e]/15'>
-        <Brain className='size-5 text-[#eb459e]'/>
-      </span>
       <div className='min-w-0 flex-1'>
         <p className='whitespace-pre-wrap break-words text-fg'>{memory.content}</p>
         <div className='mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-subtle'>
@@ -202,10 +199,9 @@ function MemoryRow({ memory, onEdit, onDelete }: {
 
 function ListSkeleton() {
   return (
-    <div aria-hidden className='card divide-y divide-line'>
+    <div aria-hidden className='dashboard-records'>
       {Array.from({length: 3}, (_, i) => (
         <div key={i} className='flex items-start gap-3 px-4 py-3'>
-          <Skeleton className='size-9 rounded-md'/>
           <div className='flex-1'>
             <Skeleton className='h-4 w-64'/>
             <Skeleton className='mt-1.5 h-3 w-32 bg-surface-2'/>

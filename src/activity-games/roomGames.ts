@@ -111,6 +111,14 @@ export const ROOM_GAMES = [
   // Canasta's and Buraco's rooms (owners only for now: catalog.ts `CANASTA_ROOM_GAME`, `BURACO_ROOM_GAME`)
   {id: 'canasta', title: 'canasta.title'},
   {id: 'buraco', title: 'buraco.title'},
+  {id: 'air_hockey', title: 'rs.air_hockey'},
+  {id: 'roundnet', title: 'rs.roundnet'},
+  {id: 'four_square', title: 'court.four_square'},
+  {id: 'tetherball', title: 'court.tetherball'},
+  {id: 'die_toss', title: 'court.die_toss'},
+  {id: 'baduk', title: 'baduk.title'},
+  {id: 'hanafuda', title: 'hanafuda.title'},
+  {id: 'bridge', title: 'bridge.title'},
   {id: 'backgammon', title: 'backgammon.title'},
 ] as const satisfies ReadonlyArray<{id: string, title: TranslationKey}>;
 

@@ -118,7 +118,7 @@ export function OwnerVoiceNodesPage() {
           Add one to play music. Its password goes in the node’s <code>VOICE_PASSWORD</code>.
         </EmptyState>
       ) : (
-        <ul className='card divide-y divide-line'>
+        <ul className='dashboard-records'>
           {nodes.map((node) => (
             <NodeRow
               key={node.id}
@@ -597,7 +597,7 @@ function PasswordDialog({ node, created, onClose }: {node: VoiceNode, created?: 
 
 function ListSkeleton() {
   return (
-    <div aria-hidden className='card divide-y divide-line'>
+    <div aria-hidden className='dashboard-records'>
       {Array.from({length: 3}, (_, i) => (
         <div key={i} className='flex items-center gap-3 px-4 py-3'>
           <div className='flex-1 space-y-2'>

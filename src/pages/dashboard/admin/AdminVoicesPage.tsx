@@ -13,7 +13,7 @@ import { GuildIcon } from '../servers/GuildIcon';
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
 import { RenameVoiceDialog, voicePlatformLabel } from '../voices/RenameVoiceDialog';
 import { ClipDownload, ClipPlayer, formatDuration } from '../voices/VoiceList';
-import { adminServerPath, adminUserPath, Chip, CopyableValue, ExactDate, FilterButton, FiltersButton, Pagination, UserCell } from './adminUi';
+import { ADMIN_RECORD_CARDS, AdminFilters, adminServerPath, adminUserPath, Chip, CopyableValue, ExactDate, FilterButton, FiltersButton, Pagination, UserCell } from './adminUi';
 
 
 const OWNER_FILTERS = [
@@ -88,7 +88,7 @@ export function AdminVoicesPage() {
     <>
       <DashboardHeader
         title='Voices'
-        description='Every voice cloned with the bot, users’ own and servers’, with the clips each one is made from. Only the name can be changed here.'
+        description='Inspect clips from personal and community voices. Staff can rename a voice here.'
       />
 
       <div className='mb-4 flex gap-2'>
@@ -102,7 +102,7 @@ export function AdminVoicesPage() {
         <FiltersButton open={filtersOpen} onToggle={() => setFiltersOpen((value) => !value)} active={activeFilters} controls='admin-voice-filters'/>
       </div>
 
-      <div id='admin-voice-filters' hidden={!filtersOpen} className='card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4'>
+      <AdminFilters id='admin-voice-filters' open={filtersOpen}>
         <label className='text-sm'>
           <span className='mb-1 block text-subtle'>Platform</span>
           <select className='input' value={platformType ?? 'any'} onChange={(event) => update({platform: (event.target.value === 'any') ? null : event.target.value})}>
@@ -122,7 +122,7 @@ export function AdminVoicesPage() {
             ))}
           </select>
         </label>
-      </div>
+      </AdminFilters>
 
       {(userId || serverId) ? (
         <div className='mb-4 flex flex-wrap items-center gap-2 text-sm text-muted'>
@@ -140,11 +140,11 @@ export function AdminVoicesPage() {
           {(filtered) ? 'Try a different search or filter.' : null}
         </EmptyState>
       ) : (
-        <>
+        <div className='@container/results'>
           <Pagination {...pagination} className='mt-0 mb-4'/>
           {/* phones: one stacked row per voice like the Users and Servers lists, the table is wider than the screen and
               left the owner, clips and Rename off it */}
-          <ul className={cn('card divide-y divide-line transition-opacity sm:hidden', isPlaceholderData && 'opacity-60')}>
+          <ul className={cn(ADMIN_RECORD_CARDS, '@min-[900px]/results:hidden', isPlaceholderData && 'opacity-60')}>
             {items.map((voice) => (
               <VoiceCard
                 key={voice.id}
@@ -159,9 +159,9 @@ export function AdminVoicesPage() {
           </ul>
           {/* `relative`: the last column's sr-only heading is absolutely positioned, and without a positioned scroller it
               escapes the clipping and makes the whole page scroll sideways */}
-          <div className={cn('card relative hidden overflow-x-auto transition-opacity sm:block', isPlaceholderData && 'opacity-60')}>
-            <table className='w-full min-w-[980px] text-left text-sm'>
-              <thead className='border-b border-line text-sm text-subtle'>
+          <div className={cn('card relative hidden overflow-x-auto transition-opacity @min-[900px]/results:block', isPlaceholderData && 'opacity-60')}>
+            <table className='w-full min-w-[900px] text-left text-sm'>
+              <thead className='dashboard-table-head'>
                 <tr>
                   <th scope='col' className='px-4 py-2.5 font-medium'>Voice</th>
                   <th scope='col' className='px-4 py-2.5 font-medium'>Owner</th>
@@ -187,7 +187,7 @@ export function AdminVoicesPage() {
             </table>
           </div>
           <Pagination {...pagination}/>
-        </>
+        </div>
       )}
 
       {(renaming) ? <RenameVoiceDialog voice={renaming} mutation={mutation} onClose={() => setRenaming(null)}/> : null}
@@ -228,27 +228,27 @@ function VoiceRows({ voice, open, onToggleClips, onRename, onFilterUser, onFilte
   return (
     <Fragment>
       <tr className='align-top hover:bg-surface-2'>
-        <td className='max-w-64 px-4 py-3'>
+        <td className='max-w-64 px-3 py-3'>
           <div className='truncate font-medium text-white' title={voice.name}>{voice.name}</div>
           <CopyableValue value={voice.id} truncate={0} className='mt-0.5'/>
           {(voice.server_id) ? <div className='mt-1'><Chip tone='brand'>Server voice</Chip></div> : null}
         </td>
-        <td className='px-4 py-3'>
+        <td className='px-3 py-3'>
           <VoiceOwner voice={voice} onFilterUser={onFilterUser} onFilterServer={onFilterServer}/>
         </td>
-        <td className='px-4 py-3'>
+        <td className='px-3 py-3'>
           <div className='flex flex-wrap items-center gap-1'>
             <PlatformChips voice={voice}/>
           </div>
           <div className='mt-1'><CopyableValue value={voice.platform_id} truncate={12}/></div>
         </td>
-        <td className='px-4 py-3'>
+        <td className='px-3 py-3'>
           <ClipsToggle voice={voice} open={open} onToggle={onToggleClips}/>
         </td>
-        <td className='px-4 py-3 whitespace-nowrap text-muted'>
+        <td className='px-3 py-3 whitespace-nowrap text-muted'>
           <ExactDate value={voice.created}/>
         </td>
-        <td className='px-4 py-3 text-right'>
+        <td className='px-3 py-3 text-right'>
           <button type='button' className='btn btn-sm btn-ghost' onClick={onRename}>
             <Pencil className='size-4'/>
             Rename
@@ -432,7 +432,7 @@ function ServerOwner({ voice, serverId, onFilter }: {voice: AdminVoice, serverId
 
 function TableSkeleton() {
   return (
-    <div aria-hidden className='card divide-y divide-line'>
+    <div aria-hidden className='dashboard-records'>
       {Array.from({length: 6}, (_, i) => (
         <div key={i} className='flex items-center gap-3 px-4 py-3'>
           <div className='flex-1'>

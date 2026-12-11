@@ -1304,7 +1304,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
             </div>
           )}
         >
-          <div className='grid gap-4 lg:grid-cols-2'>
+          <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
             <LibraryAssetGroup
               title={t('tabletop.my_sounds')}
               count={`${data.user_assets.length} / ${userAssetsMax}`}
@@ -2935,7 +2935,7 @@ function LibraryAssetGroup({
 }) {
   const { t } = useI18n();
   return (
-    <div className='space-y-2.5'>
+    <div className='@container/sounds min-w-0 space-y-2.5'>
       <div className='flex items-center justify-between'>
         <h3 className='text-sm font-semibold text-white'>{title}</h3>
         <span className={cn('rounded-full bg-deep px-2 py-0.5 font-mono text-xs tabular-nums', countTone ?? 'text-muted')}>{count}</span>
@@ -2949,7 +2949,7 @@ function LibraryAssetGroup({
             const previewing = preview.previewingKey === key;
             const loading = preview.loadingKey === key;
             return (
-              <div key={`${asset.source}-${asset.id}`} className='flex items-center justify-between gap-2 rounded-xl border border-line bg-deep px-3 py-2'>
+              <div key={`${asset.source}-${asset.id}`} className='grid grid-cols-1 items-center gap-2 rounded-xl border border-line bg-deep px-3 py-2 @[24rem]/sounds:flex @[24rem]/sounds:justify-between'>
                 <div className='flex min-w-0 items-center gap-2.5'>
                   <span aria-hidden className='text-base'>
                     {asset.emoji || ((asset.kind === 'music') ? '🎵' : (asset.kind === 'ambience') ? '🌿' : '🔊')}
@@ -2961,7 +2961,7 @@ function LibraryAssetGroup({
                     </p>
                   </div>
                 </div>
-                <div className='flex shrink-0 items-center gap-1'>
+                <div className='flex flex-wrap items-center gap-1 @[24rem]/sounds:shrink-0'>
                   <button
                     type='button'
                     aria-label={t((previewing) ? 'tabletop.stop_preview' : 'tabletop.preview_sound', {name: asset.name})}

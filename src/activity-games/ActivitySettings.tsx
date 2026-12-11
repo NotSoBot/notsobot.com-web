@@ -38,9 +38,10 @@ import { forgetPlayedGames } from './howTo';
 // both halves' sheets show the same one.
 
 export type SettingsTabId = 'general' | 'sound' | 'games' | 'controller';
-export type SettingsGameGroupId = 'cards' | 'cup_toss' | 'pool' | 'darts' | 'star_cluster_ball' | 'bowling' | 'cornhole';
+export type SettingsGameGroupId = 'backgammon' | 'cards' | 'cup_toss' | 'pool' | 'darts' | 'star_cluster_ball' | 'bowling' | 'cornhole';
 
 const SETTINGS_GAME_BY_SLUG: Readonly<Record<string, SettingsGameGroupId>> = {
+  backgammon: 'backgammon',
   cards: 'cards',
   durak: 'cards',
   wild_eights: 'cards',
@@ -669,6 +670,21 @@ function GamesTabPanel({
   const cornholeTitle = t('games.settings.cornhole');
 
   const entriesById: Record<SettingsGameGroupId, GameSettingsEntry> = {
+    backgammon: {
+      id: 'backgammon',
+      title: t('backgammon.title'),
+      summary: t('backgammon.settings_auto_forced'),
+      renderBody: () => <>
+        <Toggle checked={prefs.backgammonAutoRoll}
+          label={t('backgammon.settings_auto_roll')}
+          description={t(prefs.backgammonAutoRoll ? 'backgammon.settings_auto_roll_on_hint' : 'backgammon.settings_auto_roll_off_hint')}
+          onChange={backgammonAutoRoll => updatePrefs({backgammonAutoRoll})}/>
+        <Toggle checked={prefs.backgammonAutoForced}
+          label={t('backgammon.settings_auto_forced')}
+          description={t(prefs.backgammonAutoForced ? 'backgammon.settings_auto_forced_on_hint' : 'backgammon.settings_auto_forced_off_hint')}
+          onChange={backgammonAutoForced => updatePrefs({backgammonAutoForced})}/>
+      </>,
+    },
     cards: {
       id: 'cards',
       title: cardsTitle,

@@ -1,6 +1,8 @@
 // Every entitlement: Discord premium subscriptions and the manual grants made from the Users page. Read only,
 // premium is changed from the Users page (owners) or on Discord.
 
+import { useState } from 'react';
+
 import { NotSoPremiumNavIcon } from '@/components/ui/PremiumBadge';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
@@ -12,7 +14,7 @@ import { cn, toDate } from '@/lib/utils';
 
 import { ENTITLEMENT_PROVIDERS, ENTITLEMENT_TIERS, entitlementProviderLabel, entitlementStatus, entitlementTierLabel } from '../premium';
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
-import { adminUserPath, Chip, CopyableValue, ExactDate, FilterButton, Pagination, UserCell } from './adminUi';
+import { ADMIN_RECORD_CARDS, AdminFilters, adminUserPath, Chip, CopyableValue, ExactDate, FilterButton, FiltersButton, Pagination, UserCell } from './adminUi';
 
 
 function parseNumber(value: string | null): number | null {
@@ -50,6 +52,8 @@ export function AdminEntitlementsPage() {
     onChange: setPage,
     fetching: isFetching && isPlaceholderData,
   };
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilters = [provider, premiumType !== null, active !== null].filter(Boolean).length;
   const filtered = !!(validUserId || provider || premiumType !== null || active !== null);
   const filterUser = (id: string) => update({user_id: id});
 
@@ -57,50 +61,52 @@ export function AdminEntitlementsPage() {
     <>
       <DashboardHeader
         title='Entitlements'
-        description='Every premium entitlement, newest first: Discord subscriptions and the premium owners give from the Users page.'
+        description='Discord subscriptions and premium granted from the Users page.'
       />
 
-      <div className='mb-4 space-y-3'>
+      <div className='mb-4 flex gap-2'>
         <SearchInput
+          className='min-w-0 flex-1'
           value={userId}
           onValueChange={(value) => update({user_id: value})}
           placeholder='Filter by NotSoBot or Discord user id...'
           aria-label='Filter by user id'
         />
-        {(debouncedUserId && !validUserId) ? <p className='text-xs text-warning-text'>Enter a user id (numbers only).</p> : null}
-        <div className='flex flex-wrap items-center gap-3'>
-          <label className='flex items-center gap-2 text-sm text-muted'>
-            Status
-            <select
-              className='input w-32'
-              value={(active === null) ? '' : String(active)}
-              onChange={(event) => update({active: event.target.value})}
-            >
-              <option value=''>Any</option>
-              <option value='true'>Active</option>
-              <option value='false'>Inactive</option>
-            </select>
-          </label>
-          <label className='flex items-center gap-2 text-sm text-muted'>
-            Tier
-            <select
-              className='input w-36'
-              value={(premiumType === null) ? '' : String(premiumType)}
-              onChange={(event) => update({premium_type: event.target.value})}
-            >
-              <option value=''>Any</option>
-              {ENTITLEMENT_TIERS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-            </select>
-          </label>
-          <label className='flex items-center gap-2 text-sm text-muted'>
-            Source
-            <select className='input w-36' value={provider ?? ''} onChange={(event) => update({provider: event.target.value})}>
-              <option value=''>Any</option>
-              {ENTITLEMENT_PROVIDERS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-            </select>
-          </label>
-        </div>
+        <FiltersButton open={filtersOpen} onToggle={() => setFiltersOpen(!filtersOpen)} active={activeFilters} controls='entitlement-filters'/>
       </div>
+      {(debouncedUserId && !validUserId) ? <p className='mb-4 text-xs text-warning-text'>Enter a user id (numbers only).</p> : null}
+      <AdminFilters id='entitlement-filters' open={filtersOpen} className='sm:grid-cols-3'>
+        <label className='text-sm'>
+          <span className='mb-1 block text-subtle'>Status</span>
+          <select
+            className='input'
+            value={(active === null) ? '' : String(active)}
+            onChange={(event) => update({active: event.target.value})}
+          >
+            <option value=''>Any</option>
+            <option value='true'>Active</option>
+            <option value='false'>Inactive</option>
+          </select>
+        </label>
+        <label className='text-sm'>
+          <span className='mb-1 block text-subtle'>Tier</span>
+          <select
+            className='input'
+            value={(premiumType === null) ? '' : String(premiumType)}
+            onChange={(event) => update({premium_type: event.target.value})}
+          >
+            <option value=''>Any</option>
+            {ENTITLEMENT_TIERS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+          </select>
+        </label>
+        <label className='text-sm'>
+          <span className='mb-1 block text-subtle'>Source</span>
+          <select className='input' value={provider ?? ''} onChange={(event) => update({provider: event.target.value})}>
+            <option value=''>Any</option>
+            {ENTITLEMENT_PROVIDERS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+          </select>
+        </label>
+      </AdminFilters>
 
       {(isPending || steppingBack) ? (
         <TableSkeleton/>
@@ -111,16 +117,16 @@ export function AdminEntitlementsPage() {
           {(filtered) ? 'Try different filters.' : null}
         </EmptyState>
       ) : (
-        <>
+        <div className='@container/results'>
           <Pagination {...pagination} className='mt-0 mb-4'/>
           {/* phones: one stacked row per entitlement like the Users and Servers lists, the table is wider than the screen
               and left the source, the dates and the id off it */}
-          <ul className={cn('card divide-y divide-line transition-opacity sm:hidden', isPlaceholderData && 'opacity-60')}>
+          <ul className={cn(ADMIN_RECORD_CARDS, '@min-[860px]/results:hidden', isPlaceholderData && 'opacity-60')}>
             {items.map((entitlement) => <EntitlementCard key={entitlement.id} entitlement={entitlement} onFilterUser={filterUser}/>)}
           </ul>
-          <div className={cn('card hidden overflow-x-auto transition-opacity sm:block', isPlaceholderData && 'opacity-60')}>
+          <div className={cn('card hidden overflow-x-auto transition-opacity @min-[860px]/results:block', isPlaceholderData && 'opacity-60')}>
             <table className='w-full min-w-[860px] text-left text-sm'>
-              <thead className='border-b border-line text-sm text-subtle'>
+              <thead className='dashboard-table-head'>
                 <tr>
                   <th scope='col' className='px-4 py-2.5 font-medium'>User</th>
                   <th scope='col' className='px-4 py-2.5 font-medium'>Tier</th>
@@ -174,7 +180,7 @@ export function AdminEntitlementsPage() {
             </table>
           </div>
           <Pagination {...pagination}/>
-        </>
+        </div>
       )}
     </>
   );
@@ -252,7 +258,7 @@ function EntitlementCard({ entitlement, onFilterUser }: EntitlementProps) {
 
 function TableSkeleton() {
   return (
-    <div aria-hidden className='card divide-y divide-line'>
+    <div aria-hidden className='dashboard-records'>
       {Array.from({length: 6}, (_, i) => (
         <div key={i} className='flex items-center gap-3 px-4 py-3'>
           <Skeleton className='size-8 rounded-full'/>

@@ -44,12 +44,10 @@ function actionKey(action: SavedFontAction): string {
 // Saved fonts, the caller's own (`guildId` null, their premium) or a server's (any member sees them, Manage Server
 // changes them, the server's premium). Used by name in caption, meme and recaption's font, as a Default Font and with
 // MediaScript's `loadfont`. Without premium they're kept and can still be renamed or deleted, but not added to.
-// `hideDescription` for a page whose header already says what the panel's description does
-export function SavedFontsPanel({ guildId, editable = true, readOnly, hideDescription = false }: {
+export function SavedFontsPanel({ guildId, editable = true, readOnly }: {
   guildId: string | null,
   editable?: boolean,
   readOnly?: string,
-  hideDescription?: boolean,
 }) {
   const { t, rich } = useI18n();
   const toast = useToast();
@@ -83,12 +81,8 @@ export function SavedFontsPanel({ guildId, editable = true, readOnly, hideDescri
 
   const premiumLink = (chunk: ReactNode) => <Link to={Routes.DASHBOARD_PREMIUM} className='text-code hover:underline'>{chunk}</Link>;
 
-  return (
-    <Panel
-      title={t((guildId) ? 'fonts.server_title' : 'fonts.title')}
-      description={(hideDescription) ? undefined : rich('fonts.panel_description', {code: (chunk) => <code className='text-fg'>{chunk}</code>})}
-      readOnly={(editable) ? undefined : readOnly}
-    >
+  const contents = (
+    <>
       {((listState === 'ready' || listState === 'empty') && !premium) ? (
         <p className='mb-3 text-sm text-muted'>
           {rich((guildId) ? 'fonts.server_needs_premium' : 'fonts.needs_premium', {link: premiumLink})}
@@ -204,6 +198,18 @@ export function SavedFontsPanel({ guildId, editable = true, readOnly, hideDescri
           }}
         />
       ) : null}
+    </>
+  );
+  if (!guildId) {
+    return <div className='card p-4 sm:p-5'>{contents}</div>;
+  }
+  return (
+    <Panel
+      title={t('fonts.server_title')}
+      description={rich('fonts.panel_description', {code: (chunk) => <code className='text-fg'>{chunk}</code>})}
+      readOnly={(editable) ? undefined : readOnly}
+    >
+      {contents}
     </Panel>
   );
 }

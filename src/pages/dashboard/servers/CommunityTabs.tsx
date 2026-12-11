@@ -31,7 +31,12 @@ export function CommunityTabs({ guildId, groups }: {guildId: string, groups: Rea
   const pagesRef = useRef<HTMLElement>(null);
   const canScrollGroups = useCanScrollRight(groupsRef, groups.length);
   useEffect(() => {
-    pagesRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView?.({block: 'nearest', inline: 'center'});
+    const strip = pagesRef.current;
+    const current = strip?.querySelector('[aria-current="page"]');
+    if (strip && current) {
+      const tab = current.getBoundingClientRect();
+      strip.scrollLeft += tab.left - strip.getBoundingClientRect().left + (tab.width - strip.clientWidth) / 2;
+    }
   }, [active, selected]);
 
   if (!group) {

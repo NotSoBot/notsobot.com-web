@@ -13,8 +13,7 @@ export function FontsPage() {
         title={t('page.DASHBOARD_FONTS')}
         description={rich('fonts.description', {code: (chunk) => <code className='text-fg'>{chunk}</code>})}
       />
-      {/* the header above already says what the panel's description would */}
-      <SavedFontsPanel guildId={null} hideDescription/>
+      <SavedFontsPanel guildId={null}/>
     </>
   );
 }

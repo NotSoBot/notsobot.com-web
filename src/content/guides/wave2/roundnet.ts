@@ -1,0 +1,43 @@
+import type {Guide} from '../types';
+
+export const ROUNDNET_GUIDE = {
+  en: {title: "Roundnet", summary: "Serve into the round net and return the ball before it hits the ground.", quick: ["Stand opposite the receiver and bounce the serve off the low circular net.", "In doubles, alternate players for up to three touches before returning the ball to the net."],
+    sections: [
+      {id: "starting", title: "The service ring", blocks: [{kind: 'text', text: "Stand opposite the receiver and bounce the serve off the low circular net. A rally ends when the ball hits the ground or a team faults."}]},
+      {id: "serving", title: "Aim your serve", blocks: [{kind: 'text', text: "Tap the court to aim, select a shot and set its power. Serve toward open space. A fast cut curves sideways and a drop stays close to the net."}]},
+      {id: "three-touches", title: "Pass, set and spike", blocks: [{kind: 'text', text: "In doubles, alternate players for up to three touches before returning the ball to the net. In singles you have two touches. Watch the ring at the receiving player and strike when it closes."}]},
+      {id: "rim-and-pockets", title: "Rim and pocket", blocks: [{kind: 'text', text: "Hitting the rigid rim loses the rally. A low pocket rebound near the mesh edge counts during a rally, but is a serve fault. The host chooses one or two service attempts."}]},
+      {id: "scoring", title: "Points and sets", blocks: [{kind: 'text', text: "Every rally awards a point. Win a set at 15 or 21 with a two-point lead, or reach four beyond the target. Play one set or best of three."}]},
+      {id: "controls", title: "Cover the court", blocks: [{kind: 'text', text: "Tap to aim or steer with the arrows or left stick. Up and down adjust power. Space, Enter or A hits the ball. While defending, aim at a new spot and choose Reposition."}]},
+      {id: "wind", title: "Wind and surface", blocks: [{kind: 'text', text: "Wind changes at each rally. Watch the ball after it rebounds. Grass and sand change the height and roll after it lands."}]},
+      {id: "solo", title: "Solo practice", blocks: [{kind: 'text', text: "Play solo in a singles or doubles room to practice against NotSoBot. In doubles your partner can set up your final attack."}]},
+      {id: "rooms", title: "Room settings", blocks: [{kind: 'text', text: "Choose the teams, winning score and match length before starting. Open House rules to change the surface, wind, serve attempts or time allowed to serve."}]},
+    ],
+  },
+  es: {title: "Roundnet", summary: "Saca contra la red y devuelve la pelota antes de que toque el suelo.", quick: ["Colócate frente al receptor y haz rebotar el saque en la red circular.", "En dobles, alterna con tu pareja hasta tres toques antes de devolver la pelota a la red."],
+    sections: [
+      {id: "starting", title: "El círculo de saque", blocks: [{kind: 'text', text: "Colócate frente al receptor y haz rebotar el saque en la red circular. El punto termina cuando la pelota toca el suelo o un equipo comete una falta."}]},
+      {id: "serving", title: "Apunta el saque", blocks: [{kind: 'text', text: "Toca la cancha para apuntar, elige el tiro y ajusta la potencia. Saca hacia un hueco. El tiro cortado se desvía y la dejada queda cerca de la red."}]},
+      {id: "three-touches", title: "Pase, colocación y remate", blocks: [{kind: 'text', text: "En dobles, alterna con tu pareja hasta tres toques antes de devolver la pelota a la red. En individual tienes dos toques. Golpea cuando se cierre el anillo del receptor."}]},
+      {id: "rim-and-pockets", title: "Aro y borde de la malla", blocks: [{kind: 'text', text: "Golpear el aro rígido pierde el punto. Un rebote bajo en el borde de la malla vale durante el peloteo, pero es falta en el saque. El anfitrión elige uno o dos intentos."}]},
+      {id: "scoring", title: "Puntos y sets", blocks: [{kind: 'text', text: "Cada jugada da un punto. Gana el set al llegar a 15 o 21 con dos de ventaja, o al superar la meta por cuatro. Juega un set o al mejor de tres."}]},
+      {id: "controls", title: "Cubre la cancha", blocks: [{kind: 'text', text: "Toca para apuntar o usa las flechas o la palanca izquierda. Arriba y abajo ajustan la potencia. Espacio, Intro o A golpean. Al defender, apunta a una zona y elige Recolocar."}]},
+      {id: "wind", title: "Viento y superficie", blocks: [{kind: 'text', text: "El viento cambia en cada jugada. Observa la pelota tras el rebote. El césped y la arena cambian la altura y la rodadura al aterrizar."}]},
+      {id: "solo", title: "Práctica individual", blocks: [{kind: 'text', text: "Juega solo en una sala individual o de dobles para entrenar contra NotSoBot. En dobles, tu pareja puede prepararte el remate."}]},
+      {id: "rooms", title: "Ajustes de la sala", blocks: [{kind: 'text', text: "Elige los equipos, la meta y la duración antes de empezar. Abre las reglas de la casa para cambiar la superficie, el viento, los intentos o el tiempo de saque."}]},
+    ],
+  },
+  pt: {title: "Roundnet", summary: "Saque na rede e devolva a bola antes que toque o chão.", quick: ["Posicione-se de frente para quem recebe e faça o saque quicar na rede circular.", "Em duplas, alterne com seu parceiro por até três toques antes de devolver a bola à rede."],
+    sections: [
+      {id: "starting", title: "O círculo de saque", blocks: [{kind: 'text', text: "Posicione-se de frente para quem recebe e faça o saque quicar na rede circular. A jogada termina quando a bola toca o chão ou há uma falta."}]},
+      {id: "serving", title: "Mire o saque", blocks: [{kind: 'text', text: "Toque na quadra para mirar, escolha o golpe e ajuste a força. Mire em um espaço livre. O golpe com efeito faz curva e a largada cai perto da rede."}]},
+      {id: "three-touches", title: "Passe, levantamento e corte", blocks: [{kind: 'text', text: "Em duplas, alterne com seu parceiro por até três toques antes de devolver a bola à rede. No individual, são dois toques. Bata quando o anel de quem recebe se fechar."}]},
+      {id: "rim-and-pockets", title: "Aro e borda da malha", blocks: [{kind: 'text', text: "Acertar o aro rígido perde o ponto. Um rebote baixo na borda da malha vale durante a troca, mas é falta no saque. O anfitrião escolhe uma ou duas tentativas."}]},
+      {id: "scoring", title: "Pontos e sets", blocks: [{kind: 'text', text: "Cada troca vale um ponto. Vença ao chegar a 15 ou 21 com dois de vantagem, ou ao alcançar quatro além do alvo. Jogue um set ou melhor de três."}]},
+      {id: "controls", title: "Cubra a quadra", blocks: [{kind: 'text', text: "Toque para mirar ou use as setas ou o analógico esquerdo. Para cima e para baixo ajustam a força. Espaço, Enter ou A batem na bola. Na defesa, mire e escolha Reposicionar."}]},
+      {id: "wind", title: "Vento e superfície", blocks: [{kind: 'text', text: "O vento muda a cada troca. Observe a bola depois do rebote. A grama e a areia alteram a altura do quique e a rolagem ao cair."}]},
+      {id: "solo", title: "Treino solo", blocks: [{kind: 'text', text: "Jogue solo em uma sala individual ou de duplas para treinar contra o NotSoBot. Em duplas, seu parceiro pode levantar para seu corte."}]},
+      {id: "rooms", title: "Configuração da sala", blocks: [{kind: 'text', text: "Escolha as equipes, a pontuação e a duração antes de começar. Abra as regras da casa para mudar a superfície, o vento, as tentativas ou o tempo de saque."}]},
+    ],
+  },
+} satisfies Record<'en'|'es'|'pt', Guide<'roundnet'>>;

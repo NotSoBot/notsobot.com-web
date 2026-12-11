@@ -1,9 +1,14 @@
 // What's waiting on staff (each tile opens that queue), and how much of everything users have made.
 
+import { ChevronRight } from 'lucide-react';
+import { useId, type ReactNode } from 'react';
+import { Link } from 'react-router';
+
+import { InfoTip } from '@/components/ui/Tooltip';
 import { Routes } from '@/config';
 import type { AdminContentStats, AdminModerationStats } from '@/lib/api';
 import { useAdminStatsQuery } from '@/lib/api/dashboardQueries';
-import { formatExactDateTime, formatNumber, toDate } from '@/lib/utils';
+import { cn, formatExactDateTime, formatNumber, toDate } from '@/lib/utils';
 
 import { compact, Metric, plural, RankedList, StatsSection, SubHeading } from './statsUi';
 
@@ -29,82 +34,114 @@ function oldestTitle(label: string, value: string | null): string | undefined {
 }
 
 
+interface QueueCountProps {
+  label: string,
+  count: number,
+  detail?: string | null,
+  title?: string,
+  to: string,
+}
+
+// The queue name and total lead each group. Related filters stay directly below their queue.
+function QueueCount({ label, count, detail, title, to, primary = false }: QueueCountProps & {primary?: boolean}) {
+  const countId = useId();
+  const detailId = useId();
+  return (
+    <div className={cn('relative flex items-center gap-2 rounded-md px-2 hover:bg-surface-2', primary ? 'min-h-16 bg-surface-2/50 py-2' : 'min-h-11 py-1')}>
+      <span id={countId} className={cn('min-w-8 shrink-0 text-center font-bold tabular-nums', primary ? 'text-3xl tracking-tight' : 'text-lg',
+        count === 0 ? 'text-subtle' : primary ? 'text-white' : 'rounded bg-brand-text px-1 text-brand-ink')}>
+        {formatNumber(count)}
+      </span>
+      <div className='min-w-0 flex-1'>
+        <span className={cn('flex items-center gap-1 text-sm', primary ? 'font-bold text-white' : 'font-medium text-fg')}>
+          <Link to={to} aria-describedby={detail ? `${countId} ${detailId}` : countId} className='after:absolute after:inset-0 after:rounded-md focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-brand'>
+            {label}
+          </Link>
+          {title && <InfoTip text={title} className='relative z-10'/>}
+        </span>
+        {detail && <span id={detailId} className={cn('block text-xs', primary && count ? 'text-warning-text' : 'text-muted')}>{detail}</span>}
+      </div>
+      <ChevronRight aria-hidden className='size-3.5 shrink-0 text-subtle'/>
+    </div>
+  );
+}
+
+
+function QueueGroup({ children, ...queue }: QueueCountProps & {children: ReactNode}) {
+  return (
+    <li className='min-w-0 @2xl:row-span-2 @2xl:grid @2xl:grid-rows-subgrid @2xl:gap-y-0'>
+      <QueueCount {...queue} primary/>
+      <div className='self-start divide-y divide-line-strong/60'>{children}</div>
+    </li>
+  );
+}
+
+
 export function ModerationSection({ days }: {days: number}) {
   const query = useAdminStatsQuery<AdminModerationStats>('moderation', days);
   return (
-    <StatsSection id='moderation' title='Moderation' query={query} description='What’s waiting on staff.'>
+    <StatsSection id='moderation' title='Moderation' query={query}>
       {({ content_flags: flags, reports, directory, days: windowDays }) => (
         <>
-          {/* a row per queue from lg up: the three flag tiles, then reports and the directory two each */}
-          <div className='grid grid-cols-2 gap-2 lg:grid-cols-6'>
-            <Metric
-              className='lg:col-span-2'
-              label='Content flags to review'
-              value={formatNumber(flags.pending)}
-              detail={joinDetails(waiting(flags.oldest_pending_at)) ?? 'all caught up'}
-              tone={(flags.pending) ? 'warning' : undefined}
-              title={oldestTitle('Pending flags, blocked users’ left out', flags.oldest_pending_at)}
-              to={Routes.DASHBOARD_ADMIN_FLAGS}
-            />
-            <Metric
-              className='lg:col-span-2'
-              label='Need a human'
-              value={formatNumber(flags.needs_human_review)}
-              detail='of the pending flags'
-              tone={(flags.needs_human_review) ? 'warning' : undefined}
-              title='Pending flags the scanner wasn’t sure about'
-              to={`${Routes.DASHBOARD_ADMIN_FLAGS}?needs_human_review=true`}
-            />
-            <Metric
-              className='col-span-2'
-              label='Unsure flags'
-              value={formatNumber(flags.unsure)}
-              detail={waiting(flags.oldest_unsure_at) ?? 'none'}
-              tone={(flags.unsure) ? 'warning' : undefined}
-              title={oldestTitle('Flags a reviewer marked unsure and left for someone else, blocked users’ left out', flags.oldest_unsure_at) ??
-                'Flags a reviewer marked unsure and left for someone else'}
-              to={`${Routes.DASHBOARD_ADMIN_FLAGS}?status=4`}
-            />
-            <Metric
-              className='lg:col-span-3'
-              label='Open reports'
-              value={formatNumber(reports.open)}
-              detail={waiting(reports.oldest_open_at) ?? 'all caught up'}
-              tone={(reports.open) ? 'warning' : undefined}
-              title={oldestTitle('Open reports', reports.oldest_open_at)}
-              to={Routes.DASHBOARD_ADMIN_REPORTS}
-            />
-            <Metric
-              className='lg:col-span-3'
-              label='Awaiting a reply'
-              value={formatNumber(reports.awaiting_reply)}
-              detail='the reporter wrote last'
-              tone={(reports.awaiting_reply) ? 'warning' : undefined}
-              title='Reports whose last reply is from the reporter, whatever their status'
-              to={`${Routes.DASHBOARD_ADMIN_REPORTS}?status=all&awaiting_reply=true`}
-            />
-            <Metric
-              className='lg:col-span-3'
-              label='Directory listings'
-              value={formatNumber(directory.pending)}
-              detail={waiting(directory.oldest_pending_at) ?? 'none pending'}
-              tone={(directory.pending) ? 'warning' : undefined}
-              title={oldestTitle('Listings waiting for verification', directory.oldest_pending_at)}
-              to={`${Routes.DASHBOARD_ADMIN_TAG_DIRECTORY}?status=pending`}
-            />
-            <Metric
-              className='lg:col-span-3'
-              label='Change requests'
-              value={formatNumber(directory.edit_requests)}
-              detail={waiting(directory.oldest_edit_request_at) ?? 'none submitted'}
-              tone={(directory.edit_requests) ? 'warning' : undefined}
-              title={oldestTitle('Changes owners asked for on verified listings', directory.oldest_edit_request_at)}
-              to={`${Routes.DASHBOARD_ADMIN_TAG_DIRECTORY}?status=changes`}
-            />
+          <div className='@container'>
+            <ul className='grid gap-3 @2xl:grid-cols-3'>
+              <QueueGroup
+                label='Content flags to review'
+                count={flags.pending}
+                detail={waiting(flags.oldest_pending_at)}
+                title={oldestTitle('Pending flags, blocked users’ left out', flags.oldest_pending_at)}
+                to={Routes.DASHBOARD_ADMIN_FLAGS}
+              >
+                <QueueCount
+                  label='Flagged for human review'
+                  count={flags.needs_human_review}
+                  detail='Among pending flags'
+                  title='Pending flags the scanner wasn’t sure about'
+                  to={`${Routes.DASHBOARD_ADMIN_FLAGS}?needs_human_review=true`}
+                />
+                <QueueCount
+                  label='Marked unsure'
+                  count={flags.unsure}
+                  detail={waiting(flags.oldest_unsure_at)}
+                  title={oldestTitle('Flags a reviewer marked unsure and left for someone else, blocked users’ left out', flags.oldest_unsure_at) ??
+                    'Flags a reviewer marked unsure and left for someone else'}
+                  to={`${Routes.DASHBOARD_ADMIN_FLAGS}?status=4`}
+                />
+              </QueueGroup>
+              <QueueGroup
+                label='Open reports'
+                count={reports.open}
+                detail={waiting(reports.oldest_open_at)}
+                title={oldestTitle('Open reports', reports.oldest_open_at)}
+                to={Routes.DASHBOARD_ADMIN_REPORTS}
+              >
+                <QueueCount
+                  label='Awaiting a reply'
+                  count={reports.awaiting_reply}
+                  detail='Reporter replied last'
+                  title='Reports whose last reply is from the reporter, whatever their status'
+                  to={`${Routes.DASHBOARD_ADMIN_REPORTS}?status=all&awaiting_reply=true`}
+                />
+              </QueueGroup>
+              <QueueGroup
+                label='Listings awaiting verification'
+                count={directory.pending}
+                detail={waiting(directory.oldest_pending_at)}
+                title={oldestTitle('Listings waiting for verification', directory.oldest_pending_at)}
+                to={`${Routes.DASHBOARD_ADMIN_TAG_DIRECTORY}?status=pending`}
+              >
+                <QueueCount
+                  label='Listing change requests'
+                  count={directory.edit_requests}
+                  detail={waiting(directory.oldest_edit_request_at)}
+                  title={oldestTitle('Changes owners asked for on verified listings', directory.oldest_edit_request_at)}
+                  to={`${Routes.DASHBOARD_ADMIN_TAG_DIRECTORY}?status=changes`}
+                />
+              </QueueGroup>
+            </ul>
           </div>
           <p className='mt-3 text-sm text-muted tabular-nums'>
-            In the last {plural(windowDays, 'day')}: {plural(flags.created, 'content flag')} came in and {formatNumber(flags.reviewed)} were reviewed,
-            {' '}{plural(reports.created, 'report')} sent.
+            Last {plural(windowDays, 'day')} · {plural(flags.created, 'new flag')} · {formatNumber(flags.reviewed)} reviewed · {plural(reports.created, 'new report')}
           </p>
           <AutoReviewLine review={flags.auto_review}/>
         </>
