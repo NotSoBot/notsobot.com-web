@@ -1,3 +1,4 @@
+import { AccountActions } from '@/auth/AccountActions';
 import { ChevronDown, Coins, LayoutDashboard, LogIn, LogOut, MessageSquareWarning, RefreshCw, Settings, Shield } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
@@ -112,7 +113,7 @@ function UserMenu({ compact }: {compact: boolean}) {
         <div
           id={menuId}
           role='menu'
-          className='absolute right-0 z-50 mt-2 w-60 origin-top-right animate-fade-in overflow-hidden rounded-lg border border-line bg-surface shadow-2xl shadow-black/40'
+          className='absolute right-0 z-50 mt-2 w-60 origin-top-right animate-fade-in max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-lg border border-line bg-surface shadow-2xl shadow-black/40'
         >
           <div className='flex items-center gap-3 border-b border-line px-4 py-3'>
             <UserAvatar user={user} size={128} className='size-10 rounded-full bg-surface-3'/>
@@ -176,12 +177,13 @@ function UserMenu({ compact }: {compact: boolean}) {
             </Link>
           </div>
           <div className='border-t border-line p-1.5'>
+            <AccountActions site='notsobot'/>
             <button
               type='button'
               role='menuitem'
               disabled={loggingOut}
               onClick={onLogout}
-              className='flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-danger-text hover:bg-surface-2 disabled:opacity-60'
+              className='flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-danger-text hover:bg-surface-2 disabled:opacity-60'
             >
               <LogOut className='size-4'/>
               {t(loggingOut ? 'account.logging_out' : 'account.log_out')}

@@ -92,6 +92,7 @@ import type {
   ContentFlagsPage,
   CommandStat,
   BillingCheckoutRequest,
+  PurchaseCheck,
   BillingCheckoutResponse,
   BillingPortalResponse,
   EntitlementsPage,
@@ -803,6 +804,20 @@ export const api = {
 
   createBillingCheckout: (body: BillingCheckoutRequest) => {
     return apiRequest<BillingCheckoutResponse>(ApiEndpoints.BILLING_CHECKOUT, {method: 'POST', body});
+  },
+
+  verifyBillingCheckout: (orderId: string) => {
+    return apiRequest<{status: 'paid' | 'pending' | 'expired' | 'failed' | 'refunded' | 'disputed' | 'inactive'}>(
+      ApiEndpoints.BILLING_VERIFY, {method: 'POST', body: {order_id: orderId}},
+    );
+  },
+
+  restoreBillingPurchases: () => {
+    return apiRequest<{status: 'synced' | 'pending' | 'none' | 'partial'}>(ApiEndpoints.BILLING_RESTORE, {method: 'POST'});
+  },
+
+  checkBillingPurchase: (skuId: string) => {
+    return apiRequest<{status: PurchaseCheck}>(ApiEndpoints.BILLING_RESTORE, {method: 'POST', body: {sku_id: skuId}});
   },
 
   createBillingPortal: (returnUrl: string) => {

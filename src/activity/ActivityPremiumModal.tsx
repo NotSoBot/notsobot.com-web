@@ -1,12 +1,12 @@
 import { Sparkles } from 'lucide-react';
 import { useId, useState } from 'react';
 
-import { Modal } from '@/components/ui/Modal';
+import { Modal, ModalBody, ModalFooter, ModalHeader } from '@/components/ui/Modal';
 import { NotSoPremiumIcon } from '@/components/ui/PremiumBadge';
 import { Spinner } from '@/components/ui/Spinner';
 import { Urls } from '@/config';
 import { useI18n } from '@/i18n';
-import { DiscordSkus } from '@/lib/api/types';
+import { DiscordSkus, type PurchaseHold } from '@/lib/api/types';
 import { cn } from '@/lib/utils';
 
 
@@ -30,10 +30,12 @@ export const ACTIVITY_PREMIUM_TIERS: ReadonlyArray<ActivityPremiumTierOption> = 
 ];
 
 export function ActivityPremiumModal({
+  notice,
   onPurchase,
   onOpenExternal,
   onClose,
 }: {
+  notice?: PurchaseHold | null,
   onPurchase: (skuId: string) => Promise<'purchased' | 'cancelled' | 'unavailable'>,
   onOpenExternal: (url: string) => void,
   onClose: () => void,
@@ -58,49 +60,54 @@ export function ActivityPremiumModal({
         onOpenExternal(`${Urls.DISCORD_STORE}/${tier.sku}`);
       }
     } catch {
-      onOpenExternal(`${Urls.DISCORD_STORE}/${tier.sku}`);
+      setStatus({tone: 'neutral', text: t('premium.billing.partial')});
     } finally {
       setPendingSku(null);
     }
   };
 
   return (
-    <Modal anchor='top' labelledBy={titleId} onClose={onClose} className='max-w-lg'>
-      <div data-activity-premium-modal='' className='flex max-h-[85dvh] flex-col overflow-hidden'>
-        <header className='shrink-0 border-b border-line px-5 pt-5 pb-3.5 pr-12 sm:px-6'>
-          <h2 id={titleId} className='flex items-center gap-2 font-display text-lg font-semibold text-white'>
+    <Modal contained anchor='top' labelledBy={titleId} onClose={onClose} className='max-w-lg'>
+      <div data-activity-premium-modal='' className='flex min-h-0 flex-col'>
+        <ModalHeader className='max-sm:pt-4 max-sm:pb-3'>
+          <h2 id={titleId} className='flex items-center gap-2 pr-9 font-display text-lg font-semibold text-white'>
             <Sparkles aria-hidden className='size-4 shrink-0 text-warning-text'/>
             <span>{t('activity.premium.title')}</span>
           </h2>
-          <p className='mt-1 text-sm text-muted'>{t('activity.premium.description')}</p>
-        </header>
+          <p
+            role={notice || status ? 'status' : undefined}
+            className={cn('mt-1 min-h-12 text-xs min-[420px]:min-h-8', notice ? 'text-fg' : status?.tone === 'success' ? 'text-success-text' : 'text-muted')}
+          >
+            {notice ? t(`premium.billing.${notice}`) : status?.text ?? t('activity.premium.description')}
+          </p>
+        </ModalHeader>
 
-        <div className='min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6'>
+        <ModalBody className='max-sm:px-3 max-sm:py-3'>
           <ul className='flex flex-col gap-2.5'>
             {ACTIVITY_PREMIUM_TIERS.map((tier) => {
               const busy = pendingSku === tier.sku;
-              const disabled = pendingSku !== null;
+              const disabled = pendingSku !== null || notice === 'owned';
               const highlight = tier.id === 'max';
               return (
                 <li
                   key={tier.sku}
                   className={cn(
-                    'flex items-center justify-between gap-3 rounded-xl border bg-surface p-3.5',
+                    'flex items-center justify-between gap-2 rounded-xl border bg-surface p-2.5 sm:gap-3 sm:p-3.5',
                     (highlight) ? 'border-warning/45' : 'border-line-strong',
                   )}
                 >
                   <div className='min-w-0 flex-1'>
                     <div className='flex items-center gap-2'>
                       <NotSoPremiumIcon tier={tier.id} className='size-4 shrink-0'/>
-                      <span className='truncate font-semibold text-white'>{tier.name}</span>
+                      <span className='font-semibold text-white max-sm:text-sm'>{tier.name}</span>
                     </div>
-                    <p className='mt-0.5 line-clamp-2 text-xs text-muted'>{t(tier.taglineKey)}</p>
+                    <p className='mt-0.5 text-xs text-muted'>{t(tier.taglineKey)}</p>
                   </div>
                   <button
                     type='button'
                     disabled={disabled}
                     onClick={() => void buy(tier)}
-                    className={cn('btn btn-sm min-h-10 min-w-[6.75rem] shrink-0 whitespace-nowrap', (highlight) ? 'btn-primary' : 'btn-secondary')}
+                    className={cn('btn btn-sm min-h-11 min-w-[5.25rem] sm:min-w-[6.75rem] shrink-0 whitespace-nowrap', (highlight) ? 'btn-primary' : 'btn-secondary')}
                   >
                     {(busy) ? (
                       <Spinner className={cn('size-4', (highlight) && 'border-cta-ink/35 border-t-cta-ink')}/>
@@ -112,18 +119,15 @@ export function ActivityPremiumModal({
               );
             })}
           </ul>
-          {(status) ? (
-            <p role='status' className='mt-3 rounded-lg border border-success/40 bg-success/10 px-3 py-2 text-xs font-medium text-success-text'>
-              {status.text}
-            </p>
-          ) : null}
-        </div>
+        </ModalBody>
 
-        <footer className='flex shrink-0 items-center justify-end border-t border-line bg-surface/60 px-5 py-3.5 sm:px-6'>
-          <button type='button' onClick={onClose} className='btn btn-secondary btn-sm min-h-10'>
-            {t('ui.close')}
-          </button>
-        </footer>
+        <ModalFooter className='max-sm:py-2'>
+          <footer className='flex justify-end'>
+            <button type='button' onClick={onClose} className='btn btn-secondary btn-sm min-h-11'>
+              {t('ui.close')}
+            </button>
+          </footer>
+        </ModalFooter>
       </div>
     </Modal>
   );

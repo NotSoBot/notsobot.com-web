@@ -864,6 +864,20 @@ export function useMeBillingQuery(enabled = true) {
 }
 
 
+export function useRefreshPurchases() {
+  const { token } = useAuth();
+  const client = useQueryClient();
+  return () => Promise.all([
+    queryKeys.me(token), queryKeys.meEntitlements(token), queryKeys.meBilling(token),
+    queryKeys.meCredits(token), queryKeys.mePremiumServers(token), queryKeys.meLimits(token),
+  ].map(async (queryKey) => {
+    // A first load can still be reading the pre-purchase state when checkout finishes.
+    await client.cancelQueries({queryKey, exact: true});
+    await client.invalidateQueries({queryKey, exact: true});
+  }));
+}
+
+
 export function useBillingCheckoutMutation() {
   return useMutation({
     mutationFn: (body: BillingCheckoutRequest) => api.createBillingCheckout(body),

@@ -119,7 +119,7 @@ function createMockGuildMusic(mode: string): GuildMusic {
 }
 
 // Dev-only interactive mock host for `/activity?mockChoice=1`
-// (`&empty=1`, `&dm=1`, `&crossServer=1`, `&notice=1`, `&count=1|2|3`, `&voice=1|idle|paused|tabletop|readonly|loading`, `&premium=1`).
+// (`&empty=1`, `&dm=1`, `&crossServer=1`, `&notice=1`, `&count=1|2|3`, `&voice=1|idle|paused|tabletop|readonly|loading`, `&premium=1` with optional `&owned=1`).
 export function ActivityChoiceMockApp() {
   const params = new URLSearchParams(window.location.search);
   const empty = params.get('empty') === '1';
@@ -129,6 +129,7 @@ export function ActivityChoiceMockApp() {
   const voiceMode = params.get('voice');
   const count = Number(params.get('count') ?? (empty ? 0 : 2));
   const [ clicked, setClicked ] = useState<string | null>(null);
+  const [ owned, setOwned ] = useState(false);
   const [ premiumOpen, setPremiumOpen ] = useState(() => params.get('premium') === '1');
   const [ mockMusic, setMockMusic ] = useState<GuildMusic>(() => createMockGuildMusic(voiceMode ?? '1'));
   const [ fetchedAt, setFetchedAt ] = useState(() => Date.now());
@@ -255,8 +256,13 @@ export function ActivityChoiceMockApp() {
       />
       {(premiumOpen) ? (
         <ActivityPremiumModal
+          notice={owned ? 'owned' : null}
           onPurchase={async (skuId) => {
             await new Promise((resolve) => window.setTimeout(resolve, 200));
+            if (params.get('owned') === '1') {
+              setOwned(true);
+              return 'cancelled';
+            }
             setClicked(`purchase:${skuId}`);
             return 'purchased';
           }}

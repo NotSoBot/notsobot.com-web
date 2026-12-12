@@ -1,12 +1,9 @@
-// The user's premium tier, the servers they gave it to, and the entitlements behind it (Discord subscriptions and
-// grants from staff). Subscriptions are bought, renewed and cancelled in Discord.
-
-import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, CheckCircle2, Coins, ExternalLink, Layers } from 'lucide-react';
-import { useEffect, useMemo } from 'react';
-import { Link, useLocation } from 'react-router';
+import { AlertTriangle, Coins, ExternalLink, Layers } from 'lucide-react';
+import { useMemo } from 'react';
+import { Link } from 'react-router';
 
 import { useAuth } from '@/auth';
+import { PurchaseRecovery } from '@/components/premium/PurchaseRecovery';
 import { isDiscordActivityContext } from '@/activity/context';
 import { currentShell } from '@/activity/shell';
 import { Chip } from '@/components/ui/Chip';
@@ -18,7 +15,6 @@ import { useI18n } from '@/i18n';
 import { AnalyticsEvents, trackEvent } from '@/lib/analytics';
 import { CreditTransactionTypes, EntitlementProviders, UserPremiumTypes, type CreditBalance, type CreditTransaction, type Entitlement, type MeBilling } from '@/lib/api';
 import { errorMessage, useBillingPortalMutation, useMeBillingQuery, useMeCreditsQuery, useMeEntitlementsQuery, useMeGuildsQuery } from '@/lib/api/dashboardQueries';
-import { queryKeys } from '@/lib/api/queries';
 import { COMMUNITY_MAX_SLOT_SKU, CREDITS_PER_TTS_BYTE, formatUsd } from '@/lib/credits';
 import { cn, formatNumber, toDate } from '@/lib/utils';
 
@@ -37,31 +33,15 @@ function useGuildNames(): Map<string, string> {
 
 
 export function PremiumPage() {
-  const { user, token } = useAuth();
+  const { user } = useAuth();
   const { t, rich } = useI18n();
   const toast = useToast();
-  const location = useLocation();
-  const queryClient = useQueryClient();
   const inActivity = isDiscordActivityContext();
   const { data, isPending, error, isRefetching, refetch } = useMeEntitlementsQuery();
   const { data: billing } = useMeBillingQuery(!inActivity);
   const portal = useBillingPortalMutation();
   const guildNames = useGuildNames();
   const items = data?.items ?? [];
-
-  const checkoutState = useMemo(() => new URLSearchParams(location.search).get('checkout'), [location.search]);
-
-  useEffect(() => {
-    if (checkoutState === 'success') {
-      void Promise.all([
-        queryClient.invalidateQueries({queryKey: queryKeys.me(token)}),
-        queryClient.invalidateQueries({queryKey: queryKeys.meEntitlements(token)}),
-        queryClient.invalidateQueries({queryKey: queryKeys.meBilling(token)}),
-        queryClient.invalidateQueries({queryKey: queryKeys.meCredits(token)}),
-        queryClient.invalidateQueries({queryKey: queryKeys.mePremiumServers(token)}),
-      ]);
-    }
-  }, [checkoutState, queryClient, token]);
 
   const openPortal = () => {
     portal.mutate(window.location.href, {
@@ -91,16 +71,7 @@ export function PremiumPage() {
         </Link>
       </DashboardHeader>
 
-      {(checkoutState === 'success') ? (
-        <div className='mb-4 flex items-center gap-3 rounded-lg border border-success/40 bg-success/10 px-4 py-3 text-sm text-fg'>
-          <CheckCircle2 className='size-5 shrink-0 text-success-text' aria-hidden/>
-          <span>{t('dpremium.checkout_success')}</span>
-        </div>
-      ) : (checkoutState === 'cancel') ? (
-        <div className='mb-4 rounded-lg border border-line bg-surface-2 px-4 py-3 text-sm text-muted'>
-          {t('dpremium.checkout_cancel')}
-        </div>
-      ) : null}
+      <PurchaseRecovery inActivity={inActivity}/>
 
       {(billing?.overlap_notice) ? (
         <div className='mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm'>

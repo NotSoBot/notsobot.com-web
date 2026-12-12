@@ -4,6 +4,7 @@ import {
   consumeHandoff,
   HANDOFF_MAX_AGE,
   handoffCallbackUrl,
+  handoffReturnLocation,
   handoffReturnPath,
   handoffStartUrl,
   handoffStateHash,
@@ -61,8 +62,13 @@ describe('the handoff state', () => {
     expect(consumeHandoff(newHandoffState(), 1000)).toEqual({ok: false});
   });
 
+  it('preserves search and hash at localized roots without duplicating the prefix', () => {
+    expect(handoffReturnLocation('/es?draft=2#saved')).toEqual({language: 'es', path: '/?draft=2#saved'});
+    expect(handoffReturnLocation('/pt/editor/17?x=1#card')).toEqual({language: 'pt', path: '/editor/17?x=1#card'});
+  });
+
   it('only comes back to a path on this site', () => {
-    for (const value of ['https://evil.example/', '//evil.example', '/\\evil.example', 'play', '/auth/callback', '/es/auth/callback?x', '', null]) {
+    for (const value of ['https://evil.example/', '//evil.example', '/\\evil.example', 'play', '/auth/callback', '/es/auth/callback?x', '/es//other', '/a/../auth/login', '/\n/evil', '/pt/..//evil', '', null]) {
       expect(sanitizeHandoffReturnTo(value)).toBe('/');
     }
     expect(sanitizeHandoffReturnTo('/es/play/abc?watch=true')).toBe('/es/play/abc?watch=true');
@@ -74,34 +80,34 @@ describe('the handoff state', () => {
 
 
 describe('the handoff urls', () => {
-  it("goes to notsobot.com's handoff page in the language, always with the site", () => {
-    expect(handoffStartUrl('https://notsobot.com', 'games', 'es', 'a'.repeat(43))).toBe(`https://notsobot.com/es/auth/handoff?state=${'a'.repeat(43)}&site=games`);
-    expect(handoffStartUrl('https://notsobot.com', 'studio', 'en', 'a'.repeat(43))).toBe(`https://notsobot.com/auth/handoff?state=${'a'.repeat(43)}&site=studio`);
+  it("goes to notsospace.com's handoff page in the language, always with the site", () => {
+    expect(handoffStartUrl('https://notsospace.com', 'games', 'es', 'a'.repeat(43))).toBe(`https://notsospace.com/es/auth/handoff?state=${'a'.repeat(43)}&site=games`);
+    expect(handoffStartUrl('https://notsospace.com', 'studio', 'en', 'a'.repeat(43))).toBe(`https://notsospace.com/auth/handoff?state=${'a'.repeat(43)}&site=studio`);
     expect(handoffStartUrl('http://localhost:5175', 'games', 'en', 'b'.repeat(43), true)).toBe(`http://localhost:5175/auth/handoff?state=${'b'.repeat(43)}&site=games&reauth=guilds`);
   });
 
-  it.each(['games', 'studio', 'fish', 'space'] as const)('reads back the start url it made (%s)', (site) => {
+  it.each(['games', 'studio', 'fish', 'notsobot'] as const)('reads back the start url it made (%s)', (site) => {
     const state = newHandoffState();
-    const url = new URL(handoffStartUrl('https://notsobot.com', site, 'pt', state, true));
+    const url = new URL(handoffStartUrl('https://notsospace.com', site, 'pt', state, true));
     expect(readHandoffLink(url.search)).toEqual({state, site, reauth: true});
-    expect(readHandoffLink(new URL(handoffStartUrl('https://notsobot.com', site, 'en', state)).searchParams)).toEqual({state, site, reauth: false});
+    expect(readHandoffLink(new URL(handoffStartUrl('https://notsospace.com', site, 'en', state)).searchParams)).toEqual({state, site, reauth: false});
   });
 
   it('is a bad link without a state or a site of ours', () => {
     const state = 'c'.repeat(43);
-    for (const search of [`?state=${state}`, `?state=${state}&site=`, `?state=${state}&site=notsobot`, `?state=${state}&site=GAMES`, `?state=${state}&site=evil.example`, '?site=games', '?state=short&site=studio', '']) {
+    for (const search of [`?state=${state}`, `?state=${state}&site=`, `?state=${state}&site=space`, `?state=${state}&site=GAMES`, `?state=${state}&site=evil.example`, '?site=games', '?state=short&site=studio', '']) {
       expect(readHandoffLink(search)).toBeNull();
     }
     expect(isHandoffSite('games')).toBe(true);
     expect(isHandoffSite('studio')).toBe(true);
     expect(isHandoffSite('fish')).toBe(true);
-    expect(isHandoffSite('space')).toBe(true);
-    for (const value of ['notsobot', 'Studio', '', null, undefined, 1]) {
+    expect(isHandoffSite('notsobot')).toBe(true);
+    for (const value of ['space', 'Studio', '', null, undefined, 1]) {
       expect(isHandoffSite(value)).toBe(false);
     }
   });
 
-  it("comes back to notsobot.com's handoff page after a login with the site, without the reauth", () => {
+  it("comes back to notsospace.com's handoff page after a login with the site, without the reauth", () => {
     const state = 'd'.repeat(43);
     const path = handoffReturnPath({state, site: 'studio', reauth: true});
     expect(path).toBe(`/auth/handoff?state=${state}&site=studio`);

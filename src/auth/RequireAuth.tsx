@@ -44,7 +44,7 @@ export function RequireAuth({ children }: {children?: ReactNode}) {
     if (loggedOut) {
       return <Navigate to={Routes.HOME} replace/>;
     }
-    const next = encodeURIComponent(location.pathname + location.search);
+    const next = encodeURIComponent(location.pathname + location.search + location.hash);
     return <Navigate to={`${Routes.AUTH_LOGIN}?next=${next}`} replace/>;
   }
 

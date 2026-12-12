@@ -4,12 +4,13 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import '@/test/renderHook';
+import { advance } from '@/test/renderHook';
 import { isDiscordActivityContext } from '@/activity/context';
 import { ACTIVITY_SHELL_VERSION } from '@/activity/shell';
 import { AuthContext, type AuthContextValue } from '@/auth/AuthContext';
 import { Urls } from '@/config';
 import { loadDashboardText, loadDictionary, setActiveLanguage } from '@/i18n/translate';
+import { api, ApiErrorCodes, ApiRequestError, type UserMe } from '@/lib/api';
 import { DiscordSkus, EntitlementProviders } from '@/lib/api/types';
 import { COMMUNITY_MAX_SLOT_SKU } from '@/lib/credits';
 import { entitlementProviderLabel, entitlementTierLabel } from '@/pages/dashboard/premium';
@@ -70,6 +71,99 @@ afterEach(() => {
   }
   container?.remove();
   container = null;
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+describe('Purchase recovery', () => {
+  const auth = makeAuthValue({
+    status: 'authenticated', token: 'buyer', isAuthenticated: true, user: {id: '42', premium_type: 0} as UserMe,
+  });
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.spyOn(api, 'fetchMeBilling').mockResolvedValue({
+      active_community_slots: 0, active_personal_subscription: null, has_stripe_customer: true,
+      managed_payments: false, overlap_notice: null, recent_orders: [], stripe_configured: true,
+    });
+  });
+
+  it('verifies the exact order ID and waits for a paid response before confirming', async () => {
+    const verify = vi.spyOn(api, 'verifyBillingCheckout').mockResolvedValueOnce({status: 'pending'}).mockResolvedValue({status: 'paid'});
+    renderPremiumPage('/premium?checkout=success&order_id=1900000000000000001', auth);
+    await advance(10);
+    expect(verify).toHaveBeenCalledWith('1900000000000000001');
+    expect(container!.textContent).toContain('still processing');
+    expect(container!.textContent).not.toContain('Payment confirmed');
+    await advance(4100);
+    expect(container!.textContent).toContain('Payment confirmed');
+    expect(api.fetchMeBilling).toHaveBeenCalledTimes(2);
+    await advance(5000);
+    expect(verify).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not trust a success query parameter without an order', async () => {
+    const verify = vi.spyOn(api, 'verifyBillingCheckout');
+    renderPremiumPage('/premium?checkout=success', auth);
+    await advance(10);
+    expect(verify).not.toHaveBeenCalled();
+    expect(container!.textContent).toContain('couldn’t verify');
+  });
+
+  it('checks linked purchases before enabling Discord and stops after recovering a refill', async () => {
+    const check = vi.spyOn(api, 'checkBillingPurchase').mockResolvedValue({status: 'restored'});
+    renderPremiumPage('/premium', auth);
+    await advance(10);
+    act(() => [...document.querySelectorAll('button')].find((btn) => btn.textContent?.includes('Buy for $1.99'))!.click());
+    const dialog = document.querySelector('[role="dialog"]')!;
+    act(() => dialog.querySelectorAll<HTMLButtonElement>('[role="radio"]')[1].click());
+    expect(dialog.querySelector('a')).toBeNull();
+    await advance(20);
+    expect(check.mock.calls[0]?.[0]).toBe(DiscordSkus.USER_NOTSOCREDITS_50K);
+    expect(dialog.querySelector('a')).toBeNull();
+    expect(dialog.textContent).toContain('restored your previous purchase');
+    expect(api.fetchMeBilling).toHaveBeenCalledTimes(2);
+  });
+
+  it('refreshes the account when the Stripe checkout check finds a subscription', async () => {
+    vi.spyOn(api, 'createBillingCheckout').mockRejectedValue(new ApiRequestError(409, {
+      code: ApiErrorCodes.BILLING_SUBSCRIPTION_CONFLICT, message: 'Already subscribed', status: 409,
+    }));
+    renderPremiumPage('/premium', auth);
+    await advance(10);
+    act(() => [...document.querySelectorAll('button')].find((btn) => btn.textContent?.includes('Get NotSoPremium Max'))!.click());
+    const dialog = document.querySelector('[role="dialog"]')!;
+    act(() => dialog.querySelector<HTMLButtonElement>('[data-modal-footer] button')!.click());
+    await advance(20);
+    expect(dialog.textContent).toContain('already have a Premium subscription');
+    expect(dialog.textContent).not.toContain('Continue to Stripe');
+    expect(api.fetchMeBilling).toHaveBeenCalledTimes(2);
+  });
+
+  it('restores from the current session, refreshes billing and allows retry on failure', async () => {
+    const restore = vi.spyOn(api, 'restoreBillingPurchases').mockRejectedValueOnce(new Error()).mockResolvedValue({status: 'synced'});
+    renderPremiumPage('/premium', auth);
+    await advance(10);
+    const button = [...document.querySelectorAll('button')].find((btn) => btn.textContent?.includes('Restore purchases'))!;
+    act(() => button.click());
+    await advance(10);
+    expect(container!.textContent).toContain('couldn’t check all your purchases');
+    act(() => button.click());
+    await advance(10);
+    expect(restore).toHaveBeenCalledTimes(2);
+    expect(container!.textContent).toContain('Purchases are up to date');
+    expect(api.fetchMeBilling).toHaveBeenCalledTimes(3);
+  });
+
+  it('keeps Stripe out of the Discord Activity, even for a signed-in buyer', async () => {
+    window.__nsbActivityShell = {version: ACTIVITY_SHELL_VERSION, openExternal: vi.fn()} as never;
+    const verify = vi.spyOn(api, 'verifyBillingCheckout');
+    renderPremiumPage('/premium?checkout=success&order_id=123', auth);
+    await advance(10);
+    expect(verify).not.toHaveBeenCalled();
+    expect(container!.textContent).toContain('Restore purchases');
+    expect(container!.textContent).not.toContain('Stripe');
+  });
 });
 
 describe('PremiumPage multi-provider billing', () => {

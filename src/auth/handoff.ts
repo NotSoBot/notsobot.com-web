@@ -1,15 +1,7 @@
-// The sign-in handoff between the sites (notsogames-plan.md "Sign-in", domain-split-plan.md "Login"). notsogames.com and
-// notsostudio.com never see Discord: their "Sign in with Discord" sends the tab to notsobot.com/auth/handoff with the
-// site's id (`site`) and a nonce (`state`) it keeps in this tab's sessionStorage. notsobot.com logs in if it needs to,
-// asks the api for a one-time code for that site bound to the user and sha256(state), and sends the tab back to that
-// site's /auth/callback (its origin from src/sites.ts, never from the link) with the code and the state. The callback
-// only redeems a code whose state is the one this tab is waiting for (`consumeHandoff`), so nobody can send a link that
-// signs a visitor in to their account, and the long-lived token never goes in a url: the redeem answers with it.
-// Plain functions, the same file in all three repos (notsobot.com-web, notsogames.com-web and notsostudio.com-web,
-// src/auth/handoff.ts): notsobot.com's page is its src/pages/auth/HandoffPage.tsx, the callbacks notsogames.com's
-// src/games/pages/AuthCallbackPage.tsx and notsostudio.com's src/pages/AuthCallbackPage.tsx
-import { languagePath, type Language } from '@/i18n/languages';
-import { SiteIds, type SiteId } from '@/sites';
+// Shared across all five websites. Space receives a product id and a per-tab nonce.
+// Only the requesting site holds the return path, and only a known origin can receive a code.
+import { languagePath, splitLanguagePath, type Language } from '@/i18n/languages';
+import { SiteIds, siteOrigin, type SiteId } from '@/sites';
 
 
 const STORAGE_KEY = 'auth:handoff';
@@ -20,16 +12,16 @@ const STATE_PATTERN = /^[A-Za-z0-9_-]{32,128}$/;
 
 export const HANDOFF_PATH = '/auth/handoff';
 export const HANDOFF_CALLBACK_PATH = '/auth/callback';
-// `/auth/handoff?site=games|studio`: the site that started it, where the code goes back to (`POST /auth/handoff`'s
+// `/auth/handoff?site=notsobot|games|studio|fish`: the site that started it, where the code goes back to (`POST /auth/handoff`'s
 // `target`). Always set: a link without one is a bad link
 export const HANDOFF_SITE_PARAM = 'site';
 // `/auth/handoff?reauth=guilds`: log in with Discord again for the `guilds` scope even when already logged in (the
 // games site's server list needs it, "Sign in again")
 export const HANDOFF_REAUTH_PARAM = 'reauth';
 
-// the sites that sign in through notsobot.com
-export type HandoffSite = Exclude<SiteId, typeof SiteIds.NOTSOBOT>;
-export const HANDOFF_SITES: ReadonlyArray<HandoffSite> = Object.freeze([SiteIds.GAMES, SiteIds.STUDIO, SiteIds.FISH, SiteIds.SPACE]);
+// the sites that sign in through notsospace.com
+export type HandoffSite = Exclude<SiteId, typeof SiteIds.SPACE>;
+export const HANDOFF_SITES: ReadonlyArray<HandoffSite> = Object.freeze([SiteIds.GAMES, SiteIds.STUDIO, SiteIds.FISH, SiteIds.NOTSOBOT]);
 
 
 interface PendingHandoff {
@@ -38,7 +30,7 @@ interface PendingHandoff {
   at: number,
 }
 
-// notsobot.com's side: what a start url asks for
+// notsospace.com's side: what a start url asks for
 export interface HandoffLink {
   state: string,
   site: HandoffSite,
@@ -62,10 +54,24 @@ export function newHandoffState(): string {
 
 // a path on this site to come back to: never another origin, never the auth pages (they'd loop)
 export function sanitizeHandoffReturnTo(value: string | null | undefined): string {
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\') || /^(\/[a-z]{2})?\/auth(\/|$)/i.test(value)) {
+  if (!value?.startsWith('/') || /[\\\x00-\x1f\x7f]/.test(value) || value.startsWith('//')) {
+    return '/';
+  }
+  const path = new URL(value, 'https://local.invalid').pathname;
+  // Also reject paths that would become external after stripping a language prefix.
+  if (/^\/(?:[a-z]{2}\/)?(?:\/|auth(?:\/|$))/i.test(path)) {
     return '/';
   }
   return value;
+}
+
+
+// Parse the pathname alone. On a localized home page, /es?x#y would otherwise
+// be treated as a route named "es" under the router's existing /es basename.
+export function handoffReturnLocation(value: string) {
+  const url = new URL(sanitizeHandoffReturnTo(value), 'https://local.invalid');
+  const { language, path } = splitLanguagePath(url.pathname);
+  return {language, path: path + url.search + url.hash};
 }
 
 
@@ -98,16 +104,16 @@ export function consumeHandoff(state: string | null, now: number = Date.now()): 
 }
 
 
-// what notsobot.com sends the api instead of the state itself: sha256, lowercase hex
+// what notsospace.com sends the api instead of the state itself: sha256, lowercase hex
 export async function handoffStateHash(state: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(state));
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 
-// notsobot.com's handoff page for this site's state, in the starting site's language
-export function handoffStartUrl(notsobotOrigin: string, site: HandoffSite, language: Language, state: string, reauth: boolean = false): string {
-  const url = new URL(languagePath(language, HANDOFF_PATH), notsobotOrigin);
+// notsospace.com's handoff page for this site's state, in the starting site's language
+export function handoffStartUrl(spaceOrigin: string, site: HandoffSite, language: Language, state: string, reauth: boolean = false): string {
+  const url = new URL(languagePath(language, HANDOFF_PATH), spaceOrigin);
   url.searchParams.set('state', state);
   url.searchParams.set(HANDOFF_SITE_PARAM, site);
   if (reauth) {
@@ -116,7 +122,7 @@ export function handoffStartUrl(notsobotOrigin: string, site: HandoffSite, langu
   return url.toString();
 }
 
-// notsobot.com's side: a start url's query, null for a bad link (a state or a site missing or not one of ours)
+// notsospace.com's side: a start url's query, null for a bad link (a state or a site missing or not one of ours)
 export function readHandoffLink(search: string | URLSearchParams): HandoffLink | null {
   const params = (typeof search === 'string') ? new URLSearchParams(search) : search;
   const state = params.get('state');
@@ -127,16 +133,73 @@ export function readHandoffLink(search: string | URLSearchParams): HandoffLink |
   return {state, site, reauth: params.get(HANDOFF_REAUTH_PARAM) === 'guilds'};
 }
 
-// notsobot.com's handoff page for a link without its `reauth` (where a login comes back to: asked for once, not twice)
+// notsospace.com's handoff page for a link without its `reauth` (where a login comes back to: asked for once, not twice)
 export function handoffReturnPath(link: HandoffLink): string {
   const params = new URLSearchParams({state: link.state, [HANDOFF_SITE_PARAM]: link.site});
   return `${HANDOFF_PATH}?${params.toString()}`;
 }
 
-// the site's callback with the code, in notsobot.com's language
+// the site's callback with the code, in notsospace.com's language
 export function handoffCallbackUrl(siteOrigin: string, language: Language, code: string, state: string): string {
   const url = new URL(languagePath(language, HANDOFF_CALLBACK_PATH), siteOrigin);
   url.searchParams.set('code', code);
   url.searchParams.set('state', state);
   return url.toString();
+}
+
+
+const POPUP_KEY = 'auth:popup';
+const fallbackPrompt: Record<Language, string> = {
+  en: 'The sign-in window was blocked. Leave this page to sign in? Unsaved changes may be lost.',
+  es: 'Se bloqueó la ventana de acceso. ¿Salir de esta página para iniciar sesión? Podrías perder los cambios sin guardar.',
+  pt: 'A janela de login foi bloqueada. Sair desta página para entrar? Alterações não salvas podem ser perdidas.',
+};
+
+export interface SignInOptions {
+  returnTo?: string,
+  reauth?: boolean,
+  switchAccount?: boolean,
+  directDiscord?: boolean,
+  popup?: boolean,
+  replace?: boolean,
+}
+
+export function beginSignIn(site: HandoffSite, language: Language, options: SignInOptions = {}): void {
+  const state = newHandoffState();
+  const returnTo = sanitizeHandoffReturnTo(options.returnTo ?? (location.pathname + location.search + location.hash));
+  const url = new URL(handoffStartUrl(siteOrigin(SiteIds.SPACE), site, language, state, options.reauth));
+  if (options.directDiscord) url.searchParams.set('direct', 'discord');
+  if (options.switchAccount) url.searchParams.set('switch', '1');
+
+  // The callback runs on this product's origin. Its normal token store updates the
+  // original tab via a storage event. No credentials or postMessages cross windows.
+  if (options.popup) {
+    const popup = window.open('about:blank', '_blank', 'popup,width=490,height=760');
+    if (popup) {
+      try {
+        popup.opener = null;
+        popup.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({state, returnTo, at: Date.now()}));
+        popup.sessionStorage.setItem(POPUP_KEY, state);
+        popup.location.replace(url.href);
+        return;
+      } catch {
+        popup.close();
+      }
+    }
+    if (!window.confirm(fallbackPrompt[language])) return;
+  }
+  saveHandoff(state, returnTo);
+  if (options.replace) window.location.replace(url.href);
+  else window.location.assign(url.href);
+}
+
+export function closeSignInPopup(state: string): boolean {
+  try {
+    if (window.sessionStorage.getItem(POPUP_KEY) !== state) return false;
+    window.sessionStorage.removeItem(POPUP_KEY);
+    window.close();
+    return true;
+  } catch {
+    return false;
+  }
 }

@@ -2,7 +2,7 @@
 // notsostudio.com (Studio Editor / notsostudio.com-web), notsogames.com (notsogames.com-web), notsofish.com
 // (notsofish.com-web) and notsospace.com (notsospace.com-web), keeping this same file across repos.
 // Plain data and functions, no browser or vite-only code: links between the sites and the sign-in handoff's allowlist
-// (sister sites sign in through notsobot.com). Keep every copy identical.
+// (sister sites sign in through notsospace.com). Keep every copy identical.
 
 export const SiteIds = Object.freeze({
   NOTSOBOT: 'notsobot',

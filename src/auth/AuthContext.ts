@@ -40,6 +40,7 @@ export type LoginPlace =
   | 'servers-scope';
 
 export interface LoginOptions {
+  directDiscord?: boolean,
   // optional Discord scopes to ask for on top of `identify` (`guilds` for the server list), ones this browser already
   // granted are asked for again either way
   scopes?: Array<DiscordOptionalScope>,
@@ -58,7 +59,7 @@ export interface AuthContextValue {
   loggedOut: boolean,
   // navigates to `/auth/login` (or straight to Discord OAuth when `options.scopes` is given); returns to `returnTo`
   login: (place: LoginPlace, returnTo?: string, options?: LoginOptions) => void,
-  // full-page redirect directly to Discord OAuth via `/api/auth/login`
+  // request Discord through NotSoSpace
   loginWithDiscord: (place: LoginPlace, returnTo?: string, options?: LoginOptions) => void,
   // revokes the session server-side (best effort) and clears local state
   logout: () => Promise<void>,

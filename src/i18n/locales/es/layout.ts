@@ -43,7 +43,7 @@ export const Layout: Record<keyof typeof English, string> = {
   'account.security': 'Seguridad',
   'account.settings': 'Ajustes',
   'account.logging_out': 'Cerrando sesión…',
-  'account.log_out': 'Cerrar sesión',
+  'account.log_out': 'Cerrar sesión en NotSoBot',
 
   'page.AUTH_LOGIN': 'Iniciar sesión',
   'page.AUTH_LOGIN_CALLBACK': 'Iniciar sesión',

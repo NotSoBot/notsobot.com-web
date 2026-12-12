@@ -43,7 +43,7 @@ export const Layout: Record<keyof typeof English, string> = {
   'account.security': 'Segurança',
   'account.settings': 'Configurações',
   'account.logging_out': 'Saindo…',
-  'account.log_out': 'Sair',
+  'account.log_out': 'Sair do NotSoBot',
 
   'page.AUTH_LOGIN': 'Entrar',
   'page.AUTH_LOGIN_CALLBACK': 'Entrar',

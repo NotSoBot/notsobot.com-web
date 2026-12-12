@@ -42,7 +42,7 @@ export const Layout = {
   'account.security': 'Security',
   'account.settings': 'Settings',
   'account.logging_out': 'Logging out…',
-  'account.log_out': 'Log out',
+  'account.log_out': 'Sign out of NotSoBot',
 
   'page.AUTH_LOGIN': 'Log In',
   'page.AUTH_LOGIN_CALLBACK': 'Log In',

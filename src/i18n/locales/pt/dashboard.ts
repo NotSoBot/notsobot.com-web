@@ -210,8 +210,6 @@ export const Dashboard: Record<keyof typeof English, string> = {
   'dpremium.see_plans': 'Ver planos',
   'dpremium.manage_billing': 'Gerenciar assinatura',
   'dpremium.portal_error': 'Não foi possível abrir o portal de cobrança.',
-  'dpremium.checkout_success': 'Pagamento recebido! Suas vantagens e vagas atualizam em alguns segundos.',
-  'dpremium.checkout_cancel': 'O pagamento foi cancelado. Nenhuma cobrança foi feita.',
   'dpremium.overlap_title': 'Renovações na web pausadas para evitar cobrança dupla',
   'dpremium.overlap_description': 'Notamos que uma assinatura do Discord começou enquanto seu plano web do Stripe estava ativo, então configuramos sua assinatura web para cancelar no fim do período.',
   'dpremium.overlap_credit': 'Um crédito proporcional de {amount} foi adicionado ao seu saldo do Stripe.',

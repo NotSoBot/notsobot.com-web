@@ -208,8 +208,6 @@ export const Dashboard = {
   'dpremium.see_plans': 'See plans',
   'dpremium.manage_billing': 'Manage billing',
   'dpremium.portal_error': 'Couldn’t open the billing portal.',
-  'dpremium.checkout_success': 'Payment received! Your perks and slots update within a few seconds.',
-  'dpremium.checkout_cancel': 'Checkout was canceled. No charge was made.',
   'dpremium.overlap_title': 'Web renewals paused to prevent double billing',
   'dpremium.overlap_description': 'We noticed a Discord subscription started while your Stripe web plan was active, so we set your web subscription to cancel at period end.',
   'dpremium.overlap_credit': 'A prorated credit of {amount} was added to your Stripe balance.',

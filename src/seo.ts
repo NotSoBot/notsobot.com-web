@@ -29,7 +29,7 @@ export const PAGES: Readonly<Record<keyof typeof PAGE_ROUTES, PageMeta>> = Objec
   AUTH_LOGIN_CALLBACK: {title: 'Log In', description: 'Finishing your Discord login.'},
   AUTH_VERIFY_EMAIL: {title: 'Verify Email', description: 'Verify your NotSoBot recovery email address.'},
   AUTH_RESET_PASSWORD: {title: 'Reset Password', description: 'Set a new password for your NotSoBot account.'},
-  AUTH_HANDOFF: {title: 'Sign In', description: 'Signing you in to NotSoGames or NotSoStudio with your NotSoBot login.'},
+  AUTH_HANDOFF: {title: 'Sign In', description: 'Continue signing in with NotSoSpace.'},
   AUTH_REDIRECT: {description: 'Thanks for adding NotSoBot to your server.'},
   CHANGELOG: {
     title: 'Changelog',

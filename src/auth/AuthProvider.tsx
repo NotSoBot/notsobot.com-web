@@ -1,17 +1,19 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 
-import { Routes, config } from '@/config';
+import { config } from '@/config';
 import { splitLanguagePath } from '@/i18n/languages';
 import { AnalyticsEvents, trackEvent } from '@/lib/analytics';
 import { eventPath } from '@/lib/analyticsData';
-import { api, ApiEndpoints, ApiRequestError, apiUrl, type UserMe } from '@/lib/api';
+import { api, ApiRequestError, type UserMe } from '@/lib/api';
 import { removeStored } from '@/hooks/usePersistentState';
 import { SAVED_COMMUNITIES_KEY, queryKeys } from '@/lib/api/queries';
 
 import { AuthContext, type AuthContextValue, type AuthStatus, type LoginOptions, type LoginPlace } from './AuthContext';
-import { markLoginPending, sanitizeReturnTo, saveReturnTo } from './returnTo';
-import { confirmPendingScopes, forgetGrantedScopes, grantedScopes, markScopesPending } from './scopes';
+import { SiteIds } from '@/sites';
+import { activeLanguage } from '@/i18n/translate';
+import { beginSignIn } from './handoff';
+import { confirmPendingScopes, forgetGrantedScopes, markScopesPending } from './scopes';
 import { tokenStorage } from './tokenStorage';
 
 
@@ -58,43 +60,22 @@ export function AuthProvider({ children }: {children: ReactNode}) {
     }
   }, [queryClient, token]);
 
-  const loginWithDiscord = useCallback((place: LoginPlace, returnTo?: string, options?: LoginOptions) => {
-    // with auth off nothing may start the Discord OAuth flow, whatever button or route asked for it
-    if (!config.authEnabled) {
-      return;
-    }
+  const login = useCallback((place: LoginPlace, returnTo?: string, options?: LoginOptions) => {
+    if (!config.authEnabled) return;
     setLoggedOut(false);
-    // a path from the router has no language prefix, the callback needs it to come back to the same language
     const { prefix } = splitLanguagePath(window.location.pathname);
-    saveReturnTo((returnTo) ? ((prefix && returnTo === '/') ? prefix : `${prefix}${returnTo}`) : (window.location.pathname + window.location.search));
-    markLoginPending();
-    const scopes = Array.from(new Set([...grantedScopes(), ...(options?.scopes ?? [])]));
-    markScopesPending(scopes);
-    // with `LoginDone` (the callback page) it's how many of the people sent to discord come back logged in, and from where
+    const target = returnTo ? (prefix && returnTo === '/' ? prefix : prefix + returnTo) : undefined;
+    const reauth = options?.scopes?.includes('guilds');
+    if (reauth) markScopesPending(['guilds']);
     trackEvent(AnalyticsEvents.LOGIN_START, {place, page: eventPath((options?.page ?? window.location.pathname).split(/[?#]/)[0])});
-    window.location.assign(apiUrl(ApiEndpoints.AUTH_LOGIN, (scopes.length) ? {scopes: scopes.join(',')} : undefined));
+    beginSignIn(SiteIds.NOTSOBOT, activeLanguage(), {
+      returnTo: target, reauth, directDiscord: options?.directDiscord, replace: place === 'login-page',
+    });
   }, []);
 
-  const login = useCallback((place: LoginPlace, returnTo?: string, options?: LoginOptions) => {
-    if (!config.authEnabled) {
-      return;
-    }
-    if (options?.scopes?.length) {
-      loginWithDiscord(place, returnTo, options);
-      return;
-    }
-    setLoggedOut(false);
-    const { prefix, path } = splitLanguagePath(window.location.pathname);
-    const target = (returnTo) ? ((prefix && returnTo === '/') ? prefix : `${prefix}${returnTo}`) : (window.location.pathname + window.location.search);
-    saveReturnTo(target);
-    if (path === Routes.AUTH_LOGIN && !returnTo) {
-      return;
-    }
-    const loginPath = `${prefix}${Routes.AUTH_LOGIN}`;
-    const safeTarget = sanitizeReturnTo(target);
-    const query = safeTarget ? `?next=${encodeURIComponent(safeTarget)}` : '';
-    window.location.assign(`${loginPath}${query}`);
-  }, [loginWithDiscord]);
+  const loginWithDiscord = useCallback((place: LoginPlace, returnTo?: string, options?: LoginOptions) => {
+    login(place, returnTo, {...options, directDiscord: true});
+  }, [login]);
 
   const logout = useCallback(async () => {
     // before the request: a session already gone server-side answers it 401, and the API client clears the token right

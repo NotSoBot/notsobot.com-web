@@ -1,15 +1,16 @@
+import { useMutation } from '@tanstack/react-query';
 import { CreditCard, ExternalLink, Server } from 'lucide-react';
 import { useEffect, useId, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 
 import notSoMark from '@/assets/logos/NotSoMark.svg';
-import { DialogError } from '@/components/ui/DialogError';
 import { DiscordLogo } from '@/components/ui/DiscordLogo';
-import { Modal } from '@/components/ui/Modal';
+import { Modal, ModalBody, ModalFooter, ModalHeader } from '@/components/ui/Modal';
 import { NotSoPremiumIcon, type PremiumTier } from '@/components/ui/PremiumBadge';
 import { Spinner } from '@/components/ui/Spinner';
 import { Urls } from '@/config';
 import { useI18n } from '@/i18n';
-import type { BillingCheckoutRequest } from '@/lib/api';
+import { api, purchaseHold, type BillingCheckoutRequest, type PurchaseHold } from '@/lib/api';
+import { useRefreshPurchases } from '@/lib/api/dashboardQueries';
 import { cn } from '@/lib/utils';
 
 
@@ -100,7 +101,9 @@ function CheckoutItemArt({ visual }: {visual: CheckoutItemVisual}) {
 export function CheckoutModal({
   intent,
   signedIn,
-  pending,
+  pending: starting,
+  hold,
+  onHold,
   error,
   onConfirmStripe,
   onTrackDiscord,
@@ -109,12 +112,20 @@ export function CheckoutModal({
   intent: CheckoutIntent,
   signedIn: boolean,
   pending: boolean,
+  hold: PurchaseHold | null,
+  onHold: (reason: PurchaseHold) => void,
   error: string | null,
   onConfirmStripe: (intent: CheckoutIntent) => void,
   onTrackDiscord: (item: string, place: string) => void,
   onClose: () => void,
 }) {
   const { t } = useI18n();
+  const refresh = useRefreshPurchases();
+  const check = useMutation({
+    mutationFn: api.checkBillingPurchase,
+    onSettled: () => refresh(),
+  });
+  const pending = starting || check.isPending;
   const titleId = useId();
   const labelId = useId();
   const [ selected, setSelected ] = useState<CheckoutProviderId>('stripe');
@@ -148,6 +159,21 @@ export function CheckoutModal({
 
   const activeMethod = (methods.some((method) => method.id === selected)) ? selected : 'stripe';
 
+  // Stripe checks inside POST /billing/checkout. Check Discord before enabling the external store link.
+  const selectMethod = (method: CheckoutProviderId) => {
+    if (pending || hold || selected === method) return;
+    setSelected(method);
+    if (method === 'discord' && signedIn && intent.discord) {
+      check.mutate(intent.discord.sku, {
+        onSuccess: ({ status }) => {
+          const reason = purchaseHold(status);
+          if (reason) onHold(reason);
+        },
+        onError: () => onHold('partial'),
+      });
+    }
+  };
+
   const handleGroupKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (pending || methods.length < 2) {
       return;
@@ -159,7 +185,7 @@ export function CheckoutModal({
     const index = methods.findIndex((method) => method.id === activeMethod);
     const delta = (event.key === 'ArrowDown' || event.key === 'ArrowRight') ? 1 : -1;
     const nextIndex = (index + delta + methods.length) % methods.length;
-    setSelected(methods[nextIndex].id);
+    selectMethod(methods[nextIndex].id);
   };
 
   const hintText = (activeMethod === 'discord')
@@ -169,25 +195,26 @@ export function CheckoutModal({
       : t('premium.billing.sign_in_hint');
 
   return (
-    <Modal labelledBy={titleId} onClose={() => !pending && onClose()} anchor='top' className='max-w-md'>
-      <div className='p-5 sm:p-6'>
+    <Modal labelledBy={titleId} onClose={() => !pending && onClose()} anchor='top' contained className='max-w-md'>
+      <ModalHeader>
         <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>
           {t('premium.billing.choose_payment')}
         </h2>
-
-        <div className='mt-4 flex items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3.5 py-3'>
-          <div className='flex min-w-0 items-center gap-3'>
+      </ModalHeader>
+      <ModalBody>
+        <div className='grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-0.5 rounded-lg border border-line bg-surface px-3.5 py-3 min-[420px]:grid-cols-[auto_1fr_auto]'>
+          <div className='row-span-2 min-[420px]:row-span-1'>
             <CheckoutItemArt visual={intent.visual}/>
-            <div className='min-w-0'>
-              <div className='leading-snug font-semibold text-white'>{intent.title}</div>
-              {(intent.subtitle) ? (
-                <div className='mt-0.5 text-xs text-muted'>{intent.subtitle}</div>
-              ) : null}
-            </div>
           </div>
-          <div className='shrink-0 text-right tabular-nums'>
+          <div className='min-w-0 [overflow-wrap:anywhere]'>
+            <div className='leading-snug font-semibold text-white'>{intent.title}</div>
+            {(intent.subtitle) ? (
+              <div className='mt-0.5 text-xs text-muted'>{intent.subtitle}</div>
+            ) : null}
+          </div>
+          <div className='flex flex-wrap items-baseline gap-x-2 tabular-nums min-[420px]:block min-[420px]:max-w-36 min-[420px]:text-right'>
             <div className='font-bold text-white'>{intent.priceLabel}</div>
-            <div className='mt-0.5 text-xs text-subtle'>{intent.billingDetail}</div>
+            <div className='text-xs text-subtle min-[420px]:mt-0.5'>{intent.billingDetail}</div>
           </div>
         </div>
 
@@ -209,8 +236,8 @@ export function CheckoutModal({
                   type='button'
                   role='radio'
                   aria-checked={isSelected}
-                  disabled={pending}
-                  onClick={() => setSelected(method.id)}
+                  disabled={pending || !!hold}
+                  onClick={() => selectMethod(method.id)}
                   className={cn(
                     'flex min-h-[3.75rem] w-full cursor-pointer items-center gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60',
                     (isSelected)
@@ -247,17 +274,20 @@ export function CheckoutModal({
           </div>
         </div>
 
-        <p className='mt-3 min-h-[1.25rem] text-xs text-subtle'>{hintText}</p>
-
-        {(error) ? <DialogError className='mt-3'>{error}</DialogError> : null}
-
-        <div className='mt-4'>
-          {(activeMethod === 'discord' && intent.discord) ? (
+      </ModalBody>
+      <ModalFooter>
+        <p role='status' className={cn('mb-2 min-h-12 text-xs sm:min-h-8', error || hold === 'partial' ? 'text-danger-text' : hold ? 'text-fg' : 'text-muted')}>
+          {hold ? t(`premium.billing.${hold}`) : error || hintText}
+        </p>
+        <div>
+          {hold ? (
+            <button type='button' className='btn btn-primary w-full min-h-11' onClick={onClose}>{t('ui.close')}</button>
+          ) : (activeMethod === 'discord' && intent.discord && !pending) ? (
             <a
               href={`${Urls.DISCORD_STORE}/${intent.discord.sku}`}
               target='_blank'
               rel='noreferrer'
-              className='btn btn-discord w-full max-sm:min-h-11'
+              className='btn btn-discord w-full min-h-11'
               onClick={() => {
                 onTrackDiscord(intent.discord!.trackItem, intent.discord!.trackPlace);
                 onClose();
@@ -271,7 +301,7 @@ export function CheckoutModal({
             <button
               type='button'
               disabled={pending}
-              className='btn btn-primary w-full max-sm:min-h-11'
+              className='btn btn-primary w-full min-h-11'
               onClick={() => onConfirmStripe(intent)}
             >
               {(pending) ? <Spinner className='size-4 border-cta-ink/35 border-t-cta-ink'/> : null}
@@ -285,7 +315,7 @@ export function CheckoutModal({
             </button>
           )}
         </div>
-      </div>
+      </ModalFooter>
     </Modal>
   );
 }

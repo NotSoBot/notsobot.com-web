@@ -24,11 +24,12 @@ import {
   type StudioSavedPage,
 } from '@/activity/shell';
 import { ActivityPremiumModal } from './ActivityPremiumModal';
-import { notifyActivityPurchase } from './activityPurchase';
+import { checkActivityPurchase, notifyActivityPurchase } from './activityPurchase';
 import { sendRawCommand, subscribeRawEvent } from './rawRpc';
 import { createVoiceSessionController, INITIAL_VOICE_SESSION_STATE } from './voiceSession';
 import { normalizeDiscordEnv, setLocalDiscordEnv } from '@/lib/discordEnv';
 import { setLocalVoiceSession } from '@/lib/activityVoice';
+import type { PurchaseHold } from '@/lib/api/types';
 import { tokenStorage } from '@/auth/tokenStorage';
 import { GuideLinksProvider } from '@/components/guides/GuideSheet';
 import { GUIDE_SLUGS } from '@/content/guides';
@@ -574,6 +575,12 @@ function ActivityScreens() {
   }, []);
   const [ setup, setSetup ] = useState<ActivitySetup | null>(null);
   const [ premiumPickerOpen, setPremiumPickerOpen ] = useState(false);
+  const [ purchaseNotice, setPurchaseNotice ] = useState<PurchaseHold | null>(null);
+  useEffect(() => {
+    if (!purchaseNotice || premiumPickerOpen) return;
+    const timer = window.setTimeout(() => setPurchaseNotice(null), 6500);
+    return () => window.clearTimeout(timer);
+  }, [premiumPickerOpen, purchaseNotice]);
   const joinInviteRef = useRef<((code: string) => void) | null>(null);
   // the loading frame fading out over the first screen
   const handoff = useLoadingHandoff(phase.kind === 'loading');
@@ -1275,6 +1282,14 @@ function ActivityScreens() {
           withSdkAuth(() => linkSdk.commands.openExternalLink({url})).catch((error) => console.warn('[editor activity] openExternalLink failed', error));
         };
         const startPurchase = async (skuId: string): Promise<'purchased' | 'cancelled' | 'unavailable'> => {
+          // A failed check is distinct from a missing SDK. Falling back to the store would bypass the check.
+          setPurchaseNotice(null);
+          const reason = await checkActivityPurchase(createActivityRequest(token.get), skuId);
+          if (reason) {
+            triggerPurchaseRefresh();
+            setPurchaseNotice(reason);
+            return 'cancelled';
+          }
           if (typeof linkSdk.commands.startPurchase !== 'function') {
             return 'unavailable';
           }
@@ -1925,10 +1940,16 @@ function ActivityScreens() {
         {(compact && !onHalf) ? <PipView phase={phase}/> : null}
         {(premiumPickerOpen) ? (
           <ActivityPremiumModal
+            notice={purchaseNotice}
             onPurchase={setup.startPurchase}
             onOpenExternal={openExternal}
-            onClose={() => setPremiumPickerOpen(false)}
+            onClose={() => {setPremiumPickerOpen(false); setPurchaseNotice(null);}}
           />
+        ) : null}
+        {purchaseNotice && !premiumPickerOpen ? (
+          <div className='pointer-events-none fixed inset-x-4 top-3 z-[60] mx-auto max-w-md rounded-lg border border-line-strong bg-surface px-4 py-3 text-center text-sm text-fg shadow-lg' role='status'>
+            {t(`premium.billing.${purchaseNotice}`)}
+          </div>
         ) : null}
         {/* the owners' connection logs on every screen; each half has its own corner button */}
         {(setup.owner && !onHalf) ? <ActivityLogCorner/> : null}

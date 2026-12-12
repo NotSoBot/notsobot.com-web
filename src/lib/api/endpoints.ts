@@ -77,6 +77,8 @@ export const ApiEndpoints = Object.freeze({
   BILLING_CATALOG: '/billing/catalog',
   BILLING_CHECKOUT: '/billing/checkout',
   BILLING_PORTAL: '/billing/portal',
+  BILLING_VERIFY: '/billing/verify',
+  BILLING_RESTORE: '/billing/restore',
   USER_ME_FILES: '/users/@me/files',
   USER_ME_FILE: (fileId: string) => `/users/@me/files/${fileId}`,
   USER_ME_FILES_DELETE: '/users/@me/files/delete',

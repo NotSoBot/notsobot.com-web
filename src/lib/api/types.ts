@@ -672,6 +672,7 @@ export const ApiErrorCodes = {
   AUTH_MERGE_TOKEN_INVALID: 50088,
   AUTH_TELEGRAM_INVALID: 50089,
   BILLING_SUBSCRIPTION_CONFLICT: 50090,
+  BILLING_PURCHASE_CHECK: 50091,
 } as const;
 
 
@@ -3275,6 +3276,13 @@ export interface EntitlementsPage {
 }
 
 export type BillingInterval = 'month' | 'year';
+
+export type PurchaseHold = 'owned' | 'restored' | 'processing' | 'partial';
+export type PurchaseCheck = PurchaseHold | 'synced' | 'pending' | 'none';
+
+export function purchaseHold(status: unknown): PurchaseHold | null {
+  return status === 'owned' || status === 'restored' || status === 'processing' || status === 'partial' ? status : null;
+}
 
 export interface BillingCheckoutRequest {
   community_id?: string,

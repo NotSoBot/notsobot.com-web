@@ -3762,6 +3762,7 @@ route('POST', '/billing/checkout', (_match, { body }) => {
   const rawReturn = (typeof payload.return_url === 'string' && payload.return_url) ? payload.return_url : `${window.location.origin}/premium`;
   const url = new URL(rawReturn, window.location.origin);
   url.searchParams.set('checkout', 'success');
+  url.searchParams.set('order_id', '1900000000000000001');
   url.searchParams.set('mock_kind', String(payload.kind ?? 'premium'));
   url.searchParams.set('mock_target', String(payload.target_id ?? 'max'));
   return {
@@ -3770,6 +3771,12 @@ route('POST', '/billing/checkout', (_match, { body }) => {
     url: url.toString(),
   };
 });
+
+route('POST', '/billing/verify', (_match, { body }) => ({
+  status: (body as {order_id?: string})?.order_id === '1900000000000000001' ? 'paid' : 'pending',
+}));
+
+route('POST', '/billing/restore', () => ({status: 'synced'}));
 
 route('POST', '/billing/portal', (_match, { body }) => {
   const payload = (body && typeof body === 'object') ? body as Record<string, unknown> : {};

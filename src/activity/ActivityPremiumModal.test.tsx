@@ -7,6 +7,7 @@ import { Urls } from '@/config';
 import { loadDashboardText, loadDictionary, setActiveLanguage } from '@/i18n/translate';
 import { DiscordSkus } from '@/lib/api/types';
 
+import { checkActivityPurchase } from './activityPurchase';
 import { ACTIVITY_PREMIUM_TIERS, ActivityPremiumModal } from './ActivityPremiumModal';
 
 
@@ -39,6 +40,25 @@ function tierButtonsInModal(): Array<HTMLButtonElement> {
 
 
 describe('ActivityPremiumModal', () => {
+  it('checks the selected SKU before an Activity purchase and stops on a failed check', async () => {
+    const request = vi.fn().mockResolvedValueOnce({status: 'owned'}).mockRejectedValueOnce(new Error()).mockResolvedValueOnce({status: 'none'});
+    const sku = DiscordSkus.USER_NOTSOPREMIUM_PLUS;
+    expect(await checkActivityPurchase(request, sku)).toBe('owned');
+    expect(request).toHaveBeenCalledWith('/billing/restore', {method: 'POST', body: {sku_id: sku}});
+    expect(await checkActivityPurchase(request, sku)).toBe('partial');
+    expect(await checkActivityPurchase(request, sku)).toBeNull();
+  });
+
+  it('keeps buyers in the picker if the purchase check fails', async () => {
+    const onOpenExternal = vi.fn();
+    act(() => {
+      root!.render(<ActivityPremiumModal onPurchase={vi.fn().mockRejectedValue(new Error())} onOpenExternal={onOpenExternal} onClose={vi.fn()}/>);
+    });
+    await act(async () => tierButtonsInModal()[0].click());
+    expect(onOpenExternal).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-activity-premium-modal] [role="status"]')?.textContent).toContain('couldn’t check');
+  });
+
   it('renders all three tiers and completes native purchase', async () => {
     const onPurchase = vi.fn(async () => 'purchased' as const);
     const onOpenExternal = vi.fn();

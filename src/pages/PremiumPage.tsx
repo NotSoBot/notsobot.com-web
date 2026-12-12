@@ -3,7 +3,7 @@
 // `TagLimitDefaults` (credits are in `lib/credits.ts`), keep them in sync. NotSoAI's copy of this page is
 // notsobot.api's `prompts/sections/premium.txt`, update it too when perks change.
 
-import { ArrowRight, Bot, Check, CheckCircle2, Clock, Coins, ExternalLink, FileUp, Gamepad2, Layers, Link2, Minus, Music, Plus, Server, Store, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Bot, Check, Clock, Coins, ExternalLink, FileUp, Gamepad2, Layers, Link2, Minus, Music, Plus, Server, Store, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 
@@ -11,14 +11,15 @@ import { isDiscordActivityContext } from '@/activity/context';
 import { currentShell } from '@/activity/shell';
 
 import { useAuth } from '@/auth';
+import { PurchaseRecovery } from '@/components/premium/PurchaseRecovery';
 import { CheckoutModal, type CheckoutIntent } from '@/components/premium/CheckoutModal';
 import { PageHero } from '@/components/ui/PageHero';
 import { NotSoPremiumIcon } from '@/components/ui/PremiumBadge';
 import { Routes, Urls } from '@/config';
 import { hasTranslation, useI18n, type TranslationKey } from '@/i18n';
 import { AnalyticsEvents, trackEvent } from '@/lib/analytics';
-import { DiscordSkus, EntitlementProviders, UserPremiumTypes, type BillingCheckoutRequest, type BillingInterval, type Entitlement } from '@/lib/api';
-import { errorMessage, useBillingCheckoutMutation, useBillingPortalMutation, useMeBillingQuery } from '@/lib/api/dashboardQueries';
+import { ApiErrorCodes, ApiRequestError, DiscordSkus, EntitlementProviders, purchaseHold, type PurchaseHold, UserPremiumTypes, type BillingCheckoutRequest, type BillingInterval, type Entitlement } from '@/lib/api';
+import { errorMessage, useBillingCheckoutMutation, useBillingPortalMutation, useMeBillingQuery, useRefreshPurchases } from '@/lib/api/dashboardQueries';
 import {
   COMMUNITY_MAX_SLOT_ANNUAL_CENTS,
   COMMUNITY_MAX_SLOT_PRICE_CENTS,
@@ -357,10 +358,11 @@ export function PremiumPage() {
 
   const { data: billing } = useMeBillingQuery(!!user && !inActivity);
   const checkoutMutation = useBillingCheckoutMutation();
+  const [ hold, setHold ] = useState<PurchaseHold | null>(null);
+  const refreshPurchases = useRefreshPurchases();
   const portalMutation = useBillingPortalMutation();
 
   const searchParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
-  const checkoutState = searchParams.get('checkout');
   const rawBoostCommunity = searchParams.get('community');
   const boostCommunityId = (rawBoostCommunity && /^\d+$/.test(rawBoostCommunity)) ? rawBoostCommunity : undefined;
 
@@ -389,7 +391,15 @@ export function PremiumPage() {
         window.location.assign(res.url);
       }
     } catch (error) {
-      setCheckoutError(errorMessage(error, t('premium.billing.checkout_error')));
+      const reason = error instanceof ApiRequestError
+        ? error.code === ApiErrorCodes.BILLING_SUBSCRIPTION_CONFLICT ? 'owned' : purchaseHold(error.body?.purchase_check)
+        : null;
+      if (reason) {
+        setHold(reason);
+        await refreshPurchases();
+      } else {
+        setCheckoutError(errorMessage(error, t('premium.billing.checkout_error')));
+      }
     } finally {
       setPendingKey(null);
     }
@@ -417,6 +427,7 @@ export function PremiumPage() {
 
   const openCheckoutModal = (intent: CheckoutIntent) => {
     setCheckoutError(null);
+    setHold(null);
     setCheckoutIntent(intent);
   };
 
@@ -445,16 +456,7 @@ export function PremiumPage() {
       </PageHero>
 
       <div className='container-page pt-10 pb-16'>
-        {(!inActivity && checkoutState === 'success') ? (
-          <div role='status' className='mb-6 flex items-center gap-3 rounded-lg border border-success/40 bg-success/10 px-4 py-3 text-sm text-fg'>
-            <CheckCircle2 className='size-5 shrink-0 text-success-text' aria-hidden/>
-            <span>{t('premium.billing.checkout_success')}</span>
-          </div>
-        ) : (!inActivity && checkoutState === 'cancel') ? (
-          <div role='status' className='mb-6 rounded-lg border border-line bg-surface-2 px-4 py-3 text-sm text-muted'>
-            {t('premium.billing.checkout_cancel')}
-          </div>
-        ) : null}
+        {user ? <PurchaseRecovery inActivity={inActivity}/> : null}
 
         {(!inActivity && !checkoutIntent && checkoutError) ? (
           <div role='alert' className='mb-6 rounded-lg border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger-text'>
@@ -551,6 +553,8 @@ export function PremiumPage() {
           signedIn={!!user}
           pending={pendingKey === checkoutIntent.key}
           error={checkoutError}
+          hold={hold}
+          onHold={setHold}
           onConfirmStripe={confirmStripeCheckout}
           onTrackDiscord={trackStoreClick}
           onClose={closeCheckoutModal}
@@ -736,7 +740,7 @@ function TierCard({
         </h3>
         {(current) ? <span className='chip bg-warning/15 text-xs text-warning-text'>{t('premium.tier.yours')}</span> : null}
       </div>
-      <p className='mb-4 text-muted'>{t(`premium.${tier.id}.tagline`)}</p>
+      <p className='mb-4 text-muted lg:min-h-12'>{t(`premium.${tier.id}.tagline`)}</p>
       <div className='mb-4 min-h-[3.5rem]'>
         <div className='flex items-baseline gap-1 tabular-nums'>
           <span className='text-3xl font-bold text-white'>{formatUsd(cents)}</span>
