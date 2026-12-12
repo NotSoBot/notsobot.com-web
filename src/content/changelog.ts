@@ -28,6 +28,16 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-12-12',
+    title: 'GPT-6.1 Terra for NotSoAI and background game downloads',
+    items: [
+      {kind: 'new', text: '**NotSoAI** now uses GPT-6.1 Terra by default for text, media, and voice. If you picked a model in Settings, your choice still applies.'},
+      {kind: 'improved', text: 'Offline game downloads continue while you browse or play on NotSoGames. Keep the browser tab open until the download finishes.'},
+      {kind: 'fixed', text: 'NotSoAI now asks you to try again when a provider is temporarily unavailable. Some image requests retry automatically.'},
+      {kind: 'fixed', text: '**Drop Four** now highlights every winning line when a single move completes more than one, including in Match history.'},
+    ],
+  },
+  {
     date: '2026-12-11',
     title: 'Telegram game rooms, community linking, and NotSoSpace tags',
     items: [

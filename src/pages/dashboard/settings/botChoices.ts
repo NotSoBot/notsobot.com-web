@@ -505,6 +505,7 @@ export const LLM_MODEL_CHOICES: ReadonlyArray<Choice> = [
   {value: 'NVIDIA_NEMOTRON_3_ULTRA', label: 'NVIDIA Nemotron 3 Ultra'},
   {value: 'OPENAI_GPT_6_LUNA', label: 'OpenAI ChatGPT 6 Luna'},
   {value: 'OPENAI_GPT_6_1_SOL', label: 'OpenAI ChatGPT 6.1 Sol'},
+  {value: 'OPENAI_GPT_6_1_TERRA', label: 'OpenAI ChatGPT 6.1 Terra'},
   {value: 'OPENAI_GPT_OSS', label: 'OpenAI ChatGPT OSS'},
   {value: 'QWEN_3_8_FLASH', label: 'Qwen 3.8 Flash'},
   {value: 'QWEN_3_8_MAX', label: 'Qwen 3.8 Max'},
