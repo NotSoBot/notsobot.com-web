@@ -9,6 +9,18 @@ import {ROUNDNET_GUIDE} from './wave2/roundnet';
 import {backgammonGuide} from './wave2/backgammon';
 import {Baduk} from '@/i18n/locales/es/baduk';
 import {badukGuide} from './wave2/go';
+import { speedGuide } from './wave2/speed';
+import { slapStackGuide } from './wave2/slap-stack';
+import { gateRushGuide } from './wave2/gate-rush';
+import { stumpGuide } from './wave2/stump';
+import { briscolaGuide } from './wave2/briscola';
+import { suecaGuide } from './wave2/sueca';
+import { tuteGuide } from './wave2/tute';
+import { twentyNineGuide } from './wave2/twenty-nine';
+import { tarneebGuide } from './wave2/tarneeb';
+import { beloteGuide } from './wave2/belote';
+import { skatGuide } from './wave2/skat';
+import { trixGuide } from './wave2/trix';
 import {bridgeGuide} from './wave2/bridge';
 import {hanafudaGuide} from './wave2/hanafuda';
 import type { GuideBook } from './types';
@@ -32,6 +44,18 @@ export const GUIDES_SPANISH: GuideBook = {
   guides: {
     ...courtGuidesES,
     hanafuda: hanafudaGuide.es,
+    'speed': speedGuide.es,
+    'slap-stack': slapStackGuide.es,
+    'gate-rush': gateRushGuide.es,
+    'stump': stumpGuide.es,
+    'briscola': briscolaGuide.es,
+    'sueca': suecaGuide.es,
+    'tute': tuteGuide.es,
+    'twenty-nine': twentyNineGuide.es,
+    'tarneeb': tarneebGuide.es,
+    'belote': beloteGuide.es,
+    'skat': skatGuide.es,
+    'trix': trixGuide.es,
     bridge: bridgeGuide.es,
     'go': badukGuide(Baduk),
     'air-hockey': AIR_HOCKEY_GUIDE.es,
@@ -7077,7 +7101,7 @@ export const GUIDES_SPANISH: GuideBook = {
         {
           id: 'call-break',
           title: 'Call Break',
-          blocks: [{kind: 'list', items: ['Cambia **Juego** a **Call Break** para jugar cuatro cada uno por su cuenta durante **5** (por defecto) o **10** manos.', 'Las picas siempre triunfan y pueden salir en cualquier momento. Cada jugador apuesta de **1** a **8**.', '**Hay que ganar si se puede:** Si puedes superar la mejor carta del palo de salida (sin picas en la baza), debes hacerlo. Si no tienes ese palo, debes jugar pica (superando las picas en mesa si puedes).', 'Cumplir tu apuesta suma **apuesta + 0,1** por baza extra; fallar resta **-apuesta**.']}],
+          blocks: [{kind: 'text', text: "Se puja y se juega en sentido horario. La persona a la izquierda de quien reparte puja primero y sale en la primera baza."}, {kind: 'list', items: ['Cambia **Juego** a **Call Break** para jugar cuatro cada uno por su cuenta durante **5** (por defecto) o **10** manos.', 'Las picas siempre triunfan y pueden salir en cualquier momento. Cada jugador apuesta de **1** a **8**.', '**Hay que ganar si se puede:** Si puedes superar la mejor carta del palo de salida (sin picas en la baza), debes hacerlo. Si no tienes ese palo, debes jugar pica (superando las picas en mesa si puedes).', 'Cumplir tu apuesta suma **apuesta + 0,1** por baza extra; fallar resta **-apuesta**.']}],
         },
         {
           id: 'winning',

@@ -398,6 +398,7 @@ interface ActivitySetup {
   enterRoom: (documentId: string, invite?: string, from?: Phase) => Promise<EditingResult | null>,
   // a NotSoBot owner, who sees the connection logs (@/editor/components/ActivityLogButton)
   owner: boolean,
+  fishAccess: boolean,
   // a link out of the Activity: Discord's "leaving Discord" prompt, the site's pages in the Activity's language
   openExternal: (url: string) => void,
   startPurchase: (skuId: string) => Promise<'purchased' | 'cancelled' | 'unavailable'>,
@@ -1378,6 +1379,8 @@ function ActivityScreens() {
           }
         });
 
+        const fishAccess = context.owner || Boolean(context.fish_access);
+
         // a room invite they launched on (a shared link or the Join on its post): redeemed, then straight into its room.
         // One that can't be opened lands on its kind's room list (the choice when that's unknown), saying why. `null`:
         // an editor room's answer came after they went somewhere else
@@ -1386,9 +1389,9 @@ function ActivityScreens() {
           try {
             const target = await api.invites.redeem(code, instanceId);
             if (target.kind === 'game') {
-              // fishing invites route straight to Stillwater Cove's standalone /fish/ frame (invitedOnly lets non-owners join that room)
+              // The invitation covers just this room unless the player already has independent access.
               if (target.game === 'fishing') {
-                return {kind: 'fish_frame', launch: {screen: 'room', roomId: target.room_id, invitedOnly: !context.owner}};
+                return {kind: 'fish_frame', launch: {screen: 'room', roomId: target.room_id, invitedOnly: !fishAccess}};
               }
               // into the games half, straight to its room: a password room now lets them in, a watch-only one makes
               // them a watcher
@@ -1420,7 +1423,7 @@ function ActivityScreens() {
         const joinedUserId = (typeof context.launch?.joined_user_id === 'string') ? context.launch.joined_user_id : null;
         const voiceChannel = (context.voice_channel && typeof context.voice_channel.id === 'string') ? context.voice_channel : null;
         lastVoiceCheckAtRef.current = Date.now();
-        setSetup({instanceId, communityId: context.community_id ?? null, guildId: context.guild_id, voiceChannel, room, lobbies: context.lobbies, hasLobbies: () => lobbyIds.size > 0, joinedUserId, enterRoom, owner: context.owner, openExternal, startPurchase});
+        setSetup({instanceId, communityId: context.community_id ?? null, guildId: context.guild_id, voiceChannel, room, lobbies: context.lobbies, hasLobbies: () => lobbyIds.size > 0, joinedUserId, enterRoom, owner: context.owner, fishAccess, openExternal, startPurchase});
         // The halves' way into this page (./shell.ts, the contract with notsogames.com-web and notsostudio.com-web): each
         // lives in an iframe (/games/, /studio/) and uses this page's SDK, socket and token instead of a handshake of its
         // own (Discord ignores a second page in the frame). Set before the first screen, which may be a half already
@@ -1544,6 +1547,7 @@ function ActivityScreens() {
           guildId: context.guild_id ?? null,
           communityId: context.community_id ?? null,
           owner: context.owner,
+          fishAccess,
           realmTableBeta: Boolean(context.realm_table_beta),
           locales: context.locales,
           token: token.get,
@@ -1817,11 +1821,10 @@ function ActivityScreens() {
           <ModeChoice
             room={setup.room}
             notice={phase.notice}
-            owner={setup.owner}
             // the studio half: the running lobbies when there are any right now, otherwise a new edit
             onEdit={() => setPhase({kind: 'studio_frame', launch: studioEditLaunch(setup.hasLobbies())})}
             onGame={() => setPhase({kind: 'games_frame', launch: {screen: 'tab'}})}
-            onFish={(setup.owner) ? () => setPhase({kind: 'fish_frame', launch: {screen: 'cove'}}) : undefined}
+            onFish={(setup.fishAccess) ? () => setPhase({kind: 'fish_frame', launch: {screen: 'cove'}}) : undefined}
             // the room lists themselves, even with nothing running (each has its own New)
             onRooms={{
               editor: () => setPhase(studioLobbies()),
@@ -1835,7 +1838,7 @@ function ActivityScreens() {
             onJoin={async (target) => {
               if (target.kind === 'room') {
                 if (target.game === 'fishing') {
-                  setPhase({kind: 'fish_frame', launch: {screen: 'room', roomId: target.roomId, invitedOnly: !setup.owner}}, phase);
+                  setPhase({kind: 'fish_frame', launch: {screen: 'room', roomId: target.roomId, invitedOnly: !setup.fishAccess}}, phase);
                   return;
                 }
                 setPhase({kind: 'games_frame', launch: {screen: 'room', roomId: target.roomId, backTo: 'activity'}}, phase);

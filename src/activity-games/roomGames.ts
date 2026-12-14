@@ -60,6 +60,8 @@ export const ROOM_GAMES = [
   {id: 'dou_dizhu', title: 'games.douDizhu.title'},
   {id: 'rummy', title: 'rummy.title'},
   {id: 'chinchon', title: 'chinchon.title'},
+  {id: 'canasta', title: 'canasta.title'},
+  {id: 'buraco', title: 'buraco.title'},
   {id: 'press_run', title: 'pressRun.title'},
   {id: 'whist', title: 'games.whist.title'},
   {id: 'spades', title: 'games.spades.title'},
@@ -84,6 +86,27 @@ export const ROOM_GAMES = [
   {id: 'andar_bahar', title: 'andarbahar.title'},
   {id: 'letter_heap', title: 'letterHeap.title'},
   {id: 'crossings', title: 'crossings.title'},
+  {id: 'speed', title: 'speed.title'},
+  {id: 'slap_stack', title: 'slapstack.title'},
+  {id: 'gate_rush', title: 'gateRush.title'},
+  {id: 'stump', title: 'stump.title'},
+  {id: 'briscola', title: 'games.briscola.title'},
+  {id: 'sueca', title: 'games.sueca.title'},
+  {id: 'tute', title: 'games.tute.title'},
+  {id: 'twenty_nine', title: 'games.twentyNine.title'},
+  {id: 'tarneeb', title: 'games.tarneeb.title'},
+  {id: 'belote', title: 'games.belote.title'},
+  {id: 'skat', title: 'games.skat.title'},
+  {id: 'trix', title: 'games.trix.title'},
+  {id: 'baduk', title: 'baduk.title'},
+  {id: 'backgammon', title: 'backgammon.title'},
+  {id: 'air_hockey', title: 'rs.air_hockey'},
+  {id: 'bridge', title: 'bridge.title'},
+  {id: 'hanafuda', title: 'hanafuda.title'},
+  {id: 'die_toss', title: 'court.die_toss'},
+  {id: 'four_square', title: 'court.four_square'},
+  {id: 'tetherball', title: 'court.tetherball'},
+  {id: 'roundnet', title: 'rs.roundnet'},
   {id: 'retro', title: 'games.retro.title'},
   // Close Enough's rooms (owners only for now, like Retro's: catalog.ts `IMAGINE_ROOM_GAME`). Its name isn't final: one
   // string, `imagine.title`, which notsobot.com-web needs too when this line goes there
@@ -91,35 +114,6 @@ export const ROOM_GAMES = [
   // Cue Cards' rooms (owners only for now: catalog.ts `CUE_CARDS_ROOM_GAME`). Its name isn't final: one string,
   // `cuecards.title`, which notsobot.com-web needs too when this line goes there
   {id: 'cue_cards', title: 'cuecards.title'},
-  // remaining owners-only trick games (catalog.ts)
-  {id: 'briscola', title: 'games.briscola.title'},
-  {id: 'sueca', title: 'games.sueca.title'},
-  {id: 'tute', title: 'games.tute.title'},
-  {id: 'twenty_nine', title: 'games.twentyNine.title'},
-  {id: 'belote', title: 'games.belote.title'},
-  {id: 'skat', title: 'games.skat.title'},
-  {id: 'tarneeb', title: 'games.tarneeb.title'},
-  {id: 'trix', title: 'games.trix.title'},
-  // Stump's rooms (owners only for now: catalog.ts `STUMP_ROOM_GAME`)
-  {id: 'stump', title: 'stump.title'},
-  // Speed's rooms (owners only for now: catalog.ts `SPEED_ROOM_GAME`)
-  {id: 'speed', title: 'speed.title'},
-  // Slap Stack's rooms (owners only for now: catalog.ts `SLAP_STACK_ROOM_GAME`)
-  {id: 'slap_stack', title: 'slapstack.title'},
-  // Gate Rush's rooms (owners only for now: catalog.ts `GATE_RUSH_ROOM_GAME`)
-  {id: 'gate_rush', title: 'gateRush.title'},
-  // Canasta's and Buraco's rooms (owners only for now: catalog.ts `CANASTA_ROOM_GAME`, `BURACO_ROOM_GAME`)
-  {id: 'canasta', title: 'canasta.title'},
-  {id: 'buraco', title: 'buraco.title'},
-  {id: 'air_hockey', title: 'rs.air_hockey'},
-  {id: 'roundnet', title: 'rs.roundnet'},
-  {id: 'four_square', title: 'court.four_square'},
-  {id: 'tetherball', title: 'court.tetherball'},
-  {id: 'die_toss', title: 'court.die_toss'},
-  {id: 'baduk', title: 'baduk.title'},
-  {id: 'hanafuda', title: 'hanafuda.title'},
-  {id: 'bridge', title: 'bridge.title'},
-  {id: 'backgammon', title: 'backgammon.title'},
 ] as const satisfies ReadonlyArray<{id: string, title: TranslationKey}>;
 
 // a room game's id (the api's `game`)

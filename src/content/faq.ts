@@ -59,7 +59,7 @@ export const FAQ_QUESTIONS: Array<FaqQuestion> = [
     id: 'telegram-commands',
     section: 'start',
     question: 'Which commands can I use for Telegram rooms and communities?',
-    answer: 'Use `/rooms` to browse game rooms or join an invite, and `/tag list` to list group tags or your personal tags in a private chat. Use `/merge` in a group to open the dashboard. The Telegram group owner sends the request and the Discord community owner reviews it.',
+    answer: 'Use `/rooms` to browse game rooms or join an invite, and `/tag list` to list group tags or your personal tags in a private chat. Use `/merge` in a group to open the dashboard. The Telegram group owner sends the request and the Discord community owner reviews it.\n\nRun a saved tag with `/tag show hello Alice` or list tags with `/taglist`. Reply to a photo or video with `/caption Hello`, `/invert` or `/convert webp`. Without an attachment or reply, the bot looks for compatible media in the same topic from the last 15 minutes.',
   },
   {
     id: 'not-responding',
@@ -111,7 +111,7 @@ export const FAQ_QUESTIONS: Array<FaqQuestion> = [
     id: 'change-prefix',
     section: 'server',
     question: 'How do I change the bot\'s prefix?',
-    answer: 'Use `/server prefixes add` to add one, `/server prefixes replace` to swap all of them for a single new one, and `/server prefixes remove` to remove one. These need the **Manage Server** permission. The prefix forms are `.prefixes add <prefix>`, `.prefixes replace <prefix>` and `.prefixes remove <prefix>`.\n\nOnce a server has custom prefixes, the default `.` stops working there. `/server prefixes list` and `@NotSoBot prefixes` both show what\'s active.\n\nEvery prefix, custom ones included, stops working on January 1, 2027, since Discord requires bots to use slash commands. Slash commands and mentioning the bot keep working after that.',
+    answer: 'Use `/server prefixes add` to add one, `/server prefixes replace` to swap all of them for a single new one, and `/server prefixes remove` to remove one. These need the **Manage Server** permission. The prefix forms are `.prefixes add <prefix>`, `.prefixes replace <prefix>` and `.prefixes remove <prefix>`.\n\nUse `/server prefixes channel` to set, add, remove or list prefixes for just this channel. Choose `reset` to use the server prefixes again.\n\nOnce a server has custom prefixes, the default `.` stops working there. `/server prefixes list` and `@NotSoBot prefixes` both show what\'s active.\n\nEvery prefix, custom ones included, stops working on January 1, 2027, since Discord requires bots to use slash commands. Slash commands and mentioning the bot keep working after that.',
   },
   {
     id: 'restrict-channels',

@@ -28,6 +28,31 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-12-14',
+    title: 'Channel prefixes, bulk roles and Telegram tags',
+    items: [
+      {kind: 'new', text: 'Set a different prefix for one Discord channel with `/server prefixes channel`. Choose `reset` to follow the server prefixes again.'},
+      {kind: 'new', text: 'Use `.addrole` or `.removerole` to change a role for several members at once. Review the selection before confirming, or use `cancel` to stop a running change.'},
+      {kind: 'new', text: 'Moderators can use `.mute list` or `.timeout list` to see active timeouts, starting with the next one to expire.'},
+      {kind: 'new', text: 'Run saved tags on Telegram with `/tag show` and pass arguments after the tag name. Use `/taglist` to find tags in your group or private chat.'},
+      {kind: 'new', text: 'Reply to media on Telegram with `/caption`, `/meme`, `/togif`, `/convert`, `/deepfry`, `/invert` or `/uncaption`. If you send a command on its own, the bot can reuse compatible media from the same topic for 15 minutes.'},
+      {kind: 'new', text: 'Find guides and Discord records for **Go**, **Backgammon**, **Bridge**, **Hanafuda**, **Air Hockey**, **Roundnet**, **Four Square**, **Tetherball** and **Die Toss**.'},
+      {kind: 'improved', text: 'Server members can view recent warnings with `.warnings` or `/moderation warnings list` without the Timeout Members permission. Changing warnings still requires moderator permissions.'},
+      {kind: 'improved', text: 'Telegram can process commands in other chats while a media job runs. Commands in the same chat still run in order.'},
+      {kind: 'fixed', text: 'Discord Activity launches stay quiet in channels where announcements are blocked.'},
+      {kind: 'fixed', text: 'Server report replies are less likely to arrive twice when the bot restarts.'},
+    ],
+  },
+  {
+    date: '2026-12-13',
+    title: '14 more games and their Discord records',
+    items: [
+      {kind: 'new', text: 'Play **Canasta**, **Buraco**, **Briscola**, **Sueca**, **Tute**, **29**, **Tarneeb**, **Belote**, **Skat**, **Trix**, **Speed**, **Slap Stack**, **Gate Rush** and **Stump** in the Activity. You can now check your points and records for all 14 in Discord.'},
+      {kind: 'new', text: 'Learn the rules for all 14 games with guides in English, Spanish and Portuguese.'},
+      {kind: 'new', text: 'Turn on **Sync history** in NotSoGames to see solo and Daily Minesweeper attempts and local Drop Four results on your other devices. These matches stay unranked.'},
+    ],
+  },
+  {
     date: '2026-12-12',
     title: 'GPT-6.1 Terra for NotSoAI and background game downloads',
     items: [

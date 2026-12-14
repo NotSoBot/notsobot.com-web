@@ -11,6 +11,7 @@ export const GUIDE_SPANISH: TagDocsTranslation['guide'] = {
       'Crea un tag con `.tag create <name> <content>` y muéstralo con `.tag <name>` (o con el más corto `.t <name>`, o con `/tag show`). Todo lo que escribas después del nombre del tag se le pasa como sus argumentos. Los nombres de tag con espacios van entre comillas, como `.tag create "my tag" hello!`.',
       'Cambia un tag con `.tag edit <name> <new content>` y mira su código sin procesar con `.tag raw <name>` (un alias de `.tag info`). Quien gestiona el servidor puede convertir un tag en un comando personalizado con `.tag commands add <name>`, para que los miembros lo usen directamente como `.<name>`.',
       'Si creas un tag sin texto pero adjuntas un archivo al mensaje, el tag se guarda como `{attach:URL}`, así que el archivo se envía cada vez que se ejecuta el tag.',
+      'En Telegram, usa `/tag show greet Alice` para ejecutar un tag con argumentos. Los tags admiten condiciones, variables compartidas y el mensaje al que respondes. Usa `{attach:{image}}` para enviar una imagen. Los tags de Telegram no pueden ejecutar código, llamar a otros tags ni usar IA, MediaScript o componentes de Discord.',
     ].join('\n\n'),
     results: [
       'Crea un tag llamado `greet`.',

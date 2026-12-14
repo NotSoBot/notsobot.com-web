@@ -69,12 +69,11 @@ const EFFECT_SAMPLES: ReadonlyArray<EffectSample> = [
 // Activity home screen after sign-in from Discord's app launcher: directs people to edit media or play games,
 // elevates live friends in rooms (`Jump in with someone`) and call presence, folds Editor/Game rooms into each mode
 // portal, and tucks personal/server settings into a compact utility bar at the bottom.
-export function ModeChoice({ room, onEdit, onGame, onFish, owner = false, onRooms, onJoin, first, lobbyCount = 0, onYourSettings, server, voiceMusic, notice }: {
+export function ModeChoice({ room, onEdit, onGame, onFish, onRooms, onJoin, first, lobbyCount = 0, onYourSettings, server, voiceMusic, notice }: {
   room: ActivityFeed,
   onEdit: () => void,
   onGame: () => void,
   onFish?: () => void,
-  owner?: boolean,
   onRooms?: {editor: () => void, games: () => void} | null,
   onJoin?: ((target: JoinTarget) => Promise<void> | void) | null,
   first?: string | null,
@@ -86,7 +85,7 @@ export function ModeChoice({ room, onEdit, onGame, onFish, owner = false, onRoom
 }) {
   const { t, plural } = useI18n();
   const presence = useActivityPresence(room);
-  const targets = useJoinTargets(room, first ?? null, owner).slice(0, JOIN_TARGETS_SHOWN);
+  const targets = useJoinTargets(room, first ?? null, Boolean(onFish)).slice(0, JOIN_TARGETS_SHOWN);
   const prefs = useActivityPrefs();
   const osReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const reducedMotion = prefs.lessMotion || osReducedMotion;

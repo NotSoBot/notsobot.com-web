@@ -9,6 +9,18 @@ import {ROUNDNET_GUIDE} from './wave2/roundnet';
 import {backgammonGuide} from './wave2/backgammon';
 import {Baduk} from '@/i18n/locales/pt/baduk';
 import {badukGuide} from './wave2/go';
+import { speedGuide } from './wave2/speed';
+import { slapStackGuide } from './wave2/slap-stack';
+import { gateRushGuide } from './wave2/gate-rush';
+import { stumpGuide } from './wave2/stump';
+import { briscolaGuide } from './wave2/briscola';
+import { suecaGuide } from './wave2/sueca';
+import { tuteGuide } from './wave2/tute';
+import { twentyNineGuide } from './wave2/twenty-nine';
+import { tarneebGuide } from './wave2/tarneeb';
+import { beloteGuide } from './wave2/belote';
+import { skatGuide } from './wave2/skat';
+import { trixGuide } from './wave2/trix';
 import {bridgeGuide} from './wave2/bridge';
 import {hanafudaGuide} from './wave2/hanafuda';
 import type { GuideBook } from './types';
@@ -32,6 +44,18 @@ export const GUIDES_PORTUGUESE: GuideBook = {
   guides: {
     ...courtGuidesPT,
     hanafuda: hanafudaGuide.pt,
+    'speed': speedGuide.pt,
+    'slap-stack': slapStackGuide.pt,
+    'gate-rush': gateRushGuide.pt,
+    'stump': stumpGuide.pt,
+    'briscola': briscolaGuide.pt,
+    'sueca': suecaGuide.pt,
+    'tute': tuteGuide.pt,
+    'twenty-nine': twentyNineGuide.pt,
+    'tarneeb': tarneebGuide.pt,
+    'belote': beloteGuide.pt,
+    'skat': skatGuide.pt,
+    'trix': trixGuide.pt,
     bridge: bridgeGuide.pt,
     'go': badukGuide(Baduk),
     'air-hockey': AIR_HOCKEY_GUIDE.pt,
@@ -7077,7 +7101,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         {
           id: 'call-break',
           title: 'Call Break',
-          blocks: [{kind: 'list', items: ['Mude **Jogo** para **Call Break** para jogar quatro cada um por si em **5** (padrão) ou **10** mãos.', 'Espadas sempre são trunfo e podem abrir a qualquer momento. Cada jogador aposta de **1** a **8**.', '**É preciso vencer se puder:** Se puder bater a carta que ganha no naipe de saída (sem espadas na vaza), você precisa jogá-la. Se não tiver o naipe, precisa jogar espadas (superando as espadas da vaza se puder).', 'Cumprir a aposta soma **aposta + 0,1** por vaza extra; não cumprir perde **-aposta**.']}],
+          blocks: [{kind: 'text', text: "Os lances e as jogadas seguem no sentido horário. Quem está à esquerda de quem deu abre o leilão e sai na primeira vaza."}, {kind: 'list', items: ['Mude **Jogo** para **Call Break** para jogar quatro cada um por si em **5** (padrão) ou **10** mãos.', 'Espadas sempre são trunfo e podem abrir a qualquer momento. Cada jogador aposta de **1** a **8**.', '**É preciso vencer se puder:** Se puder bater a carta que ganha no naipe de saída (sem espadas na vaza), você precisa jogá-la. Se não tiver o naipe, precisa jogar espadas (superando as espadas da vaza se puder).', 'Cumprir a aposta soma **aposta + 0,1** por vaza extra; não cumprir perde **-aposta**.']}],
         },
         {
           id: 'winning',

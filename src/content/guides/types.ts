@@ -8,12 +8,12 @@
 // Each language is a whole book (en.ts, es.ts, pt.ts), so a guide or section missing in one is a type error.
 
 
-export const GUIDE_SLUGS = ["roundnet", "air-hockey", 'four-square', 'tetherball', 'die-toss', 'hanafuda', 'bridge', 'go', 'backgammon', 'flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'lawn-darts', 'bocce', 'kubb', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'press-run', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'peg-solitaire', 'patience', 'president', 'big-two', 'tien-len', 'dou-dizhu', 'whist', 'truco', 'rummy', 'chinchon', 'canasta', 'buraco', 'spades', 'hearts', 'euchre', 'chinese-checkers', 'chinese-chess', 'four-field-kono', 'sungka', 'go-fish', 'cheat', 'palace', 'scopa', 'spoons', 'cribbage', 'war', 'old-maid', 'pai-gow', 'teen-patti', 'baccarat', 'andar-bahar', 'letter-heap', 'crossings', 'game-points', 'retro', 'linux', 'media-editor'] as const;
+export const GUIDE_SLUGS = ['speed', 'slap-stack', 'gate-rush', 'stump', 'briscola', 'sueca', 'tute', 'twenty-nine', 'tarneeb', 'belote', 'skat', 'trix', 'roundnet', 'air-hockey', 'four-square', 'tetherball', 'die-toss', 'hanafuda', 'bridge', 'go', 'backgammon', 'flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'lawn-darts', 'bocce', 'kubb', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'press-run', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'peg-solitaire', 'patience', 'president', 'big-two', 'tien-len', 'dou-dizhu', 'whist', 'truco', 'rummy', 'chinchon', 'canasta', 'buraco', 'spades', 'hearts', 'euchre', 'chinese-checkers', 'chinese-chess', 'four-field-kono', 'sungka', 'go-fish', 'cheat', 'palace', 'scopa', 'spoons', 'cribbage', 'war', 'old-maid', 'pai-gow', 'teen-patti', 'baccarat', 'andar-bahar', 'letter-heap', 'crossings', 'game-points', 'retro', 'linux', 'media-editor'] as const;
 export type GuideSlug = typeof GUIDE_SLUGS[number];
 
 // where each guide's page is (notsogames-plan.md, domain-split-plan.md): the games' on notsogames.com, the media
 // editor's on notsostudio.com. Both sites put a guide at `/guides/<slug>`, notsobot.com's guides index links out to them
-export const GAME_GUIDE_SLUGS = ["roundnet", "air-hockey", 'four-square', 'tetherball', 'die-toss', 'hanafuda', 'bridge', 'go', 'backgammon', 'flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'lawn-darts', 'bocce', 'kubb', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'press-run', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'peg-solitaire', 'patience', 'president', 'big-two', 'tien-len', 'dou-dizhu', 'whist', 'truco', 'rummy', 'chinchon', 'canasta', 'buraco', 'spades', 'hearts', 'euchre', 'chinese-checkers', 'chinese-chess', 'four-field-kono', 'sungka', 'go-fish', 'cheat', 'palace', 'scopa', 'spoons', 'cribbage', 'war', 'old-maid', 'pai-gow', 'teen-patti', 'baccarat', 'andar-bahar', 'letter-heap', 'crossings', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
+export const GAME_GUIDE_SLUGS = ['speed', 'slap-stack', 'gate-rush', 'stump', 'briscola', 'sueca', 'tute', 'twenty-nine', 'tarneeb', 'belote', 'skat', 'trix', 'roundnet', 'air-hockey', 'four-square', 'tetherball', 'die-toss', 'hanafuda', 'bridge', 'go', 'backgammon', 'flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'lawn-darts', 'bocce', 'kubb', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'press-run', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'peg-solitaire', 'patience', 'president', 'big-two', 'tien-len', 'dou-dizhu', 'whist', 'truco', 'rummy', 'chinchon', 'canasta', 'buraco', 'spades', 'hearts', 'euchre', 'chinese-checkers', 'chinese-chess', 'four-field-kono', 'sungka', 'go-fish', 'cheat', 'palace', 'scopa', 'spoons', 'cribbage', 'war', 'old-maid', 'pai-gow', 'teen-patti', 'baccarat', 'andar-bahar', 'letter-heap', 'crossings', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
 export type GameGuideSlug = typeof GAME_GUIDE_SLUGS[number];
 export const SITE_GUIDE_SLUGS = ['media-editor'] as const satisfies ReadonlyArray<GuideSlug>;
 export type SiteGuideSlug = typeof SITE_GUIDE_SLUGS[number];
@@ -23,7 +23,7 @@ export function isGameGuide(slug: GuideSlug): slug is GameGuideSlug {
 }
 
 // Guides for a game behind an owners-only switch while playtested
-export const PRERELEASE_GUIDE_SLUGS = ["roundnet", "air-hockey", 'four-square', 'tetherball', 'die-toss', 'hanafuda', 'bridge', 'go', 'backgammon', 'realm-table', 'canasta', 'buraco'] as const satisfies ReadonlyArray<GuideSlug>;
+export const PRERELEASE_GUIDE_SLUGS = ['realm-table'] as const satisfies ReadonlyArray<GuideSlug>;
 
 // `slugs` as a list shows them: without the prerelease guides unless `open`
 export function listedGuides<Slug extends GuideSlug>(slugs: ReadonlyArray<Slug>, open: boolean): Array<Slug> {
@@ -37,6 +37,18 @@ export type UpcomingGuideSlug = typeof UPCOMING_GUIDE_SLUGS[number];
 // a guide's section ids, the same in every language: they're the sections' anchors (`/guides/flag-guesser#scoring`)
 // and what the Activity's sheet can open a guide on
 export interface GuideSectionIds {
+  'speed': import('./wave2/schema').Wave2GuideSectionIds['speed'],
+  'slap-stack': import('./wave2/schema').Wave2GuideSectionIds['slap-stack'],
+  'gate-rush': import('./wave2/schema').Wave2GuideSectionIds['gate-rush'],
+  'stump': import('./wave2/schema').Wave2GuideSectionIds['stump'],
+  'briscola': import('./wave2/schema').Wave2GuideSectionIds['briscola'],
+  'sueca': import('./wave2/schema').Wave2GuideSectionIds['sueca'],
+  'tute': import('./wave2/schema').Wave2GuideSectionIds['tute'],
+  'twenty-nine': import('./wave2/schema').Wave2GuideSectionIds['twenty-nine'],
+  'tarneeb': import('./wave2/schema').Wave2GuideSectionIds['tarneeb'],
+  'belote': import('./wave2/schema').Wave2GuideSectionIds['belote'],
+  'skat': import('./wave2/schema').Wave2GuideSectionIds['skat'],
+  'trix': import('./wave2/schema').Wave2GuideSectionIds['trix'],
   'four-square': 'court-and-queue' | 'serving-and-volleys' | 'kings-rules' | 'formats',
   'tetherball': 'serving' | 'striking' | 'wraps-and-fouls',
   'die-toss': 'tossing' | 'catching' | 'scoring' | 'doubles',

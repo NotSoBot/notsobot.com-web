@@ -250,6 +250,8 @@ export interface ActivityShell {
   owner: boolean,
   // Ephemeral Realm Table beta allowlist (`activity:games:beta:realm_table`) or owner. Optional: added within version 1
   realmTableBeta?: boolean,
+  // Independent Stillwater Cove play, separate from owner tools and one-room invitations.
+  fishAccess?: boolean,
   // the Activity context's `locales` (`GET /activity/<instance>`): the games half settles its language from them the
   // same way the shell did (editor/activityLanguage `applyActivityLocales`)
   locales: unknown,

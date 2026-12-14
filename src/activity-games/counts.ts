@@ -120,7 +120,7 @@ export const JOIN_TARGETS_SHOWN = 3;
 // the same room as someone already listed are left out, the busier rooms go first, a game they can't open (a newer
 // client's) is skipped. `first`: whose launch message they pressed Join on (the entry point's, its launch's
 // `joined_user_id`), their room goes first and its row is theirs
-export function joinTargets(members: Array<RoomMember>, you: string | null, first: string | null = null, owner: boolean = false): Array<JoinTarget> {
+export function joinTargets(members: Array<RoomMember>, you: string | null, first: string | null = null, fishAccess: boolean = false): Array<JoinTarget> {
   const counts = new Map<string, number>();
   const targets: Array<JoinTarget> = [];
   let firstKey: string | null = null;
@@ -129,7 +129,7 @@ export function joinTargets(members: Array<RoomMember>, you: string | null, firs
       continue;
     }
     const playing = member.playing;
-    const isFishing = Boolean(playing && playing.game === 'fishing' && owner);
+    const isFishing = Boolean(playing && playing.game === 'fishing' && fishAccess);
     const known = (playing) ? GAMES.find((game) => game.id === playing.game) : undefined;
     const target: JoinTarget | null = (member.editing) ? {kind: 'editor', member, documentId: member.editing}
       : (isFishing && playing) ? {kind: 'room', member, roomId: playing.room_id, game: 'fishing'}
@@ -168,16 +168,16 @@ export function joinTargetKey(target: JoinTarget): string {
 }
 
 // `joinTargets`, live, empty until the socket's said who's in
-export function useJoinTargets(room: ActivityFeed, first: string | null = null, owner: boolean = false): Array<JoinTarget> {
-  const [ targets, setTargets ] = useState<Array<JoinTarget>>(() => joinTargets(room.members, room.you, first, owner));
+export function useJoinTargets(room: ActivityFeed, first: string | null = null, fishAccess: boolean = false): Array<JoinTarget> {
+  const [ targets, setTargets ] = useState<Array<JoinTarget>>(() => joinTargets(room.members, room.you, first, fishAccess));
   useEffect(() => {
-    setTargets(joinTargets(room.members, room.you, first, owner));
+    setTargets(joinTargets(room.members, room.you, first, fishAccess));
     return room.subscribe((event) => {
       if (event.t === 'ready' || event.t === 'members') {
-        setTargets(joinTargets(event.members, room.you, first, owner));
+        setTargets(joinTargets(event.members, room.you, first, fishAccess));
       }
     });
-  }, [room, first, owner]);
+  }, [room, first, fishAccess]);
   return targets;
 }
 

@@ -86,7 +86,7 @@ describe('joinTargets', () => {
     expect(joinTargetKey(target)).toBe('editor:lobby1');
   });
 
-  it('shows fishing rooms only when owner is true', () => {
+  it('shows fishing rooms only with independent fishing access', () => {
     const members = [member('1', {playing: {room_id: 'fish1', game: 'fishing'}}) as unknown as RoomMember];
     expect(joinTargets(members, null, null, false)).toEqual([]);
     expect(joinTargets(members, null, null, true)).toMatchObject([{kind: 'room', roomId: 'fish1', game: 'fishing'}]);

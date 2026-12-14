@@ -28,7 +28,7 @@ export const FAQ_PORTUGUESE: FaqTranslation = {
     },
     'telegram-commands': {
       question: 'Quais comandos posso usar para salas e comunidades no Telegram?',
-      answer: 'Use `/rooms` para procurar salas de jogo ou entrar com um convite, e `/tag list` para ver as tags do grupo ou suas tags pessoais em um chat privado. Use `/merge` no grupo para abrir o painel. Quem é dono do grupo do Telegram envia o pedido e quem é dono da comunidade do Discord o analisa.',
+      answer: 'Use `/rooms` para procurar salas de jogo ou entrar com um convite, e `/tag list` para ver as tags do grupo ou suas tags pessoais em um chat privado. Use `/merge` no grupo para abrir o painel. Quem é dono do grupo do Telegram envia o pedido e quem é dono da comunidade do Discord o analisa.\n\nExecute uma tag com `/tag show hello Alice` ou veja a lista com `/taglist`. Responda a uma foto ou a um vídeo com `/caption Olá`, `/invert` ou `/convert webp`. Se você não anexar nada nem responder a uma mensagem, o bot procura mídias compatíveis dos últimos 15 minutos no mesmo tópico.',
     },
     'not-responding': {
       question: 'O bot não responde aos meus comandos. O que houve?',
@@ -64,7 +64,7 @@ export const FAQ_PORTUGUESE: FaqTranslation = {
     // configurar o servidor
     'change-prefix': {
       question: 'Como mudo o prefixo do bot?',
-      answer: 'Use `/server prefixes add` para adicionar um, `/server prefixes replace` para trocar todos por um novo e `/server prefixes remove` para tirar um. Eles precisam da permissão **Gerenciar servidor**. Com prefixo são `.prefixes add <prefixo>`, `.prefixes replace <prefixo>` e `.prefixes remove <prefixo>`.\n\nAssim que um servidor tem prefixos personalizados, o `.` padrão para de funcionar lá. `/server prefixes list` e `@NotSoBot prefixes` mostram quais estão ativos.\n\nTodos os prefixos, inclusive os personalizados, param de funcionar em 1º de janeiro de 2027, porque o Discord exige que bots usem comandos de barra. Os comandos de barra e mencionar o bot continuam funcionando depois disso.',
+      answer: 'Use `/server prefixes add` para adicionar um, `/server prefixes replace` para trocar todos por um novo e `/server prefixes remove` para tirar um. Eles precisam da permissão **Gerenciar servidor**. Com prefixo são `.prefixes add <prefixo>`, `.prefixes replace <prefixo>` e `.prefixes remove <prefixo>`.\n\nUse `/server prefixes channel` para definir, adicionar, remover ou listar os prefixos deste canal. Escolha `reset` para voltar a usar os prefixos do servidor.\n\nAssim que um servidor tem prefixos personalizados, o `.` padrão para de funcionar lá. `/server prefixes list` e `@NotSoBot prefixes` mostram quais estão ativos.\n\nTodos os prefixos, inclusive os personalizados, param de funcionar em 1º de janeiro de 2027, porque o Discord exige que bots usem comandos de barra. Os comandos de barra e mencionar o bot continuam funcionando depois disso.',
     },
     'restrict-channels': {
       question: 'Como limito o NotSoBot a certos canais, cargos ou usuários?',

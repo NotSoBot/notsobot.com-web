@@ -271,6 +271,7 @@ export interface EditorActivityContext {
   owner: boolean,
   // Ephemeral Realm Table beta allowlist (`activity:games:beta:realm_table`) or owner
   realm_table_beta?: boolean,
+  fish_access?: boolean,
   // what its language is picked from after sign-in (./activityLanguage)
   locales: EditorActivityLocales,
   // saved Discord profile status opt-in on their account (true: on, false: off, null: ask)

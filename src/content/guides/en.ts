@@ -25,6 +25,18 @@ import {ROUNDNET_GUIDE} from './wave2/roundnet';
 import {backgammonGuide} from './wave2/backgammon';
 import {Baduk} from '@/i18n/locales/en/baduk';
 import {badukGuide} from './wave2/go';
+import { speedGuide } from './wave2/speed';
+import { slapStackGuide } from './wave2/slap-stack';
+import { gateRushGuide } from './wave2/gate-rush';
+import { stumpGuide } from './wave2/stump';
+import { briscolaGuide } from './wave2/briscola';
+import { suecaGuide } from './wave2/sueca';
+import { tuteGuide } from './wave2/tute';
+import { twentyNineGuide } from './wave2/twenty-nine';
+import { tarneebGuide } from './wave2/tarneeb';
+import { beloteGuide } from './wave2/belote';
+import { skatGuide } from './wave2/skat';
+import { trixGuide } from './wave2/trix';
 import {bridgeGuide} from './wave2/bridge';
 import {hanafudaGuide} from './wave2/hanafuda';
 import type { GuideBook } from './types';
@@ -48,6 +60,18 @@ export const GUIDES_ENGLISH: GuideBook = {
   guides: {
     ...courtGuidesEN,
     hanafuda: hanafudaGuide.en,
+    'speed': speedGuide.en,
+    'slap-stack': slapStackGuide.en,
+    'gate-rush': gateRushGuide.en,
+    'stump': stumpGuide.en,
+    'briscola': briscolaGuide.en,
+    'sueca': suecaGuide.en,
+    'tute': tuteGuide.en,
+    'twenty-nine': twentyNineGuide.en,
+    'tarneeb': tarneebGuide.en,
+    'belote': beloteGuide.en,
+    'skat': skatGuide.en,
+    'trix': trixGuide.en,
     bridge: bridgeGuide.en,
     'go': badukGuide(Baduk),
     'air-hockey': AIR_HOCKEY_GUIDE.en,
@@ -7462,7 +7486,7 @@ export const GUIDES_ENGLISH: GuideBook = {
         {
           id: 'call-break',
           title: 'Call Break',
-          blocks: [{kind: 'list', items: ['Switch **Game** to **Call Break** for a four-player solo game with no partners over **5** (default) or **10** hands.', 'Spades are always trump and can be led at any time. Each player bids **1** to **8**.', '**Must win if you can:** If you can beat the current best card of the led suit (with no spade played), you must do so. If void in the led suit, you must play a spade (beating any spade on the trick if able).', 'Making your bid scores **bid + 0.1** per overtrick; falling short scores **-bid**.']}],
+          blocks: [{kind: 'text', text: "Bidding and play run clockwise. The player to the dealer’s left bids first and leads the opening trick."}, {kind: 'list', items: ['Switch **Game** to **Call Break** for a four-player solo game with no partners over **5** (default) or **10** hands.', 'Spades are always trump and can be led at any time. Each player bids **1** to **8**.', '**Must win if you can:** If you can beat the current best card of the led suit (with no spade played), you must do so. If void in the led suit, you must play a spade (beating any spade on the trick if able).', 'Making your bid scores **bid + 0.1** per overtrick; falling short scores **-bid**.']}],
         },
         {
           id: 'winning',

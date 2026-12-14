@@ -28,6 +28,7 @@ export function ActivityShellMockApp() {
   const params = new URLSearchParams(window.location.search);
   const hasLobbies = params.get('lobbies') === '1';
   const owner = params.get('owner') === '1';
+  const fishAccess = owner || params.get('fishAccess') === '1';
   const mockInvite = params.get('mockInvite') === '1';
   const inRoom = params.get('inRoom') === '1';
   const [ phase, setPhase ] = useState<Phase>({kind: 'choice'});
@@ -122,7 +123,7 @@ export function ActivityShellMockApp() {
       sdk,
       instanceId: 'mock-instance',
       guildId: '1100000000000000001',
-      owner,
+      owner, fishAccess,
       locales: null,
       token: () => 'mock-token',
       room,
@@ -152,7 +153,7 @@ export function ActivityShellMockApp() {
       fish.clear();
       delete window.__nsbActivityShell;
     };
-  }, [room, studioFrame, fishFrame, owner]);
+  }, [room, studioFrame, fishFrame, owner, fishAccess]);
 
   return (
     <div className='contents' data-state={phase.kind}>
@@ -160,11 +161,10 @@ export function ActivityShellMockApp() {
         <ModeChoice
           room={room}
           notice={phase.notice}
-          owner={owner}
           lobbyCount={(hasLobbies) ? 1 : 0}
           onEdit={() => setPhase({kind: 'studio_frame', launch: studioEditLaunch(hasLobbies)})}
           onGame={() => setLog((current) => [...current.slice(-5), 'games (not in this mock)'])}
-          onFish={(owner) ? () => setPhase({kind: 'fish_frame', launch: {screen: 'cove'}}) : undefined}
+          onFish={(fishAccess) ? () => setPhase({kind: 'fish_frame', launch: {screen: 'cove'}}) : undefined}
           onRooms={{
             editor: () => setPhase({kind: 'studio_frame', launch: {screen: 'lobbies'}}),
             games: () => setLog((current) => [...current.slice(-5), 'game rooms (not in this mock)']),
