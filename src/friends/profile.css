@@ -52,7 +52,7 @@
 .nsf-mutual>svg,.nsf-profile-options button svg:last-child{margin-left:auto;color:var(--muted);flex:none}
 .nsf-mutual:hover,.nsf-profile-options button:hover{color:var(--tone)}
 .nsf-mutual-list li{min-height:60px}
-.nsf-profile-options button{min-height:58px;border-bottom:1px solid var(--edge);font-weight:650}
+.nsf-profile-options button{min-height:44px;border-bottom:1px solid var(--edge);font-weight:650}
 .nsf-profile-options button:nth-child(2){color:#ff9b9d}
 .nsf-profile-options p{color:var(--glow)}
 .nsf-profile-report label{display:grid;gap:6px;font-size:14px;font-weight:660}
@@ -85,3 +85,10 @@
   .nsf-identity+.nsf-profile-body{margin-top:0}
   .nsf-profile-actions{padding-block:4px 8px}
 }
+
+.nsf .nsf-star{display:inline-block;vertical-align:middle;flex:none;color:#f6c65f;fill:currentColor}
+.nsf-private{border-bottom:1px solid var(--edge);padding-bottom:12px}
+.nsf-private label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.nsf-private label:last-child{flex-direction:column;align-items:stretch;margin-top:10px;gap:6px}
+.nsf-private input[type=checkbox]{margin-left:auto;accent-color:var(--tone);width:20px;height:20px;flex:none}
+.nsf-private input[type=text]{font:inherit;font-size:16px;color:inherit;border-radius:10px;border:1px solid var(--edge);padding:9px 12px;background:var(--wash);width:100%;min-height:44px;box-sizing:border-box}

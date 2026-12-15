@@ -14,7 +14,7 @@ export const TAG_DOC_GUIDE: Array<TagDocGuideSection> = [
       'Create a tag with `.tag create <name> <content>` and show it with `.tag <name>` (or the shorter `.t <name>`, or `/tag show`). Anything you type after the tag name is passed to the tag as its arguments. Tag names with spaces go in quotes, like `.tag create "my tag" hello!`.',
       'Change a tag with `.tag edit <name> <new content>`, and see its raw source with `.tag raw <name>` (an alias of `.tag info`). Server managers can turn a tag into a custom command with `.tag commands add <name>`, so members can run it directly as `.<name>`.',
       'If you create a tag with no text but attach a file to the message, the tag is saved as `{attach:URL}` so the file is sent every time the tag runs.',
-      'On Telegram, use `/tag show greet Alice` to run a saved tag with arguments. Tags can use conditions, shared variables and the message you reply to. Use `{attach:{image}}` to send one image. Telegram tags cannot run code, call other tags or use AI, MediaScript or Discord components.',
+      'On Telegram, create a tag with `/tag create greet Hi {args}!`, run it with `/tag show greet Alice` and update it with `/tag edit`. Use `{tag:123|Alice}` to call another accessible tag by ID, up to twice per run. Tags support shared variables, reply text, bounded `{foreach}` loops, translation and one attachment. Code execution, regular expressions, AI, MediaScript and Discord components are unavailable.',
     ].join('\n\n'),
     examples: [
       {

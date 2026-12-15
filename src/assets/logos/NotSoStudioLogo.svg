@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" shape-rendering="crispEdges"><title>NotSoStudio</title><rect x="8" y="8" width="464" height="224" rx="44" fill="#2e2e2e" stroke="#848484" stroke-width="16" shape-rendering="geometricPrecision"/><path d="M53,43h22v22h-22zM141,43h22v22h-22zM53,65h22v22h-22zM75,65h22v22h-22zM141,65h22v22h-22zM53,87h22v22h-22zM97,87h22v22h-22zM141,87h22v22h-22zM53,109h22v22h-22zM119,109h22v22h-22zM141,109h22v22h-22zM53,131h22v22h-22zM141,131h22v22h-22zM53,153h22v22h-22zM141,153h22v22h-22zM53,175h22v22h-22zM141,175h22v22h-22zM207,43h22v22h-22zM229,43h22v22h-22zM251,43h22v22h-22zM273,43h22v22h-22zM185,65h22v22h-22zM185,87h22v22h-22zM207,109h22v22h-22zM229,109h22v22h-22zM251,109h22v22h-22zM273,131h22v22h-22zM273,153h22v22h-22zM185,175h22v22h-22zM207,175h22v22h-22zM229,175h22v22h-22zM251,175h22v22h-22z" fill="#fff"/><path d="M339,43h22v22h-22zM361,43h22v22h-22zM383,43h22v22h-22zM405,43h22v22h-22zM317,65h22v22h-22zM317,87h22v22h-22zM339,109h22v22h-22zM361,109h22v22h-22zM383,109h22v22h-22zM405,131h22v22h-22zM405,153h22v22h-22zM317,175h22v22h-22zM339,175h22v22h-22zM361,175h22v22h-22zM383,175h22v22h-22z" fill="#c8a86b"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>NotSoStudio — Double Take</title>
+  <g transform="translate(7 10) scale(0.953125)">
+    <g transform="rotate(-11 128 128)">
+      <path fill="#f6f5ef" fill-rule="evenodd" d="M66 60V179Q66 199 86 199H175L168 221Q163 235 149 230L23 186Q9 181 14 167L49 67Q53 55 66 60Z"/>
+      <path fill="#ffb55f" fill-rule="evenodd" d="M77 47Q77 33 91 33H201Q215 33 215 47V174Q215 188 201 188H91Q77 188 77 174ZM91 169L127 126L155 154L172 137L202 169Z"/>
+      <g transform="translate(167 84) scale(0.95)">
+        <path fill="#17171a" fill-rule="evenodd" d="M-63 -26H63L54 26H10L0 9L-10 26H-54Z"/>
+        <path fill="#ffffff" fill-rule="evenodd" d="M-47 17L-32 -17H-12L-27 17ZM12 17L27 -17H47L32 17Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

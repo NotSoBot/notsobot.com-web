@@ -5,23 +5,44 @@ export type Thread = {
   id: string; title: string | null; peer: string | null; owner: string | null;
   notice?: string | null; pending: boolean; unread: number; muted: boolean; latest: number | null;
 };
-export type CatchMoment = {
-  species:string; name:string; rarity:string; grams:number; estimated_mm:number; record:boolean;
-  grade:string; variant:string; shape:string; pattern:string; primary:string; accent:string;
+export type SpeciesArt = {
+  species:string; name:string; rarity:string; shape:string; pattern:string; primary:string; accent:string;
 };
+export type CatchMoment = SpeciesArt & {
+  kind?:'catch'; grams:number; estimated_mm:number; record:boolean; grade:string; variant:string;
+  first_entry?:boolean; rare_pattern?:string;
+};
+export type MatchMoment = {
+  kind:'match'; game:string; name:string; outcome:'win'|'loss'|'tie';
+  score:number|null; place:number|null; players:number; streak?:number;
+  previous_score?:number; time_ms?:number; previous_ms?:number; tournament?:'knockout';
+};
+export type RivalryMoment = {kind:'rivalry'; game:string; name:string; overall:boolean; wins:number; losses:number;
+  draws:number; current:number; longest:number};
+export type MomentReference = {kind:'rivalry'; opponent:string; game:string} | {kind:'match'; result_id:string} | {kind:'discovery'; species:string} | {kind:'skill'; skill:string; level:number};
+export type Achievement = RivalryMoment | MatchMoment | (SpeciesArt & {kind:'discovery'; day:string}) |
+  {kind:'skill'; skill:string; level:number; icon:number; names:Record<string,string>; titles:Record<string,string>};
+export type Moment = CatchMoment | Achievement;
 type Hearts = {count:number; mine:boolean};
-export type Message = {id: string; at: number; text: string; user_id: string; catch?:CatchMoment; hearts?:Hearts};
+export type GameChoice = {game:string; name:string; version?:string};
+export type PlayChoices = {games:GameChoice[]; current:GameChoice|null};
+export type Reply = 'accepted'|'declined'|'pending';
+export type PlayInvite = {game:string; name:string; live:boolean; until:number; cancelled:boolean; answers:Record<string,Reply>};
+export type Message = {play?:PlayInvite; id: string; at: number; text: string; user_id: string; catch?:CatchMoment; moment?:Achievement; hearts?:Hearts};
 export type Participant = Pick<Person, 'id'|'name'|'handle'|'avatar'> & {pending: boolean};
 export type History = {
   id: string; membership: string; owner: boolean; title: string | null; muted: boolean; more: boolean;
-  members: Participant[]; messages: Message[]; reactions?:Record<string,Hearts>;
+  members: Participant[]; messages: Message[]; reactions?:Record<string,Hearts>; plays?:Record<string,PlayInvite>;
 };
-export type Command = {action: 'direct'|'create'|'accept'|'leave'|'invite'|'remove'|'mute'|'block'|'send'|'read'|'report'|'preview_catch'|'share_catch'|'heart';
+export type Command = {action: 'direct'|'create'|'accept'|'leave'|'invite'|'remove'|'mute'|'block'|'send'|'read'|'report'|'preview_catch'|'share_catch'|'preview_moment'|'share_moment'|'heart'|'invite_game'|'answer_game'|'open_game'|'cancel_game';
+  membership?:string; game?:string; version?:string; reply?:Exclude<Reply,'pending'>;
+  reference?:MomentReference;
   catch_id?: string; liked?:boolean;
   thread?: string; id?: string; ids?: string[]; title?: string; nonce?: string; text?: string; message?: string; muted?: boolean};
 export type ChatApi = {
+  games: (signal:AbortSignal) => Promise<PlayChoices>;
   history: (thread: string, cursor?: {before?: string; after?: string; moments?:string}) => Promise<History>;
-  update: (cmd: Command, demoCatch?:CatchMoment) => Promise<{thread?: string; message?: Message; catch?:CatchMoment}>;
+  update: (cmd: Command, demo?:Moment) => Promise<{id?:string; game?:string; code?:string; thread?: string; message?: Message; catch?:CatchMoment; moment?:Achievement}>;
 };
 export function notifications(chats: Thread[] = []) {
   return chats.reduce((n, row) => n + (row.pending ? 1 : row.muted ? 0 : row.unread), 0);

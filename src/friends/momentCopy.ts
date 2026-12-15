@@ -1,5 +1,12 @@
 // Shared from notsospace.com-web/src/friends via scripts/sync-friends.mjs.
 const en={
+  champion:'Tournament winner',record:'Personal best',fastest:'Fastest time',before:'Previous',
+  shareMatch:'Share result',matchTitle:'Match result',win:'Victory',tie:'Draw',loss:'Defeat',
+  score:'Score',place:'Place',players:'Players',streak:'Win streak',
+  shareDiscovery:'Share discovery',shareSkill:'Share milestone',skillTitle:'Skill milestone',dexTitle:'Fishdex entry',
+  first:'New to Fishdex',discovery:'Rare discovery',discovered:'First caught',pattern:'Rare pattern',level:'Level',
+  badge:'Badge earned',like:'Like moment',skill:'Skill',rarity:'Rarity',master:'Mastery',
+  check:'Checking progress…',unavailable:'Couldn’t verify this moment.',sendFailed:'Couldn’t send this moment.',
   share:'Share catch', details:'Catch details', best:'Personal best', length:'Est. length', weight:'Weight',
   send:'Send', sent:'Sent to', to:'To', choose:'Choose a recipient', loading:'Checking catch…',
   error:'Couldn’t load this catch.', failed:'Couldn’t send this catch.', none:'No matches', done:'Done',
@@ -9,6 +16,13 @@ const en={
   normal:'Normal',pearl:'Pearl',golden:'Golden',abyssal:'Abyssal',stormcharged:'Stormcharged',prismatic:'Prismatic',blighted:'Blighted',
 };
 const es:typeof en={
+  champion:'Victoria en torneo',record:'Récord personal',fastest:'Mejor tiempo',before:'Anterior',
+  shareMatch:'Compartir resultado',matchTitle:'Resultado de partida',win:'Victoria',tie:'Empate',loss:'Derrota',
+  score:'Puntos',place:'Puesto',players:'Jugadores',streak:'Racha de victorias',
+  shareDiscovery:'Compartir hallazgo',shareSkill:'Compartir hito',skillTitle:'Hito de habilidad',dexTitle:'Entrada de Fishdex',
+  first:'Nuevo en Fishdex',discovery:'Descubrimiento raro',discovered:'Primera captura',pattern:'Patrón raro',level:'Nivel',
+  badge:'Insignia obtenida',like:'Me gusta el momento',skill:'Habilidad',rarity:'Rareza',master:'Maestría',
+  check:'Verificando progreso…',unavailable:'No se pudo verificar el momento.',sendFailed:'No se pudo enviar el momento.',
   share:'Compartir captura', details:'Detalles de la captura', best:'Récord personal', length:'Long. estimada', weight:'Peso',
   send:'Enviar', sent:'Enviado a', to:'Para', choose:'Elige a quién enviar', loading:'Verificando captura…',
   error:'No se pudo cargar la captura.', failed:'No se pudo enviar la captura.', none:'Sin resultados', done:'Listo',
@@ -18,6 +32,13 @@ const es:typeof en={
   normal:'Normal',pearl:'Perla',golden:'Dorada',abyssal:'Abisal',stormcharged:'Eléctrica',prismatic:'Prismática',blighted:'Corrupta',
 };
 const pt:typeof en={
+  champion:'Vitória em torneio',record:'Recorde pessoal',fastest:'Melhor tempo',before:'Anterior',
+  shareMatch:'Compartilhar resultado',matchTitle:'Resultado da partida',win:'Vitória',tie:'Empate',loss:'Derrota',
+  score:'Pontos',place:'Posição',players:'Jogadores',streak:'Vitórias seguidas',
+  shareDiscovery:'Compartilhar descoberta',shareSkill:'Compartilhar marco',skillTitle:'Marco de habilidade',dexTitle:'Registro do Fishdex',
+  first:'Novo no Fishdex',discovery:'Descoberta rara',discovered:'Primeira captura',pattern:'Padrão raro',level:'Nível',
+  badge:'Insígnia obtida',like:'Curtir momento',skill:'Habilidade',rarity:'Raridade',master:'Maestria',
+  check:'Verificando progresso…',unavailable:'Falha ao verificar o momento.',sendFailed:'Falha ao enviar o momento.',
   share:'Compartilhar captura', details:'Detalhes da captura', best:'Recorde pessoal', length:'Comp. estimado', weight:'Peso',
   send:'Enviar', sent:'Enviado para', to:'Para', choose:'Escolha o destino', loading:'Verificando captura…',
   error:'Falha ao carregar a captura.', failed:'Falha ao enviar a captura.', none:'Sem resultados', done:'Pronto',

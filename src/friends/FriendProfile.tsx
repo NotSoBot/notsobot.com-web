@@ -1,8 +1,11 @@
 // Shared from notsospace.com-web/src/friends via scripts/sync-friends.mjs.
+import {Swords} from 'lucide-react';
+import {Rivalry} from './Rivalry';
+import {socialCopy} from './socialCopy';
 import {createContext, useContext, useEffect, useId, useState, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import {
-  ArrowLeft, ArrowUpRight, Ban, Check, ChevronRight, Crown, Dices, Fish, Flag, Flame, GalleryHorizontalEnd,
+  ArrowLeft, ArrowUpRight, Ban, Bell, Star, Check, ChevronRight, Crown, Dices, Fish, Flag, Flame, GalleryHorizontalEnd,
   Gamepad2, LockKeyhole, MessageCircle, MoreHorizontal, Orbit, Send, ShieldCheck, Trophy, UserRoundMinus, X,
 } from 'lucide-react';
 import {Avatar, friendAction, gameName, gameUrl, JoinRequestButtons, ShareLink, SocialDialog, type AskAction, type Person, type Social} from './Friends';
@@ -78,8 +81,12 @@ function Profile({s,person:p,message,close}:Props) {
   const {t,language}=s;
   const copy=profileCopy(language), chat=chatCopy(language);
   const titleId=useId();
+  const [rivalry,compare]=useState(false);
   const [page,setPage]=useState<Page>('card');
   const [reason,setReason]=useState('profile');
+  const [favorite,setFavorite]=useState(!!p.favorite);
+  const [notify,setNotify]=useState(!!p.notify);
+  const [nickname,setNickname]=useState(p.nickname??'');
   const [note,setNote]=useState('');
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
@@ -96,13 +103,15 @@ function Profile({s,person:p,message,close}:Props) {
   const heading={card:copy.title,options:t.more,remove:t.remove,block:chat.block,report_profile:copy.report,
     mutual:copy.mutual,join:t.join}[page];
   function go(next:Page) {setError('');setPage(next);}
-  async function run(action:AskAction|'remove'|'block'|'report_profile'|'join'|'play'|'withdraw'|'invite') {
+  async function run(action:AskAction|'preferences'|'remove'|'block'|'report_profile'|'join'|'play'|'withdraw'|'invite') {
     if (busy) return;
     setBusy(true);setError('');
     try {
-      const fields=action==='report_profile'?{id:p.id,reason,details:note.trim()}:
+      const fields=action==='preferences'?{id:p.id,favorite,notify,nickname:nickname.trim()}:
+        action==='report_profile'?{id:p.id,reason,details:note.trim()}:
         action==='remove'||action==='block'?{id:p.id}:friendAction(p,action);
       const response=await s.act(action,fields);
+      if (action==='preferences') go('card');
       if (action==='block'||action==='remove') close();
       if (action==='report_profile') {setReported(true);setNote('');go('options');}
       if (action==='play'||action==='join') {
@@ -120,7 +129,9 @@ function Profile({s,person:p,message,close}:Props) {
   const isReport=page==='report_profile';
   const confirming=isReport || page==='remove' || page==='block';
   const back=()=>go(confirming?'options':'card');
-  const more=()=>go('options');
+  const more=()=>{
+    setFavorite(!!p.favorite);setNotify(!!p.notify);setNickname(p.nickname??'');go('options');
+  };
   return <SocialDialog close={close} titleId={titleId} className="nsf-profile-dialog">
     <section className="nsf nsf-profile" data-modal="true" data-app={s.app}>
       <div className="nsf-profile-bar">
@@ -133,7 +144,8 @@ function Profile({s,person:p,message,close}:Props) {
       <div className="nsf-identity">
         <Avatar person={{...p,online:!!p.online}}/>
         <div>
-          <h3 title={p.name} dir="auto">{p.name}</h3>
+          <h3 title={p.name} dir="auto">{p.favorite&&<Star className="nsf-star" size={16} aria-label={copy.favorite}/>}{p.name}</h3>
+          {p.nickname&&<small dir="auto">{p.nickname}</small>}
           {p.handle && p.profile!==null && result?.profile!==null && <small>@{p.handle}</small>}
           <p data-status={p.online?p.status??'online':'offline'}><strong>{friendStatus(s,p)}</strong>
             {activity&&p.profile!==null&&<span>{p.game && (p.game==='fishing'?<Fish size={16}/>:<Gamepad2 size={16}/>)}{activity}</span>}
@@ -161,6 +173,10 @@ function Profile({s,person:p,message,close}:Props) {
           <div className="nsf-profile-empty"><p>{copy.error}</p><button type="button" className="nsf-action" onClick={retry}>{t.retry}</button></div>:
           !profile?<div className="nsf-profile-empty"><LockKeyhole size={26}/><p>{copy.private}</p></div>:
           <>
+            <button type="button" className="nsf-action nsf-rivalry-open" aria-haspopup="dialog" onClick={()=>compare(true)}>
+              <Swords size={18}/>{socialCopy(language).rivalry}<ChevronRight size={18}/>
+            </button>
+            {rivalry&&<Rivalry s={s} person={p} close={()=>compare(false)}/>}
             <h4>{copy.badges}</h4>
             {result.badges.length?<ul className="nsf-awards">{result.badges.map(id=><Award key={id} id={id} language={language}/>)}</ul>:<p>{copy.empty}</p>}
             <h4>{copy.mutual} <b>{mutual.length}</b></h4>
@@ -172,6 +188,14 @@ function Profile({s,person:p,message,close}:Props) {
           </>)}
         {page==='mutual' && <ul className="nsf-mutual-list">{mutual.map(f=><li key={f.id}>
           <FriendAvatar person={f}/><strong>{f.name}</strong></li>)}</ul>}
+        {page==='options' && <div className="nsf-private">
+          <label><Star size={18} className={favorite?'nsf-star':''}/>{copy.favorite}
+            <input type="checkbox" checked={favorite} onChange={e=>setFavorite(e.target.checked)}/></label>
+          <label><Bell size={18}/>{copy.notify}
+            <input type="checkbox" checked={notify} onChange={e=>setNotify(e.target.checked)}/></label>
+          <label>{copy.nickname}<input type="text" dir="auto" maxLength={32} placeholder={p.name}
+            value={nickname} onChange={e=>setNickname(e.target.value)}/></label>
+        </div>}
         {page==='options' && <div className="nsf-profile-options">
           <button type="button" onClick={()=>go('remove')}><UserRoundMinus size={19}/>{t.remove}<ChevronRight size={17}/></button>
           <button type="button" onClick={()=>go('block')}><Ban size={19}/>{chat.block}<ChevronRight size={17}/></button>
@@ -196,6 +220,10 @@ function Profile({s,person:p,message,close}:Props) {
           {copy.full}<ArrowUpRight size={17}/></ShareLink></div>}
       {page==='join'&&launch?.url&&<div className="nsf-profile-foot">
         <ShareLink s={s} url={launch.url}>{t.open}<ArrowUpRight size={18}/></ShareLink></div>}
+      {page==='options'&&<div className="nsf-profile-foot">
+        <button type="button" className="nsf-action" onClick={back}>{t.cancel}</button>
+        <button type="button" className="nsf-action primary" disabled={busy} onClick={()=>void run('preferences')}>{copy.save}</button>
+      </div>}
       {confirming&&<div className="nsf-profile-foot">
         <button type="button" className="nsf-action" onClick={back}>{t.cancel}</button>
         <button type="button" className={'nsf-action '+(isReport?'primary':'danger')} data-action={page}

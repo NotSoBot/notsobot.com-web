@@ -1,0 +1,47 @@
+// Shared from notsospace.com-web/src/friends.
+const en = {
+  rivalry:'Rivalry', record:'Head-to-head', compare:'Compare games', recent:'Recent matches', current:'Current streak',
+  best:'Best streak', you:'You', win:'Win', loss:'Loss', tie:'Draw', draws:'Draws', wins:'Wins', losses:'Losses',
+  empty:'Play a one-on-one game together to start your record.', private:'This record is unavailable.',
+  share:'Share record', challenge:'Challenge again', score:'Your score',
+  visible:'Show me in Recent Players', encounters:'Encounters', dismiss:'Dismiss for 7 days', report:'Report player',
+  find:'Find group', title:'Looking for group', post:'List my group', publish:'Publish listing', end:'Close listing',
+  mine:'Your listing', activity:'Activity', spots:'Open seats', casual:'Casual', collect:'Collecting', charter:'Charters',
+  learn:'Learning', competitive:'Competitive', pending:'Requested', approved:'Approved', declined:'Declined',
+  handoff:'After joining the server, reopen Find group to get your crew invite.',
+  crew:'Get crew invite', crewSent:'Accept the crew invite in NotSoFish.', none:'No open groups right now.',
+  hint:'Host a global game or lead a fishing crew to list open seats.', requests:'Requests',
+  note:'Players can see your name, game and activity for 15 minutes. You approve each request.',
+  unavailable:'This group may have changed. Check the listing and try again.', remaining:'Time left',
+};
+const es: typeof en = {
+  rivalry:'Rivalidad', record:'Cara a cara', compare:'Comparar juegos', recent:'Partidas recientes', current:'Racha actual',
+  best:'Mejor racha', you:'Tú', win:'Victoria', loss:'Derrota', tie:'Empate', draws:'Empates', wins:'Victorias', losses:'Derrotas',
+  empty:'Jueguen una partida uno contra uno para empezar.', private:'El historial no está disponible.',
+  share:'Compartir', challenge:'Retar de nuevo', score:'Tu puntaje',
+  visible:'Mostrarme en Jugadores recientes', encounters:'Encuentros', dismiss:'Ocultar 7 días', report:'Reportar jugador',
+  find:'Buscar grupo', title:'Buscar grupo', post:'Anunciar mi grupo', publish:'Publicar anuncio', end:'Cerrar anuncio',
+  mine:'Tu anuncio', activity:'Actividad', spots:'Plazas libres', casual:'Casual', collect:'Colección', charter:'Excursiones',
+  learn:'Aprendizaje', competitive:'Competitiva', pending:'Solicitado', approved:'Aprobado', declined:'Rechazado',
+  handoff:'Tras entrar en el servidor, vuelve a Buscar grupo para pedir la invitación a la tripulación.',
+  crew:'Pedir invitación', crewSent:'Acepta la invitación a la tripulación en NotSoFish.', none:'No hay grupos abiertos.',
+  hint:'Crea una sala global o lidera una tripulación para ofrecer plazas.', requests:'Solicitudes',
+  note:'Tu nombre, juego y actividad se verán durante 15 minutos. Tú apruebas cada solicitud.',
+  unavailable:'El grupo puede haber cambiado. Revisa el anuncio e inténtalo de nuevo.', remaining:'Tiempo restante',
+};
+const pt: typeof en = {
+  rivalry:'Rivalidade', record:'Confronto direto', compare:'Comparar jogos', recent:'Partidas recentes', current:'Série atual',
+  best:'Melhor série', you:'Você', win:'Vitória', loss:'Derrota', tie:'Empate', draws:'Empates', wins:'Vitórias', losses:'Derrotas',
+  empty:'Joguem uma partida um contra um para começar.', private:'Este histórico não está disponível.',
+  share:'Compartilhar', challenge:'Desafiar de novo', score:'Sua pontuação',
+  visible:'Mostrar meu nome em Jogadores recentes', encounters:'Encontros', dismiss:'Ocultar por 7 dias', report:'Denunciar jogador',
+  find:'Achar grupo', title:'Procurar grupo', post:'Anunciar grupo', publish:'Publicar anúncio', end:'Fechar anúncio',
+  mine:'Seu anúncio', activity:'Atividade', spots:'Vagas', casual:'Casual', collect:'Coleção', charter:'Excursões',
+  learn:'Aprendizado', competitive:'Competitiva', pending:'Solicitado', approved:'Aprovado', declined:'Recusado',
+  handoff:'Após entrar no servidor, volte a Achar grupo para pedir o convite da tripulação.',
+  crew:'Pedir convite', crewSent:'Aceite o convite da tripulação no NotSoFish.', none:'Nenhum grupo aberto agora.',
+  hint:'Crie uma sala global ou lidere uma tripulação para anunciar vagas.', requests:'Pedidos',
+  note:'Seu nome, jogo e atividade ficam visíveis por 15 minutos. Você aprova cada pedido.',
+  unavailable:'O grupo pode ter mudado. Confira o anúncio e tente de novo.', remaining:'Tempo restante',
+};
+export const socialCopy=(language:string)=>language==='es'?es:language==='pt'?pt:en;

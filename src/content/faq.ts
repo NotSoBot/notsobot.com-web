@@ -58,8 +58,8 @@ export const FAQ_QUESTIONS: Array<FaqQuestion> = [
   {
     id: 'telegram-commands',
     section: 'start',
-    question: 'Which commands can I use for Telegram rooms and communities?',
-    answer: 'Use `/rooms` to browse game rooms or join an invite, and `/tag list` to list group tags or your personal tags in a private chat. Use `/merge` in a group to open the dashboard. The Telegram group owner sends the request and the Discord community owner reviews it.\n\nRun a saved tag with `/tag show hello Alice` or list tags with `/taglist`. Reply to a photo or video with `/caption Hello`, `/invert` or `/convert webp`. Without an attachment or reply, the bot looks for compatible media in the same topic from the last 15 minutes.',
+    question: 'Which Telegram commands can I use?',
+    answer: 'Use `/rooms` to browse game rooms or join an invite, and `/tag list` to list group tags or your personal tags in a private chat. Use `/merge` in a group to open the dashboard. The Telegram group owner sends the request and the Discord community owner reviews it.\n\nRun a saved tag with `/tag show hello Alice` or list tags with `/taglist`. Reply to a photo or video with `/caption Hello`, `/invert` or `/convert webp`.\n\nUse `/image` or `/youtube` to search. Choose **Select** to reuse a result or **Download** to get the file. Translate text or a reply with `/translate --to es`. Choose media with `/select` or remove your choice with `/select clear`. With no explicit input or reply, the bot checks your selection first, then compatible media from the last 15 minutes in this topic.',
   },
   {
     id: 'not-responding',

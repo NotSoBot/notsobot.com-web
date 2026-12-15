@@ -12,19 +12,19 @@ const en = {
   settings:'Friends settings', heading:'Notifications', quiet:'Do Not Disturb',
   hint:'Silence sounds and pop-ups on all sites. Badges stay on. Friends see Do Not Disturb unless you’re invisible.',
   sound:'Sound', volume:'Volume', preview:'Preview sound', chime:'Chime', drop:'Droplet', bell:'Bell', off:'Off',
-  message:'New message', group:'New group invitation', request:'New friend request', invite:'New game invitation', ask:'New request to join your game',
+  finder:'Group request update', online:'is online', message:'New message', group:'New group invitation', request:'New friend request', invite:'New game invitation', ask:'New request to join your game',
 };
 const es: typeof en = {
   settings:'Ajustes de amigos', heading:'Notificaciones', quiet:'No molestar',
   hint:'Silencia sonidos y avisos en todos los sitios. Los contadores siguen visibles. Tus amigos ven No molestar salvo en modo invisible.',
   sound:'Sonido', volume:'Volumen', preview:'Probar sonido', chime:'Timbre', drop:'Gota', bell:'Campana', off:'Desactivado',
-  message:'Nuevo mensaje', group:'Invitación a un grupo', request:'Solicitud de amistad', invite:'Invitación a jugar', ask:'Solicitud para entrar a tu partida',
+  finder:'Novedades de tu grupo', online:'está en línea', message:'Nuevo mensaje', group:'Invitación a un grupo', request:'Solicitud de amistad', invite:'Invitación a jugar', ask:'Solicitud para entrar a tu partida',
 };
 const pt: typeof en = {
   settings:'Configurações de amigos', heading:'Notificações', quiet:'Não perturbe',
   hint:'Silencia sons e avisos em todos os sites. Os contadores continuam visíveis. Seus amigos veem Não perturbe, exceto no modo invisível.',
   sound:'Som', volume:'Volume', preview:'Testar som', chime:'Sino suave', drop:'Gota', bell:'Campainha', off:'Desligado',
-  message:'Nova mensagem', group:'Convite para grupo', request:'Pedido de amizade', invite:'Convite para jogar', ask:'Pedido para entrar no seu jogo',
+  finder:'Atualização de grupo', online:'está online', message:'Nova mensagem', group:'Convite para grupo', request:'Pedido de amizade', invite:'Convite para jogar', ask:'Pedido para entrar no seu jogo',
 };
 export const notificationCopy = (lang: string) => lang==='es' ? es : lang==='pt' ? pt : en;
 
@@ -53,11 +53,17 @@ export function playTone(sound: Tone, volume: number) {
   });
 }
 
-type Kind = 'ask'|'invite'|'group'|'request'|'message';
-type Notice = {key:string; kind:Kind; thread?:string};
+type Kind = 'finder'|'online'|'ask'|'invite'|'group'|'request'|'message';
+type Notice = {key:string; kind:Kind; name?:string; peer?:string; thread?:string};
 export function notices(data: Snapshot) {
   const list: Notice[] = [];
+  for (const item of data.groups??[]) {
+    if (item.until>Date.now()) list.push({key:item.key,kind:'finder'});
+  }
   for (const p of data.people) {
+    if (p.state==='friend' && p.online && p.notify && p.arrival) {
+      list.push({key:p.arrival,kind:'online',peer:p.id,name:p.nickname||p.name});
+    }
     if (p.state==='incoming' && p.request_id) list.push({key:'request-'+p.request_id, kind:'request'});
     if (p.join_request && !p.join_request.sent && p.join_request.until>Date.now()) {
       list.push({key:'ask-'+p.join_request.id,kind:'ask'});
@@ -161,6 +167,7 @@ export function useNotifications(request: Request, account: string | null | unde
     };
   },[request,account,dismiss]);
   useEffect(()=>{
+    const previousData=current.current;
     current.current=data;
     const previous=last.current;
     const items=data?notices(data):[];
@@ -176,6 +183,11 @@ export function useNotifications(request: Request, account: string | null | unde
     }
     for (const item of items) {
       if (previous.has(item.key) || reading(item)) continue;
+      if (item.kind==='online') {
+        // A presence heartbeat can resume while a gateway still shows the player in game.
+        const before=previousData?.people.find(p=>p.id===item.peer);
+        if (!before?.notify || before.online) continue;
+      }
       pending.current.set(item.key,item);
     }
     queueAlert.current();
@@ -194,7 +206,7 @@ export function Alert({notice, language, open, dismiss, close}: {notice:Notice; 
   const Icon=chat?MessagesSquare:UsersRound;
   return <div role="status" className="nsf-alert">
     <button type="button" onClick={open}>
-      <Icon size={19} aria-hidden/>{notificationCopy(language)[notice.kind]}
+      <Icon size={19} aria-hidden/>{notice.name&&<bdi>{notice.name}</bdi>}{notificationCopy(language)[notice.kind]}
     </button>
     <button type="button" onClick={dismiss} aria-label={close}><X size={18} aria-hidden/></button>
   </div>;

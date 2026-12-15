@@ -1,29 +1,33 @@
 // Shared from notsospace.com-web/src/friends via scripts/sync-friends.mjs.
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, createContext, type ReactNode } from 'react';
-import { ArrowLeft, ArrowUpRight, Check, Copy, Fish, Gamepad2, MessageCircle, MessagesSquare, MoreHorizontal, Search, Send, Settings2, UserRoundPlus, UsersRound, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Check, Copy, Fish, Gamepad2, History, MessageCircle, MessagesSquare, MoreHorizontal, Search, Send, Star, Settings2, UserRoundPlus, UsersRound, X } from 'lucide-react';
 import { labels, products, type Labels } from './copy';
 import {chatCopy, notifications, type Thread, type ChatApi} from './chat';
 import {Messages} from './Messages';
 import {friendStatus, IDLE_SECONDS, PresencePicker, trackPresence, type PresenceSettings, type Status} from './presence';
 import {Alert, defaults, NotificationSettings, notificationCopy, useNotifications, watchChanges, type Preferences} from './notifications';
 import './friends.css';
+import './social.css';
+import {GroupFinder} from './GroupFinder';
+import {RecentOptions} from './SocialPanel';
+import {socialCopy} from './socialCopy';
 import {FriendAvatar, ProfileProvider} from './FriendProfile';
 
 type App = keyof typeof products;
-type Destination = {messages: boolean; thread?: string; initialTab?: Tab};
+type Destination = {messages: boolean; thread?: string; initialTab?: Tab; initialGroups?:boolean};
 export type Request = <T>(path: string, options?: {method?: 'POST'; body?: unknown; signal?: AbortSignal; timeout?: number}) => Promise<T>;
-type Settings = Preferences & PresenceSettings & {visible: boolean; joinable: boolean; join_requests: boolean; requests: boolean; discord_match: boolean};
+type Settings = Preferences & PresenceSettings & {visible: boolean; joinable: boolean; join_requests: boolean; requests: boolean; recent_visible?:boolean; discord_match: boolean};
 export type Target = {game: string; version: string; players: number; seats: number};
-type Identity = {id: string; name: string; avatar?: string; handle?: string | null};
+export type Identity = {id: string; name: string; avatar?: string; handle?: string | null};
 export type Person = Identity & {
-  profile?: string | null;
+  profile?: string | null; favorite?: boolean; nickname?: string; notify?: boolean; arrival?: string;
   status?: Exclude<Status,'invisible'>; custom_status?: string;
   request_id?: string; state: 'incoming' | 'outgoing' | 'friend'; online?: boolean; app?: App; game?: string;
   ask?: Pick<Target,'game'|'version'>;
   join_request?: {game:string;id:string;sent:boolean;until:number};
   join?: Target; invite?: Target; offer?: Target & {id: string; sent: boolean; until: number};
 };
-export type Snapshot = {auto_idle?: boolean; cursor?: string; chats?: Thread[]; me: string; profile: string | null; settings: Settings; people: Person[]};
+export type Snapshot = {groups?:{key:string;until:number}[]; auto_idle?: boolean; cursor?: string; chats?: Thread[]; me: string; profile: string | null; settings: Settings; people: Person[]};
 type Host = {app: App; request: Request; language: string; mock?: boolean; openExternal?: (url: string)=>void;
   discord?: () => Promise<string[]>};
 type Result = {code?: string; game?: string};
@@ -89,11 +93,11 @@ export function FriendsProvider({children, account, ...host}: Host & {children: 
   // Hide expired actions even if a tab missed the next refresh or an update signal.
   useEffect(()=>{
     if (!data) return;
-    const deadline=data.people.reduce((at,p)=>Math.min(at,p.join_request?.until??Infinity,p.offer?.until??Infinity),Infinity);
+    const deadline=data.people.reduce((at,p)=>Math.min(at,p.join_request?.until??Infinity,p.offer?.until??Infinity),Math.min(Infinity,...(data.groups??[]).map(g=>g.until)));
     if (!Number.isFinite(deadline)) return;
     const timer=window.setTimeout(()=>{
       const now=Date.now();
-      setData(current=>current && {...current,people:current.people.map(p=>{
+      setData(current=>current && {...current,groups:current.groups?.filter(g=>g.until>now),people:current.people.map(p=>{
         if (!p.join_request && !p.offer) return p;
         return {...p,join_request:p.join_request && p.join_request.until>now?p.join_request:undefined,
           offer:p.offer && p.offer.until>now?p.offer:undefined};
@@ -108,16 +112,18 @@ export function FriendsProvider({children, account, ...host}: Host & {children: 
       const local = () => api ??= import('./mock').then(({demoChat}) =>
         demoChat(app, apply => setData(previous => previous && apply(previous))));
       return {
+        games: async signal => (await local()).games(signal),
         history: async (id, cursor) => (await local()).history(id, cursor),
-        update: async (command, demoCatch) => (await local()).update(command, demoCatch),
+        update: async (command, demo) => (await local()).update(command, demo),
       };
     }
     return {
+      games: signal => request(base+'/play', {signal}),
       history: (id, cursor = {}) => {
         const query = new URLSearchParams(cursor).toString();
         return request(base+'/chat/'+encodeURIComponent(id)+(query?'?'+query:''));
       },
-      update: command => request(base+'/chat', {method:'POST', body:command}),
+      update: command => request(base+(command.action==='invite_game'?'/play':'/chat'), {method:'POST', body:command}),
     };
   }, [app, account, mock, request]);
 
@@ -142,14 +148,14 @@ export function FriendsProvider({children, account, ...host}: Host & {children: 
     {account && notice && !open && !data?.settings.dnd && <Alert notice={notice} language={language}
       dismiss={dismiss} close={labels(language).close} open={()=>show(notice.thread
         ? {messages:true, thread:notice.thread}
-        : {messages:false, initialTab:notice.kind==='request'?'requests':'invites'})}/>}
+        : notice.kind==='finder'?{messages:false,initialGroups:true}: {messages:false, initialTab:notice.kind==='online'?'online':notice.kind==='request'?'requests':'invites'})}/>}
     {account && open && <FriendsDialog {...open} close={()=>setOpen(false)}/>}
   </Context.Provider>;
 }
 
 function requestsAndInvites(data?: Snapshot) {
-  return data?.people.filter(p=>p.state==='incoming'||(p.offer&&!p.offer.sent&&p.offer.until>Date.now())||
-    (p.join_request&&!p.join_request.sent&&p.join_request.until>Date.now())).length ?? 0;
+  return (data?.groups?.length??0) + (data?.people.filter(p=>p.state==='incoming'||(p.offer&&!p.offer.sent&&p.offer.until>Date.now())||
+    (p.join_request&&!p.join_request.sent&&p.join_request.until>Date.now())).length ?? 0);
 }
 
 export function FriendsButton({messages=false, separate=false}:{messages?:boolean; separate?:boolean}) {
@@ -252,13 +258,99 @@ export function Avatar({person:p}: {person:Identity & Pick<Person,'online'|'stat
   </span>;
 }
 
-export function FriendsView({close,messages=false,thread,initialTab='all'}:Partial<Destination> & {close?:()=>void}) {
+type RecentPlayer = Identity & {app:'fish'|'games'; game:string; days_ago:number; encounters:number};
+
+function RecentPlayers({s,query}:{s:Social;query:string}) {
+  const {t,mock,request,data,language}=s;
+  const social=socialCopy(language);
+  const [options,setOptions]=useState<RecentPlayer>();
+  const [hidden,hide]=useState<string[]>([]);
+  const [players,setPlayers]=useState<readonly RecentPlayer[]>();
+  const [failed,setFailed]=useState(false);
+  const [attempt,retry]=useState(0);
+  const [sending,setSending]=useState('');
+  const [sent,setSent]=useState<string[]>([]);
+  const [error,setError]=useState('');
+  useEffect(()=>{
+    const controller=new AbortController();
+    const {signal}=controller;
+    async function load() {
+      setFailed(false);
+      try {
+        const rows=mock?(await import('./mock')).recentPlayers:
+          (await request<{players:RecentPlayer[]}>(base+'/recent',{signal})).players;
+        if (!signal.aborted) setPlayers(rows);
+      } catch {
+        if (!signal.aborted) setFailed(true);
+      }
+    }
+    void load();
+    return ()=>controller.abort();
+  },[mock,request,attempt]);
+
+  async function add(id:string) {
+    if (sending) return;
+    setError('');
+    setSending(id);
+    try {
+      await s.act('request',{identifier:id});
+      setSent(ids=>[...ids,id]);
+    } catch {
+      setError(id);
+      s.refresh();
+    } finally {setSending('');}
+  }
+
+  if (failed) return <div className="nsf-empty" role="alert">{t.recentError}
+    <button type="button" className="nsf-action" onClick={()=>retry(n=>n+1)}>{t.retry}</button></div>;
+  if (!players) return <p className="nsf-empty" role="status">{t.loading}</p>;
+  const needle=query.trim().toLowerCase();
+  const days=new Intl.RelativeTimeFormat(language,{numeric:'always'});
+  const rows=players.filter(p=>{
+    if (hidden.includes(p.id)||data?.people.some(person=>person.id===p.id && person.state!=='outgoing')) return false;
+    return [p.name, '@'+(p.handle??''), p.game, products[p.app]].join(' ').toLowerCase().includes(needle);
+  });
+  return <div className="nsf-recent">
+    {options&&<RecentOptions s={s} person={options} hide={()=>hide(list=>[...list,options.id])} close={()=>setOptions(undefined)}/>}
+    <div className="nsf-recent-title"><h3>{t.recentPlayers}</h3><small>{t.week}</small></div>
+    {rows.length?<ul>{rows.map(p=>{
+      const pending=sent.includes(p.id)||data?.people.some(person=>person.id===p.id && person.state==='outgoing');
+      return <li className="nsf-person" key={p.id}>
+        <Avatar person={p}/>
+        <div className="nsf-who">
+          <div className="nsf-recent-name">
+            <strong>{p.name}</strong>
+            {p.handle&&<span>@{p.handle}</span>}
+          </div>
+          <small>{p.app==='fish'?<Fish size={16} aria-hidden/>:<Gamepad2 size={16} aria-label="NotSoGames"/>}
+            <span>{p.game}<span className="nsf-age">{p.days_ago?days.format(-p.days_ago,'day'):t.today} · <span
+              className="nsf-times" title={social.encounters} aria-label={social.encounters+' '+p.encounters}>×{p.encounters}</span>
+            </span></span>
+          </small>
+        </div>
+        <div className="nsf-recent-actions"><button type="button" className="nsf-action" aria-label={(pending?t.pending:t.send)+' · '+p.name}
+          aria-busy={sending===p.id} disabled={!!sending||pending} data-sent={pending} onClick={()=>void add(p.id)}>
+          {pending?<Check size={17}/>:<UserRoundPlus size={17}/>}
+          <span aria-live="polite">{pending?t.requestSent:t.addPlayer}</span>
+        </button>
+        <button type="button" className="nsf-icon" disabled={pending||!!sending} aria-label={t.more+' · '+p.name}
+          onClick={()=>setOptions(p)}><MoreHorizontal size={20}/></button></div>
+        {error===p.id&&<p role="alert">{t.failed}</p>}
+      </li>;
+    })}</ul>:<div className="nsf-empty"><History size={32}/>{needle?t.noPlayers:t.noRecent}</div>}
+  </div>;
+}
+
+export function FriendsView({close,messages=false,thread,initialGroups=false,initialTab='all'}:Partial<Destination> & {close?:()=>void}) {
   const s=useContext(Context)!;
   const {data,t}=s;
   const [conversation, setConversation] = useState<{peer?: string} | undefined>(messages?{}:undefined);
   const copy = chatCopy(s.language);
   const unread = notifications(data?.chats);
   const [tab,setTab]=useState<Tab>(initialTab);
+  const [finder,setFinder]=useState(initialGroups);
+  const [recent,setRecent]=useState(false);
+  const search=recent?t.searchPlayers:t.search;
   const [panel,setPanel]=useState<Panel>('list');
   const [query,setQuery]=useState('');
   const [identifier,setIdentifier]=useState('');
@@ -276,7 +368,7 @@ export function FriendsView({close,messages=false,thread,initialTab='all'}:Parti
     return ()=>window.clearTimeout(timer);
   },[feedback]);
   function show(next:Panel, nextTab=tab) {
-    setTab(nextTab);setPanel(next);setQuery('');setRemoving('');say('');setLaunch(undefined);
+    setRecent(false);setTab(nextTab);setPanel(next);setQuery('');setRemoving('');say('');setLaunch(undefined);
     if(list.current)list.current.scrollTop=0;
   }
   async function send(action:string,fields:Record<string,unknown>,person?:Person) {
@@ -309,10 +401,11 @@ export function FriendsView({close,messages=false,thread,initialTab='all'}:Parti
   }
   const people=data?.people??[];
   const suggestions=matches?.filter(p=>!people.some(person=>person.id===p.id));
-  const friends=people.filter(p=>p.state==='friend').sort((a,b)=>Number(!!b.online)-Number(!!a.online)||a.name.localeCompare(b.name));
+  const friends=people.filter(p=>p.state==='friend').sort((a,b)=>Number(!!b.favorite)-Number(!!a.favorite)||
+    Number(!!b.online)-Number(!!a.online)||(a.nickname||a.name).localeCompare(b.nickname||b.name));
   const groups={all:friends,online:friends.filter(p=>p.online),requests:people.filter(p=>p.state!=='friend'),
     invites:friends.filter(p=>(p.offer && p.offer.until>Date.now())||(p.join_request && p.join_request.until>Date.now()))};
-  const rows=groups[tab].filter(p=>(p.name+' @'+(p.handle??'')+' '+p.id).toLowerCase().includes(query.toLowerCase().trim()));
+  const rows=groups[tab].filter(p=>((p.nickname??'')+' '+p.name+' @'+(p.handle??'')+' '+p.id).toLowerCase().includes(query.toLowerCase().trim()));
   const empty={all:t.empty,online:t.emptyOnline,requests:t.emptyRequests,invites:t.emptyInvites};
   const profile=data?.profile?site+data.profile:null;
   const telegram=profile?'https://t.me/share/url?'+new URLSearchParams({url:profile,text:t.share}):'';
@@ -344,14 +437,15 @@ export function FriendsView({close,messages=false,thread,initialTab='all'}:Parti
           onClick={()=>void send('request',{identifier:p.id})}>{p.name} · {t.add}</button>)}</>}
     </>}
   </div>;
-  const options=([['visible',t.visible],['joinable',t.joinable],['join_requests',t.allowAsk],['requests',t.allow],['discord_match',t.match]] as const);
+  const options=([['visible',t.visible],['joinable',t.joinable],['join_requests',t.allowAsk],
+    ['requests',t.allow],['recent_visible',socialCopy(s.language).visible],['discord_match',t.match]] as const);
   const privacy=<div className="nsf-privacy">
     {data&&<NotificationSettings language={s.language} settings={{...defaults,...data.settings}} busy={busy}
       save={fields=>void send('settings',fields)}/>}
     <h3><Settings2 size={19}/>{t.settings}</h3>
     <p>{t.notice} {t.inviteOnly}</p>
     {data&&options.map(([key,name])=><label key={key}>
-      <input type="checkbox" checked={data.settings[key]} disabled={busy||((key==='joinable'||key==='join_requests')&&!data.settings.visible)}
+      <input type="checkbox" checked={data.settings[key]??true} disabled={busy||((key==='joinable'||key==='join_requests')&&!data.settings.visible)}
         onChange={e=>void send('settings',{[key]:e.target.checked})}/>{name}</label>)}
   </div>;
 
@@ -368,9 +462,10 @@ export function FriendsView({close,messages=false,thread,initialTab='all'}:Parti
     return <li key={p.id} className="nsf-person" data-ask={pending||p.ask?true:undefined}>
       {p.state==='friend'?<FriendAvatar person={p}/>:<Avatar person={p}/>}
       <Who className={'nsf-who'+(writable?' nsf-write':'')} {...(writable ? {
-        type:'button' as const, 'aria-label':[copy.message,p.name,summary??friendStatus(s,p,title),p.custom_status].filter(Boolean).join(' · '), onClick:()=>setConversation({peer:p.id}),
+        type:'button' as const, 'aria-label':[copy.message,p.nickname,p.name,summary??friendStatus(s,p,title),p.custom_status].filter(Boolean).join(' · '), onClick:()=>setConversation({peer:p.id}),
       } : {})}>
-        <span><strong>{p.name}</strong>{writable&&<MessageCircle size={15}/>}</span>
+        <span>{p.favorite&&<Star className="nsf-star" size={14}/>}<strong>{p.nickname||p.name}</strong>{writable&&<MessageCircle size={15}/>}</span>
+        {p.nickname&&<small dir="auto">{p.name}{p.handle?' · @'+p.handle:''}</small>}
         {p.state!=='friend'&&<small>{p.handle?'@'+p.handle:p.id}</small>}
         <small data-live={!!p.online} data-status={p.status} data-pending={!!pending&&tab==='invites'}>{pending&&tab==='invites'?<>{summary} · {Math.ceil((pending.until-Date.now())/60000)} {t.minute}</>:offer?<>{gameIcon(offer.game)}{gameName(offer.game)} · {offer.sent?t.sent:t.received} · {Math.ceil((offer.until-Date.now())/60000)} {t.minute}</>:
           p.state==='outgoing'?t.pending:p.state==='incoming'?t.incoming:!p.online?t.offline:
@@ -423,11 +518,21 @@ export function FriendsView({close,messages=false,thread,initialTab='all'}:Parti
       </div>:<>
         <div className="nsf-main">
           <PresencePicker s={s} data={data}>
-            <div className="nsf-tabs">{tabs.map(key=><button type="button" key={key} aria-pressed={tab===key}
+            <div className="nsf-tabs">{tabs.map(key=><button type="button" key={key} aria-pressed={!recent&&tab===key}
               onClick={()=>show('list',key)}>{t[key]}<b data-empty={!groups[key].length}>{groups[key].length || ''}</b></button>)}</div>
-            <label className="nsf-search"><Search size={17}/><input type="search" placeholder={t.search} aria-label={t.search}
-              value={query} onChange={event=>setQuery(event.target.value)}/></label>
-            {rows.length?<ul>{rows.map(renderRow)}</ul>:<div className="nsf-empty"><UsersRound size={36}/>{query?t.none:empty[tab]}</div>}
+            <div className="nsf-find">
+              <label className="nsf-search"><Search size={17}/><input type="search" placeholder={search} aria-label={search}
+                value={query} onChange={event=>setQuery(event.target.value)}/></label>
+              <button type="button" className="nsf-action" aria-label={t.recentPlayers} aria-pressed={recent}
+                onClick={()=>{show('list');setRecent(!recent);}}><History size={17}/>{t.recent}</button>
+              <button type="button" className="nsf-action nsf-groups-open" onClick={()=>setFinder(true)}>
+                <UsersRound size={17}/>{socialCopy(s.language).find}
+                {!!data.groups?.length&&<b className="nsf-badge">{data.groups.length}</b>}
+              </button>
+            </div>
+            {finder&&<GroupFinder s={s} close={()=>setFinder(false)}/>}
+            {recent?<RecentPlayers key={data.me} s={s} query={query}/>:
+              rows.length?<ul>{rows.map(renderRow)}</ul>:<div className="nsf-empty"><UsersRound size={36}/>{query?t.none:empty[tab]}</div>}
           </PresencePicker>
         </div>
         <aside className="nsf-side">

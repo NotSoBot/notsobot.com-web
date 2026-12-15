@@ -1,6 +1,6 @@
 // Shared from notsospace.com-web/src/friends via scripts/sync-friends.mjs.
 import {useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode} from 'react';
-import {ArrowLeft, ArrowDown, BellOff, Check, ChevronRight, Flag, MessageCircle, MessagesSquare,
+import {ArrowLeft, ArrowDown, BellOff, Check, ChevronRight, Flag, Gamepad2, MessageCircle, MessagesSquare,
   Search, Send, Settings2, UsersRound, X} from 'lucide-react';
 import {FriendAvatar, ProfileProvider} from './FriendProfile';
 import {Avatar, type Person, type Snapshot, type Social} from './Friends';
@@ -9,6 +9,7 @@ import {products} from './copy';
 import {friendStatus} from './presence';
 import {MomentMessage} from './CatchMoment';
 import './chat.css';
+import {InviteCard, PlayTogether, playText, type PlayPanel} from './PlayTogether';
 
 type Context = {s: Social; data: Snapshot; close?: () => void};
 type Props = Context & {peer?: string; thread?: string; back: () => void};
@@ -169,6 +170,8 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
   const t = chatCopy(s.language);
   const [thread, setThread] = useState(row?.id);
   const [view, setView] = useState<History>();
+  const [panel,setPanel]=useState<PlayPanel>();
+  const play=playText(s.language);
   const [busy, setBusy] = useState(false);
   const [details, setDetails] = useState(false);
   const [error, setError] = useState('');
@@ -187,7 +190,7 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
   const last = useRef('');
   const moments = useRef('');
   useLayoutEffect(()=>{
-    moments.current=view?.messages.filter(m=>m.catch).slice(-200).map(m=>m.id).join(',')??'';
+    moments.current=view?.messages.filter(m=>m.catch||m.moment||m.play).slice(-200).map(m=>m.id).join(',')??'';
   },[view]);
   const reading = useRef('');
   const membership = useRef('');
@@ -246,6 +249,7 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
           last.current=reading.current='';
           bottom.current=true;
           if (changed) {
+            setPanel(undefined);
             drafts.delete(thread!);
             write('');
             ask(undefined);
@@ -261,7 +265,8 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
           if (!old || changed || removed) return history;
           const now = Date.now();
           const kept = old.messages.filter(message=>now-message.at<30*86400_000)
-            .map(m=>history.reactions?.[m.id]?{...m,hearts:history.reactions[m.id]}:m);
+            .map(m=>history.plays?.[m.id]?{...m,play:history.plays[m.id]}:
+              history.reactions?.[m.id]?{...m,hearts:history.reactions[m.id]}:m);
           const ids = new Set(kept.map(message=>message.id));
           const lines = [...kept, ...history.messages.filter(message=>!ids.has(message.id))];
           const trim = bottom.current && lines.length>200;
@@ -367,6 +372,7 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
   }
   function bubble(m:Message, i:number, all:Message[]) {
     const own=m.user_id===data.me;
+    const card=m.catch??m.moment;
     const author=byId.get(m.user_id);
     const date=day(m.at,s.language,t);
     const divider=i===0||day(all[i-1].at,s.language,t)!==date;
@@ -374,9 +380,10 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
       {divider&&<div className="msg-date">{date}</div>}
       <div className="msg-line" data-self={own}>
         {!own && face(author??{id:m.user_id,name:t.former})}
-        <div className={m.catch?'msg-bubble msg-moment':'msg-bubble'}>
+        <div className={card||m.play?'msg-bubble msg-moment':'msg-bubble'}>
           {group&&!own&&<strong>{author?.name??t.former}</strong>}
-          {m.catch?<MomentMessage s={s} card={m.catch} hearts={m.hearts} own={own} sender={friends.get(m.user_id)}
+          {m.play?<InviteCard s={s} play={m.play} show={()=>setPanel({message:m.id})}/>:card?<MomentMessage s={s} card={card} hearts={m.hearts} own={own} sender={friends.get(m.user_id)}
+            play={()=>setPanel({game:card.kind==='rivalry'||card.kind==='match'?card.game:'fishing'})}
             busy={busy} heart={()=>void update({action:'heart',message:m.id,liked:!m.hearts?.mine})}/>:<span>{m.text}</span>}
           <time dateTime={new Date(m.at).toISOString()}>{new Date(m.at).toLocaleTimeString(s.language,{hour:'2-digit',minute:'2-digit'})}</time>
         </div>
@@ -433,7 +440,14 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
           readOnly={busy} maxLength={200} value={text} onChange={e=>{write(e.target.value);setError('');
             if(thread) drafts.set(thread,{text:e.target.value});}}/>
         <button type="submit" aria-label={t.send} className="nsf-action primary" disabled={busy||!text.trim()||waiting}><Send size={19}/></button>
+        <button type="button" className="nsf-icon play-create" title={play.together} aria-label={play.together}
+          aria-haspopup="dialog" disabled={busy||waiting} onClick={()=>setPanel({})}><Gamepad2 size={22}/></button>
       </form>
+      {panel&&<PlayTogether key={ready.membership} panel={panel} view={ready} s={s} name={name}
+        close={()=>setPanel(undefined)} changed={id=>{
+          if(id){bottom.current=true;setJump(false);setPanel({message:id});}
+          reload(n=>n+1);s.refresh();
+        }}/>}
     </>}
     {error&&<p className="msg-error" role="status">{error}</p>}
   </div>;

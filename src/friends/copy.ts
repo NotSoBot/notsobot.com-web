@@ -2,6 +2,9 @@
 export const products = {space:'NotSoSpace', bot:'NotSoBot', studio:'NotSoStudio', games:'NotSoGames', fish:'NotSoFish'};
 
 const en = {
+  recent:'Recent', recentPlayers:'Recent players', week:'Last 7 days', today:'Last 24h', searchPlayers:'Search players',
+  noRecent:'Players you meet in a match, a crew, a charter or while fishing nearby will appear here.',
+  noPlayers:'No matching players', recentError:'Couldn’t load recent players.', addPlayer:'Add', requestSent:'Sent',
   title: 'Friends', all: 'All', online: 'Online', offline: 'Offline', requests: 'Requests', invites: 'Invites',
   add: 'Add a friend', find: 'Find friends', search: 'Search friends', handle: '@handle or account ID',
   send: 'Send request', accept: 'Accept', decline: 'Decline', cancel: 'Cancel', pending: 'Request sent',
@@ -28,6 +31,9 @@ const en = {
 };
 export type Labels = typeof en;
 const es: Labels = {
+  recent:'Recientes', recentPlayers:'Jugadores recientes', week:'Últimos 7 días', today:'Últimas 24 h', searchPlayers:'Buscar jugadores',
+  noRecent:'Aquí aparecerán los jugadores que conozcas en partidas, en una tripulación, en una excursión o al pescar cerca.',
+  noPlayers:'No hay coincidencias', recentError:'No se pudieron cargar los jugadores recientes.', addPlayer:'Añadir', requestSent:'Enviada',
   title:'Amigos', all:'Todos', online:'En línea', offline:'Sin conexión', requests:'Solicitudes', invites:'Invitaciones',
   add:'Añadir amigo', find:'Buscar amigos', search:'Buscar amigos', handle:'@usuario o ID de cuenta',
   send:'Enviar solicitud', accept:'Aceptar', decline:'Rechazar', cancel:'Cancelar', pending:'Solicitud enviada',
@@ -51,6 +57,9 @@ const es: Labels = {
   notice:'Solo tus amigos pueden ver tu estado.', inviteOnly:'Solo se puede entrar con invitación salvo que lo permitas abajo.',
 };
 const pt: Labels = {
+  recent:'Recentes', recentPlayers:'Jogadores recentes', week:'Últimos 7 dias', today:'Últimas 24 h', searchPlayers:'Buscar jogadores',
+  noRecent:'Aqui aparecem os jogadores que você conhecer em partidas, na tripulação, em passeios de barco ou pescando por perto.',
+  noPlayers:'Nenhum jogador encontrado', recentError:'Não foi possível carregar os jogadores recentes.', addPlayer:'Adicionar', requestSent:'Enviado',
   title:'Amigos', all:'Todos', online:'Online', offline:'Offline', requests:'Pedidos', invites:'Convites',
   add:'Adicionar amigo', find:'Buscar amigos', search:'Buscar amigos', handle:'@usuário ou ID da conta',
   send:'Enviar pedido', accept:'Aceitar', decline:'Recusar', cancel:'Cancelar', pending:'Pedido enviado',

@@ -1,0 +1,76 @@
+/* Shared from notsospace.com-web/src/friends via scripts/sync-friends.mjs. */
+.msg-foot .play-create{order:-1;color:var(--tone)}
+.play-again{flex:auto;min-height:44px;padding:0 8px;border-radius:10px;font-size:14px;font-weight:700;color:var(--tone)}
+.play-again:hover,.play-list button:hover{background:#ffffff0c}
+.nsf-dialog.moment-detail:has(.play-rematch){height:min(498px,100dvh - 16px)}
+.nsf-dialog.moment-detail:has(.moment-match,.moment-skill):has(.play-rematch){height:min(420px,100dvh - 16px)}
+.moment-detail .play-rematch{flex:none;margin-top:auto}
+.moment-detail .play-rematch+.moment-go{margin-top:0}
+.msg-line[data-self=true] .msg-bubble.msg-moment{color:inherit;background:color-mix(in srgb,var(--tone) 15%,var(--pane))}
+.play-card{display:grid;gap:14px;min-width:0;width:100%;text-align:left;border-radius:12px;background:var(--pane);padding:14px 14px 0}
+.play-card:hover{box-shadow:inset 0 0 0 1px var(--tone)}
+.play-heading,.play-link,.play-card small,.play-heading>small,.play-bar,.play-target,.play-list button,.play-person,.play-buttons{display:flex;align-items:center;gap:10px}
+.play-heading>span:nth-child(2),.play-list button>span:nth-child(2){min-width:0;flex:1}
+.nsf .play-heading small,.nsf .play-link small,.play-list small{font-size:13px;gap:5px;color:var(--muted);font-weight:500}
+.play-heading b,.play-list b,.play-target b,.play-foot button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.play-heading b{font:740 21px/1.25 var(--font-display,system-ui)}
+.play-emblem{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:13px;background:color-mix(in srgb,var(--tone) 12%,transparent);color:var(--tone)}
+.play-totals{display:flex;flex-wrap:wrap;gap:5px 13px;font-size:13px;color:var(--muted)}
+.play-totals b{font-variant-numeric:tabular-nums}
+.play-card [data-reply=accepted],.play-person [data-reply=accepted]{color:var(--glow)}
+.play-link{justify-content:space-between;min-height:44px;border-top:1px solid var(--edge);color:var(--tone);font-size:14px;font-weight:700}
+.nsf-dialog.play-dialog{width:min(418px,100dvw - 16px);height:min(504px,100dvh - 20px);box-shadow:0 24px 112px #0008}
+.play-sheet{padding-inline:18px}
+.play-bar{height:64px;flex:none;justify-content:space-between;margin-right:-9px}
+.nsf.play-sheet[data-modal] h2{font-size:23px}
+.play-target{font-size:15px;color:var(--tone);padding:0 2px 14px}
+.play-target svg,.play-heading svg{flex:none}
+.play-sheet .nsf-search{flex:none;margin:0 0 10px}
+.play-sheet .play-heading{flex:none;padding:10px 0 20px;border-bottom:1px solid var(--edge)}
+.play-heading>small{white-space:nowrap}
+.play-sheet .play-heading b{white-space:normal;overflow-wrap:anywhere}
+.play-list .play-emblem{width:36px;height:36px}
+.play-list .play-emblem svg{width:20px}
+.play-sheet .play-list button{padding-block:5px;height:25%}
+.play-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:3px}
+.play-list button,.play-person{width:100%;min-height:52px;text-align:left;padding:6px 10px;border-radius:12px}
+.play-list button[aria-pressed=true]{color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,transparent)}
+.play-list small{display:block}
+.play-person{font-size:14px;padding-inline:0}
+.play-person b{flex:1;min-width:0}
+.play-person [data-reply=pending]{color:var(--muted)}
+.play-person .nsf-avatar{width:36px;height:36px;font-size:17px}
+.play-foot{flex:none;display:grid;gap:10px;border-top:1px solid var(--edge);margin-inline:-18px;padding:12px 18px 16px;grid-template-columns:minmax(0,1fr)}
+.play-foot p{font-size:13px;min-height:2.9em;display:flex;align-items:center}
+.play-buttons>*{flex:1}
+.play-buttons .nsf-action{padding-inline:6px}
+.play-buttons a.nsf-action{background:var(--tone);color:var(--ink);border-color:transparent}
+.play-foot .nsf-action{min-height:46px}
+@media(max-width:430px){
+  .msg-moment .play-again{font-size:13px;padding:0 3px}
+  .play-card{padding:10px 10px 0;gap:9px}
+  .play-card .play-heading b{font-size:18px}
+  .play-card .play-emblem{width:34px;height:34px}
+  .play-card .play-totals{font-size:12px;gap:4px 9px}
+  .play-link{font-size:13px;gap:4px}
+  .play-link small{font-size:12px}
+}
+@media(max-width:375px){
+  .play-sheet .play-heading{flex-wrap:wrap;gap:5px 10px;padding-block:4px 10px}
+  .play-sheet .play-heading>small{flex-basis:100%;padding-left:52px}
+  .play-card .play-totals{display:grid;grid-template-columns:repeat(3,max-content);justify-content:space-between;text-align:center;gap:2px;font-size:11px}
+  .play-totals b{display:block;font-size:15px}
+  .play-card .play-link{flex-wrap:wrap;gap:2px;padding-block:5px}
+  .play-card .play-link small{font-size:11px}
+  .play-card .play-heading{gap:6px}
+  .play-card .play-heading b{white-space:normal;overflow-wrap:anywhere}
+  .play-card .play-heading>svg{display:none}
+}
+@media(max-width:339px){
+  .play-card .play-totals{margin-inline:-4px}
+}
+@media(max-height:510px){
+  .play-bar{height:46px}
+  .play-target{padding-bottom:6px}
+  .play-foot{padding-block:6px;gap:4px}
+}
