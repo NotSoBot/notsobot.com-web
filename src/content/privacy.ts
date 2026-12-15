@@ -3,7 +3,7 @@ import type { LegalDocument } from './legal';
 export const PRIVACY_POLICY: LegalDocument = {
   title: "Privacy Policy",
   effective: "October 13, 2026",
-  lastUpdated: "December 14, 2026",
+  lastUpdated: "December 15, 2026",
   intro: "This Privacy Policy explains what information NotSoBot collects, why, who it's shared with, how long it's kept, and how You can get a copy of it or have it deleted.",
   sections: [
     {
@@ -35,8 +35,6 @@ export const PRIVACY_POLICY: LegalDocument = {
           "Music stats: each song that plays in a server (its title, artist and link, and what kind of site the link is from), who queued it, how long it played and when, how it ended (it finished, was skipped, or couldn't be played, and why) and the live effects that were on, so the server can see what it played the most. For each time NotSoBot is in a voice channel playing music, We also keep when it joined and left, how many songs it played, whether 24/7 was on and the most people listening at once (a count, not who they were).",
           "Voice audio, only while someone uses the music listen command: NotSoBot hears its voice channel (everyone in it mixed together, or the one person picked) for up to 2 minutes, to find the song being played there. It's only held in memory while it listens and is never saved. Only a fingerprint of it is sent to ACRCloud (see Section 7).",
           "Reminders: reminder text, times, and the channel and message they belong to.",
-          "We store friend requests, connections, invitations and privacy settings. Friends can see your online status and game when you allow it. Optional Discord matching checks friend IDs without saving the list.",
-          "We scan direct and group messages and group names, and keep membership, mute and read settings. Message history lasts 30 days. Reported copies and messages under legal hold may be kept longer.",
           "For ban appeals, Discord holds the conversation. We keep routing IDs, a hash of the ban reason, timing and attempt records.",
           "NotSoFish saves your server and last checkpoint to resume play.",
           "In most game rooms, everyone in the room, including guests, can read chat. In NotSoFish, Global chat reaches nearby players and Crew chat reaches connected crew members. We use your in-game position to route nearby chat and keep recipient IDs and, for Crew chat, membership IDs with each message. Only Crew messages can reappear on reconnect, and only for people who stayed in that crew. Only signed-in people can send messages. We scan typed messages before showing them. A room keeps its last 50 messages, with message IDs, sender IDs and times, until it closes. If someone reports a message, We keep the reported message and up to 20 nearby messages with the report, together with the room ID and who reported it. If a scan flags a possible child-safety issue, We keep the blocked text, its sender and the scan result as a safety record (Section 6). These copies survive the room closing.",
@@ -64,13 +62,21 @@ export const PRIVACY_POLICY: LegalDocument = {
           "Website and API request logs: the IP address, user agent, path, response status and response time of requests to the website's API, along with your user ID if You're logged in.",
           "Safety records: information about content flagged by Our automated safety systems, described in Section 6.",
         ]},
+        {type: 'paragraph', text: "Friends and Messages on NotSo sites and games use what You do in those features, even when You open them inside a Discord Activity. To run Friends and Messages, We do not read your Discord chats or collect your Discord status, game activity or notification settings."},
+        {type: 'list', items: [
+          "In Friends, We save your friend requests, connections, invitations, requests to join friends’ games, privacy settings and notification preferences. We also save the status You choose and any custom status text, which We check for safety. Friends can see your status and the NotSo game You are playing when You allow it.",
+          "To show when You are idle, the NotSo site or game sends the time since You last interacted with it, up to five minutes. This timer does not send what You typed or track what You do elsewhere in Discord.",
+          "In Messages, We scan the direct and group messages You send there and the names of groups. We keep group membership, mute settings and read status. Message history lasts 30 days. Reported copies and messages under legal hold may be kept longer.",
+          "When You share a NotSoFish catch in Messages, We keep the catch card and heart reactions with the conversation. The card shows the species, appearance, measurements, rarity, grade and whether the catch is a personal best. It leaves out your fishing location and inventory.",
+        ]},
+        {type: 'paragraph', text: "Finding friends through Discord is optional. If You choose Find Discord friends and grant access, We check Discord friend IDs to find people who allow matches. We do not save the list. You choose whom to add."},
       ],
     },
     {
       title: "Section 3 - Information We Don't Collect",
       blocks: [
         {type: 'list', items: [
-          "Messages that aren't directed at NotSoBot. NotSoBot only reads other messages when a command You run needs them, or where auto-embed is on (a server turned it on, or a member with premium turned it on for their own links), where a message whose only link is to a post on one of the sites picked is handled like the download command (the link is downloaded and posted, and the message's text isn't saved). Recent messages read to find an image or build a word cloud are only used to complete that command and are not saved. Messages You reply to with the ai command are stored as part of that AI request.",
+          "Discord messages that aren't directed at NotSoBot. NotSoBot only reads other messages when a command You run needs them, or where auto-embed is on (a server turned it on, or a member with premium turned it on for their own links), where a message whose only link is to a post on one of the sites picked is handled like the download command (the link is downloaded and posted, and the message's text isn't saved). Recent messages read to find an image or build a word cloud are only used to complete that command and are not saved. Messages You reply to with the ai command are stored as part of that AI request.",
           "The text of your command messages. Only the IDs listed above are kept.",
           "Your Discord password, email address or phone number.",
           "Payment details. Purchases are handled by Discord, and We never see your card or billing information.",

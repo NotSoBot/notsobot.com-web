@@ -3,19 +3,25 @@ import type {Person} from './Friends';
 
 export type Thread = {
   id: string; title: string | null; peer: string | null; owner: string | null;
-  pending: boolean; unread: number; muted: boolean; latest: number | null;
+  notice?: string | null; pending: boolean; unread: number; muted: boolean; latest: number | null;
 };
-export type Message = {id: string; at: number; text: string; user_id: string};
+export type CatchMoment = {
+  species:string; name:string; rarity:string; grams:number; estimated_mm:number; record:boolean;
+  grade:string; variant:string; shape:string; pattern:string; primary:string; accent:string;
+};
+type Hearts = {count:number; mine:boolean};
+export type Message = {id: string; at: number; text: string; user_id: string; catch?:CatchMoment; hearts?:Hearts};
 export type Participant = Pick<Person, 'id'|'name'|'handle'|'avatar'> & {pending: boolean};
 export type History = {
   id: string; membership: string; owner: boolean; title: string | null; muted: boolean; more: boolean;
-  members: Participant[]; messages: Message[];
+  members: Participant[]; messages: Message[]; reactions?:Record<string,Hearts>;
 };
-export type Command = {action: 'direct'|'create'|'accept'|'leave'|'invite'|'remove'|'mute'|'block'|'send'|'read'|'report';
+export type Command = {action: 'direct'|'create'|'accept'|'leave'|'invite'|'remove'|'mute'|'block'|'send'|'read'|'report'|'preview_catch'|'share_catch'|'heart';
+  catch_id?: string; liked?:boolean;
   thread?: string; id?: string; ids?: string[]; title?: string; nonce?: string; text?: string; message?: string; muted?: boolean};
 export type ChatApi = {
-  history: (thread: string, cursor?: {before?: string; after?: string}) => Promise<History>;
-  update: (cmd: Command) => Promise<{thread?: string; message?: Message}>;
+  history: (thread: string, cursor?: {before?: string; after?: string; moments?:string}) => Promise<History>;
+  update: (cmd: Command, demoCatch?:CatchMoment) => Promise<{thread?: string; message?: Message; catch?:CatchMoment}>;
 };
 export function notifications(chats: Thread[] = []) {
   return chats.reduce((n, row) => n + (row.pending ? 1 : row.muted ? 0 : row.unread), 0);

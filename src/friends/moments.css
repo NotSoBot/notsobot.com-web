@@ -1,0 +1,94 @@
+/* Shared from notsospace.com-web/src/friends via scripts/sync-friends.mjs. */
+.nsf-dialog.nsf-moment-dialog{width:min(420px,100dvw - 16px);height:min(648px,100dvh - 16px);box-shadow:0 24px 100px #0007}
+.nsf-dialog.moment-detail{height:min(440px,100dvh - 16px)}
+.nsf.nsf-moment{padding-inline:16px;--layer:#ffffff0c}
+.nsf-moment .moment-head{display:flex;align-items:center;justify-content:space-between;flex:none;height:62px;margin-right:-8px}
+.nsf.nsf-moment[data-modal] h2{font-size:22px;line-height:1.08}
+.nsf-moment .nsf-search{flex:none;margin:14px 0 6px}
+.nsf-moment .moment-list{min-height:0;overflow:auto;overscroll-behavior:contain;flex:1;padding:3px;scrollbar-width:thin}
+.moment-list button{display:flex;width:100%;min-height:50px;gap:12px;align-items:center;text-align:left;padding:4px 10px;border-radius:12px}
+.moment-list button:hover{background:var(--layer)}
+.moment-list button[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 12%,transparent);color:var(--tone)}
+.moment-list .nsf-avatar{height:34px;width:34px;font-size:16px;background:var(--edge)}
+.moment-list .nsf-avatar i{border-width:2px;height:12px;width:12px}
+.moment-list button>span:nth-child(2),.moment-go span,.moment-foot b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moment-list button>span small{font-weight:500}
+.moment-list button>span:nth-child(2),.moment-go span{flex:1;font-weight:700}
+.moment-list small,.moment-list p{color:var(--muted);font-size:13px;text-align:center;padding-block:8px}
+.moment-foot{display:grid;grid-template-columns:1fr 1.3fr;gap:7px 10px;flex:none;padding:10px 16px 14px;margin-inline:-16px;border-top:1px solid var(--edge)}
+.moment-foot [role=status]{grid-column:1/-1;min-width:0;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px;color:var(--muted);height:21px}
+.moment-foot b{color:white}
+.moment-foot [role=alert]{grid-column:1/-1;font-size:13px;color:#ffbaaf}
+.nsf .moment-go{background:var(--tone);color:var(--ink);border:0}
+.moment-wait{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:150px;text-align:center}
+.moment-card{position:relative;display:flex;flex-direction:column;flex:none;gap:4px;padding:12px 14px;border-radius:14px;
+  background:radial-gradient(ellipse 72% 62% at 48% 18%,#32b6a469,transparent),
+    linear-gradient(114deg,transparent 22%,#c6fff911 22%,transparent 34%,#c6fff910 35%,transparent 41%),
+    linear-gradient(175deg,#106470,#093851 56%,#072439);
+  box-shadow:inset 0 0 0 1px #a7f6e42e;color:#f6feff;overflow-wrap:anywhere;text-align:left;line-height:1.2}
+.moment-brand,.moment-brand>b,.moment-brand>span,.moment-caption,.moment-stats,.moment-traits{display:flex;align-items:center;gap:6px}
+.moment-brand{color:#bffef1;font-weight:760;font-size:13px;flex-wrap:wrap}
+.moment-brand>span{margin-left:auto;color:#ffe6a0;font-size:12px}
+.moment-fish{display:block;width:100%;height:86px;filter:drop-shadow(0 7px 5px #001d3375)}
+.moment-caption{justify-content:space-between;flex-wrap:wrap;gap:2px 8px}
+.moment-caption>b{font:780 22px/1.12 var(--font-display,system-ui);letter-spacing:-.025em}
+.moment-caption>span{color:#9ff5e1;font-size:13px;font-weight:720}
+.moment-stats,.moment-traits{padding-top:8px;margin-top:4px;border-top:1px solid #bffef129;font-size:12px;color:#b3d1df}
+.moment-stats>span,.moment-traits>span{flex:1}
+.moment-stats b,.moment-traits b{display:block;font-size:16px;font-weight:730;color:white;margin-top:2px;font-variant-numeric:tabular-nums}
+.moment-traits{color:var(--muted);border:none;padding:10px 14px}
+.moment-detail .nsf-moment{overflow:auto;padding-bottom:16px}
+.moment-detail .moment-go{flex:none;text-align:left;margin-top:auto}
+.moment-detail .moment-fish{height:112px}
+.msg-line .msg-bubble.msg-moment{width:332px;max-width:min(94%,332px);padding:5px;gap:0 6px;align-items:center;background:var(--layer);color:inherit}
+.msg-moment strong{padding:4px 8px 8px}
+.msg-moment time{margin-right:8px}
+.msg-moment .moment-open{width:100%;min-width:0;border-radius:14px}
+.moment-open:hover .moment-card{box-shadow:inset 0 0 0 1px #acf9e7aa}
+.moment-heart{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:54px;color:var(--muted);border-radius:12px;font-size:14px;font-weight:700}
+button.moment-heart:is(:hover,[aria-pressed=true]){color:#ff98ae;background:#f98a9d12}
+@media(max-width:480px){
+  .msg-moment .moment-card{padding:10px;gap:3px}
+  .msg-moment .moment-brand>span{margin-left:0}
+  .msg-moment .moment-brand{justify-content:space-between}
+  .msg-moment .moment-fish{height:70px}
+  .msg-moment .moment-caption>b{font-size:18px}
+  .msg-moment .moment-brand,.msg-moment .moment-brand>span,.msg-moment .moment-stats{font-size:11px;gap:4px}
+  .msg-moment .moment-stats b{font-size:14px}
+  .nsf.nsf-moment{padding-inline:12px}
+  .moment-foot{margin-inline:-12px;padding-inline:12px}
+}
+@media(max-height:660px){
+  .nsf-moment .moment-head{height:50px}
+  .nsf-moment .moment-fish{height:62px}
+  .nsf-dialog.moment-detail{height:min(380px,100dvh - 16px)}
+  .nsf-moment .nsf-search{margin:8px 0 3px}
+  .moment-foot{padding-block:6px 10px}
+  .moment-list button{min-height:46px}
+}
+@media(max-height:490px) and (min-width:540px){
+  .msg .msg-log:has(.msg-moment){padding-bottom:0}
+  .msg-moment .moment-card{display:grid;grid-template-columns:1fr 1.2fr;gap:4px 10px;padding:8px 10px}
+  .msg-moment .moment-brand{grid-column:1/-1}
+  .msg-moment .moment-fish{grid-row:2/4;height:62px}
+  .msg-moment .moment-caption>b{font-size:16px}
+  .msg-moment .moment-caption>span{font-size:12px}
+  .msg-moment .moment-stats{padding-top:4px;margin:0;font-size:11px}
+  .msg-moment .moment-stats b{font-size:13px}
+  .nsf-dialog.nsf-moment-dialog{width:min(700px,100dvw - 16px)}
+  .nsf.nsf-moment[data-modal]{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:46px auto 1fr auto;column-gap:16px}
+  .nsf-moment .moment-head{grid-column:1/-1;height:46px}
+  .nsf-moment :is(.moment-card,.moment-wait){grid-row:2/5;align-self:center;margin-bottom:8px}
+  .nsf-moment .nsf-search{margin-top:2px}
+  .moment-foot{padding:6px 0 8px;margin:0}
+  .moment-detail .moment-go{grid-column:2;grid-row:4}
+}
+@media(max-height:490px) and (max-width:539px){
+  .nsf-moment .moment-fish{display:none}
+  .nsf-moment .moment-card{padding:6px 10px}
+  .nsf-moment .moment-stats{padding-top:3px;margin-top:0}
+  .nsf-moment .moment-stats b{display:inline;font-size:13px;margin-left:4px}
+  .nsf-moment .moment-brand{font-size:11px}
+  .nsf-moment .moment-head{height:44px}
+  .nsf-moment .moment-caption>b{font-size:17px}
+}

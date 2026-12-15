@@ -2,13 +2,16 @@
 import {useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode} from 'react';
 import {ArrowLeft, ArrowDown, BellOff, Check, ChevronRight, Flag, MessageCircle, MessagesSquare,
   Search, Send, Settings2, UsersRound, X} from 'lucide-react';
+import {FriendAvatar, ProfileProvider} from './FriendProfile';
 import {Avatar, type Person, type Snapshot, type Social} from './Friends';
 import {chatCopy, type Command, type History, type Message, type Thread} from './chat';
 import {products} from './copy';
+import {friendStatus} from './presence';
+import {MomentMessage} from './CatchMoment';
 import './chat.css';
 
 type Context = {s: Social; data: Snapshot; close?: () => void};
-type Props = Context & {peer?: string; back: () => void};
+type Props = Context & {peer?: string; thread?: string; back: () => void};
 type Selection = {peer: string} | {thread: string} | 'new';
 type Draft = {text: string; nonce?: string};
 
@@ -16,9 +19,14 @@ function Icon({label, action, children}: {label:string; action:()=>void; childre
   return <button type="button" className="nsf-icon" onClick={action} title={label} aria-label={label}>{children}</button>;
 }
 
-export function Messages({s, data, peer, back, close}: Props) {
+export function Messages({s, data, peer, thread, back, close}: Props) {
   const t = chatCopy(s.language);
-  const [selection, select] = useState<Selection | null>(peer ? {peer} : null);
+  const [selection, select] = useState<Selection | null>(()=>{
+    if (peer) return {peer};
+    const row = thread && data.chats?.find(chat=>chat.id===thread);
+    if (!row) return null;
+    return row.peer ? {peer:row.peer} : {thread:row.id};
+  });
   const [query, search] = useState('');
   const drafts = useRef(new Map<string, Draft>());
   const container = useRef<HTMLElement>(null);
@@ -57,20 +65,22 @@ export function Messages({s, data, peer, back, close}: Props) {
     const name = person?.name ?? row!.title!;
     const owner = contacts.find(p=>p.id===row?.owner);
     const status = row?.pending ? (owner?.name??'')+' '+t.invited : person ?
-      (person.online ? (person.app ? products[person.app] : s.t.online) : s.t.offline) : t.groups;
-    return <button key={person?'p'+person.id:'g'+row!.id} className="msg-contact" type="button"
+      friendStatus(s,person,person.custom_status||(person.app ? products[person.app] : undefined)) : t.groups;
+    const contact=<button key={person?'p'+person.id:'g'+row!.id} className="msg-contact" type="button"
       aria-pressed={person ? target?.id===person.id : active?.id===row?.id}
       onClick={()=>select(person?{peer:person.id}:{thread:row!.id})}>
-      {person ? <Avatar person={{...person, online:!!person.online}}/> : <span className="msg-group"><UsersRound size={20}/></span>}
-      <span className="msg-name"><strong>{name}</strong><small data-live={!!person?.online}>{status}</small></span>
+      {!person && <span className="msg-group"><UsersRound size={20}/></span>}
+      <span className="msg-name"><strong>{name}</strong><small data-live={!!person?.online} data-status={person?.status} title={status}>{status}</small></span>
       {row?.muted && <BellOff size={16} aria-label={t.muted}/>}
       {row?.pending ? <ChevronRight size={18}/> : !!row?.unread && <b className="msg-unread">{row.unread}</b>}
     </button>;
+    return person ? <div key={person.id} className="msg-direct"><FriendAvatar person={person}/>{contact}</div> : contact;
   }
 
   const clear = () => select(null);
   const entered = (id:string) => select({thread:id});
-  return <section ref={container} className="nsf msg" data-panel="messages" data-modal={!!close} data-app={s.app}>
+  return <ProfileProvider s={s} message={peer=>select({peer})}>
+  <section ref={container} className="nsf msg" data-panel="messages" data-modal={!!close} data-app={s.app}>
     <h2 id={close ? 'nsf-title' : undefined} className="msg-sr">{t.inbox}</h2>
     <div className="msg-layout" data-active={!!selection}>
       <div className="msg-list">
@@ -92,9 +102,10 @@ export function Messages({s, data, peer, back, close}: Props) {
         selection==='new' || active?.pending ? <GroupForm key={active?.id??'new'} s={s} data={data} close={close}
           invite={active||undefined} back={clear} enter={entered}/> :
         <Conversation key={target?'p'+target.id:active?.id??'missing'} s={s} data={data} close={close} back={clear}
-          target={target} row={active||undefined} drafts={drafts.current}/>}
+          selection={selection} target={target} row={active||undefined} drafts={drafts.current}/>}
     </div>
-  </section>;
+  </section>
+  </ProfileProvider>;
 }
 
 function GroupForm({s, data, close, invite, back, enter}: Context & {
@@ -151,7 +162,8 @@ function day(at:number, language:string, t:ReturnType<typeof chatCopy>) {
   return date.toLocaleDateString(language, {day:'numeric', month:'short'});
 }
 
-function Conversation({s, data, close, target, row, back, drafts}: Context & {
+function Conversation({s, data, close, selection, target, row, back, drafts}: Context & {
+  selection:Selection;
   target?:Person; row?:Thread; back:()=>void; drafts:Map<string,Draft>;
 }) {
   const t = chatCopy(s.language);
@@ -167,10 +179,16 @@ function Conversation({s, data, close, target, row, back, drafts}: Context & {
     return ()=>window.clearTimeout(timer);
   }, [error]);
   const [confirm, ask] = useState<{cmd:Command; title:string; note?:string}>();
+  // Message on a profile can reselect the current DM while its details are open.
+  useEffect(()=>{setDetails(false);ask(undefined);},[selection]);
   const [text, write] = useState(drafts.get(row?.id??'')?.text??'');
   const input = useRef<HTMLInputElement>(null);
   const messages = useRef<HTMLDivElement>(null);
   const last = useRef('');
+  const moments = useRef('');
+  useLayoutEffect(()=>{
+    moments.current=view?.messages.filter(m=>m.catch).slice(-200).map(m=>m.id).join(',')??'';
+  },[view]);
   const reading = useRef('');
   const membership = useRef('');
   const roster = useRef<string[]>([]);
@@ -200,6 +218,7 @@ function Conversation({s, data, close, target, row, back, drafts}: Context & {
 
   const read = useCallback(async ()=>{
     const id=last.current;
+    if (document.querySelector('.nsf-profile-dialog[open],.nsf-moment-dialog[open]')) return;
     if (!thread || !id || !bottom.current || details || confirm || document.hidden || !document.hasFocus() || reading.current===id) return;
     reading.current=id;
     try {
@@ -215,7 +234,8 @@ function Conversation({s, data, close, target, row, back, drafts}: Context & {
       if (document.hidden || loading) return;
       loading=true;
       try {
-        let history = await s.chat.history(thread!, last.current?{after:last.current}:undefined);
+        let history = await s.chat.history(thread!, last.current?{after:last.current,
+          ...(moments.current?{moments:moments.current}:{})}:undefined);
         if (cancelled) return;
         const changed = membership.current!=='' && membership.current!==history.membership;
         const participants = history.members.filter(m=>!m.pending).map(m=>m.id);
@@ -240,7 +260,8 @@ function Conversation({s, data, close, target, row, back, drafts}: Context & {
         setView(old=>{
           if (!old || changed || removed) return history;
           const now = Date.now();
-          const kept = old.messages.filter(message=>now-message.at<30*86400_000);
+          const kept = old.messages.filter(message=>now-message.at<30*86400_000)
+            .map(m=>history.reactions?.[m.id]?{...m,hearts:history.reactions[m.id]}:m);
           const ids = new Set(kept.map(message=>message.id));
           const lines = [...kept, ...history.messages.filter(message=>!ids.has(message.id))];
           const trim = bottom.current && lines.length>200;
@@ -254,7 +275,7 @@ function Conversation({s, data, close, target, row, back, drafts}: Context & {
       } finally {loading=false;}
     }
     void load();
-    const timer=window.setInterval(load, 2500);
+    const timer=window.setInterval(load, data.cursor ? 20_000 : 2500);
     document.addEventListener('visibilitychange',load);
     window.addEventListener('focus',load);
     return ()=>{
@@ -263,7 +284,7 @@ function Conversation({s, data, close, target, row, back, drafts}: Context & {
       document.removeEventListener('visibilitychange',load);
       window.removeEventListener('focus',load);
     };
-  },[thread, s.chat, revision, forbidden, read, drafts]);
+  },[thread, s.chat, data.cursor, revision, forbidden, read, drafts]);
 
   useLayoutEffect(()=>{
     const pane=messages.current;
@@ -272,6 +293,17 @@ function Conversation({s, data, close, target, row, back, drafts}: Context & {
       void read();
     }
   },[view,read]);
+  useLayoutEffect(()=>{
+    const pane=messages.current;
+    if (!pane||typeof ResizeObserver==='undefined') return;
+    // A photo or card can wrap onto a second line after a resize. Preserve the
+    // reader's scroll position unless they were following the latest message.
+    const observer=new ResizeObserver(()=>{
+      if(bottom.current)pane.scrollTop=pane.scrollHeight;
+    });
+    observer.observe(pane);
+    return ()=>observer.disconnect();
+  },[thread,!!view,details]);
   async function earlier() {
     if (busy || !thread || !view?.messages.length) return;
     setBusy(true);
@@ -328,6 +360,11 @@ function Conversation({s, data, close, target, row, back, drafts}: Context & {
   const group = !!row?.title;
   const waiting = group && !people.some(m=>!m.pending);
   const block = (person:typeof people[number])=>ask({title:t.block+' · '+person.name, note:t.blockNote, cmd:{action:'block',id:person.id}});
+  const friends = new Map(data.people.filter(p=>p.state==='friend').map(p=>[p.id,p]));
+  function face(member: Pick<Person,'id'|'name'|'avatar'>) {
+    const friend=friends.get(member.id);
+    return friend ? <FriendAvatar person={friend} compact/> : <Avatar person={member}/>;
+  }
   function bubble(m:Message, i:number, all:Message[]) {
     const own=m.user_id===data.me;
     const author=byId.get(m.user_id);
@@ -336,10 +373,11 @@ function Conversation({s, data, close, target, row, back, drafts}: Context & {
     return <div key={m.id}>
       {divider&&<div className="msg-date">{date}</div>}
       <div className="msg-line" data-self={own}>
-        {!own && <Avatar person={author??{id:m.user_id,name:t.former}}/>}
-        <div className="msg-bubble">
+        {!own && face(author??{id:m.user_id,name:t.former})}
+        <div className={m.catch?'msg-bubble msg-moment':'msg-bubble'}>
           {group&&!own&&<strong>{author?.name??t.former}</strong>}
-          <span>{m.text}</span>
+          {m.catch?<MomentMessage s={s} card={m.catch} hearts={m.hearts} own={own} sender={friends.get(m.user_id)}
+            busy={busy} heart={()=>void update({action:'heart',message:m.id,liked:!m.hearts?.mine})}/>:<span>{m.text}</span>}
           <time dateTime={new Date(m.at).toISOString()}>{new Date(m.at).toLocaleTimeString(s.language,{hour:'2-digit',minute:'2-digit'})}</time>
         </div>
         {!own&&<Icon label={t.report} action={()=>ask({title:t.report,note:t.reportNote,cmd:{action:'report',message:m.id}})}>
@@ -350,9 +388,10 @@ function Conversation({s, data, close, target, row, back, drafts}: Context & {
   return <div className="msg-room">
     <div className="msg-bar">
       <Icon label={s.t.back} action={()=>{if(confirm)ask(undefined);else if(details)setDetails(false);else back();}}><ArrowLeft size={20}/></Icon>
-      {target?<Avatar person={{...target,online:!!target.online}}/>:<span className="msg-group"><UsersRound size={20}/></span>}
-      <div className="msg-name"><strong>{name}</strong><small data-live={!!target?.online}>
-        {target ? target.online ? s.t.online : s.t.offline : t.groups+' · '+(view?.members.filter(m=>!m.pending).length??0)}
+      {target?<FriendAvatar person={target}/>:<span className="msg-group"><UsersRound size={20}/></span>}
+      <div className="msg-name"><strong>{name}</strong><small data-live={!!target?.online} data-status={target?.status}
+        title={target?.online?target.custom_status:undefined}>
+        {target ? friendStatus(s,target,target.custom_status) : t.groups+' · '+(view?.members.filter(m=>!m.pending).length??0)}
       </small></div>
       <Icon label={t.details} action={()=>{setDetails(!details);ask(undefined);setError('');}}>
         {details?<MessageCircle size={20}/>:<Settings2 size={20}/>}</Icon>
@@ -367,7 +406,7 @@ function Conversation({s, data, close, target, row, back, drafts}: Context & {
       <label className="msg-check">{t.mute}<input type="checkbox" checked={ready.muted} disabled={busy}
         onChange={e=>void update({action:'mute',muted:e.target.checked})}/></label>
       <h4>{t.members}</h4>
-      {people.map(m=><div key={m.id} className="msg-check"><Avatar person={m}/>
+      {people.map(m=><div key={m.id} className="msg-check">{face(m)}
         <span className="msg-name"><strong>{m.name}</strong>{m.pending&&<small>{t.pending}</small>}</span>
         {ready.owner ? <button className="nsf-action" onClick={()=>ask({title:s.t.remove+' · '+m.name,cmd:{action:'remove',id:m.id}})}>{s.t.confirm}</button>
           : <button className="nsf-action" onClick={()=>block(m)}>{t.block}</button>}
@@ -382,7 +421,7 @@ function Conversation({s, data, close, target, row, back, drafts}: Context & {
       <p>{t.note}</p>
     </div> :
     <>
-      <div className="msg-scroll msg-log" ref={messages} onScroll={scrollEnd} role="log" aria-label={name}>
+      <div className="msg-scroll msg-log" data-thread={thread} ref={messages} onScroll={scrollEnd} role="log" aria-label={name}>
         {ready.more&&<button type="button" className="nsf-action msg-older" disabled={busy} onClick={earlier}>{t.older}</button>}
         {ready.messages.length ? ready.messages.map(bubble) :
           <div className="msg-welcome"><MessageCircle size={34}/><h3>{waiting?t.waiting:t.empty}</h3><p>{t.note}</p></div>}
