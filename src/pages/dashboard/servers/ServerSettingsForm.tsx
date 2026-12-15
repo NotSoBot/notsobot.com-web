@@ -28,7 +28,7 @@ import { useDraft } from '../settings/useDraft';
 import { CharCounter, Field, HelpDisclosure, InlineError, Panel, SaveBar, Toggle } from '../ui';
 import { banCleanChoices, hiddenModerationMessage, isModerationHidden, useReadOnlyMessage, warningsExpireChoices, warningsWindowChoices } from './guildMeta';
 import { PremiumNote } from './MusicSection';
-import { useDirtyGroups, type SettingsGroup } from './useDirtyGroups';
+import { useDirtyGroups, type SettingsGroup as ServerSettingsGroup } from './useDirtyGroups';
 import { WarningActionsEditor, warningActionsError } from './WarningActionsEditor';
 import { WarningAutoEditor, warningAutoError } from './WarningAutoEditor';
 
@@ -38,6 +38,8 @@ type SettingsPatch = Omit<UserGuildPatch, 'prefix_command_permissions' | 'rules_
 type Values = Required<{[K in keyof SettingsPatch]: Exclude<SettingsPatch[K], undefined>}>;
 
 // in their own file for the server page's shell, still exported from here for what takes them with the form
+// Appeals are saved separately through the Discord administrator endpoint.
+type SettingsGroup = Exclude<ServerSettingsGroup, 'appeals'>;
 export { useDirtyGroups, type SettingsGroup };
 
 // the title, description and save/fail toasts are `ssettings.<group>.title`, `.description`, `.saved` and `.failed`

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 import type { EditorRoom, RoomMember } from '@/editor/room';
 
@@ -12,6 +12,15 @@ import type { GameKind } from './protocol';
 
 
 export type ActivityFeed = Pick<EditorRoom, 'subscribe' | 'members' | 'you'>;
+
+export function useGameAccess(
+  room: Pick<EditorRoom, 'subscribe' | 'fishAccess' | 'realmTableBeta'> | undefined,
+  game: 'fishAccess' | 'realmTableBeta',
+  owner = false,
+): boolean {
+  const subscribe = useCallback((notify: () => void) => room ? room.subscribe(notify) : () => {}, [room]);
+  return useSyncExternalStore(subscribe, () => owner || Boolean(room?.[game]));
+}
 
 // someone else here who's in a room the start screen can take you to: a lobby they're editing, or a game room
 export type JoinTarget =

@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 
 // the settings are split into groups that each sit on their own server page, with their own save bar.
 // Saving one never touches another's edits. The general settings panels share one draft and one save bar.
-export type SettingsGroup = 'general' | 'ai' | 'moderation' | 'warnings';
+export type SettingsGroup = 'general' | 'ai' | 'moderation' | 'warnings' | 'appeals';
 
 
 // which of a modal's forms have unsaved edits, for the tabs' dots and asking before closing. In its own file: the server

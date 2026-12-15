@@ -69,7 +69,9 @@ export type RoomOp =
   | {op: 'replace', steps: Array<EditorStep>};
 
 export type RoomEvent =
-  | {t: 'ready', user_id: string, socket_id: string, lobbies: Array<EditorLobby>, members: Array<RoomMember>, moderator?: boolean}
+  | {t: 'ready', user_id: string, socket_id: string, lobbies: Array<EditorLobby>, members: Array<RoomMember>, moderator?: boolean, fish_access?: boolean, realm_table_beta?: boolean}
+  | {t: 'fish_access', fish_access: boolean}
+  | {t: 'realm_table_access', realm_table_beta: boolean}
   // `change`: what kind of change it was, a stack op's name (`add`) or an http edit's (`patch`)
   | {t: 'document', document: EditorDocument, by: string | null, change: string | null, op_id: string | null}
   | {t: 'error', op_id: string | null, code: number, message: string, index?: number}
@@ -234,6 +236,9 @@ export class EditorRoom {
   editingDocument: string | null = null;
   // a moderator of the server the activity is in: closes anyone's room and removes anyone from one
   moderator = false;
+  // Independent access, seeded by the launch context and refreshed by this user's socket.
+  fishAccess = false;
+  realmTableBeta = false;
   private moderationWaiters = new Map<string, (result: ModerationResult) => void>();
 
   // `options`: notsogames.com's games socket (src/games/play/transport.ts) says more in its `hello` (the page's language)
@@ -751,6 +756,12 @@ export class EditorRoom {
   }
 
   private handle(event: RoomEvent): void {
+    if ((event.t === 'ready' || event.t === 'fish_access') && typeof event.fish_access === 'boolean') {
+      this.fishAccess = event.fish_access;
+    }
+    if ((event.t === 'ready' || event.t === 'realm_table_access') && typeof event.realm_table_beta === 'boolean') {
+      this.realmTableBeta = event.realm_table_beta;
+    }
     switch (event.t) {
       case 'ready': {
         activityLog.add('socket', `← ready user_id=${event.user_id} moderator=${Boolean(event.moderator)} members=${event.members.length}`);
@@ -783,6 +794,9 @@ export class EditorRoom {
         }
         break;
       }
+      case 'fish_access':
+      case 'realm_table_access':
+        break;
       case 'members': {
         this.members = event.members;
         break;

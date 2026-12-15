@@ -332,6 +332,26 @@ describe('connecting', () => {
 
 
 describe('reconnecting', () => {
+  it('refreshes independent game grants before listeners run, including after a missed change', () => {
+    const room = newRoom();
+    room.fishAccess = true;
+    const access: boolean[][] = [];
+    room.subscribe(() => access.push([room.fishAccess, room.realmTableBeta]));
+    room.connect();
+    const socket = last();
+    socket.accept();
+    socket.say(ready); // An older gateway leaves the launch context intact.
+    socket.say({t: 'realm_table_access', realm_table_beta: true});
+    socket.say({t: 'fish_access', fish_access: false});
+    socket.say({t: 'realm_table_access', realm_table_beta: false});
+    socket.say({t: 'fish_access', fish_access: true});
+    socket.drop();
+    vi.advanceTimersByTime(500);
+    last().accept();
+    last().say({...ready, fish_access: false, realm_table_beta: true});
+    expect(access).toEqual([[true, false], [true, true], [false, true], [false, false], [true, false], [false, true]]);
+  });
+
   it('a real close reconnects after the backoff; a fatal code is denied and never retried', () => {
     const { room, socket: first } = openRoom();
     for (let i = 0; i < 6; i++) {

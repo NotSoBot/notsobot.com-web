@@ -2,6 +2,7 @@ import type { DiscordSDK } from '@discord/embedded-app-sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ModeChoice } from '@/activity-games/ModeChoice';
+import { useGameAccess } from '@/activity-games/counts';
 import { FishFrame, StudioFrame } from '@/activity/ActivityShell';
 import { DirectInviteToastHost } from '@/activity/DirectInviteToastHost';
 import { createFishContract } from '@/activity/fishContract';
@@ -28,7 +29,8 @@ export function ActivityShellMockApp() {
   const params = new URLSearchParams(window.location.search);
   const hasLobbies = params.get('lobbies') === '1';
   const owner = params.get('owner') === '1';
-  const fishAccess = owner || params.get('fishAccess') === '1';
+  const initialFishAccess = params.get('fishAccess') === '1';
+  const initialTableAccess = params.get('realmTableBeta') === '1';
   const mockInvite = params.get('mockInvite') === '1';
   const inRoom = params.get('inRoom') === '1';
   const [ phase, setPhase ] = useState<Phase>({kind: 'choice'});
@@ -44,6 +46,8 @@ export function ActivityShellMockApp() {
 
   const room = useMemo(() => {
     const fake = new EditorRoom('ws://127.0.0.1:9/mock', () => 'mock-token');
+    fake.fishAccess = initialFishAccess;
+    fake.realmTableBeta = initialTableAccess;
     const members: Array<RoomMember> = MEMBERS.map((entry) => (
       (entry.user_id === 'mock-100' && inRoom)
         ? {...entry, screen: 'games', playing: {room_id: 'pool-room-1', game: 'pool'}}
@@ -51,7 +55,9 @@ export function ActivityShellMockApp() {
     ));
     Object.assign(fake, {you: 'mock-100', members});
     return fake;
-  }, [inRoom]);
+  }, [inRoom, initialFishAccess, initialTableAccess]);
+  const fishAccess = useGameAccess(room, 'fishAccess', owner);
+  const realmTableAccess = useGameAccess(room, 'realmTableBeta', owner);
 
   useEffect(() => {
     if (!mockInvite) {
@@ -123,7 +129,9 @@ export function ActivityShellMockApp() {
       sdk,
       instanceId: 'mock-instance',
       guildId: '1100000000000000001',
-      owner, fishAccess,
+      owner,
+      get realmTableBeta() { return room.realmTableBeta; },
+      get fishAccess() { return owner || room.fishAccess; },
       locales: null,
       token: () => 'mock-token',
       room,
@@ -153,7 +161,7 @@ export function ActivityShellMockApp() {
       fish.clear();
       delete window.__nsbActivityShell;
     };
-  }, [room, studioFrame, fishFrame, owner, fishAccess]);
+  }, [room, studioFrame, fishFrame, owner]);
 
   return (
     <div className='contents' data-state={phase.kind}>
@@ -164,6 +172,7 @@ export function ActivityShellMockApp() {
           lobbyCount={(hasLobbies) ? 1 : 0}
           onEdit={() => setPhase({kind: 'studio_frame', launch: studioEditLaunch(hasLobbies)})}
           onGame={() => setLog((current) => [...current.slice(-5), 'games (not in this mock)'])}
+          onRealmTable={realmTableAccess ? () => setLog((current) => [...current.slice(-5), 'open realm_table']) : undefined}
           onFish={(fishAccess) ? () => setPhase({kind: 'fish_frame', launch: {screen: 'cove'}}) : undefined}
           onRooms={{
             editor: () => setPhase({kind: 'studio_frame', launch: {screen: 'lobbies'}}),

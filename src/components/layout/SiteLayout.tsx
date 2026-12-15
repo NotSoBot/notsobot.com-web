@@ -3,6 +3,8 @@ import { Outlet, ScrollRestoration, useMatches } from 'react-router';
 
 import { useAuth } from '@/auth/AuthContext';
 import { Routes } from '@/config';
+import { FriendsProvider } from '@/friends/Friends';
+import { apiRequest } from '@/lib/api/client';
 import { hasTranslation, useI18n } from '@/i18n';
 import type { RouteHandle } from '@/router';
 import { NOT_FOUND_PAGE, PAGES, pageTitle, type PageMeta } from '@/seo';
@@ -48,9 +50,9 @@ function usePageTitle(): string {
 
 
 export function SiteLayout() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   // `data-auth` on the root is the login's `AuthStatus`: `loading` on the worker's page and while it hydrates too
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const mainRef = useRef<HTMLElement>(null);
   const title = usePageTitle();
   useEffect(() => {
@@ -72,7 +74,11 @@ export function SiteLayout() {
       >
         {t('nav.skip')}
       </a>
-      <Navbar/>
+      <FriendsProvider app="bot" language={language} request={apiRequest}
+        account={status === 'authenticated' ? user?.id : null}
+        mock={import.meta.env.DEV && import.meta.env.VITE_DASHBOARD_MOCKS === 'true'}>
+        <Navbar/>
+      </FriendsProvider>
       {/* focusable only from the link above, so no outline around the whole page */}
       <main ref={mainRef} id={MAIN_ID} tabIndex={-1} className='flex-1 outline-none'>
         <Outlet/>

@@ -2041,6 +2041,16 @@ export function useQueueGuildMusicMutation(guildId: string) {
   });
 }
 
+// The host can lock a control between the last poll and a click. Refresh both
+// permissions from the server since the same error code covers either lock.
+function refreshOnTabletopLock(client: QueryClient, key: ReturnType<typeof queryKeys.guildTabletop>) {
+  return (error: unknown) => {
+    if (hasErrorCode(error, ApiErrorCodes.TABLETOP_LOCKED)) {
+      void client.invalidateQueries({queryKey: key});
+    }
+  };
+}
+
 export function useSetGuildMusicModeMutation(guildId: string) {
   const { token } = useAuth();
   const scope = useGuildScope();
@@ -2049,6 +2059,7 @@ export function useSetGuildMusicModeMutation(guildId: string) {
   const musicKey = queryKeys.guildMusic(token, scope, guildId);
   return useMutation({
     mutationFn: (body: {mode: 'music' | 'tabletop', locked?: boolean, master_volume?: number, sfx_locked?: boolean}) => api.setGuildMusicMode(scope, guildId, body),
+    onError: refreshOnTabletopLock(queryClient, tabletopKey),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({queryKey: tabletopKey});
       queryClient.setQueryData<GuildTabletop>(tabletopKey, data);
@@ -2064,6 +2075,7 @@ export function useControlTabletopMusicMutation(guildId: string) {
   const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
   return useMutation({
     scope: {id: `tabletop-music:${scope}:${guildId}`},
+    onError: refreshOnTabletopLock(queryClient, tabletopKey),
     mutationFn: (body: {action: 'set' | 'pause' | 'resume' | 'stop' | 'volume' | 'intensity' | 'add' | 'remove' | 'next' | 'shuffle', asset?: AudioAssetRef, assets?: Array<AudioAssetRef>, volume?: number, intensity?: number, loop?: boolean, shuffle?: boolean}) => api.controlTabletopMusic(scope, guildId, body),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({queryKey: tabletopKey});
@@ -2079,6 +2091,7 @@ export function useControlTabletopAmbienceMutation(guildId: string) {
   const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
   return useMutation({
     mutationFn: (body: {action: 'set' | 'remove' | 'volume' | 'clear', layer_id?: string, asset?: AudioAssetRef, volume?: number, variant_url?: string | null}) => api.controlTabletopAmbience(scope, guildId, body),
+    onError: refreshOnTabletopLock(queryClient, tabletopKey),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({queryKey: tabletopKey});
       queryClient.setQueryData<GuildTabletop>(tabletopKey, data);
@@ -2094,6 +2107,7 @@ export function useTriggerTabletopSfxMutation(guildId: string) {
   const musicKey = queryKeys.guildMusic(token, scope, guildId);
   return useMutation({
     mutationFn: (body: {action?: 'trigger' | 'stop_all', asset?: AudioAssetRef, volume?: number, variant_url?: string | null}) => api.triggerTabletopSfx(scope, guildId, body),
+    onError: refreshOnTabletopLock(queryClient, tabletopKey),
     onSuccess: () => {
       void queryClient.invalidateQueries({queryKey: tabletopKey});
       void queryClient.invalidateQueries({queryKey: musicKey});
@@ -2108,6 +2122,7 @@ export function useActivateTabletopSceneMutation(guildId: string) {
   const tabletopKey = queryKeys.guildTabletop(token, scope, guildId);
   return useMutation({
     mutationFn: ({ sceneId, source }: {sceneId: string, source: 'starter' | 'guild' | 'user'}) => api.activateTabletopScene(scope, guildId, sceneId, source),
+    onError: refreshOnTabletopLock(queryClient, tabletopKey),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({queryKey: tabletopKey});
       queryClient.setQueryData<GuildTabletop>(tabletopKey, data);

@@ -2,6 +2,7 @@ import { Common, DiscordSDK, RPCErrorCodes, patchUrlMappings } from '@discord/em
 import { Component, Suspense, useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import { ModeChoice } from '@/activity-games/ModeChoice';
+import { useGameAccess } from '@/activity-games/counts';
 import { ActivityLoading, loadingMountedAt, useLoadingHandoff } from '@/activity/ActivityLoading';
 import { stageOfStep } from '@/activity/loadingStage';
 import { emitActivityMusicEvent, useActivityVoiceMusic } from '@/activity-games/voiceMusic';
@@ -398,7 +399,6 @@ interface ActivitySetup {
   enterRoom: (documentId: string, invite?: string, from?: Phase) => Promise<EditingResult | null>,
   // a NotSoBot owner, who sees the connection logs (@/editor/components/ActivityLogButton)
   owner: boolean,
-  fishAccess: boolean,
   // a link out of the Activity: Discord's "leaving Discord" prompt, the site's pages in the Activity's language
   openExternal: (url: string) => void,
   startPurchase: (skuId: string) => Promise<'purchased' | 'cancelled' | 'unavailable'>,
@@ -575,6 +575,8 @@ function ActivityScreens() {
     }
   }, []);
   const [ setup, setSetup ] = useState<ActivitySetup | null>(null);
+  const fishAccess = useGameAccess(setup?.room, 'fishAccess', setup?.owner);
+  const realmTableAccess = useGameAccess(setup?.room, 'realmTableBeta', setup?.owner);
   const [ premiumPickerOpen, setPremiumPickerOpen ] = useState(false);
   const [ purchaseNotice, setPurchaseNotice ] = useState<PurchaseHold | null>(null);
   useEffect(() => {
@@ -1116,7 +1118,7 @@ function ActivityScreens() {
         profileStatus = status;
         // `startup`: the fallback sign-in at launch. Only a refusal there turns the profile line's choice off (a Share's
         // sign-in cancelled is about sharing, not the profile line)
-        const ensureSdkAuth = (withProfileStatus: boolean = false, startup: boolean = false): Promise<Required<ActivityLogin> & {scopes: ReadonlyArray<string>}> => {
+        const ensureSdkAuth = (withProfileStatus: boolean = false, startup: boolean = false, withFriends = false): Promise<Required<ActivityLogin> & {scopes: ReadonlyArray<string>}> => {
           if (!sdkAuth) {
             const pending = (async () => {
               enter('authorize');
@@ -1127,7 +1129,7 @@ function ActivityScreens() {
                 state: '',
                 // no screen when everything asked for was granted before (Discord's modal accepts by itself then)
                 prompt: 'none',
-                scope: (withStatusScope) ? STATUS_SCOPES : SCOPES,
+                scope: [...(withStatusScope ? STATUS_SCOPES : SCOPES), ...(withFriends ? ['relationships.read' as const] : [])],
               }).catch((error: unknown) => {
                 // closed or denied with the profile line's permission on it: the next one asks without it
                 if (withStatusScope && startup) {
@@ -1194,8 +1196,10 @@ function ActivityScreens() {
         // `authorize` sign-in. No answer at all, or a block, is the startup's failure
         enter('signin');
         let signedIn: string;
+        let signedProxy = false;
         try {
           ({ token: signedIn } = await login<ActivityLogin>('/auth/activity', {method: 'POST', body: {locale: navigator.language || undefined}}));
+          signedProxy = true;
         } catch (error) {
           if (!(error instanceof ActivityRequestError) || error.body?.error === 'blocked') {
             throw error;
@@ -1268,6 +1272,8 @@ function ActivityScreens() {
           token.get,
           {hello: {instance_id: instanceId}},
         );
+        room.fishAccess = Boolean(context.fish_access);
+        room.realmTableBeta = Boolean(context.realm_table_beta);
         room.onStatus((status) => {
           if (status === 'denied') {
             fail('editor.activity.denied');
@@ -1379,7 +1385,8 @@ function ActivityScreens() {
           }
         });
 
-        const fishAccess = context.owner || Boolean(context.fish_access);
+        const shellRoom = room;
+        const hasFishAccess = () => context.owner || shellRoom.fishAccess;
 
         // a room invite they launched on (a shared link or the Join on its post): redeemed, then straight into its room.
         // One that can't be opened lands on its kind's room list (the choice when that's unknown), saying why. `null`:
@@ -1391,7 +1398,7 @@ function ActivityScreens() {
             if (target.kind === 'game') {
               // The invitation covers just this room unless the player already has independent access.
               if (target.game === 'fishing') {
-                return {kind: 'fish_frame', launch: {screen: 'room', roomId: target.room_id, invitedOnly: !fishAccess}};
+                return {kind: 'fish_frame', launch: {screen: 'room', roomId: target.room_id, invitedOnly: !hasFishAccess()}};
               }
               // into the games half, straight to its room: a password room now lets them in, a watch-only one makes
               // them a watcher
@@ -1423,12 +1430,11 @@ function ActivityScreens() {
         const joinedUserId = (typeof context.launch?.joined_user_id === 'string') ? context.launch.joined_user_id : null;
         const voiceChannel = (context.voice_channel && typeof context.voice_channel.id === 'string') ? context.voice_channel : null;
         lastVoiceCheckAtRef.current = Date.now();
-        setSetup({instanceId, communityId: context.community_id ?? null, guildId: context.guild_id, voiceChannel, room, lobbies: context.lobbies, hasLobbies: () => lobbyIds.size > 0, joinedUserId, enterRoom, owner: context.owner, fishAccess, openExternal, startPurchase});
+        setSetup({instanceId, communityId: context.community_id ?? null, guildId: context.guild_id, voiceChannel, room, lobbies: context.lobbies, hasLobbies: () => lobbyIds.size > 0, joinedUserId, enterRoom, owner: context.owner, openExternal, startPurchase});
         // The halves' way into this page (./shell.ts, the contract with notsogames.com-web and notsostudio.com-web): each
         // lives in an iframe (/games/, /studio/) and uses this page's SDK, socket and token instead of a handshake of its
         // own (Discord ignores a second page in the frame). Set before the first screen, which may be a half already
         const shellSdk = sdk;
-        const shellRoom = room;
         const taken = new WeakSet<Phase>();
         // something a half sent (its profile line) while its own frame is the one on screen: never from the other
         // half's frame kept hidden (a page that's loading, not yet told apart, counts as the one on screen)
@@ -1547,14 +1553,23 @@ function ActivityScreens() {
           guildId: context.guild_id ?? null,
           communityId: context.community_id ?? null,
           owner: context.owner,
-          fishAccess,
-          realmTableBeta: Boolean(context.realm_table_beta),
+          get fishAccess() { return hasFishAccess(); },
+          get realmTableBeta() { return shellRoom.realmTableBeta; },
           locales: context.locales,
           token: token.get,
           room: shellRoom,
           withSdkAuth,
           isSdkAuthenticated: () => sdkScopes !== null,
           ensureAccessToken: async () => (await ensureSdkAuth()).access_token,
+          ...(signedProxy && import.meta.env.VITE_DISCORD_FRIENDS_ENABLED === 'true' ? {
+            findDiscordFriends: async () => {
+              // Discord accepts one authentication per connection. Never widen the startup request.
+              const auth = await ensureSdkAuth(false, false, true);
+              if (!auth.scopes.includes('relationships.read')) throw new Error('restart');
+              const result = await shellSdk.commands.getRelationships();
+              return result.relationships.filter(r => r.type === 1 && !r.user.bot).map(r => r.user.id);
+            },
+          } : {}),
           openExternal: (url) => {
             withSdkAuth(() => shellSdk.commands.openExternalLink({url})).catch((error) => console.warn('[editor activity] openExternalLink failed', error));
           },
@@ -1824,7 +1839,8 @@ function ActivityScreens() {
             // the studio half: the running lobbies when there are any right now, otherwise a new edit
             onEdit={() => setPhase({kind: 'studio_frame', launch: studioEditLaunch(setup.hasLobbies())})}
             onGame={() => setPhase({kind: 'games_frame', launch: {screen: 'tab'}})}
-            onFish={(setup.fishAccess) ? () => setPhase({kind: 'fish_frame', launch: {screen: 'cove'}}) : undefined}
+            onRealmTable={realmTableAccess ? () => setPhase({kind: 'games_frame', launch: {screen: 'solo', game: 'realm_table'}}) : undefined}
+            onFish={fishAccess ? () => setPhase({kind: 'fish_frame', launch: {screen: 'cove'}}) : undefined}
             // the room lists themselves, even with nothing running (each has its own New)
             onRooms={{
               editor: () => setPhase(studioLobbies()),
@@ -1838,7 +1854,7 @@ function ActivityScreens() {
             onJoin={async (target) => {
               if (target.kind === 'room') {
                 if (target.game === 'fishing') {
-                  setPhase({kind: 'fish_frame', launch: {screen: 'room', roomId: target.roomId, invitedOnly: !setup.fishAccess}}, phase);
+                  setPhase({kind: 'fish_frame', launch: {screen: 'room', roomId: target.roomId, invitedOnly: !fishAccess}}, phase);
                   return;
                 }
                 setPhase({kind: 'games_frame', launch: {screen: 'room', roomId: target.roomId, backTo: 'activity'}}, phase);
@@ -2043,7 +2059,7 @@ export function StudioFrame(props: HalfFrameProps) {
 
 // The fishing half (Stillwater Cove): notsofish.com's, through the URL mapping /fish → notsofish.com/activity
 export function FishFrame(props: HalfFrameProps) {
-  return <HalfFrame {...props} half='fish' title='NotSoFishing' src={`${FISH_HALF_PATH}${window.location.search}`} allow='autoplay; gamepad; clipboard-write; pointer-lock'/>;
+  return <HalfFrame {...props} half='fish' title='NotSoFish' src={`${FISH_HALF_PATH}${window.location.search}`} allow='autoplay; gamepad; clipboard-write; pointer-lock'/>;
 }
 
 

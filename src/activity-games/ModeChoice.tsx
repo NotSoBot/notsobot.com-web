@@ -1,8 +1,9 @@
-import { ArrowRight, Dices, DoorOpen, Fish, Gamepad2, ListMusic, Music, Pause, Play, SkipForward, Sparkles, UserCog, Volume2, Wand2 } from 'lucide-react';
+import { ArrowRight, Dices, DoorOpen, Gamepad2, ListMusic, Music, Pause, Play, SkipForward, Sparkles, UserCog, Volume2, Wand2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { currentShell } from '@/activity/shell';
 
+import realmTableIcon from '@/assets/game-icons/realm-table.svg';
 import notSoLogo from '@/assets/logos/NotSoLogo.svg';
 import deepfryPreview from '@/assets/logos/effects/deepfry.webp';
 import magikAnimatedPreview from '@/assets/logos/effects/magik-animated.webp';
@@ -66,14 +67,89 @@ const EFFECT_SAMPLES: ReadonlyArray<EffectSample> = [
 ];
 
 
+// A single available game gets the full row. Keep two shortcuts compact even when stacked.
+function GameShortcut({ game, onOpen, fishingCount = 0 }: {
+  game: 'fishing' | 'realm_table',
+  onOpen: () => void,
+  fishingCount?: number,
+}) {
+  const { t, plural } = useI18n();
+  const heading = useId();
+  const fish = game === 'fishing';
+  const active = fish && fishingCount > 0;
+  return (
+    <section
+      aria-labelledby={heading}
+      data-fishing-card={fish ? '' : undefined}
+      data-realm-table-card={fish ? undefined : ''}
+      className={cn(
+        'group/shortcut @container rounded-2xl border bg-gradient-to-r via-surface to-surface shadow-[inset_0_1px_0_rgb(255_255_255_/_0.05)]',
+        fish ? 'border-[#2c88a8]/55 from-[#132533]' : 'border-[#756042] from-[#2d2519]',
+      )}
+    >
+      <div className='flex h-full items-center justify-between gap-2.5 px-3 py-3.5 @min-[380px]:px-4 @min-[380px]:py-[18px]'>
+        <div className='flex min-w-0 items-center gap-2 @min-[348px]:gap-2.5 @min-[380px]:gap-3'>
+          <img
+            alt=''
+            src={fish ? fishingIcon : realmTableIcon}
+            width={48}
+            height={48}
+            draggable={false}
+            className={cn(
+              'hidden size-9 shrink-0 rounded-[13px] shadow-md ring-1 @min-[324px]:block @min-[348px]:size-[42px] @min-[380px]:size-12',
+              fish ? 'ring-[#2c88a8]/45' : 'ring-[#846839]',
+            )}
+          />
+          <div className='min-w-0'>
+            <div className='flex flex-wrap items-center gap-x-2 gap-y-0.5'>
+              <h2 id={heading} className='font-display text-base leading-tight font-semibold text-white @min-[348px]:text-[17px] @min-[380px]:text-[19px]'>
+                {t(fish ? 'games.choice.fishing_title' : 'games.choice.realm_table_title')}
+              </h2>
+              <span className={cn(
+                'rounded-full border px-2 py-0.5 text-[11px] font-semibold tracking-wide',
+                fish ? 'border-[#2c88a8]/60 bg-[#2c88a8]/20 text-[#7bc2eb]' : 'border-[#cfb172]/40 bg-[#cfb172]/10 text-[#dfbe7b]',
+              )}>
+                {t(fish ? 'games.choice.fishing_badge' : 'games.choice.realm_table_badge')}
+              </span>
+            </div>
+            <p className='mt-1 hidden text-sm leading-relaxed text-muted sm:group-only/shortcut:block'>
+              {t(fish ? 'games.choice.fishing_description' : 'games.choice.realm_table_description')}
+            </p>
+            <p className={cn(
+              'mt-1 text-xs font-medium tabular-nums @min-[380px]:text-[13px]',
+              active ? 'text-success-text' : fish ? 'text-[#7bc2eb]' : 'text-[#d6b77a]',
+            )}>
+              {active ? plural('games.choice.fishing_playing', fishingCount) : t(fish ? 'games.choice.fishing_idle' : 'games.choice.realm_table_idle')}
+            </p>
+          </div>
+        </div>
+        <button
+          type='button'
+          onClick={onOpen}
+          className={cn(
+            'btn min-h-11 shrink-0 gap-1 whitespace-nowrap px-2 text-[13px] @min-[380px]:gap-1.5 @min-[380px]:px-3 @min-[380px]:text-sm',
+            fish ? 'border border-[#2c88a8]/70 bg-[#2c88a8] text-white hover:bg-[#359abd] active:bg-[#23718d]'
+              : 'border border-[#d9b877] bg-[#d9b877] text-[#201708] hover:bg-[#e4c88f] active:bg-[#c2a062]',
+          )}
+        >
+          <span>{t(fish ? 'games.choice.fishing_cta' : 'games.choice.realm_table_cta')}</span>
+          <ArrowRight aria-hidden className='size-4'/>
+        </button>
+      </div>
+    </section>
+  );
+}
+
+
 // Activity home screen after sign-in from Discord's app launcher: directs people to edit media or play games,
 // elevates live friends in rooms (`Jump in with someone`) and call presence, folds Editor/Game rooms into each mode
 // portal, and tucks personal/server settings into a compact utility bar at the bottom.
-export function ModeChoice({ room, onEdit, onGame, onFish, onRooms, onJoin, first, lobbyCount = 0, onYourSettings, server, voiceMusic, notice }: {
+export function ModeChoice({ room, onEdit, onGame, onFish, onRealmTable, onRooms, onJoin, first, lobbyCount = 0, onYourSettings, server, voiceMusic, notice }: {
   room: ActivityFeed,
   onEdit: () => void,
   onGame: () => void,
   onFish?: () => void,
+  onRealmTable?: () => void,
   onRooms?: {editor: () => void, games: () => void} | null,
   onJoin?: ((target: JoinTarget) => Promise<void> | void) | null,
   first?: string | null,
@@ -94,7 +170,6 @@ export function ModeChoice({ room, onEdit, onGame, onFish, onRooms, onJoin, firs
   const effectSrc = (reducedMotion && activeEffect.stillSrc) ? activeEffect.stillSrc : activeEffect.src;
   const editHeadingId = useId();
   const gamesHeadingId = useId();
-  const fishHeadingId = useId();
   const openPremiumPicker = currentShell()?.openPremiumPicker;
 
   return (
@@ -129,17 +204,24 @@ export function ModeChoice({ room, onEdit, onGame, onFish, onRooms, onJoin, firs
         </p>
       ) : null}
 
+      {(onFish || onRealmTable) ? (
+        <div className={cn('grid grid-cols-1 gap-3.5 sm:gap-4', onFish && onRealmTable && 'min-[816px]:grid-cols-2')}>
+          {onFish && <GameShortcut game='fishing' onOpen={onFish} fishingCount={presence.fishing.length}/>}
+          {onRealmTable && <GameShortcut game='realm_table' onOpen={onRealmTable}/>}
+        </div>
+      ) : null}
+
       {(onJoin && targets.length > 0) ? <JoinRows targets={targets} onJoin={onJoin}/> : null}
 
       {(voiceMusic) ? <VoiceMusicDeck voiceMusic={voiceMusic}/> : null}
 
-      <main className='grid items-stretch gap-3.5 sm:gap-4 md:grid-cols-2'>
+      <main className='grid grid-cols-1 items-stretch gap-3.5 sm:gap-4 md:grid-cols-2'>
         <article
           aria-labelledby={editHeadingId}
           className='flex flex-col justify-between gap-3 rounded-2xl border border-line-strong bg-surface p-3.5 sm:gap-4 sm:p-5'
         >
           <div className='flex flex-1 flex-col gap-3 sm:gap-4'>
-            <div className='flex flex-1 flex-col justify-between gap-2.5 rounded-xl border border-board-edge bg-board-well p-2.5 shadow-[inset_0_2px_6px_rgb(0_0_0_/_0.6)] sm:min-h-[11rem] sm:gap-3 sm:p-3.5'>
+            <div className='@container flex flex-1 flex-col justify-between gap-2.5 rounded-xl border border-board-edge bg-board-well p-2.5 shadow-[inset_0_2px_6px_rgb(0_0_0_/_0.6)] sm:min-h-[11rem] sm:gap-3 sm:p-3.5'>
               <div className='flex flex-1 items-center justify-center gap-3 sm:gap-4'>
                 <div className='flex flex-col items-center gap-1'>
                   <img src={notSoLogo} alt='' draggable={false} className='size-11 object-contain p-0.5 opacity-85 sm:size-14'/>
@@ -158,7 +240,7 @@ export function ModeChoice({ room, onEdit, onGame, onFish, onRooms, onJoin, firs
                   <span className='text-[11px] font-semibold text-brand-text'>{activeEffect.label}</span>
                 </div>
               </div>
-              <div role='group' aria-label={t('games.choice.edit_title')} className='flex flex-wrap items-center justify-center gap-1.5 lg:flex-nowrap'>
+              <div role='group' aria-label={t('games.choice.edit_title')} className='grid grid-cols-2 items-center justify-center gap-1.5 @min-[300px]:flex'>
                 {EFFECT_SAMPLES.map((effect) => {
                   const selected = effect.id === activeEffect.id;
                   return (
@@ -196,7 +278,7 @@ export function ModeChoice({ room, onEdit, onGame, onFish, onRooms, onJoin, firs
                     </span>
                   </>
                 ) : (
-                  <span className='inline-flex items-center gap-1.5 truncate text-muted'>
+                  <span className='inline-flex items-center gap-1.5 text-muted'>
                     <Wand2 aria-hidden className='size-3.5 shrink-0 text-brand-text'/>
                     {t('games.choice.edit_idle')}
                   </span>
@@ -211,7 +293,7 @@ export function ModeChoice({ room, onEdit, onGame, onFish, onRooms, onJoin, firs
               <ArrowRight aria-hidden className='size-4'/>
             </button>
             {(onRooms) ? (
-              <button type='button' onClick={onRooms.editor} className='btn btn-secondary min-h-10 shrink-0 whitespace-nowrap'>
+              <button type='button' onClick={onRooms.editor} className='btn btn-secondary min-h-10 shrink-0 whitespace-nowrap max-[360px]:w-full'>
                 <DoorOpen aria-hidden className='size-4 text-muted'/>
                 <span>{t('games.choice.rooms_editor')}</span>
                 {(lobbyCount > 0) ? (
@@ -269,7 +351,7 @@ export function ModeChoice({ room, onEdit, onGame, onFish, onRooms, onJoin, firs
                     </span>
                   </>
                 ) : (
-                  <span className='inline-flex items-center gap-1.5 truncate text-muted'>
+                  <span className='inline-flex items-center gap-1.5 text-muted'>
                     <Gamepad2 aria-hidden className='size-3.5 shrink-0 text-brand-text'/>
                     {t('games.choice.games_idle')}
                   </span>
@@ -284,7 +366,7 @@ export function ModeChoice({ room, onEdit, onGame, onFish, onRooms, onJoin, firs
               <ArrowRight aria-hidden className='size-4'/>
             </button>
             {(onRooms) ? (
-              <button type='button' onClick={onRooms.games} className='btn btn-secondary min-h-10 shrink-0 whitespace-nowrap'>
+              <button type='button' onClick={onRooms.games} className='btn btn-secondary min-h-10 shrink-0 whitespace-nowrap max-[360px]:w-full'>
                 <DoorOpen aria-hidden className='size-4 text-muted'/>
                 <span>{t('games.choice.rooms_games')}</span>
               </button>
@@ -292,61 +374,6 @@ export function ModeChoice({ room, onEdit, onGame, onFish, onRooms, onJoin, firs
           </div>
         </article>
       </main>
-
-      {(onFish) ? (
-        <section
-          aria-labelledby={fishHeadingId}
-          data-fishing-card=''
-          className='flex flex-col gap-3 rounded-2xl border border-[#2c88a8]/55 bg-gradient-to-r from-[#132533] via-surface to-surface p-3.5 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.05)] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-4'
-        >
-          <div className='flex min-w-0 items-center gap-3.5 sm:gap-4'>
-            <img
-              src={fishingIcon}
-              alt=''
-              width={56}
-              height={56}
-              draggable={false}
-              className='size-12 shrink-0 rounded-2xl shadow-[0_4px_12px_rgb(0_0_0_/_0.45)] ring-1 ring-[#2c88a8]/45 sm:size-14'
-            />
-            <div className='min-w-0 flex-1'>
-              <div className='flex flex-wrap items-center gap-2'>
-                <h2 id={fishHeadingId} className='font-display text-lg font-semibold text-white sm:text-xl'>
-                  {t('games.choice.fishing_title')}
-                </h2>
-                <span className='rounded-full border border-[#2c88a8]/60 bg-[#2c88a8]/20 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-[#7bc2eb]'>
-                  {t('games.choice.fishing_badge')}
-                </span>
-              </div>
-              <p className='mt-0.5 text-xs leading-relaxed text-muted sm:text-sm'>
-                {t('games.choice.fishing_description')}
-              </p>
-              {(presence.ready && presence.fishing.length > 0) ? (
-                <div className='mt-1.5 flex items-center gap-2 text-xs font-medium text-success-text'>
-                  <MemberFaces members={presence.fishing} size='size-5' ring='border-surface'/>
-                  <span className='inline-flex items-center gap-1.5 truncate'>
-                    <span aria-hidden className='size-1.5 shrink-0 rounded-full bg-success'/>
-                    {plural('games.choice.fishing_playing', presence.fishing.length)}
-                  </span>
-                </div>
-              ) : (
-                <p className='mt-1 flex items-center gap-1.5 text-xs font-medium text-[#7bc2eb]/90'>
-                  <Fish aria-hidden className='size-3.5 shrink-0'/>
-                  <span className='truncate'>{t('games.choice.fishing_idle')}</span>
-                </p>
-              )}
-            </div>
-          </div>
-          <button
-            type='button'
-            onClick={onFish}
-            className='btn min-h-11 shrink-0 border border-[#2c88a8]/70 bg-[#2c88a8] text-white hover:bg-[#359abd] active:bg-[#23718d] sm:px-5 whitespace-nowrap'
-          >
-            <Fish aria-hidden className='size-4'/>
-            <span>{t('games.choice.fishing_cta')}</span>
-            <ArrowRight aria-hidden className='size-4'/>
-          </button>
-        </section>
-      ) : null}
 
       <footer className='flex flex-wrap items-center justify-center gap-2 empty:hidden'>
         {(onYourSettings) ? (
@@ -367,7 +394,7 @@ export function ModeChoice({ room, onEdit, onGame, onFish, onRooms, onJoin, firs
           >
             <GuildIcon guild={server.guild} size={24} className='size-5 rounded-md text-[10px]'/>
             <span>{t('activity.server.title')}</span>
-            <span className='max-w-36 truncate text-xs text-subtle'>· {server.guild.name}</span>
+            <span className='hidden max-w-36 truncate text-xs text-subtle min-[360px]:inline'>· {server.guild.name}</span>
             <PremiumBadge tier={server.guild.premium_tier} variant='mark'/>
           </button>
         ) : null}

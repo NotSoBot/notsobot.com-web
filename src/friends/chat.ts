@@ -1,0 +1,69 @@
+// Shared from notsospace.com-web/src/friends via scripts/sync-friends.mjs.
+import type {Person} from './Friends';
+
+export type Thread = {
+  id: string; title: string | null; peer: string | null; owner: string | null;
+  pending: boolean; unread: number; muted: boolean; latest: number | null;
+};
+export type Message = {id: string; at: number; text: string; user_id: string};
+export type Participant = Pick<Person, 'id'|'name'|'handle'|'avatar'> & {pending: boolean};
+export type History = {
+  id: string; membership: string; owner: boolean; title: string | null; muted: boolean; more: boolean;
+  members: Participant[]; messages: Message[];
+};
+export type Command = {action: 'direct'|'create'|'accept'|'leave'|'invite'|'remove'|'mute'|'block'|'send'|'read'|'report';
+  thread?: string; id?: string; ids?: string[]; title?: string; nonce?: string; text?: string; message?: string; muted?: boolean};
+export type ChatApi = {
+  history: (thread: string, cursor?: {before?: string; after?: string}) => Promise<History>;
+  update: (cmd: Command) => Promise<{thread?: string; message?: Message}>;
+};
+export function notifications(chats: Thread[] = []) {
+  return chats.reduce((n, row) => n + (row.pending ? 1 : row.muted ? 0 : row.unread), 0);
+}
+
+const en = {
+  friendsChat:'Friends chat', inbox: 'Messages', message: 'Message', direct: 'Friends', groups: 'Group chats', newGroup: 'New group',
+  title: 'Group name', choose: 'Invite up to 7 friends. Each person chooses whether to join.',
+  create: 'Create group', invited: 'invited you', pending: 'Invited', older: 'Earlier messages',
+  placeholder: 'Write a message', send: 'Send message', empty: 'Start a conversation',
+  note: 'Messages stay here for 30 days.', welcome: 'Choose a friend or group to start chatting.',
+  joinNote: 'You’ll see messages sent after you join.', members: 'Members', details: 'Conversation settings',
+  mute: 'Mute notifications', muted: 'Muted', block: 'Block', leave: 'Leave group', end: 'Delete group',
+  endNote: 'This removes the conversation for everyone.', blockNote: 'This ends your friendship and removes your direct messages.',
+  report: 'Report message', reportNote: 'Only this message will be sent for review.', reported: 'Message reported.',
+  confirm: 'Confirm', retry: 'Try again', waiting: 'Waiting for friends to join', unavailable: 'Conversation unavailable.',
+  failed: 'Couldn’t send. Check the text or try again.', error: 'Couldn’t update this conversation.', you: 'You',
+  ago: 'Yesterday', former: 'Former member', newMessages: 'New messages', privacy: 'Private conversation',
+  emptyList: 'Add a friend to start chatting.', add: 'Invite friends', search: 'Search conversations', today: 'Today',
+};
+const es: typeof en = {
+  friendsChat:'Chat de amigos', inbox:'Mensajes', message:'Mensaje', direct:'Amigos', groups:'Chats de grupo', newGroup:'Nuevo grupo',
+  title:'Nombre del grupo', choose:'Invita hasta 7 amigos. Cada persona decide si desea unirse.',
+  create:'Crear grupo', invited:'te invitó', pending:'Invitación enviada', older:'Mensajes anteriores',
+  placeholder:'Escribe un mensaje', send:'Enviar mensaje', empty:'Inicia una conversación',
+  note:'Los mensajes se guardan 30 días.', welcome:'Elige un amigo o un grupo para chatear.',
+  joinNote:'Verás los mensajes enviados después de unirte.', members:'Miembros', details:'Ajustes de la conversación',
+  mute:'Silenciar notificaciones', muted:'Silenciado', block:'Bloquear', leave:'Salir del grupo', end:'Eliminar grupo',
+  endNote:'Se eliminará la conversación para todos.', blockNote:'Se eliminarán la amistad y los mensajes directos.',
+  report:'Reportar mensaje', reportNote:'Solo se enviará este mensaje a revisión.', reported:'Mensaje reportado.',
+  confirm:'Confirmar', retry:'Reintentar', waiting:'Esperando a tus amigos', unavailable:'Conversación no disponible.',
+  failed:'No se pudo enviar. Revisa el texto o inténtalo de nuevo.', error:'No se pudo actualizar la conversación.', you:'Tú',
+  ago:'Ayer', former:'Antiguo miembro', newMessages:'Mensajes nuevos', privacy:'Conversación privada',
+  emptyList:'Agrega un amigo para chatear.', add:'Invitar amigos', search:'Buscar conversaciones', today:'Hoy',
+};
+const pt: typeof en = {
+  friendsChat:'Chat de amigos', inbox:'Mensagens', message:'Mensagem', direct:'Amigos', groups:'Grupos', newGroup:'Novo grupo',
+  title:'Nome do grupo', choose:'Convide até 7 amigos. Cada pessoa escolhe se quer entrar.',
+  create:'Criar grupo', invited:'convidou você', pending:'Convite enviado', older:'Mensagens anteriores',
+  placeholder:'Escreva uma mensagem', send:'Enviar mensagem', empty:'Inicie uma conversa',
+  note:'As mensagens ficam aqui por 30 dias.', welcome:'Escolha um amigo ou grupo para conversar.',
+  joinNote:'Você verá as mensagens enviadas depois de entrar.', members:'Membros', details:'Ajustes da conversa',
+  mute:'Silenciar notificações', muted:'Silenciado', block:'Bloquear', leave:'Sair do grupo', end:'Excluir grupo',
+  endNote:'Isso remove a conversa para todos.', blockNote:'Isso encerra a amizade e remove as mensagens diretas.',
+  report:'Denunciar mensagem', reportNote:'Só esta mensagem será enviada para análise.', reported:'Mensagem denunciada.',
+  confirm:'Confirmar', retry:'Tentar de novo', waiting:'Aguardando seus amigos', unavailable:'Conversa indisponível.',
+  failed:'Falha ao enviar. Confira o texto ou tente de novo.', error:'Não foi possível atualizar a conversa.', you:'Você',
+  ago:'Ontem', former:'Ex-membro', newMessages:'Novas mensagens', privacy:'Conversa privada',
+  emptyList:'Adicione um amigo para conversar.', add:'Convidar amigos', search:'Buscar conversas', today:'Hoje',
+};
+export const chatCopy = (lang: string) => lang === 'es' ? es : lang === 'pt' ? pt : en;

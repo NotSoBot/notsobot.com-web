@@ -108,10 +108,16 @@ export const FAQ_QUESTIONS: Array<FaqQuestion> = [
 
   // server setup
   {
+    id: 'ban-appeals',
+    section: 'server',
+    question: 'How do I appeal a Discord server ban?',
+    answer: 'If the server accepts appeals, open Dashboard → Reports → Appeals or use `/bot appeal server:<server ID>`. Allow DMs from NotSoBot and reply to the prompt in Discord. Use Reply again for follow-ups. Server administrators can enable appeals in Settings → Ban appeals and select a staff-only channel. Moderators with Ban Members can use `/moderation appeal` in the appeal thread.',
+  },
+  {
     id: 'change-prefix',
     section: 'server',
     question: 'How do I change the bot\'s prefix?',
-    answer: 'Use `/server prefixes add` to add one, `/server prefixes replace` to swap all of them for a single new one, and `/server prefixes remove` to remove one. These need the **Manage Server** permission. The prefix forms are `.prefixes add <prefix>`, `.prefixes replace <prefix>` and `.prefixes remove <prefix>`.\n\nUse `/server prefixes channel` to set, add, remove or list prefixes for just this channel. Choose `reset` to use the server prefixes again.\n\nOnce a server has custom prefixes, the default `.` stops working there. `/server prefixes list` and `@NotSoBot prefixes` both show what\'s active.\n\nEvery prefix, custom ones included, stops working on January 1, 2027, since Discord requires bots to use slash commands. Slash commands and mentioning the bot keep working after that.',
+    answer: 'Use `/server prefixes add` to add one, `/server prefixes replace` to swap all of them for a single new one, and `/server prefixes remove` to remove one. These need the **Manage Server** permission. The prefix forms are `.prefixes add <prefix>`, `.prefixes replace <prefix>` and `.prefixes remove <prefix>`.\n\nOnce a server has custom prefixes, the default `.` stops working there. `/server prefixes list` and `@NotSoBot prefixes` both show what\'s active.\n\nEvery prefix, custom ones included, stops working on January 1, 2027, since Discord requires bots to use slash commands. Slash commands and mentioning the bot keep working after that.',
   },
   {
     id: 'restrict-channels',

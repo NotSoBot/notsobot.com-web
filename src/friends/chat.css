@@ -1,0 +1,90 @@
+/* Shared from notsospace.com-web/src/friends via scripts/sync-friends.mjs. */
+.nsf-dialog:has(.msg){
+  height:min(628px,calc(var(--msg-height,100dvh) - 24px));
+  top:calc(var(--msg-top,0px) + max(12px,(var(--msg-height,100dvh) - 628px)/2));
+  bottom:auto;margin-block:0
+}
+.nsf.msg{--layer:color-mix(in srgb,var(--pane) 92%,white);--wash:color-mix(in srgb,var(--tone) 11%,transparent)}
+.nsf.msg[data-modal=false]{height:clamp(400px,calc(100dvh - 170px),720px);margin-top:26px}
+.nsf.msg .msg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.msg-layout{display:grid;grid-template-columns:minmax(272px,31%) minmax(0,1fr);height:100%;min-height:0;overflow:hidden;border-radius:18px;background:var(--pane)}
+.nsf[data-modal=false] .msg-layout{border:1px solid var(--edge)}
+.msg-list,.msg-room{position:relative;display:flex;min-height:0;min-width:0;flex-direction:column}
+.msg-list{border-right:1px solid var(--edge)}
+.msg-bar,.msg-foot,.msg-check,.msg-contact,.msg-line,.msg-pair{display:flex;align-items:center;gap:10px;flex:none}
+.msg-bar{height:80px;flex:none;padding:10px 14px;border-bottom:1px solid var(--edge)}
+.msg-bar h3,.msg-name,.msg-check strong{min-width:0;flex:1}
+.msg .msg-bar h3,.msg-name strong,.msg-name small,.msg-check strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg .msg-bar h3{font-size:22px}
+.msg .nsf-icon{color:var(--muted)}
+.msg-name strong{font-size:16px;font-weight:690}
+.msg-name small{font-size:13px;margin-top:1px;color:var(--muted)}
+.msg-name small[data-live=true]{color:var(--glow)}
+.msg .msg-group,.msg .nsf-avatar{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;font-size:17px}
+.msg-group{background:var(--wash);color:var(--tone)}
+.msg .nsf-search{margin:16px 16px 0;flex:none}
+.msg-scroll{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;padding:0 10px 12px;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+.msg h4{color:var(--muted);font-size:12px;font-weight:680;letter-spacing:.055em;text-transform:uppercase;margin:21px 10px 7px}
+.msg-contact{width:100%;text-align:left;min-height:66px;border-radius:13px;padding:9px 12px}
+.msg-contact:hover{background:#ffffff09}
+.msg-contact[aria-pressed=true]{background:var(--wash);color:var(--tone)}
+.msg-unread{font-size:12px;min-width:21px;padding:2px 5px;text-align:center;border-radius:14px;background:var(--tone);color:var(--ink)}
+.msg-new{margin:10px 14px 14px;flex:none}
+.msg-welcome{display:flex;flex:1;min-width:0;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:24px;text-align:center;overflow-wrap:anywhere}
+.msg-welcome>svg{color:var(--tone);margin-bottom:5px}
+.msg-welcome p{max-width:35ch}
+.msg-log,.msg-layout>.msg-welcome{background:color-mix(in srgb,var(--pane) 84%,black)}
+.msg-log{padding:6px 24px 20px;overflow-anchor:none}
+.msg-log>.msg-welcome{height:100%}
+.msg-date{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12px;margin:18px 0}
+.msg-date::before,.msg-date::after{content:'';flex:1;height:1px;background:var(--edge)}
+.msg-line{margin:11px 0;align-items:flex-end;gap:9px}
+.msg-line[data-self=true]{justify-content:end}
+.msg-line .nsf-avatar{width:32px;height:32px;font-size:14px}
+.msg-line .nsf-icon{opacity:.58;align-self:center}
+.msg-line .nsf-icon:hover,.msg-line .nsf-icon:focus-visible{opacity:1}
+.msg-bubble{display:flex;flex-wrap:wrap;align-items:end;max-width:min(82%,460px);min-width:0;gap:4px 12px;background:var(--layer);border-radius:16px 16px 16px 4px;padding:11px 14px;overflow-wrap:anywhere}
+.msg-bubble strong{flex:0 0 100%;font-size:13px;color:var(--tone)}
+.msg-bubble time{font-variant-numeric:tabular-nums;font-size:11px;margin-left:auto;opacity:.79;white-space:nowrap}
+.msg-line[data-self=true] .msg-bubble{background:var(--tone);color:var(--ink);border-radius:16px 16px 4px 16px}
+.msg-foot{padding:15px 18px;border-top:1px solid var(--edge);background:var(--pane)}
+.msg .msg-foot .nsf-action{flex:1}
+.msg .msg-foot input+.nsf-action{flex:0 0 48px;min-width:48px;padding:0}
+.msg .msg-foot input{flex:1}
+.msg-form{padding:16px 20px}
+.msg-form p{margin:14px 0}
+.msg-check{min-height:58px;border-bottom:1px solid var(--edge)}
+label.msg-check{cursor:pointer}
+.msg-check input{margin-left:auto;width:18px;height:18px;accent-color:var(--tone)}
+.msg-check .nsf-action{padding-inline:10px}
+.msg .msg-danger{margin-top:18px;width:100%;color:#ffadaf}
+.msg .msg-older{display:flex;margin:10px auto}
+.msg-jump,.msg .msg-error{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);border-radius:16px;width:max-content;max-width:90%;background:var(--layer);color:white;box-shadow:0 4px 26px #0004}
+.msg .msg-error{background:#fce6cb;color:#331e15;padding:10px 14px;pointer-events:none;text-align:center}
+.msg[data-modal=true] .msg-layout{display:flex}
+.msg[data-modal=true] .msg-layout>*{width:100%;border:none}
+.msg[data-modal=true] .msg-layout>.msg-welcome,.msg[data-modal=true] .msg-layout[data-active=true]>.msg-list{display:none}
+.msg[data-modal=true] .msg-bar{height:72px;padding:8px 10px}
+@media(max-width:860px){
+  body:has(.msg[data-modal=false]){overflow:hidden}
+  .nsf.msg[data-modal=false]{position:fixed;z-index:55;inset:var(--msg-top,0px) 0 auto;margin:0;width:100%;height:var(--msg-height,100dvh)}
+  .msg[data-modal=false] .msg-layout{grid-template-columns:minmax(0,1fr);border-radius:0;padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}
+  .msg[data-modal=false] .msg-layout>.msg-welcome,.msg[data-modal=false] .msg-layout[data-active=true]>.msg-list{display:none}
+  .msg-list{border:none}
+}
+@media(max-width:530px){
+  .msg .msg-bar{height:68px;gap:4px;padding:6px}
+  .msg .msg-bar .nsf-avatar,.msg .msg-bar .msg-group{width:34px;height:34px;margin-right:4px}
+  .msg .msg-bar h3{font-size:20px}
+  .msg-name strong{font-size:15px}
+  .msg .msg-name small{font-size:12px}
+  .msg-foot{padding:11px 10px;gap:7px}
+  .msg-form{padding:12px}
+  .msg-log{padding:4px 10px 12px}
+  .msg-line{gap:4px;margin-block:10px}
+  .msg-line .nsf-avatar{width:27px;height:27px;font-size:13px}
+  .msg-bubble{font-size:14px;padding:9px 11px;gap:3px 8px}
+  .msg input:not([type=checkbox]){font-size:16px}
+  .msg-contact{min-height:61px;padding:7px 9px}
+  .msg-jump,.msg .msg-error{bottom:77px}
+}

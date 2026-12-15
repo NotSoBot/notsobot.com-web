@@ -950,6 +950,16 @@ function SlotUsageInline({
   );
 }
 
+// The host and DJs can bypass either lock. Being outside voice is a separate restriction.
+export function tabletopLocks(data?: GuildTabletop) {
+  const mixLockedForMe = !!data?.locked && !data.can_lock;
+  const sfxLockedForMe = !!data?.sfx_locked && !data.can_lock;
+  const message = mixLockedForMe
+    ? (sfxLockedForMe ? 'tabletop.all_locked' : 'tabletop.mix_locked')
+    : (sfxLockedForMe ? 'tabletop.sfx_locked_error' : null);
+  return {mixLockedForMe, sfxLockedForMe, message} as const;
+}
+
 export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserGuild, view?: 'tabletop' | 'library'}) {
   const { t } = useI18n();
   const toast = useToast();
@@ -957,6 +967,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
   const osReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const reducedMotion = prefs.lessMotion || osReducedMotion;
   const { data, isPending, error, refetch } = useGuildTabletopQuery(guild.id);
+  const { mixLockedForMe, sfxLockedForMe, message: lockMessage } = tabletopLocks(data);
   const joinMutation = useJoinGuildMusicMutation(guild.id);
   const modeMutation = useSetGuildMusicModeMutation(guild.id);
   const musicMutation = useControlTabletopMusicMutation(guild.id);
@@ -1132,7 +1143,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
       toast(t('tabletop.join_bot_vc_first'), 'error');
       return;
     }
-    if (data.sfx_locked && !data.can_lock) {
+    if (sfxLockedForMe) {
       toast(t('tabletop.sfx_locked_error'), 'error');
       return;
     }
@@ -1153,7 +1164,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
 
   // The same assignments drive the quick strip, the full board and the keyboard.
   useEffect(() => {
-    if (view !== 'tabletop' || !data?.in_bot_voice || (data.sfx_locked && !data.can_lock)) {
+    if (view !== 'tabletop' || !data?.in_bot_voice || sfxLockedForMe) {
       return;
     }
     const onKeyDown = (event: KeyboardEvent) => {
@@ -1200,10 +1211,26 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
   }
 
   const isTabletop = data.mode === 'tabletop';
-  const canEdit = data.can_edit;
-  // the SFX lock is its own switch: the mix lock (`locked`) leaves the pads open, this one closes them
-  const sfxLockedForMe = data.sfx_locked && !data.can_lock;
+  const canEdit = data.can_edit && !mixLockedForMe;
   const canFireSfx = data.in_bot_voice && !sfxLockedForMe;
+  const isAssetLocked = (asset: AudioAsset) => asset.kind === 'sfx' ? sfxLockedForMe : mixLockedForMe;
+  const lockNotice = lockMessage ? (
+    <div role='status' className='flex items-start gap-2.5 rounded-lg border border-brand/40 bg-brand/10 px-3 py-2.5'>
+      <Lock aria-hidden className='mt-0.5 size-4 shrink-0 text-brand-text'/>
+      <div>
+        <p className='text-sm font-semibold text-fg'>{t(lockMessage)}</p>
+        <p className='mt-0.5 text-xs text-muted'>
+          {t(canFireSfx ? 'tabletop.sfx_available' : 'tabletop.preview_hint')}
+        </p>
+      </div>
+    </div>
+  ) : null;
+  const lockedBadge = (
+    <span className='inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface-2 px-2 py-0.5 text-xs text-muted'>
+      <Lock aria-hidden className='size-3 text-brand-text'/>
+      <span>{t('tabletop.lock_locked_readonly')}</span>
+    </span>
+  );
   const audioGeneratorAvailable = (data.limits.audio_generator ?? data.limits.sfx_generator) !== false;
   const activeAmbience = data.state.ambience;
   const guildAssetsMax = data.limits.guild_assets_max;
@@ -1304,7 +1331,8 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
             </div>
           )}
         >
-          <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
+          {lockNotice}
+          <div className={cn('grid grid-cols-1 gap-4 lg:grid-cols-2', lockNotice && 'mt-4')}>
             <LibraryAssetGroup
               title={t('tabletop.my_sounds')}
               count={`${data.user_assets.length} / ${userAssetsMax}`}
@@ -1320,6 +1348,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                 .then(() => toast(t('tabletop.deleted_sound')))
                 .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
               canManage={() => true}
+              isLocked={isAssetLocked}
               onUse={(asset) => {
                 if (!data.in_bot_voice) {
                   toast(t('tabletop.join_bot_vc_first'), 'error');
@@ -1327,10 +1356,6 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                 }
                 preview.stopPreview();
                 if (asset.kind === 'sfx') {
-                  if (sfxLockedForMe) {
-                    toast(t('tabletop.sfx_locked_error'), 'error');
-                    return;
-                  }
                   void sfxMutation.mutateAsync({action: 'trigger', asset: {source: 'user', id: asset.id}, volume: asset.default_volume})
                     .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
                 } else if (asset.kind === 'music') {
@@ -1360,6 +1385,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                 .then(() => toast(t('tabletop.deleted_sound')))
                 .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
               canManage={() => guild.editable.music}
+              isLocked={isAssetLocked}
               onUse={(asset) => {
                 if (!data.in_bot_voice) {
                   toast(t('tabletop.join_bot_vc_first'), 'error');
@@ -1367,10 +1393,6 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                 }
                 preview.stopPreview();
                 if (asset.kind === 'sfx') {
-                  if (sfxLockedForMe) {
-                    toast(t('tabletop.sfx_locked_error'), 'error');
-                    return;
-                  }
                   void sfxMutation.mutateAsync({action: 'trigger', asset: {source: 'guild', id: asset.id}, volume: asset.default_volume})
                     .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
                 } else if (asset.kind === 'music') {
@@ -1464,6 +1486,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
             </span>
           </button>
         </div>
+        {lockNotice}
         {/* Integrated Scenes Strip */}
         <details className='group/scene @container rounded-xl border border-line bg-deep'>
           <summary className='flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 [&::-webkit-details-marker]:hidden'>
@@ -1478,7 +1501,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
               </span>
             </span>
             <span className='inline-flex shrink-0 items-center gap-1 text-xs font-medium text-fg'>
-              {t('tabletop.change_scene')}<ChevronDown aria-hidden className='size-3.5 group-open/scene:rotate-180'/>
+              {t(canEdit ? 'tabletop.change_scene' : 'tabletop.view_scenes')}<ChevronDown aria-hidden className='size-3.5 group-open/scene:rotate-180'/>
             </span>
           </summary>
           <div className='border-t border-line px-3 pt-3 pb-3'>
@@ -1494,17 +1517,21 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                   />
                 </div>
               </div>
-              <button
-                type='button'
-                disabled={!canEdit}
-                onClick={() => setSaveSceneOpen(true)}
-                className='btn btn-sm btn-secondary shrink-0 whitespace-nowrap'
-              >
-                <Plus aria-hidden className='size-3.5'/>
-                <span>{t('tabletop.save_scene')}</span>
-              </button>
+              {!mixLockedForMe && (
+                <button
+                  type='button'
+                  disabled={!canEdit}
+                  onClick={() => setSaveSceneOpen(true)}
+                  className='btn btn-sm btn-secondary shrink-0 whitespace-nowrap'
+                >
+                  <Plus aria-hidden className='size-3.5'/>
+                  <span>{t('tabletop.save_scene')}</span>
+                </button>
+              )}
             </div>
-            <p className='mb-2 text-xs text-muted'>{t('tabletop.scene_voice_hint')}</p>
+            <p className='mb-2 text-xs text-muted'>
+              {t(mixLockedForMe ? 'tabletop.scene_locked_hint' : canEdit ? 'tabletop.scene_voice_hint' : 'tabletop.join_bot_vc_first')}
+            </p>
             <div className='grid grid-cols-[repeat(auto-fill,minmax(min(100%,13.5rem),1fr))] gap-1.5'>
               {allScenes.map((scene) => {
                 const sceneSource = (scene.source === 'guild' || scene.source === 'user') ? scene.source : 'starter';
@@ -1520,10 +1547,10 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                       .then(() => toast(t('tabletop.scene_activated', {name: scene.name})))
                       .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'))}
                     className={cn(
-                      'grid h-11 min-w-0 grid-cols-[1rem_minmax(0,1fr)_1rem] items-center gap-2 rounded-lg border px-2.5 text-left text-sm leading-4 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                      'grid h-11 min-w-0 grid-cols-[1rem_minmax(0,1fr)_1rem] items-center gap-2 rounded-lg border px-2.5 text-left text-sm leading-4 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-65',
                       (active)
                         ? 'border-brand/55 bg-brand/18 text-brand-text'
-                        : 'border-line-strong bg-surface-2 text-fg hover:bg-surface-3',
+                        : 'border-line-strong bg-surface-2 text-fg enabled:hover:bg-surface-3',
                     )}
                   >
                     {(scene.emoji || scene.icon) ? <span aria-hidden className='shrink-0'>{scene.emoji || scene.icon}</span> : <Layers aria-hidden className='size-3.5 shrink-0'/>}
@@ -1544,7 +1571,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
           <div>
             <div className='mb-2 flex flex-wrap items-center justify-between gap-2'>
               <div className='flex min-w-0 flex-wrap items-center gap-2'>
-                <h3 className='shrink-0 text-sm font-semibold text-fg'>{t('tabletop.quick_sfx_title')}</h3>
+                <h3 className='text-sm font-semibold text-fg'>{t(canFireSfx ? 'tabletop.quick_sfx_title' : 'tabletop.quick_sfx')}</h3>
                 {(activeMusic && (activeMusic.tracks?.length ?? 0) > 1) ? (
                   <span className='inline-flex max-w-full items-center gap-1.5 rounded-full border border-line bg-deep px-2.5 py-0.5 text-xs text-muted'>
                     <span className='truncate'>🎵 {activeMusic.title}</span>
@@ -1552,19 +1579,21 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                   </span>
                 ) : null}
               </div>
-              <button
-                type='button'
-                disabled={!canFireSfx || (data.locked && !data.can_lock) || sfxMutation.isPending}
-                onClick={() => {
-                  preview.stopPreview();
-                  void sfxMutation.mutateAsync({action: 'stop_all'})
-                    .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
-                }}
-                className='btn btn-sm btn-ghost h-7 px-2 text-xs text-muted hover:text-danger-text'
-              >
-                <Square aria-hidden className='size-3'/>
-                <span>{t('tabletop.stop_sfx')}</span>
-              </button>
+              {sfxLockedForMe ? lockedBadge : (
+                <button
+                  type='button'
+                  disabled={!canFireSfx || mixLockedForMe || sfxMutation.isPending}
+                  onClick={() => {
+                    preview.stopPreview();
+                    void sfxMutation.mutateAsync({action: 'stop_all'})
+                      .catch((err) => toast(errorMessage(err, t('tabletop.error')), 'error'));
+                  }}
+                  className='btn btn-sm btn-ghost h-7 px-2 text-xs text-muted enabled:hover:text-danger-text'
+                >
+                  <Square aria-hidden className='size-3'/>
+                  <span>{t('tabletop.stop_sfx')}</span>
+                </button>
+              )}
             </div>
             <div className='grid grid-cols-2 gap-1.5 sm:grid-cols-3'>
               {quickSfx.map((pad) => {
@@ -1579,16 +1608,18 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                       'flex min-w-0 items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                       (active)
                         ? 'border-brand bg-brand/20 text-white'
-                        : 'border-line bg-deep text-fg hover:border-brand/50 hover:bg-surface-2',
+                        : 'border-line bg-deep text-fg enabled:hover:border-brand/50 enabled:hover:bg-surface-2',
                     )}
                   >
                     <span className='flex min-w-0 items-center gap-1.5'>
                       <span aria-hidden className='shrink-0'>{pad.emoji || '🔊'}</span>
                       <span className='truncate'>{pad.name}</span>
                     </span>
-                    <span className='shrink-0 rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-xs text-muted tabular-nums'>
-                      {hotkeys.get(pad.key)}
-                    </span>
+                    {canFireSfx && (
+                      <span className='shrink-0 rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-xs text-muted tabular-nums'>
+                        {hotkeys.get(pad.key)}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -1690,10 +1721,12 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
                 </label>
               )}
             </div>
-            <p className={cn('mt-2 text-xs', (isTabletop) ? 'text-fg' : 'text-muted')}>
-              {t((isTabletop) ? 'tabletop.tts_paused_note' : 'tabletop.start_hint')}
-              {(isTabletop) ? ` ${t('tabletop.chat_board_hint')}` : ''}
-            </p>
+            {(isTabletop || !data.sfx_locked) && (
+              <p className={cn('mt-2 text-xs', (isTabletop) ? 'text-fg' : 'text-muted')}>
+                {t((isTabletop) ? 'tabletop.tts_paused_note' : 'tabletop.start_hint')}
+                {(isTabletop && !sfxLockedForMe) ? ` ${t('tabletop.chat_board_hint')}` : ''}
+              </p>
+            )}
           </details>
         ) : null}
       </section>
@@ -1704,12 +1737,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
         {/* Background Music Well */}
         <MixerCard
           title={t('tabletop.music_title')}
-          lockedBadge={(data.locked && !canEdit) ? (
-            <span className='inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface-2 px-2 py-0.5 text-xs text-muted'>
-              <Lock aria-hidden className='size-3 text-brand-text'/>
-              <span>{t('tabletop.lock_locked_readonly')}</span>
-            </span>
-          ) : null}
+          lockedBadge={mixLockedForMe && lockedBadge}
           slots={(
             <SlotUsageInline
               guildUsed={data.guild_assets.length}
@@ -1965,7 +1993,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
               );
             })() : (
               <p className='rounded-xl border border-line bg-deep px-3 py-4 text-center text-xs text-muted'>
-                {t('tabletop.music_empty')}
+                {t(mixLockedForMe ? 'tabletop.preview_hint' : 'tabletop.music_empty')}
               </p>
             )}
 
@@ -2222,12 +2250,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
         {/* Ambience Multi-Layer Blender */}
         <MixerCard
           title={t('tabletop.ambience_title')}
-          lockedBadge={(data.locked && !canEdit) ? (
-            <span className='inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface-2 px-2 py-0.5 text-xs text-muted'>
-              <Lock aria-hidden className='size-3 text-brand-text'/>
-              <span>{t('tabletop.lock_locked_readonly')}</span>
-            </span>
-          ) : null}
+          lockedBadge={mixLockedForMe && lockedBadge}
           slots={(
             <SlotUsageInline
               guildUsed={data.guild_assets.length}
@@ -2334,7 +2357,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
               </div>
             ) : (
               <p className='rounded-xl border border-line bg-deep px-3 py-4 text-center text-xs text-muted'>
-                {t('tabletop.ambience_empty')}
+                {t(mixLockedForMe ? 'tabletop.preview_hint' : 'tabletop.ambience_empty')}
               </p>
             )}
 
@@ -2423,13 +2446,8 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
       {/* Collaborative SFX & Discord Soundboard Pad Grid */}
       <MixerCard
         title={t('tabletop.sfx_title')}
-        description={lastTriggeredNotice || t('tabletop.audience_hint')}
-        lockedBadge={(sfxLockedForMe) ? (
-          <span className='inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface-2 px-2 py-0.5 text-xs text-muted'>
-            <Lock aria-hidden className='size-3 text-brand-text'/>
-            <span>{t('tabletop.lock_locked_readonly')}</span>
-          </span>
-        ) : null}
+        description={lastTriggeredNotice || t(sfxLockedForMe ? 'tabletop.preview_hint' : 'tabletop.audience_hint')}
+        lockedBadge={sfxLockedForMe && lockedBadge}
         slots={!compactMode && (
            <SlotUsageInline
             guildUsed={data.guild_assets.length}
@@ -2506,7 +2524,7 @@ export function TabletopMixerSection({ guild, view = 'tabletop' }: {guild: UserG
               ) : null}
               <button
                 type='button'
-                disabled={!canFireSfx || (data.locked && !data.can_lock) || sfxMutation.isPending}
+                disabled={!canFireSfx || mixLockedForMe || sfxMutation.isPending}
                 onClick={() => {
                   preview.stopPreview();
                   void sfxMutation.mutateAsync({action: 'stop_all'})
@@ -2663,7 +2681,7 @@ function SfxPadGrid({
   return (
     <div className='grid grid-cols-[repeat(auto-fill,minmax(min(100%,16.5rem),1fr))] gap-2'>
       {pads.map((pad) => {
-        const hotkey = hotkeys.get(pad.key);
+        const hotkey = disabled ? undefined : hotkeys.get(pad.key);
         const active = activeTriggers[pad.key];
         const isFav = favoriteKeys.has(pad.key);
         const previewing = preview.previewingKey === pad.key;
@@ -2917,6 +2935,7 @@ function LibraryAssetGroup({
   preview,
   footer,
   canManage,
+  isLocked,
   onUse,
   onEdit,
   onDelete,
@@ -2929,6 +2948,7 @@ function LibraryAssetGroup({
   preview: LocalPreviewControls,
   footer?: ReactNode,
   canManage: (asset: AudioAsset) => boolean,
+  isLocked: (asset: AudioAsset) => boolean,
   onUse: (asset: AudioAsset) => void,
   onEdit: (asset: AudioAsset) => void,
   onDelete: (asset: AudioAsset) => void,
@@ -2946,6 +2966,7 @@ function LibraryAssetGroup({
         <div className='space-y-1.5'>
           {assets.map((asset) => {
             const key = `${asset.source}:${asset.id}`;
+            const locked = isLocked(asset);
             const previewing = preview.previewingKey === key;
             const loading = preview.loadingKey === key;
             return (
@@ -2982,8 +3003,8 @@ function LibraryAssetGroup({
                   >
                     {(loading) ? <Spinner className='size-3.5'/> : (previewing) ? <Square aria-hidden className='size-3 fill-current'/> : <Headphones aria-hidden className='size-3.5'/>}
                   </button>
-                  <button type='button' onClick={() => onUse(asset)} className='btn btn-sm btn-secondary'>
-                    {(asset.kind === 'sfx') ? <Flame aria-hidden className='size-3.5'/> : <Play aria-hidden className='size-3.5'/>}
+                  <button type='button' disabled={locked} onClick={() => onUse(asset)} className='btn btn-sm btn-secondary'>
+                    {locked ? <Lock aria-hidden className='size-3.5'/> : (asset.kind === 'sfx') ? <Flame aria-hidden className='size-3.5'/> : <Play aria-hidden className='size-3.5'/>}
                     <span>{t((asset.kind === 'sfx') ? 'tabletop.trigger' : 'tabletop.load')}</span>
                   </button>
                   {(canManage(asset)) ? (

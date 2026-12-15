@@ -45,6 +45,7 @@ import { listView } from '../files/listView';
 import { DashboardHeader, EmptyState, ErrorPanel, Skeleton } from '../ui';
 import { REPORT_STATUSES, REPORT_TARGET_LABELS, reportJumpUrl, reportStatusInfo, reportTypeInfo } from './reportLabels';
 import { REPORT_STAFF_NAME, ReportThread } from './ReportThread';
+import { BanAppealsTab } from './BanAppealsTab';
 import { ServerReportsTab } from './ServerReportsTab';
 import { useReplyGuard } from './useReplyGuard';
 
@@ -106,6 +107,7 @@ const TITLE_ID = 'report-modal-title';
 const TABS: Array<{value: string, label: TranslationKey}> = [
   {value: 'bot', label: 'reports.tab.bot'},
   {value: 'servers', label: 'reports.tab.servers'},
+  {value: 'appeals', label: 'appeals.tab'},
 ];
 
 // Bot (the reports to the NotSoBot developers, the default) and Servers (the reports to servers' moderators), each with
@@ -113,18 +115,19 @@ const TABS: Array<{value: string, label: TranslationKey}> = [
 export function ReportsPage() {
   const { t, rich } = useI18n();
   const [ searchParams, setSearchParams ] = useSearchParams();
-  const tab = (searchParams.get('tab') === 'servers') ? 'servers' : 'bot';
+  const active = searchParams.get('tab');
+  const tab = active === 'appeals' || active === 'servers' ? active : 'bot';
   const markup = {code: (chunk: string) => <code className='text-fg'>{chunk}</code>, b: (chunk: string) => <span className='text-fg'>{chunk}</span>};
   return (
     <>
       <DashboardHeader
         title={t('page.DASHBOARD_REPORTS')}
-        description={rich((tab === 'servers') ? 'reports.description_servers' : 'reports.description', markup)}
+        description={tab === 'appeals' ? t('appeals.description') : rich((tab === 'servers') ? 'reports.description_servers' : 'reports.description', markup)}
       />
-      <div className='mb-4'>
+      <div className='mb-4 [&_button]:max-sm:px-2'>
         <Segmented label={t('reports.sent_to')} value={tab} options={TABS.map((option) => ({value: option.value, label: t(option.label)}))} onChange={(value) => setSearchParams((value === 'bot') ? {} : {tab: value}, {replace: true})}/>
       </div>
-      {(tab === 'servers') ? <ServerReportsTab/> : <BotReportsTab/>}
+      {tab === 'appeals' ? <BanAppealsTab/> : (tab === 'servers') ? <ServerReportsTab/> : <BotReportsTab/>}
     </>
   );
 }

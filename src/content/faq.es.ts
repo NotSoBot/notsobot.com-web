@@ -62,9 +62,13 @@ export const FAQ_SPANISH: FaqTranslation = {
     },
 
     // configurar el servidor
+    'ban-appeals': {
+      question: '¿Cómo puedo apelar un veto en un servidor de Discord?',
+      answer: 'Si el servidor acepta apelaciones, abre el panel y ve a Reportes → Apelaciones o usa `/bot appeal server:<ID del servidor>`. Permite los mensajes directos de NotSoBot y usa Responder en Discord para enviar tu apelación y cualquier mensaje posterior. Los administradores pueden activar las apelaciones en los ajustes del servidor y elegir un canal privado para el equipo. Quienes tengan permiso para vetar miembros pueden usar `/moderation appeal` en el hilo de la apelación.',
+    },
     'change-prefix': {
       question: '¿Cómo cambio el prefijo del bot?',
-      answer: 'Usa `/server prefixes add` para añadir uno, `/server prefixes replace` para cambiarlos todos por uno nuevo y `/server prefixes remove` para quitar uno. Necesitan el permiso **Gestionar servidor**. Con prefijo son `.prefixes add <prefijo>`, `.prefixes replace <prefijo>` y `.prefixes remove <prefijo>`.\n\nUsa `/server prefixes channel` para configurar, añadir, quitar o consultar los prefijos de este canal. Elige `reset` para volver a usar los del servidor.\n\nEn cuanto un servidor tiene prefijos personalizados, el `.` por defecto deja de funcionar allí. `/server prefixes list` y `@NotSoBot prefixes` muestran cuáles están activos.\n\nTodos los prefijos, también los personalizados, dejan de funcionar el 1 de enero de 2027, porque Discord exige que los bots usen comandos de barra. Los comandos de barra y mencionar al bot siguen funcionando después.',
+      answer: 'Usa `/server prefixes add` para añadir uno, `/server prefixes replace` para cambiarlos todos por uno nuevo y `/server prefixes remove` para quitar uno. Necesitan el permiso **Gestionar servidor**. Con prefijo son `.prefixes add <prefijo>`, `.prefixes replace <prefijo>` y `.prefixes remove <prefijo>`.\n\nEn cuanto un servidor tiene prefijos personalizados, el `.` por defecto deja de funcionar allí. `/server prefixes list` y `@NotSoBot prefixes` muestran cuáles están activos.\n\nTodos los prefijos, también los personalizados, dejan de funcionar el 1 de enero de 2027, porque Discord exige que los bots usen comandos de barra. Los comandos de barra y mencionar al bot siguen funcionando después.',
     },
     'restrict-channels': {
       question: '¿Cómo limito NotSoBot a ciertos canales, roles o usuarios?',

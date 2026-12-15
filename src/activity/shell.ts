@@ -265,6 +265,8 @@ export interface ActivityShell {
   isSdkAuthenticated?: () => boolean,
   // authorizes & authenticates the Discord SDK if needed and returns the Discord bearer token (for Quick Links / media share)
   ensureAccessToken?: () => Promise<string>,
+  // Optional, only for applications approved for Discord relationship access.
+  findDiscordFriends?: () => Promise<string[]>,
   // a link out of the Activity (Discord's own "leaving Discord" prompt)
   openExternal: (url: string) => void,
   // the Discord profile line while the games half is on screen (the shell's own stops meanwhile)

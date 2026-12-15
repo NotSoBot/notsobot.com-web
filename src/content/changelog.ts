@@ -29,16 +29,20 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: Array<ChangelogDay> = [
   {
     date: '2026-12-14',
-    title: 'Channel prefixes, bulk roles and Telegram tags',
+    title: 'Friends, ban appeals and Telegram tags',
     items: [
-      {kind: 'new', text: 'Set a different prefix for one Discord channel with `/server prefixes channel`. Choose `reset` to follow the server prefixes again.'},
       {kind: 'new', text: 'Use `.addrole` or `.removerole` to change a role for several members at once. Review the selection before confirming, or use `cancel` to stop a running change.'},
       {kind: 'new', text: 'Moderators can use `.mute list` or `.timeout list` to see active timeouts, starting with the next one to expire.'},
       {kind: 'new', text: 'Run saved tags on Telegram with `/tag show` and pass arguments after the tag name. Use `/taglist` to find tags in your group or private chat.'},
       {kind: 'new', text: 'Reply to media on Telegram with `/caption`, `/meme`, `/togif`, `/convert`, `/deepfry`, `/invert` or `/uncaption`. If you send a command on its own, the bot can reuse compatible media from the same topic for 15 minutes.'},
       {kind: 'new', text: 'Find guides and Discord records for **Go**, **Backgammon**, **Bridge**, **Hanafuda**, **Air Hockey**, **Roundnet**, **Four Square**, **Tetherball** and **Die Toss**.'},
+      {kind: 'new', text: 'Add friends, invite them to games and send direct or group messages across NotSoBot, NotSoStudio, NotSoGames, NotSoFish and NotSoSpace.'},
+      {kind: 'new', text: 'If a server accepts ban appeals, open **Reports → Appeals** in the dashboard or use `/bot appeal` and reply to the prompt in Discord.'},
+      {kind: 'new', text: 'Players with access to **NotSoFish** or **Realm Table** can launch them directly from the Discord Activity menu.'},
+      {kind: 'improved', text: 'Queued commands update their position less often so progress messages are less likely to hit Discord rate limits.'},
       {kind: 'improved', text: 'Server members can view recent warnings with `.warnings` or `/moderation warnings list` without the Timeout Members permission. Changing warnings still requires moderator permissions.'},
       {kind: 'improved', text: 'Telegram can process commands in other chats while a media job runs. Commands in the same chat still run in order.'},
+      {kind: 'fixed', text: '**Tabletop Mixer** now shows which controls the host locked, even when the session is on hold. Music and sound effects can be locked separately.'},
       {kind: 'fixed', text: 'Discord Activity launches stay quiet in channels where announcements are blocked.'},
       {kind: 'fixed', text: 'Server report replies are less likely to arrive twice when the bot restarts.'},
     ],

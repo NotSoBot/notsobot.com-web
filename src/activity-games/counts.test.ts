@@ -5,7 +5,7 @@ import type { RoomEvent, RoomMember } from '@/editor/room';
 import { renderHook, unmountAll } from '@/test/renderHook';
 
 import { gameInfo } from './catalog';
-import { countEditing, countPlaying, editingMembers, joinTargetKey, joinTargets, otherMembers, playingMembers, useActivityPresence, usePlayingCount, type ActivityFeed } from './counts';
+import { countEditing, countPlaying, editingMembers, joinTargetKey, joinTargets, otherMembers, playingMembers, useActivityPresence, useGameAccess, useJoinTargets, usePlayingCount, type ActivityFeed } from './counts';
 import { ROOM_GAMES } from './roomGames';
 
 
@@ -172,6 +172,48 @@ class FakeFeed implements ActivityFeed {
     });
   }
 }
+
+describe('useGameAccess', () => {
+  afterEach(unmountAll);
+
+  it('keeps Realm Table and fishing independent and lets owners open both', () => {
+    const feed = Object.assign(new FakeFeed(), {fishAccess: false, realmTableBeta: false});
+    const { result, rerender } = renderHook((owner: boolean) => [
+      useGameAccess(feed, 'fishAccess', owner),
+      useGameAccess(feed, 'realmTableBeta', owner),
+    ], {initialProps: false, strict: true});
+    expect(result.current).toEqual([false, false]);
+    feed.realmTableBeta = true;
+    feed.emit({t: 'realm_table_access', realm_table_beta: true});
+    expect(result.current).toEqual([false, true]);
+    feed.fishAccess = true;
+    feed.emit({t: 'fish_access', fish_access: true});
+    expect(result.current).toEqual([true, true]);
+    feed.realmTableBeta = false;
+    feed.emit({t: 'realm_table_access', realm_table_beta: false});
+    expect(result.current).toEqual([true, false]);
+    rerender(true);
+    expect(result.current).toEqual([true, true]);
+  });
+
+  it('updates the launcher and existing fishing rooms together without waiting for a new roster', () => {
+    const feed = Object.assign(new FakeFeed(), {fishAccess: false, realmTableBeta: false});
+    feed.members = [member('1', {playing: {game: 'fishing', room_id: 'cove'}})];
+    const { result, rerender } = renderHook((owner: boolean) => {
+      const allowed = useGameAccess(feed, 'fishAccess', owner);
+      const rooms = useJoinTargets(feed, null, allowed);
+      return {allowed, rooms: rooms.map(joinTargetKey)};
+    }, {initialProps: false, strict: true});
+    expect(result.current).toEqual({allowed: false, rooms: []});
+    for (const allowed of [true, false]) {
+      feed.fishAccess = allowed;
+      feed.emit({t: 'fish_access', fish_access: allowed});
+      expect(result.current).toEqual({allowed, rooms: allowed ? ['room:cove'] : []});
+    }
+    rerender(true);
+    expect(result.current).toEqual({allowed: true, rooms: ['room:cove']});
+  });
+});
 
 describe('usePlayingCount', () => {
   afterEach(() => {

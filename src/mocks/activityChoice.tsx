@@ -242,6 +242,8 @@ export function ActivityChoiceMockApp() {
         notice={(hasNotice) ? 'That room has already closed.' : null}
         onEdit={() => setClicked('edit')}
         onGame={() => setClicked('games')}
+        onFish={params.get('fishAccess') === '1' ? () => setClicked('fish') : undefined}
+        onRealmTable={params.get('realmTableBeta') === '1' ? () => setClicked('realm_table') : undefined}
         onRooms={{
           editor: () => setClicked('editor-rooms'),
           games: () => setClicked('game-rooms'),

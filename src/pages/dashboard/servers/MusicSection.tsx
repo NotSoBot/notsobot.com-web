@@ -47,7 +47,7 @@ const LOOP_OPTIONS: Array<GuildMusicLoop> = ['off', 'track', 'queue'];
 // What NotSoBot is playing in the server and what's queued, like `music queue`. Songs are only added from Discord (the
 // bot has to join someone's channel); here the loop, the queue's order, the music settings and the bot's
 // pause/skip/stop and live effects can be changed, with Manage Server.
-export function MusicSection({ guild, onOpenTabletop }: {guild: UserGuild, onOpenTabletop?: () => void}) {
+export function MusicSection({ guild, mixLocked = false, onOpenTabletop }: {guild: UserGuild, mixLocked?: boolean, onOpenTabletop?: () => void}) {
   const { t, rich } = useI18n();
   const editable = guild.editable.music;
   const scope = useGuildScope();
@@ -291,6 +291,7 @@ export function MusicSection({ guild, onOpenTabletop }: {guild: UserGuild, onOpe
               editable={editable}
               busyKey={busyKey}
               disabled={mutation.isPending || tabletopMusicMutation.isPending}
+              mixLocked={mixLocked}
               onLoopInDnd={() => void loopItemInDnd(music.current!)}
               onControl={(action) => {
                 if (action === 'leave') {
@@ -357,8 +358,8 @@ export function MusicSection({ guild, onOpenTabletop }: {guild: UserGuild, onOpe
                       <div className='flex shrink-0'>
                         {(music.session) ? (
                           <IconButton
-                            label={t('music.loop_in_dnd')}
-                            disabled={tabletopMusicMutation.isPending}
+                            label={t(mixLocked ? 'tabletop.mix_locked' : 'music.loop_in_dnd')}
+                            disabled={mixLocked || tabletopMusicMutation.isPending}
                             onClick={() => void loopItemInDnd(item)}
                           >
                             <Dices aria-hidden className='size-4'/>
@@ -1136,13 +1137,14 @@ function MaxDurationSetting({ music, editable, busy, disabled, run }: {
 // what the bot is doing with the song, the now-playing card's `data-state` (and its `music.<state>` label)
 type NowPlayingState = 'not_in_voice' | 'paused_alone' | 'paused' | 'playing';
 
-function NowPlaying({ music, item, fetchedAt, editable, busyKey, disabled, onLoopInDnd, onControl }: {
+function NowPlaying({ music, item, fetchedAt, editable, busyKey, disabled, mixLocked, onLoopInDnd, onControl }: {
   music: GuildMusic,
   item: GuildMusicQueueItem,
   fetchedAt: number,
   editable: boolean,
   busyKey: string | null,
   disabled: boolean,
+  mixLocked: boolean,
   onLoopInDnd: () => void,
   onControl: (action: 'leave' | 'pause' | 'resume' | 'skip') => void,
 }) {
@@ -1189,7 +1191,7 @@ function NowPlaying({ music, item, fetchedAt, editable, busyKey, disabled, onLoo
         </div>
         {(session) ? (
           <div className='flex shrink-0'>
-            <IconButton label={t('music.loop_in_dnd')} disabled={disabled} onClick={onLoopInDnd}>
+            <IconButton label={t(mixLocked ? 'tabletop.mix_locked' : 'music.loop_in_dnd')} disabled={disabled || mixLocked} onClick={onLoopInDnd}>
               <Dices aria-hidden className='size-4'/>
             </IconButton>
             {(editable) ? (

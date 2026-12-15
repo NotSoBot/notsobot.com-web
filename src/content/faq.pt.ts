@@ -62,9 +62,13 @@ export const FAQ_PORTUGUESE: FaqTranslation = {
     },
 
     // configurar o servidor
+    'ban-appeals': {
+      question: 'Como posso recorrer de um banimento em um servidor do Discord?',
+      answer: 'Se o servidor aceitar recursos, abra o painel e acesse Denúncias → Recursos ou use `/bot appeal server:<ID do servidor>`. Permita mensagens diretas do NotSoBot e use Responder no Discord para enviar o recurso e as próximas mensagens. Administradores podem ativar os recursos nas configurações do servidor e escolher um canal privado para a equipe. Quem tem permissão para banir membros pode usar `/moderation appeal` na discussão do recurso.',
+    },
     'change-prefix': {
       question: 'Como mudo o prefixo do bot?',
-      answer: 'Use `/server prefixes add` para adicionar um, `/server prefixes replace` para trocar todos por um novo e `/server prefixes remove` para tirar um. Eles precisam da permissão **Gerenciar servidor**. Com prefixo são `.prefixes add <prefixo>`, `.prefixes replace <prefixo>` e `.prefixes remove <prefixo>`.\n\nUse `/server prefixes channel` para definir, adicionar, remover ou listar os prefixos deste canal. Escolha `reset` para voltar a usar os prefixos do servidor.\n\nAssim que um servidor tem prefixos personalizados, o `.` padrão para de funcionar lá. `/server prefixes list` e `@NotSoBot prefixes` mostram quais estão ativos.\n\nTodos os prefixos, inclusive os personalizados, param de funcionar em 1º de janeiro de 2027, porque o Discord exige que bots usem comandos de barra. Os comandos de barra e mencionar o bot continuam funcionando depois disso.',
+      answer: 'Use `/server prefixes add` para adicionar um, `/server prefixes replace` para trocar todos por um novo e `/server prefixes remove` para tirar um. Eles precisam da permissão **Gerenciar servidor**. Com prefixo são `.prefixes add <prefixo>`, `.prefixes replace <prefixo>` e `.prefixes remove <prefixo>`.\n\nAssim que um servidor tem prefixos personalizados, o `.` padrão para de funcionar lá. `/server prefixes list` e `@NotSoBot prefixes` mostram quais estão ativos.\n\nTodos os prefixos, inclusive os personalizados, param de funcionar em 1º de janeiro de 2027, porque o Discord exige que bots usem comandos de barra. Os comandos de barra e mencionar o bot continuam funcionando depois disso.',
     },
     'restrict-channels': {
       question: 'Como limito o NotSoBot a certos canais, cargos ou usuários?',

@@ -94,6 +94,7 @@ export const ApiEndpoints = Object.freeze({
   USER_ME_WARNINGS: '/users/@me/warnings',
   USER_ME_WARNINGS_ACKNOWLEDGE: '/users/@me/warnings/acknowledge',
   // the reports they sent to servers' moderators
+  USER_ME_BAN_APPEALS: '/users/@me/discord/ban-appeals',
   USER_ME_GUILD_REPORTS: '/users/@me/discord/guild-reports',
   USER_ME_GUILD_REPORT: (reportId: string) => `/users/@me/discord/guild-reports/${reportId}`,
   USER_ME_GUILD_REPORT_MESSAGES: (reportId: string) => `/users/@me/discord/guild-reports/${reportId}/messages`,

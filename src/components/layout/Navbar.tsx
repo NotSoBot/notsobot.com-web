@@ -5,6 +5,7 @@ import { Link, matchPath, NavLink, useLocation } from 'react-router';
 import logo from '@/assets/logos/NotSoLogo.svg';
 import { BotInviteLink } from '@/components/BotInviteLink';
 import { config, Routes } from '@/config';
+import { FriendsControls } from '@/friends/Friends';
 import { languagePath, useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { SiteIds, siteOrigin } from '@/sites';
@@ -81,11 +82,11 @@ export function Navbar() {
 
   return (
     <header className='sticky top-0 z-40 border-b border-line bg-surface'>
-      <nav className='container-page flex h-16 items-center gap-4' aria-label={t('nav.main')}>
+      <nav className='container-page group/nav flex h-16 items-center gap-2 sm:gap-4' aria-label={t('nav.main')}>
         <button
           ref={menuButtonRef}
           type='button'
-          className='btn btn-ghost -ml-2 px-2 lg:hidden'
+          className='btn btn-ghost -ml-2 size-11 px-2 xl:hidden'
           aria-label={t(mobileOpen ? 'nav.close_menu' : 'nav.open_menu')}
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((value) => !value)}
@@ -95,8 +96,8 @@ export function Navbar() {
 
         <HomeLink/>
 
-        <div className='ml-auto flex items-center gap-5'>
-          <ul className='hidden items-center gap-5 lg:flex'>
+        <div className='ml-auto flex shrink-0 items-center gap-3'>
+          <ul className='hidden items-center gap-4 whitespace-nowrap xl:flex'>
             {links.map((link) => ('href' in link) ? (
               <li key={link.href}>
                 <a href={link.href} className='text-sm text-muted transition-colors hover:text-white'>{t(link.label)}</a>
@@ -113,12 +114,17 @@ export function Navbar() {
             ))}
             <li><a href={gamesUrl} className='text-sm text-muted transition-colors hover:text-white'>{t('nav.games')}</a></li>
           </ul>
-          {config.authEnabled ? <AuthControls compact/> : null}
+          {config.authEnabled ? (
+            <div className='flex items-center gap-1'>
+              <FriendsControls/>
+              <AuthControls compact/>
+            </div>
+          ) : null}
         </div>
       </nav>
 
       {(mobileOpen) ? (
-        <div ref={menuRef} className='animate-fade-in border-t border-line lg:hidden'>
+        <div ref={menuRef} className='animate-fade-in border-t border-line xl:hidden'>
           <ul className='container-page flex flex-col gap-1 py-3'>
             {links.map((link) => ('href' in link) ? (
               <li key={link.href}>
@@ -193,7 +199,7 @@ function HomeLink() {
       onPointerLeave={() => setEffect(null)}
     >
       <img src={effect ?? logo} alt='' className='size-8 object-contain'/>
-      <span className='text-2xl font-semibold text-white'>NotSoBot</span>
+      <span className='text-2xl font-semibold text-white max-[28rem]:group-has-[.nsf-launch]/nav:sr-only'>NotSoBot</span>
     </Link>
   );
 }

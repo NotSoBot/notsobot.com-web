@@ -5276,6 +5276,26 @@ function findSentGuildReport(reportId: string): GuildReport {
   return report;
 }
 
+const mockAppeals = [
+  {guild_id: '1100000000000000101', name: 'Pixel Plaza', attempts: 0, limit: 3, opens_at: 0, status: 'ready'},
+  {guild_id: '1100000000000000102', name: 'The Lounge', attempts: 1, limit: 3, opens_at: 0, status: 'open'},
+  {guild_id: '1100000000000000103', name: 'Cozy Campfire', attempts: 0, limit: 3, opens_at: Math.floor(Date.now() / 1000) + 86400 * 7, status: 'waiting'},
+];
+const mockAppealSettings = new Map<string, Record<string, unknown>>();
+route('GET', '/users/@me/discord/ban-appeals', () => ({items: mockAppeals}));
+route('POST', '/users/@me/discord/ban-appeals', (_, { body }) => {
+  const item = mockAppeals.find(entry => entry.guild_id === body.guild_id);
+  return item ? {...item, sent: item.status !== 'waiting'} : {status: 'unavailable'};
+});
+route('GET', '/users/@me/communities/(\\d+)/discord/ban-appeals', ([ , id ]) =>
+  mockAppealSettings.get(id) ?? {channel_id: null, limit: 3, wait_seconds: 0, decay_days: 0});
+route('GET', '/users/@me/communities/(\\d+)/discord/ban-appeals/channels', () =>
+  ({items: [{id: '1100000000000010001', name: 'ban-appeals'}, {id: '1100000000000010002', name: 'mod-logs'}]}));
+route('PUT', '/users/@me/communities/(\\d+)/discord/ban-appeals', ([ , id ], { body }) => {
+  mockAppealSettings.set(id, body);
+  return body;
+});
+
 route('GET', '/users/@me/discord/guild-reports', (_match, { query }) => {
   const status = query.get('status');
   const search = (query.get('query') ?? '').trim().replace(/^#/, '').toLowerCase();

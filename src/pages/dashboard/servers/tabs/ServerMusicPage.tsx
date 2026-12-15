@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { Lock } from 'lucide-react';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -13,7 +14,7 @@ import { queryKeys } from '@/lib/api/queries';
 import { MusicSection } from '../MusicSection';
 import { MusicStatsSection } from '../MusicStatsSection';
 import { useServer } from '../ServerPage';
-import { TabletopMixerSection } from '../TabletopMixerSection';
+import { TabletopMixerSection, tabletopLocks } from '../TabletopMixerSection';
 
 
 export type MusicPageView = 'queue' | 'tabletop' | 'library';
@@ -34,7 +35,11 @@ export function ServerMusicPage() {
   const [ searchParams, setSearchParams ] = useSearchParams();
   const view = defaultMusicView(searchParams.get('view'), guild.editable.music);
   const { data: music, dataUpdatedAt: musicUpdatedAt } = useGuildMusicQuery(guild.id);
-  const { data: tabletop } = useGuildTabletopQuery(guild.id, {enabled: view !== 'queue' || music?.session?.mode === 'tabletop'});
+  // Queue tracks can also be sent to the mixer while regular music is playing.
+  const { data: tabletop } = useGuildTabletopQuery(guild.id, {
+    enabled: view !== 'queue' || music?.session?.mode === 'tabletop' || (!!music?.session && !guild.editable.music),
+  });
+  const { mixLockedForMe, message: lockMessage } = tabletopLocks(tabletop);
 
   const mode: 'music' | 'tabletop' = (music?.session?.mode === 'tabletop' || tabletop?.mode === 'tabletop') ? 'tabletop' : 'music';
   const current = music?.current ?? null;
@@ -91,14 +96,20 @@ export function ServerMusicPage() {
 
   return (
     <>
-      <div className='mb-4 flex justify-start overflow-x-auto'>
+      <div className='mb-4 flex justify-start overflow-x-auto max-[360px]:[&_button]:px-1.5'>
         <Segmented
           label={t('music.title')}
           value={view}
           onChange={(next) => setView(defaultMusicView(next, guild.editable.music))}
           options={[
             {value: 'queue', label: t('music.tab.queue')},
-            {value: 'tabletop', label: t('music.tab.tabletop')},
+            {value: 'tabletop', label: lockMessage ? (
+              <span className='inline-flex items-center gap-1.5 align-top' title={t(lockMessage)}>
+                <Lock aria-hidden className='size-3.5 text-brand-text'/>
+                {t('music.tab.tabletop')}
+                <span className='sr-only'>{t(lockMessage)}</span>
+              </span>
+            ) : t('music.tab.tabletop')},
             {value: 'library', label: t('music.tab.library')},
           ]}
         />
@@ -110,7 +121,7 @@ export function ServerMusicPage() {
         <TabletopMixerSection guild={guild} view='library'/>
       ) : (
         <>
-          <MusicSection guild={guild} onOpenTabletop={() => setView('tabletop')}/>
+          <MusicSection guild={guild} mixLocked={mixLockedForMe} onOpenTabletop={() => setView('tabletop')}/>
           <MusicStatsSection guild={guild}/>
         </>
       )}
