@@ -172,6 +172,7 @@ export default defineConfig(({ command, mode }) => {
             // serves it for the games hosts)
             input: {
               main: fileURLToPath(new URL('./index.html', import.meta.url)),
+              telegramStars: fileURLToPath(new URL('./telegram/stars.html', import.meta.url)),
               activity: fileURLToPath(new URL('./activity.html', import.meta.url)),
             },
             output: {

@@ -74,6 +74,8 @@ export const ApiEndpoints = Object.freeze({
   USER_ME_LIMITS: '/users/@me/limits',
   USER_ME_ENTITLEMENTS: '/users/@me/entitlements',
   USER_ME_BILLING: '/users/@me/billing',
+  BILLING_STARS: '/billing/stars',
+  BILLING_STARS_MINI: '/billing/stars/mini',
   BILLING_CATALOG: '/billing/catalog',
   BILLING_CHECKOUT: '/billing/checkout',
   BILLING_PORTAL: '/billing/portal',

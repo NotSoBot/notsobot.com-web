@@ -59,7 +59,7 @@ export const FAQ_QUESTIONS: Array<FaqQuestion> = [
     id: 'telegram-commands',
     section: 'start',
     question: 'Which Telegram commands can I use?',
-    answer: 'Use `/rooms` to browse game rooms or join an invite, and `/tag list` to list group tags or your personal tags in a private chat. Use `/merge` in a group to open the dashboard. The Telegram group owner sends the request and the Discord community owner reviews it.\n\nRun a saved tag with `/tag show hello Alice` or list tags with `/taglist`. Reply to a photo or video with `/caption Hello`, `/invert` or `/convert webp`.\n\nUse `/image` or `/youtube` to search. Choose **Select** to reuse a result or **Download** to get the file. Translate text or a reply with `/translate --to es`. Choose media with `/select` or remove your choice with `/select clear`. With no explicit input or reply, the bot checks your selection first, then compatible media from the last 15 minutes in this topic.',
+    answer: 'Open `/help` to browse command groups or try `/help audio`. Existing shortcuts work too. Use `/rooms` to browse games and `/merge` to request a Discord community merge. Both owners must approve.\n\nRun a tag with `/tag show hello Alice` or browse with `/tag list`. Set a reminder with `/remind 10m stretch`. In private, use `/stars` to see available offers for your linked account.\n\nSearch with `/image` or `/youtube`. Use the arrows to browse, tap **#** to jump to a page or tap the title to open the source. Reply to a photo with `/caption Hello` or `/edit brighten the sky`. Use `/select` to reuse media and `/select clear` to clear it. Without an input or reply, the bot tries your selection, then compatible media from the last 15 minutes in this topic.',
   },
   {
     id: 'not-responding',

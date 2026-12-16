@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { CreditCard, ExternalLink, Server } from 'lucide-react';
+import { CreditCard, ExternalLink, Server, Star } from 'lucide-react';
 import { useEffect, useId, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 
 import notSoMark from '@/assets/logos/NotSoMark.svg';
@@ -11,10 +11,12 @@ import { Urls } from '@/config';
 import { useI18n } from '@/i18n';
 import { api, purchaseHold, type BillingCheckoutRequest, type PurchaseHold } from '@/lib/api';
 import { useRefreshPurchases } from '@/lib/api/dashboardQueries';
+import { ApiRequestError } from '@/lib/api/client';
+import { matchingOffer, starsInvoice, useStarsOffers } from '@/lib/api/stars';
 import { cn } from '@/lib/utils';
 
 
-export type CheckoutProviderId = 'stripe' | 'discord';
+export type CheckoutProviderId = 'stripe' | 'discord' | 'stars';
 
 export type CheckoutItemVisual =
   | {kind: 'tier', tier: PremiumTier}
@@ -125,7 +127,19 @@ export function CheckoutModal({
     mutationFn: api.checkBillingPurchase,
     onSettled: () => refresh(),
   });
-  const pending = starting || check.isPending;
+  const offers = useStarsOffers(signedIn);
+  const offer = signedIn && matchingOffer(offers.data ?? [], intent.stripeRequest);
+  const stars = useMutation({
+    mutationFn: (id: string) => starsInvoice(id),
+    onSuccess: url => window.location.assign(url),
+    onError: error => {
+      if (error instanceof ApiRequestError && error.status === 409) {
+        onHold(purchaseHold(error.body?.purchase_check) ?? 'partial');
+        refresh();
+      }
+    },
+  });
+  const pending = starting || check.isPending || stars.isPending;
   const titleId = useId();
   const labelId = useId();
   const [ selected, setSelected ] = useState<CheckoutProviderId>('stripe');
@@ -154,14 +168,27 @@ export function CheckoutModal({
         iconClassName: 'bg-blurple/20',
       });
     }
+    if (offer) {
+      options.push({
+        id: 'stars',
+        label: 'Telegram Stars',
+        description: '★ ' + offer.amount + ' · ' + t(offer.kind === 'premium' ? 'premium.billing.stars_period' : 'premium.billing.one_time'),
+        icon: <Star className='size-5 fill-current text-warning-text' aria-hidden/>,
+        iconClassName: 'bg-warning/15',
+      });
+    }
     return options;
-  }, [intent.discord, t]);
+  }, [intent.discord, offer, t]);
 
   const activeMethod = (methods.some((method) => method.id === selected)) ? selected : 'stripe';
+
+  const useStars = activeMethod === 'stars' && offer;
+  const starsError = useStars && stars.isError;
 
   // Stripe checks inside POST /billing/checkout. Check Discord before enabling the external store link.
   const selectMethod = (method: CheckoutProviderId) => {
     if (pending || hold || selected === method) return;
+    stars.reset();
     setSelected(method);
     if (method === 'discord' && signedIn && intent.discord) {
       check.mutate(intent.discord.sku, {
@@ -188,7 +215,8 @@ export function CheckoutModal({
     selectMethod(methods[nextIndex].id);
   };
 
-  const hintText = (activeMethod === 'discord')
+  const hintText = useStars ? t(starsError ? 'premium.billing.stars_error' : 'premium.billing.stars_hint')
+    : (activeMethod === 'discord')
     ? t('premium.billing.opens_discord_hint')
     : (signedIn)
       ? t('premium.billing.opens_stripe_hint')
@@ -213,8 +241,8 @@ export function CheckoutModal({
             ) : null}
           </div>
           <div className='flex flex-wrap items-baseline gap-x-2 tabular-nums min-[420px]:block min-[420px]:max-w-36 min-[420px]:text-right'>
-            <div className='font-bold text-white'>{intent.priceLabel}</div>
-            <div className='text-xs text-subtle min-[420px]:mt-0.5'>{intent.billingDetail}</div>
+            <div className='font-bold text-white'>{useStars ? '★ ' + useStars.amount : intent.priceLabel}</div>
+            <div className='text-xs text-subtle min-[420px]:mt-0.5'>{useStars && useStars.kind === 'premium' ? t('premium.billing.stars_period') : intent.billingDetail}</div>
           </div>
         </div>
 
@@ -276,12 +304,17 @@ export function CheckoutModal({
 
       </ModalBody>
       <ModalFooter>
-        <p role='status' className={cn('mb-2 min-h-12 text-xs sm:min-h-8', error || hold === 'partial' ? 'text-danger-text' : hold ? 'text-fg' : 'text-muted')}>
-          {hold ? t(`premium.billing.${hold}`) : error || hintText}
+        <p role='status' className={cn('mb-2 min-h-12 text-xs sm:min-h-8', starsError || error || hold === 'partial' ? 'text-danger-text' : hold ? 'text-fg' : 'text-muted')}>
+          {hold ? t(`premium.billing.${hold}`) : (useStars ? hintText : error || hintText)}
         </p>
         <div>
           {hold ? (
             <button type='button' className='btn btn-primary w-full min-h-11' onClick={onClose}>{t('ui.close')}</button>
+          ) : useStars ? (
+            <button type='button' disabled={pending} className='btn btn-primary w-full min-h-11'
+              onClick={() => stars.mutate(useStars.target_id)}>
+              {pending ? t('premium.billing.checkout_loading') : t('premium.billing.stars_continue')}
+            </button>
           ) : (activeMethod === 'discord' && intent.discord && !pending) ? (
             <a
               href={`${Urls.DISCORD_STORE}/${intent.discord.sku}`}

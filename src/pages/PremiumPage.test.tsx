@@ -57,6 +57,10 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    if (String(input).endsWith('/billing/catalog')) return Response.json({telegram_stars: []});
+    throw new Error('Unexpected request ' + input);
+  });
   delete window.__nsbActivityShell;
   container = document.createElement('div');
   document.body.appendChild(container);

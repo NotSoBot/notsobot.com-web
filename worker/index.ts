@@ -933,6 +933,25 @@ for (const host of [...SITE_HOSTS[SiteIds.NOTSOBOT], ...LOCAL_SITE_HOSTS[SiteIds
     return new Response(renderSitemap(getEnv(event), NOTSOBOT_SITE), {headers: {'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600'}});
   }, {priority: 1});
 
+  // Only the standalone Mini App may be framed by Telegram Web. It has no site navigation or session.
+  domain.route('/telegram/stars', [HttpMethods.GET, HttpMethods.HEAD], async (event) => {
+    const assets = getEnv(event).ASSETS;
+    let page = await assets.fetch(new Request(new URL('/telegram/stars', event.url)));
+    if (page.status === 404) {
+      await page.body?.cancel();
+      page = await assets.fetch(new Request(new URL('/telegram/stars.html', event.url)));
+    }
+    if (!page.ok) return page;
+    const headers = new Headers(page.headers);
+    headers.set('cache-control', 'no-store');
+    headers.set('referrer-policy', 'no-referrer');
+    headers.set('permissions-policy', PERMISSIONS_POLICY);
+    headers.set('strict-transport-security', STRICT_TRANSPORT_SECURITY);
+    headers.set('content-security-policy', "frame-ancestors https://web.telegram.org https://*.web.telegram.org; object-src 'none'; base-uri 'self'");
+    headers.delete('x-frame-options');
+    return new Response(event.request.method === 'HEAD' ? null : page.body, {headers});
+  }, {priority: 1});
+
   // the Discord Activity's shell page (its url mapping in the developer portal). Its games are notsogames.com's, in
   // an iframe at /games/ (the url mapping `/games` → notsogames.com/activity), and its editor notsostudio.com's, at
   // /studio/ (`/studio` → notsostudio.com/activity)
