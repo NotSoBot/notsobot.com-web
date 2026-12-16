@@ -28,6 +28,18 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-12-16',
+    title: 'Treasure trails and Wanted orders in NotSoFish',
+    items: [
+      {kind: 'new', text: 'In the **NotSoFish** alpha, follow treasure maps, unlock six pieces of legendary equipment and choose which treasures and outfits to show other anglers.'},
+      {kind: 'new', text: 'Post a **Wanted** order at the Grand Fish Exchange. Check recent sales before you bid, or compare what you would earn from a buyer, a listing or a sale to Sol.'},
+      {kind: 'new', text: 'Review your last ten fishing chair sessions, see which baitfish you caught and turn on browser alerts for big bites.'},
+      {kind: 'improved', text: 'Watch aquarium fish return to favorite spots and recognize companions. Look for tracks, worn paths and nibbled leaves in your insectariums.'},
+      {kind: 'improved', text: 'The catch camera follows jumps, cuts underwater during a fight and moves in for the landing.'},
+      {kind: 'fixed', text: 'In **Blackjack** and **Pai Gow**, going all in during betting keeps you in the hand.'},
+    ],
+  },
+  {
     date: '2026-12-15',
     title: 'Friends, ban appeals and Activity shortcuts',
     items: [
