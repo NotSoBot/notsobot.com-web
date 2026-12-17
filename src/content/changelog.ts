@@ -28,14 +28,33 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-12-17',
+    title: 'Nature Explorer and new angler looks in NotSoFish',
+    items: [
+      {kind: 'new', text: 'Search 563 animals, breeds and life stages in **Nature Explorer**. Try 65 interactive behaviors, from echolocation to the way a porcupinefish puffs up.'},
+      {kind: 'new', text: 'Try a moustache, a beard or both in **Angler studio**. Match the color to your hair on either body.'},
+      {kind: 'improved', text: 'Walk the wider streets at **South Pier** and look for basking turtles on the fallen log at **Farm Pond**.'},
+      {kind: 'improved', text: 'Fish shadows are easier to spot through reflections and fade as the fish swim deeper.'},
+      {kind: 'fixed', text: 'Switching windows while you charge a cast now cancels it. Clicking back into the game keeps your line in the water if you already cast.'},
+    ],
+  },
+  {
     date: '2026-12-16',
-    title: 'Treasure trails and Wanted orders in NotSoFish',
+    title: 'Expedition fish, wildlife photos and the Grand Fish Exchange',
     items: [
       {kind: 'new', text: 'In the **NotSoFish** alpha, follow treasure maps, unlock six pieces of legendary equipment and choose which treasures and outfits to show other anglers.'},
+      {kind: 'new', text: 'All 41 expeditions now have at least one fish you can catch by rod only on that trip. Try fishing for Sauger at **Fortress Bend**.'},
+      {kind: 'new', text: 'Take the **Wildlife Camera** to Farm Pond for mallards and ducklings or South Pier for gulls. Earn stamps for photographing animals and their behavior.'},
+      {kind: 'new', text: 'Collect insects in the field, start an ant colony and arrange a garden in **Habitat studio**. Choose whether visitors can see your garden.'},
+      {kind: 'new', text: 'Visit **Angler studio** to try new hairstyles, outfits and 21 hats.'},
       {kind: 'new', text: 'Post a **Wanted** order at the Grand Fish Exchange. Check recent sales before you bid, or compare what you would earn from a buyer, a listing or a sale to Sol.'},
       {kind: 'new', text: 'Review your last ten fishing chair sessions, see which baitfish you caught and turn on browser alerts for big bites.'},
-      {kind: 'improved', text: 'Watch aquarium fish return to favorite spots and recognize companions. Look for tracks, worn paths and nibbled leaves in your insectariums.'},
-      {kind: 'improved', text: 'The catch camera follows jumps, cuts underwater during a fight and moves in for the landing.'},
+      {kind: 'improved', text: 'Explore the rebuilt **Reedlight Glasshouse**, follow the salmon up Millrace Narrows or cross the covered bridge at Farm Pond.'},
+      {kind: 'improved', text: 'Watch aquarium fish swim through arches, return to favorite spots and recognize companions. Look for tracks, worn paths and nibbled leaves in your insectariums.'},
+      {kind: 'improved', text: 'The catch camera follows five styles of jumps, cuts underwater during a fight and moves in for the landing.'},
+      {kind: 'improved', text: 'On phones, open **Chat** and **Gear** when you need them. Movement and casting controls stay on screen.'},
+      {kind: 'fixed', text: 'Tagging and releasing a fish now checks your current position in the game. Newly caught fish also switch to their full model when it finishes loading.'},
+      {kind: 'fixed', text: '**MediaScript** can now render fonts such as Helico Centrica Roman even when their glyph substitution table is damaged. Some ligatures may be unavailable.'},
       {kind: 'fixed', text: 'In **Blackjack** and **Pai Gow**, going all in during betting keeps you in the hand.'},
     ],
   },
