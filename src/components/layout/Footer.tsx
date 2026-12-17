@@ -24,6 +24,7 @@ const QUOTES: Array<[quote: string, author: string]> = [
   ['how did you get into my house', 'jakkeri'],
   ['gets banned too much', 'arcs'],
   ['🦎', 'stryxo'],
+  ['approved by furries (probably idk)', 'alek']
 ];
 
 const QUOTE_INTERVAL = 5000;
