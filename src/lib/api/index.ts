@@ -459,6 +459,13 @@ export const api = {
     });
   },
 
+  redeemMeTelegramLink: (body: {code: string, state: string}) => {
+    return apiRequest<TelegramLinkResponse>(ApiEndpoints.USER_ME_SECURITY_TELEGRAM_LINK_REDEEM, {
+      body,
+      method: 'POST',
+    });
+  },
+
   unlinkMeTelegram: (body: {current_password?: string} = {}) => {
     return apiRequest<DiscordUnlinkResponse>(ApiEndpoints.USER_ME_SECURITY_TELEGRAM_UNLINK, {
       body,

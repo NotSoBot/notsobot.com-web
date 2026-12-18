@@ -29,6 +29,7 @@ import { speedGuide } from './wave2/speed';
 import { slapStackGuide } from './wave2/slap-stack';
 import { gateRushGuide } from './wave2/gate-rush';
 import { stumpGuide } from './wave2/stump';
+import { snapRingGuide } from './wave2/snapRing';
 import { briscolaGuide } from './wave2/briscola';
 import { suecaGuide } from './wave2/sueca';
 import { tuteGuide } from './wave2/tute';
@@ -64,6 +65,7 @@ export const GUIDES_ENGLISH: GuideBook = {
     'slap-stack': slapStackGuide.en,
     'gate-rush': gateRushGuide.en,
     'stump': stumpGuide.en,
+    'snap-ring': snapRingGuide.en,
     'briscola': briscolaGuide.en,
     'sueca': suecaGuide.en,
     'tute': tuteGuide.en,
@@ -1620,6 +1622,28 @@ export const GUIDES_ENGLISH: GuideBook = {
             ]},
           ],
         },
+      ],
+    },
+    'sudoku': {
+      title: 'Sudoku',
+      summary: 'Fill a 9×9 grid so every row, column, and 3×3 box holds 1–9. Play Daily, climb Speed Leaderboards across 5 difficulties, or race friends live.',
+      quick: [
+        'Each row, column, and 3×3 block must contain the digits **1–9** once each.',
+        'Every puzzle is uniquely solvable by logic — use **Notes** to mark candidates and let peer placements auto-prune them.',
+        'Pick **Daily** (same UTC Medium puzzle for everyone) or choose **Easy, Medium, Hard, Expert, or Master** for verified Speed Leaderboards.',
+        'In multiplayer rooms, everyone races the same 9×9 puzzle at once. Each wrong digit adds **+10 s** instead of knocking you out.',
+        'Once you finish a race puzzle early, click any rival’s progress bar to **spectate** their board live.',
+      ],
+      sections: [
+        {id: 'starting', title: 'Starting', blocks: [{kind: 'text', text: 'Open **Sudoku** from the Games tab on notsogames.com or in Discord’s Activity, then click **Play solo** (including **Daily** and **Speed Leaderboards**) or join/create a race room.'}]},
+        {id: 'playing', title: 'Playing', blocks: [{kind: 'text', text: 'Pick a number **1–9** from the bar (or tap an existing number on the board), then click or tap any empty cell to place it. Conflicts highlight automatically.'}]},
+        {id: 'notes-and-hints', title: 'Notes & Hints', blocks: [{kind: 'text', text: 'Long-press or right-click any cell to toggle a pencil **Note** for your active number—even in Fill mode—or switch the **Fill | Notes** toggle (press **N**). Placing a final number clears matching peer notes automatically.'}]},
+        {id: 'difficulties', title: 'Difficulties', blocks: [{kind: 'text', text: '**Easy** and **Medium** yield to Singles; **Hard** adds Locked Candidates & Pairs; **Expert** requires Triples, X-Wing, or XY-Wing; **Master** demands deep forcing chains.'}]},
+        {id: 'leaderboards', title: 'Speed Leaderboards', blocks: [{kind: 'text', text: 'Signed-in solo runs receive a single-use server ticket and verify solve moves atomically against human speed floors to post top-25 **Daily**, **This week**, and **All time** rankings.'}]},
+        {id: 'race', title: 'Multiplayer Race', blocks: [{kind: 'text', text: 'Up to 32 racers (and optional Easy/Normal/Hard NotSoBots) solve the exact same 9×9 puzzle simultaneously. Wrong digits add **+10 s**; fastest solve wins.'}]},
+        {id: 'settings', title: 'Room Settings', blocks: [{kind: 'text', text: 'Hosts pick **Difficulty** (`Easy`–`Master`), **Boards** (`1`, `3`, or `5`), and **Time limit** (`Standard` or private `Unlimited`).'}]},
+        {id: 'rooms', title: 'Rooms & Points', blocks: [{kind: 'text', text: 'Multi-racer rooms add clearing and placement bonuses to your global [game points](guide:game-points).'}]},
+        {id: 'keys', title: 'Keyboard & Controller', blocks: [{kind: 'text', text: 'Pick **1–9**, move with **Arrows / WASD**, press **Enter / Space** to place, **M / F** (or **Shift+Enter**) to toggle a note, **N** for Fill/Notes, **Z** to undo, **Backspace / 0** to erase, **H** for a hint, and **P** to pause.'}]},
       ],
     },
     'clear-ground': {
@@ -7016,6 +7040,90 @@ export const GUIDES_ENGLISH: GuideBook = {
               {label: 'Keyboard', value: '**1** to **9** and **0** pick a chute or move to it, and **P** is the pocket. The arrow keys move the cursor and **Enter** or **Space** acts. **Z** or **Backspace** undoes, **H** is a hint, **R** restarts and **Escape** clears what you picked.'},
               {label: 'Gamepad', value: 'This game has no gamepad controls yet.'},
             ]},
+          ],
+        },
+      ],
+    },
+
+    'cinch': {
+      title: 'Cinch',
+      summary: 'Draw a woven loop from the brass capstan around every sea-glass marble while weaving clear of iron stakes, brass pulleys, sunken wells, burr mines, and spring latches.',
+      quick: [
+        'Drag from the brass capstan around every marble, then return to the reel or press **Cinch**.',
+        'Keep forged-iron square stakes **outside** your loop—enclosing one snags the tightening cord dead taut.',
+        'Route around the outside of smooth brass pulleys to bend the pull away from sunken wells.',
+        'Lift your finger mid-board to pause and resume from the cord tip, or drag backward along your path to spool back.',
+        'Finish with zero hints and within the cord-length **Par** mark for all 3 stars.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Starting a board',
+          blocks: [
+            {kind: 'text', text: 'Cinch is a physics lasso puzzle you play on your own. It does not award [game points](guide:game-points).'},
+            {kind: 'list', items: [
+              '**On notsogames.com:** open **Cinch** from Games, or go to `notsogames.com/games/cinch`.',
+              '**In the Activity:** open **Games** and pick **Cinch** under **On your own**.',
+            ]},
+          ],
+        },
+        {
+          id: 'drawing',
+          title: 'Drawing and reeling',
+          blocks: [
+            {kind: 'list', items: [
+              'Press on the brass capstan (or anywhere on the slab) and drag to pay out cord around the marbles.',
+              'Lifting your finger mid-board pauses safely so you can continue from the cord tip, spool back, or press **Cinch** to close straight to the reel.',
+              'If a try snags or hits a hazard, the board holds the final impact position and **Redraw** keeps a faint chalk ghost of your previous loop.',
+            ]},
+          ],
+        },
+        {
+          id: 'obstacles',
+          title: 'Stakes, pulleys, wells, mines, and latches',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Iron square stakes', value: 'High-friction posts that lock the cord dead taut if trapped inside your loop.'},
+              {label: 'Brass pulleys', value: 'Low-friction rollers; passing outside a pulley redirects the reeling pull around wells or corners.'},
+              {label: 'Sunken wells & burr mines', value: 'Wells swallow any marble rolled over their rim; spiked mines end the try on cord or marble contact.'},
+              {label: 'Heavy agates & choke gates', value: 'Larger banded agates carry more mass and require single-file routing through narrow stone gates.'},
+              {label: 'Spring tension latches', value: 'Brass spring posts linked to sliding stone shutters—bearing cord tension inward against the post holds the shutter open.'},
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Chapters, Workshop, and Daily Loop',
+          blocks: [
+            {kind: 'text', text: 'Work through 48 handcrafted boards across 4 chapters, play solver-verified endless deals in **Lab** (**Quick**, **Classic**, **Tangled**), or tackle the shared **Daily Loop** rotating every UTC midnight.'},
+          ],
+        },
+        {
+          id: 'stars',
+          title: 'Stars and hints',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: '1 star', value: 'Reel every target marble cleanly into the capstan.'},
+              {label: '2 stars', value: 'Solve without pressing **Hint** (twice to confirm), or exceed cord Par while using a hint.'},
+              {label: '3 stars', value: 'Solve with zero hints and closed cord length at or below the brass Par mark.'},
+            ]},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Keyboard and gamepad',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Keyboard', value: 'Arrow keys steer the cord cursor from the capstan (**Shift** for fine steps). **Backspace** or **Z** spools back / redraws, **Space** or **Enter** closes & cinches (or advances), **H** asks for a hint, **R** restarts fresh, and **Escape** returns to boards.'},
+              {label: 'Gamepad', value: 'Left stick or D-pad steers the cord cursor, **A** cinches or advances, **B** spools back / redraws, **X** asks for a hint, and **Y** restarts.'},
+            ]},
+          ],
+        },
+        {
+          id: 'progress',
+          title: 'Where your progress is kept',
+          blocks: [
+            {kind: 'text', text: 'Signed-in players sync trail clears, best stars, workshop tightness records, and Daily streaks across notsogames.com and the Activity; guests keep progress in this browser.'},
           ],
         },
       ],

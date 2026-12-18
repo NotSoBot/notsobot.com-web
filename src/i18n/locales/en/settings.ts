@@ -226,6 +226,8 @@ export const Settings = {
   'security.linked.error_bot_account': 'Bot accounts cannot be linked to a user profile.',
   'security.linked.error_already_linked': 'Unlink your current Discord account before linking another one.',
   'security.linked.error_oauth_failed': 'Could not complete Discord linking. Try again.',
+  'security.linked.error_telegram_cancelled': 'Telegram linking was cancelled.',
+  'security.linked.error_telegram_failed': 'Could not complete Telegram linking. Try again.',
   'security.linked.merge_title': 'Merge NotSoBot accounts?',
   'security.linked.merge_description': 'This Discord account already belongs to another NotSoBot account. Confirming combines both accounts permanently into one.',
   'security.linked.merge_current': 'Current account',

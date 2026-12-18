@@ -228,6 +228,8 @@ export const Settings: Record<keyof typeof English, string> = {
   'security.linked.error_bot_account': 'Contas de bot não podem ser vinculadas a um perfil.',
   'security.linked.error_already_linked': 'Desvincule sua conta atual do Discord antes de vincular outra.',
   'security.linked.error_oauth_failed': 'Não foi possível concluir a vinculação com o Discord. Tente novamente.',
+  'security.linked.error_telegram_cancelled': 'A vinculação com o Telegram foi cancelada.',
+  'security.linked.error_telegram_failed': 'Não foi possível concluir a vinculação com o Telegram. Tente novamente.',
   'security.linked.merge_title': 'Unir contas do NotSoBot?',
   'security.linked.merge_description': 'Esta conta do Discord já pertence a outra conta do NotSoBot. Confirmar une as duas contas permanentemente.',
   'security.linked.merge_current': 'Conta atual',

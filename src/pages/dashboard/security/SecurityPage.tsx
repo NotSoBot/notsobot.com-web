@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type ComponentType } from 'react';
 import { useSearchParams } from 'react-router';
 
 import { useAuth } from '@/auth';
-import { openTelegramLoginPopup } from '@/auth/telegramWidget';
+import { beginTelegramLinkHandoff, consumeTelegramLinkHandoff, openTelegramLoginPopup } from '@/auth/telegramWidget';
 import { ModalFooter } from '@/components/ui/DetailModal';
 import { DiscordLogo } from '@/components/ui/DiscordLogo';
 import { Modal } from '@/components/ui/Modal';
@@ -30,6 +30,7 @@ import {
   usePutMeAvatarMutation,
   usePutMeSecurityEmailMutation,
   usePutMeSecurityLoginMutation,
+  useRedeemTelegramLinkMutation,
   useRegenerateMeRecoveryCodesMutation,
   useResendMeSecurityEmailMutation,
   useSetupMeTotpMutation,
@@ -936,6 +937,8 @@ const LINK_ERROR_KEYS = {
   cancelled: 'security.linked.error_cancelled',
   cannot_merge: 'security.linked.error_cannot_merge',
   oauth_failed: 'security.linked.error_oauth_failed',
+  telegram_cancelled: 'security.linked.error_telegram_cancelled',
+  telegram_failed: 'security.linked.error_telegram_failed',
 } as const;
 
 function linkErrorTranslationKey(code: string) {
@@ -963,6 +966,7 @@ function LinkedPlatformsPanel({
   const startLinkMut = useStartDiscordLinkMutation();
   const unlinkMut = useUnlinkDiscordMutation();
   const linkTelegramMut = useLinkTelegramMutation();
+  const redeemTelegramLinkMut = useRedeemTelegramLinkMutation();
   const unlinkTelegramMut = useUnlinkTelegramMutation();
   const confirmMergeMut = useConfirmDiscordMergeMutation();
 
@@ -974,6 +978,7 @@ function LinkedPlatformsPanel({
   const [ unlinkError, setUnlinkError ] = useState<string | null>(null);
   const [ mergeError, setMergeError ] = useState<string | null>(null);
   const [ telegramWidgetOpen, setTelegramWidgetOpen ] = useState(false);
+  const redeemedTelegramRef = useRef<string | null>(null);
 
   const discord = security.linked_accounts.discord;
   const telegram = security.linked_accounts.telegram;
@@ -985,19 +990,55 @@ function LinkedPlatformsPanel({
   useEffect(() => {
     const linked = searchParams.get('linked');
     const linkError = searchParams.get('link_error');
-    if (!linked && !linkError) {
+    const telegramCode = searchParams.get('telegram_code');
+    const telegramState = searchParams.get('state');
+    if (!linked && !linkError && !telegramCode) {
       return;
-    }
-    if (linked === 'discord') {
-      toast(t('security.linked.linked_toast'));
-    } else if (linkError) {
-      toast(t(linkErrorTranslationKey(linkError)), 'error');
     }
     const nextParams = new URLSearchParams(searchParams);
     nextParams.delete('linked');
     nextParams.delete('link_error');
+    nextParams.delete('telegram_code');
+    nextParams.delete('state');
     setSearchParams(nextParams, {replace: true});
-  }, [searchParams, setSearchParams, toast, t]);
+
+    if (linked === 'discord') {
+      toast(t('security.linked.linked_toast'));
+      return;
+    }
+    if (linked === 'telegram') {
+      toast(t('security.linked.telegram_linked_toast'));
+      return;
+    }
+    if (linkError) {
+      toast(t(linkErrorTranslationKey(linkError)), 'error');
+      return;
+    }
+    if (telegramCode) {
+      const onceKey = `${telegramCode}:${telegramState ?? ''}`;
+      if (redeemedTelegramRef.current === onceKey) {
+        return;
+      }
+      redeemedTelegramRef.current = onceKey;
+      if (!telegramState || !consumeTelegramLinkHandoff(telegramState)) {
+        toast(t('security.linked.error_telegram_failed'), 'error');
+        return;
+      }
+      void redeemTelegramLinkMut.mutateAsync({code: telegramCode, state: telegramState}).then((res) => {
+        if (res.status === 'linked') {
+          toast(t('security.linked.telegram_linked_toast'));
+          return;
+        }
+        setSearchParams((prev) => {
+          const updated = new URLSearchParams(prev);
+          updated.set('merge_token', res.merge_token);
+          return updated;
+        }, {replace: true});
+      }).catch((err) => {
+        toast(errorMessage(err), 'error');
+      });
+    }
+  }, [redeemTelegramLinkMut, searchParams, setSearchParams, toast, t]);
 
   function clearMergeToken() {
     setMergeError(null);
@@ -1019,7 +1060,12 @@ function LinkedPlatformsPanel({
   }
 
   async function onLinkTelegram() {
-    if (linkTelegramMut.isPending || telegramWidgetOpen || !security.telegram_bot_id) {
+    if (linkTelegramMut.isPending || redeemTelegramLinkMut.isPending || telegramWidgetOpen || !security.telegram_bot_id) {
+      return;
+    }
+    if (typeof window === 'undefined' || typeof window.__NSB_MOCK_TELEGRAM_LOGIN__ !== 'function') {
+      setTelegramWidgetOpen(true);
+      beginTelegramLinkHandoff(language);
       return;
     }
     setTelegramWidgetOpen(true);
@@ -1110,8 +1156,8 @@ function LinkedPlatformsPanel({
       linked: Boolean(telegram),
       available: telegramConfigured,
       unlinkPending: unlinkTelegramMut.isPending,
-      linking: telegramWidgetOpen || linkTelegramMut.isPending,
-      linkLabel: t((telegramWidgetOpen || linkTelegramMut.isPending) ? 'security.linked.telegram_linking' : 'security.linked.link_telegram'),
+      linking: telegramWidgetOpen || linkTelegramMut.isPending || redeemTelegramLinkMut.isPending,
+      linkLabel: t((telegramWidgetOpen || linkTelegramMut.isPending || redeemTelegramLinkMut.isPending) ? 'security.linked.telegram_linking' : 'security.linked.link_telegram'),
       unlinkHint: t('security.linked.telegram_unlink_hint'),
       unavailableHint: t('security.linked.telegram_soon'),
       onLink: () => void onLinkTelegram(),

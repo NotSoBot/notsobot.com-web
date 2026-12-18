@@ -39,6 +39,7 @@ export const ApiEndpoints = Object.freeze({
   USER_ME_SECURITY_DISCORD_CONFIRM: '/users/@me/security/links/discord/confirm',
   USER_ME_SECURITY_DISCORD_UNLINK: '/users/@me/security/links/discord/unlink',
   USER_ME_SECURITY_TELEGRAM_LINK: '/users/@me/security/links/telegram',
+  USER_ME_SECURITY_TELEGRAM_LINK_REDEEM: '/users/@me/security/links/telegram/redeem',
   USER_ME_SECURITY_TELEGRAM_UNLINK: '/users/@me/security/links/telegram/unlink',
   USER_ME_SECURITY_LINK_MERGE_PREVIEW: '/users/@me/security/links/merge-preview',
   USER_ME_SECURITY_LINK_CONFIRM: '/users/@me/security/links/confirm',

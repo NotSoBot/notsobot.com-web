@@ -4029,6 +4029,20 @@ export function useLinkTelegramMutation() {
   });
 }
 
+export function useRedeemTelegramLinkMutation() {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: {code: string, state: string}) => api.redeemMeTelegramLink(body),
+    onSuccess: (data) => {
+      if (data.status === 'linked') {
+        queryClient.setQueryData<UserMe>(queryKeys.me(token), data.user);
+        queryClient.setQueryData<MeSecurity>(queryKeys.meSecurity(token), data.security);
+      }
+    },
+  });
+}
+
 export function useUnlinkTelegramMutation() {
   const { token } = useAuth();
   const queryClient = useQueryClient();

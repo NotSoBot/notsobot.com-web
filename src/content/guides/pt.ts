@@ -13,6 +13,7 @@ import { speedGuide } from './wave2/speed';
 import { slapStackGuide } from './wave2/slap-stack';
 import { gateRushGuide } from './wave2/gate-rush';
 import { stumpGuide } from './wave2/stump';
+import { snapRingGuide } from './wave2/snapRing';
 import { briscolaGuide } from './wave2/briscola';
 import { suecaGuide } from './wave2/sueca';
 import { tuteGuide } from './wave2/tute';
@@ -48,6 +49,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
     'slap-stack': slapStackGuide.pt,
     'gate-rush': gateRushGuide.pt,
     'stump': stumpGuide.pt,
+    'snap-ring': snapRingGuide.pt,
     'briscola': briscolaGuide.pt,
     'sueca': suecaGuide.pt,
     'tute': tuteGuide.pt,
@@ -1604,6 +1606,27 @@ export const GUIDES_PORTUGUESE: GuideBook = {
             ]},
           ],
         },
+      ],
+    },
+    'sudoku': {
+      title: 'Sudoku',
+      summary: 'Preencha uma grade 9×9 com 1–9 sem repetir em linhas, colunas ou blocos 3×3. Jogue o Diário, suba nos rankings de velocidade ou corra com amigos.',
+      quick: [
+        'Cada linha, coluna e bloco 3×3 deve conter os dígitos **1–9** uma única vez.',
+        'Todo tabuleiro tem solução lógica única; use **Notas** para marcar candidatos.',
+        'Jogue o **Diário** (o mesmo quebra-cabeça Médio todo dia UTC) ou escolha **Fácil, Médio, Difícil, Especialista ou Mestre**.',
+        'Nas corridas em sala, todos resolvem o mesmo 9×9 ao mesmo tempo: erros somam **+10 s** sem eliminação.',
+      ],
+      sections: [
+        {id: 'starting', title: 'Começando', blocks: [{kind: 'text', text: 'Abra **Sudoku** na aba Jogos para jogar só, fazer o Diário, abrir os Rankings de velocidade ou correr em sala.'}]},
+        {id: 'playing', title: 'Como jogar', blocks: [{kind: 'text', text: 'Escolha um número **1–9** na barra (ou toque em um do tabuleiro) e toque em qualquer casa vazia para colocá-lo. Conflitos aparecem destacados.'}]},
+        {id: 'notes-and-hints', title: 'Notas e dicas', blocks: [{kind: 'text', text: 'Segure ou clique com o botão direito numa casa para marcar ou remover uma **Nota** do número ativo (mesmo no modo Preencher), ou alterne **Preencher | Notas** (**N**). **Dica (H)** explica uma dedução real.'}]},
+        {id: 'difficulties', title: 'Dificuldades', blocks: [{kind: 'text', text: 'Cinco níveis graduados de **Fácil** até **Mestre**.'}]},
+        {id: 'leaderboards', title: 'Rankings de velocidade', blocks: [{kind: 'text', text: 'Jogadores conectados recebem tíquetes de verificação no servidor para os rankings Diário, Semanal e Geral.'}]},
+        {id: 'race', title: 'Corrida em sala', blocks: [{kind: 'text', text: 'Até 32 jogadores e NotSoBots competem ao vivo. Quem termina antes pode assistir aos rivais em tempo real.'}]},
+        {id: 'settings', title: 'Opções da sala', blocks: [{kind: 'text', text: 'O anfitrião escolhe dificuldade, tabuleiros (1, 3 ou 5) e limite de tempo.'}]},
+        {id: 'rooms', title: 'Salas e pontos', blocks: [{kind: 'text', text: 'Salas com vários jogadores somam aos [pontos de jogo](guide:game-points).'}]},
+        {id: 'keys', title: 'Teclado e controle', blocks: [{kind: 'text', text: 'Escolha **1–9**, mova com **Setas / WASD**, **Enter / Espaço** coloca, **M / F** marca nota, **N** alterna Preencher/Notas, **Z** (Desfazer), **Backspace / 0** (Apagar), **H** (Dica) e **P** (Pausa).'}]},
       ],
     },
     'clear-ground': {
@@ -6659,6 +6682,90 @@ export const GUIDES_PORTUGUESE: GuideBook = {
               {label: 'Teclado', value: 'De **1** a **9** e **0** escolhem uma calha ou movem para ela, e **P** é o bolso. As setas movem o cursor e **Enter** ou **Espaço** age. **Z** ou **Backspace** desfaz, **H** dá uma dica, **R** reinicia e **Esc** limpa o que você escolheu.'},
               {label: 'Controle', value: 'Este jogo ainda não se joga com controle.'},
             ]},
+          ],
+        },
+      ],
+    },
+
+    'cinch': {
+      title: 'Cinch',
+      summary: 'Trace um laço do cabrestante de latão ao redor de cada bolinha desviando de estacas de ferro, polias, poços, minas espinhosas e travas de tensão.',
+      quick: [
+        'Arraste do cabrestante ao redor de todas as bolinhas e volte ao carretel ou toque em **Cinch**.',
+        'Deixe as estacas quadradas **fora** do laço: prender uma dentro trava o cordão.',
+        'Contorne polias de latão por fora para desviar a puxada dos poços fundos.',
+        'Solte o dedo no meio para pausar e continuar da ponta, ou recue pelo traço para recolher.',
+        'Conclua sem dicas e abaixo do **Par** de comprimento para ganhar 3 estrelas.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Começando uma placa',
+          blocks: [
+            {kind: 'text', text: 'Cinch é um quebra-cabeça solo de laços. Ele não soma [pontos de jogo](guide:game-points).'},
+            {kind: 'list', items: [
+              '**No notsogames.com:** abra **Cinch** em Jogos ou acesse `notsogames.com/games/cinch`.',
+              '**Na Atividade:** abra **Jogos** e escolha **Cinch** em **Por sua conta**.',
+            ]},
+          ],
+        },
+        {
+          id: 'drawing',
+          title: 'Traçar e recolher',
+          blocks: [
+            {kind: 'list', items: [
+              'Toque no cabrestante de latão (ou na placa) e arraste para envolver as bolinhas.',
+              'Soltar o dedo pausa com segurança para continuar da ponta, recuar ou tocar em **Cinch**.',
+              'Se uma tentativa travar, o tabuleiro mostra o ponto exato e **Retraçar** mantém um guia discreto.',
+            ]},
+          ],
+        },
+        {
+          id: 'obstacles',
+          title: 'Estacas, polias, poços, minas e travas',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Estacas de ferro', value: 'Pinos de alto atrito que travam o cordão se ficarem dentro do laço.'},
+              {label: 'Polias de latão', value: 'Roletes lisos que desviam o puxão quando contornados por fora.'},
+              {label: 'Poços e minas', value: 'Poços engolem bolinhas e minas encerram a tentativa ao tocar cordão ou bolinha.'},
+              {label: 'Ágatas pesadas e comportas', value: 'Ágatas maiores exigem passagem em fila única pelas fendas estreitas.'},
+              {label: 'Travas de tensão', value: 'Pressionar o cordão contra o pino de mola abre a comporta deslizante.'},
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Capítulos, Oficina e Laço diário',
+          blocks: [
+            {kind: 'text', text: 'Avance por 48 placas em 4 capítulos, desafios infinitos conferidos na **Oficina** (**Rápido**, **Clássico**, **Embolado**) ou o **Laço diário** à meia-noite UTC.'},
+          ],
+        },
+        {
+          id: 'stars',
+          title: 'Estrelas e dicas',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: '1 estrela', value: 'Recolha todas as bolinhas no cabrestante.'},
+              {label: '2 estrelas', value: 'Vença sem **Dica**, ou estoure o Par usando uma dica.'},
+              {label: '3 estrelas', value: 'Vença sem dicas e dentro da marca Par de comprimento.'},
+            ]},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Teclado e controle',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Teclado', value: 'As setas movem o cursor (**Shift** para passos finos). **Backspace** ou **Z** recua/retraça, **Espaço** ou **Enter** fecha e recolhe, **H** pede dica, **R** reinicia e **Esc** volta às placas.'},
+              {label: 'Controle', value: 'O analógico ou direcional move o cursor, **A** recolhe ou avança, **B** recua, **X** pede dica e **Y** reinicia.'},
+            ]},
+          ],
+        },
+        {
+          id: 'progress',
+          title: 'Onde seu progresso fica guardado',
+          blocks: [
+            {kind: 'text', text: 'Conectado à sua conta, fases, estrelas, recordes da Oficina e sequências diárias sincronizam entre notsogames.com e a Atividade; como convidado ficam neste navegador.'},
           ],
         },
       ],

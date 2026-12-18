@@ -90,6 +90,7 @@ export const ROOM_GAMES = [
   {id: 'slap_stack', title: 'slapstack.title'},
   {id: 'gate_rush', title: 'gateRush.title'},
   {id: 'stump', title: 'stump.title'},
+  {id: 'snap_ring', title: 'snapRing.title'},
   {id: 'briscola', title: 'games.briscola.title'},
   {id: 'sueca', title: 'games.sueca.title'},
   {id: 'tute', title: 'games.tute.title'},
@@ -107,6 +108,7 @@ export const ROOM_GAMES = [
   {id: 'four_square', title: 'court.four_square'},
   {id: 'tetherball', title: 'court.tetherball'},
   {id: 'roundnet', title: 'rs.roundnet'},
+  {id: 'sudoku', title: 'games.sudoku.title'},
   {id: 'retro', title: 'games.retro.title'},
   // Close Enough's rooms (owners only for now, like Retro's: catalog.ts `IMAGINE_ROOM_GAME`). Its name isn't final: one
   // string, `imagine.title`, which notsobot.com-web needs too when this line goes there

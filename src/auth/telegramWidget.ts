@@ -1,3 +1,9 @@
+import { HANDOFF_MAX_AGE, isHandoffState, newHandoffState } from '@/auth/handoff';
+import { languagePath, type Language } from '@/i18n/languages';
+import { counterpartOrigin, SiteIds, siteOrigin } from '@/sites';
+
+const TELEGRAM_LINK_HANDOFF_KEY = 'security:telegram_link';
+
 export interface TelegramLoginPayload {
   auth_date: number,
   first_name: string,
@@ -85,4 +91,35 @@ export async function openTelegramLoginPopup(
       (data) => resolve(data || null),
     );
   });
+}
+
+export function beginTelegramLinkHandoff(language: Language): void {
+  const state = newHandoffState();
+  sessionStorage.setItem(TELEGRAM_LINK_HANDOFF_KEY, JSON.stringify({state, at: Date.now()}));
+  const spaceOrigin = (typeof window !== 'undefined' ? counterpartOrigin(window.location.origin, SiteIds.SPACE) : null)
+    ?? siteOrigin(SiteIds.SPACE);
+  const url = new URL(languagePath(language, '/auth/telegram-link'), spaceOrigin);
+  url.searchParams.set('site', SiteIds.NOTSOBOT);
+  url.searchParams.set('state', state);
+  window.location.assign(url.href);
+}
+
+export function consumeTelegramLinkHandoff(state: string | null): boolean {
+  let pending: {state?: unknown, at?: unknown} | null = null;
+  try {
+    const raw = sessionStorage.getItem(TELEGRAM_LINK_HANDOFF_KEY);
+    sessionStorage.removeItem(TELEGRAM_LINK_HANDOFF_KEY);
+    pending = raw ? JSON.parse(raw) as {state?: unknown, at?: unknown} : null;
+  } catch {
+    return false;
+  }
+  return Boolean(
+    pending
+    && isHandoffState(state)
+    && pending.state === state
+    && typeof pending.at === 'number'
+    && Number.isFinite(pending.at)
+    && pending.at <= Date.now()
+    && Date.now() - pending.at <= HANDOFF_MAX_AGE,
+  );
 }

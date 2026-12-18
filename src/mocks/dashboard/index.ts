@@ -801,6 +801,15 @@ route('POST', '/users/@me/security/links/telegram', (_match, { body }) => {
     user: meUser(),
   };
 });
+route('POST', '/users/@me/security/links/telegram/redeem', () => {
+  state.security.telegram_linked = true;
+  sessionStorage.setItem('dashboardMocks:telegramLinked', '1');
+  return {
+    security: securityPayload(),
+    status: 'linked',
+    user: meUser(),
+  };
+});
 route('POST', '/users/@me/security/links/telegram/unlink', () => {
   if (!state.security.discord_linked && (!state.security.has_password || (!state.security.email_verified && !state.security.totp_enabled))) {
     throw new MockError(400, ApiErrorCodes.AUTH_UNLINK_REQUIRES_RECOVERY, 'Set up a NotSoBot username and password plus a verified recovery email or 2FA before unlinking Telegram');

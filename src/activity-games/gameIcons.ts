@@ -1,4 +1,5 @@
 import roundnetIcon from '@/assets/game-icons/roundnet.svg';
+import sudokuIcon from '@/assets/game-icons/sudoku.svg';
 import airhockeyIcon from '@/assets/game-icons/air_hockey.svg';
 import bingoIcon from '@/assets/game-icons/bingo.svg';
 import foursquareIcon from '@/assets/game-icons/four_square.svg';
@@ -62,6 +63,7 @@ import baccaratIcon from '@/assets/game-icons/baccarat.svg';
 import andarBaharIcon from '@/assets/game-icons/andar-bahar.svg';
 import letterHeapIcon from '@/assets/game-icons/letter-heap.svg';
 import crossingsIcon from '@/assets/game-icons/crossings.svg';
+import snapRingIcon from '@/assets/game-icons/snap-ring.svg';
 import fishingIcon from '@/assets/game-icons/fishing.svg';
 
 import type { GameKind } from './protocol';
@@ -100,6 +102,7 @@ const GAME_ICON_MAP: Partial<Record<GameKind, string>> = {
   hanafuda: hanafudaIcon,
   air_hockey: airhockeyIcon,
   roundnet: roundnetIcon,
+  sudoku: sudokuIcon,
   baduk: badukIcon,
   bridge: bridgeIcon,
   backgammon: backgammonIcon,
@@ -135,6 +138,7 @@ const GAME_ICON_MAP: Partial<Record<GameKind, string>> = {
   andar_bahar: andarBaharIcon,
   letter_heap: letterHeapIcon,
   crossings: crossingsIcon,
+  snap_ring: snapRingIcon,
   retro: retroIcon,
 };
 

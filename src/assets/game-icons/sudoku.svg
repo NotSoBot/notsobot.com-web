@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="sudokuBg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#224466"/>
+      <stop offset="100%" stop-color="#132539"/>
+    </linearGradient>
+    <linearGradient id="sudokuHi" x1="20" y1="20" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#1e3a5f"/>
+  <rect width="128" height="128" rx="28" fill="url(#sudokuBg)" opacity="0.55"/>
+  <rect x="20" y="20" width="88" height="88" rx="10" fill="#0f172a" stroke="#93c5fd" stroke-width="3.5"/>
+  <rect x="49" y="49" width="30" height="30" fill="#1d4ed8" fill-opacity="0.32"/>
+  <path d="M49.3 20v88M78.7 20v88M20 49.3h88M20 78.7h88" stroke="#bfdbfe" stroke-width="2.5"/>
+  <text x="34.6" y="41.5" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="800" font-size="19" fill="#e2e8f0">9</text>
+  <text x="64" y="41.5" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="800" font-size="19" fill="#93c5fd">4</text>
+  <text x="93.4" y="70.8" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="800" font-size="19" fill="#e2e8f0">7</text>
+  <text x="64" y="70.8" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="900" font-size="20" fill="url(#sudokuHi)">5</text>
+  <text x="34.6" y="100.2" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="800" font-size="19" fill="#93c5fd">2</text>
+  <text x="93.4" y="100.2" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="800" font-size="19" fill="#e2e8f0">8</text>
+</svg>

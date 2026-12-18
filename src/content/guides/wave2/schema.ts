@@ -31,6 +31,7 @@ export interface Wave2GuideSectionIds {
   'slap-stack': 'starting' | 'slapjack' | 'face-off' | 'slapping' | 'keys' | 'settings' | 'solo' | 'rooms',
   'gate-rush': 'starting' | 'shooting' | 'rounds-and-gates' | 'controls' | 'settings' | 'solo' | 'rooms',
   'stump': 'starting' | 'flipping' | 'striking' | 'nails' | 'controls' | 'settings' | 'solo' | 'rooms',
+  'snap-ring': 'starting' | 'poses' | 'cord' | 'snaps' | 'controls' | 'settings' | 'solo',
   'briscola': 'starting' | 'playing' | 'card-values' | 'scoring' | 'keys' | 'settings' | 'solo' | 'rooms',
   'sueca': 'starting' | 'playing' | 'card-values' | 'scoring' | 'keys' | 'settings' | 'solo' | 'rooms',
   'tute': 'starting' | 'playing' | 'cantes' | 'scoring' | 'keys' | 'settings' | 'solo' | 'rooms',

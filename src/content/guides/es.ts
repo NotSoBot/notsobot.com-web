@@ -13,6 +13,7 @@ import { speedGuide } from './wave2/speed';
 import { slapStackGuide } from './wave2/slap-stack';
 import { gateRushGuide } from './wave2/gate-rush';
 import { stumpGuide } from './wave2/stump';
+import { snapRingGuide } from './wave2/snapRing';
 import { briscolaGuide } from './wave2/briscola';
 import { suecaGuide } from './wave2/sueca';
 import { tuteGuide } from './wave2/tute';
@@ -48,6 +49,7 @@ export const GUIDES_SPANISH: GuideBook = {
     'slap-stack': slapStackGuide.es,
     'gate-rush': gateRushGuide.es,
     'stump': stumpGuide.es,
+    'snap-ring': snapRingGuide.es,
     'briscola': briscolaGuide.es,
     'sueca': suecaGuide.es,
     'tute': tuteGuide.es,
@@ -1604,6 +1606,27 @@ export const GUIDES_SPANISH: GuideBook = {
             ]},
           ],
         },
+      ],
+    },
+    'sudoku': {
+      title: 'Sudoku',
+      summary: 'Completa una cuadrícula 9×9 con 1–9 sin repetir en filas, columnas ni bloques 3×3. Juega el Diario, escala en marcadores o compite en sala.',
+      quick: [
+        'Cada fila, columna y bloque 3×3 debe incluir los dígitos **1–9** una sola vez.',
+        'Cada tablero tiene solución única por lógica; usa **Notas** para apuntar candidatos.',
+        'Juega el **Diario** (igual para todo el mundo cada día UTC) o elige entre **Fácil, Medio, Difícil, Experto y Maestro**.',
+        'En sala multijugador todos corren el mismo 9×9 a la vez: cada fallo suma **+10 s** sin eliminarte.',
+      ],
+      sections: [
+        {id: 'starting', title: 'Cómo empezar', blocks: [{kind: 'text', text: 'Abre **Sudoku** en Juegos para jugar en solitario, probar el Diario, ver los Marcadores de velocidad o entrar a una sala.'}]},
+        {id: 'playing', title: 'Cómo jugar', blocks: [{kind: 'text', text: 'Elige un número **1–9** en la barra (o toca uno del tablero) y toca cualquier casilla vacía para colocarlo. Los choques se resaltan al instante.'}]},
+        {id: 'notes-and-hints', title: 'Notas y pistas', blocks: [{kind: 'text', text: 'Mantén pulsado o haz clic derecho en una casilla para añadir o quitar una **Nota** de tu número activo (incluso en modo Llenar), o cambia el selector **Llenar | Notas** (**N**). **Pista (H)** muestra el siguiente paso lógico.'}]},
+        {id: 'difficulties', title: 'Dificultades', blocks: [{kind: 'text', text: 'Cinco niveles calibrados de **Fácil** a **Maestro**.'}]},
+        {id: 'leaderboards', title: 'Marcadores de velocidad', blocks: [{kind: 'text', text: 'Con sesión iniciada tus jugadas se verifican en servidor para los rankings Diario, Semanal e Histórico.'}]},
+        {id: 'race', title: 'Carrera en sala', blocks: [{kind: 'text', text: 'Hasta 32 jugadores y NotSoBots compiten en vivo. Quien termina antes puede ver a los demás en vivo.'}]},
+        {id: 'settings', title: 'Ajustes de sala', blocks: [{kind: 'text', text: 'El anfitrión elige dificultad, número de tableros (1, 3 o 5) y límite de tiempo.'}]},
+        {id: 'rooms', title: 'Salas y puntos', blocks: [{kind: 'text', text: 'Las carreras en sala otorgan [puntos de juego](guide:game-points).'}]},
+        {id: 'keys', title: 'Teclado y mando', blocks: [{kind: 'text', text: 'Elige **1–9**, muévete con **Flechas / WASD**, **Enter / Espacio** para colocar, **M / F** para nota, **N** (Llenar/Notas), **Z** (Deshacer), **Retroceso / 0** (Borrar), **H** (Pista) y **P** (Pausa).'}]},
       ],
     },
     'clear-ground': {
@@ -6659,6 +6682,90 @@ export const GUIDES_SPANISH: GuideBook = {
               {label: 'Teclado', value: 'De **1** a **9** y **0** eligen una canaleta o mueven a ella, y **P** es el bolsillo. Las flechas mueven el cursor y **Enter** o **Espacio** actúa. **Z** o **Retroceso** deshace, **H** da una pista, **R** reinicia y **Escape** borra lo que elegiste.'},
               {label: 'Mando', value: 'Este juego aún no se juega con mando.'},
             ]},
+          ],
+        },
+      ],
+    },
+
+    'cinch': {
+      title: 'Cinch',
+      summary: 'Traza un lazo desde el cabrestante de latón alrededor de cada canica sorteando estacas de hierro, poleas, pozos, minas con púas y pestillos de tensión.',
+      quick: [
+        'Arrastra desde el cabrestante alrededor de todas las canicas y vuelve al carrete o pulsa **Cinch**.',
+        'Deja las estacas cuadradas **fuera** del lazo: atrapar una dentro traba el cordón.',
+        'Rodea por fuera las poleas de latón para desviar el tiro lejos de los pozos.',
+        'Levanta el dedo para pausar y seguir desde la punta, o retrocede por tu trazo para recoger cordón.',
+        'Completa sin pistas y por debajo del **Par** de longitud para ganar 3 estrellas.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Empezar un tablero',
+          blocks: [
+            {kind: 'text', text: 'Cinch es un rompecabezas de lazos en solitario. No suma [puntos de juego](guide:game-points).'},
+            {kind: 'list', items: [
+              '**En notsogames.com:** abre **Cinch** desde Juegos o ve a `notsogames.com/games/cinch`.',
+              '**En la Actividad:** abre **Juegos** y elige **Cinch** en **Por tu cuenta**.',
+            ]},
+          ],
+        },
+        {
+          id: 'drawing',
+          title: 'Trazar y recoger',
+          blocks: [
+            {kind: 'list', items: [
+              'Pulsa en el cabrestante de latón (o en el tablero) y arrastra para rodear las canicas.',
+              'Soltar el dedo a mitad de camino pausa el trazo para seguir desde la punta, retroceder o pulsar **Cinch**.',
+              'Si un intento se traba, el tablero conserva la posición final y **Retrazar** deja una guía fantasma.',
+            ]},
+          ],
+        },
+        {
+          id: 'obstacles',
+          title: 'Estacas, poleas, pozos, minas y pestillos',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Estacas de hierro', value: 'Postes de alta fricción que bloquean el cordón si quedan encerrados.'},
+              {label: 'Poleas de latón', value: 'Rodillos suaves que desvían el tiro si pasas por su exterior.'},
+              {label: 'Pozos y minas con púas', value: 'Los pozos tragan las canicas y las minas rompen el intento al menor contacto.'},
+              {label: 'Ágatas pesadas y compuertas', value: 'Las ágatas más grandes exigen pasar en fila por los pasos estrechos.'},
+              {label: 'Pestillos de tensión', value: 'Presionar el cordón contra el poste de resorte desliza la compuerta abierta.'},
+            ]},
+          ],
+        },
+        {
+          id: 'modes',
+          title: 'Capítulos, Taller y Lazo diario',
+          blocks: [
+            {kind: 'text', text: 'Supera 48 tableros en 4 capítulos, tableros infinitos verificados en **Taller** (**Rápido**, **Clásico**, **Enredado**) o el **Lazo diario** cada medianoche UTC.'},
+          ],
+        },
+        {
+          id: 'stars',
+          title: 'Estrellas y pistas',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: '1 estrella', value: 'Recoge todas las canicas en el cabrestante.'},
+              {label: '2 estrellas', value: 'Resuelve sin usar **Pista**, o supera el Par usando una pista.'},
+              {label: '3 estrellas', value: 'Resuelve sin pistas y dentro de la marca Par de longitud.'},
+            ]},
+          ],
+        },
+        {
+          id: 'keys',
+          title: 'Teclado y mando',
+          blocks: [
+            {kind: 'facts', items: [
+              {label: 'Teclado', value: 'Las flechas mueven el cursor (**Mayús** para precisión). **Retroceso** o **Z** recoge/retraza, **Espacio** o **Intro** cierra y recoge, **H** pide pista, **R** reinicia y **Esc** vuelve a los tableros.'},
+              {label: 'Mando', value: 'La palanca o cruceta mueve el cursor, **A** recoge o avanza, **B** retrocede, **X** pide pista y **Y** reinicia.'},
+            ]},
+          ],
+        },
+        {
+          id: 'progress',
+          title: 'Dónde se guarda tu progreso',
+          blocks: [
+            {kind: 'text', text: 'Con tu cuenta sincronizas capítulos, estrellas, marcas de Taller y rachas diarias entre notsogames.com y la Actividad; como invitado se guarda en este navegador.'},
           ],
         },
       ],

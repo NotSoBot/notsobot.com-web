@@ -29,13 +29,22 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CHANGELOG: Array<ChangelogDay> = [
   {
     date: '2026-12-17',
-    title: 'Nature Explorer and new angler looks in NotSoFish',
+    title: 'Sudoku, Snap Ring, Cinch and NotSoFish tutorial island',
     items: [
       {kind: 'new', text: 'Search 563 animals, breeds and life stages in **Nature Explorer**. Try 65 interactive behaviors, from echolocation to the way a porcupinefish puffs up.'},
-      {kind: 'new', text: 'Try a moustache, a beard or both in **Angler studio**. Match the color to your hair on either body.'},
+      {kind: 'new', text: 'Try a moustache, a beard, sculpted two-piece swimwear or saved looks in **Angler studio**. Match facial hair color to your hair on either body.'},
+      {kind: 'new', text: 'New **NotSoFish** anglers start on **Outer Lighthouse Cay**, a guided tutorial island covering movement, casting, reeling, selling catches and sailing to Stillwater Cove.'},
+      {kind: 'new', text: 'Play **Sudoku** on NotSoGames or in the Discord Activity, with stats in `/games points`. Solve solo and Daily boards, compare times on the speed leaderboards or race in multiplayer rooms. Select a number to place it with a tap, and hold or right-click for pencil notes.'},
+      {kind: 'new', text: 'Play **Snap Ring** for 2 to 4 players in game rooms, over Local Wi-Fi or against NotSoBot, with guides in English, Spanish and Portuguese and stats in `/games points`.'},
+      {kind: 'new', text: 'Play **Cinch** on NotSoGames, a solo lasso puzzle with chapter trails, a daily board and a custom workshop.'},
+      {kind: 'new', text: 'Link or unlink Discord and Telegram directly from your **NotSoSpace** account page.'},
       {kind: 'improved', text: 'Walk the wider streets at **South Pier** and look for basking turtles on the fallen log at **Farm Pond**.'},
       {kind: 'improved', text: 'Fish shadows are easier to spot through reflections and fade as the fish swim deeper.'},
+      {kind: 'improved', text: 'In **NotSoFish**, switch between Cove menus from one navigation bar, filter the Almanac to your current waters with **Here** and land catches with less stutter.'},
+      {kind: 'improved', text: 'Anglers in **NotSoFish** and **Angler studio** now use blended walking and running animations with smoother footwork, arm swing and sprint posture on both bodies.'},
       {kind: 'fixed', text: 'Switching windows while you charge a cast now cancels it. Clicking back into the game keeps your line in the water if you already cast.'},
+      {kind: 'fixed', text: 'Nearby anglers in **NotSoFish** stay visible when you run past them and only fade when they block your camera view.'},
+      {kind: 'fixed', text: 'Linking Telegram from NotSoBot now opens through **NotSoSpace** instead of showing a `Bot domain invalid` error.'},
     ],
   },
   {
