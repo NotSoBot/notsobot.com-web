@@ -111,7 +111,6 @@ body:has(.nsf-dialog[open]) {overflow:hidden}
 .nsf-write>span{display:flex;align-items:center;gap:6px;max-width:100%}
 .nsf-write svg{flex:none;color:var(--muted)}
 .nsf-write:hover,.nsf-write:hover svg{color:var(--tone)}
-.nsf-messages{order:-1}
 @media(max-width:480px){.nsf .nsf-online{display:none}}
 @media(max-width:360px){.nsf[data-modal=true] h2{font-size:23px}.nsf .nsf-top{gap:0}}
 .nsf-who strong{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:17px;font-weight:700}
@@ -120,6 +119,10 @@ body:has(.nsf-dialog[open]) {overflow:hidden}
 .nsf-who svg{flex:none}
 .nsf-buttons {margin-left:auto;gap:7px;color:var(--muted)}
 .nsf-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 15px;background:#ffffff07;border:1px solid var(--edge);color:#f1f2f5;border-radius:11px;text-decoration:none;font-weight:680;font-size:14px;line-height:1.2}
+.nsf-action.danger{color:#fff;background:#a42d3a;border-color:#bf3d4d}
+.nsf-remove{flex-wrap:wrap;gap:8px}
+.nsf-remove p{margin:0;flex:1 1 260px;overflow-wrap:anywhere;line-height:1.45}
+.nsf-remove .nsf-buttons{flex-wrap:wrap;justify-content:flex-end}
 .nsf-action.primary,.nsf-preview a{background:var(--tone);color:var(--ink);border-color:transparent;min-width:78px}
 .nsf-action:not(:disabled):hover{filter:brightness(1.09);border-color:var(--tone)}
 .nsf-privacy label,.nsf-match{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
@@ -138,7 +141,7 @@ body:has(.nsf-dialog[open]) {overflow:hidden}
 .nsf[data-modal=true] .nsf-person{min-height:70px;padding-block:10px}
 .nsf:not([data-panel=list]) .nsf-main,.nsf:not([data-panel=list]) .nsf-side{grid-row:1}
 @media(min-width:861px){
-  .nsf[data-modal=false] .nsf-top button:first-child{display:none}
+  .nsf[data-modal=false] .nsf-add-toggle{display:none}
 }
 .nsf-buttons :is([data-action=invite],[data-action=withdraw]){width:98px;padding-inline:6px}
 .nsf[data-modal=true][data-panel=list] .nsf-side,.nsf[data-modal=true]:not([data-panel=list]) .nsf-main{display:none}

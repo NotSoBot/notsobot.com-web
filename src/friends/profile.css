@@ -31,8 +31,6 @@
 .nsf-profile-actions,.nsf-profile-foot{display:flex;flex:none;gap:8px;padding:17px var(--pad)}
 .nsf-profile .nsf-action{flex:1;min-width:0;padding:6px;gap:6px}
 .nsf-profile .nsf-profile-actions .nsf-action{min-height:48px}
-.nsf-profile-actions:has([data-action=accept_ask]) .nsf-action:first-child{background:#ffffff07;color:#f1f2f5;border-color:var(--edge)}
-.nsf-profile .nsf-action.danger{color:#ffd1d1;background:#a42d3a;border-color:#bf3d4d}
 .nsf-profile .nsf-profile-error{color:#ff9b9d;padding:4px var(--pad) 8px}
 .nsf-profile-body{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--edge);padding:17px var(--pad) 12px;scrollbar-width:thin}
 .nsf-identity+.nsf-profile-body{margin-top:21px}

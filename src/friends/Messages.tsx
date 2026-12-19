@@ -181,7 +181,7 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
     const timer=window.setTimeout(()=>setError(''),4500);
     return ()=>window.clearTimeout(timer);
   }, [error]);
-  const [confirm, ask] = useState<{cmd:Command; title:string; note?:string}>();
+  const [confirm, ask] = useState<{cmd:Command; title:string; label:string; note:string}>();
   // Message on a profile can reselect the current DM while its details are open.
   useEffect(()=>{setDetails(false);ask(undefined);},[selection]);
   const [text, write] = useState(drafts.get(row?.id??'')?.text??'');
@@ -364,7 +364,7 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
   const ready = !forbidden && !failed && view;
   const group = !!row?.title;
   const waiting = group && !people.some(m=>!m.pending);
-  const block = (person:typeof people[number])=>ask({title:t.block+' · '+person.name, note:t.blockNote, cmd:{action:'block',id:person.id}});
+  const block = (person:typeof people[number])=>ask({label:t.block,title:t.block+' · '+person.name, note:t.blockNote, cmd:{action:'block',id:person.id}});
   const friends = new Map(data.people.filter(p=>p.state==='friend').map(p=>[p.id,p]));
   function face(member: Pick<Person,'id'|'name'|'avatar'>) {
     const friend=friends.get(member.id);
@@ -387,7 +387,7 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
             busy={busy} heart={()=>void update({action:'heart',message:m.id,liked:!m.hearts?.mine})}/>:<span>{m.text}</span>}
           <time dateTime={new Date(m.at).toISOString()}>{new Date(m.at).toLocaleTimeString(s.language,{hour:'2-digit',minute:'2-digit'})}</time>
         </div>
-        {!own&&<Icon label={t.report} action={()=>ask({title:t.report,note:t.reportNote,cmd:{action:'report',message:m.id}})}>
+        {!own&&<Icon label={t.report} action={()=>ask({label:t.report,title:t.report,note:t.reportNote,cmd:{action:'report',message:m.id}})}>
           <Flag size={15}/></Icon>}
       </div>
     </div>;
@@ -407,15 +407,16 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
     {!ready ? <div className="msg-welcome"><p>{failed||forbidden?t.unavailable:s.t.loading}</p>
       {failed&&!forbidden&&<button className="nsf-action" onClick={()=>reload(n=>n+1)}>{t.retry}</button>}</div> :
     confirm ? <div className="msg-welcome"><h3>{confirm.title}</h3><p>{confirm.note}</p>
-      <div className="msg-pair"><button className="nsf-action" onClick={()=>ask(undefined)}>{s.t.cancel}</button>
-        <button className="nsf-action primary" disabled={busy} onClick={()=>void update(confirm.cmd)}>{t.confirm}</button></div></div> :
+      <div className="msg-pair"><button autoFocus className="nsf-action" disabled={busy} onClick={()=>ask(undefined)}>{s.t.cancel}</button>
+        <button className={confirm.cmd.action==='report'?'nsf-action primary':'nsf-action danger'}
+          disabled={busy} onClick={()=>void update(confirm.cmd)}>{confirm.label}</button></div></div> :
     details ? <div className="msg-scroll msg-form">
       <label className="msg-check">{t.mute}<input type="checkbox" checked={ready.muted} disabled={busy}
         onChange={e=>void update({action:'mute',muted:e.target.checked})}/></label>
       <h4>{t.members}</h4>
       {people.map(m=><div key={m.id} className="msg-check">{face(m)}
         <span className="msg-name"><strong>{m.name}</strong>{m.pending&&<small>{t.pending}</small>}</span>
-        {ready.owner ? <button className="nsf-action" onClick={()=>ask({title:s.t.remove+' · '+m.name,cmd:{action:'remove',id:m.id}})}>{s.t.confirm}</button>
+        {ready.owner ? <button className="nsf-action" onClick={()=>ask({label:s.t.confirm,note:t.removeNote,title:s.t.remove+' · '+m.name,cmd:{action:'remove',id:m.id}})}>{s.t.confirm}</button>
           : <button className="nsf-action" onClick={()=>block(m)}>{t.block}</button>}
       </div>)}
       {ready.owner&&ready.members.length<8&&<><h4>{t.add}</h4>
@@ -423,7 +424,7 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
           <strong>{p.name}</strong><button disabled={busy} className="nsf-action"
             onClick={()=>void update({action:'invite',id:p.id})}>{s.t.invite}</button></div>)}</>}
       {group&&<button type="button" className="nsf-action msg-danger"
-        onClick={()=>ask({title:ready.owner?t.end:t.leave,note:ready.owner?t.endNote:undefined,cmd:{action:'leave'}})}>
+        onClick={()=>ask({title:ready.owner?t.end:t.leave,label:ready.owner?t.end:t.leave,note:ready.owner?t.endNote:t.leaveNote,cmd:{action:'leave'}})}>
         {ready.owner?t.end:t.leave}</button>}
       <p>{t.note}</p>
     </div> :
@@ -436,12 +437,12 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
       {jump&&<button className="msg-jump nsf-action" onClick={()=>{if(messages.current) messages.current.scrollTop=messages.current.scrollHeight;scrollEnd();}}>
         <ArrowDown size={16}/>{t.newMessages}</button>}
       <form className="msg-foot" onSubmit={e=>{e.preventDefault();void send();}}>
+        <button type="button" className="nsf-icon play-create" title={play.together} aria-label={play.together}
+          aria-haspopup="dialog" disabled={busy||waiting} onClick={()=>setPanel({})}><Gamepad2 size={22}/></button>
         <input ref={input} type="text" aria-label={t.message+' · '+name} placeholder={t.placeholder} autoComplete="off"
           readOnly={busy} maxLength={200} value={text} onChange={e=>{write(e.target.value);setError('');
             if(thread) drafts.set(thread,{text:e.target.value});}}/>
         <button type="submit" aria-label={t.send} className="nsf-action primary" disabled={busy||!text.trim()||waiting}><Send size={19}/></button>
-        <button type="button" className="nsf-icon play-create" title={play.together} aria-label={play.together}
-          aria-haspopup="dialog" disabled={busy||waiting} onClick={()=>setPanel({})}><Gamepad2 size={22}/></button>
       </form>
       {panel&&<PlayTogether key={ready.membership} panel={panel} view={ready} s={s} name={name}
         close={()=>setPanel(undefined)} changed={id=>{

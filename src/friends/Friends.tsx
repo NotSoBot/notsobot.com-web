@@ -10,6 +10,7 @@ import './friends.css';
 import './social.css';
 import {GroupFinder} from './GroupFinder';
 import {RecentOptions} from './SocialPanel';
+import {profileCopy} from './profileCopy';
 import {socialCopy} from './socialCopy';
 import {FriendAvatar, ProfileProvider} from './FriendProfile';
 
@@ -328,13 +329,15 @@ function RecentPlayers({s,query}:{s:Social;query:string}) {
             </span></span>
           </small>
         </div>
-        <div className="nsf-recent-actions"><button type="button" className="nsf-action" aria-label={(pending?t.pending:t.send)+' · '+p.name}
+        <div className="nsf-recent-actions">
+          <button type="button" className="nsf-icon" disabled={pending||!!sending} aria-label={t.more+' · '+p.name}
+            onClick={()=>setOptions(p)}><MoreHorizontal size={20}/></button>
+          <button type="button" className="nsf-action" aria-label={(pending?t.pending:t.send)+' · '+p.name}
           aria-busy={sending===p.id} disabled={!!sending||pending} data-sent={pending} onClick={()=>void add(p.id)}>
           {pending?<Check size={17}/>:<UserRoundPlus size={17}/>}
           <span aria-live="polite">{pending?t.requestSent:t.addPlayer}</span>
-        </button>
-        <button type="button" className="nsf-icon" disabled={pending||!!sending} aria-label={t.more+' · '+p.name}
-          onClick={()=>setOptions(p)}><MoreHorizontal size={20}/></button></div>
+          </button>
+        </div>
         {error===p.id&&<p role="alert">{t.failed}</p>}
       </li>;
     })}</ul>:<div className="nsf-empty"><History size={32}/>{needle?t.noPlayers:t.noRecent}</div>}
@@ -458,6 +461,13 @@ export function FriendsView({close,messages=false,thread,initialGroups=false,ini
       data-action={action} className={'nsf-action'+(primary?' primary':'')} onClick={()=>act(action)}>{label}</button>;
     const title=p.game?gameName(p.game):p.app?products[p.app]:'';
     const writable = p.state==='friend' && !offer && !(pending&&tab==='invites');
+    if (writable && removing===p.id) return <li key={p.id} className="nsf-person nsf-remove">
+      <p role="alert"><strong>{p.name}</strong> · {profileCopy(s.language).remove}</p>
+      <div className="nsf-buttons">
+        <button type="button" autoFocus className="nsf-action" disabled={busy} onClick={()=>setRemoving('')}>{t.cancel}</button>
+        <button type="button" className="nsf-action danger" data-action="remove" disabled={busy} onClick={()=>act('remove')}>{t.remove}</button>
+      </div>
+    </li>;
     const Who = writable ? 'button' : 'div';
     return <li key={p.id} className="nsf-person" data-ask={pending||p.ask?true:undefined}>
       {p.state==='friend'?<FriendAvatar person={p}/>:<Avatar person={p}/>}
@@ -477,14 +487,13 @@ export function FriendsView({close,messages=false,thread,initialGroups=false,ini
         {pending&&tab==='invites'?<JoinRequestButtons person={p} t={t} busy={busy} run={act}/>:
           offer?offer.sent?button('withdraw',t.withdraw):<>{button('dismiss',t.decline)}{button('play',t.join,true)}</>:
           p.state==='outgoing'?button('cancel',t.cancel):p.state==='incoming'?<>{button('decline',t.decline)}{button('accept',t.accept,true)}</>:
-          removing===p.id?<><button type="button" className="nsf-action" onClick={()=>setRemoving('')}>{t.cancel}</button>
-            {button('remove',t.remove)}</>:<>
+          <>
+            <button type="button" className="nsf-icon" title={t.remove} aria-label={t.more+' · '+p.name}
+              onClick={()=>setRemoving(p.id)}><MoreHorizontal size={20}/></button>
             {p.offer&&!p.offer.sent?button('play',t.join,true):<>
               {p.offer?.sent?button('withdraw',t.withdraw):(!pending||pending.sent)&&p.invite&&button('invite',t.invite)}
               {pending||p.ask?<JoinRequestButtons person={p} t={t} busy={busy} run={act}/>:p.join&&button('join',t.join,true)}
             </>}
-            <button type="button" className="nsf-icon" title={t.remove} aria-label={t.more+' · '+p.name}
-              onClick={()=>setRemoving(p.id)}><MoreHorizontal size={20}/></button>
           </>}
       </div>
     </li>;
@@ -496,12 +505,12 @@ export function FriendsView({close,messages=false,thread,initialGroups=false,ini
     <header><h2 id={close ? 'nsf-title' : undefined}>{t.title}</h2>
       <span className="nsf-online"><i/>{groups.online.length} {t.online.toLowerCase()}</span>
       <div className="nsf-top">
-        <button type="button" className="nsf-icon" aria-label={panel==='add'?t.back:t.add} title={panel==='add'?t.back:t.add} aria-pressed={panel==='add'}
+        <button type="button" className="nsf-icon nsf-messages" aria-label={copy.inbox} title={copy.inbox}
+          onClick={()=>setConversation({})}><MessagesSquare size={21}/>{unread>0&&<b className="nsf-badge">{unread}</b>}</button>
+        <button type="button" className="nsf-icon nsf-add-toggle" aria-label={panel==='add'?t.back:t.add} title={panel==='add'?t.back:t.add} aria-pressed={panel==='add'}
           onClick={()=>show(panel==='add'?'list':'add')}>{panel==='add'?<ArrowLeft size={20}/>:<UserRoundPlus size={20}/>} </button>
         <button type="button" className="nsf-icon" aria-label={panel==='settings'?t.back:notificationCopy(s.language).settings} title={panel==='settings'?t.back:notificationCopy(s.language).settings} aria-pressed={panel==='settings'}
           onClick={()=>show(panel==='settings'?'list':'settings')}>{panel==='settings'?<ArrowLeft size={20}/>:<Settings2 size={20}/>} </button>
-        <button type="button" className="nsf-icon nsf-messages" aria-label={copy.inbox} title={copy.inbox}
-          onClick={()=>setConversation({})}><MessagesSquare size={21}/>{unread>0&&<b className="nsf-badge">{unread}</b>}</button>
         {close&&<button type="button" className="nsf-icon" aria-label={t.close} onClick={close}><X size={21}/></button>}
       </div>
     </header>

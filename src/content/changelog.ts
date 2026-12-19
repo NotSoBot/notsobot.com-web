@@ -28,6 +28,21 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-12-19',
+    title: 'Shared game rooms and island visits in NotSoFish',
+    items: [
+      {kind: 'new', text: 'Join a **NotSoGames** room from the website, the iPhone and iPad app or Messages. Choose from 96 games and share a link so friends can play in a browser.'},
+      {kind: 'new', text: 'The app also supports offline play, **Nearby** games over Wi-Fi or Bluetooth and 73 turn-based games in iMessage. Use **Sign in with Apple** to create or link a NotSoSpace profile.'},
+      {kind: 'new', text: 'Join the **NotSoFish** alpha waitlist from the homepage. Once approved, choose **Play now** to open play.notsofish.com.'},
+      {kind: 'new', text: 'Take the ferry to your island, furnish your cottage and choose whether to welcome friends or open your island to other anglers.'},
+      {kind: 'new', text: 'Open **Binoculars → Sanctuary** to restore Reed Cove, Shallows and Lily Pool. Clear litter and plant shelter to bring birds back.'},
+      {kind: 'improved', text: 'Move and rotate aquarium decorations and see where fish need more room to swim. Look for 16 koi varieties with two fin shapes each.'},
+      {kind: 'improved', text: 'Watch insects hatch, feed and groom in all nine insectariums. Follow workers carrying brood through a growing colony.'},
+      {kind: 'improved', text: 'Open **Messages** directly from Friends. Removing a friend now asks for confirmation.'},
+      {kind: 'fixed', text: 'Treasure maps and trail clues in **NotSoFish** now guide you around the posts at South Pier on the way to and from the market.'},
+    ],
+  },
+  {
     date: '2026-12-17',
     title: 'Sudoku, Snap Ring, Cinch and NotSoFish tutorial island',
     items: [

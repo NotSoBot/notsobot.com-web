@@ -45,8 +45,8 @@ export function RecentOptions({s,person,hide,close}:{s:Social;person:Identity;hi
   }
   return <SocialPanel s={s} close={close} title={person.name} compact error={error}
     footer={page!=='options'&&<>
-      <button type="button" className="nsf-action" disabled={busy} onClick={()=>{fail('');setPage('options');}}>{s.t.cancel}</button>
-      <button type="button" className="nsf-action primary" disabled={busy||(page==='report'&&reason==='other'&&!details.trim())}
+      <button type="button" autoFocus className="nsf-action" disabled={busy} onClick={()=>{fail('');setPage('options');}}>{s.t.cancel}</button>
+      <button type="button" className={page==='report'?'nsf-action primary':'nsf-action danger'} disabled={busy||(page==='report'&&reason==='other'&&!details.trim())}
         onClick={()=>void act(page)}>{page==='report'?copy.submit:chat.block}</button>
     </>}>
     {page==='options'?<div className="nsf-panel-fields">

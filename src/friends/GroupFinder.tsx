@@ -92,11 +92,11 @@ export function GroupFinder({s,close}:{s:Social;close:()=>void}) {
       onClick={()=>void act({...command,action:'request'})}>{t.ask}</button>;
     const ready=ticket.status==='approved';
     return <div className="nsf-group-actions" data-ready={ready}>
+      <button type="button" className="nsf-icon" disabled={busy} aria-label={t.cancel+' · '+row.host.name}
+        onClick={()=>void act({...command,action:'cancel'})}><X size={18}/></button>
       {ready?launch?.id===row.id&&launch.until>now&&launch.url?<ShareLink s={s} url={launch.url}>{t.open}<ArrowUpRight size={16}/></ShareLink>:
         <button type="button" className="nsf-action primary" disabled={busy} onClick={()=>void act({...command,action:'open'},row)}>
           {row.mode==='crew'?copy.crew:t.join}</button>:<span className="nsf-group-status">{copy.pending}</span>}
-      <button type="button" className="nsf-icon" disabled={busy} aria-label={t.cancel+' · '+row.host.name}
-        onClick={()=>void act({...command,action:'cancel'})}><X size={18}/></button>
     </div>;
   }
   const tools=!editing&&<div className="nsf-filters">
@@ -129,9 +129,9 @@ export function GroupFinder({s,close}:{s:Social;close:()=>void}) {
               <Avatar person={r.player}/><div className="nsf-group-name"><strong>{r.player.name}</strong><small>{minutes(r.until,now)}</small></div>
               {r.status==='approved'?<span className="nsf-group-status"><Check size={16}/>{copy.approved}</span>:
                 <div className="nsf-group-actions">
-                  <button className="nsf-action primary" type="button" disabled={busy||!mine.spots} onClick={()=>answer('approve')}>{t.accept}</button>
                   <button className="nsf-icon" type="button" disabled={busy} aria-label={t.decline+' · '+r.player.name}
                     onClick={()=>answer('decline')}><X size={18}/></button>
+                  <button className="nsf-action primary" type="button" disabled={busy||!mine.spots} onClick={()=>answer('approve')}>{t.accept}</button>
                 </div>}
             </div>;
           })}

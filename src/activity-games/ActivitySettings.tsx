@@ -84,7 +84,7 @@ export function SettingsButton({ className, activeGame }: {className?: string, a
         title={t('games.settings.open')}
         aria-haspopup='dialog'
         onClick={() => setOpen(true)}
-        className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface hover:text-fg', className)}
+        className={cn('flex size-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface hover:text-fg', className)}
       >
         <Settings aria-hidden className='size-5'/>
       </button>
@@ -260,7 +260,7 @@ export function ActivitySettings({
                 tabIndex={(selected) ? 0 : -1}
                 onClick={() => setTab(item.id)}
                 className={cn(
-                  'flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-center text-xs whitespace-nowrap transition-colors sm:px-3 sm:text-sm',
+                  'flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-center text-xs whitespace-nowrap transition-colors sm:px-3 sm:text-sm',
                   (selected) ? 'bg-surface-3 font-semibold text-white' : 'font-medium text-muted hover:text-fg',
                 )}
               >
@@ -604,7 +604,7 @@ function RangeRow({
         value={value}
         aria-valuetext={valueText}
         onChange={(event) => onChange(Number(event.target.value))}
-        className='min-h-10 w-full cursor-pointer accent-[var(--color-brand,#a38546)]'
+        className='min-h-11 w-full cursor-pointer accent-[var(--color-brand,#a38546)]'
       />
       <p className='text-xs leading-relaxed text-subtle'>{hint}</p>
     </div>

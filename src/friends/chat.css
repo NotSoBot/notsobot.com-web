@@ -33,6 +33,7 @@
 .msg-welcome{display:flex;flex:1;min-width:0;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:24px;text-align:center;overflow-wrap:anywhere}
 .msg-welcome>svg{color:var(--tone);margin-bottom:5px}
 .msg-welcome p{max-width:35ch}
+.msg-welcome .msg-pair{flex-wrap:wrap;justify-content:center}
 .msg-log,.msg-layout>.msg-welcome{background:color-mix(in srgb,var(--pane) 84%,black)}
 .msg-log{padding:6px 24px 20px;overflow-anchor:none}
 .msg-log>.msg-welcome{height:100%}

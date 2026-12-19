@@ -99,6 +99,9 @@ function Profile({s,person:p,message,close}:Props) {
   const incoming=p.offer && !p.offer.sent ? p.offer : undefined;
   const pending=p.join_request;
   const invite=!incoming && (!pending||pending.sent) && (p.offer?.sent?'withdraw':p.invite?'invite':null);
+  const answering=pending&&!pending.sent;
+  const messageButton=<button className={answering?'nsf-action':'nsf-action primary'} type="button" onClick={message}>
+    <MessageCircle size={17}/>{chat.message}</button>;
   const join=incoming?'play':p.join&&!pending?'join':null;
   const heading={card:copy.title,options:t.more,remove:t.remove,block:chat.block,report_profile:copy.report,
     mutual:copy.mutual,join:t.join}[page];
@@ -159,12 +162,13 @@ function Profile({s,person:p,message,close}:Props) {
         </p>}
         {p.online&&p.custom_status&&<p className="nsf-profile-note" dir="auto">{p.custom_status}</p>}
         <div className="nsf-profile-actions">
-          <button className="nsf-action primary" type="button" onClick={message}><MessageCircle size={17}/>{chat.message}</button>
+          {answering&&messageButton}
           {join&&<button className="nsf-action" type="button" data-action={join} disabled={busy} onClick={()=>void run(join)}>
             <Gamepad2 size={18}/>{t.join}</button>}
           <JoinRequestButtons person={p} t={t} busy={busy} run={run}/>
           {invite&&<button className="nsf-action" type="button" data-action={invite} title={t[invite]+' · '+gameName((p.offer??p.invite)!.game)} disabled={busy||!!pending} onClick={()=>void run(invite)}>
             {invite==='invite'?<Send size={16}/>:<X size={16}/>}{t[invite]}</button>}
+          {!answering&&messageButton}
         </div>
       </>}
       {error&&<p className="nsf-profile-error" role="alert">{error}</p>}
@@ -225,10 +229,10 @@ function Profile({s,person:p,message,close}:Props) {
         <button type="button" className="nsf-action primary" disabled={busy} onClick={()=>void run('preferences')}>{copy.save}</button>
       </div>}
       {confirming&&<div className="nsf-profile-foot">
-        <button type="button" className="nsf-action" onClick={back}>{t.cancel}</button>
+        <button autoFocus type="button" className="nsf-action" onClick={back}>{t.cancel}</button>
         <button type="button" className={'nsf-action '+(isReport?'primary':'danger')} data-action={page}
           disabled={busy||(isReport&&reason==='other'&&!note.trim())} onClick={()=>void run(page)}>
-          {isReport?copy.submit:page==='block'?chat.block:t.confirm}</button>
+          {isReport?copy.submit:page==='block'?chat.block:t.remove}</button>
       </div>}
     </section>
   </SocialDialog>;

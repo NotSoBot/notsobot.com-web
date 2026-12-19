@@ -1,5 +1,5 @@
 /* Shared from notsospace.com-web/src/friends via scripts/sync-friends.mjs. */
-.msg-foot .play-create{order:-1;color:var(--tone)}
+.msg-foot .play-create{color:var(--tone)}
 .play-again{flex:auto;min-height:44px;padding:0 8px;border-radius:10px;font-size:14px;font-weight:700;color:var(--tone)}
 .play-again:hover,.play-list button:hover{background:#ffffff0c}
 .nsf-dialog.moment-detail:has(.play-rematch){height:min(498px,100dvh - 16px)}
