@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
+  readonly VITE_GATEWAY_ALPHA?: string;
   readonly VITE_API_BASE?: string;
   // the api's studio surface (src/config.ts `studioApiBase`)
   readonly VITE_STUDIO_API_BASE?: string;

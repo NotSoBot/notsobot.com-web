@@ -1,4 +1,4 @@
-WALZER — CREDITS AND LICENSES
+WALZER · CREDITS AND LICENSES
 
 Walzer's own code, example songs and sounds are MIT licensed. Third-party parts keep
 their own licenses: the z_* synth ported from ZzFX (MIT) and the sounds below.

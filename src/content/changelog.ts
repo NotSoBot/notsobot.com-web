@@ -28,6 +28,22 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-12-20',
+    title: 'Wikipedia search, quote themes and island upgrades',
+    items: [
+      {kind: 'new', text: 'Look up an article with `/search wikipedia` on Discord or `/wiki Saturn` on Telegram. Expand a section for more facts or open the article from its title.'},
+      {kind: 'new', text: 'Choose a Discord theme for `/fake quote`. Type `nitro` in the theme field to browse gradients. Quotes use Ash by default.'},
+      {kind: 'new', text: '**TagScript:** Add expandable details and overflow menus with `{componentjson}`. A button or menu action can open a color picker and pass the chosen color to your tag.'},
+      {kind: 'new', text: 'In **NotSoFish**, level up your island, grow ingredients, cook for your crew and build a basement aquarium. Check the island catch log to see what other anglers landed.'},
+      {kind: 'new', text: 'Play 23 new **Score challenges** in NotSoGames for iMessage. Both players get the same setup and see each other’s scores once both finish.'},
+      {kind: 'improved', text: 'Use **Pick color** to update a color card, remove a color from an image or adjust a gradient without uploading the image again.'},
+      {kind: 'improved', text: 'On Discord, `.wiki` now searches Wikipedia. Use `.wikihow` or `.how` for wikiHow.'},
+      {kind: 'fixed', text: 'On iPhone and iPad, **NotSoFish** now opens in the same tab where you signed in. If a launch fails, you stay signed in on the website.'},
+      {kind: 'fixed', text: 'In the **NotSoFish** aquarium, all eight whale exhibits now use the larger sanctuary tank so each group has room to swim.'},
+      {kind: 'fixed', text: 'Quoted messages keep spoiler images covered and hide the contents of closed sections.'},
+    ],
+  },
+  {
     date: '2026-12-19',
     title: 'Shared game rooms and island visits in NotSoFish',
     items: [

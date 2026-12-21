@@ -1,3 +1,4 @@
+import { publicCopyPlugin } from './vite.publicCopy.ts';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -83,6 +84,7 @@ export default defineConfig(({ command, mode }) => {
     // anything the app does (the `@` alias, css, assets), and `vite dev`/`vite preview` run it in workerd in front of
     // the app. the app lands in dist/client (the static assets) and the worker in dist/notsobot_com_web
     plugins: [
+      publicCopyPlugin(),
       react(),
       tailwindcss(),
       cloudflare({

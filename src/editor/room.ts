@@ -1,4 +1,5 @@
 import { activityLog, summarize } from './activityLog';
+import { alphaActivity, GatewayRecovery } from './gatewayRecovery';
 import { decodeFrame, encodeFrame, refusedCommand } from './frames';
 import type { EditorDocument, EditorLobby, EditorStep } from './types';
 
@@ -184,6 +185,7 @@ export interface EditorRoomOptions {
 
 
 export class EditorRoom {
+  readonly recovery = new GatewayRecovery();
   status: RoomStatus = 'connecting';
   you: string | null = null;
   // the open socket's own id (`ready`'s), null while there's none: a render names it (the api's `socket_id`), only that
@@ -270,6 +272,7 @@ export class EditorRoom {
 
   close(): void {
     this.stopped = true;
+    this.recovery.clear();
     this.detachVisibility();
     this.clearTimers();
     // a join still waiting for its answer: its wait went on running after this, and "went ahead" on a closed room
@@ -591,6 +594,7 @@ export class EditorRoom {
   }
 
   private clearTimers(): void {
+    this.recovery.disconnect();
     for (const timer of this.lockTimers.values()) {
       window.clearTimeout(timer);
     }
@@ -647,8 +651,13 @@ export class EditorRoom {
       this.giveUpSocket('not ready in time');
     }, CONNECT_TIMEOUT);
     socket.addEventListener('open', () => {
+      if (this.socket !== socket) return;
+      const activity = alphaActivity(this.url);
+      if (activity && socket.url !== this.url) return this.giveUpSocket('gateway address changed');
       // a socket can't carry an authorization header, the token is the first message
-      socket.send(JSON.stringify(encodeFrame({...this.options.hello, op: 'hello', token: (typeof this.token === 'function') ? this.token() : this.token})));
+      const token = (typeof this.token === 'function') ? this.token() : this.token;
+      const hello = activity ? {...this.options.hello, capabilities: ['resume_v1', 'presence_v1']} : this.options.hello;
+      socket.send(JSON.stringify(encodeFrame(this.recovery.identify(token, hello))));
       activityLog.add('socket', 'open, → hello (token not logged), waiting for ready');
     });
     socket.addEventListener('error', () => {
@@ -672,6 +681,10 @@ export class EditorRoom {
         if (!decoded) {
           return;
         }
+        if (decoded.t === 'friends_invalidate') {
+          if (typeof decoded.cursor === 'string') this.recovery.invalidate(decoded.cursor);
+          return;
+        }
         event = decoded as RoomEvent | RoomGameMessage;
       } catch {
         return;
@@ -683,12 +696,14 @@ export class EditorRoom {
         tell(this.gameListeners, event as RoomGameMessage);
         return;
       }
-      if (event?.t === 'ready' && this.options.readReady) {
-        const ready = this.options.readReady(event as unknown as Record<string, unknown>);
-        if (!ready) {
-          return;
+      if (event?.t === 'ready') {
+        const message = event as unknown as Record<string, unknown>;
+        if (this.options.readReady) {
+          const ready = this.options.readReady(message);
+          if (!ready) return;
+          event = ready;
         }
-        event = ready;
+        this.recovery.ready(message);
       }
       this.handle(event as RoomEvent);
     });
@@ -724,7 +739,8 @@ export class EditorRoom {
     this.lastClose = {code, reason, at: Date.now()};
     activityLog.add('socket', `closed code=${code}${(reason) ? ` reason="${reason}"` : ''}${(clean) ? '' : ' (not clean)'}`);
     // (never after `close()`: that takes the socket and every timer that gets here with it, and says `closed` itself)
-    if (FATAL_CLOSE_CODES.has(code)) {
+    if (FATAL_CLOSE_CODES.has(code) || this.recovery.replaced(code)) {
+      this.recovery.clear();
       activityLog.add('socket', 'that code is fatal, not reconnecting');
       this.setStatus('denied');
       return;
