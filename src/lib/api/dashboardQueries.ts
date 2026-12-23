@@ -2911,6 +2911,19 @@ export function useAdminContentFlagQuery(flagId: string | null, enabled = true) 
   });
 }
 
+// Only the open flag can request a replay. Keep it separate from the saved evidence in the list and detail caches.
+export function useContentFlagCensorPreview(flagId: string | null) {
+  const { token } = useAuth();
+  return useQuery({
+    queryKey: [...queryKeys.admin(token), 'content-flag-censor-preview', flagId],
+    queryFn: ({ signal }) => api.fetchAdminContentFlagCensorPreview(flagId!, signal),
+    enabled: !!flagId,
+    retry: false,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+}
+
 export function useAdminContentFlagsQuery(filters: AdminContentFlagsFilters) {
   const { token } = useAuth();
   return useQuery({

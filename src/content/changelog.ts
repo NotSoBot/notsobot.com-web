@@ -28,6 +28,40 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-12-22',
+    title: 'Voice effects, Studio timelines and night fishing',
+    items: [
+      {kind: 'new', text: 'Give a voice a melody with `.4orm`, `.orangevocoder` or `.vocodex`. Type notes or attach a MIDI file. Try `.4orm -preset 17` on Discord or `/audio 4orm -preset 17` on Telegram.'},
+      {kind: 'new', text: 'Glitch the rows of a PNG with `.pngglitch` on Discord or `/glitch png` on Telegram. Set the amount, iterations and seed to repeat the same pattern.'},
+      {kind: 'new', text: 'In **NotSoStudio**, open **Tracks** to trim clips, layer video and audio and add transitions. Copy the edit as MediaScript to reuse the timeline with `arrange`.'},
+      {kind: 'new', text: 'Follow volume changes on the waveform and open **Mix** to check loudness and true peaks. Choose **Limit peaks** to prevent clipping on export.'},
+      {kind: 'new', text: 'Make a song follow your voice with the Audacity vocoder. Send your voice first and the music second, then try `.vocoder -engine audacity -bands 32` on Discord or `/audio vocoder -engine audacity -bands 32` on Telegram. Leave out the engine to keep the original Zerius sound.'},
+      {kind: 'new', text: '**MediaScript:** Use `vocoder voice song ENGINE=audacity SIDE=right` to keep the voice on the left and hear the effect on the right. Raise `DISTANCE` for a slower response.'},
+      {kind: 'new', text: 'In **NotSoFish**, land five fish by rod to unlock a free lantern. Set it at South Pier or Willow Marsh to collect up to four insects while you are away.'},
+      {kind: 'new', text: 'Press **Z** or tap the eye near **Pause** to switch to first person in **NotSoFish**, even with a line in the water.'},
+      {kind: 'improved', text: 'Browse thumbnails for 1,256 PhoSimp filters in Studio or search by name or number.'},
+      {kind: 'improved', text: 'Standard video effects and animated GIF, APNG and WebP exports now support up to 1,080 frames, or 2,160 with Premium. Reverse video supports up to 1,800 frames for free.'},
+      {kind: 'improved', text: 'On Discord, open a temporary file or make it permanent from the menu beside its media details.'},
+      {kind: 'improved', text: 'In **NotSoFish**, watch waves break against rocks and stir up sand. In the aquarium, try puzzle feeders and watch fish change color at night.'},
+      {kind: 'fixed', text: 'When your full prompt passes safety checks, `.edit` and `.imagine` now keep your wording even if a single word matches a filter.'},
+      {kind: 'fixed', text: 'Replacement audio now loops in sync with video in VEG projects, including reversed and pitch-shifted clips.'},
+    ],
+  },
+  {
+    date: '2026-12-21',
+    title: 'Island tours, bird rescues and a new start in NotSoFish',
+    items: [
+      {kind: 'new', text: 'At the **NotSoFish** ferry, search for a species or choose **Missing from my collection** to find islands worth visiting. Check the fishing conditions before you board.'},
+      {kind: 'new', text: 'Give visitors a tour of your island. Mark landmarks, point signs toward destinations and plan a walk with up to 12 stops.'},
+      {kind: 'new', text: 'Open **Binoculars** to rescue injured birds, recognize returning birds by their bands and watch ducklings take their first swim.'},
+      {kind: 'new', text: 'Create your angler on Tutorial Island. To start over during the alpha, return to South Pier in solo play and open **Field book → Profile → Reset character**. Confirming permanently erases your current career.'},
+      {kind: 'improved', text: 'Watch crayfish dig burrows and octopuses build shelters in your aquarium. In the insectarium, move decorations and follow individual insects with the close-up camera.'},
+      {kind: 'fixed', text: 'NotSoFish island trails now accept night catches of reef barracuda, black bullhead and flathead catfish.'},
+      {kind: 'fixed', text: 'In the aquarium, **Kick** now makes spring peepers and California treefrogs jump when they have a safe landing. Saltwater crocodiles and gharials dive deeper around decorations.'},
+      {kind: 'fixed', text: 'Game icons now appear in the **NotSoGames** offline catalog even if you never scrolled to them while online.'},
+    ],
+  },
+  {
     date: '2026-12-20',
     title: 'Wikipedia search, quote themes and island upgrades',
     items: [

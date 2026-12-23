@@ -602,6 +602,22 @@ export function createContentFlags(users: Array<AdminUser>): Array<ContentFlag> 
       source_url: (text || mediascript) ? null : `https://media.invalid/attachments/${1300000000000000000n + BigInt(i)}/upload_${i}.${(video) ? 'mp4' : 'png'}`,
       status,
       tag_id: (i % 5 === 4) ? '1290000000000000140' : null,
+      // Two pending prompt replacements, one with saved evidence and one from before word scores were kept.
+      ...((i === 21 || i === 29) ? {
+        auto_review: null,
+        category: 'unsafe',
+        censor_spans: (i === 21) ? [{start: 15, end: 22, kind: 'insult', score: 0.898986}] : null,
+        command_id: 'tools.ml.edit',
+        flagged: [],
+        flagged_for_review: [],
+        model: 'notsosafety-text-v2.4-base',
+        needs_human_review: false,
+        query: 'Dibuja un mago malvado con ojos negros.',
+        scores_worst: {threats: 0.02, hate: 0.01, harassment: 0.005, self_harm: 0.003, gore: 0.001, sexual: 0.001, child_safety: 0},
+        tag_id: null,
+        translation: 'Draw an evil wizard with black eyes.',
+        translation_language: 'es',
+      } : {}),
       user: {
         avatar: user.avatar,
         blocked: user.blocked,

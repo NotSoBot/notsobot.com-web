@@ -78,6 +78,7 @@ import type {
   IdentityLoginReveal,
   IdentityProxyItem,
   ProxyReveal,
+  CensorSpan,
   ContentFlag,
   ContentFlagAutoReviewFilter,
   ContentFlagKeptFrames,
@@ -1653,6 +1654,10 @@ export const api = {
         limit: params.limit,
       },
     });
+  },
+
+  fetchAdminContentFlagCensorPreview: (flagId: string, signal?: AbortSignal) => {
+    return apiRequest<{spans: Array<CensorSpan>}>(ApiEndpoints.ADMIN_CONTENT_FLAG_CENSOR_PREVIEW(flagId), {signal});
   },
 
   fetchAdminContentFlagMatches: (flagId: string, signal?: AbortSignal) => {

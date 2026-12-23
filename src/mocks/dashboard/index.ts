@@ -2970,6 +2970,20 @@ route('GET', '/admin/content-flags/(\\d+)', ([ , flagId ]) => {
   return flag;
 });
 
+route('GET', '/admin/content-flags/(\\d+)/censor-preview', ([ , flagId ]) => {
+  requireStaff();
+  const flag = state.contentFlags.find((other) => other.id === flagId);
+  if (!flag) {
+    throw new MockError(404, ApiErrorCodes.UNKNOWN_CONTENT_FLAG, 'Unknown Content Flag');
+  }
+  if (flag.mimetype !== CONTENT_FLAG_TEXT_MIMETYPE || flag.action !== 'replaced' || flag.censor_spans != null ||
+      !flag.model?.startsWith('notsosafety-text-') || !flag.query) {
+    throw new MockError(400, ApiErrorCodes.INVALID_FORM_BODY, 'Content flag has no legacy prompt to check');
+  }
+  const start = flag.query.indexOf('malvado');
+  return {spans: (start < 0) ? [] : [{start, end: start + 7, kind: 'insult', score: 0.898986}]};
+});
+
 route('GET', '/admin/content-flags', (_match, { query }) => {
   requireStaff();
   const userId = query.get('user_id');

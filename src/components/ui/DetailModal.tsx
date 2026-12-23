@@ -91,7 +91,7 @@ export function ModalFooter({ previousId = null, nextId = null, onNavigate, star
       ref={ref}
       className={cn(
         'items-center gap-3 border-t border-line',
-        (description) ? 'grid grid-cols-[auto_minmax(0,1fr)_auto] gap-y-2 lg:grid-cols-[1fr_auto_1fr]'
+        (description) ? 'grid grid-cols-[auto_minmax(0,1fr)_auto] gap-y-2 max-[390px]:gap-x-1 lg:grid-cols-[1fr_auto_1fr]'
           : (wrapActions) ? 'grid grid-cols-2 gap-y-1 lg:grid-cols-[1fr_auto_1fr]' : 'flex justify-between',
         (sticky) ? 'sticky -bottom-6 z-10 rounded-b-xl bg-bg/95 px-3 py-3 backdrop-blur sm:-bottom-10 sm:px-4' : 'px-6 py-3',
       )}

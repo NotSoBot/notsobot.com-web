@@ -37,7 +37,7 @@ import {
   type ContentFlagType,
 } from '@/lib/api';
 import { useSearchParamState, useStepBackFromEmptyPage } from '@/hooks/useSearchParamState';
-import { ADMIN_CONTENT_FLAGS_PAGE_SIZE, errorMessage, useAcceptContentFlagSuggestionsMutation, useAdminContentFlagQuery, useAdminContentFlagsQuery, useFetchContentFlagMatches, useFlagAdminContentFlagPromptMutation, usePatchAdminContentFlagMutation, usePatchAdminUserMutation, useTranslateAdminContentFlagMutation } from '@/lib/api/dashboardQueries';
+import { ADMIN_CONTENT_FLAGS_PAGE_SIZE, errorMessage, useAcceptContentFlagSuggestionsMutation, useAdminContentFlagQuery, useAdminContentFlagsQuery, useContentFlagCensorPreview, useFetchContentFlagMatches, useFlagAdminContentFlagPromptMutation, usePatchAdminContentFlagMutation, usePatchAdminUserMutation, useTranslateAdminContentFlagMutation } from '@/lib/api/dashboardQueries';
 import { parseQueryBoolean, queryFlag } from '@/lib/queryBoolean';
 import { cn, formatDate, formatDateTime, formatMemory, formatUptime, NO_AUTOFILL } from '@/lib/utils';
 
@@ -45,6 +45,7 @@ import { DashboardHeader, EmptyState, ErrorPanel, Skeleton, Toggle, UnsavedChang
 import { AdminModalFooter, AdminTagModal, LinkedItemModal, REVIEW_KEYS, ReviewShortcutsToggle, useHoldModalNavigation, useOpenListItem, useReviewShortcuts } from './AdminTagModal';
 import { AdminFilters, adminServerPath, adminUserPath, Chip, CopyableValue, DETAIL_LIST_STACKED, DetailList, ExactDate, FiltersButton, Pagination, selectAllScope, UserCell } from './adminUi';
 import { BLOCK_REASON_MAX, BlockDurationSelect, blockedUntilFromSeconds, canBlockUser } from './BlockUserDialog';
+import { FlaggedText } from './FlaggedText';
 import { dialogFormState } from './moderationState';
 import { NcmecReportDialog, NcmecReportLine } from './NcmecReportDialog';
 import { UserModerationButtons } from './UserModerationButtons';
@@ -740,6 +741,9 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
   const notesDirty = notes.trim() !== (flag.notes ?? '').trim();
   const status = statusInfo(flag.status);
   const isText = flag.mimetype === CONTENT_FLAG_TEXT_MIMETYPE;
+  const replaced = isText && flag.action === 'replaced';
+  const replay = replaced && flag.query && flag.censor_spans == null && flag.model?.startsWith('notsosafety-text-');
+  const preview = useContentFlagCensorPreview(replay ? flag.id : null);
   const fetchMatches = useFetchContentFlagMatches();
   // the status whose matches are being looked up
   const [ checkingMatches, setCheckingMatches ] = useState<ContentFlagStatus | null>(null);
@@ -981,7 +985,7 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
           <div className='mt-4'>
             <div className='mb-1 flex min-h-8 items-center justify-between gap-2'>
               <h3 className='section-label'>{(isText) ? 'Flagged text' : (flag.query_type) ? QUERY_TYPE_LABELS[flag.query_type] : 'Query'}</h3>
-              <div className='flex items-center gap-1'>
+              <div className='flex items-center gap-1 [&>button:last-child]:w-23 [&>button:last-child]:px-1'>
                 {/* a script isn't a prompt, flagging it as text would scan the code */}
                 {(!isText && flag.query_type !== 'mediascript') ? (
                   <button
@@ -996,15 +1000,19 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
                   </button>
                 ) : null}
                 {(!flag.translation && flag.translation_language !== 'en') ? (
-                  <button type='button' className='btn btn-ghost btn-sm' disabled={translation.isPending} onClick={translate}>
-                    {(translation.isPending) ? <Spinner className='size-3.5'/> : <Languages aria-hidden className='size-4'/>}
-                    Translate
+                  <button type='button' className='btn btn-ghost btn-sm' title='Translate' disabled={translation.isPending} onClick={translate}>
+                    {(translation.isPending) ? <Spinner className='size-4'/> : <Languages aria-hidden className='size-4'/>}
+                    <span className='max-[400px]:sr-only'>Translate</span>
                   </button>
                 ) : null}
                 <CopyButton value={flag.query} label='Copy'/>
               </div>
             </div>
-            <p className='rounded-md border border-line bg-deep px-3 py-2 font-mono text-sm whitespace-pre-wrap break-words text-fg focus:border-line-strong focus:outline-none' {...selectAllScope}>{flag.query}</p>
+            <FlaggedText
+              text={flag.query}
+              spans={replay ? preview.data?.spans : replaced ? flag.censor_spans : null}
+              preview={replay ? preview.status : undefined}
+            />
           </div>
         ) : null}
 
@@ -1014,10 +1022,10 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
               <h3 className='section-label'>
                 Translation <span className='normal-case tracking-normal text-subtle'>({flag.translation_language ?? '?'} → en)</span>
               </h3>
-              <div className='flex items-center gap-1'>
-                <button type='button' className='btn btn-ghost btn-sm' disabled={translation.isPending} onClick={translate}>
-                  {(translation.isPending) ? <Spinner className='size-3.5'/> : <Languages aria-hidden className='size-4'/>}
-                  Retranslate
+              <div className='flex items-center gap-1 [&>button:last-child]:w-23 [&>button:last-child]:px-1'>
+                <button type='button' className='btn btn-ghost btn-sm' title='Retranslate' disabled={translation.isPending} onClick={translate}>
+                  {(translation.isPending) ? <Spinner className='size-4'/> : <Languages aria-hidden className='size-4'/>}
+                  <span className='max-[400px]:sr-only'>Retranslate</span>
                 </button>
                 <CopyButton value={flag.translation} label='Copy'/>
               </div>
@@ -1069,7 +1077,7 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
 
         {(scores.length) ? (
           <div className='mt-4'>
-            <h3 className='section-label mb-1'>Worst scores</h3>
+            <h3 className='section-label mb-1'>{isText ? 'Whole-text scores' : 'Worst scores'}</h3>
             <dl className='flex flex-wrap gap-1.5'>
               {/* the labels are score keys, so the ones that fired get the same tone as their chips above */}
               {scores.map(([ key, value ]) => {
@@ -1097,7 +1105,7 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
           <summary className='section-label w-fit cursor-pointer hover:text-fg'>Technical</summary>
           {/* side by side once there's room, where the channel and message ids sit on the right. Stacked on phones, both
               lists share one label column (subgrid) so their values line up */}
-          <div className='mt-2 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-4 sm:grid-cols-2'>
+          <div className='mt-2 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-4 sm:grid-cols-2 max-[680px]:[&_dl]:gap-x-1'>
             <DetailList
               className={DETAIL_LIST_STACKED}
               items={[
@@ -1202,10 +1210,10 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
           const iconOnPhones = slot === ContentFlagStatuses.UNSURE || slot === ContentFlagStatuses.REPORTED;
           return (
             <Fragment key={slot}>
-              {(slot === ContentFlagStatuses.REPORTED) ? <span aria-hidden className='mx-0.5 h-6 w-px shrink-0 self-center bg-line-strong sm:mx-1'/> : null}
+              {(slot === ContentFlagStatuses.REPORTED) ? <span aria-hidden className='mx-0.5 h-6 w-px shrink-0 self-center bg-line-strong max-[390px]:hidden sm:mx-1'/> : null}
               <button
                 type='button'
-                className={cn('btn min-w-0 px-2 sm:flex-none sm:px-3', (iconOnPhones) ? 'flex-none' : 'flex-1', STATUS_BUTTON_CLASSES[item.value])}
+                className={cn('btn min-w-0 px-2 sm:w-26 sm:flex-none md:w-34', (iconOnPhones) ? 'w-9 flex-none' : 'flex-1 max-[360px]:px-0.5 max-[360px]:text-xs', STATUS_BUTTON_CLASSES[item.value])}
                  disabled={changingStatus}
                  aria-describedby={(value === ContentFlagStatuses.CONFIRMED) ? 'flag-confirm-effect' : (value === ContentFlagStatuses.DISMISSED) ? 'flag-dismiss-effect' : undefined}
                 title={(item.value === ContentFlagStatuses.REPORTED) ? REPORTED_DESCRIPTION : (item.value === ContentFlagStatuses.UNSURE) ? UNSURE_DESCRIPTION :
@@ -1213,8 +1221,8 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
                 onClick={() => changeStatus(value)}
               >
                 {(pendingStatus === value) ? <Spinner className='size-4'/> : <item.icon aria-hidden className={cn('size-4 shrink-0', !iconOnPhones && 'hidden sm:block')}/>}
-                <span className={cn('truncate sm:hidden', iconOnPhones && 'sr-only')}>{item.short}</span>
-                <span className='hidden sm:inline'>{item.action}</span>
+                <span className={cn('truncate md:hidden', (iconOnPhones || pendingStatus === value) && 'max-sm:sr-only')}>{item.short}</span>
+                <span className='hidden md:inline'>{item.action}</span>
               </button>
             </Fragment>
           );

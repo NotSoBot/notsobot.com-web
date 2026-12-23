@@ -2597,12 +2597,22 @@ export interface ContentFlagAutoReview {
   text_truncated?: boolean,
 }
 
+// Positions in the original prompt, in Unicode code points. The end is exclusive.
+export interface CensorSpan {
+  start: number,
+  end: number,
+  kind: string,
+  score: number,
+}
+
 export interface ContentFlag {
   action: string | null,
   // the confirmed flag this one was auto-confirmed from (same sha256 or a close pdq), cleared once a reviewer sets a status
   auto_confirmed_from?: string | null,
   auto_review?: ContentFlagAutoReview | null,
   category: string | null,
+  // null on older prompts, [] for a replacement without scored word masks
+  censor_spans?: Array<CensorSpan> | null,
   channel_id: string | null,
   command_id: string | null,
   community_id?: string | null,

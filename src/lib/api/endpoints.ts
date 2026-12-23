@@ -213,6 +213,7 @@ export const ApiEndpoints = Object.freeze({
   ADMIN_VOICE_NODE_PASSWORD_RESET: (nodeId: string) => `/admin/voice-nodes/${nodeId}/password-reset`,
   ADMIN_VOICE_NODE_TEST: (nodeId: string) => `/admin/voice-nodes/${nodeId}/test`,
   ADMIN_CONTENT_FLAG: (flagId: string) => `/admin/content-flags/${flagId}`,
+  ADMIN_CONTENT_FLAG_CENSOR_PREVIEW: (flagId: string) => `/admin/content-flags/${flagId}/censor-preview`,
   ADMIN_CONTENT_FLAG_MATCHES: (flagId: string) => `/admin/content-flags/${flagId}/matches`,
   ADMIN_CONTENT_FLAG_MEDIA: (flagId: string) => `/admin/content-flags/${flagId}/media`,
   ADMIN_CONTENT_FLAG_FRAMES: (flagId: string) => `/admin/content-flags/${flagId}/frames`,
