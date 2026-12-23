@@ -537,11 +537,12 @@ export function createContentFlags(users: Array<AdminUser>): Array<ContentFlag> 
     // tag outputs made by a mediascript: the script is the query, and there's no source url (it loads its own media)
     const mediascript = !text && i % 5 === 4;
     const prompt = !text && !mediascript && i % 3 === 0;
-    // the daily haiku review: the newest flags haven't been reviewed yet, mediascript ones have no media to look at
+    // the hourly AI review: the newest flags haven't been reviewed yet, mediascript ones have no media to look at
     const needsReview = category.startsWith('review') || i % 9 === 0;
     // auto-confirmed ones are never pending, so never auto reviewed
     const autoReviewed = i >= 6 && i < 40 && !needsReview && !category.includes('child_safety') && !hashMatch;
-    const haikuApplied = autoReviewed && (status === 1 || status === 2) && i % 3 !== 1 && (text || i % 7 !== 3);
+    const reviewApplied = autoReviewed && (status === 1 || status === 2) && i % 3 !== 1 && (text || i % 7 !== 3);
+    const decision = (status === 2) ? 'dismiss' : (status === 1) ? 'confirm' : (['escalate', 'dismiss', 'confirm'] as const)[i % 3];
     flags.push({
       action: ACTIONS[i % ACTIONS.length],
       auto_confirmed_from: (hashMatch) ? String(9000 + 64 - (i - 16)) : null,
@@ -552,12 +553,16 @@ export function createContentFlags(users: Array<AdminUser>): Array<ContentFlag> 
         reviewed_at: new Date(Date.parse(created) + 2 * 3600000).toISOString(),
         sha256_match: null,
       } : {
-        applied: haikuApplied,
-        categories: (status === 2) ? [] : [flagged[0]],
-        confidence: (haikuApplied) ? 'high' : (['medium', 'low'] as const)[i % 2],
-        decision: (status === 2) ? 'dismiss' : (status === 1) ? 'confirm' : (['escalate', 'dismiss', 'confirm'] as const)[i % 3],
-        model: 'claude-haiku-5-5',
-        reason: (status === 2) ? `Cartoon character in a swimsuit, nothing explicit (mock #${i}).` : `Clearly shows ${flagged[0]} (mock #${i}).`,
+        applied: reviewApplied,
+        categories: (decision === 'confirm') ? [flagged[0]] : [],
+        confidence: (reviewApplied) ? 'high' : (['medium', 'low'] as const)[i % 2],
+        decision,
+        model: i < 24 ? 'gpt-6.1-terra' : 'claude-haiku-5-5',
+        provider: i < 24 ? 'openai' : undefined,
+        batch_id: i < 24 ? `batch_mock_${i}` : `msgbatch_mock_${i}`,
+        message_id: i < 24 ? `resp_mock_${String(i).padStart(48, '0')}` : `msg_mock_${i}`,
+        reason: (decision === 'dismiss') ? 'The image shows a cartoon character in a swimsuit. No nudity is visible.' :
+          (decision === 'escalate') ? 'The available frames are inconclusive.' : `Clearly shows ${flagged[0]} (mock #${i}).`,
         reviewed_at: new Date(Date.parse(created) + 2 * 3600000).toISOString(),
         sha256_match: (text) ? null : i % 4 !== 3,
       },
@@ -590,9 +595,9 @@ export function createContentFlags(users: Array<AdminUser>): Array<ContentFlag> 
         : (mediascript) ? `load https://media.invalid/attachments/${1300000000000000000n + BigInt(i)}/input_${i}.png\nresize 512 512\ncaption "mock #${i}"\nrender`
         : (prompt) ? `a picture of something weird #${i}` : null,
       query_type: (mediascript) ? 'mediascript' : (prompt) ? 'prompt' : null,
-      // an applied haiku verdict is the review, so it's at the same time
-      reviewed_at: (status) ? new Date(Date.parse(created) + ((haikuApplied) ? 2 : 1) * 3600000).toISOString() : null,
-      reviewed_by: (status && !haikuApplied) ? mockUser.id : null,
+      // an applied AI verdict is the review, so it's at the same time
+      reviewed_at: (status) ? new Date(Date.parse(created) + ((reviewApplied) ? 2 : 1) * 3600000).toISOString() : null,
+      reviewed_by: (status && !reviewApplied) ? mockUser.id : null,
       scores_worst: {nudity: (i % 10) / 10 + 0.05, violence: ((i * 3) % 10) / 10, minor: (i % 4) / 7},
       // the hashes repeat every 16 flags (the same media flagged again), and the sha256 shifts halfway through so those
       // halves only match by pdq (visually similar), for the "confirm the matches too?" dialog

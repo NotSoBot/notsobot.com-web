@@ -3029,7 +3029,7 @@ export function useReportContentFlagNcmecMutation() {
 }
 
 
-// the flags page's "Accept suggestions" on the Haiku suggestion filter, the accepted ones leave that list
+// the flags page's "Accept suggestions" on the AI suggestion filter, the accepted ones leave that list
 export function useAcceptContentFlagSuggestionsMutation() {
   const { token } = useAuth();
   const queryClient = useQueryClient();

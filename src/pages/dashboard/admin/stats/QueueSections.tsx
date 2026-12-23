@@ -162,7 +162,7 @@ function AutoReviewLine({ review }: {review: AdminModerationStats['content_flags
   return (
     <p className='mt-1 text-sm text-muted tabular-nums'>
       {joinDetails(
-        `Haiku decided ${formatNumber(decided)}`,
+        `AI decided ${formatNumber(decided)}`,
         (decided) ? `${formatNumber(review.overturned)} changed by staff (${rate})` : null,
         (review.overturned_dismissals) ? `${formatNumber(review.overturned_dismissals)} of them wrong dismissals` : null,
         (review.escalated) ? `${formatNumber(review.escalated)} escalated to unsure` : null,

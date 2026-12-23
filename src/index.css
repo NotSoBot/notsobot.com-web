@@ -253,7 +253,7 @@
   }
 
   .prose-legal {
-    @apply leading-relaxed text-fg;
+    @apply leading-relaxed break-words text-fg;
   }
   .prose-legal p,
   .prose-legal ul {

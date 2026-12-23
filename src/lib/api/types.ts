@@ -2577,6 +2577,7 @@ export type ContentFlagAutoReviewFilter = (typeof ContentFlagAutoReviewFilters)[
 // the hourly model review's verdict, or `error` when it couldn't review the flag. `applied` means it set `status`
 export interface ContentFlagAutoReview {
   applied: boolean,
+  batch_id?: string,
   categories?: Array<string>,
   confidence?: 'low' | 'medium' | 'high',
   decision?: 'confirm' | 'dismiss' | 'escalate',
@@ -2584,7 +2585,10 @@ export interface ContentFlagAutoReview {
   // where the media it saw came from: `frames` kept in redis when it was flagged, or `source_url` fetched again. null
   // for text flags or when it never got that far, missing on reviews from before 2026-11-16
   media_source?: 'frames' | 'source_url' | null,
+  // OpenAI response id, or Claude message id on older records without a provider.
+  message_id?: string,
   model?: string,
+  provider?: 'openai' | 'anthropic',
   reason?: string,
   reviewed_at: ApiTimestamp,
   // set when a person changed the status the model applied

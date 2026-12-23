@@ -28,6 +28,18 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-12-23',
+    title: 'Ferry landings, large images and Studio previews',
+    items: [
+      {kind: 'new', text: 'In **NotSoSafety**, open **Tools** to look up labels, build a moderation policy and try it against scores from the model tester. Export your settings as Python, TypeScript or JSON.'},
+      {kind: 'improved', text: 'The bot can now send smaller copies of oversized JPEG, PNG and WebP still images when it can resize them safely. The longest side of the copy is at most 4,096 pixels.'},
+      {kind: 'improved', text: 'In **NotSoFish**, crew members now step off the ferry in separate spots at all eight stops, leaving the walkway clear.'},
+      {kind: 'improved', text: 'In **NotSoFish**, expect shorter pauses when you first sit down to fish at South Pier at night or approach the pavilion from the southeast bridge.'},
+      {kind: 'fixed', text: 'Fish at **East Lantern Reef** no longer appear beneath the fishing deck where your line cannot reach them.'},
+      {kind: 'fixed', text: '**NotSoStudio** can now preview long clips that failed during video conversion. Reopen the clip to retry a failed preview.'},
+    ],
+  },
+  {
     date: '2026-12-22',
     title: 'Voice effects, Studio timelines and night fishing',
     items: [

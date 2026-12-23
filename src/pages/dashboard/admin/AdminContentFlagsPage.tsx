@@ -83,13 +83,13 @@ const TYPE_LABELS: Record<ContentFlagType, string> = {media: 'Media', text: 'Tex
 // api's `auto_confirmed`), the rest are the model review's `auto_review`
 const AUTO_REVIEW_OPTIONS = [
   {value: 'hash', label: 'Hash match'},
-  {value: 'applied', label: 'Haiku: applied'},
-  {value: 'suggested', label: 'Haiku: suggestion only'},
-  {value: 'escalate', label: 'Haiku: escalate'},
-  {value: 'confirm', label: 'Haiku: confirm'},
-  {value: 'dismiss', label: 'Haiku: dismiss'},
-  {value: 'failed', label: 'Haiku: couldn’t review'},
-  {value: 'none', label: 'Haiku: not reviewed'},
+  {value: 'applied', label: 'AI decision applied'},
+  {value: 'suggested', label: 'AI suggestion only'},
+  {value: 'escalate', label: 'AI escalation'},
+  {value: 'confirm', label: 'AI confirmation'},
+  {value: 'dismiss', label: 'AI dismissal'},
+  {value: 'failed', label: 'AI review failed'},
+  {value: 'none', label: 'No AI review'},
 ] as const;
 
 const AUTO_REVIEW_DECISION_TONES: Record<string, 'danger' | 'success' | 'warning'> = {confirm: 'danger', dismiss: 'success', escalate: 'warning'};
@@ -111,11 +111,12 @@ function autoReviewChip(review: ContentFlagAutoReview | null | undefined, key?: 
     return null;
   }
   if (review.error) {
-    return <Chip key={key} title={`Haiku couldn’t review this: ${review.error}`}>haiku: failed</Chip>;
+    return <Chip key={key} title={review.error}>AI review failed</Chip>;
   }
+  const model = review.model?.startsWith('gpt-6.1-terra') ? 'Terra' : review.model?.startsWith('claude-haiku') ? 'Haiku' : 'AI';
   const suffix = (review.overturned) ? ' (overturned)' : (review.applied) ? '' : ' (suggested)';
   const title = (review.propagated_from) ? `${review.reason ?? ''} (copied from #${review.propagated_from}, same content)` : review.reason;
-  return <Chip key={key} tone={AUTO_REVIEW_DECISION_TONES[review.decision ?? ''] ?? 'neutral'} title={title}>{`haiku: ${review.decision}${suffix}`}</Chip>;
+  return <Chip key={key} tone={AUTO_REVIEW_DECISION_TONES[review.decision ?? ''] ?? 'neutral'} title={title}>{`${model} · ${review.decision}${suffix}`}</Chip>;
 }
 
 // a pending flag with a confirm/dismiss suggestion a person can accept as it is
@@ -129,7 +130,7 @@ function countLabel(count: number, word: string): string {
   return `${count.toLocaleString()} ${word}${(count === 1) ? '' : 's'}`;
 }
 
-// above the list on the "Haiku: suggestion only" filter: accepts every confirm/dismiss suggestion on the page at once
+// above the list on the "AI suggestion only" filter: accepts every confirm/dismiss suggestion on the page at once
 function AcceptSuggestionsBar({ flags }: {flags: Array<ContentFlag>}) {
   const titleId = useId();
   const toast = useToast();
@@ -149,7 +150,7 @@ function AcceptSuggestionsBar({ flags }: {flags: Array<ContentFlag>}) {
   return (
     <>
       <div className='card mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm'>
-        <span className='text-muted'>Haiku suggests {summary} on this page</span>
+        <span className='text-muted'>AI suggests {summary} on this page</span>
         <button type='button' className='btn btn-secondary' disabled={accept.isPending} onClick={() => setSelection(acceptable)}>
           {(accept.isPending) ? <Spinner/> : null}
           Accept suggestions
@@ -158,7 +159,7 @@ function AcceptSuggestionsBar({ flags }: {flags: Array<ContentFlag>}) {
       {(selection) ? (
         <Modal labelledBy={titleId} onClose={() => !accept.isPending && setSelection(null)} className='max-w-lg'>
           <div className='p-5 sm:p-6' data-state={(accept.isPending) ? 'accepting' : 'confirming'}>
-            <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>Accept Haiku’s suggestions?</h2>
+            <h2 id={titleId} className='pr-10 text-lg font-semibold text-white'>Accept AI suggestions?</h2>
             <p className='mt-2 text-sm text-muted'>
               {countLabel(acceptable.length, 'flag')} selected on this page: {summary}. You’ll be recorded as the reviewer.
             </p>
@@ -625,7 +626,7 @@ function AutoReviewSection({ review }: {review: ContentFlagAutoReview}) {
   return (
     <div className='mt-4'>
       <div className='mb-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5'>
-        <h3 className='section-label'>Haiku review</h3>
+        <h3 className='section-label'>AI review</h3>
         <p className='text-xs text-subtle'>
           <ExactDate value={review.reviewed_at} format={formatDateTime}/>
           {(review.model) ? <> • <span className='font-mono'>{review.model}</span></> : null}
@@ -706,7 +707,7 @@ function ContentFlagRow({ flag, reviewQueue, onOpen }: {flag: ContentFlag, revie
           </span>
         ) : null}
         <span className='contents sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:flex sm:min-w-0 sm:flex-col sm:items-end sm:gap-2'>
-          {showStatus && <Chip tone={status.tone} title={status.description} className='hidden w-20 justify-center sm:inline-flex'>{status.label}</Chip>}
+          {showStatus && <Chip tone={status.tone} title={status.description} className='w-20 justify-center max-sm:hidden'>{status.label}</Chip>}
           <span title={formatDateTime(flag.created)} className='col-start-2 row-start-2 justify-self-end text-xs whitespace-nowrap text-subtle'>
             <span className='sm:hidden'>{formatDate(flag.created)}</span>
             <span className='hidden sm:inline'>{formatDateTime(flag.created)}</span>
@@ -1167,7 +1168,7 @@ function ContentFlagDetails({ flag, onReport, onReportNcmec, navigation }: {
                 {(flag.reviewed_by) ? (
                   <>{(flag.auto_confirmed_from) ? ' · source reviewer ' : ' by '}<Link to={adminUserPath(flag.reviewed_by)} title='Open in users' className='font-mono text-code underline-offset-2 hover:underline'>{flag.reviewed_by}</Link></>
                 ) : (flag.auto_review?.applied) ? (
-                  <> by <span className='font-mono text-code'>{flag.auto_review.model ?? 'Haiku'}</span></>
+                  <> by <span className='font-mono text-code'>{flag.auto_review.model ?? 'AI'}</span></>
                 ) : null}
               </p>
             ) : null}

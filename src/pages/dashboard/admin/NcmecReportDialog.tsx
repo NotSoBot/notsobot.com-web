@@ -240,7 +240,7 @@ export function NcmecReportLine({ report, className }: {report: NcmecReportSumma
 
 
 // Owners only. Puts the uploader on legal hold, blocks them (optional), then files a CyberTipline report with everything
-// the api has on the flag: the user, where it happened, their prompt, the kept frames, the input image, the Anthropic
+// the api has on the flag: the user, where it happened, their prompt, the kept frames, the input image, the automated
 // review ids. Nothing can be taken back once NCMEC has it, so it asks to confirm
 export function NcmecReportDialog({ flag, onClose }: {flag: ContentFlag, onClose: () => void}) {
   const titleId = useId();
@@ -251,7 +251,7 @@ export function NcmecReportDialog({ flag, onClose }: {flag: ContentFlag, onClose
   const report = useReportContentFlagNcmecMutation();
 
   const { user } = flag;
-  const review = flag.auto_review as (Record<string, unknown> | null | undefined);
+  const review = flag.auto_review;
   const generated = (flag.command_id ?? '').startsWith('tools.ml.');
   const [ incidentType, setIncidentType ] = useState('Child Pornography (possession, manufacture, and distribution)');
   const [ fileViewed, setFileViewed ] = useState(false);
@@ -381,10 +381,10 @@ export function NcmecReportDialog({ flag, onClose }: {flag: ContentFlag, onClose
               {(flag.source_url) ? <li>The image they attached, if Discord still serves it</li> : null}
               {(review?.model) ? (
                 <li>
-                  The Anthropic review: {String(review.model)}
-                  {(review.batch_id) ? <>, batch <span className='font-mono'>{String(review.batch_id)}</span></> : null}
-                  {(review.message_id) ? <>, message <span className='font-mono'>{String(review.message_id)}</span></> : null}
-                  {(review.decision) ? `, verdict ${String(review.decision)}` : ''}
+                  AI review by {review.model}
+                  {(review.batch_id) ? <>, batch <span className='font-mono break-all'>{review.batch_id}</span></> : null}
+                  {(review.message_id) ? <>, {review.provider === 'openai' ? 'response' : 'message'} <span className='font-mono break-all'>{review.message_id}</span></> : null}
+                  {(review.decision) ? `, verdict ${review.decision}` : ''}
                 </li>
               ) : null}
             </ul>
@@ -404,7 +404,7 @@ export function NcmecReportDialog({ flag, onClose }: {flag: ContentFlag, onClose
             <>
               <div className='mt-4'>
                 <label htmlFor={incidentId} className='mb-1.5 block text-sm text-muted'>Incident type</label>
-                <select id={incidentId} className='input' value={incidentType} disabled={pending} onChange={(event) => setIncidentType(event.target.value)}>
+                <select id={incidentId} className='input text-ellipsis' title={incidentType} value={incidentType} disabled={pending} onChange={(event) => setIncidentType(event.target.value)}>
                   {(status.data?.incident_types ?? [incidentType]).map((type) => <option key={type} value={type}>{type}</option>)}
                 </select>
               </div>
