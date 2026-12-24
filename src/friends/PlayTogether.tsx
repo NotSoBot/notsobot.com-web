@@ -79,13 +79,17 @@ function Picker({s,view,name,game,changed}:Props & {game?:string}) {
   const [selected,select]=useState<GameChoice>();
   const [query,search]=useState('');
   const [busy,setBusy]=useState(false);
-  const [failed,fail]=useState(false);
+  const [loadFailed,setLoadFailed]=useState(false);
+  const [sendFailed,setSendFailed]=useState(false);
   const [attempt,retry]=useState(0);
   const nonces=useRef(new Map<string,string>());
+  const inFlight=useRef(false);
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
   useEffect(()=>{
     const controller=new AbortController();
     const signal=controller.signal;
-    fail(false);
+    setLoadFailed(false);
     s.chat.games(signal).then(options=>{
       if(signal.aborted)return;
       setChoices(options);
@@ -93,7 +97,7 @@ function Picker({s,view,name,game,changed}:Props & {game?:string}) {
       const fresh=options.games.find(c=>c.game===game);
       const useCurrent=current?.game===game&&(game==='fishing'||!fresh);
       select(!game||useCurrent?current:fresh);
-    }).catch(()=>{if(!signal.aborted)fail(true);});
+    }).catch(()=>{if(!signal.aborted)setLoadFailed(true);});
     return ()=>controller.abort();
   },[s.chat,game,attempt]);
   const options=choices?[...(choices.current?[choices.current]:[]),...choices.games]:[];
@@ -101,8 +105,9 @@ function Picker({s,view,name,game,changed}:Props & {game?:string}) {
   if(game)list.sort((a,b)=>Number(b.game===game)-Number(a.game===game));
   const description=(choice:GameChoice)=>choice.version?t.current:choice.game==='fishing'?t.server:t.room;
   async function send(){
-    if(!selected||busy)return;
-    setBusy(true);fail(false);
+    if(!selected||inFlight.current)return;
+    inFlight.current=true;
+    setBusy(true);setSendFailed(false);
     const key=selected.version??selected.game;
     const nonce=nonces.current.get(key)??crypto.randomUUID();
     nonces.current.set(key,nonce);
@@ -110,30 +115,31 @@ function Picker({s,view,name,game,changed}:Props & {game?:string}) {
       const result=await s.chat.update({action:'invite_game',thread:view.id,membership:view.membership,
         game:selected.game,version:selected.version,nonce});
       if (!result.id) throw Error('Missing invitation');
-      changed(result.id);
-    } catch {fail(true);}
-    finally {setBusy(false);}
+      if(mounted.current)changed(result.id);
+    } catch {if(mounted.current)setSendFailed(true);}
+    finally {inFlight.current=false;if(mounted.current)setBusy(false);}
   }
-  return <>
+  const bodyState=busy?'sending':sendFailed?'send-error':!choices?(loadFailed?'load-error':'loading'):'ready';
+  return <div className="play-body" data-state={bodyState}>
     <div className="play-target"><Send size={16}/><b>{name}</b></div>
     <label className="nsf-search"><Search size={17}/><input type="search" aria-label={t.search} placeholder={t.search}
-      value={query} onChange={event=>{search(event.target.value);select(undefined);fail(false);}}/></label>
+      value={query} onChange={event=>{search(event.target.value);select(undefined);setSendFailed(false);}}/></label>
     <div className="play-list">
-      {!choices?failed?<button className="nsf-action" onClick={()=>retry(v=>v+1)}>{s.t.retry}</button>:
+      {!choices?loadFailed?<button className="nsf-action" onClick={()=>retry(v=>v+1)}>{s.t.retry}</button>:
         <p role="status">{s.t.loading}</p>:!options.length?<p>{t.noGames}</p>:!list.length?<p>{s.t.none}</p>:
         list.map(choice=><button type="button" key={choice.version??choice.game} aria-pressed={selected===choice}
-          disabled={busy} onClick={()=>{select(choice);fail(false);}}>
+          disabled={busy} onClick={()=>{select(choice);setSendFailed(false);}}>
           <Emblem game={choice.game}/><span><b>{choice.name}</b><small>{description(choice)}</small></span>
           {selected===choice&&<Check size={20}/>}
         </button>)}
     </div>
     <div className="play-foot">
-      <p role="status">{failed&&choices?t.failed:t.note}</p>
+      <p role={sendFailed?'alert':'status'}>{sendFailed?t.failed:t.note}</p>
       <button type="button" className="nsf-action primary" disabled={busy||!selected} onClick={send}>
         <Send size={17}/><span>{view.title?t.group:t.send}{selected&&' · '+selected.name}</span>
       </button>
     </div>
-  </>;
+  </div>;
 }
 
 function Responses({s,view,changed,close,message,play}:Props & {message:Message;play:PlayInvite}) {
@@ -142,34 +148,42 @@ function Responses({s,view,changed,close,message,play}:Props & {message:Message;
   const me=s.data!.me;
   const own=message.user_id===me;
   const [busy,setBusy]=useState(false);
-  const [failed,fail]=useState(false);
+  const [openState,setOpenState]=useState<'idle'|'loading'|'ready'|'error'>('idle');
+  const [actionFailed,setActionFailed]=useState(false);
   const [url,setUrl]=useState('');
   const [attempt,retry]=useState(0);
+  const inFlight=useRef(false);
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
   const status=play.cancelled?t.cancelled:!left?t.expired:'';
   const pending=play.answers[me]==='pending';
   const open=!status&&(own?!play.live:play.answers[me]==='accepted');
   const members=view.members.filter(person=>play.answers[person.id]);
   useEffect(()=>{
-    if(!open)return;
+    if(!open){setOpenState('idle');return;}
     let active=true;
-    fail(false);
+    setOpenState('loading');
     s.chat.update({action:'open_game',thread:view.id,message:message.id}).then(result=>{
       if(!active)return;
-      if(result.code&&result.game===play.game)setUrl(gameUrl(result.game,result.code,s.language));
-      else if(!s.mock)fail(true);
-    }).catch(()=>{if(active)fail(true);});
+      if(result.code&&result.game===play.game){setUrl(gameUrl(result.game,result.code,s.language));setOpenState('ready');}
+      else if(s.mock)setOpenState('ready');
+      else setOpenState('error');
+    }).catch(()=>{if(active)setOpenState('error');});
     return ()=>{active=false;};
   },[open,attempt,view.id,message.id,play.game,s.chat,s.language,s.mock]);
   async function respond(reply?:Exclude<Reply,'pending'>) {
-    if(busy)return;
-    setBusy(true);fail(false);
+    if(inFlight.current)return;
+    inFlight.current=true;
+    setBusy(true);setActionFailed(false);
     try {
       await s.chat.update({action:reply?'answer_game':'cancel_game',reply,thread:view.id,message:message.id});
-      changed();
-    } catch {fail(true);}
-    finally {setBusy(false);}
+      if(mounted.current)changed();
+    } catch {if(mounted.current)setActionFailed(true);}
+    finally {inFlight.current=false;if(mounted.current)setBusy(false);}
   }
-  return <>
+  const failed=openState==='error'||actionFailed;
+  const bodyState=busy?'busy':status?'closed':openState==='loading'?'opening':failed?'error':'ready';
+  return <div className="play-body" data-state={bodyState}>
     <div className="play-heading"><Emblem game={play.game}/><span>
       <b>{play.name}</b><small>{play.live?t.current:play.game==='fishing'?t.server:t.room}</small>
     </span>{!status&&<small><Clock3 size={14}/>{left} {t.minutes}</small>}</div>
@@ -180,7 +194,7 @@ function Responses({s,view,changed,close,message,play}:Props & {message:Message;
       </div>)}
     </div>
     <div className="play-foot">
-      <p role="status">{status||(failed?t.gone:open?t.handoff:t.note)}</p>
+      <p role={failed?'alert':'status'}>{status||(actionFailed?t.failed:openState==='error'?t.gone:openState==='loading'?s.t.loading:open?t.handoff:t.note)}</p>
       <div className="play-buttons">
         {status||(!own&&!pending&&!open)?<button className="nsf-action" onClick={close}>{s.t.close}</button>:<>
           {own&&<button className="nsf-action" disabled={busy} onClick={()=>respond()}>{t.withdraw}</button>}
@@ -190,12 +204,12 @@ function Responses({s,view,changed,close,message,play}:Props & {message:Message;
           </>}
           {open&&!own&&<button className="nsf-action" onClick={close}>{s.t.close}</button>}
           {open&&(url?<ShareLink s={s} url={url}>{s.t.open}<ArrowUpRight size={16}/></ShareLink>:
-            <button type="button" disabled={!failed} className="nsf-action primary" onClick={()=>retry(n=>n+1)}>
-              {failed?s.t.retry:s.t.open}<ArrowUpRight size={16}/></button>)}
+            <button type="button" disabled={openState!=='error'} aria-busy={openState==='loading'} className="nsf-action primary" onClick={()=>retry(n=>n+1)}>
+              {openState==='error'?s.t.retry:openState==='loading'?s.t.loading:s.t.open}<ArrowUpRight size={16}/></button>)}
         </>}
       </div>
     </div>
-  </>;
+  </div>;
 }
 
 export function PlayTogether({panel,...props}:Props & {panel:PlayPanel}) {
@@ -204,12 +218,23 @@ export function PlayTogether({panel,...props}:Props & {panel:PlayPanel}) {
   const t=playText(s.language);
   const item='message' in panel?view.messages.find(m=>m.id===panel.message):undefined;
   const title='message' in panel?t.invitation:panel.game==='fishing'?t.fish:panel.game?t.again:t.together;
+  const missingId='message' in panel && !item?.play ? panel.message : undefined;
+  const [attempt,retry]=useState(0);
+  const [timedOut,setTimedOut]=useState(false);
+  useEffect(()=>{
+    setTimedOut(false);
+    if(!missingId)return;
+    const timer=window.setTimeout(()=>setTimedOut(true),6000);
+    return ()=>window.clearTimeout(timer);
+  },[missingId,attempt]);
   return createPortal(<SocialDialog titleId={id} close={close} className="play-dialog">
     <div className="nsf play-sheet" data-modal="true" data-app={s.app}>
       <div className="play-bar"><h2 id={id}>{title}</h2>
         <button type="button" className="nsf-icon" aria-label={s.t.close} onClick={close}><X size={21}/></button>
       </div>
-      {'message' in panel?item?.play?<Responses {...props} message={item} play={item.play}/>:<p role="status">{s.t.loading}</p>:
+      {'message' in panel?item?.play?<Responses {...props} message={item} play={item.play}/>:timedOut?
+        <div role="alert" className="nsf-empty"><p>{s.t.error}</p><button type="button" className="nsf-action" onClick={()=>{retry(n=>n+1);props.changed();}}>{s.t.retry}</button></div>:
+        <p role="status">{s.t.loading}</p>:
         <Picker {...props} game={panel.game}/>}
     </div>
   </SocialDialog>,document.body);

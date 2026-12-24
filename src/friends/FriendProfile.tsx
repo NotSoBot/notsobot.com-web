@@ -2,7 +2,7 @@
 import {Swords} from 'lucide-react';
 import {Rivalry} from './Rivalry';
 import {socialCopy} from './socialCopy';
-import {createContext, useContext, useEffect, useId, useState, type ReactNode} from 'react';
+import {createContext, useContext, useEffect, useId, useRef, useState, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import {
   ArrowLeft, ArrowUpRight, Ban, Bell, Star, Check, ChevronRight, Crown, Dices, Fish, Flag, Flame, GalleryHorizontalEnd,
@@ -44,7 +44,8 @@ export function FriendAvatar({person,compact=false}: {person:Person; compact?:bo
 
 function useProfile({request,mock}:Social,{id,profile}:Person) {
   const [revision,refresh]=useState(0);
-  const [result,setResult]=useState<Details|null>();
+  const [entry,setEntry]=useState<{id:string; result:Details|null}>();
+  const result = (entry?.id === id) ? entry.result : undefined;
   useEffect(()=>{
     if (profile===null) return;
     const controller=new AbortController();
@@ -53,18 +54,17 @@ function useProfile({request,mock}:Social,{id,profile}:Person) {
       try {
         const details=mock ? (await import('./mock')).demoProfile(id) :
           await request<Details>('/space/me/friends/profile/'+encodeURIComponent(id),{signal});
-        if (!signal.aborted) setResult(details);
+        if (!signal.aborted) setEntry({id, result:details});
       } catch {
-        if (!signal.aborted) setResult(null);
+        if (!signal.aborted) setEntry(prev=>(prev?.id===id && prev.result!==null && prev.result!==undefined)?prev:{id, result:null});
       }
     }
-    setResult(undefined);
     void load();
     const onVisible=()=>{if(!document.hidden)refresh(n=>n+1);};
     document.addEventListener('visibilitychange',onVisible);
     return ()=>{controller.abort();document.removeEventListener('visibilitychange',onVisible);};
   },[request,mock,id,profile,revision]);
-  return {result:profile===null?{profile:null,mutual_ids:[],badges:[]}:result, retry:()=>refresh(n=>n+1)};
+  return {result:profile===null?{profile:null,mutual_ids:[],badges:[]}:result, retry:()=>{setEntry(undefined);refresh(n=>n+1);}};
 }
 
 const icons:Record<string,typeof Trophy>={
@@ -92,6 +92,9 @@ function Profile({s,person:p,message,close}:Props) {
   const [error,setError]=useState('');
   const [reported,setReported]=useState(false);
   const [launch,setLaunch]=useState<{name:string;url?:string}>();
+  const busyRef=useRef(false);
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
   const {result,retry}=useProfile(s,p);
   const mutual=s.data?.people.filter(f=>f.state==='friend' && f.profile!==null && result?.mutual_ids.includes(f.id))??[];
   const profile=result?.profile;
@@ -105,15 +108,17 @@ function Profile({s,person:p,message,close}:Props) {
   const join=incoming?'play':p.join&&!pending?'join':null;
   const heading={card:copy.title,options:t.more,remove:t.remove,block:chat.block,report_profile:copy.report,
     mutual:copy.mutual,join:t.join}[page];
-  function go(next:Page) {setError('');setPage(next);}
+  function go(next:Page) {setError('');compare(false);setPage(next);}
   async function run(action:AskAction|'preferences'|'remove'|'block'|'report_profile'|'join'|'play'|'withdraw'|'invite') {
-    if (busy) return;
+    if (busyRef.current) return;
+    busyRef.current=true;
     setBusy(true);setError('');
     try {
       const fields=action==='preferences'?{id:p.id,favorite,notify,nickname:nickname.trim()}:
         action==='report_profile'?{id:p.id,reason,details:note.trim()}:
         action==='remove'||action==='block'?{id:p.id}:friendAction(p,action);
       const response=await s.act(action,fields);
+      if (!mounted.current) return;
       if (action==='preferences') go('card');
       if (action==='block'||action==='remove') close();
       if (action==='report_profile') {setReported(true);setNote('');go('options');}
@@ -124,9 +129,10 @@ function Profile({s,person:p,message,close}:Props) {
         go('join');
       }
     } catch {
+      if (!mounted.current) return;
       setError(action==='ask'||action.endsWith('_ask')?t.askFailed:['join','play','invite'].includes(action)?t.moved:copy.failed);
       s.refresh();
-    } finally {setBusy(false);}
+    } finally {busyRef.current=false;if(mounted.current)setBusy(false);}
   }
   const isCard=page==='card';
   const isReport=page==='report_profile';
@@ -136,7 +142,7 @@ function Profile({s,person:p,message,close}:Props) {
     setFavorite(!!p.favorite);setNotify(!!p.notify);setNickname(p.nickname??'');go('options');
   };
   return <SocialDialog close={close} titleId={titleId} className="nsf-profile-dialog">
-    <section className="nsf nsf-profile" data-modal="true" data-app={s.app}>
+    <section className="nsf nsf-profile" data-modal="true" data-app={s.app} data-state={busy?'busy':error?'error':rivalry?'rivalry':page}>
       <div className="nsf-profile-bar">
         <button className="nsf-icon" type="button" aria-label={isCard?t.more:t.back} onClick={isCard?more:back}>
           {isCard?<MoreHorizontal size={21}/>:<ArrowLeft size={20}/>}

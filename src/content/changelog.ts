@@ -28,6 +28,19 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-12-24',
+    title: 'YouTube posts, Studio previews and fishing controls',
+    items: [
+      {kind: 'new', text: 'Use `/embed` or `.embed` with a public YouTube community post to see its text, images, GIFs or shared video. You can also read polls and quizzes.'},
+      {kind: 'new', text: 'In **NotSoStudio**, copy and paste keyframes between points on the timeline. Choose how the volume changes between points on a gain envelope.'},
+      {kind: 'improved', text: 'Studio previews now show the resolution and frame rate so you can tell when you are watching a smaller or slower preview.'},
+      {kind: 'improved', text: 'The **Premium** page shows monthly and annual prices, annual savings and included server slots side by side.'},
+      {kind: 'improved', text: 'In **NotSoFish**, look around while casting. Press **O**, click the right stick or tap the crosshair to follow the bobber again.'},
+      {kind: 'fixed', text: 'Editing a Discord message into a command now searches back from that message for earlier links, media and tag history, including `{messagelastid}`.'},
+      {kind: 'fixed', text: 'In **NotSoFish**, Escape closes the current menu one level at a time. Holding it down no longer reopens Pause.'},
+    ],
+  },
+  {
     date: '2026-12-23',
     title: 'Ferry landings, large images and Studio previews',
     items: [

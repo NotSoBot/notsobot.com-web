@@ -4,7 +4,7 @@ import {ArrowLeft, ArrowDown, BellOff, Check, ChevronRight, Flag, Gamepad2, Mess
   Search, Send, Settings2, UsersRound, X} from 'lucide-react';
 import {FriendAvatar, ProfileProvider} from './FriendProfile';
 import {Avatar, type Person, type Snapshot, type Social} from './Friends';
-import {chatCopy, type Command, type History, type Message, type Thread} from './chat';
+import {chatCopy, isFreshEpoch, type BannerState, type Command, type History, type Message, type OverlayState, type Thread} from './chat';
 import {products} from './copy';
 import {friendStatus} from './presence';
 import {MomentMessage} from './CatchMoment';
@@ -81,7 +81,8 @@ export function Messages({s, data, peer, thread, back, close}: Props) {
   const clear = () => select(null);
   const entered = (id:string) => select({thread:id});
   return <ProfileProvider s={s} message={peer=>select({peer})}>
-  <section ref={container} className="nsf msg" data-panel="messages" data-modal={!!close} data-app={s.app}>
+  <section ref={container} className="nsf msg" data-panel="messages" data-modal={!!close} data-app={s.app}
+    data-state={selection==='new'?'new-group':active?.pending?'invite':selection?'conversation':'list'}>
     <h2 id={close ? 'nsf-title' : undefined} className="msg-sr">{t.inbox}</h2>
     <div className="msg-layout" data-active={!!selection}>
       <div className="msg-list">
@@ -117,21 +118,26 @@ function GroupForm({s, data, close, invite, back, enter}: Context & {
   const [ids, setIds] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const inFlight=useRef(false);
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
   const contacts = data.people.filter(p=>p.state==='friend');
   const inviter = contacts.find(p=>p.id===invite?.owner);
   async function submit(decline=false) {
-    if (busy) return;
-    setBusy(true);
+    if (inFlight.current) return;
+    inFlight.current=true;
+    setBusy(true);setFailed(false);
     try {
       const result = await s.chat.update(invite ? {action:decline?'leave':'accept',thread:invite.id} :
         {action:'create', title:title.trim(), ids});
       await s.refresh();
+      if (!mounted.current) return;
       if (decline) back();
       else enter(invite?.id??result.thread!);
-    } catch { setFailed(true); }
-    finally { setBusy(false); }
+    } catch { if (mounted.current) setFailed(true); }
+    finally { inFlight.current=false; if (mounted.current) setBusy(false); }
   }
-  return <form className="msg-room" onSubmit={e=>{e.preventDefault();void submit();}}>
+  return <form className="msg-room" data-state={failed?'error':busy?'submitting':invite?'invite':'form'} onSubmit={e=>{e.preventDefault();void submit();}}>
     <div className="msg-bar">
       <Icon label={s.t.back} action={back}><ArrowLeft size={20}/></Icon>
       <h3>{invite?.title??t.newGroup}</h3>
@@ -173,17 +179,19 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
   const [panel,setPanel]=useState<PlayPanel>();
   const play=playText(s.language);
   const [busy, setBusy] = useState(false);
-  const [details, setDetails] = useState(false);
-  const [error, setError] = useState('');
+  const [banner, setBanner] = useState<BannerState>(null);
   const [failed, setFailed] = useState(false);
   useEffect(()=>{
-    if(!error) return;
-    const timer=window.setTimeout(()=>setError(''),4500);
+    if(!banner) return;
+    const timer=window.setTimeout(()=>setBanner(null),4500);
     return ()=>window.clearTimeout(timer);
-  }, [error]);
-  const [confirm, ask] = useState<{cmd:Command; title:string; label:string; note:string}>();
+  }, [banner]);
+  type ConfirmPrompt = {cmd:Command; title:string; label:string; note:string};
+  const [overlay, setOverlay] = useState<OverlayState<ConfirmPrompt>>({kind:'none'});
+  const details = overlay.kind==='details';
+  const confirm = overlay.kind==='confirm' ? overlay.confirm : undefined;
   // Message on a profile can reselect the current DM while its details are open.
-  useEffect(()=>{setDetails(false);ask(undefined);},[selection]);
+  useEffect(()=>{setOverlay({kind:'none'});},[selection]);
   const [text, write] = useState(drafts.get(row?.id??'')?.text??'');
   const input = useRef<HTMLInputElement>(null);
   const messages = useRef<HTMLDivElement>(null);
@@ -198,6 +206,8 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
   const bottom = useRef(true);
   const [jump, setJump] = useState(false);
   const live = useRef(true);
+  const inFlight = useRef(false);
+  const epochRef = useRef(0);
   const [revision, reload] = useState(0);
   const name = target?.name??row?.title??t.inbox;
   const forbidden = !target&&!row;
@@ -210,6 +220,7 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
   useEffect(()=>{
     if (thread || !target) return;
     let cancelled=false;
+    setFailed(false);
     s.chat.update({action:'direct', id:target.id}).then(result=>{
       if (cancelled) return;
       setThread(result.thread);
@@ -217,34 +228,37 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
       void refresh();
     }).catch(()=>{if(!cancelled) setFailed(true);});
     return ()=>{cancelled=true;};
-  }, [target?.id, thread, s.chat, refresh, revision]);
+  }, [target?.id, thread, s.chat, refresh, revision, drafts]);
 
   const read = useCallback(async ()=>{
     const id=last.current;
     if (document.querySelector('.nsf-profile-dialog[open],.nsf-moment-dialog[open]')) return;
-    if (!thread || !id || !bottom.current || details || confirm || document.hidden || !document.hasFocus() || reading.current===id) return;
+    if (!thread || !id || !bottom.current || overlay.kind!=='none' || document.hidden || !document.hasFocus() || reading.current===id) return;
     reading.current=id;
     try {
       await s.chat.update({action:'read', thread, message:id});
       if (live.current) void refresh();
     } catch {reading.current='';}
-  }, [s.chat, thread, details, confirm, refresh]);
+  }, [s.chat, thread, overlay.kind, refresh]);
 
   useEffect(()=>{
     if (!thread || forbidden) return;
     let cancelled=false, loading=false;
+    const baseEpoch = ++epochRef.current;
     async function load() {
       if (document.hidden || loading) return;
       loading=true;
+      let reqEpoch = epochRef.current;
       try {
         let history = await s.chat.history(thread!, last.current?{after:last.current,
           ...(moments.current?{moments:moments.current}:{})}:undefined);
-        if (cancelled) return;
+        if (cancelled || !isFreshEpoch(epochRef.current, reqEpoch, live.current)) return;
         const changed = membership.current!=='' && membership.current!==history.membership;
         const participants = history.members.filter(m=>!m.pending).map(m=>m.id);
         const removed = roster.current.some(id=>!participants.includes(id));
         if (changed || removed) {
           // A new membership starts with an empty transcript. A block can also hide older messages.
+          reqEpoch = ++epochRef.current;
           setView(undefined);
           last.current=reading.current='';
           bottom.current=true;
@@ -252,10 +266,10 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
             setPanel(undefined);
             drafts.delete(thread!);
             write('');
-            ask(undefined);
+            setOverlay(old=>old.kind==='confirm'?{kind:'none'}:old);
           }
           history = await s.chat.history(thread!);
-          if (cancelled) return;
+          if (cancelled || !isFreshEpoch(epochRef.current, reqEpoch, live.current)) return;
         }
         membership.current=history.membership;
         roster.current=history.members.filter(m=>!m.pending).map(m=>m.id);
@@ -276,7 +290,7 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
         if (!bottom.current && next) setJump(true);
         if (!next) void read();
       } catch {
-        if (!cancelled) {setFailed(true);setView(undefined);last.current='';}
+        if (!cancelled && isFreshEpoch(epochRef.current, reqEpoch, live.current)) setFailed(true);
       } finally {loading=false;}
     }
     void load();
@@ -285,6 +299,7 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
     window.addEventListener('focus',load);
     return ()=>{
       cancelled=true;
+      if (epochRef.current === baseEpoch) epochRef.current++;
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange',load);
       window.removeEventListener('focus',load);
@@ -310,49 +325,56 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
     return ()=>observer.disconnect();
   },[thread,!!view,details]);
   async function earlier() {
-    if (busy || !thread || !view?.messages.length) return;
+    if (inFlight.current || !thread || !view?.messages.length) return;
+    const reqEpoch=epochRef.current;
+    inFlight.current=true;
     setBusy(true);
     try {
       const history=await s.chat.history(thread,{before:view.messages[0].id});
+      if (!isFreshEpoch(epochRef.current, reqEpoch, live.current)) return;
       const pane=messages.current;
       const height=pane?.scrollHeight??0;
       bottom.current=false;
       setView(old=>old&&old.membership===history.membership?{...old,more:history.more,messages:[...history.messages,...old.messages]}:old);
       requestAnimationFrame(()=>{if (pane) pane.scrollTop+=pane.scrollHeight-height;});
-    } catch {setError(t.error);}
-    finally {setBusy(false);}
+    } catch {if (isFreshEpoch(epochRef.current, reqEpoch, live.current)) setBanner({kind:'alert',message:t.error});}
+    finally {inFlight.current=false;if (live.current) setBusy(false);}
   }
   async function send() {
-    if (!thread || busy || !text.trim()) return;
+    if (!thread || inFlight.current || !text.trim()) return;
     const nonce=drafts.get(thread)?.nonce??crypto.randomUUID();
     drafts.set(thread,{text,nonce});
-    setBusy(true); setError('');
+    inFlight.current=true;
+    setBusy(true); setBanner(null);
     try {
       await s.chat.update({action:'send', thread, text, nonce});
       drafts.delete(thread);
       if (!live.current) return;
       write('');bottom.current=true;setJump(false);
       reload(n=>n+1);
-    } catch {setError(t.failed);}
-    finally {setBusy(false);input.current?.focus({preventScroll:true});}
+    } catch {if (live.current) setBanner({kind:'alert',message:t.failed});}
+    finally {inFlight.current=false;if (live.current) {setBusy(false);input.current?.focus({preventScroll:true});}}
   }
   async function update(cmd:Command) {
-    if (busy) return;
-    setBusy(true); setError('');
+    if (inFlight.current) return;
+    inFlight.current=true;
+    setBusy(true); setBanner(null);
     try {
       await s.chat.update({...cmd,thread});
-      ask(undefined);
+      if (!live.current) return;
+      setOverlay({kind:'none'});
       if(cmd.action==='block'||cmd.action==='leave') {
         drafts.delete(thread!);
         back();
       } else {
-        if (cmd.action==='report') setError(t.reported);
+        if (cmd.action==='report') setBanner({kind:'info',message:t.reported});
         reload(n=>n+1);
       }
       void refresh();
-    } catch {ask(undefined);setError(t.error);}
-    finally {setBusy(false);}
+    } catch {if (live.current) {setOverlay({kind:'none'});setBanner({kind:'alert',message:t.error});}}
+    finally {inFlight.current=false;if (live.current) setBusy(false);}
   }
+  const ask=(prompt:ConfirmPrompt|undefined)=>setOverlay(prompt?{kind:'confirm',confirm:prompt}:{kind:'none'});
   function scrollEnd() {
     const pane=messages.current;
     if (!pane) return;
@@ -361,7 +383,7 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
   }
   const byId = new Map(view?.members.map(member=>[member.id,member]));
   const people = view?.members.filter(m=>m.id!==data.me)??[];
-  const ready = !forbidden && !failed && view;
+  const ready = !forbidden && view;
   const group = !!row?.title;
   const waiting = group && !people.some(m=>!m.pending);
   const block = (person:typeof people[number])=>ask({label:t.block,title:t.block+' · '+person.name, note:t.blockNote, cmd:{action:'block',id:person.id}});
@@ -392,15 +414,16 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
       </div>
     </div>;
   }
-  return <div className="msg-room">
+  const convState=forbidden?'forbidden':failed?'error':!view?'loading':overlay.kind!=='none'?overlay.kind:panel?'play':busy?'busy':'ready';
+  return <div className="msg-room" data-state={convState}>
     <div className="msg-bar">
-      <Icon label={s.t.back} action={()=>{if(confirm)ask(undefined);else if(details)setDetails(false);else back();}}><ArrowLeft size={20}/></Icon>
+      <Icon label={s.t.back} action={()=>{if(overlay.kind!=='none')setOverlay({kind:'none'});else back();}}><ArrowLeft size={20}/></Icon>
       {target?<FriendAvatar person={target}/>:<span className="msg-group"><UsersRound size={20}/></span>}
       <div className="msg-name"><strong>{name}</strong><small data-live={!!target?.online} data-status={target?.status}
         title={target?.online?target.custom_status:undefined}>
         {target ? friendStatus(s,target,target.custom_status) : t.groups+' · '+(view?.members.filter(m=>!m.pending).length??0)}
       </small></div>
-      <Icon label={t.details} action={()=>{setDetails(!details);ask(undefined);setError('');}}>
+      <Icon label={t.details} action={()=>{setOverlay(details?{kind:'none'}:{kind:'details'});setBanner(null);}}>
         {details?<MessageCircle size={20}/>:<Settings2 size={20}/>}</Icon>
       {close&&<Icon label={s.t.close} action={close}><X size={21}/></Icon>}
     </div>
@@ -440,7 +463,7 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
         <button type="button" className="nsf-icon play-create" title={play.together} aria-label={play.together}
           aria-haspopup="dialog" disabled={busy||waiting} onClick={()=>setPanel({})}><Gamepad2 size={22}/></button>
         <input ref={input} type="text" aria-label={t.message+' · '+name} placeholder={t.placeholder} autoComplete="off"
-          readOnly={busy} maxLength={200} value={text} onChange={e=>{write(e.target.value);setError('');
+          readOnly={busy} maxLength={200} value={text} onChange={e=>{write(e.target.value);setBanner(null);
             if(thread) drafts.set(thread,{text:e.target.value});}}/>
         <button type="submit" aria-label={t.send} className="nsf-action primary" disabled={busy||!text.trim()||waiting}><Send size={19}/></button>
       </form>
@@ -450,6 +473,7 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
           reload(n=>n+1);s.refresh();
         }}/>}
     </>}
-    {error&&<p className="msg-error" role="status">{error}</p>}
+    {failed&&ready&&!banner&&<p className="msg-error" role="alert">{t.error}</p>}
+    {banner&&<p className="msg-error" data-kind={banner.kind} role={banner.kind==='alert'?'alert':'status'}>{banner.message}</p>}
   </div>;
 }

@@ -13,7 +13,6 @@ import { currentShell } from '@/activity/shell';
 import { useAuth } from '@/auth';
 import { PurchaseRecovery } from '@/components/premium/PurchaseRecovery';
 import { CheckoutModal, type CheckoutIntent } from '@/components/premium/CheckoutModal';
-import { PageHero } from '@/components/ui/PageHero';
 import { NotSoPremiumIcon } from '@/components/ui/PremiumBadge';
 import { Routes, Urls } from '@/config';
 import { hasTranslation, useI18n, type TranslationKey } from '@/i18n';
@@ -58,6 +57,7 @@ interface Tier {
   id: Exclude<TierId, 'free'>,
   name: string,
   sku: string,
+  serverSlots: number,
   // shown as "Everything in <includes>, plus:"
   includes?: string,
   // `premium.<id>.perk_<n>`, n from 1
@@ -75,14 +75,14 @@ const MAX_SAVED_FONTS_SERVER_CAP = 100;
 
 // the tagline is `premium.<id>.tagline`
 const TIERS: Array<Tier> = [
-  {id: 'premium', name: 'NotSoPremium', sku: DiscordSkus.USER_NOTSOPREMIUM, perks: 9},
-  {id: 'plus', name: 'NotSoPremium Plus', sku: DiscordSkus.USER_NOTSOPREMIUM_PLUS, includes: 'NotSoPremium', perks: 5},
+  {id: 'premium', name: 'NotSoPremium', sku: DiscordSkus.USER_NOTSOPREMIUM, serverSlots: 0, perks: 9},
+  {id: 'plus', name: 'NotSoPremium Plus', sku: DiscordSkus.USER_NOTSOPREMIUM_PLUS, serverSlots: 2, includes: 'NotSoPremium', perks: 5},
   // NotSoPremium Plus AI until 2026-11-12
-  {id: 'max', name: 'NotSoPremium Max', sku: DiscordSkus.USER_NOTSOPREMIUM_MAX, includes: 'NotSoPremium Plus', perks: 4},
+  {id: 'max', name: 'NotSoPremium Max', sku: DiscordSkus.USER_NOTSOPREMIUM_MAX, serverSlots: 2, includes: 'NotSoPremium Plus', perks: 4},
 ];
 
 // labels are `premium.column.<id>`
-const TIER_COLUMNS: Array<TierId> = ['free', 'premium', 'plus', 'max'];
+const TIER_COLUMNS: Array<TierId> = ['free', ...TIERS.map(tier => tier.id)];
 
 interface ComparisonColumn {
   id: string,
@@ -151,7 +151,7 @@ const COMPARISON: Array<ComparisonGroup> = [
       // `/settings set auto-embed`, their own links in servers that allow it (`UserSettings.auto_embed`)
       {label: 'premium.row.auto_embed', values: [false, true, true, true]},
       {label: 'premium.row.saved_fonts', values: [false, String(MAX_SAVED_FONTS_USER), String(MAX_SAVED_FONTS_USER), String(MAX_SAVED_FONTS_USER)]},
-      {label: 'premium.row.server_slots', values: [false, false, '2', '2']},
+      {label: 'premium.row.server_slots', values: [false, ...TIERS.map(tier => tier.serverSlots ? String(tier.serverSlots) : false)]},
       // anyone can clone a few, plus and max more
       {label: 'premium.row.voice_clones', values: [String(MAX_VOICE_CLONES_FREE), String(MAX_VOICE_CLONES_FREE), String(MAX_VOICE_CLONES_PLUS), String(MAX_VOICE_CLONES_MAX)]},
     ],
@@ -443,19 +443,23 @@ export function PremiumPage() {
 
   return (
     <>
-      <PageHero
-        title={(
-          <span className='flex items-center gap-3'>
-            <NotSoPremiumIcon tier='max' className='size-8'/>
-            NotSoPremium
-          </span>
-        )}
-        description={t('premium.description')}
-      >
-        <HowToSubscribe signedIn={!!user} inActivity={inActivity} billing={billing} pending={pendingKey === 'portal'} onOpenPortal={openPortal}/>
-      </PageHero>
+      <header className='border-b border-line bg-surface'>
+        <div className={cn('container-page grid gap-y-5 py-6 sm:py-10', !inActivity && 'lg:grid-cols-2 lg:gap-x-12')}>
+          <div className='self-end'>
+            <h1 className='mb-2 flex items-center gap-3 text-3xl font-semibold text-white sm:text-4xl'>
+              <NotSoPremiumIcon tier='max' className='size-8'/>
+              NotSoPremium
+            </h1>
+            <p className='max-w-prose text-pretty text-muted'>{t('premium.description')}</p>
+          </div>
+          {!inActivity && <PlanPrices/>}
+          <div className='self-start'>
+            <HowToSubscribe signedIn={!!user} inActivity={inActivity} billing={billing} pending={pendingKey === 'portal'} onOpenPortal={openPortal}/>
+          </div>
+        </div>
+      </header>
 
-      <div className='container-page pt-10 pb-16'>
+      <div className='container-page pt-6 pb-16 sm:pt-9'>
         {user ? <PurchaseRecovery inActivity={inActivity}/> : null}
 
         {(!inActivity && !checkoutIntent && checkoutError) ? (
@@ -466,7 +470,7 @@ export function PremiumPage() {
 
         <section id='premium-tiers' aria-labelledby='premium-tiers-title' className='mb-16 scroll-mt-24'>
           <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
-            <h2 id='premium-tiers-title' className='section-label'>{t('premium.tiers')}</h2>
+            <h2 id='premium-tiers-title' className='text-lg font-semibold text-white sm:text-xl'>{t('premium.tiers')}</h2>
             {(!inActivity) ? (
               <BillingIntervalToggle interval={interval} onChange={setInterval}/>
             ) : null}
@@ -493,7 +497,7 @@ export function PremiumPage() {
 
         <section id='premium-servers' aria-labelledby='premium-servers-title' className='mb-16 scroll-mt-24'>
           {/* how slots work, what they give a server is the comparison table at the bottom */}
-          <div className={cn('card p-6 md:p-8', (!inActivity) && 'grid gap-6 lg:grid-cols-[1.15fr_1fr]')}>
+          <div className={cn('card p-4 sm:p-6 md:p-8', (!inActivity) && 'grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_1fr]')}>
             <div>
               <h2 id='premium-servers-title' className='mb-2 flex items-center gap-3 text-2xl text-white'>
                 <Server aria-hidden className='size-6 shrink-0 text-muted'/>{t('premium.servers.title')}
@@ -586,35 +590,59 @@ function trackStoreClick(item: string, place: string): void {
 }
 
 
+function PlanPrices() {
+  const { t } = useI18n();
+  return (
+    <div className='lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center'>
+      <table className='w-full text-right text-sm tabular-nums sm:text-base'>
+        <caption className='caption-bottom pt-2 text-left text-xs text-pretty text-muted sm:text-sm'>{t('premium.prices.note')}</caption>
+        <thead className='text-xs text-muted sm:text-sm'>
+          <tr>
+            <th scope='col' className='pb-2 text-left font-medium'>{t('premium.prices.plan')}</th>
+            <th scope='col' className='pb-2 font-medium'>{t('premium.billing.monthly')}</th>
+            <th scope='col' className='pb-2 font-medium'>{t('premium.billing.annual')}</th>
+            <th scope='col' className='pb-2 font-medium'>{t('premium.prices.slots')}</th>
+          </tr>
+        </thead>
+        <tbody className='font-semibold text-white'>
+          {TIERS.map(({ id, serverSlots }) => (
+            <tr key={id} className='border-y border-line-strong'>
+              <th scope='row' className='py-2.5 text-left font-semibold'>
+                <span className='flex items-center gap-1.5 sm:gap-2'>
+                  <NotSoPremiumIcon tier={id} className='size-4 sm:size-5'/>
+                  {t(`premium.column.${id}`)}
+                </span>
+              </th>
+              <td>{formatUsd(TIER_PRICES_CENTS[id].month)}</td>
+              <td>{formatUsd(TIER_PRICES_CENTS[id].year)}</td>
+              <td>{serverSlots}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+
 function BillingIntervalToggle({ interval, onChange }: {interval: BillingInterval, onChange: (next: BillingInterval) => void}) {
   const { t } = useI18n();
   return (
-    <div role='group' aria-label={t('premium.tiers')} className='inline-grid grid-cols-2 rounded-lg border border-line bg-surface p-1'>
-      <button
-        type='button'
-        aria-pressed={interval === 'month'}
-        className={cn(
-          'min-w-[7rem] rounded-md px-3 py-1.5 text-center text-sm font-medium whitespace-nowrap transition-colors',
-          (interval === 'month') ? 'bg-brand text-white' : 'text-muted hover:text-white',
-        )}
-        onClick={() => onChange('month')}
-      >
-        {t('premium.billing.monthly')}
-      </button>
-      <button
-        type='button'
-        aria-pressed={interval === 'year'}
-        className={cn(
-          'flex min-w-[9.5rem] items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
-          (interval === 'year') ? 'bg-brand text-white' : 'text-muted hover:text-white',
-        )}
-        onClick={() => onChange('year')}
-      >
-        <span>{t('premium.billing.annual')}</span>
-        <span className={cn('rounded px-1.5 py-0.5 text-[11px] font-semibold', (interval === 'year') ? 'bg-white/20 text-white' : 'bg-warning/15 text-warning-text')}>
-          {t('premium.billing.save')}
-        </span>
-      </button>
+    <div role='group' aria-label={t('premium.billing.interval')} className='inline-grid grid-cols-2 rounded-lg border border-line bg-surface p-1'>
+      {(['month', 'year'] as const).map(period => (
+        <button
+          key={period}
+          type='button'
+          aria-pressed={interval === period}
+          className={cn(
+            'min-h-11 rounded-md px-3 text-sm font-semibold transition-colors sm:min-w-28',
+            interval === period ? 'bg-warning-text text-surface' : 'text-muted hover:text-white',
+          )}
+          onClick={() => onChange(period)}
+        >
+          {t(period === 'month' ? 'premium.billing.monthly' : 'premium.billing.annual')}
+        </button>
+      ))}
     </div>
   );
 }
@@ -663,8 +691,8 @@ function HowToSubscribe({
 
   return (
     <div className='flex flex-wrap items-center gap-3'>
-      <a href='#premium-tiers' className='btn btn-primary shrink-0 whitespace-nowrap'>
-        {t('premium.tiers')}
+      <a href='#premium-compare' className='btn btn-primary shrink-0 whitespace-nowrap'>
+        {t('premium.compare')}
       </a>
       <a href='#premium-servers' className='btn btn-secondary shrink-0 whitespace-nowrap'>
         {t('premium.slots.title')}
@@ -729,11 +757,11 @@ function TierCard({
   return (
     <article
       className={cn(
-        'card flex flex-col p-6',
+        'card flex flex-col p-4 sm:p-6',
         (current) ? 'border-warning/60' : (ai) ? 'border-warning/40' : null,
       )}
     >
-      <div className='mb-1 flex items-center justify-between gap-2'>
+      <div className='mb-1 flex flex-wrap items-center justify-between gap-2'>
         <h3 className='flex items-center gap-2.5 text-xl font-semibold text-white'>
           <NotSoPremiumIcon tier={tier.id} className='size-5'/>
           {tier.name}
@@ -746,9 +774,13 @@ function TierCard({
           <span className='text-3xl font-bold text-white'>{formatUsd(cents)}</span>
           <span className='text-sm text-muted'>{suffix}</span>
         </div>
-        <p className='mt-0.5 min-h-[1rem] text-xs text-subtle tabular-nums'>
-          {(interval === 'year') ? t('premium.billing.annual_equiv', {price: formatUsd(monthlyEquiv)}) : null}
-        </p>
+        {!inActivity && (
+          <p className='mt-1 text-sm text-muted tabular-nums'>
+            {interval === 'year'
+              ? t('premium.billing.annual_equiv', {price: formatUsd(monthlyEquiv)})
+              : t('premium.billing.save', {price: formatUsd(prices.year), savings: formatUsd(12 * prices.month - prices.year)})}
+          </p>
+        )}
       </div>
       {(tier.includes) ? (
         <p className='mb-3 text-sm text-subtle'>
@@ -856,7 +888,7 @@ function CommunityMaxSlotCard({
     : t('premium.slots.quantity_summary', {count: formatNumber(quantity)});
 
   return (
-    <div className='flex flex-col rounded-lg border border-warning/40 bg-surface-2 p-5'>
+    <div className='flex flex-col rounded-lg border border-warning/40 bg-surface-2 p-3 sm:p-5'>
       <div className='flex flex-wrap items-baseline justify-between gap-2'>
         <h3 className='text-lg font-semibold text-white'>{t('premium.slots.title')}</h3>
         <span className='text-sm font-medium text-warning-text tabular-nums'>
@@ -869,8 +901,8 @@ function CommunityMaxSlotCard({
         <Perk>{t('premium.slots.perk_2')}</Perk>
         <Perk>{t('premium.slots.perk_3')}</Perk>
       </ul>
-      <div className='mt-5 flex items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3.5 py-2.5'>
-        <div className='flex items-center gap-2'>
+      <div className='mt-5 flex flex-col gap-2 rounded-lg border border-line bg-surface px-3 py-2.5 min-[460px]:flex-row min-[460px]:items-center min-[460px]:justify-between'>
+        <div className='flex items-center justify-between gap-2'>
           <span className='text-sm font-medium text-fg'>{t('premium.slots.quantity')}</span>
           <div className='inline-flex items-center gap-1'>
             <button
@@ -894,7 +926,7 @@ function CommunityMaxSlotCard({
             </button>
           </div>
         </div>
-        <div className='shrink-0 text-right tabular-nums'>
+        <div className='shrink-0 text-right tabular-nums max-[460px]:flex max-[460px]:items-center max-[460px]:justify-between'>
           <div className='text-xs text-subtle'>{t('premium.slots.total')}</div>
           <div className='text-lg font-bold text-white'>{formatUsd(totalCents)}<span className='text-xs font-normal text-muted'>{suffix}</span></div>
         </div>

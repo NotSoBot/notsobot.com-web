@@ -1,8 +1,8 @@
 // Shared from notsospace.com-web/src/friends.
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Flame,Swords} from 'lucide-react';
 import type {Person,Social} from './Friends';
-import type {History,RivalryMoment} from './chat';
+import {classifyRivalryError,type History,type RivalryLoadState,type RivalryMoment} from './chat';
 import {PlayTogether,type PlayPanel} from './PlayTogether';
 import {SocialPanel} from './SocialPanel';
 import {ShareMoment} from './CatchMoment';
@@ -17,32 +17,41 @@ export type Records={total:Stats;games:(Stats & {game:string;name:string})[]};
 export function Rivalry({s,person,close}:{s:Social;person:Person;close:()=>void}) {
   const {language,request,mock,t}=s;
   const copy=socialCopy(language);
-  const [records,save]=useState<Records|null>();
+  const [loadState,save]=useState<RivalryLoadState<Records>>({status:'loading'});
   const [game,select]=useState('all');
   const [attempt,retry]=useState(0);
   const [play,setPlay]=useState<{view:History;panel:PlayPanel}>();
   const [busy,wait]=useState(false);
   const [error,fail]=useState('');
+  const busyRef=useRef(false);
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
   useEffect(()=>{
     const controller=new AbortController(), {signal}=controller;
+    save({status:'loading'});
     const load=mock?import('./mock').then(m=>m.sampleRecords()):
       request<Records>('/space/me/friends/rivalry/'+encodeURIComponent(person.id),{signal});
-    load.then(data=>{if(!signal.aborted)save(data);}).catch(()=>{if(!signal.aborted)save(null);});
+    load.then(data=>{if(!signal.aborted)save({status:'ready',data});})
+      .catch(err=>{if(!signal.aborted)save({status:classifyRivalryError(err)});});
     return ()=>controller.abort();
   },[request,mock,person.id,attempt]);
+  const records=loadState.status==='ready'?loadState.data:undefined;
   const stats=records?.games.find(row=>row.game===game)??records?.total;
   const latest=stats?.history[0];
   const name=person.nickname||person.name;
   async function challenge() {
-    if(busy||!latest)return;
+    if(busyRef.current||!latest)return;
+    busyRef.current=true;
     wait(true);fail('');
     try {
       const {thread}=await s.chat.update({action:'direct',id:person.id});
       if(!thread)throw Error('No conversation');
-      setPlay({view:await s.chat.history(thread),panel:{game:latest.game}});
+      const view=await s.chat.history(thread);
+      if(!mounted.current)return;
+      setPlay({view,panel:{game:latest.game}});
       s.refresh();
-    }catch{fail(t.failed);}
-    finally{wait(false);}
+    }catch{if(mounted.current)fail(t.failed);}
+    finally{busyRef.current=false;if(mounted.current)wait(false);}
   }
   async function changed(id?:string){
     if(!play)return;
@@ -50,8 +59,8 @@ export function Rivalry({s,person,close}:{s:Social;person:Person;close:()=>void}
     if(!id){setPlay(undefined);return;}
     try {
       const view=await s.chat.history(play.view.id);
-      setPlay(active=>active&&{view,panel:{message:id}});
-    }catch{setPlay(undefined);fail(t.failed);}
+      if(mounted.current)setPlay(active=>active&&{view,panel:{message:id}});
+    }catch{if(mounted.current){setPlay(undefined);fail(t.failed);}}
   }
   const tools=latest&&<div className="nsf-rivalry-tools">
     <div><Swords size={18}/><strong>{name}</strong></div>
@@ -68,8 +77,11 @@ export function Rivalry({s,person,close}:{s:Social;person:Person;close:()=>void}
       <Swords size={18}/>{copy.challenge}</button>
   </>;
   const date=new Intl.DateTimeFormat(language,{month:'short',day:'numeric',timeZone:'UTC'});
-  return <SocialPanel s={s} title={copy.record} close={close} tools={tools} footer={footer} error={error}>
-    {records===undefined?<p role="status">{t.loading}</p>:!records?<div className="nsf-empty"><p>{copy.private}</p>
+  const panelState=busy?'busy':loadState.status==='ready'&&(!stats||!latest)?'empty':loadState.status;
+  return <SocialPanel s={s} title={copy.record} close={close} tools={tools} footer={footer} error={error} state={panelState}>
+    {loadState.status==='loading'?<p role="status">{t.loading}</p>:
+    loadState.status==='private'?<div className="nsf-empty"><p>{copy.private}</p></div>:
+    loadState.status==='error'?<div className="nsf-empty"><p>{t.failed}</p>
       <button type="button" className="nsf-action" onClick={()=>retry(x=>x+1)}>{t.retry}</button></div>:
     !stats||!latest?<div className="nsf-empty"><Swords size={32}/>{copy.empty}</div>:<>
       <div className="nsf-score">

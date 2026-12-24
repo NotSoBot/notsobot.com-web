@@ -1,6 +1,6 @@
 export const Home = {
-  'home.hero.title': 'One bot for chat edits, moderation and voice.',
-  'home.hero.description': 'Distort or download media, warn and moderate channels, script custom tags with NotSoAI, and run 24/7 music and cloned voices without leaving Discord.',
+  'home.hero.title': 'Edit media right in Discord.',
+  'home.hero.description': 'Caption a photo or turn a clip into a GIF with one command. Pick a <templates>NotSoStudio template</templates> in your browser to reuse a whole set of effects in chat.',
   'home.hero.live_stats': '{guilds} servers · {commands} commands · 33 languages',
   'home.hero.live_fallback': '33 languages · media, moderation, AI & 24/7 voice',
   'home.hero.open_dashboard': 'Open server dashboard',

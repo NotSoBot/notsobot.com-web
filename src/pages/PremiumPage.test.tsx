@@ -171,6 +171,25 @@ describe('Purchase recovery', () => {
 });
 
 describe('PremiumPage multi-provider billing', () => {
+  it('compares both web prices and included slots before the visitor chooses a billing period', () => {
+    renderPremiumPage();
+
+    const summary = container!.querySelector('header table')!;
+    const rows = [...summary.querySelectorAll('tr')].map(row => [...row.cells].map(cell => cell.textContent));
+    expect(rows).toEqual([
+      ['Plan', 'Monthly', 'Annual', 'Server slots'],
+      ['Premium', '$3.99', '$39.99', '0'],
+      ['Plus', '$5.99', '$59.99', '2'],
+      ['Max', '$9.99', '$99.99', '2'],
+    ]);
+    expect(summary.textContent).toContain('USD');
+    const cards = container!.querySelectorAll('#premium-tiers article');
+    for (const [index, savings] of ['$7.89', '$11.89', '$19.89'].entries()) {
+      expect(cards[index].textContent).toContain(`${rows[index + 1][1]}/mo`);
+      expect(cards[index].textContent).toContain(`${rows[index + 1][2]}/yr · Save ${savings}`);
+    }
+  });
+
   it('renders clean cards on web and opens a Stripe-default payment modal on Buy', () => {
     renderPremiumPage();
 
@@ -228,10 +247,11 @@ describe('PremiumPage multi-provider billing', () => {
       annualBtn!.click();
     });
 
-    const annualText = document.body.textContent ?? '';
-    expect(annualText).toContain('$39.99');
-    expect(annualText).toContain('$59.99');
-    expect(annualText).toContain('$99.99');
+    const cards = container!.querySelectorAll('#premium-tiers article');
+    for (const [index, price] of ['$39.99', '$59.99', '$99.99'].entries()) {
+      expect(cards[index].textContent).toContain(`${price}/yr`);
+      expect(cards[index].textContent).toContain('/mo billed annually');
+    }
 
     // Open modal for Annual NotSoPremium Max
     const getMaxBtn = [...document.querySelectorAll('button')].find((btn) => btn.textContent?.includes('Get NotSoPremium Max'));
@@ -287,7 +307,9 @@ describe('PremiumPage multi-provider billing', () => {
 
     const text = document.body.textContent ?? '';
     expect(text).not.toContain('Continue to Checkout');
-    expect(text).not.toContain('Save 17%');
+    expect(text).not.toContain('$39.99');
+    expect(container!.querySelector('header table')).toBeNull();
+    expect(container!.querySelector('#premium-tiers [aria-pressed]')).toBeNull();
     expect(text).not.toContain('Buy for $1.99');
     expect(text).toContain('Get NotSoPremium');
     expect(document.querySelector('[role="dialog"]')).toBeNull();
@@ -313,7 +335,8 @@ describe('PremiumPage multi-provider billing', () => {
 
     const text = document.body.textContent ?? '';
     expect(text).not.toContain('Continue to Checkout');
-    expect(text).not.toContain('Save 17%');
+    expect(text).not.toContain('$39.99');
+    expect(container!.querySelector('#premium-tiers [aria-pressed]')).toBeNull();
     expect(text).not.toContain('Buy for $1.99');
   });
 });

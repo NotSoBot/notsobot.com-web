@@ -2,7 +2,7 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, createContext, type ReactNode } from 'react';
 import { ArrowLeft, ArrowUpRight, Check, Copy, Fish, Gamepad2, History, MessageCircle, MessagesSquare, MoreHorizontal, Search, Send, Star, Settings2, UserRoundPlus, UsersRound, X } from 'lucide-react';
 import { labels, products, type Labels } from './copy';
-import {chatCopy, notifications, type Thread, type ChatApi} from './chat';
+import {chatCopy, copyFriendLink, notifications, type AsyncLoadState, type Thread, type ChatApi} from './chat';
 import {Messages} from './Messages';
 import {friendStatus, IDLE_SECONDS, PresencePicker, trackPresence, type PresenceSettings, type Status} from './presence';
 import {Alert, defaults, NotificationSettings, notificationCopy, useNotifications, watchChanges, type Preferences} from './notifications';
@@ -55,21 +55,21 @@ export function FriendsProvider({children, account, ...host}: Host & {children: 
   const {notice,dismiss} = useNotifications(request, account, data);
   const generation = useRef(0);
   const currentAccount = useRef(account);
-  useEffect(()=>{currentAccount.current=account;},[account]);
+  currentAccount.current = account;
   const refresh = useCallback(async () => {
     if (!account || currentAccount.current !== account) return;
     const current = ++generation.current;
     try {
       if (mock) {
         const {demo} = await import('./mock');
-        if (generation.current === current) setData(prev=>prev ?? demo(app));
+        if (generation.current === current && currentAccount.current === account) setData(prev=>prev ?? demo(app));
       } else {
         const snapshot = await request<Snapshot>(base);
-        if (generation.current === current) setData(snapshot);
+        if (generation.current === current && currentAccount.current === account) setData(snapshot);
       }
-      if (generation.current === current) setFailed(false);
+      if (generation.current === current && currentAccount.current === account) setFailed(false);
     } catch {
-      if (generation.current === current) {setFailed(true);setData(undefined);}
+      if (generation.current === current && currentAccount.current === account) setFailed(true);
     }
   }, [account, app, mock, request]);
 
@@ -129,12 +129,16 @@ export function FriendsProvider({children, account, ...host}: Host & {children: 
   }, [app, account, mock, request]);
 
   const act: Social['act'] = async (action,fields) => {
+    const gen = generation.current;
+    const acct = account;
     if (mock) {
       const {update} = await import('./mock');
+      if (generation.current !== gen || currentAccount.current !== acct) return {};
       setData(previous=>previous && update(previous,action,fields));
       return {};
     }
     const result = await request<Result>(base,{method:'POST',body:{...fields,action}});
+    if (generation.current !== gen || currentAccount.current !== acct) return result;
     await refresh();
     return result;
   };
@@ -180,15 +184,20 @@ export function ProfileFriendButton({id}: {id:string}) {
   const s=useContext(Context);
   const [error,setError]=useState(false);
   const [busy,setBusy]=useState(false);
+  const inFlight=useRef(false);
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
   if (!s?.data || id===s.data.me) return null;
   const row=s.data.people.find(p=>p.id===id);
   const action=row?.state==='incoming'?'accept':row?.state==='outgoing'?'cancel':'request';
   return <button type="button" className="btn btn-secondary min-h-11" disabled={busy} onClick={async()=>{
     if (row?.state==='friend') return s.open();
+    if (inFlight.current) return;
+    inFlight.current=true;
     setBusy(true);
-    try {await s.act(action,{id,identifier:id});setError(false);}
-    catch {setError(true);}
-    finally {setBusy(false);}
+    try {await s.act(action,{id,identifier:id});if(mounted.current)setError(false);}
+    catch {if(mounted.current)setError(true);}
+    finally {inFlight.current=false;if(mounted.current)setBusy(false);}
   }}><UsersRound size={16}/>{error?s.t.failed:row?.state==='friend'?s.t.title:action==='request'?s.t.add:s.t[action]}</button>;
 }
 
@@ -200,12 +209,14 @@ export function SocialDialog({close, titleId, className='', children}: {
   close:()=>void; titleId:string; className?:string; children:ReactNode;
 }) {
   const ref=useRef<HTMLDialogElement>(null);
+  const closeRef=useRef(close);
+  closeRef.current=close;
   useLayoutEffect(()=>{
     const dialog=ref.current!;
     const opener=document.activeElement;
     dialog.showModal();
     const stop=(event:KeyboardEvent)=>{
-      if(event.key==='Escape') {event.preventDefault();close();}
+      if(event.key==='Escape') {event.preventDefault();closeRef.current();}
       event.stopPropagation();
     };
     dialog.addEventListener('keydown',stop);
@@ -215,8 +226,9 @@ export function SocialDialog({close, titleId, className='', children}: {
       if(opener instanceof HTMLElement && opener.isConnected) opener.focus({preventScroll:true});
     };
   },[]);
-  return <dialog className={'nsf-dialog '+className} ref={ref} aria-labelledby={titleId} onCancel={close}
-    onClick={event=>{if(event.target===ref.current)close();}}>
+  return <dialog className={'nsf-dialog '+className} ref={ref} aria-labelledby={titleId}
+    onCancel={event=>{event.preventDefault();closeRef.current();}}
+    onClick={event=>{if(event.target===ref.current)closeRef.current();}}>
     {children}
   </dialog>;
 }
@@ -252,9 +264,10 @@ export function ShareLink({s,url,children}:{s:Social;url:string;children:ReactNo
 }
 
 export function Avatar({person:p}: {person:Identity & Pick<Person,'online'|'status'>}) {
-  const [broken,setBroken]=useState(false);
+  const [failedUrl,setFailedUrl]=useState<string|null>(null);
+  const broken = Boolean(p.avatar && failedUrl === p.avatar);
   return <span className="nsf-avatar" style={{backgroundColor:'hsl('+Array.from(p.name).reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 28% 32%)'}}>
-    {p.avatar&&!broken?<img alt="" src={p.avatar} onError={()=>setBroken(true)}/>:p.name.slice(0,1).toUpperCase()}
+    {p.avatar&&!broken?<img alt="" src={p.avatar} onError={()=>setFailedUrl(p.avatar??null)}/>:p.name.slice(0,1).toUpperCase()}
     {p.online!==undefined&&<i className="nsf-dot" data-status={p.online?p.status??'online':'offline'} aria-hidden/>}
   </span>;
 }
@@ -266,23 +279,25 @@ function RecentPlayers({s,query}:{s:Social;query:string}) {
   const social=socialCopy(language);
   const [options,setOptions]=useState<RecentPlayer>();
   const [hidden,hide]=useState<string[]>([]);
-  const [players,setPlayers]=useState<readonly RecentPlayer[]>();
-  const [failed,setFailed]=useState(false);
+  const [state,setState]=useState<AsyncLoadState<readonly RecentPlayer[]>>({status:'loading'});
   const [attempt,retry]=useState(0);
   const [sending,setSending]=useState('');
   const [sent,setSent]=useState<string[]>([]);
   const [error,setError]=useState('');
+  const inFlight=useRef(false);
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
   useEffect(()=>{
     const controller=new AbortController();
     const {signal}=controller;
     async function load() {
-      setFailed(false);
+      setState({status:'loading'});
       try {
         const rows=mock?(await import('./mock')).recentPlayers:
           (await request<{players:RecentPlayer[]}>(base+'/recent',{signal})).players;
-        if (!signal.aborted) setPlayers(rows);
+        if (!signal.aborted) setState({status:'ready',data:rows});
       } catch {
-        if (!signal.aborted) setFailed(true);
+        if (!signal.aborted) setState({status:'error'});
       }
     }
     void load();
@@ -290,28 +305,29 @@ function RecentPlayers({s,query}:{s:Social;query:string}) {
   },[mock,request,attempt]);
 
   async function add(id:string) {
-    if (sending) return;
+    if (inFlight.current) return;
+    inFlight.current=true;
     setError('');
     setSending(id);
     try {
       await s.act('request',{identifier:id});
-      setSent(ids=>[...ids,id]);
+      if (mounted.current) setSent(ids=>[...ids,id]);
     } catch {
-      setError(id);
-      s.refresh();
-    } finally {setSending('');}
+      if (mounted.current) {setError(id);s.refresh();}
+    } finally {inFlight.current=false;if(mounted.current)setSending('');}
   }
 
-  if (failed) return <div className="nsf-empty" role="alert">{t.recentError}
+  if (state.status==='error') return <div className="nsf-empty" data-state="error" role="alert">{t.recentError}
     <button type="button" className="nsf-action" onClick={()=>retry(n=>n+1)}>{t.retry}</button></div>;
-  if (!players) return <p className="nsf-empty" role="status">{t.loading}</p>;
+  if (state.status==='loading') return <p className="nsf-empty" data-state="loading" role="status">{t.loading}</p>;
+  const players=state.data;
   const needle=query.trim().toLowerCase();
   const days=new Intl.RelativeTimeFormat(language,{numeric:'always'});
   const rows=players.filter(p=>{
     if (hidden.includes(p.id)||data?.people.some(person=>person.id===p.id && person.state!=='outgoing')) return false;
     return [p.name, '@'+(p.handle??''), p.game, products[p.app]].join(' ').toLowerCase().includes(needle);
   });
-  return <div className="nsf-recent">
+  return <div className="nsf-recent" data-state="ready">
     {options&&<RecentOptions s={s} person={options} hide={()=>hide(list=>[...list,options.id])} close={()=>setOptions(undefined)}/>}
     <div className="nsf-recent-title"><h3>{t.recentPlayers}</h3><small>{t.week}</small></div>
     {rows.length?<ul>{rows.map(p=>{
@@ -364,6 +380,14 @@ export function FriendsView({close,messages=false,thread,initialGroups=false,ini
   const [copied,setCopied]=useState(false);
   const [launch,setLaunch]=useState<{url?:string;target:Target;name:string}>();
   const list=useRef<HTMLDivElement>(null);
+  const inFlight=useRef(false);
+  const copiedTimer=useRef<number|undefined>(undefined);
+  const copySeq=useRef(0);
+  const mounted=useRef(false);
+  useEffect(()=>{
+    mounted.current=true;
+    return ()=>{mounted.current=false;window.clearTimeout(copiedTimer.current);};
+  },[]);
 
   useEffect(()=>{
     if (!feedback) return;
@@ -371,14 +395,16 @@ export function FriendsView({close,messages=false,thread,initialGroups=false,ini
     return ()=>window.clearTimeout(timer);
   },[feedback]);
   function show(next:Panel, nextTab=tab) {
-    setRecent(false);setTab(nextTab);setPanel(next);setQuery('');setRemoving('');say('');setLaunch(undefined);
+    setRecent(false);setFinder(false);setTab(nextTab);setPanel(next);setQuery('');setRemoving('');say('');setLaunch(undefined);
     if(list.current)list.current.scrollTop=0;
   }
   async function send(action:string,fields:Record<string,unknown>,person?:Person) {
-    if(busy)return;
+    if(inFlight.current)return;
+    inFlight.current=true;
     setBusy(true);say('');
     try {
       const result=await s.act(action,fields);
+      if(!mounted.current)return;
       if(action==='join'||action==='play'){
         const target=action==='join'?person!.join!:person!.offer!;
         setLaunch({name:person!.name,target,url:result.code&&result.game?gameUrl(result.game,result.code,s.language):undefined});
@@ -388,19 +414,21 @@ export function FriendsView({close,messages=false,thread,initialGroups=false,ini
       if(action==='settings' && !('dnd' in fields || 'sound' in fields || 'volume' in fields))say(t.saved);
       setRemoving('');
     }catch{
+      if(!mounted.current)return;
       say(action==='ask'||action.endsWith('_ask')?t.askFailed:['invite','join','play'].includes(action)?t.moved:t.failed);
       s.refresh();
-    }finally{setBusy(false);}
+    }finally{inFlight.current=false;if(mounted.current)setBusy(false);}
   }
   async function sync() {
-    if (!s.discord || busy) return;
+    if (!s.discord || inFlight.current) return;
+    inFlight.current=true;
     setBusy(true);setMatches(undefined);
     try {
       const ids=await s.discord();
       const found=await s.request<{matches:Identity[]}>(base+'/discord',{method:'POST',body:{ids}});
-      setMatches(found.matches);
-    }catch(e){say((e as Error | undefined)?.message==='restart'?t.restart:t.sdk);}
-    finally{setBusy(false);}
+      if(mounted.current)setMatches(found.matches);
+    }catch(e){if(mounted.current)say((e as Error | undefined)?.message==='restart'?t.restart:t.sdk);}
+    finally{inFlight.current=false;if(mounted.current)setBusy(false);}
   }
   const people=data?.people??[];
   const suggestions=matches?.filter(p=>!people.some(person=>person.id===p.id));
@@ -423,8 +451,16 @@ export function FriendsView({close,messages=false,thread,initialGroups=false,ini
     {profile&&<>
       <h3>{t.link}</h3><p>{t.info}</p>
       <button type="button" className="nsf-action" onClick={async()=>{
-        try {await navigator.clipboard.writeText(profile);setCopied(true);window.setTimeout(()=>setCopied(false),2000);}
-        catch{say(profile);}
+        const id=++copySeq.current;
+        const worked=await copyFriendLink(profile);
+        if(id!==copySeq.current||!mounted.current)return;
+        if(worked){
+          window.clearTimeout(copiedTimer.current);
+          setCopied(true);
+          copiedTimer.current=window.setTimeout(()=>{if(mounted.current)setCopied(false);},2000);
+        }else{
+          say(profile);
+        }
       }}>{copied?<Check size={17}/>:<Copy size={17}/>}{copied?t.copied:t.copy}</button>
       <ShareLink s={s} url={telegram}><Send size={17}/>{t.telegram}<ArrowUpRight size={16}/></ShareLink>
     </>}
@@ -500,8 +536,9 @@ export function FriendsView({close,messages=false,thread,initialGroups=false,ini
   }
   if (conversation && data) return <Messages s={s} data={data} peer={conversation.peer} thread={thread} close={close}
     back={()=>messages&&close?close():setConversation(undefined)}/>;
+  const viewState=s.failed?'error':!data?'loading':launch?'launch':finder?'finder':recent?'recent':panel;
   return <ProfileProvider s={s} message={peer=>setConversation({peer})}>
-  <section className="nsf" data-app={s.app} data-panel={panel} data-modal={!!close}>
+  <section className="nsf" data-app={s.app} data-panel={panel} data-state={viewState} data-modal={!!close}>
     <header><h2 id={close ? 'nsf-title' : undefined}>{t.title}</h2>
       <span className="nsf-online"><i/>{groups.online.length} {t.online.toLowerCase()}</span>
       <div className="nsf-top">
@@ -515,7 +552,8 @@ export function FriendsView({close,messages=false,thread,initialGroups=false,ini
       </div>
     </header>
     <div className="nsf-content" ref={list}>
-      {s.failed?<div className="nsf-empty">{t.error}<button type="button" className="nsf-action" onClick={s.refresh}>{t.retry}</button></div>
+      {s.failed&&data&&<div role="alert" className="nsf-empty">{t.error}<button type="button" className="nsf-action" onClick={s.refresh}>{t.retry}</button></div>}
+      {s.failed&&!data?<div className="nsf-empty">{t.error}<button type="button" className="nsf-action" onClick={s.refresh}>{t.retry}</button></div>
       :!data?<p role="status" className="nsf-empty">{t.loading}</p>
       :launch?<div className="nsf-preview">
         <button type="button" className="nsf-action" onClick={()=>setLaunch(undefined)}><ArrowLeft size={18}/>{t.back}</button>

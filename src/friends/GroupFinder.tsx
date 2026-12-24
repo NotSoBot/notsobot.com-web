@@ -1,5 +1,5 @@
 // Shared from notsospace.com-web/src/friends.
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {ArrowUpRight,Check,Clock3,Fish,Gamepad2,Plus,UsersRound,X} from 'lucide-react';
 import {Avatar,gameUrl,ShareLink,type Identity,type Social} from './Friends';
 import {SocialPanel} from './SocialPanel';
@@ -30,12 +30,17 @@ export function GroupFinder({s,close}:{s:Social;close:()=>void}) {
   const [spots,seats]=useState(1);
   const [attempt,reload]=useState(0);
   const [busy,wait]=useState(false);
-  const [error,fail]=useState('');
+  const [error,fail]=useState<{kind:'load'|'action';message:string}|null>(null);
   const [launch,setLaunch]=useState<{id:string;url?:string;crew?:boolean;until:number}>();
+  const busyRef=useRef(false);
+  const loadErrorRef=useRef(t.error);
+  loadErrorRef.current=t.error;
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
   useEffect(()=>{
-    if(busy)return;
-    let controller:AbortController;
+    let controller:AbortController|undefined;
     function load(){
+      if(busyRef.current)return;
       controller?.abort();
       controller=new AbortController();
       const {signal}=controller;
@@ -43,38 +48,44 @@ export function GroupFinder({s,close}:{s:Social;close:()=>void}) {
         void import('./mock').then(({sampleGroups})=>{if(!signal.aborted){const demo=sampleGroups(app);tick(Date.now());setData(old=>old??demo);}});
       }else{
         void request<Directory>(endpoint,{signal}).then(result=>{
-          if(!signal.aborted){tick(Date.now());setData(result);fail(prev=>prev===t.error?'':prev);}
-        }).catch(()=>{if(!signal.aborted){setData(undefined);fail(t.error);}});
+          if(!signal.aborted){tick(Date.now());setData(result);fail(prev=>prev?.kind==='load'?null:prev);}
+        }).catch(()=>{if(!signal.aborted){fail({kind:'load',message:loadErrorRef.current});}});
       }
     }
     load();
     function visible(){if(!document.hidden){tick(Date.now());load();}}
     const timer=window.setInterval(visible,15000);
     document.addEventListener('visibilitychange',visible);
-    return ()=>{controller.abort();window.clearInterval(timer);document.removeEventListener('visibilitychange',visible);};
-  },[request,mock,app,attempt,busy,s.data?.cursor,t.error]);
+    return ()=>{controller?.abort();window.clearInterval(timer);document.removeEventListener('visibilitychange',visible);};
+  },[request,mock,app,attempt,s.data?.cursor]);
   const mine=data?.mine&&data.mine.until>now?data.mine:null;
   const current=data?.current;
   const rows=data?.listings.filter(r=>r.until>now&&(filter==='all'||(filter==='fish')===(r.game==='fishing')))??[];
   const tickets=mine?.requests.filter(r=>r.until>now)??[];
   const stale=!current||current.version!==editing?.version||spots>current.spots;
   async function act(body:GroupCommand,listing?:Listing) {
-    if(busy||!data)return;
-    wait(true);fail('');setLaunch(undefined);
+    if(busyRef.current||!data)return;
+    busyRef.current=true;
+    wait(true);fail(null);setLaunch(undefined);
+    let succeeded=false;
     try {
       if(mock){
         const {changeGroups}=await import('./mock');
+        if(!mounted.current)return;
         setData(changeGroups(data,body));
         if(body.action==='open'&&listing)setLaunch({id:listing.id,crew:listing.mode==='crew',until:listing.until});
       }else{
         const result=await request<{code?:string;game?:string;crew?:boolean}>(endpoint,{method:'POST',body});
+        if(!mounted.current)return;
         if(body.action==='open'&&listing)setLaunch({id:listing.id,crew:result.crew,until:listing.ticket!.until,
           url:result.game&&result.code?gameUrl(result.game,result.code,language):undefined});
         s.refresh();
       }
+      succeeded=true;
       tick(Date.now());edit(undefined);
-    } catch {fail(copy.unavailable);}
-    finally {wait(false);}
+    } catch {if(mounted.current)fail({kind:'action',message:copy.unavailable});}
+    finally {busyRef.current=false;if(mounted.current)wait(false);}
+    if(succeeded&&!mock&&mounted.current)reload(n=>n+1);
   }
   function summary(row:Post,deadline=row.until) {
     return <div className="nsf-group-info">
@@ -103,15 +114,16 @@ export function GroupFinder({s,close}:{s:Social;close:()=>void}) {
     {['all','fish','games'].map((k,i)=><button type="button" key={k} aria-pressed={filter===k}
       onClick={()=>setFilter(k)}>{[t.all,'NotSoFish','NotSoGames'][i]}</button>)}
   </div>;
-  const footer=editing?<><button type="button" className="nsf-action" disabled={busy} onClick={()=>{edit(undefined);fail('');}}>{t.cancel}</button>
+  const footer=editing?<><button type="button" className="nsf-action" disabled={busy} onClick={()=>{edit(undefined);fail(null);}}>{t.cancel}</button>
     <button type="button" className="nsf-action primary" disabled={busy||stale} onClick={()=>void act({
       action:'publish',version:editing.version,activity,spots})}>{copy.publish}</button></>:
     mine?<button type="button" className="nsf-action" disabled={busy} onClick={()=>void act({action:'close',listing:mine.id})}>{copy.end}</button>:
     current?<button type="button" className="nsf-action primary" disabled={busy} onClick={()=>{
-      select(current.activities[0]);seats(1);edit(current);fail('');
+      select(current.activities[0]);seats(1);edit(current);fail(null);
     }}><Plus size={18}/>{copy.post}</button>:data?<p>{copy.hint}</p>:null;
-  return <SocialPanel s={s} close={close} title={copy.title} tools={tools} error={error||(editing&&stale?copy.unavailable:'')} footer={footer}>
-    {!data?error?<button type="button" className="nsf-action" onClick={()=>reload(n=>n+1)}>{t.retry}</button>:<p role="status">{t.loading}</p>:
+  const panelState=data?(editing?'editing':busy?'busy':'ready'):error?.kind==='load'?'error':'loading';
+  return <SocialPanel s={s} close={close} title={copy.title} tools={tools} state={panelState} error={error?.message||(editing&&stale?copy.unavailable:'')} footer={footer}>
+    {!data?error?.kind==='load'?<button type="button" className="nsf-action" onClick={()=>reload(n=>n+1)}>{t.retry}</button>:<p role="status">{t.loading}</p>:
       editing?<div className="nsf-panel-fields">
         <h3>{editing.name}</h3><p>{copy.note}</p>
         <label>{copy.activity}<select value={activity} onChange={e=>select(e.target.value as Activity)}>

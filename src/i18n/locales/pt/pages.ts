@@ -4,7 +4,7 @@ import type { PageDescriptions } from '../../../seo';
 // what search engines and link previews show for each page (titles are the `page.*` strings in layout.ts)
 const DASHBOARD_DESCRIPTION = 'Gerencie suas tags, servidores e configurações do NotSoBot.';
 export const Pages: PageDescriptions = Object.freeze({
-  HOME: 'O NotSoBot é um bot do Discord para editar mídia. Distorça, frite, coloque legenda e converta imagens, gifs, vídeos e áudio, além de pesquisas e ferramentas para servidores.',
+  HOME: 'Edite imagens, GIFs e vídeos no Discord com o NotSoBot. Adicione legendas, converta vídeos em GIFs ou reutilize efeitos com os modelos do NotSoStudio no navegador.',
   AUTH_LOGIN: 'Entre com o Discord para gerenciar suas tags, servidores e configurações do NotSoBot.',
   AUTH_LOGIN_CALLBACK: 'Terminando seu login com o Discord.',
   AUTH_HANDOFF: 'Entrando no NotSoGames ou no NotSoStudio com a sua conta do NotSoBot.',
@@ -39,7 +39,7 @@ export const Pages: PageDescriptions = Object.freeze({
   INVITE: 'Adicione o NotSoBot ao seu servidor do Discord.',
   LEGAL_PRIVACY: 'Como o NotSoBot coleta, usa e guarda seus dados.',
   LEGAL_TERMS_OF_SERVICE: 'Os termos para usar o NotSoBot e o notsobot.com.',
-  PREMIUM: 'O que o NotSoPremium, o Plus e o Max liberam: arquivos maiores, limites de tempo maiores, comandos personalizados, servidores premium, mais vozes clonadas e NotSoAI.',
+  PREMIUM: 'Compare os preços mensais e anuais do NotSoPremium em USD. O Plus e o Max incluem duas vagas para servidores. Confira limites, música e créditos de IA.',
   STATUS: 'Status e estatísticas do NotSoBot no Discord e no Telegram.',
   STATUS_DISCORD: 'O status ao vivo dos shards e clusters do NotSoBot no Discord.',
   STATUS_DISCORD_VOICE: 'O status ao vivo dos nós de voz do NotSoBot que tocam música.',

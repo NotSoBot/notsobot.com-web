@@ -75,15 +75,15 @@ function activeCommand(state: LiveDiscordChannelState): DiscordCommandTemplate {
     : state.batch[state.batchIndex % state.batch.length];
 }
 
-// First-paint deterministic snapshot matching Beat 3: settled /tag create + /music play (with cover art) + live /moderation warn typing.
+// Keep a finished image edit visible on first paint and for people who prefer reduced motion.
 export function createInitialChannelState(): LiveDiscordChannelState {
   const byId = (id: string) => COMMAND_TEMPLATES.find((item) => item.id === id) ?? COMMAND_TEMPLATES[0];
   const initialBatch = [
     byId('tag-create'),
-    byId('music-arcade'),
+    byId('media-rgb-split'),
     byId('mod-warn'),
     byId('tts-play'),
-    byId('media-rgb-split'),
+    byId('music-arcade'),
   ];
   const active = initialBatch[2];
   return {

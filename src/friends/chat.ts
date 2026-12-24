@@ -48,6 +48,61 @@ export function notifications(chats: Thread[] = []) {
   return chats.reduce((n, row) => n + (row.pending ? 1 : row.muted ? 0 : row.unread), 0);
 }
 
+export type BannerState = {kind: 'info' | 'alert'; message: string} | null;
+export type AsyncLoadState<T> = {status: 'loading'} | {status: 'ready'; data: T} | {status: 'error'};
+export type RivalryLoadState<T> = AsyncLoadState<T> | {status: 'private'};
+export type OverlayState<C> = {kind: 'none'} | {kind: 'details'} | {kind: 'confirm'; confirm: C};
+
+export function classifyRivalryError(error: unknown): 'private' | 'error' {
+  if (error && typeof error === 'object') {
+    const record = error as {status?: unknown; statusCode?: unknown; response?: {status?: unknown}; message?: unknown};
+    const code = Number(record.status ?? record.statusCode ?? record.response?.status);
+    if (code === 403 || code === 404) return 'private';
+    if (typeof record.message === 'string' && /\b(403|404)\b|forbidden|private/i.test(record.message)) return 'private';
+  } else if (typeof error === 'string' && /\b(403|404)\b|forbidden|private/i.test(error)) {
+    return 'private';
+  }
+  return 'error';
+}
+
+export function isFreshEpoch(currentEpoch: number, capturedEpoch: number, active: boolean): boolean {
+  return active && currentEpoch === capturedEpoch;
+}
+
+export async function copyFriendLink(value: string): Promise<boolean> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {
+    // Fall back to selection copy below when clipboard API is blocked.
+  }
+  if (typeof document === 'undefined') return false;
+  const textarea = document.createElement('textarea');
+  textarea.value = value;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  textarea.style.pointerEvents = 'none';
+  document.body.appendChild(textarea);
+  const selection = document.getSelection();
+  const previous = selection && selection.rangeCount ? selection.getRangeAt(0) : null;
+  textarea.select();
+  let worked = false;
+  try {
+    worked = document.execCommand('copy');
+  } catch {
+    worked = false;
+  }
+  textarea.remove();
+  if (previous && selection) {
+    selection.removeAllRanges();
+    selection.addRange(previous);
+  }
+  return worked;
+}
+
 const en = {
   friendsChat:'Friends chat', inbox: 'Messages', message: 'Message', direct: 'Friends', groups: 'Group chats', newGroup: 'New group',
   title: 'Group name', choose: 'Invite up to 7 friends. Each person chooses whether to join.',

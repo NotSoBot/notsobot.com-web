@@ -22,7 +22,7 @@ const ADMIN_DESCRIPTION = 'NotSoBot staff tools.';
 // keyed by the pages' routes (PAGE_ROUTES), so adding a page without its metadata is a type error
 export const PAGES: Readonly<Record<keyof typeof PAGE_ROUTES, PageMeta>> = Object.freeze({
   HOME: {
-    description: 'NotSoBot is a Discord bot for media manipulation. Distort, deep fry, caption and convert images, gifs, videos and audio, plus search and server tools.',
+    description: 'Edit images, GIFs and videos in Discord with NotSoBot. Caption a photo, convert a clip or reuse effects from NotSoStudio’s browser templates.',
     index: true,
   },
   AUTH_LOGIN: {title: 'Log In', description: 'Log in to manage your NotSoBot tags, servers and settings.'},
@@ -102,7 +102,7 @@ export const PAGES: Readonly<Record<keyof typeof PAGE_ROUTES, PageMeta>> = Objec
   LEGAL_TERMS_OF_SERVICE: {title: 'Terms of Service', description: 'The terms for using NotSoBot and notsobot.com.', index: true},
   PREMIUM: {
     title: 'Premium',
-    description: 'What NotSoPremium, Plus and Max unlock: bigger files, longer time limits, custom commands, premium servers, more cloned voices and NotSoAI.',
+    description: 'Compare monthly and annual NotSoPremium prices in USD. Plus and Max each include two server slots. See file limits, music perks and weekly AI credits.',
     index: true,
   },
   STATUS: {title: 'Status', description: 'Live status and quick stats for NotSoBot on Discord and Telegram.', index: true},

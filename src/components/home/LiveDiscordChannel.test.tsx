@@ -36,7 +36,7 @@ describe('liveDiscordLoop', () => {
   it('starts in a deterministic SSR snapshot with visual replies and an active option pill typing', () => {
     const initial = createInitialChannelState();
     expect(initial.messages).toHaveLength(2);
-    expect(initial.messages.map((item) => item.template.id)).toEqual(['tag-create', 'music-arcade']);
+    expect(initial.messages.map((item) => item.template.id)).toEqual(['tag-create', 'media-rgb-split']);
 
     const composer = activeComposerCommand(initial);
     expect(composer?.commandPrefix).toBe('/moderation warn');
@@ -107,12 +107,13 @@ describe('LiveDiscordChannel', () => {
     vi.useRealTimers();
   });
 
-  it('renders authentic #general markup, music track cover, and active typing prompt in SSR', () => {
+  it('renders the media command, its result and the active typing prompt in SSR', () => {
     const html = renderToStaticMarkup(<LiveDiscordChannel/>);
     expect(html).toContain('general');
     expect(html).toContain('NotSoBot');
     expect(html).toContain('APP');
-    expect(html).toContain('Velvet Static - Midnight Arcade');
+    expect(html).toContain('/media-iv-glitch rgb-split');
+    expect(html).toContain('RGB split cat illustration');
     expect(html).toContain('/moderation warn');
     expect(html).toContain('@spammer');
   });

@@ -15,7 +15,9 @@ import { config, Routes } from '@/config';
 import { FEATURED_COMMUNITY_VIDEO, youtubeWatchUrl } from '@/content/communityVideos';
 import { languagePath, useI18n } from '@/i18n';
 import { useHomeQuery } from '@/lib/api/queries';
+import { studioPageUrl } from '@/lib/studio';
 import { displayLocale, formatCompact } from '@/lib/utils';
+import { MOVED_TO_STUDIO_ROUTES } from '@/routes';
 import { SiteIds, siteOrigin } from '@/sites';
 
 
@@ -32,6 +34,7 @@ export function HomePage() {
   const formattedGuilds = (counts?.guilds != null) ? formatCompact(counts.guilds) : '';
   const formattedCommands = (counts?.commands) ? counts.commands.toLocaleString(displayLocale()) : '';
   const gamesUrl = `${siteOrigin(SiteIds.GAMES)}${languagePath(language, '/')}`;
+  const templatesUrl = studioPageUrl(MOVED_TO_STUDIO_ROUTES.EDITOR_HUB, language);
   const video = FEATURED_COMMUNITY_VIDEO;
 
   return (
@@ -48,16 +51,18 @@ export function HomePage() {
             <div className='min-w-0'>
               <h1
                 id='home-title'
-                className='max-w-[16ch] font-display text-3xl leading-[1.06] font-semibold tracking-[-0.025em] text-white sm:text-5xl lg:text-4xl xl:text-5xl'
+                className='max-w-[16ch] font-display text-3xl leading-[1.06] font-semibold tracking-[-0.025em] text-balance text-white sm:text-5xl lg:text-4xl xl:text-5xl'
               >
                 {t('home.hero.title')}
               </h1>
-              <p className='mt-2.5 max-w-prose text-base leading-snug text-muted sm:mt-4 sm:text-lg sm:leading-relaxed'>
-                {t('home.hero.description')}
+              <p className='mt-2.5 max-w-prose text-base leading-snug text-pretty text-muted sm:mt-4 sm:text-lg sm:leading-relaxed'>
+                {rich('home.hero.description', {
+                  templates: (chunk) => <a href={templatesUrl} className='inline-block font-semibold text-brand-text underline decoration-current/50 underline-offset-4 hover:decoration-current'>{chunk}</a>,
+                })}
               </p>
 
-              <p className='mt-2.5 flex min-h-5 flex-wrap items-center gap-2 text-sm text-muted tabular-nums sm:mt-4'>
-                <span aria-hidden className='size-2 shrink-0 rounded-full bg-success'/>
+              <p className='mt-2.5 flex min-h-5 items-start gap-2 text-sm text-pretty text-muted tabular-nums sm:mt-4'>
+                <span aria-hidden className='mt-1.5 size-2 shrink-0 rounded-full bg-success'/>
                 {(hasLiveCounts) ? (
                   <span>
                     {rich(

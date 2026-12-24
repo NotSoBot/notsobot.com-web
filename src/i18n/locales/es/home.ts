@@ -2,8 +2,8 @@ import type { Home as English } from '../en/home';
 
 
 export const Home: Record<keyof typeof English, string> = {
-  'home.hero.title': 'Un solo bot para editar multimedia, moderar y hablar en voz.',
-  'home.hero.description': 'Distorsiona o descarga contenido, advierte y modera canales, programa tags con NotSoAI y usa música 24/7 y voces clonadas sin salir de Discord.',
+  'home.hero.title': 'Edita imágenes y vídeos en Discord.',
+  'home.hero.description': 'Añade texto a una foto o convierte un vídeo en GIF con un solo comando. Elige una <templates>plantilla de NotSoStudio</templates> en tu navegador para reutilizar varios efectos en el chat.',
   'home.hero.live_stats': '{guilds} servidores · {commands} comandos · 33 idiomas',
   'home.hero.live_fallback': '33 idiomas · multimedia, moderación, IA y voz 24/7',
   'home.hero.open_dashboard': 'Abrir panel del servidor',

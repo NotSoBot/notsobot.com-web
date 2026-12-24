@@ -150,13 +150,13 @@ function Card({card:c,language}:{card:Moment; language:string}) {
   </span>;
 }
 
-function Sheet({s,title,close,detail=false,children,pickerRef}:{
-  s:Social; title:string; close:()=>void; detail?:boolean; children:ReactNode; pickerRef?:RefObject<HTMLDivElement|null>;
+function Sheet({s,title,close,detail=false,state,children,pickerRef}:{
+  s:Social; title:string; close:()=>void; detail?:boolean; state?:string; children:ReactNode; pickerRef?:RefObject<HTMLDivElement|null>;
 }) {
   const id=useId();
   return createPortal(<SocialDialog titleId={id} close={close}
     className={'nsf-moment-dialog'+(detail?' moment-detail':'')}>
-    <div className="nsf nsf-moment" data-modal="true" data-app={s.app} ref={pickerRef}
+    <div className="nsf nsf-moment" data-modal="true" data-app={s.app} data-state={state} ref={pickerRef}
       data-pad-trap={pickerRef?'':undefined} onKeyDownCapture={pickerRef?e=>{
         if(!e.key.startsWith('Arrow')||e.target instanceof HTMLInputElement&&['ArrowLeft','ArrowRight'].includes(e.key))return;
         const buttons=Array.from(e.currentTarget.querySelectorAll<HTMLElement>('button:enabled,input:enabled'));
@@ -243,21 +243,24 @@ function Picker({s,source,title,demo,close,pickerRef}:{
   const [fixture]=useState(demo);
   const isCatch=source.kind==='catch';
   const [attempt,retry]=useState(0);
-  const [failed,setFailed]=useState(false);
+  const [loadFailed,setLoadFailed]=useState(false);
+  const [sendFailed,setSendFailed]=useState(false);
   const [busy,setBusy]=useState(false);
   const [sent,setSent]=useState('');
   const [search,filter]=useState('');
   const [selected,choose]=useState('');
   const nonces=useRef(new Map<string,string>());
   const sending=useRef(false);
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
   useEffect(()=>{
     let active=true;
-    setFailed(false);
+    setLoadFailed(false);
     s.chat.update({action:isCatch?'preview_catch':'preview_moment',...request},fixture).then(result=>{
       const preview=result.catch??result.moment;
       if(active&&preview)setCard(preview);
-      else if(active)setFailed(true);
-    }).catch(()=>{if(active)setFailed(true);});
+      else if(active)setLoadFailed(true);
+    }).catch(()=>{if(active)setLoadFailed(true);});
     return ()=>{active=false;};
   },[s.chat,isCatch,request,attempt,fixture]);
 
@@ -271,22 +274,24 @@ function Picker({s,source,title,demo,close,pickerRef}:{
   async function send() {
     if(!target||!card||sending.current||sent)return;
     sending.current=true;
-    setBusy(true);setFailed(false);
+    setBusy(true);setSendFailed(false);
     try {
       const nonce=nonces.current.get(target.key)??crypto.randomUUID();
       nonces.current.set(target.key,nonce);
       const thread=target.friend?(await s.chat.update({action:'direct',id:target.id})).thread:target.id;
       if(!thread)throw Error();
       await s.chat.update({action:isCatch?'share_catch':'share_moment',thread,...request,nonce},fixture);
+      if(!mounted.current)return;
       setSent(target.name);
       s.refresh();
-    }catch{setFailed(true);}
-    finally{sending.current=false;setBusy(false);}
+    }catch{if(mounted.current)setSendFailed(true);}
+    finally{sending.current=false;if(mounted.current)setBusy(false);}
   }
 
-  return <Sheet s={s} pickerRef={pickerRef} title={title} close={()=>{if(!sending.current)close();}}>
+  const sheetState=sent?'sent':busy?'sending':sendFailed?'send-error':loadFailed?'load-error':card?'ready':'loading';
+  return <Sheet s={s} pickerRef={pickerRef} title={title} state={sheetState} close={()=>{if(!sending.current)close();}}>
     {card?<Card card={card} language={s.language}/>:<div className="moment-wait" role="status">
-      {failed?<>{isCatch?t.error:t.unavailable}<button type="button" className="nsf-action" onClick={()=>retry(n=>n+1)}>{chat.retry}</button></>:isCatch?t.loading:t.check}
+      {loadFailed?<>{isCatch?t.error:t.unavailable}<button type="button" className="nsf-action" onClick={()=>retry(n=>n+1)}>{chat.retry}</button></>:isCatch?t.loading:t.check}
     </div>}
     <label className="nsf-search"><Search size={17}/>
       <input value={search} disabled={busy||!!sent} aria-label={t.search} placeholder={t.search}
@@ -294,7 +299,7 @@ function Picker({s,source,title,demo,close,pickerRef}:{
     </label>
     <div className="moment-list">
       {matching.map(({friend,name,key})=><button type="button" key={key} disabled={busy||!!sent} aria-pressed={key===selected}
-        onClick={()=>{choose(key);if(card)setFailed(false);}}>
+        onClick={()=>{choose(key);setSendFailed(false);}}>
         {friend?<Avatar person={friend}/>:<span className="nsf-avatar"><UsersRound size={19}/></span>}
         <span>{name}{friend?.handle&&<small> @{friend.handle}</small>}</span>
         {key===selected?<Check size={19}/>:friend?null:<small>{chat.groups}</small>}
@@ -303,10 +308,10 @@ function Picker({s,source,title,demo,close,pickerRef}:{
     </div>
     <div className="moment-foot">
       <div role="status">{sent?<><Check size={15}/>{t.sent} <b>{sent}</b></>:target?<>{t.to} <b>{target.name}{target.friend?.handle&&' @'+target.friend.handle}</b></>:t.choose}</div>
-      {card&&failed&&<span role="alert">{isCatch?t.failed:t.sendFailed}</span>}
+      {card&&sendFailed&&<span role="alert">{isCatch?t.failed:t.sendFailed}</span>}
       <button type="button" className="nsf-action" disabled={busy||!!sent} onClick={close}>{s.t.cancel}</button>
       <button type="button" className="nsf-action moment-go" disabled={!sent&&(!target||!card||busy)}
-        onClick={sent?close:send}>{sent?<Check size={16}/>:<Send size={16}/>}{sent?t.done:failed&&card?chat.retry:t.send}</button>
+        onClick={sent?close:send}>{sent?<Check size={16}/>:<Send size={16}/>}{sent?t.done:sendFailed&&card?chat.retry:t.send}</button>
     </div>
   </Sheet>;
 }

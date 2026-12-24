@@ -30,6 +30,17 @@ export const notificationCopy = (lang: string) => lang==='es' ? es : lang==='pt'
 
 // Audio is unlocked by a user gesture. No downloaded files, permissions or persistent playback.
 let audio: AudioContext | undefined;
+let audioUsers = 0;
+function retainAudio() {
+  audioUsers++;
+}
+function releaseAudio() {
+  audioUsers = Math.max(0, audioUsers - 1);
+  if (audioUsers === 0 && audio) {
+    void audio.close().catch(()=>{});
+    audio = undefined;
+  }
+}
 function unlock() {
   try {
     if (typeof AudioContext==='undefined') return;
@@ -122,6 +133,7 @@ export function useNotifications(request: Request, account: string | null | unde
     pending.current.clear();
     dismiss();
     if (!account) return;
+    retainAudio();
     let active = true;
     let timer: number | undefined;
     const schedule = () => {
@@ -163,7 +175,7 @@ export function useNotifications(request: Request, account: string | null | unde
       window.clearTimeout(timer);
       document.removeEventListener('pointerdown',enableSound,true);
       document.removeEventListener('keydown',enableSound,true);
-      if (audio) {void audio.close().catch(()=>{});audio=undefined;}
+      releaseAudio();
     };
   },[request,account,dismiss]);
   useEffect(()=>{
@@ -218,8 +230,11 @@ export function NotificationSettings({language,settings,busy,save}: {language:st
   const {dnd,sound,volume}=settings;
   const [level, setLevel]=useState(volume);
   useEffect(()=>{if (!busy) setLevel(volume);},[volume,busy]);
+  const commitVolume = (next: number) => {
+    if (volume !== next) save({volume: next});
+  };
   const Icon=dnd?BellOff:Bell;
-  return <div className="nsf-notifications">
+  return <div className="nsf-notifications" data-state={dnd?'dnd':sound==='off'?'muted':'active'}>
     <h3><Icon size={19} aria-hidden/>{t.heading}</h3>
     <label className="nsf-quiet"><input type="checkbox" checked={dnd} disabled={busy}
       onChange={e=>save({dnd:e.target.checked})}/>{t.quiet}</label>
@@ -237,8 +252,11 @@ export function NotificationSettings({language,settings,busy,save}: {language:st
     <label className="nsf-level">{t.volume}
       <input type="range" min="0" max="100" step="5" disabled={busy||sound==='off'} value={level}
         onChange={e=>setLevel(e.target.valueAsNumber)}
-        onPointerUp={e=>{if(volume!==e.currentTarget.valueAsNumber)save({volume:e.currentTarget.valueAsNumber});}}
-        onKeyUp={e=>{if(volume!==e.currentTarget.valueAsNumber)save({volume:e.currentTarget.valueAsNumber});}}/>
+        onPointerUp={e=>commitVolume(e.currentTarget.valueAsNumber)}
+        onPointerCancel={e=>commitVolume(e.currentTarget.valueAsNumber)}
+        onBlur={e=>commitVolume(e.currentTarget.valueAsNumber)}
+        onLostPointerCapture={e=>commitVolume(e.currentTarget.valueAsNumber)}
+        onKeyUp={e=>commitVolume(e.currentTarget.valueAsNumber)}/>
       <span>{level}%</span>
     </label>
   </div>;

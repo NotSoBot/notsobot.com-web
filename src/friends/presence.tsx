@@ -1,5 +1,5 @@
 // Shared from notsospace.com-web/src/friends via scripts/sync-friends.mjs.
-import {useState, type ReactNode} from 'react';
+import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {Check, ChevronDown, X} from 'lucide-react';
 import type {Person, Snapshot, Social} from './Friends';
 import {notificationCopy} from './notifications';
@@ -99,6 +99,9 @@ export function PresencePicker({s,data,children}:{s:Social;data:Snapshot;childre
   const [busy,setBusy]=useState(false);
   const [draft,setDraft]=useState<string>();
   const [error,setError]=useState(false);
+  const busyRef=useRef(false);
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
   const t=copy(s.language);
   const {visible,dnd,manual_idle,custom_status=''}=data.settings;
   const selected:Status=!visible?'invisible':dnd?'dnd':manual_idle?'idle':'online';
@@ -107,24 +110,25 @@ export function PresencePicker({s,data,children}:{s:Social;data:Snapshot;childre
   const hints={online:t.onlineHint,idle:t.idleHint,dnd:t.dndHint,invisible:t.invisibleHint};
   const value=draft??custom_status;
   async function save(fields:{status:Status}|{custom_status:string}) {
-    if (busy) return;
+    if (busyRef.current) return;
+    busyRef.current=true;
     setBusy(true);
     setError(false);
     try {
       await s.act('settings',fields);
-      if ('custom_status' in fields) setDraft(undefined);
-    } catch {setError(true);}
-    finally {setBusy(false);}
+      if (mounted.current && 'custom_status' in fields) setDraft(undefined);
+    } catch {if(mounted.current)setError(true);}
+    finally {busyRef.current=false;if(mounted.current)setBusy(false);}
   }
   return <>
-    <button type="button" className="nsf-presence" aria-expanded={open}
+    <button type="button" className="nsf-presence" data-state={open?'editing':auto?'auto-idle':selected} aria-expanded={open}
       onClick={()=>{setOpen(!open);setError(false);}}>
       <i className="nsf-dot" data-status={auto?'idle':selected} aria-hidden/>
       <strong>{open?t.my:current}</strong>
       <span dir="auto">{open?current:custom_status||t.edit}</span>
       <ChevronDown size={18} aria-hidden/>
     </button>
-    {open ? <div className="nsf-status-editor">
+    {open ? <div className="nsf-status-editor" data-state={busy?'busy':error?'error':selected}>
       <div className="nsf-status-options" role="group" aria-label={t.my}>
         {options.map(mode=><button type="button" key={mode} data-mode={mode} aria-pressed={mode===selected}
           disabled={busy} onClick={()=>{if (mode!==selected) void save({status:mode});}}>
