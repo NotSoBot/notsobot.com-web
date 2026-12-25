@@ -25,6 +25,7 @@ import {
   type PoolShotPref,
   type StarClusterBallRollPref,
 } from '@/lib/activityPrefs';
+import { useMountedRef } from '@/lib/uiMachine';
 import { cn } from '@/lib/utils';
 
 import { forgetPlayedGames } from './howTo';
@@ -927,6 +928,8 @@ function ProfileStatusSection({ status, labelId }: {status: ProfileStatus, label
   const { t } = useI18n();
   const snapshot = useSyncExternalStore(status.subscribe, status.snapshot, status.snapshot);
   const [ note, setNote ] = useState<ProfileStatusAsk | null>(null);
+  const mountedRef = useMountedRef();
+  const reqRef = useRef(0);
   const on = snapshot.choice === 'on';
   const noteKey = (note) ? ASK_NOTES[note] : undefined;
   const hint = (snapshot.granted)
@@ -940,12 +943,24 @@ function ProfileStatusSection({ status, labelId }: {status: ProfileStatus, label
         busy={snapshot.asking}
         disabled={snapshot.asking}
         onChange={(value) => {
+          const req = ++reqRef.current;
           setNote(null);
           if (!value) {
             status.turnOff();
             return;
           }
-          status.turnOn().then(setNote, () => setNote('failed'));
+          status.turnOn().then(
+            (result) => {
+              if (mountedRef.current && req === reqRef.current) {
+                setNote(result);
+              }
+            },
+            () => {
+              if (mountedRef.current && req === reqRef.current) {
+                setNote('failed');
+              }
+            },
+          );
         }}
         label={t('games.settings.profile_status')}
         description={hint}

@@ -96,29 +96,70 @@ function reading(item: Notice) {
 // One outstanding authenticated wait per site. The cursor belongs to the snapshot, never
 // advance it before a successful refetch. Timeouts and reconnects cannot skip a change.
 export function watchChanges(request: Request, cursor: string, refresh: () => void) {
-  const controller = new AbortController();
-  const {signal} = controller;
-  let timer: number, failures = 0;
+  let stopped = false;
+  let timer: number | undefined;
+  let controller: AbortController | undefined;
+  let failures = 0;
+  const paused = () => document.hidden || (typeof navigator !== 'undefined' && navigator.onLine === false);
+  const pause = () => {
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      timer = undefined;
+    }
+    controller?.abort();
+    controller = undefined;
+  };
+  const schedule = (delay: number) => {
+    if (stopped || paused() || timer !== undefined) return;
+    timer = window.setTimeout(() => {
+      timer = undefined;
+      void wait();
+    }, delay);
+  };
   async function wait() {
+    if (stopped || paused()) return;
+    const current = new AbortController();
+    controller = current;
+    const {signal} = current;
     try {
       const result = await request<{cursor:string}>(endpoint+'/updates?since='+encodeURIComponent(cursor),
         {signal, timeout:26000});
-      if (signal.aborted) return;
+      if (stopped || signal.aborted) return;
+      controller = undefined;
       if (typeof result?.cursor!=='string') throw Error('Missing social cursor');
       failures=0;
       if (cursor!==result.cursor) {
         refresh();
         return;
       }
-      timer=window.setTimeout(wait, 150);
+      schedule(150);
     } catch {
-      if (signal.aborted) return;
-      timer=window.setTimeout(wait, Math.min(15000,1000*2**failures++));
+      if (stopped || signal.aborted) return;
+      controller = undefined;
+      schedule(Math.min(15000,1000*2**failures++));
     }
   }
+  const sync = () => {
+    if (stopped) return;
+    if (paused()) {
+      pause();
+    } else if (!controller && timer === undefined) {
+      failures = 0;
+      schedule(150);
+    }
+  };
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('online', sync);
+  window.addEventListener('offline', sync);
   // Coalesce busy threads. Subscribe after the delay because the server checks for missed events.
-  timer=window.setTimeout(wait, 500);
-  return () => {window.clearTimeout(timer);controller.abort();};
+  schedule(500);
+  return () => {
+    stopped = true;
+    pause();
+    document.removeEventListener('visibilitychange', sync);
+    window.removeEventListener('online', sync);
+    window.removeEventListener('offline', sync);
+  };
 }
 
 export function useNotifications(request: Request, account: string | null | undefined, data?: Snapshot) {

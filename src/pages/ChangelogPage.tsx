@@ -1,7 +1,8 @@
-import { ArrowUpRight, Gamepad2 } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Link, NavigationType, useLocation, useNavigationType, useSearchParams } from 'react-router';
 
+import { CHANGELOG_SITES, ChangelogSites } from '@/components/ChangelogSites';
 import { FiltersButton } from '@/components/ui/FiltersButton';
 import { Markdown } from '@/components/ui/Markdown';
 import { PageHero } from '@/components/ui/PageHero';
@@ -11,10 +12,51 @@ import { Routes } from '@/config';
 import { CHANGELOG, type ChangeKind, type ChangelogDay } from '@/content/changelog';
 import { DEFAULT_LANGUAGE, languagePath, useI18n, type TranslationKey } from '@/i18n';
 import { cn, decodeHash, displayLocale } from '@/lib/utils';
-import { SiteIds, siteOrigin } from '@/sites';
+import { SiteIds, siteOrigin, type SiteId } from '@/sites';
 
 
 type KindFilter = ChangeKind | 'all';
+
+// Old bookmarks identify a day, not a product. Offer the other archives only
+// when someone follows one of those links, including dates with no Bot notes.
+const { FISH, GAMES, SPACE, STUDIO } = SiteIds;
+const MOVED: Readonly<Record<string, readonly SiteId[]>> = {
+  '2026-12-24': [STUDIO, FISH],
+  '2026-12-23': [STUDIO, FISH],
+  '2026-12-22': [STUDIO, FISH],
+  '2026-12-21': [FISH, GAMES],
+  '2026-12-20': [FISH, GAMES],
+  '2026-12-19': [FISH, SPACE, GAMES],
+  '2026-12-17': [FISH, SPACE, GAMES],
+  '2026-12-16': [FISH, GAMES],
+  '2026-12-15': [FISH, SPACE],
+  '2026-12-13': [GAMES],
+  '2026-12-12': [GAMES],
+  '2026-12-11': [FISH, SPACE, GAMES],
+  '2026-12-08': [STUDIO, GAMES],
+  '2026-12-07': [GAMES],
+  '2026-12-06': [STUDIO, GAMES],
+  '2026-12-02': [STUDIO],
+  '2026-11-29': [STUDIO],
+  '2026-11-28': [STUDIO],
+  '2026-11-27': [STUDIO],
+  '2026-11-26': [STUDIO],
+  '2026-11-25': [STUDIO],
+};
+
+function ArchiveLinks({ date }: {date: string}) {
+  const { language, t } = useI18n();
+  return (
+    <nav aria-label={t('changelog.switch_label')} className='flex flex-wrap items-center gap-x-5 text-sm'>
+      {MOVED[date].map((site) => (
+        <a key={site} href={siteOrigin(site) + languagePath(language, '/changelog') + '#' + date}
+          className='inline-flex min-h-11 items-center gap-1 text-brand-text hover:underline'>
+          {CHANGELOG_SITES[site].name}<ArrowUpRight aria-hidden className='size-3.5'/>
+        </a>
+      ))}
+    </nav>
+  );
+}
 
 const KIND_ORDER: Array<ChangeKind> = ['new', 'improved', 'fixed', 'removed'];
 
@@ -50,6 +92,9 @@ function kindFromParam(value: string | null): KindFilter {
 }
 
 function untilFromParam(value: string | null): string {
+  if (value && Object.hasOwn(MOVED, value)) {
+    return CHANGELOG.find((day) => day.date <= value)?.date ?? '';
+  }
   return (value && CHANGELOG.some((day) => day.date === value)) ? value : '';
 }
 
@@ -128,47 +173,27 @@ export function ChangelogPage() {
   const activeFilters = Number(filter !== 'all') + Number(!!until);
   const gamesChangelogUrl = `${siteOrigin(SiteIds.GAMES)}${languagePath(language, '/changelog')}`;
 
-  // `/changelog#2026-10-17` jumps to that day
+  // A fragment isn't sent to the worker. Read it after hydration.
+  const [linkedDay, setLinkedDay] = useState('');
   useEffect(() => {
-    const id = decodeHash(location.hash);
-    if (id) {
-      document.getElementById(id)?.scrollIntoView({block: 'start'});
-    }
+    setLinkedDay(decodeHash(location.hash));
   }, [location.hash]);
+  const moved = Object.hasOwn(MOVED, linkedDay);
+  useEffect(() => {
+    if (linkedDay) document.getElementById(linkedDay)?.scrollIntoView({block: 'start'});
+  }, [linkedDay]);
 
   return (
     <>
       <PageHero
         title={t('page.CHANGELOG')}
-        description={(
-          <>
-            {t('changelog.description')}
-            {(language === DEFAULT_LANGUAGE) ? null : <> {t('changelog.english_only')}</>}
-          </>
-        )}
-        descriptionClassName='mb-3 sm:mb-6'
-        aside={(
-          <nav
-            aria-label={t('changelog.switch_label')}
-            className='mb-5 inline-flex shrink-0 items-center gap-1 self-start rounded-lg border border-line bg-deep p-1 sm:mb-6 sm:self-end'
-          >
-            <span
-              aria-current='page'
-              className='inline-flex items-center gap-1.5 rounded-md bg-surface-3 px-3 py-1.5 text-sm font-medium whitespace-nowrap text-white shadow-sm'
-            >
-              NotSoBot
-            </span>
-            <a
-              href={gamesChangelogUrl}
-              className='inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:bg-surface-2 hover:text-white'
-            >
-              <Gamepad2 aria-hidden className='size-3.5 text-brand-text'/>
-              <span>NotSoGames</span>
-              <ArrowUpRight aria-hidden className='size-3.5'/>
-            </a>
-          </nav>
-        )}
+        aside={<ChangelogSites current={SiteIds.NOTSOBOT}/>}
+        className='[&_.container-page>div:first-child]:flex-row [&_.container-page>div:first-child]:items-center [&_h1]:mb-0 max-[359px]:[&_h1]:text-2xl'
       >
+        <p className='mt-2 mb-5 max-w-prose text-muted sm:mb-6'>
+          {t('changelog.description')}
+          {(language === DEFAULT_LANGUAGE) ? null : <> {t('changelog.english_only')}</>}
+        </p>
         <div className='flex max-w-2xl gap-2'>
           <SearchInput
             className='min-w-0 flex-1'
@@ -205,8 +230,14 @@ export function ChangelogPage() {
       </PageHero>
 
       <div className='container-page py-10'>
+        {moved && !days.some((day) => day.date === linkedDay) && (
+          <aside id={linkedDay} className='card mb-8 scroll-mt-24 px-5 py-4'>
+            <h2 className='text-lg font-semibold text-white'>{t('changelog.archive', {date: formats.fullDay.format(parseDay(linkedDay))})}</h2>
+            <ArchiveLinks date={linkedDay}/>
+          </aside>
+        )}
         <ol className='space-y-10'>
-          {days.map((day) => <DayEntry key={day.date} day={day} formats={formats}/>)}
+          {days.map((day) => <DayEntry key={day.date} day={day} formats={formats} moved={moved && day.date === linkedDay}/>)}
         </ol>
 
         {(!days.length) ? (
@@ -238,7 +269,7 @@ export function ChangelogPage() {
 
 // One day's changes. `days` is rebuilt for every search and filter, but most days come out of it with the same changes
 // they had, and those skip rendering (and parsing their Markdown again): the comparison goes by what the day shows
-const DayEntry = memo(function DayEntry({ day, formats }: {day: ChangelogDay, formats: ReturnType<typeof dayFormats>}) {
+const DayEntry = memo(function DayEntry({ day, formats, moved }: {day: ChangelogDay, formats: ReturnType<typeof dayFormats>, moved: boolean}) {
   const { t, plural } = useI18n();
   const date = parseDay(day.date);
   const counts = KIND_ORDER.map((kind) => ({
@@ -258,6 +289,7 @@ const DayEntry = memo(function DayEntry({ day, formats }: {day: ChangelogDay, fo
       <article className='rounded-xl border border-line-strong/80 bg-surface p-5 sm:p-6'>
         <header className='mb-5 border-b border-line pb-4'>
           <h2 className='text-xl leading-snug font-semibold text-white'>{day.title}</h2>
+          {moved && <ArchiveLinks date={day.date}/>}
           <div className='mt-2.5 flex flex-wrap items-center gap-2'>
             {counts.map(({ kind, count }) => (
               <span
@@ -284,6 +316,7 @@ const DayEntry = memo(function DayEntry({ day, formats }: {day: ChangelogDay, fo
   );
 }, (previous, next) => {
   return previous.formats === next.formats
+    && previous.moved === next.moved
     && previous.day.date === next.day.date
     && previous.day.title === next.day.title
     && previous.day.items.length === next.day.items.length

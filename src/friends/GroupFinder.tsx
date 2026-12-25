@@ -52,11 +52,36 @@ export function GroupFinder({s,close}:{s:Social;close:()=>void}) {
         }).catch(()=>{if(!signal.aborted){fail({kind:'load',message:loadErrorRef.current});}});
       }
     }
+    let timer: number | undefined;
+    const stopTimer = () => {
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    };
+    const startTimer = () => {
+      stopTimer();
+      if (document.hidden) return;
+      timer = window.setInterval(() => {
+        if (!document.hidden) {
+          tick(Date.now());
+          load();
+        }
+      }, 15000);
+    };
+    const onVis = () => {
+      if (document.hidden) {
+        stopTimer();
+      } else {
+        tick(Date.now());
+        load();
+        startTimer();
+      }
+    };
     load();
-    function visible(){if(!document.hidden){tick(Date.now());load();}}
-    const timer=window.setInterval(visible,15000);
-    document.addEventListener('visibilitychange',visible);
-    return ()=>{controller?.abort();window.clearInterval(timer);document.removeEventListener('visibilitychange',visible);};
+    startTimer();
+    document.addEventListener('visibilitychange', onVis);
+    return ()=>{controller?.abort();stopTimer();document.removeEventListener('visibilitychange', onVis);};
   },[request,mock,app,attempt,s.data?.cursor]);
   const mine=data?.mine&&data.mine.until>now?data.mine:null;
   const current=data?.current;

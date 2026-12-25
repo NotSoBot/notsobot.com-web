@@ -193,10 +193,16 @@ export function beginSignIn(site: HandoffSite, language: Language, options: Sign
   else window.location.assign(url.href);
 }
 
+let closedPopupState: string | null = null;
+
 export function closeSignInPopup(state: string): boolean {
+  if (state && closedPopupState === state) {
+    return true;
+  }
   try {
     if (window.sessionStorage.getItem(POPUP_KEY) !== state) return false;
     window.sessionStorage.removeItem(POPUP_KEY);
+    closedPopupState = state;
     window.close();
     return true;
   } catch {

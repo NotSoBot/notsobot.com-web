@@ -67,21 +67,42 @@ export function trackPresence(send:(inactiveSeconds:number)=>void, refresh:()=>v
     if (wake) send(0);
   };
   const focus=()=>{last=Date.now();pulse();};
+  // Align the last heartbeat with the idle boundary, without resetting a timer on every pointer move.
+  let timer: number | undefined;
+  const stopTimer = () => {
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      timer = undefined;
+    }
+  };
+  const schedule = () => {
+    stopTimer();
+    if (document.hidden) return;
+    const remaining = last + IDLE_SECONDS * 1000 - Date.now();
+    const delay = remaining > 0 ? Math.min(20_000, remaining + 1000) : 20_000;
+    timer = window.setTimeout(() => {
+      timer = undefined;
+      if (!document.hidden) {
+        pulse();
+        refresh();
+        schedule();
+      }
+    }, delay);
+  };
   const recover=()=>{
-    if (!document.hidden) {pulse();refresh();}
+    if (document.hidden) {
+      stopTimer();
+      return;
+    }
+    pulse();
+    refresh();
+    schedule();
   };
   const events=['pointerdown','pointermove','keydown','wheel','touchstart'];
   for (const event of events) document.addEventListener(event,input,{capture:true,passive:true});
   window.addEventListener('focus',focus);
   document.addEventListener('visibilitychange',recover);
   window.addEventListener('online',recover);
-  // Align the last heartbeat with the idle boundary, without resetting a timer on every pointer move.
-  let timer:number;
-  const schedule=()=>{
-    const remaining=last+IDLE_SECONDS*1000-Date.now();
-    const delay=remaining>0 ? Math.min(20_000,remaining+1000) : 20_000;
-    timer=window.setTimeout(()=>{recover();schedule();},delay);
-  };
   pulse();
   refresh();
   schedule();
@@ -90,7 +111,7 @@ export function trackPresence(send:(inactiveSeconds:number)=>void, refresh:()=>v
     window.removeEventListener('focus',focus);
     document.removeEventListener('visibilitychange',recover);
     window.removeEventListener('online',recover);
-    window.clearTimeout(timer);
+    stopTimer();
   };
 }
 
@@ -122,7 +143,13 @@ export function PresencePicker({s,data,children}:{s:Social;data:Snapshot;childre
   }
   return <>
     <button type="button" className="nsf-presence" data-state={open?'editing':auto?'auto-idle':selected} aria-expanded={open}
-      onClick={()=>{setOpen(!open);setError(false);}}>
+      onClick={()=>{
+        setOpen(was=>{
+          if (was) setDraft(undefined);
+          return !was;
+        });
+        setError(false);
+      }}>
       <i className="nsf-dot" data-status={auto?'idle':selected} aria-hidden/>
       <strong>{open?t.my:current}</strong>
       <span dir="auto">{open?current:custom_status||t.edit}</span>

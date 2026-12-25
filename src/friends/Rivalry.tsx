@@ -24,8 +24,9 @@ export function Rivalry({s,person,close}:{s:Social;person:Person;close:()=>void}
   const [busy,wait]=useState(false);
   const [error,fail]=useState('');
   const busyRef=useRef(false);
+  const playSeqRef=useRef(0);
   const mounted=useRef(false);
-  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;playSeqRef.current++;};},[]);
   useEffect(()=>{
     const controller=new AbortController(), {signal}=controller;
     save({status:'loading'});
@@ -41,26 +42,30 @@ export function Rivalry({s,person,close}:{s:Social;person:Person;close:()=>void}
   const name=person.nickname||person.name;
   async function challenge() {
     if(busyRef.current||!latest)return;
+    const seq=++playSeqRef.current;
     busyRef.current=true;
     wait(true);fail('');
     try {
       const {thread}=await s.chat.update({action:'direct',id:person.id});
       if(!thread)throw Error('No conversation');
       const view=await s.chat.history(thread);
-      if(!mounted.current)return;
+      if(!mounted.current||playSeqRef.current!==seq)return;
       setPlay({view,panel:{game:latest.game}});
       s.refresh();
-    }catch{if(mounted.current)fail(t.failed);}
+    }catch{if(mounted.current&&playSeqRef.current===seq)fail(t.failed);}
     finally{busyRef.current=false;if(mounted.current)wait(false);}
   }
   async function changed(id?:string){
     if(!play)return;
+    const seq=++playSeqRef.current;
+    const threadId=play.view.id;
     s.refresh();
     if(!id){setPlay(undefined);return;}
+    setPlay(active=>active&&{...active,panel:{message:id}});
     try {
-      const view=await s.chat.history(play.view.id);
-      if(mounted.current)setPlay(active=>active&&{view,panel:{message:id}});
-    }catch{if(mounted.current){setPlay(undefined);fail(t.failed);}}
+      const view=await s.chat.history(threadId);
+      if(mounted.current&&playSeqRef.current===seq)setPlay(active=>active&&{view,panel:{message:id}});
+    }catch{if(mounted.current&&playSeqRef.current===seq){setPlay(undefined);fail(t.failed);}}
   }
   const tools=latest&&<div className="nsf-rivalry-tools">
     <div><Swords size={18}/><strong>{name}</strong></div>
@@ -102,7 +107,7 @@ export function Rivalry({s,person,close}:{s:Social;person:Person;close:()=>void}
           <b data-outcome={row.outcome}>{copy[row.outcome]}</b>
         </div>)}
       </div>
-      {play&&<PlayTogether s={s} name={name} {...play} changed={changed} close={()=>setPlay(undefined)}/>}
+      {play&&<PlayTogether s={s} name={name} {...play} changed={changed} close={()=>{playSeqRef.current++;setPlay(undefined);}}/>}
     </>}
   </SocialPanel>;
 }

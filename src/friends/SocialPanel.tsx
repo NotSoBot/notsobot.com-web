@@ -48,7 +48,7 @@ export function RecentOptions({s,person,hide,close}:{s:Social;person:Identity;hi
     } catch {if(mounted.current)fail(copy.failed);}
     finally {busyRef.current=false;if(mounted.current)setBusy(false);}
   }
-  return <SocialPanel s={s} close={close} title={person.name} compact error={error} state={busy?'busy':error?'error':page}
+  return <SocialPanel s={s} close={()=>{if(!busyRef.current)close();}} title={person.name} compact error={error} state={busy?'busy':error?'error':page}
     footer={page!=='options'&&<>
       <button type="button" autoFocus className="nsf-action" disabled={busy} onClick={()=>{fail('');setPage('options');}}>{s.t.cancel}</button>
       <button type="button" className={page==='report'?'nsf-action primary':'nsf-action danger'} disabled={busy||(page==='report'&&reason==='other'&&!details.trim())}

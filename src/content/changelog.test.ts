@@ -31,15 +31,17 @@ describe('CHANGELOG', () => {
 });
 
 describe('SSR /changelog', () => {
-  it('renders /changelog and /es/changelog with companion links to notsogames.com', async () => {
-    const en = await renderApp(new Request('https://notsobot.com/changelog'), Languages.ENGLISH, '');
-    expect(en).not.toBeNull();
-    expect(en!.html).toContain('id="2026-12-03"');
-    expect(en!.html).toContain('href="https://notsogames.com/changelog"');
-
-    const es = await renderApp(new Request('https://notsobot.com/es/changelog'), Languages.SPANISH, '/es');
-    expect(es).not.toBeNull();
-    expect(es!.html).toContain('id="2026-12-03"');
-    expect(es!.html).toContain('href="https://notsogames.com/es/changelog"');
+  it.each(Object.values(Languages))('links to every product in %s and keeps Bot command history', async language => {
+    const prefix = language === Languages.ENGLISH ? '' : '/' + language;
+    const page = await renderApp(new Request(`https://notsobot.com${prefix}/changelog`), language, prefix);
+    expect(page).not.toBeNull();
+    expect(page!.html).toContain('id="2026-12-03"');
+    expect(page!.html).toContain('.audio phaser');
+    expect(page!.html).not.toContain('East Lantern Reef');
+    expect(page!.html).not.toContain('Pinch to zoom');
+    expect(page!.html).not.toContain('Link or unlink Discord and Telegram');
+    for (const site of ['games', 'studio', 'fish', 'space']) {
+      expect(page!.html).toContain(`href="https://notso${site}.com${prefix}/changelog"`);
+    }
   });
 });

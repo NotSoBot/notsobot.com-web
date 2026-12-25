@@ -216,7 +216,7 @@ export function SocialDialog({close, titleId, className='', children}: {
     const opener=document.activeElement;
     dialog.showModal();
     const stop=(event:KeyboardEvent)=>{
-      if(event.key==='Escape') {event.preventDefault();closeRef.current();}
+      if(event.key==='Escape' && !event.defaultPrevented) {event.preventDefault();closeRef.current();}
       event.stopPropagation();
     };
     dialog.addEventListener('keydown',stop);
@@ -236,6 +236,7 @@ export function SocialDialog({close, titleId, className='', children}: {
 const tabs=['all','online','requests','invites'] as const;
 type Tab=typeof tabs[number];
 type Panel='add'|'settings'|'list';
+type FriendsSubView='list'|'recent'|'finder'|'add'|'settings';
 export type AskAction='ask'|'accept_ask'|'decline_ask'|'cancel_ask';
 export function JoinRequestButtons({person:p,t,busy,run}: {
   person:Person;t:Labels;busy:boolean;run:(action:AskAction)=>void;
@@ -367,10 +368,11 @@ export function FriendsView({close,messages=false,thread,initialGroups=false,ini
   const copy = chatCopy(s.language);
   const unread = notifications(data?.chats);
   const [tab,setTab]=useState<Tab>(initialTab);
-  const [finder,setFinder]=useState(initialGroups);
-  const [recent,setRecent]=useState(false);
+  const [subView,setSubView]=useState<FriendsSubView>(initialGroups?'finder':'list');
+  const finder=subView==='finder';
+  const recent=subView==='recent';
+  const panel:Panel=(subView==='add'||subView==='settings')?subView:'list';
   const search=recent?t.searchPlayers:t.search;
-  const [panel,setPanel]=useState<Panel>('list');
   const [query,setQuery]=useState('');
   const [identifier,setIdentifier]=useState('');
   const [feedback,say]=useState('');
@@ -394,8 +396,8 @@ export function FriendsView({close,messages=false,thread,initialGroups=false,ini
     const timer=window.setTimeout(()=>say(''),4000);
     return ()=>window.clearTimeout(timer);
   },[feedback]);
-  function show(next:Panel, nextTab=tab) {
-    setRecent(false);setFinder(false);setTab(nextTab);setPanel(next);setQuery('');setRemoving('');say('');setLaunch(undefined);
+  function show(next:FriendsSubView, nextTab=tab) {
+    setTab(nextTab);setSubView(next);setQuery('');setRemoving('');say('');setLaunch(undefined);
     if(list.current)list.current.scrollTop=0;
   }
   async function send(action:string,fields:Record<string,unknown>,person?:Person) {
@@ -536,7 +538,7 @@ export function FriendsView({close,messages=false,thread,initialGroups=false,ini
   }
   if (conversation && data) return <Messages s={s} data={data} peer={conversation.peer} thread={thread} close={close}
     back={()=>messages&&close?close():setConversation(undefined)}/>;
-  const viewState=s.failed?'error':!data?'loading':launch?'launch':finder?'finder':recent?'recent':panel;
+  const viewState=s.failed?'error':!data?'loading':launch?'launch':subView;
   return <ProfileProvider s={s} message={peer=>setConversation({peer})}>
   <section className="nsf" data-app={s.app} data-panel={panel} data-state={viewState} data-modal={!!close}>
     <header><h2 id={close ? 'nsf-title' : undefined}>{t.title}</h2>
@@ -571,13 +573,13 @@ export function FriendsView({close,messages=false,thread,initialGroups=false,ini
               <label className="nsf-search"><Search size={17}/><input type="search" placeholder={search} aria-label={search}
                 value={query} onChange={event=>setQuery(event.target.value)}/></label>
               <button type="button" className="nsf-action" aria-label={t.recentPlayers} aria-pressed={recent}
-                onClick={()=>{show('list');setRecent(!recent);}}><History size={17}/>{t.recent}</button>
-              <button type="button" className="nsf-action nsf-groups-open" onClick={()=>setFinder(true)}>
+                onClick={()=>show(recent?'list':'recent')}><History size={17}/>{t.recent}</button>
+              <button type="button" className="nsf-action nsf-groups-open" onClick={()=>show('finder')}>
                 <UsersRound size={17}/>{socialCopy(s.language).find}
                 {!!data.groups?.length&&<b className="nsf-badge">{data.groups.length}</b>}
               </button>
             </div>
-            {finder&&<GroupFinder s={s} close={()=>setFinder(false)}/>}
+            {finder&&<GroupFinder s={s} close={()=>setSubView('list')}/>}
             {recent?<RecentPlayers key={data.me} s={s} query={query}/>:
               rows.length?<ul>{rows.map(renderRow)}</ul>:<div className="nsf-empty"><UsersRound size={36}/>{query?t.none:empty[tab]}</div>}
           </PresencePicker>

@@ -63,7 +63,7 @@ export function guidesQuery(language: Language) {
     queryKey: ['guides', language],
     queryFn: () => loadGuides(language),
     initialData: () => loadedGuides(language),
-    staleTime: Infinity,
+    staleTime: () => loaded.has(language) ? Infinity : 0,
     gcTime: Infinity,
     retry: 1,
   });

@@ -4,7 +4,7 @@
 // from `sdk.customId`), the bot's post in the channel (its Join launches with surface `invite` and `invite_code`), or a
 // direct socket invite (`INVITE_SEND` -> `INVITE_RECEIVED` on `activity:user:<id>`)
 import { pathId, type EditorApiError, type EditorRequest } from './api';
-import type { RoomEvent, RoomMember } from './room';
+import type { RoomEvent, RoomMember, RoomStatus } from './room';
 
 
 // `linux`: someone's shared Linux (notsogames.com-web src/activity-games/linux), made by its host only, its `room_id`
@@ -126,6 +126,7 @@ export interface DirectInviteSocketRoom {
   readonly you: string | null,
   readonly members: ReadonlyArray<RoomMember>,
   subscribe: (listener: (event: RoomEvent) => void) => () => void,
+  onStatus?: (listener: (status: RoomStatus) => void) => () => void,
   sendMessage: (message: Record<string, unknown>) => boolean,
 }
 
@@ -180,10 +181,16 @@ export function createRoomDirectInviter(
     send: (targetUserId: string) => new Promise<void>((resolve, reject) => {
       const opId = `din${Date.now().toString(36)}${(++directOpSeq).toString(36)}`;
       let settled = false;
+      let unsubscribeStatus = () => {};
+      const cleanup = () => {
+        globalThis.clearTimeout(timer);
+        unsubscribe();
+        unsubscribeStatus();
+      };
       const timer = globalThis.setTimeout(() => {
         if (!settled) {
           settled = true;
-          unsubscribe();
+          cleanup();
           reject(new DirectInviteError(''));
         }
       }, 10_000);
@@ -193,16 +200,21 @@ export function createRoomDirectInviter(
         }
         if (event.t === 'invite_sent' && event.op_id === opId) {
           settled = true;
-          globalThis.clearTimeout(timer);
-          unsubscribe();
+          cleanup();
           resolve();
         } else if (event.t === 'error' && event.op_id === opId) {
           settled = true;
-          globalThis.clearTimeout(timer);
-          unsubscribe();
+          cleanup();
           reject(new DirectInviteError(event.message || '', event.code ?? null));
         }
       });
+      unsubscribeStatus = room.onStatus?.((status) => {
+        if (!settled && status !== 'open') {
+          settled = true;
+          cleanup();
+          reject(new DirectInviteError(''));
+        }
+      }) ?? (() => {});
       const sent = room.sendMessage({
         op: 'invite_send',
         op_id: opId,
@@ -212,8 +224,7 @@ export function createRoomDirectInviter(
       });
       if (!sent && !settled) {
         settled = true;
-        globalThis.clearTimeout(timer);
-        unsubscribe();
+        cleanup();
         reject(new DirectInviteError(''));
       }
     }),

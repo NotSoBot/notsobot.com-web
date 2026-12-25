@@ -141,14 +141,14 @@ function Profile({s,person:p,message,close}:Props) {
   const more=()=>{
     setFavorite(!!p.favorite);setNotify(!!p.notify);setNickname(p.nickname??'');go('options');
   };
-  return <SocialDialog close={close} titleId={titleId} className="nsf-profile-dialog">
+  return <SocialDialog close={()=>{if(!busyRef.current)close();}} titleId={titleId} className="nsf-profile-dialog">
     <section className="nsf nsf-profile" data-modal="true" data-app={s.app} data-state={busy?'busy':error?'error':rivalry?'rivalry':page}>
       <div className="nsf-profile-bar">
-        <button className="nsf-icon" type="button" aria-label={isCard?t.more:t.back} onClick={isCard?more:back}>
+        <button className="nsf-icon" type="button" disabled={busy} aria-label={isCard?t.more:t.back} onClick={isCard?more:back}>
           {isCard?<MoreHorizontal size={21}/>:<ArrowLeft size={20}/>}
         </button>
         <h2 id={titleId}>{heading}</h2>
-        <button className="nsf-icon" type="button" aria-label={t.close} onClick={close}><X size={20}/></button>
+        <button className="nsf-icon" type="button" disabled={busy} aria-label={t.close} onClick={close}><X size={20}/></button>
       </div>
       <div className="nsf-identity">
         <Avatar person={{...p,online:!!p.online}}/>
@@ -231,11 +231,11 @@ function Profile({s,person:p,message,close}:Props) {
       {page==='join'&&launch?.url&&<div className="nsf-profile-foot">
         <ShareLink s={s} url={launch.url}>{t.open}<ArrowUpRight size={18}/></ShareLink></div>}
       {page==='options'&&<div className="nsf-profile-foot">
-        <button type="button" className="nsf-action" onClick={back}>{t.cancel}</button>
+        <button type="button" className="nsf-action" disabled={busy} onClick={back}>{t.cancel}</button>
         <button type="button" className="nsf-action primary" disabled={busy} onClick={()=>void run('preferences')}>{copy.save}</button>
       </div>}
       {confirming&&<div className="nsf-profile-foot">
-        <button autoFocus type="button" className="nsf-action" onClick={back}>{t.cancel}</button>
+        <button autoFocus type="button" className="nsf-action" disabled={busy} onClick={back}>{t.cancel}</button>
         <button type="button" className={'nsf-action '+(isReport?'primary':'danger')} data-action={page}
           disabled={busy||(isReport&&reason==='other'&&!note.trim())} onClick={()=>void run(page)}>
           {isReport?copy.submit:page==='block'?chat.block:t.remove}</button>

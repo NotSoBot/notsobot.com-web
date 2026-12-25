@@ -17,6 +17,7 @@ export const Changelog = {
   'changelog.day_changes_one': '{count} change',
   'changelog.day_changes_other': '{count} changes',
   'changelog.switch_label': 'Changelog site',
+  'changelog.archive': 'Updates for {date} moved to these sites',
   'changelog.other_site_cta': 'NotSoGames changelog',
   'changelog.empty_title': 'No changes match these filters.',
   'changelog.empty_description': 'Try other words, another type or a later date.',

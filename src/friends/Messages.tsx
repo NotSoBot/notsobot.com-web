@@ -174,7 +174,8 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
   target?:Person; row?:Thread; back:()=>void; drafts:Map<string,Draft>;
 }) {
   const t = chatCopy(s.language);
-  const [thread, setThread] = useState(row?.id);
+  const selectedThreadId = selection && selection !== 'new' && 'thread' in selection ? selection.thread : undefined;
+  const [thread, setThread] = useState(row?.id ?? selectedThreadId);
   const [view, setView] = useState<History>();
   const [panel,setPanel]=useState<PlayPanel>();
   const play=playText(s.language);
@@ -210,7 +211,7 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
   const epochRef = useRef(0);
   const [revision, reload] = useState(0);
   const name = target?.name??row?.title??t.inbox;
-  const forbidden = !target&&!row;
+  const forbidden = !target&&!row&&!selectedThreadId;
   const refresh = s.refresh;
 
   useEffect(()=>{
@@ -293,16 +294,38 @@ function Conversation({s, data, close, selection, target, row, back, drafts}: Co
         if (!cancelled && isFreshEpoch(epochRef.current, reqEpoch, live.current)) setFailed(true);
       } finally {loading=false;}
     }
-    void load();
-    const timer=window.setInterval(load, data.cursor ? 20_000 : 2500);
-    document.addEventListener('visibilitychange',load);
-    window.addEventListener('focus',load);
+    let timer: number | undefined;
+    const stopTimer = () => {
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    };
+    const startTimer = () => {
+      stopTimer();
+      if (document.hidden) return;
+      timer = window.setInterval(load, data.cursor ? 20_000 : 2500);
+    };
+    const onVis = () => {
+      if (document.hidden) {
+        stopTimer();
+      } else {
+        void load();
+        startTimer();
+      }
+    };
+    if (!document.hidden) {
+      void load();
+      startTimer();
+    }
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('focus', onVis);
     return ()=>{
       cancelled=true;
       if (epochRef.current === baseEpoch) epochRef.current++;
-      window.clearInterval(timer);
-      document.removeEventListener('visibilitychange',load);
-      window.removeEventListener('focus',load);
+      stopTimer();
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('focus', onVis);
     };
   },[thread, s.chat, data.cursor, revision, forbidden, read, drafts]);
 

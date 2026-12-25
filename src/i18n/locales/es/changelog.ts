@@ -19,6 +19,7 @@ export const Changelog: Record<keyof typeof English, string> = {
   'changelog.day_changes_one': '{count} cambio',
   'changelog.day_changes_other': '{count} cambios',
   'changelog.switch_label': 'Sitio de novedades',
+  'changelog.archive': 'Las novedades del {date} están en estos sitios',
   'changelog.other_site_cta': 'Novedades de NotSoGames',
   'changelog.empty_title': 'Ningún cambio coincide con estos filtros.',
   'changelog.empty_description': 'Prueba otras palabras, otro tipo o una fecha posterior.',
