@@ -8,12 +8,12 @@
 // Each language is a whole book (en.ts, es.ts, pt.ts), so a guide or section missing in one is a type error.
 
 
-export const GUIDE_SLUGS = ['speed', 'slap-stack', 'gate-rush', 'stump', 'snap-ring', 'briscola', 'sueca', 'tute', 'twenty-nine', 'tarneeb', 'belote', 'skat', 'trix', 'roundnet', 'sudoku', 'air-hockey', 'four-square', 'tetherball', 'die-toss', 'hanafuda', 'bridge', 'go', 'backgammon', 'flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'lawn-darts', 'bocce', 'kubb', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'press-run', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'cinch', 'peg-solitaire', 'patience', 'president', 'big-two', 'tien-len', 'dou-dizhu', 'whist', 'truco', 'rummy', 'chinchon', 'canasta', 'buraco', 'spades', 'hearts', 'euchre', 'chinese-checkers', 'chinese-chess', 'four-field-kono', 'sungka', 'go-fish', 'cheat', 'palace', 'scopa', 'spoons', 'cribbage', 'war', 'old-maid', 'pai-gow', 'teen-patti', 'baccarat', 'andar-bahar', 'letter-heap', 'crossings', 'game-points', 'retro', 'linux', 'media-editor'] as const;
+export const GUIDE_SLUGS = ['speed', 'slap-stack', 'gate-rush', 'stump', 'snap-ring', 'tippy-tower', 'briscola', 'sueca', 'tute', 'twenty-nine', 'tarneeb', 'belote', 'skat', 'trix', 'roundnet', 'sudoku', 'air-hockey', 'four-square', 'tetherball', 'die-toss', 'hanafuda', 'bridge', 'go', 'backgammon', 'flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'lawn-darts', 'bocce', 'kubb', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'press-run', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'lantern-siege', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'cinch', 'peg-solitaire', 'patience', 'president', 'big-two', 'tien-len', 'dou-dizhu', 'whist', 'truco', 'rummy', 'chinchon', 'canasta', 'buraco', 'spades', 'hearts', 'euchre', 'chinese-checkers', 'chinese-chess', 'four-field-kono', 'sungka', 'go-fish', 'cheat', 'palace', 'scopa', 'spoons', 'cribbage', 'war', 'old-maid', 'pai-gow', 'teen-patti', 'baccarat', 'andar-bahar', 'letter-heap', 'crossings', 'game-points', 'retro', 'linux', 'media-editor'] as const;
 export type GuideSlug = typeof GUIDE_SLUGS[number];
 
 // where each guide's page is (notsogames-plan.md, domain-split-plan.md): the games' on notsogames.com, the media
 // editor's on notsostudio.com. Both sites put a guide at `/guides/<slug>`, notsobot.com's guides index links out to them
-export const GAME_GUIDE_SLUGS = ['speed', 'slap-stack', 'gate-rush', 'stump', 'snap-ring', 'briscola', 'sueca', 'tute', 'twenty-nine', 'tarneeb', 'belote', 'skat', 'trix', 'roundnet', 'sudoku', 'air-hockey', 'four-square', 'tetherball', 'die-toss', 'hanafuda', 'bridge', 'go', 'backgammon', 'flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'lawn-darts', 'bocce', 'kubb', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'press-run', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'cinch', 'peg-solitaire', 'patience', 'president', 'big-two', 'tien-len', 'dou-dizhu', 'whist', 'truco', 'rummy', 'chinchon', 'canasta', 'buraco', 'spades', 'hearts', 'euchre', 'chinese-checkers', 'chinese-chess', 'four-field-kono', 'sungka', 'go-fish', 'cheat', 'palace', 'scopa', 'spoons', 'cribbage', 'war', 'old-maid', 'pai-gow', 'teen-patti', 'baccarat', 'andar-bahar', 'letter-heap', 'crossings', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
+export const GAME_GUIDE_SLUGS = ['speed', 'slap-stack', 'gate-rush', 'stump', 'snap-ring', 'tippy-tower', 'briscola', 'sueca', 'tute', 'twenty-nine', 'tarneeb', 'belote', 'skat', 'trix', 'roundnet', 'sudoku', 'air-hockey', 'four-square', 'tetherball', 'die-toss', 'hanafuda', 'bridge', 'go', 'backgammon', 'flag-guesser', 'letter-trail', 'drop-four', 'mancala', 'spill', 'durak', 'crazy-eights', 'dominoes', 'okey', 'clear-ground', 'checkers', 'chess', 'cup-toss', 'dots-and-boxes', 'sea-battle', 'darts', 'star-cluster-ball', 'bowling', 'cornhole', 'lawn-darts', 'bocce', 'kubb', 'bingo', 'pool', 'poker', 'blackjack', 'archery', 'backwater', 'mahjong', 'riichi', 'rummage', 'word-duel', 'press-run', 'hangman', 'lentil-sort', 'scratch-offs', 'squish-stack', 'dice-box', 'hold-the-line', 'loose-ends', 'lantern-siege', 'zen-fabric-lab', 'twin-stacks', 'tower-of-power', 'pull-through', 'head-count', 'pond-patrol', 'tide-clash', 'realm-table', 'tic-tac-toe', 'reversi', 'martial-grid', 'wall-maze', 'chute-sort', 'cinch', 'peg-solitaire', 'patience', 'president', 'big-two', 'tien-len', 'dou-dizhu', 'whist', 'truco', 'rummy', 'chinchon', 'canasta', 'buraco', 'spades', 'hearts', 'euchre', 'chinese-checkers', 'chinese-chess', 'four-field-kono', 'sungka', 'go-fish', 'cheat', 'palace', 'scopa', 'spoons', 'cribbage', 'war', 'old-maid', 'pai-gow', 'teen-patti', 'baccarat', 'andar-bahar', 'letter-heap', 'crossings', 'game-points', 'retro', 'linux'] as const satisfies ReadonlyArray<GuideSlug>;
 export type GameGuideSlug = typeof GAME_GUIDE_SLUGS[number];
 export const SITE_GUIDE_SLUGS = ['media-editor'] as const satisfies ReadonlyArray<GuideSlug>;
 export type SiteGuideSlug = typeof SITE_GUIDE_SLUGS[number];
@@ -42,6 +42,7 @@ export interface GuideSectionIds {
   'gate-rush': import('./wave2/schema').Wave2GuideSectionIds['gate-rush'],
   'stump': import('./wave2/schema').Wave2GuideSectionIds['stump'],
   'snap-ring': import('./wave2/schema').Wave2GuideSectionIds['snap-ring'],
+  'tippy-tower': import('./wave2/schema').Wave2GuideSectionIds['tippy-tower'],
   'briscola': import('./wave2/schema').Wave2GuideSectionIds['briscola'],
   'sueca': import('./wave2/schema').Wave2GuideSectionIds['sueca'],
   'tute': import('./wave2/schema').Wave2GuideSectionIds['tute'],
@@ -96,11 +97,12 @@ export interface GuideSectionIds {
   'hangman': 'starting' | 'modes' | 'guessing' | 'scoring' | 'controls' | 'solo' | 'settings' | 'rooms',
   'lentil-sort': 'starting' | 'controls' | 'modes' | 'solo' | 'rooms',
   'scratch-offs': 'starting' | 'tools' | 'cards' | 'modes' | 'rooms' | 'keys',
-  'squish-stack': 'starting' | 'controls' | 'scoring' | 'twists' | 'modes' | 'rooms',
+  'squish-stack': 'starting' | 'controls' | 'scoring' | 'twists' | 'powerups' | 'attacks' | 'modes' | 'rooms',
   'dice-box': 'starting' | 'modes' | 'shaker' | 'formulas' | 'rooms' | 'keys',
   'hold-the-line': 'starting' | 'slates' | 'drawing' | 'go' | 'bolts' | 'hearts' | 'dangers' | 'hazards' | 'stars' | 'progress' | 'keys',
   'loose-ends': 'starting' | 'threads' | 'crossing' | 'buttonholes' | 'keys' | 'stars' | 'hints' | 'boards' | 'daily' | 'progress',
-  'zen-fabric-lab': 'starting' | 'materials' | 'tools' | 'lab' | 'controls',
+  'lantern-siege': 'starting' | 'campaign' | 'duels' | 'controls',
+  'zen-fabric-lab': 'starting' | 'materials' | 'tools' | 'lab' | 'unveil' | 'weight' | 'together' | 'controls',
   'twin-stacks': 'starting' | 'free' | 'matching' | 'tiles' | 'helpers' | 'keys' | 'levels' | 'progress',
   'tower-of-power': 'starting' | 'stalks' | 'stops' | 'par' | 'helpers' | 'keys' | 'progress',
   'pull-through': 'starting' | 'pins' | 'elements' | 'sliders' | 'stars' | 'keys' | 'progress',
@@ -119,7 +121,7 @@ export interface GuideSectionIds {
   'tien-len': 'starting' | 'playing' | 'chops' | 'instant' | 'scoring' | 'helper' | 'keys' | 'settings' | 'rooms',
   'dou-dizhu': 'starting' | 'auction' | 'playing' | 'combos' | 'bombs' | 'scoring' | 'helper' | 'keys' | 'settings' | 'rooms',
   'whist': 'starting' | 'playing' | 'scoring' | 'winning' | 'keys' | 'settings' | 'rooms',
-  'truco': 'starting' | 'playing' | 'argentino' | 'envido' | 'paulista' | 'eleven' | 'keys' | 'settings' | 'solo' | 'rooms',
+  'truco': 'starting' | 'playing' | 'argentino' | 'pica-pica' | 'envido' | 'paulista' | 'eleven' | 'mineiro' | 'keys' | 'settings' | 'solo' | 'rooms',
   'rummy': 'starting' | 'melds' | 'gin' | 'five-hundred' | 'indian' | 'helper' | 'keys' | 'clock' | 'settings' | 'solo' | 'rooms',
   'chinchon': 'starting' | 'melds' | 'playing' | 'closing' | 'scoring' | 'chinchon' | 'jokers' | 'keys' | 'settings' | 'solo' | 'rooms',
   'canasta': 'starting' | 'melds' | 'first-meld' | 'pile' | 'threes' | 'going-out' | 'scoring' | 'keys' | 'settings' | 'solo' | 'rooms',
@@ -201,7 +203,7 @@ export interface GuideRuleSetIds {
   'checkers': 'american' | 'flying' | 'international',
   'pool': '8ball' | '9ball',
   'rummy': 'gin' | '500' | 'indian',
-  'truco': 'argentino' | 'paulista',
+  'truco': 'argentino' | 'paulista' | 'mineiro',
 }
 
 // what a game with rule sets adds to its guide: each set's lobby steps, instead of the `quick` rules the catalog picks

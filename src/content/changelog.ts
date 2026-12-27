@@ -28,6 +28,19 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2026-12-27',
+    title: 'Grumble, shader filters and Tippy Tower stats',
+    items: [
+      {kind: 'new', text: 'Turn a voice into a synth that follows its pitch with `.grumble` or `/media-av-pitch grumble`. Try `.grumble -list` for six presets. On Telegram, use `/audio grumble`.'},
+      {kind: 'new', text: 'Give photos, GIFs and videos one of nine looks with `/media-iv-shader` on Discord or `/shader` on Telegram. Try `.dither` for two colors, `.ribbedglass` for distortion or `.cmykdots` for a printed look.'},
+      {kind: 'new', text: 'Choose from 18 finishes with `.texture`. Try `.texture -style foil -blend softlight` for a subtle shine or `.texture -style vhs -animate` for rolling lines. On Telegram, add `-document` to keep the original file quality.'},
+      {kind: 'new', text: '**MediaScript:** Use `grumble` on audio or a video soundtrack. All nine shader filters work in scripts and pipes. The script name for `.texture` is `papertexture`.'},
+      {kind: 'new', text: 'Check your **Tippy Tower** pulls, tallest tower, collapses, wild blocks and fastest win with `/games points`.'},
+      {kind: 'improved', text: 'When you remove a solid background with `.color remove`, the bot cleans up leftover color around the edges on every video frame. Use `-nodefringe` to keep the original edge colors.'},
+      {kind: 'fixed', text: '`/games points` still shows your totals when a game has no detailed stats yet.'},
+    ],
+  },
+  {
     date: '2026-12-24',
     title: 'Audio Phaser and YouTube community posts',
     items: [

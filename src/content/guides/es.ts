@@ -14,6 +14,7 @@ import { slapStackGuide } from './wave2/slap-stack';
 import { gateRushGuide } from './wave2/gate-rush';
 import { stumpGuide } from './wave2/stump';
 import { snapRingGuide } from './wave2/snapRing';
+import { tippyTowerGuide } from './wave2/tippyTower';
 import { briscolaGuide } from './wave2/briscola';
 import { suecaGuide } from './wave2/sueca';
 import { tuteGuide } from './wave2/tute';
@@ -50,6 +51,7 @@ export const GUIDES_SPANISH: GuideBook = {
     'gate-rush': gateRushGuide.es,
     'stump': stumpGuide.es,
     'snap-ring': snapRingGuide.es,
+    'tippy-tower': tippyTowerGuide.es,
     'briscola': briscolaGuide.es,
     'sueca': suecaGuide.es,
     'tute': tuteGuide.es,
@@ -4217,63 +4219,92 @@ export const GUIDES_SPANISH: GuideBook = {
     },
     'squish-stack': {
       title: 'Squish Stack',
-      summary: 'Lanza y fusiona gotas de gel presurizadas en un pozo de vidrio — solo en Clásico o Diario, o en vivo con hasta 8 jugadores.',
+      summary: 'Apunta con el tirachinas, junta gotas iguales y mantén la pila bajo la línea roja. Juega a solas o compite con hasta ocho jugadores.',
       quick: [
-        'Tres **ranuras de lanzamiento** muestran las próximas gotas (`1`, `2`, `4`, `8`). Arrastra hacia abajo para apuntar y soltar, o usa **1–3** y **Espacio**.',
-        'Cuando dos gotas del **mismo nivel** se tocan, se fusionan en el siguiente múltiplo de dos y provocan reacciones en cadena.',
-        '**Regla Fuerte:** las gotas recién lanzadas tienen números huecos y valen `0` hasta que su primera fusión las fija en tinta sólida.',
-        'Elige entre **Clásico**, **Sacudida** (carga un pulso ascendente) e **Inversión** (invierte la gravedad brevemente cada 12 tiros).',
-        'Mantén la pila bajo la **línea roja de peligro**: si algo se queda arriba 3 segundos, el pozo se desborda.',
+        'Toca una de las tres cápsulas de latón. Tira en cualquier punto del pozo en sentido contrario al tiro y suelta. Los puntos muestran la trayectoria.',
+        'Dos gotas iguales forman una que vale el doble. Un aro pequeño marca las gotas nuevas. Solo puntúan los números en negrita.',
+        'Fusiona gotas para cargar dos espacios de poder. Toca un poder o pulsa **F** o **G** para usarlo. El menú explica cada uno.',
+        'Si superas la línea roja durante tres segundos, se acaba la partida. Una fusión reinicia la cuenta atrás.',
       ],
       sections: [
         {
           id: 'starting',
-          title: 'Empezar una partida',
+          title: 'Primeros pasos',
           blocks: [
-            {kind: 'text', text: 'Juega solo en **Clásico** o el **Reto diario**, o abre una sala de hasta 8 jugadores en **Blitz**, **Supervivencia** o **Carrera objetivo**.'},
+            {kind: 'text', text: 'Prueba el modo **Clásico** a solas para jugar sin límite. El **Reto diario** ofrece la misma secuencia inicial hasta la medianoche UTC. El progreso y los récords se guardan por separado para cada giro y ajuste de poderes.'},
           ],
         },
         {
           id: 'controls',
-          title: 'Controles y riel de tres ranuras',
+          title: 'Controles',
           blocks: [
             {kind: 'facts', items: [
-              {label: 'Arrastrar y soltar', value: 'Tira hacia abajo desde cualquier ranura activa en el riel superior para ajustar ángulo y potencia.'},
-              {label: 'Teclado', value: 'Pulsa **1**, **2** o **3** para elegir ranura, **Izquierda/Derecha** o **Arriba/Abajo** para apuntar, y **Espacio** para lanzar.'},
-              {label: 'Tres opciones simultáneas', value: 'Cada ranura tiene un enfriamiento breve tras lanzar, permitiéndote elegir la gota ideal.'},
+              {label: 'Pantalla táctil o ratón', value: 'Tira más lejos para lanzar con fuerza. Vuelve al inicio del gesto para cancelar. Si prefieres apuntar al objetivo, elige **Directa** en el menú y arrastra hacia el hueco.'},
+              {label: 'Teclado', value: 'Usa **1–3** o **Q/E** para elegir cápsula, **Izquierda/Derecha** para apuntar, **Arriba/Abajo** para la fuerza y **Espacio** o **Enter** para lanzar. **J** sacude, **F/G** o **Z/X** usan poderes, **C** cambia de rival y **R** pide confirmar el reinicio en solitario.'},
+              {label: 'Mando', value: 'Apunta y ajusta la fuerza con la palanca izquierda o la cruceta. **LB/RB** cambian la cápsula, **A** lanza, **X/B** usan poderes, **Y** sacude y **LT** cambia de rival.'},
+              {label: 'Pegatinas', value: 'Toca la sonrisa o arrastra desde ella hasta una pegatina. Usa **T** y luego **4–9** en el teclado. Elige a un rival para enviársela. A solas solo la ves tú.'},
             ]},
           ],
         },
         {
           id: 'scoring',
-          title: 'Fusiones y Regla Fuerte',
+          title: 'Fusiones y puntos',
           blocks: [
-            {kind: 'list', items: [
-              '**Fusiones blandas:** Dos gotas iguales se funden en el siguiente nivel (`1 → 2 → 4 → 8 → …`) y empujan a sus vecinas.',
-              '**Cadenas:** Las fusiones seguidas suben el multiplicador (`×2`, `×3`, …) y suman puntos extra.',
-              '**Regla Fuerte:** Las gotas sin fusionar mantienen contorno hueco y suman `0` hasta entrar en la cadena sólida.',
-            ]},
+            {kind: 'text', text: 'Los números iguales se fusionan al tocarse. Dos gotas nuevas de 4 forman un 8 en negrita que vale ocho puntos. Si añades otra de 8, obtienes un 16 que vale dieciséis puntos. Las cadenas aceleran la carga de poderes.'},
           ],
         },
         {
           id: 'twists',
           title: 'Giros físicos',
           blocks: [
-            {kind: 'list', items: [
-              '**Clásico:** Gravedad constante hacia abajo y apilado blando puro.',
-              '**Sacudida:** Cada fusión carga el medidor de **Sacudida**; actívalo para agitar la pila hacia arriba.',
-              '**Inversión:** Cada 12 lanzamientos avisa e invierte la gravedad un instante para mezclar gotas atrapadas.',
+            {kind: 'facts', items: [
+              {label: 'Clásico', value: 'Fusiones blandas puras bajo gravedad constante.'},
+              {label: 'Sacudida', value: 'Seis fusiones llenan el medidor. Toca el rayo para impulsar la pila hacia arriba. Espera diez segundos antes de otra sacudida.'},
+              {label: 'Inversión', value: 'Cada 8 lanzamientos, la gravedad tira hacia un lado tras un aviso.'},
+            ]},
+          ],
+        },
+        {
+          id: 'powerups',
+          title: 'Cómo conseguir y usar poderes',
+          blocks: [
+            {kind: 'text', text: 'Cada fusión suma 1 punto de carga. Un nuevo máximo añade 2. Una segunda fusión antes de 1,4 segundos añade otros 2 y cada fusión posterior de la cadena añade 3. En **Normal** cada poder cuesta 8 puntos y hay que esperar cuatro segundos. En **Caos** cuesta 5 y se esperan 2,5 segundos. Elige **No** para jugar sin poderes.'},
+            {kind: 'facts', items: [
+              {label: 'Gel comodín', value: 'Tu siguiente tiro duplica una gota al tocarla. El límite empieza en 64 y sube hasta 512.'},
+              {label: 'Alfiler', value: 'Perfora una gota nueva, una fusionada de hasta 8 o un trozo de lodo. Conservas los puntos.'},
+              {label: 'Pulso imán', value: 'Atrae gotas iguales durante 4 segundos.'},
+              {label: 'Rayo reductor', value: 'Encoge la pila durante 4,5 segundos. Las gotas recuperan su tamaño poco a poco.'},
+              {label: 'Capa de hierro', value: 'El tiro seleccionado pesa más y penetra más en la pila.'},
+              {label: 'Catalizador', value: 'Copia en la cápsula el mayor número expuesto de hasta 64.'},
+            ]},
+          ],
+        },
+        {
+          id: 'attacks',
+          title: 'Ataques y defensa',
+          blocks: [
+            {kind: 'text', text: 'Apunta al líder, al rival en mayor peligro o a uno al azar. Toca un pozo para fijarlo. Al recibir un aviso tienes al menos dos segundos para hacer una cadena ×2 o usar un escudo. Tras un golpe, el rival tiene un respiro y tu tiro puede desviarse a otro jugador. Si no hay objetivos, conservas el poder.'},
+            {kind: 'facts', items: [
+              {label: 'Escudo de gel', value: 'Bloquea un ataque en 12 segundos. En Caos devuelve los ataques directos.'},
+              {label: 'Lodo', value: 'Suelta dos trozos de lodo sobre un rival. Dos fusiones cercanas o un alfiler eliminan cada trozo.'},
+              {label: 'Inflar', value: 'Infla hasta dos gotas grandes de un rival durante 7 segundos.'},
+              {label: 'Riel oculto', value: 'Oculta las cápsulas de un rival durante 6 segundos o 3 tiros.'},
+              {label: 'Hiperrebote', value: 'Aumenta el rebote de un pozo durante 6 segundos.'},
+              {label: 'Resina', value: 'Bloquea una cápsula rival durante 7 segundos.'},
+              {label: 'Terremoto', value: 'Sacude todos los pozos rivales hacia un lado y hacia arriba.'},
+              {label: 'Viento lateral', value: 'Inclina la gravedad en todos los pozos rivales durante 2 segundos tras un aviso.'},
+              {label: 'Lluvia de lodo', value: 'Haz llover lodo en los pozos rivales y aumenta la gravedad durante 4 segundos.'},
             ]},
           ],
         },
         {
           id: 'modes',
-          title: 'Modos solo y en sala',
+          title: 'Modos de sala',
           blocks: [
-            {kind: 'list', items: [
-              '**Clásico (Solo):** Guardado automático local y récords separados por giro físico.',
-              '**Reto diario (Solo):** Semilla UTC fija del día con tarjeta de resultado compartible sin spoilers.',
-              '**Blitz / Supervivencia / Objetivo (1–8p):** Duelos en vivo con semilla compartida y minipozos rivales.',
+            {kind: 'facts', items: [
+              {label: 'Blitz', value: 'Consigue más puntos antes de que se acabe el tiempo.'},
+              {label: 'Supervivencia', value: 'Sé el último jugador con el pozo en juego.'},
+              {label: 'Carrera objetivo', value: 'Sé el primero en formar el número elegido.'},
             ]},
           ],
         },
@@ -4281,7 +4312,7 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'rooms',
           title: 'Salas e invitaciones',
           blocks: [
-            {kind: 'text', text: 'Squish Stack prioriza carreras rápidas con la misma semilla sin apostar puntos globales. Invita amigos desde la sala en cualquier momento.'},
+            {kind: 'text', text: 'Invita a tus amigos desde la sala. Todos empiezan con las mismas cápsulas. Mira los pozos pequeños para planear tu jugada. Squish Stack guarda récords personales y no otorga puntos de juego globales.'},
           ],
         },
       ],
@@ -5089,26 +5120,92 @@ export const GUIDES_SPANISH: GuideBook = {
       ],
     },
 
-    'zen-fabric-lab': {
-      title: 'Zen Fabric Lab',
-      summary: 'Estira, engancha, fija con alfileres, cose y rasga seis tejidos realistas montados sobre un telar arquitectónico 3D.',
+    'lantern-siege': {
+      title: 'Lantern Siege',
+      summary: '¿En minoría? Convierte las sombras vecinas y protege tu faro durante la respuesta.',
       quick: [
-        'Pellizca y tira en cualquier punto del paño 3D para levantar un cono catenario suave mientras el medidor de Tensión sube hacia el 100%.',
-        'Suelta antes del 100% para que el tejido rebote intacto; tira más allá del 100% para abrir una rotura curva con carreras verticales.',
-        'Arrastra el fondo oscuro para rotar suavemente alrededor del telar, o usa la rueda para acercar.',
-        'Usa **Enganchar** para iniciar una carrera, **Cortador** para cortes orientados, **Alfiler** para fijar pliegues en 3D, **Coser** para unir bordes y **Vapor** (`6`) para relajar arrugas plásticas.',
-        'Abre **Ajustar** (`L`) para cambiar soportes y tintes, ajustar el **Radio de agarre** (`[` / `]` o `Shift + Rueda`), soltar el **Peso de latón** 3D (`W`) o activar el **Mapa de tensión** (`H`).',
+        'Elige una pieza. **Crecer** avanza una casilla y deja una copia. **Saltar** avanza dos y deja un hueco.',
+        'Todos los rivales junto al destino cambian de bando. Toca de nuevo para confirmar.',
+        'En la campaña, defiende los aros de latón durante el contraataque.',
+        'En un duelo, cada bando empieza una vez. Gana quien sume más piezas en dos rondas.',
       ],
       sections: [
         {
           id: 'starting',
-          title: 'Abrir el estudio',
+          title: 'Busca un destino seguro',
           blocks: [
-            {kind: 'text', text: 'Zen Fabric Lab es un taller textil 3D libre para explorar a tu ritmo, sin relojes ni presión de puntos.'},
-            {kind: 'list', items: [
-              '**En notsogames.com:** abre **Zen Fabric Lab** en Juegos, o ve a `notsogames.com/games/zen-fabric-lab`.',
-              '**En la Actividad:** elige **Zen Fabric Lab** en la sección **Por tu cuenta** de la pestaña Juegos.',
-            ]},
+            {kind: 'text', text: 'Elige una pieza tuya y una casilla vacía. Un **signo más** añade una vecina. Un **arco discontinuo** salta dos pasos, incluso en ángulo o sobre otra pieza. Solo el destino convierte enemigos. Los nuevos aliados no convierten a otros.'},
+            {kind: 'text', text: 'Mira los contornos y el recuento previsto. ¿Puede el rival caer en el hueco que dejas? Toca otra casilla para comparar.'},
+          ],
+        },
+        {
+          id: 'campaign',
+          title: 'Mantén el faro encendido',
+          blocks: [
+            {kind: 'text', text: 'La **Campaña** tiene 30 batallas en cinco regiones. Empiezas con un guardián. Pisa un aro de latón o convierte la sombra que lo defiende. Conserva los faros necesarios a la vez tras la respuesta. En la última batalla necesitas cinco. También ganas si conviertes todas las sombras.'},
+            {kind: 'text', text: 'Puedes **saltar sobre un hueco**, pero nadie puede aterrizar en él. Las **agujas violetas** bloquean los saltos. En diagonal, una de las dos rutas debe estar libre de agujas. El arco discontinuo marca los destinos posibles.'},
+            {kind: 'text', text: 'Las **casillas agrietadas** caen al saltar desde ellas. Crece para conservarlas. Ambos bandos pueden saltar el hueco que queda. Cambiar de bando no rompe la casilla.'},
+            {kind: 'text', text: 'Sin jugadas, se pasa. Tu pase cuesta un movimiento y el rival cuenta como respuesta. Al agotar los movimientos o llenar el tablero, se comprueban los faros tras la respuesta. Pierdes si te quedas sin guardianes. **Deshacer** anula ambas jugadas. En **Batallas** puedes repetir y consultar tus marcas.'},
+          ],
+        },
+        {
+          id: 'duels',
+          title: 'Puntuación del duelo',
+          blocks: [
+            {kind: 'text', text: 'Tres piezas por bando, sin faros. Al llenar el tablero, cada pieza vale un punto. Eliminar al último rival da **19 a 0**. Empieza el otro en un tablero nuevo. Suma ambas rondas. Si los totales coinciden, hay empate. En salas, rendirse termina la partida entera.'},
+            {kind: 'text', text: 'Tras seis saltos seguidos entre ambos, hay que crecer. Crecer reinicia el contador. Si no tienes jugadas válidas, pasas automáticamente.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controles',
+          blocks: [
+            {kind: 'text', text: 'Toca una casilla pequeña para ampliarla, arrastra para moverte y usa el botón de zoom para volver. Toca dos veces el destino o pulsa **Mover**. Usa las flechas o la cruceta para moverte, Intro, espacio o A para elegir y confirmar, y Esc o B para volver. En la campaña, X deshace e Y abre Batallas.'},
+          ],
+        },
+      ],
+    },
+    'zen-fabric-lab': {
+      title: 'Zen Fabric Lab',
+      summary: 'Estira seis tejidos, descubre figuras doradas o averigua qué hilo hará caer la pesa.',
+      quick: [
+        '**Taller zen** te deja estirar, rasgar y reparar seis tejidos. Elige **Modos** para probar un reto.',
+        'Descubre el 90 % del dorado. Pon alfileres en las costuras rojas para detener el desgarro.',
+        'En **Carrera**, termina tres telas antes que los demás. En **Telar compartido**, todos trabajan en la misma tela.',
+        'En **No sueltes la pesa**, rompe 12 hilos y espera dos segundos. Si la pesa cae en tu turno, pierdes.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Elige cómo jugar',
+          blocks: [
+            {kind: 'text', text: 'Abre **Zen Fabric Lab** en Juegos, en la web o en la Actividad. Juega a solas para usar el taller sin reloj, la campaña, el reto diario o la pesa contra NotSoBot. Crea una sala para jugar en grupo.'},
+          ],
+        },
+        {
+          id: 'unveil',
+          title: 'Descubre y reto diario',
+          blocks: [
+            {kind: 'text', text: 'Tira suavemente o elige **Mirar** para ver bajo la tela. Un tirón completo la rompe. Un enganche abre una carrera vertical más corta. Mira el recorrido marcado antes de cortar.'},
+            {kind: 'text', text: 'Coloca un alfiler sobre la costura roja. Detiene la carrera en esa columna y las dos vecinas. Si rompes la costura, deshaz el corte o vuelve a intentarlo. En ripstop las bandas también frenan el desgarro.'},
+            {kind: 'text', text: 'Descubre el 90 % para pasar. Para tres estrellas, haz el 95 % de los cortes dentro del dorado, respeta el límite de tirones y conserva un alfiler. Hay 24 telas en cuatro capítulos. El reto cambia a medianoche UTC. Comparte el resultado sin mostrar el dibujo.'},
+            {kind: 'text', text: 'Apunta con las flechas o la cruceta y usa Intro o A. Elige herramientas con 1 a 5 o X. Mira con P o Y. En pantallas táctiles, toca para apuntar, ajusta con las flechas y pulsa **Aplicar**.'},
+          ],
+        },
+        {
+          id: 'weight',
+          title: 'No sueltes la pesa',
+          blocks: [
+            {kind: 'text', text: 'De dos a ocho personas juegan por turnos. Tira o engancha hasta llenar el aro. Conserva hilos entre la pesa y el borde. En la pausa de dos segundos pueden romperse más hilos. Agotar el tiempo también cuenta como caída.'},
+            {kind: 'text', text: 'En **En aumento**, cae una canica cada cuatro turnos, hasta cuatro pesas. Corta el aro dorado para reducir la meta a la mitad. Con una caída gana quien completó el último turno. En eliminación se retira una persona por caída hasta que queda una.'},
+          ],
+        },
+        {
+          id: 'together',
+          title: 'Colabora o compite',
+          blocks: [
+            {kind: 'text', text: 'Hasta seis personas comparten el telar para tirar, fijar, cortar y coser. Cambiar el material borra el trabajo de todos. Quien creó la sala puede ajustar la tela o activar la demostración mientras los demás observan y reaccionan.'},
+            {kind: 'text', text: 'En una carrera, hasta ocho personas reciben los mismos dibujos en telas individuales. Encima del telar aparecen las telas completadas, el oro descubierto y las estrellas. Si rompes la costura roja solo repites tu tela actual.'},
           ],
         },
         {
@@ -6065,109 +6162,82 @@ export const GUIDES_SPANISH: GuideBook = {
 
     'realm-table': {
       title: 'Realm Table',
-      summary: 'Una mesa de rol compatible con 5E: dirige una campaña desde tu servidor de Discord, lleva a un héroe de tu Baúl de personajes o entra en una Incursión en solitario. Prepara mapas con el escáner y juega en cooperativo.',
+      summary: 'Prueba un turno, únete a tus amigos o prepara una aventura de 5E. Puedes empezar con un héroe listo y traer tu ficha después.',
       quick: [
-        'La **Solo Dungeon Delve** y el **GM Sandbox** solo duran esta sesión. Una **mesa de campaña** pertenece a un servidor de Discord y se guarda sola.',
-        'Los héroes salen de tu **Baúl de personajes** en notsobot.com. Crea una campaña en el hub o en la página **Campaigns** del servidor y carga su mesa.',
-        'El GM trabaja en **Play** (la mesa en vivo) o en **Edit Map** (muros, niebla, luz e importar mapas). Pulsa `E` para cambiar.',
-        'En cooperativo el GM abre una sala y comparte el enlace; los jugadores se sientan con un **héroe del Baúl** desde la pestaña Party.',
+        '¿Es tu primera vez? Elige **Prueba un turno**. Sigue la ruta dorada, apunta al trasgo y tira los dados con Ser Rowan.',
+        '¿Tienes invitación? Abre el enlace o elige **Unirse a una mesa**. **Jugar en solitario** inicia una partida temporal.',
+        '¿Vas a dirigir? Elige **Dirigir una partida** para practicar como DJ, preparar un mapa o abrir una campaña guardada.',
       ],
       sections: [
         {
           id: 'starting',
-          title: 'Primeros pasos',
+          title: 'Práctica y biblioteca',
           blocks: [
-            {kind: 'text', text: 'El **Realm Hub** es el punto de partida. Muestra las campañas en las que juegas en tus servidores y los héroes de tu Baúl de personajes. Realm Table usa las reglas compatibles con 5E del SRD 5.2.'},
             {kind: 'facts', items: [
-              {label: 'Solo Dungeon Delve', value: 'Una mazmorra de cuatro etapas con un héroe ya preparado y sin GM. No se guarda nada, así que es la forma más rápida de aprender los controles.'},
-              {label: 'GM Sandbox', value: 'Una mesa vacía que diriges tú, con todas las herramientas del GM. Tampoco se guarda, así que importa un mapa y prueba lo que quieras.'},
-              {label: 'Campaign table', value: 'Una mesa que pertenece a una campaña de uno de tus servidores de Discord. Su GM la carga desde el hub y cada cambio se guarda solo unos segundos después.'},
+              {label: 'Como jugador', value: 'Ve a las huellas, elige al trasgo y tira los dados. Las tiradas son ejemplos. Acertar o fallar gasta una acción. Pasa el turno a Orin para terminar. Elige **Probar sin pistas** para jugar otro turno con el trasgo al otro lado. Tú eliges la ruta. Si fallas, también cuenta.'},
+              {label: 'Como DJ', value: 'Coloca al grupo, cambia a la vista del jugador y revela la entrada. Compara las vistas para comprobar que la nota privada de la llave sigue oculta.'},
+              {label: 'Vuelve después', value: 'Puedes salir cuando quieras. **Retomar práctica** conserva tu avance en este dispositivo. En la mesa, abre **Más** y elige **Práctica guiada**. Tu héroe y la campaña quedan intactos.'},
             ]},
-            {kind: 'steps', items: [
-              'Crea un héroe en el **Baúl de personajes** de [notsobot.com](https://notsobot.com) o pulsa **New Hero** en el hub.',
-              'Crea una campaña con **New Campaign** en el hub o desde la página **Campaigns** del panel de tu servidor. Elige una plantilla y un servidor.',
-              'Lleva un héroe a la campaña desde su tarjeta y el GM pulsa **Load Table**.',
-            ]},
-            {kind: 'tip', text: 'La tarjeta **Start Here** del hub te da tres entradas: Play Solo Delve, Open a Campaign o Import Your Own Map. Puedes descartarla cuando ya te orientes.'},
+            {kind: 'text', text: 'Abre **Biblioteca** y elige **Importar ficha**. Usa un PDF con formulario o texto, un JSON de Realm Table o texto con etiquetas. Revisa los campos excluidos, corrige los demás y decide si incluyes las notas privadas antes de guardar un nuevo héroe.'},
+            {kind: 'tip', text: 'Usa **Exportar** para guardar un personaje en JSON o un resumen de campaña. Revisa la sinopsis antes de compartirlo. La **Copia del DJ** es privada e incluye mapas completos, fichas ocultas y estadísticas. Las hojas personales van aparte.'},
+            {kind: 'text', text: 'Antes de reemplazar un piso guardado, elige **Guardar copia del piso**. En **Biblioteca**, el DJ puede usar **Restaurar piso** con ese archivo o una copia del DJ de hasta 32 MB. Elige un piso y revisa el mapa. Se crea un borrador privado sin fichas, notas, enlaces de escaleras ni áreas reveladas.'},
           ],
         },
         {
           id: 'playing',
-          title: 'Jugar un turno',
+          title: 'Juega un turno',
           blocks: [
             {kind: 'steps', items: [
-              'Selecciona la ficha de tu héroe o abre la pestaña **Sheet** del cajón **Table** para ver tus capacidades, conjuros y espacios.',
-              'Haz clic en una casilla iluminada para moverte. El movimiento que te queda aparece en la barra inferior.',
-              'Haz clic en un enemigo para atacar con el arma elegida, o elige un conjuro y haz clic en un objetivo o en un punto si es de área. La línea de ayuda sobre la barra dice qué hará tu próximo clic.',
-              'Usa tu **Action** y tu acción **Bonus** una vez por turno. **End Turn** pasa al siguiente en la iniciativa.',
+              'Toca una casilla libre o elige **Mover** para ver los destinos válidos. Puedes **Deshacer** el movimiento antes de atacar.',
+              'Toca a un enemigo o elige **Atacar** y selecciona un objetivo. Toca su nombre para cambiar de arma, conjuro u objetivo. Revisa la distancia, la cobertura y el coste.',
+              'Elige **Tirar ataque** o **Lanzar** cuando quieras actuar. Si hay un obstáculo o el objetivo está lejos, cancela y acércate.',
+              'Abre **Más** para consultar la **Ficha**, los conjuros y otras acciones. **Tirar dados** abre el **Historial**, donde puedes introducir una tirada de tu ficha de papel.',
+              'Elige **Fin del turno** para dar paso al siguiente personaje.',
             ]},
-            {kind: 'list', items: [
-              '**Ventaja y desventaja:** el selector **Std / Adv / Dis** de la barra define cómo se hace tu próxima tirada de d20. Elige **Adv** o **Dis** cuando el GM lo pida.',
-              '**Cobertura:** pasa el cursor por un objetivo para ver si un muro o una criatura le da media cobertura o tres cuartos, lo que sube su CA.',
-              '**Tiradas:** las tiradas públicas las ve todo el mundo y el GM puede tirar a ciegas. La pestaña **Log** guarda cada tirada y mensaje.',
-              '**Descanso:** la barra tiene un botón **Short Rest** para cuando el GM llame a uno.',
-            ]},
-            {kind: 'text', text: 'Un GM maneja a los monstruos desde la pestaña **GM** del cajón Table, tanto en Play como en Edit Map: **Spawn** de fichas, tirar un **Batch AoE** o un **Squad Attack**, **Pause Tokens**, cambiar a **Side Phases** o **Show Everyone** el mapa.'},
+            {kind: 'tip', text: 'Si el DJ pide **Ventaja** o **Desventaja**, elígela antes de tirar. Las tiradas públicas aparecen en **Historial**.'},
           ],
         },
         {
           id: 'editing',
-          title: 'Editar el mapa',
+          title: 'Prepara una mesa',
           blocks: [
-            {kind: 'text', text: 'Solo el GM puede pasar de **Play** a **Edit Map**, con el interruptor de la barra superior o la tecla `E`. La barra de combate deja su sitio al **Map Prep dock** y arriba aparece la etiqueta **Editing Map**. En una sala cooperativa los jugadores ven que el GM está preparando el mapa y el reloj de turnos espera. Pulsa **Done Editing** o `E` para volver.'},
-            {kind: 'facts', items: [
-              {label: 'Select', value: 'Haz clic en una ficha para moverla. Nada más del mapa cambia.'},
-              {label: 'Walls & Doors', value: 'Haz clic o arrastra por los bordes de la cuadrícula para añadir o quitar muros, y vuelve a hacer clic en un borde para hacerlo puerta. Pinta sobre el mapa plano 2D, así que el tablero pasa a 2D mientras tengas la herramienta.'},
-              {label: 'Draw / Notes', value: 'Dibuja y añade etiquetas. Elige si cada marca la ve el grupo o solo tú.'},
-              {label: 'Fog of War', value: 'Pinta para revelar u ocultar casillas, o revela o reinicia todo el mapa.'},
-              {label: 'Lighting & Theme', value: 'Elige Antorcha, Día, Ocaso o Noche, mueve el reloj o cambia el suelo por un mapa temático.'},
-              {label: 'Preview as Player', value: 'Mira la mesa como la ven los jugadores. Mantén `V` para un vistazo rápido.'},
-              {label: 'Undo', value: '`Ctrl+Z` revierte tu último cambio en el mapa.'},
+            {kind: 'steps', items: [
+              'Elige **Dirigir una partida** y luego **Nueva campaña**. Elige la comunidad que guardará la campaña, el mapa inicial y un nombre. En **Más opciones** puedes añadir una sinopsis o un héroe.',
+              'Elige **Guardar y preparar**. Preparar el mapa no inicia el combate ni cuenta como sesión. Espera a ver **Guardado** antes de salir.',
+              'En **Editar mapa**, usa **Seleccionar** para elegir una ficha o **Importar mapa** para cargar una imagen. Añade **Muros y puertas** y usa **Niebla de guerra** para revelar solo la entrada.',
+              'Abre **Más** para ver las **Herramientas del mapa**. Usa **Dibujar y anotar** para las notas, **Iluminación** para cambiar el ambiente y **Escaleras** para conectar pisos. Guarda los secretos en notas privadas del DJ.',
+              'Comprueba la **Vista del jugador** antes de mostrar el mapa al grupo. Elige **Listo** para salir del editor.',
             ]},
-            {kind: 'list', items: [
-              '**Congelar fichas:** **Pause Tokens** en la pestaña GM bloquea todas las fichas para que nadie se mueva mientras editas o explicas.',
-              '**View as Player:** en el menú ⋯, para comprobar qué ve y qué no ve el grupo.',
-              '**Guardado:** una mesa de campaña dice **Changes save automatically**. El Solo Delve y el sandbox avisan de que no se guardan.',
-            ]},
-            {kind: 'tip', text: '`Esc` suelta la herramienta que llevas, y las flechas te mueven entre las herramientas del dock, así que puedes preparar un mapa sin ratón.'},
+            {kind: 'tip', text: '¿No tienes comunidad? **Abrir mesa de prueba** crea una mesa temporal. Con **Guardar mapa**, descarga el piso actual o añade un borrador privado a una campaña que dirijas. Guarda cada piso por separado. Las fichas, notas y conexiones entre pisos no se copian.'},
           ],
         },
         {
           id: 'scanning',
-          title: 'Importar y escanear un mapa',
+          title: 'Convierte una imagen en mapa',
           blocks: [
-            {kind: 'text', text: 'En Edit Map pulsa **Import / Scan Map**. El importador tiene tres pasos: **Upload or pick** una imagen, **Check your map** y **Place on table**.'},
             {kind: 'steps', items: [
-              'Suelta una imagen (PNG, JPG o WebP), pega un enlace a una imagen o prueba la taberna de ejemplo. El escaneo gratuito empieza en cuanto carga la imagen.',
-              'Elige el tipo de mapa. Un **Playable grid map** tiene casillas, muros y puertas para fichas y movimiento. Un **Reference / world map** es una imagen para mirar y dibujar encima, sin cuadrícula.',
-              'Comprueba que las casillas encajan con la imagen. Si el escaneo se desvía un poco, usa **Snap 1 Square** y arrastra de una esquina de una casilla impresa a la opuesta: toda la cuadrícula se mide de nuevo a partir de ahí.',
-              'Ponle nombre al mapa, elige si revelar toda la niebla, dejar dibujar a los jugadores o mostrarlo ya a todos, y colócalo.',
+              'En **Elegir**, usa una imagen, un archivo Universal VTT compatible o el ejemplo. Importa desde una campaña para guardar varios pisos juntos.',
+              'En **Revisar**, alinea la cuadrícula de cada piso con las casillas impresas. Revisa las paredes ámbar y las puertas azules. Prueba a caminar desde el punto verde y corrige los pasos bloqueados.',
+              'Elige **Cuadrícula** para omitir las paredes automáticas o **Imagen** para usar una referencia sin movimiento táctico.',
+              'En **Colocar**, guarda el borrador privado. Revela la entrada y comprueba la vista del jugador. En una campaña o sala en vivo, elige **Mostrar al grupo** cuando el mapa esté listo.',
             ]},
-            {kind: 'list', items: [
-              '**Hojas con varias plantas:** cuando una imagen tiene varias plantas, el importador las detecta y muestra una pestaña por cada una, además de **Whole sheet**. Elige una planta para importarla sola.',
-              '**Aviso de cuadrícula:** si la cuadrícula parece contar medias casillas o juntar dos, el importador lo avisa y ofrece el tamaño que leyó.',
-              '**Smart Scan (beta):** para testers de la beta, lee nombres de salas, lugares de interés y zonas prohibidas, y puede poner etiquetas en el mapa y marcar zonas solo para el GM.',
-            ]},
-            {kind: 'tip', text: 'Los mapas limpios con líneas de cuadrícula claras se escanean mejor. Una foto o un mapa sin cuadrícula también sirve: elige Reference / world map o usa Snap 1 Square sobre una casilla impresa.'},
+            {kind: 'text', text: 'Si solo se guardan algunos pisos, **Reintentar** completa la importación y conecta las escaleras. **Conservar pisos** te permite salir con lo que ya se guardó.'},
+            {kind: 'tip', text: '**Borra los secretos de la imagen original.** El grupo recibe la imagen completa, incluso lo que hay bajo la niebla. Añade las pistas privadas como notas del DJ.'},
           ],
         },
         {
           id: 'coop',
-          title: 'Jugar en grupo',
+          title: 'Invita al grupo',
           blocks: [
-            {kind: 'text', text: 'Pulsa **Co-op** en la barra superior (o **Host Co-op Room** al empezar una mesa) para abrir una sala y envía el enlace de **Invite** a tu grupo. Los jugadores entran desde el enlace o desde la lista de salas del mismo panel.'},
             {kind: 'steps', items: [
-              'El anfitrión abre una mesa y elige **Host Co-op Room** (o **Host Co-op Delve** si es una incursión).',
-              'Pulsa **Invite** en la sala y comparte el enlace.',
-              'Cada jugador abre el cajón **Table**, va a la pestaña **Party**, elige uno de sus héroes del Baúl en **Play a Vault Hero** y pulsa **Seat**. La mesa construye el asiento con la hoja real del héroe.',
-              'El GM pulsa **Start Table**. La barra superior muestra cuántos están sentados.',
+              'Las salas vinculadas a una campaña guardada requieren invitación. Abre el piso correcto, elige **Invitar al grupo** y envía el enlace en privado con **Invitar**. Quien lo reciba puede reenviarlo.',
+              'Los jugadores pueden usar un héroe listo o elegir uno de la bóveda en **Grupo**. También pueden usar una ficha de papel y tirar dados manualmente.',
+              'El DJ elige **Iniciar mesa** cuando todo el grupo está listo. Ahí se cuenta la sesión de campaña. Usa **Iniciar combate** por separado cuando empiece el encuentro.',
             ]},
-            {kind: 'facts', items: [
-              {label: 'Dibujo', value: 'El GM decide si los jugadores pueden dibujar en el mapa. Las marcas de los jugadores van al grupo, y el GM también puede dibujar marcas que solo él ve.'},
-              {label: 'Ediciones del mapa', value: 'Solo el GM edita el mapa, los muros y la niebla. Los jugadores ven un aviso mientras el GM está en Edit Map.'},
-              {label: 'Tiradas y registro', value: 'Todos ven las tiradas públicas en el **Log**. Los susurros van solo al GM.'},
-            ]},
-            {kind: 'tip', text: 'Una mesa de sala dura esta sesión. Para conservar una mesa entre sesiones, dirígela como mesa de campaña desde el hub, que se guarda sola.'},
+            {kind: 'text', text: 'Para jugar una partida abierta de **Dungeon Delve**, elige **Unirse a una mesa** y luego **Buscar mesa**. Elige una sala con una plaza libre.'},
+            {kind: 'text', text: 'Si llegas tarde, elige **Ocupar asiento**. Cuando el DJ pida una prueba, elige **Tirar prueba** una vez. Fuera de combate, **Usar escaleras** en una casilla enlazada mueve a todo el grupo. Elige **Volver a la mesa** para regresar a una sala activa.'},
+            {kind: 'text', text: 'Si falla el guardado, usa **Reintentar guardado**. Si otro cambio se guardó antes, elige **Descargar registro del piso** antes de salir. El registro privado sirve para comparar y no permite restaurar el piso. Abre la campaña para ver la última versión.'},
+            {kind: 'tip', text: 'Usa **Retomar mesa** para preparar la próxima partida. Las partidas en solitario y las mesas de prueba terminan al salir.'},
           ],
         },
         {
@@ -6175,8 +6245,9 @@ export const GUIDES_SPANISH: GuideBook = {
           title: 'Teclado y mando',
           blocks: [
             {kind: 'facts', items: [
-              {label: 'Teclado', value: 'Para el GM, **E** cambia entre **Play** y **Edit Map**, **Ctrl+Z** (**Cmd+Z** en Mac) deshace el último cambio, y mantener **V** muestra el mapa como lo ve un jugador. **Escape** suelta la herramienta que llevas, y las flechas pasan de una herramienta a otra en una barra.'},
-              {label: 'Mando', value: 'La cruceta pasa de una herramienta a otra, **A** pulsa la que tiene el foco y **B** suelta la herramienta que llevas. Para el GM, **Y** cambia entre **Play** y **Edit Map**.'},
+              {label: 'En el mapa', value: 'Mueve el cursor con las flechas. Pulsa `Enter` para elegir una casilla y `Esc` para volver a los controles.'},
+              {label: 'Atajos del DJ', value: '`E` alterna entre jugar y editar el mapa. Mantén `V` para ver como jugador. Deshaz un cambio con `Ctrl+Z` o `Cmd+Z` en Mac.'},
+              {label: 'Mando', value: 'Usa la cruceta para moverte, **A** para elegir y **B** para volver. Como DJ, pulsa **Y** para cambiar de modo.'},
             ]},
           ],
         },
@@ -6402,12 +6473,12 @@ export const GUIDES_SPANISH: GuideBook = {
 
     'truco': {
       title: 'Truco',
-      summary: 'Tres cartas, el mejor de tres bazas y cantos que suben la mano. Farolea, sube o vete al mazo en Argentino o Paulista.',
+      summary: 'Tres cartas y la oportunidad de farolear. Juega al Argentino, Paulista o Mineiro, hasta con seis jugadores en el Argentino.',
       quick: [
-        'Juegan dos frente a frente o cuatro en dos equipos sentados enfrente.',
+        'Juega mano a mano, en parejas o, en el Argentino, en dos tríos.',
         'Cada uno recibe tres cartas. No hace falta seguir el palo: juega cualquier carta y gana dos de tres bazas para llevarte la mano.',
         'Sube lo que vale la mano en tu turno con Truco, o retírate para no mostrar tus cartas.',
-        'Argentino usa baraja española con envido aparte; Paulista da la vuelta a una vira para fijar las cuatro manilhas.',
+        'El Argentino tiene Envido. El Paulista usa una vira para definir las manillas. El Mineiro tiene cuatro manillas fijas.',
         'Juega solo contra NotSoBot en Fácil, Normal o Difícil.',
         'Los puestos dan [puntos de juego](guide:game-points) como partida individual o por equipos. NotSoBot nunca gana puntos para las personas.',
       ],
@@ -6417,7 +6488,7 @@ export const GUIDES_SPANISH: GuideBook = {
           'Las más altas: 1♠, 1♣, 7♠, 7♦, luego 3, 2, 1♥/1♦, 12, 11, 10, 7♥/7♣, 6, 5, 4.',
           'En tu primer turno puedes cantar Envido por puntos extra con tus dos mejores cartas del mismo palo (10, 11 y 12 valen 0, más 20 por par).',
           'Canta Truco en tu turno para subir a 2, Retruco a 3 y Vale cuatro a 4. Responde Quiero, No quiero o sube.',
-          'El primer equipo en llegar a 30 puntos (o 15) gana la partida.',
+          'El Argentino se juega a 30 o 15 puntos. Con seis jugadores, desde los 5 puntos hasta que falten 5, alternen redondas y pica-pica.',
         ],
         paulista: [
           'Tres cartas francesas cada uno y una vira boca arriba. El valor justo encima de la vira son las cuatro manilhas (♣ > ♥ > ♠ > ♦).',
@@ -6426,17 +6497,24 @@ export const GUIDES_SPANISH: GuideBook = {
           'Canta Truco en tu turno para subir a 3, Seis a 6, Nove a 9 y Doze a 12. Responde Aceitar, Correr o sube.',
           'El primero en llegar a 12 puntos gana el juego. Con 11, mira tus cartas y elige Jogar por 3 o Correr por 1.',
         ],
+        mineiro: [
+          'Las más altas son 4♣ > 7♥ > A♠ > 7♦, en ese orden. No hay vira. Las demás se ordenan 3 > 2 > A > K > J > Q > 7 > 6 > 5 > 4.',
+          'Cada mano vale 2. Sube a 4 con Truco, luego a 6 con Seis, a 10 con Dez y a 12 con Doze.',
+          'Con la subida a ocho, los valores son 4, 8 y 12. Aceitar acepta el canto. Correr concede al rival el valor anterior.',
+          'Con 10 puntos, los compañeros pueden ver sus cartas entre sí. Elige Jogar para disputar 4 o Correr para ceder 2. No se puede subir.',
+          'Con 10 iguales, elige una carta boca abajo. Se revela al jugarla. No hay señas ni subidas. Gana quien llega a 12.',
+        ],
       },
       sections: [
         {
           id: 'starting',
           title: 'Empezar una partida',
-          blocks: [{kind: 'text', text: 'El Truco se juega con dos jugadores o cuatro en dos equipos, con los compañeros enfrente. Empezar no añade bots por su cuenta: invita gente o añade NotSoBots en la sala. Ambas reglas usan 40 cartas, reparten tres y nunca obligan a asistir al palo.'}],
+          blocks: [{kind: 'text', text: 'Invita amigos o añade NotSoBots antes de empezar. Juega mano a mano, en parejas con tu compañero enfrente o en dos tríos que se sientan intercalados en el Argentino. Se reparten tres cartas por jugador de una baraja de 40. Puedes jugar cualquier palo.'}],
         },
         {
           id: 'playing',
           title: 'Jugar una mano',
-          blocks: [{kind: 'steps', items: ['Sale el jugador a la derecha del que reparte (mano) con cualquier carta.', 'Cada baza es para la carta más alta. Si ambos lados empatan en la más alta, la baza queda parda.', 'Gana dos bazas para llevarte la mano. Si se empata la primera, decide la segunda; si empata otra, gana quien se llevó la primera.', 'Si empatan las tres, gana el mano en Argentino; en Paulista nadie suma.']}],
+          blocks: [{kind: 'steps', items: ['Sale el jugador a la derecha del que reparte (mano) con cualquier carta.', 'Cada baza es para la carta más alta. Si ambos lados empatan en la más alta, la baza queda parda.', 'Gana dos bazas para llevarte la mano. Si se empata la primera, decide la segunda; si empata otra, gana quien se llevó la primera.', 'Si empatan las tres bazas, en el Argentino gana el equipo del mano. En el Paulista y el Mineiro nadie suma.']}],
         },
         {
           id: 'argentino',
@@ -6444,9 +6522,14 @@ export const GUIDES_SPANISH: GuideBook = {
           blocks: [{kind: 'list', items: ['Las cartas españolas ordenan de mayor a menor: **1♠ > 1♣ > 7♠ > 7♦ > 3 > 2 > 1♥/1♦ > 12 > 11 > 10 > 7♥/7♣ > 6 > 5 > 4**.', 'Una mano sin cantar vale 1 punto. En tu turno canta **Truco** (2); el otro lado responde **Quiero**, **No quiero** (entrega la mano) o sube con **Retruco** (3) y **Vale cuatro** (4).', 'El lado que subió no vuelve a subir hasta que responda el rival. Cantar **Mazo** en tu turno cierra la mano con el valor actual.', 'El primer lado en llegar a 30 puntos (o 15) gana la partida.']}],
         },
         {
+          id: 'pica-pica',
+          title: 'Seis jugadores y pica-pica',
+          blocks: [{kind: 'list', items: ['Con seis jugadores en el Argentino, los dos equipos se sientan intercalados. En la **redonda** juegan los seis.', 'Si el equipo que va ganando tiene de 5 a 24 puntos en una partida a 30, o de 5 a 9 en una a 15, el siguiente reparto es **pica-pica**. Luego se alterna con redondas. Cuando faltan 5 puntos solo se juegan redondas.', 'En un solo reparto se juegan tres duelos. El mano juega contra el de enfrente y siguen las otras dos parejas por turno. Solo pueden jugar y cantar los dos del duelo. No hay señas.', 'Cada duelo suma directamente al equipo. La **Falta envido** aceptada vale 6 puntos en total. La partida termina en cuanto un equipo llega a la meta.']}],
+        },
+        {
           id: 'envido',
           title: 'Envido y Flor',
-          blocks: [{kind: 'list', items: ['En Argentino, antes de jugar tu carta de la primera baza y antes de responder un Truco abierto, puedes cantar **Envido** (2), **Real envido** (3) o **Falta envido** (los puntos que le faltan al líder).', 'Tu envido suma tus dos cartas más altas del mismo palo más 20 (10, 11 y 12 valen 0), o tu carta más alta si las tres son de distinto palo. Los empates son del mano.', 'Si se cantó Truco antes del envido, el que responde puede cantar envido primero: se resuelve el envido y luego sigue el Truco.', 'Con **Flor** activada en Reglas de la casa, tres cartas del mismo palo cantan 3 puntos (o 6 si ambos lados tienen flor) en lugar del envido.']}],
+          blocks: [{kind: 'list', items: ['En Argentino, antes de jugar tu carta de la primera baza y antes de responder un Truco abierto, puedes cantar **Envido** (2), **Real envido** (3) o **Falta envido** (los puntos que le faltan al líder).', 'Tu envido suma tus dos cartas más altas del mismo palo más 20 (10, 11 y 12 valen 0), o tu carta más alta si las tres son de distinto palo. Los empates son del mano.', 'Si se cantó Truco antes del envido, el que responde puede cantar envido primero: se resuelve el envido y luego sigue el Truco.', 'Con **Flor** activada en Reglas de la casa, tres cartas del mismo palo cantan 3 puntos (o 6 si ambos lados tienen flor) en lugar del envido.', 'Con **Contraflor**, si ambos tienen flor, pueden jugar por 4 o subir a 6 (**T**). **Al resto** (**R**) apuesta lo que le falta al puntero para ganar. Al achicarse se ceden 3 en la flor, 4 en el aumento o 6 si se cantó al resto después de la contraflor.']}],
         },
         {
           id: 'paulista',
@@ -6456,22 +6539,27 @@ export const GUIDES_SPANISH: GuideBook = {
         {
           id: 'eleven',
           title: 'Mão de onze',
-          blocks: [{kind: 'text', text: 'En Paulista, cuando un lado llega a 11 puntos, mira sus cartas antes de jugar y elige **Jogar** (jugar la mano por 3 puntos) o **Correr** (dar 1 punto al rival). Si ambos están en 11, la mano vale 1 punto sin truco.'}],
+          blocks: [{kind: 'text', text: 'En Paulista, cuando un lado llega a 11 puntos, mira sus cartas antes de jugar y elige **Jogar** (jugar la mano por 3 puntos) o **Correr** (dar 1 punto al rival). Si ambos están en 11, la mano vale 1 punto sin truco. Con **Mano de hierro a ciegas**, nadie ve las cartas hasta que se juegan.'}, {kind: 'text', text: 'Si se permite **Jugar tapado**, a partir de la segunda baza levanta una carta y pulsa el ojo tachado (**C**). Pierde contra toda carta descubierta y queda oculta. Esta opción se desactiva en una mano a ciegas.'}],
+        },
+        {
+          id: 'mineiro',
+          title: 'Truco Mineiro',
+          blocks: [{kind: 'list', items: ['Las más altas son **4♣ > 7♥ > A♠ > 7♦**, en ese orden. No hay vira. Las demás se ordenan **3 > 2 > A > K > J > Q > 7 > 6 > 5 > 4**.', 'Cada mano vale 2. Sube a 4 con **Truco**, luego a 6 con **Seis**, a 10 con **Dez** y a 12 con **Doze**.', 'Con la subida a ocho, los valores son 4, 8 y 12. **Aceitar** acepta el canto. **Correr** concede al rival el valor anterior.', 'Con 10 puntos, los compañeros pueden ver sus cartas entre sí. Elige **Jogar** para disputar 4 o **Correr** para ceder 2. No se puede subir.', 'Con 10 iguales, elige una carta boca abajo. Se revela al jugarla. No hay señas ni subidas. Gana quien llega a 12.']}],
         },
         {
           id: 'keys',
           title: 'Teclas y mando',
-          blocks: [{kind: 'facts', items: [{label: 'Flechas o cruceta', value: 'Recorre tu mano y los botones de canto'}, {label: 'Intro, Espacio o A', value: 'Levanta una carta y luego juégala'}, {label: 'T', value: 'Cantar Truco o subir'}, {label: 'Q', value: 'Quiero o Aceitar'}, {label: 'N', value: 'No quiero, Correr o Mazo'}, {label: 'E, luego 1, 2 o 3', value: 'Abrir cantos de Envido (E o Esc vuelve)'}, {label: 'F', value: 'Cantar Flor (si está activa)'}, {label: 'L o Y', value: 'Mantener para ver la última baza'}]}],
+          blocks: [{kind: 'facts', items: [{label: 'Flechas o cruceta', value: 'Recorre tu mano y los botones de canto'}, {label: 'Intro, Espacio o A', value: 'Levanta una carta y luego juégala'}, {label: 'T', value: 'Cantar Truco o subir'}, {label: 'Q', value: 'Quiero o Aceitar'}, {label: 'N', value: 'No quiero, Correr o Mazo'}, {label: 'E, luego 1, 2 o 3', value: 'Abrir cantos de Envido (E o Esc vuelve)'}, {label: 'F', value: 'Cantar Flor (si está activa)'}, {label: 'L o Y', value: 'Mantener para ver la última baza'}, {label: 'R', value: 'Cantar Contraflor al resto'}, {label: 'S, luego 1–4', value: 'Hacer una seña al equipo'}, {label: 'C', value: 'Jugar la carta elegida boca abajo cuando se permita'}]}],
         },
         {
           id: 'settings',
           title: 'Ajustes',
-          blocks: [{kind: 'facts', items: [{label: 'Reglas', value: 'Argentino (por defecto) o Paulista'}, {label: 'Puntos para ganar', value: 'Argentino: 30 (por defecto) o 15'}, {label: 'Partida', value: 'Paulista: un juego a 12 (por defecto) o al mejor de tres'}, {label: 'Flor', value: 'Solo Argentino: desactivada por defecto, en Reglas de la casa'}, {label: 'Reloj del turno', value: '30 s por defecto, 15 s, 60 s o sin reloj en salas de servidor'}]}],
+          blocks: [{kind: 'facts', items: [{label: 'Reglas', value: 'Argentino, Paulista o Mineiro'}, {label: 'Puntos para ganar', value: '30 o 15 en el Argentino. Las variantes brasileñas se juegan a 12, a un juego o al mejor de tres.'}, {label: 'Reglas de la casa', value: 'El Argentino ofrece Flor y Contraflor. El Paulista permite jugar a ciegas con 11 iguales. El Mineiro ofrece la subida a ocho. En ambos brasileños se puede activar el juego tapado desde la segunda baza.'}, {label: 'Señas de equipo', value: 'Una vez por mano, en tu turno, toca la mano o pulsa S y elige del 1 al 4 para avisar a tu equipo si tienes la mejor carta, un tres, un siete o nada.'}, {label: 'Reloj del turno', value: '30 segundos por defecto, 15, 60 o sin reloj en salas de servidor.'}]}],
         },
         {
           id: 'solo',
           title: 'Jugar solo',
-          blocks: [{kind: 'text', text: 'Juega cara a cara en tu navegador contra NotSoBot en Fácil, Normal o Difícil, con cualquiera de las dos reglas. Las partidas en solitario no tienen reloj ni dan puntos, pero tus victorias quedan guardadas.'}],
+          blocks: [{kind: 'text', text: 'Elige Fácil, Normal o Difícil y juega contra NotSoBots. El Argentino admite dos, cuatro o seis jugadores. El Paulista y el Mineiro admiten dos o cuatro. En solitario se guardan tus victorias, sin reloj ni puntos de juego.'}],
         },
         {
           id: 'rooms',
@@ -6815,19 +6903,21 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'starting',
           title: 'Elegir un juego',
           blocks: [
-            {kind: 'facts', items: [{label: 'Klondike', value: 'Siete columnas y un mazo para robar. De 1 o de 3'}, {label: 'Araña', value: 'Dos barajas, diez columnas y ocho escaleras que completar. 1 o 2 palos'}, {label: 'Celdas libres', value: 'Todas las cartas a la vista desde el principio, con 4, 3 o 2 celdas'}]},
+            {kind: 'facts', items: [{label: 'Klondike', value: 'Siete columnas y un mazo para robar. De 1 o de 3'}, {label: 'Araña', value: 'Dos barajas, diez columnas y ocho escaleras que completar. 1, 2 o 4 palos'}, {label: 'Celdas libres', value: 'Todas las cartas a la vista desde el principio, con 4, 3 o 2 celdas'}]},
             {kind: 'text', text: 'Los repartos de Klondike y Araña vienen en tres niveles: **Tranquilo**, **Normal** y **Difícil**. Todos se pueden ganar; el nivel dice con qué frecuencia los gana alguien que no ve las cartas boca abajo. Cuando los repartos de un ajuste no se reparten entre los niveles, hay un solo grupo.'},
           ],
         },
         {
           id: 'klondike',
           title: 'Klondike',
-          blocks: [{kind: 'list', items: ['Baja en las columnas alternando colores: un 6 rojo sobre un 7 negro.', 'Cualquier escalera abierta y en orden se mueve junta. Una carta boca abajo que queda arriba se da la vuelta sola.', 'Solo un rey, o una escalera que empieza en rey, va a una columna vacía.', 'Toca el mazo para pasar 1 o 3 cartas al descarte. Solo se juega la de arriba del descarte. Con el mazo vacío, el descarte vuelve a darse la vuelta, todas las veces que quieras.', 'Sube las cuatro bases por palo, del as al rey. La carta de arriba de una base puede volver a la mesa.']}],
+          blocks: [
+            {kind: 'text', text: 'El reparto abierto muestra las 28 cartas de las columnas y el orden del mazo. Solo puedes mover series descendentes de colores alternos. Los récords de reparto abierto se guardan por separado para robar de 1 o de 3. El diario conserva el reparto habitual.'},
+            {kind: 'list', items: ['Baja en las columnas alternando colores: un 6 rojo sobre un 7 negro.', 'Cualquier escalera abierta y en orden se mueve junta. Una carta boca abajo que queda arriba se da la vuelta sola.', 'Solo un rey, o una escalera que empieza en rey, va a una columna vacía.', 'Toca el mazo para pasar 1 o 3 cartas al descarte. Solo se juega la de arriba del descarte. Con el mazo vacío, el descarte vuelve a darse la vuelta, todas las veces que quieras.', 'Sube las cuatro bases por palo, del as al rey. La carta de arriba de una base puede volver a la mesa.']}],
         },
         {
           id: 'spider',
           title: 'Araña',
-          blocks: [{kind: 'list', items: ['Cualquier carta va sobre otra de un valor más, sea del palo que sea.', 'Solo se mueve junta una escalera de un solo palo y en orden. Una columna vacía acepta cualquier carta o escalera.', 'Toca el mazo para repartir una carta en cada columna. No se puede repartir con una columna vacía.', 'Una escalera completa del rey al as de un solo palo sale de la mesa sola. Completa las ocho para ganar.']}],
+          blocks: [{kind: 'list', items: ['Cualquier carta va sobre otra de un valor más, sea del palo que sea.', 'Solo se mueve junta una escalera de un solo palo y en orden. Una columna vacía acepta cualquier carta o escalera.', 'Toca el mazo para repartir una carta en cada columna. No se puede repartir con una columna vacía.', 'Una escalera completa del rey al as de un solo palo sale de la mesa sola. Completa las ocho para ganar.', 'En un teléfono estrecho, usa las flechas laterales para elegir una columna. Las flechas arriba y abajo cambian el número de cartas. Toca Tomar, elige una columna marcada y toca Poner. Vuelve a la columna de origen para cancelar.']}],
         },
         {
           id: 'freecell',
@@ -6898,7 +6988,7 @@ export const GUIDES_SPANISH: GuideBook = {
         {
           id: 'starting',
           title: 'Empezar una partida',
-          blocks: [{kind: 'text', text: 'El anfitrión elige las reglas en la sala: Gin para dos, Rummy 500 para dos a cuatro, Rummy indio para dos a seis. Empezar llena los asientos vacíos con NotSoBots. Se reparte una mano a cada uno, una carta boca arriba abre el descarte y el resto es el mazo.'}],
+          blocks: [{kind: 'text', text: 'El anfitrión elige las reglas en la sala: Gin para dos, Rummy 500 para dos a seis, Rummy indio para dos a seis. Empezar llena los asientos vacíos con NotSoBots. Se reparte una mano a cada uno, una carta boca arriba abre el descarte y el resto es el mazo.'}],
         },
         {
           id: 'melds',
@@ -6920,6 +7010,9 @@ export const GUIDES_SPANISH: GuideBook = {
           id: 'five-hundred',
           title: 'Rummy 500',
           blocks: [
+            {kind: 'text', text: 'Con cinco o seis jugadores se usan dos barajas. Los comodines opcionales son dos por baraja y valen 15 puntos cada uno. La escalera empieza lo más abajo posible y cada comodín conserva su lugar.'},
+            {kind: 'text', text: 'Con **Vista previa**, toca una carta enterrada para ver con qué cartas puedes jugarla. Toca de nuevo o pulsa **Tomar** para robar.'},
+            {kind: 'text', text: 'Con **¡Rummy!**, cualquiera salvo quien descartó puede cantar antes del próximo robo. Pulsa **R** para tomar las primeras cartas jugables del descarte. Se bajan solas, en una combinación o sobre la mesa, sin usar cartas de tu mano. Termina tu turno y el juego sigue desde ti.'},
             {kind: 'steps', items: ['Roba del mazo, o toca una carta del descarte abierto para tomarla con todo lo que tiene encima.', 'La carta más profunda que tomaste debe ir enseguida a una combinación o sobre una de la mesa.', 'Elige tres o más cartas y pulsa Bajar, o elige una y pulsa Colocar para añadirla a una combinación de la mesa.', 'Descarta para terminar tu turno. Jugar tu última carta, bajando o descartando, termina la mano.']},
             {kind: 'facts', items: [{label: 'Ases', value: '15, o 1 en la parte baja de una escalera'}, {label: '2 a 9', value: 'Su valor'}, {label: '10, J, Q, K', value: '10 cada una'}, {label: 'Puntos', value: 'Las cartas que bajaste, menos las que te quedan en la mano'}, {label: 'Mazo vacío', value: 'Toma del descarte o termina la mano ahí'}]},
           ],
@@ -6968,9 +7061,9 @@ export const GUIDES_SPANISH: GuideBook = {
 
     'chinchon': {
       title: 'Chinchón',
-      summary: 'El rummy español de cuarenta cartas. Cierra con pocos puntos sueltos, no pases de 100, o gana de golpe con un Chinchón.',
+      summary: 'El rummy español con 40 o 48 cartas. Cierra con pocos puntos sueltos, no pases de 100, o gana de golpe con un Chinchón.',
       quick: [
-        'Siete cartas cada uno de una baraja española de cuarenta. Las combinaciones son tríos de tres o cuatro del mismo número y escaleras de tres o más del mismo palo.',
+        'Siete cartas cada uno de una baraja española. Las combinaciones son tríos de tres o cuatro del mismo número y escaleras de tres o más del mismo palo.',
         'En tu turno, roba del mazo o del descarte y luego descarta.',
         'Cierra cuando tu mano lo permita: los demás colocan lo que encaje y cuentan lo que les queda. Las siete combinadas suman menos 10.',
         'Pasa de 100 y quedas fuera. Gana el último que queda. Las siete en una escalera del mismo palo es un Chinchón y gana la partida.',
@@ -6981,12 +7074,12 @@ export const GUIDES_SPANISH: GuideBook = {
         {
           id: 'starting',
           title: 'Empezar una partida',
-          blocks: [{kind: 'text', text: 'De dos a cuatro jugadores. Empezar llena los asientos vacíos con NotSoBots. La baraja es la española de cuarenta: del 1 al 7, luego sota, caballo y rey en cuatro palos. Cada uno recibe siete cartas, una carta abre el descarte boca arriba y el resto es el mazo.'}],
+          blocks: [{kind: 'text', text: 'De dos a cuatro jugadores. Empezar llena los asientos vacíos con NotSoBots. La baraja española normal tiene 40 cartas. Elige 48 en Reglas de la casa para añadir el 8 y el 9 de cada palo. Cada uno recibe siete cartas, una carta abre el descarte boca arriba y el resto es el mazo.'}],
         },
         {
           id: 'melds',
           title: 'Tríos y escaleras',
-          blocks: [{kind: 'list', items: ['Un **trío** son tres o cuatro cartas del mismo número.', 'Una **escalera** son tres o más cartas seguidas del mismo palo. El orden es del 1 al 7, luego sota, caballo, rey.', 'Las escaleras no dan la vuelta: después del rey nunca va el 1.']}],
+          blocks: [{kind: 'list', items: ['Un **trío** son tres o cuatro cartas del mismo número.', 'Una **escalera** son tres o más cartas seguidas del mismo palo. El orden es del 1 al 7 (al 9 con 48 cartas), luego sota, caballo y rey.', 'Las escaleras no dan la vuelta: después del rey nunca va el 1.']}],
         },
         {
           id: 'playing',
@@ -7005,7 +7098,7 @@ export const GUIDES_SPANISH: GuideBook = {
         {
           id: 'scoring',
           title: 'Puntos',
-          blocks: [{kind: 'facts', items: [{label: '1 a 7', value: 'Su valor'}, {label: 'Sota, caballo, rey', value: '10, 11 y 12'}, {label: 'Quien cierra', value: 'Sus cartas sueltas, o menos 10 con las siete combinadas'}, {label: 'Fuera', value: 'Más de 100 puntos. Gana el último que queda'}]}],
+          blocks: [{kind: 'facts', items: [{label: '1 a 9', value: 'Su valor'}, {label: 'Sota, caballo, rey', value: '10, 11 y 12'}, {label: 'Quien cierra', value: 'Sus cartas sueltas, o menos 10 con las siete combinadas'}, {label: 'Fuera', value: 'Más de 100 puntos. Gana el último que queda'}]}],
         },
         {
           id: 'chinchon',
@@ -7044,7 +7137,7 @@ export const GUIDES_SPANISH: GuideBook = {
       title: 'Canasta',
       summary: 'Dos barajas, doses y comodines que valen por cualquier carta. Forma canastas de siete, pelea por el pozo y llega a la meta antes que la otra pareja.',
       quick: [
-        'Dos jugadores mano a mano, o cuatro en dos parejas. Empezar llena los asientos libres con NotSoBots.',
+        'Juega con dos o tres por separado, o con cuatro en parejas. Empezar llena los asientos libres con NotSoBots.',
         'En tu turno, roba del mazo o toma todo el pozo, baja si quieres y descarta una carta.',
         'Un juego son tres o más cartas del mismo valor. Los doses y los comodines valen por cualquier carta. Siete o más cartas forman una canasta.',
         'Tu pareja necesita una canasta antes de cerrar. Con dos jugadores necesitas dos.',
@@ -7055,7 +7148,7 @@ export const GUIDES_SPANISH: GuideBook = {
         {
           id: 'starting',
           title: 'Empezar una partida',
-          blocks: [{kind: 'text', text: 'La Canasta usa 108 cartas: dos barajas y cuatro comodines. Con cuatro jugadores cada uno recibe 11 cartas y los compañeros se sientan enfrente. Con dos jugadores cada uno recibe 15 cartas y roba dos del mazo por turno. Una carta abre el pozo boca arriba.'}],
+          blocks: [{kind: 'text', text: 'La Canasta usa 108 cartas: dos barajas y cuatro comodines. Con cuatro jugadores cada uno recibe 11 cartas y los compañeros se sientan enfrente. Con tres jugadores cada uno recibe 13 cartas y lleva su propia puntuación. Con dos, se reparten 15. En ambas partidas se roban dos cartas del mazo por turno. Una carta abre el pozo boca arriba.'}],
         },
         {
           id: 'melds',
@@ -7095,7 +7188,7 @@ export const GUIDES_SPANISH: GuideBook = {
         {
           id: 'settings',
           title: 'Ajustes',
-          blocks: [{kind: 'facts', items: [{label: 'Partida', value: 'A 2.500 (por defecto), a 5.000 o una mano'}, {label: 'Reloj de turno', value: '60 s por defecto, 15 s, 30 s, o sin reloj en salas de servidor'}]}],
+          blocks: [{kind: 'facts', items: [{label: 'Partida', value: 'A 2.500 (por defecto), a 5.000 o una mano'}, {label: 'Puntos del pozo', value: 'Muestra el valor de los descartes junto al número de cartas.'}, {label: 'Pedir permiso para cerrar', value: 'En parejas, después de robar, elige las combinaciones que dejen como máximo un descarte. Toca la pregunta o pulsa A. Si te dicen que sí, cierras al instante. Si te dicen que no, guarda una carta tras descartar.'}, {label: 'Reloj de turno', value: '60 s por defecto, 15 s, 30 s, o sin reloj en salas de servidor'}]}],
         },
         {
           id: 'solo',
@@ -7125,17 +7218,17 @@ export const GUIDES_SPANISH: GuideBook = {
         {
           id: 'starting',
           title: 'Empezar una partida',
-          blocks: [{kind: 'text', text: 'El Buraco usa 104 cartas: dos barajas sin comodines. Cada jugador recibe 11 cartas. Otras dos manos de 11, los muertos, esperan boca abajo junto al mazo. El pozo empieza vacío y siempre está abierto: se conocen todas sus cartas.'}],
+          blocks: [{kind: 'text', text: 'El Buraco usa 104 cartas: dos barajas sin comodines. Cada jugador recibe 11 cartas. Otras dos manos de 11, los muertos, esperan boca abajo junto al mazo. El pozo empieza vacío. Si está abierto, toca el ojo o pulsa P para ver los descartes desde el más reciente.'}],
         },
         {
           id: 'runs',
           title: 'Escaleras y canastas',
-          blocks: [{kind: 'list', items: ['Una **escalera** son tres o más cartas seguidas del mismo palo. No hay tríos.', 'El as va abajo, antes del dos, o arriba, después del rey, y una escalera completa puede llevar uno en cada punta.', '**Los doses son comodín**, uno como mucho por escalera. El dos del mismo palo también puede ir en su sitio natural, debajo del tres.', 'Siete o más cartas son una **canasta**: limpia sin comodín (un anillo junto a su cuenta), sucia con uno (un punto). Una escalera sucia se vuelve limpia si llega la carta que su dos reemplazaba y el dos es del mismo palo.']}, {kind: 'tip', text: 'Elige las cartas de tu mano y pulsa Bajar para poner una escalera nueva. Toca una de tus escaleras en la mesa para sumarle las cartas elegidas.'}],
+          blocks: [{kind: 'list', items: ['Una **escalera** son tres o más cartas seguidas del mismo palo. Los grupos del mismo valor son opcionales en Reglas de la casa.', 'El as va abajo, antes del dos, o arriba, después del rey, y una escalera completa puede llevar uno en cada punta.', '**Los doses son comodín**, uno como mucho por escalera. El dos del mismo palo también puede ir en su sitio natural, debajo del tres.', 'Siete o más cartas son una **canasta**: limpia sin comodín (un anillo junto a su cuenta), sucia con uno (un punto). Una escalera sucia se vuelve limpia si llega la carta que su dos reemplazaba y el dos es del mismo palo.']}, {kind: 'tip', text: 'Elige las cartas de tu mano y pulsa Bajar para poner una escalera nueva. Toca una de tus escaleras en la mesa para sumarle las cartas elegidas.'}],
         },
         {
           id: 'pile',
           title: 'Tomar el pozo',
-          blocks: [{kind: 'text', text: 'En lugar de robar, puedes llevarte todo el pozo a la mano, pero solo si su carta de arriba va a una escalera en el acto. Esa escalera es una nueva, hecha con cartas de tu mano o de más abajo en el pozo, o una que tu lado ya tiene en la mesa. Un dos arriba solo empieza una escalera nueva.'}, {kind: 'list', items: ['Tomar pozo queda apagado, y la línea sobre tu mano dice por qué, cuando la carta de arriba no entra en ninguna escalera tuya.', 'Después de tomar el pozo, su carta de arriba queda elegida. Tiene que bajar antes de que bajes otra cosa o descartes.', 'Si se te acaba el tiempo antes, la carta se baja por ti.']}],
+          blocks: [{kind: 'text', text: 'En lugar de robar, puedes llevarte todo el pozo a la mano, pero solo si bajas la carta de arriba en el acto. Úsala con otras cartas de tu mano o del pozo, o añádela a una combinación de tu lado. Si es un comodín, debe ir en una combinación nueva.'}, {kind: 'list', items: ['Tomar pozo queda apagado, y la línea sobre tu mano dice por qué, cuando no puedes bajar la carta superior.', 'Después de tomar el pozo, su carta de arriba queda elegida. Tiene que bajar antes de que bajes otra cosa o descartes.', 'Si se te acaba el tiempo antes, la carta se baja por ti.']}],
         },
         {
           id: 'morto',
@@ -7160,7 +7253,7 @@ export const GUIDES_SPANISH: GuideBook = {
         {
           id: 'settings',
           title: 'Ajustes',
-          blocks: [{kind: 'facts', items: [{label: 'Partida', value: 'A 1.500 (por defecto) o a 3.000'}, {label: 'Reloj de turno', value: '60 s por defecto, 15 s, 30 s, o sin reloj en salas de servidor'}, {label: 'Canasta limpia para cerrar', value: 'Activada por defecto. Sin ella vale cualquier canasta, en Reglas de la casa'}, {label: 'Comodines', value: 'Desactivados por defecto. Con ellos entran cuatro comodines, en Reglas de la casa'}]}],
+          blocks: [{kind: 'facts', items: [{label: 'Partida', value: 'A 1.500 (por defecto) o a 3.000'}, {label: 'Pozo cerrado', value: 'Solo se ve la carta superior. Se permiten grupos y el cierre con cualquier canasta. Puedes cambiar ambas reglas.'}, {label: 'Grupos de iguales', value: 'Baja tres o más cartas del mismo valor con un comodín como máximo. Una canasta de doses vale 1.000 puntos.'}, {label: 'Apertura de 75 puntos', value: 'Al alcanzar la mitad de la meta, elige juntas tus primeras combinaciones. Deben sumar al menos 75 puntos.'}, {label: 'Reloj de turno', value: '60 s por defecto, 15 s, 30 s, o sin reloj en salas de servidor'}, {label: 'Canasta limpia para cerrar', value: 'Activada por defecto. Sin ella vale cualquier canasta, en Reglas de la casa'}, {label: 'Comodines', value: 'Desactivados por defecto. Con ellos entran cuatro comodines, en Reglas de la casa'}]}],
         },
         {
           id: 'solo',

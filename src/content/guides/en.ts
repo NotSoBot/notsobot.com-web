@@ -30,6 +30,7 @@ import { slapStackGuide } from './wave2/slap-stack';
 import { gateRushGuide } from './wave2/gate-rush';
 import { stumpGuide } from './wave2/stump';
 import { snapRingGuide } from './wave2/snapRing';
+import { tippyTowerGuide } from './wave2/tippyTower';
 import { briscolaGuide } from './wave2/briscola';
 import { suecaGuide } from './wave2/sueca';
 import { tuteGuide } from './wave2/tute';
@@ -66,6 +67,7 @@ export const GUIDES_ENGLISH: GuideBook = {
     'gate-rush': gateRushGuide.en,
     'stump': stumpGuide.en,
     'snap-ring': snapRingGuide.en,
+    'tippy-tower': tippyTowerGuide.en,
     'briscola': briscolaGuide.en,
     'sueca': suecaGuide.en,
     'tute': tuteGuide.en,
@@ -4460,71 +4462,100 @@ export const GUIDES_ENGLISH: GuideBook = {
     },
     'squish-stack': {
       title: 'Squish Stack',
-      summary: 'Fling and merge squishy pressurized gel blobs inside a glass pit — solo in Classic or Daily, or live against up to 8 players.',
+      summary: 'Aim a brass sling, merge equal drops and keep your stack below the red line. Play alone or race with up to eight players.',
       quick: [
-        'Three **launch slots** hold upcoming gel blobs (`1`, `2`, `4`, `8`). Drag downward from a slot to stretch the brass sling and fling into the pit, or press **1–3** and **Space** on keyboard.',
-        'Touching blobs of the **same tier** squish together and merge into the next power of two, freeing space and triggering chain reactions.',
-        '**Bold Rule scoring:** newly dropped blobs wear hollow numerals and add `0` to your score until their first merge snaps them to bold solid ink.',
-        'Choose between **Classic**, **Jolt** (charges an upward bounce pulse), and **Gravity Flip** (briefly flips gravity every 12 shots).',
-        'Keep stacked gel below the red **danger line** — holding above it for 3 seconds overflows the pit.',
+        'Tap one of the three brass pods. Pull anywhere in the pit in the direction opposite your shot, then release. The dotted path shows where the drop will go.',
+        'Two matching drops become one worth twice as much. A little ring marks a fresh drop. Only bold numbers score.',
+        'Merge to charge two power slots. Use a power by tapping it or pressing **F** or **G**. The game menu explains each one.',
+        'Three seconds over the red line ends your run. Merge to reset the countdown.',
       ],
       sections: [
         {
           id: 'starting',
           title: 'Getting started',
           blocks: [
-            {kind: 'text', text: 'Pick **Play solo** for endless **Classic** or today’s **Daily Challenge**, or host a room for up to 8 players in **Blitz**, **Survival**, or **Target Race**.'},
+            {kind: 'text', text: 'Try **Classic** solo for an endless run. The **Daily Challenge** gives everyone the same starting sequence until midnight UTC. Your progress and records are separate for each twist and power setting.'},
           ],
         },
         {
           id: 'controls',
-          title: 'Controls & three-slot rail',
+          title: 'Controls',
           blocks: [
             {kind: 'facts', items: [
-              {label: 'Drag & release', value: 'Pull back from any active slot on the top brass rail to aim trajectory and launch speed.'},
-              {label: 'Keyboard aim', value: 'Press **1**, **2**, or **3** to pick a slot, **Left/Right** or **Up/Down** arrows to steer and adjust power, and **Space** to release.'},
-              {label: 'Three-slot choices', value: 'Each slot has its own short cooldown after launching, letting you pick whichever tier best fits the gap below.'},
+              {label: 'Touch or mouse', value: 'Pull farther to shoot harder. Return to the start of a drag to cancel. Prefer aiming at a target? Choose **Direct aim** in the menu and drag toward the gap instead.'},
+              {label: 'Keyboard', value: 'Use **1–3** or **Q/E** for pods, **Left/Right** for angle, **Up/Down** for force and **Space** or **Enter** to fire. **J** jolts, **F/G** or **Z/X** use powers, **C** cycles rivals and **R** opens the solo restart prompt.'},
+              {label: 'Controller', value: 'Aim and adjust force with the left stick or D-pad. **LB/RB** change pods, **A** fires, **X/B** use powers, **Y** jolts and **LT** cycles rivals.'},
+              {label: 'Stickers', value: 'Tap the smile button or drag from it to a sticker. Press **T** then **4–9** on a keyboard. Select a rival to send it their way. Solo stickers stay on your own screen.'},
             ]},
           ],
         },
         {
           id: 'scoring',
-          title: 'Merging & the Bold Rule',
+          title: 'Merges and scoring',
           blocks: [
-            {kind: 'list', items: [
-              '**Soft-body merges:** When two equal-tier blobs press together, they weld into the next tier (`1 → 2 → 4 → 8 → …`) and launch nearby neighbors.',
-              '**Chain multiplier:** Rapid consecutive merges increment the active chain badge (`×2`, `×3`, …) and award chain bonus points.',
-              '**Bold Rule:** Raw spawned blobs stay hollow-outlined (`0` points) until merged into solid bold ink, so dumping unmerged filler never pads a score.',
-            ]},
+            {kind: 'text', text: 'Touching equal numbers fuse. Two fresh 4s create a bold 8 worth eight points. Merging another fresh 8 into it makes a 16 worth sixteen points. Chains charge powers faster.'},
           ],
         },
         {
           id: 'twists',
           title: 'Physics twists',
           blocks: [
-            {kind: 'list', items: [
-              '**Classic:** Steady downward gravity and clean soft-body packing.',
-              '**Jolt:** Every merge charges the **Jolt** gauge; trigger it to pulse the pit floor upward and rescue stalled pairs.',
-              '**Gravity Flip:** Every 12 shots a warning timer counts down, then briefly inverts gravity to lift heavy bottom blobs and spark cascades.',
+            {kind: 'facts', items: [
+              {label: 'Classic', value: 'Pure soft-body merges under steady gravity.'},
+              {label: 'Jolt', value: 'Six merges fill the gauge. Tap the lightning bolt to send the stack upward. Wait ten seconds before another jolt.'},
+              {label: 'Gravity Flip', value: 'Every 8 shots, gravity pulls sideways for a moment after a warning.'},
+            ]},
+          ],
+        },
+        {
+          id: 'powerups',
+          title: 'Earning and using powers',
+          blocks: [
+            {kind: 'text', text: 'Each merge earns 1 charge point. A new highest merge adds 2. A second merge within 1.4 seconds adds 2 more, and each later merge in the chain adds 3. **Standard** costs 8 points per power with a four-second cooldown. **Chaos** costs 5 with a 2.5-second cooldown. Choose **Off** for a plain run.'},
+            {kind: 'facts', items: [
+              {label: 'Wild Gel', value: 'Your next shot doubles a drop on contact. The limit starts at 64 and rises to 512.'},
+              {label: 'Pin Pop', value: 'Pierce one fresh drop, merged drop up to 8 or lump of sludge. Your score is safe.'},
+              {label: 'Magnet Pulse', value: 'Pull matching drops together for 4 seconds.'},
+              {label: 'Shrink Ray', value: 'Shrink the stack for 4.5 seconds. Drops slowly grow back.'},
+              {label: 'Anvil Coat', value: 'Make the selected shot heavier so it pushes deeper into the pile.'},
+              {label: 'Smart Catalyst', value: 'Copy the highest exposed number up to 64 into the selected pod.'},
+            ]},
+          ],
+        },
+        {
+          id: 'attacks',
+          title: 'Attacks and defense',
+          blocks: [
+            {kind: 'text', text: 'Aim at the leader, the rival in the most danger or a random rival. Tap a pit to lock on. An incoming warning gives you at least two seconds to make a ×2 chain or use a ward. A rival who just took a hit gets a break, so a shot can go to another player. If nobody is available you keep your power.'},
+            {kind: 'facts', items: [
+              {label: 'Gel Ward', value: 'Block one attack within 12 seconds. Chaos reflects a direct hit.'},
+              {label: 'Sludge Drop', value: 'Drop two lumps on one rival. Two nearby merges or one pin clear each lump.'},
+              {label: 'Swell', value: 'Inflate up to two large drops in a rival’s pit for 7 seconds.'},
+              {label: 'Blind Rail', value: 'Hide a rival’s rail for 6 seconds or 3 shots.'},
+              {label: 'Hyper-Bounce', value: 'Add extra bounce to one pit for 6 seconds.'},
+              {label: 'Resin Jam', value: 'Lock one rival pod for 7 seconds.'},
+              {label: 'Quake Wave', value: 'Shake every rival’s pit sideways and up.'},
+              {label: 'Sidewind', value: 'Tilt gravity in all rival pits for 2 seconds after a warning.'},
+              {label: 'Sludge Rain', value: 'Rain sludge into every rival pit and increase gravity for 4 seconds.'},
             ]},
           ],
         },
         {
           id: 'modes',
-          title: 'Solo & room modes',
+          title: 'Room modes',
           blocks: [
-            {kind: 'list', items: [
-              '**Classic (Solo):** Auto-saves mid-run locally and syncs personal bests per twist.',
-              '**Daily Challenge (Solo):** Fixed UTC seeded bag with a spoiler-free share summary card.',
-              '**Blitz / Survival / Target Race (1–8p):** Shared-seed multiplayer matches with live rival mini-pits.',
+            {kind: 'facts', items: [
+              {label: 'Blitz', value: 'Score the most before the clock runs out.'},
+              {label: 'Survival', value: 'Be the last player with a pit still in play.'},
+              {label: 'Target Race', value: 'Be first to merge the chosen number.'},
             ]},
           ],
         },
         {
           id: 'rooms',
-          title: 'Rooms & invites',
+          title: 'Rooms and invites',
           blocks: [
-            {kind: 'text', text: 'Squish Stack focuses on fast shared-seed races and personal bests with zero global Game Points wagering. Host a table and send a room invite straight from the lobby.'},
+            {kind: 'text', text: 'Invite friends from the lobby. Everyone starts with the same rail. Watch the little pits to plan your next move. Squish Stack uses personal records and awards no global Game Points.'},
           ],
         },
       ],
@@ -5335,26 +5366,92 @@ export const GUIDES_ENGLISH: GuideBook = {
       ],
     },
 
-    'zen-fabric-lab': {
-      title: 'Zen Fabric Lab',
-      summary: 'Stretch, snag, pin, stitch, and tear six realistic woven textiles mounted on an architectural 3D studio loom.',
+    'lantern-siege': {
+      title: 'Lantern Siege',
+      summary: 'Outnumbered? Turn adjacent shadows, then keep your beacon lit through the reply.',
       quick: [
-        'Pinch and pull anywhere on the 3D fabric drape to lift a smooth catenary cone and watch the Tension meter climb toward 100%.',
-        'Release before 100% and the elastic fabric snaps smoothly back intact; pull past 100% to pop a curved tear with feathery vertical ladders.',
-        'Drag the studio background to orbit gently around the loom, or scroll to zoom.',
-        'Use **Snag** to seed a starter run, **Ripper** for oriented slits, **Pin** to lock folds in 3D, **Stitch** to baste tears with gold thread, and **Steam** (`6`) to relax plastic creases back into shape.',
-        'Open **Tune** (`L`) to swap between mounts and dyes, cycle **Grip Radius** (`[` / `]` or `Shift + Scroll`), drop the interactive 3D **Brass Weight** (`W`), or inspect live grain load with **Stress Map** (`H`).',
+        'Pick a piece. **Grow** one hex to leave a copy, or **Leap** two and leave a gap.',
+        'All opponents touching the landing change sides. Tap again to confirm.',
+        'In the campaign, hold the brass rings through the counterattack.',
+        'In a duel, each side opens once. More pieces across two rounds wins.',
       ],
       sections: [
         {
           id: 'starting',
-          title: 'Opening the studio',
+          title: 'Find a safe landing',
           blocks: [
-            {kind: 'text', text: 'Zen Fabric Lab is a free-play 3D textile studio you open on your own with zero timers or point pressure.'},
-            {kind: 'list', items: [
-              '**On notsogames.com:** open **Zen Fabric Lab** from Games, or visit `notsogames.com/games/zen-fabric-lab`.',
-              '**In the Activity:** pick **Zen Fabric Lab** from the **On your own** shelf on the Games tab.',
-            ]},
+            {kind: 'text', text: 'Select one of your pieces, then an empty hex. A **plus** adds a neighbor. A **broken arc** jumps exactly two steps, even around a corner or over another piece. Only the landing turns enemies. The new allies never start a second wave.'},
+            {kind: 'text', text: 'Check the outlines and the projected counts. Can the opponent land in the gap you leave? Tap another tile to compare before committing.'},
+          ],
+        },
+        {
+          id: 'campaign',
+          title: 'Keep the beacon lit',
+          blocks: [
+            {kind: 'text', text: 'The **Campaign** spans 30 battles in five regions. You start with one keeper. Land on a brass ring or turn the shadow guarding it. Hold the required number of beacons at the same time after the reply. The last battle needs five. Turning every shadow also wins.'},
+            {kind: 'text', text: 'You can **leap over a gap**, but neither side can land there. **Violet spires** block jumps. For a diagonal leap, one of the two paths must be clear of spires. Look for the broken arc to see where a leap is possible.'},
+            {kind: 'text', text: '**Cracked stones** fall away when a piece leaps off them. Grow to keep the stone. Both sides can jump across the new gap. A piece that changes sides stays on its stone.'},
+            {kind: 'text', text: 'A blocked side passes. Your pass costs a move and their pass counts as a reply. If you run out of moves or the board fills, check the beacons after the reply. Lose your last keeper and the battle ends. **Undo** takes back both moves. **Battles** lets you replay any fight and see your best counts.'},
+          ],
+        },
+        {
+          id: 'duels',
+          title: 'Duel scoring',
+          blocks: [
+            {kind: 'text', text: 'Three pieces each, no beacons. A full board scores one per piece. Taking the last enemy scores **19 to 0**. Swap the opener for a fresh board. Add both rounds. Equal totals draw. In rooms, giving up ends the entire match.'},
+            {kind: 'text', text: 'After six leaps in a row between both players, the next move must grow. Grow resets the count. If you cannot make a legal move, you pass automatically.'},
+          ],
+        },
+        {
+          id: 'controls',
+          title: 'Controls',
+          blocks: [
+            {kind: 'text', text: 'Tap a small tile once to zoom in, drag to pan and use the zoom button to reset. Select a landing twice or press **Move**. Use arrows or the D-pad to move focus, Enter, Space or A to select and confirm, and Escape or B to go back. In the campaign, X undoes and Y opens Battles.'},
+          ],
+        },
+      ],
+    },
+    'zen-fabric-lab': {
+      title: 'Zen Fabric Lab',
+      summary: 'Stretch six fabrics, uncover gold, or find out which thread will drop the brass weight.',
+      quick: [
+        '**Zen Lab** lets you pinch, tear and repair six fabrics. Choose **Modes** to try a challenge.',
+        'Uncover at least 90% of the gold in a puzzle. Pin the red stitches to stop a tear before it reaches them.',
+        'In **Unveil race**, finish three matching sheets first. In **Shared loom**, work on one cloth together.',
+        'In **Don’t Drop the Weight**, tear 12 threads and wait two seconds. If the weight drops on your turn, you lose.',
+      ],
+      sections: [
+        {
+          id: 'starting',
+          title: 'Pick a way to play',
+          blocks: [
+            {kind: 'text', text: 'Open **Zen Fabric Lab** from Games on the website or in the Activity. Choose **Play solo** for the untimed studio, the campaign, today’s sheet or a game against NotSoBot. Start a room to play with friends.'},
+          ],
+        },
+        {
+          id: 'unveil',
+          title: 'Precision Unveil and daily sheets',
+          blocks: [
+            {kind: 'text', text: 'Pull gently with **Pinch** or choose **Peek** to see through the cloth. A full pull tears it. **Snag** opens a shorter vertical run. Watch the highlighted path before you cut.'},
+            {kind: 'text', text: 'Put a pin directly on the red stitching. It stops a run in that column and the two beside it. Cross a red stitch and you have to undo or retry. On ripstop, the woven bars also stop tears.'},
+            {kind: 'text', text: 'Clear 90% to pass. For three stars, keep 95% of your cuts inside the gold, stay within the pull count and save at least one pin. Try 24 sheets across four chapters. A new daily sheet arrives at midnight UTC. Share your result without showing the pattern.'},
+            {kind: 'text', text: 'Aim with the arrow keys or the d-pad, then use Enter or A. Use 1 to 5 to select tools, X to cycle and P or Y to peek. On touch screens, tap to aim, adjust with the arrows and press **Apply**.'},
+          ],
+        },
+        {
+          id: 'weight',
+          title: 'Don’t Drop the Weight',
+          blocks: [
+            {kind: 'text', text: 'Two to eight players take turns. Pull or snag until the ring fills. Leave enough threads between the brass weight and the rim to support it. During the two-second pause, frayed ends can still split. Running out of time also counts as a drop.'},
+            {kind: 'text', text: 'In **Escalate**, a new marble lands every fourth turn, up to four weights. Cut a gold ring to halve your quota. The last successful player wins a single drop. In elimination, each drop removes a player until one remains.'},
+          ],
+        },
+        {
+          id: 'together',
+          title: 'Work together or race',
+          blocks: [
+            {kind: 'text', text: 'Up to six people can share a loom. Pull, pin, slice and stitch the same fabric. A material change clears it for everyone. The host can tune it or turn on the spotlight to demonstrate while others watch and react.'},
+            {kind: 'text', text: 'In a race, up to eight people get identical patterns. Each player has their own cloth. Watch the sheet count, gold revealed and stars above the loom. A torn red stitch resets only your current sheet when you retry.'},
           ],
         },
         {
@@ -6311,109 +6408,82 @@ export const GUIDES_ENGLISH: GuideBook = {
 
     'realm-table': {
       title: 'Realm Table',
-      summary: 'A 5E-compatible tabletop: run a campaign table from your Discord server, bring a Character Vault hero, or drop into a solo Dungeon Delve. Prepare maps with the scanner and play together in co-op.',
+      summary: 'Take a practice turn, join friends or prepare a 5E adventure. You can start with a ready hero and bring your own sheet later.',
       quick: [
-        '**Solo Dungeon Delve** and the **GM Sandbox** are for this sitting only. A **campaign table** belongs to a Discord server and saves itself.',
-        'Heroes come from your **Character Vault** on notsobot.com. Make a campaign in the hub or on the server\'s **Campaigns** page, then load its table.',
-        'The GM works in **Play** (the live table) or **Edit Map** (walls, fog, lighting, importing maps). Press `E` to switch.',
-        'In co-op the GM hosts a room and shares the invite link; players sit with a **Vault hero** from the Party tab.',
+        'New here? Choose **Try one turn**. Follow the gold path, aim at the goblin and roll with Ser Rowan.',
+        'Got an invite? Open the link or choose **Join table**. **Play solo** starts a temporary dungeon run.',
+        'Hosting? Choose **Run a game** to practice as GM, prepare a map or open a saved campaign.',
       ],
       sections: [
         {
           id: 'starting',
-          title: 'Starting out',
+          title: 'Practice and your library',
           blocks: [
-            {kind: 'text', text: 'The **Realm Hub** is where you begin. It lists the campaigns you play on your servers and the heroes in your Character Vault. Realm Table uses the 5E-compatible SRD 5.2 rules.'},
             {kind: 'facts', items: [
-              {label: 'Solo Dungeon Delve', value: 'A four-stage dungeon run with a ready-made hero and no GM. Nothing is saved, so it is the quickest way to learn the controls.'},
-              {label: 'GM Sandbox', value: 'An empty table you run yourself, with every GM tool. Nothing is saved either, so import a map and try things freely.'},
-              {label: 'Campaign table', value: 'A table that belongs to a campaign on one of your Discord servers. Its GM loads it from the hub, and every change saves automatically a moment after you make it.'},
+              {label: 'Player practice', value: 'Move to the footprints, choose the goblin and roll. The dice are examples. A hit or a miss spends your action. Pass to Orin to finish. Choose **Try without hints** for another turn with the goblin on the opposite side. Pick your own route. A miss still counts.'},
+              {label: 'GM practice', value: 'Place the party, switch to the player view and reveal the entrance. Compare views to see why the private key note stays hidden.'},
+              {label: 'Return later', value: 'Leave either lesson at any time. **Resume practice** picks up on this device. At a table, open **More** and choose **Guided practice**. Your hero and campaign stay unchanged.'},
             ]},
-            {kind: 'steps', items: [
-              'Make a hero in the **Character Vault** on [notsobot.com](https://notsobot.com), or press **New Hero** in the hub.',
-              'Make a campaign with **New Campaign** in the hub, or from the **Campaigns** page of your server\'s dashboard. Pick a starter and a server.',
-              'Bring a hero to the campaign from its card, then the GM presses **Load Table**.',
-            ]},
-            {kind: 'tip', text: 'The **Start Here** card on the hub gives you three ways in: Play Solo Delve, Open a Campaign, or Import Your Own Map. You can dismiss it once you know your way around.'},
+            {kind: 'text', text: 'Open **Library** and choose **Import sheet**. Use a filled or text PDF, a Realm Table JSON export, or labeled text. Review the fields left out, correct the rest and choose whether to include private notes before saving a new hero.'},
+            {kind: 'tip', text: 'Use **Export** for character JSON or a campaign summary. Check the synopsis before sharing a summary. **GM backup** is a private archive with full maps, hidden pieces and character stats. Personal sheets stay separate.'},
+            {kind: 'text', text: 'Before replacing a saved floor, choose **Save floor copy**. In **Library**, a GM can use **Restore floor** with that file or a GM backup up to 32 MB. Pick one floor and review the map. It opens as a new private draft without pieces, notes, stair links or revealed areas.'},
           ],
         },
         {
           id: 'playing',
-          title: 'Playing a turn',
+          title: 'Take a turn',
           blocks: [
             {kind: 'steps', items: [
-              'Select your hero\'s token, or open the **Table** drawer\'s **Sheet** tab to see your abilities, spells and slots.',
-              'Click a lit square to move. Your remaining movement shows in the dock.',
-              'Click an enemy to attack with the weapon you picked, or choose a spell and click a target or a spot for an area. The hint line above the dock says what your next click will do.',
-              'Use your **Action** and **Bonus** action once each per turn. **End Turn** passes to the next in initiative.',
+              'Tap an open square to move, or choose **Move** for legal destinations. **Undo move** is available before you attack.',
+              'Tap a foe or choose **Attack** and select a target. Tap the target name to change weapons, spells or targets. Check distance, cover and the cost.',
+              'Choose **Roll attack** or **Cast spell** when ready. If the path is blocked or your target is too far away, cancel and move closer.',
+              'Open **More** for your **Sheet**, spells and other actions. **Roll dice** opens **Log**, where you can enter a roll from a paper sheet.',
+              'Choose **End Turn** to pass to the next character.',
             ]},
-            {kind: 'list', items: [
-              '**Advantage and disadvantage:** the **Std / Adv / Dis** switch in the dock sets how your next d20 roll is made. Pick **Adv** or **Dis** when the GM calls for it.',
-              '**Cover:** hover a target to see if a wall or a creature gives it half or three-quarters cover, which raises its AC.',
-              '**Rolls:** public rolls show to everyone, and the GM can roll blind. The **Log** tab keeps every roll and message.',
-              '**Rest:** the dock has a **Short Rest** button for when the GM calls one.',
-            ]},
-            {kind: 'text', text: 'A GM runs monsters from the **GM** tab of the Table drawer, in Play as well as in Edit Map: **Spawn** tokens, roll a **Batch AoE** or a **Squad Attack**, **Pause Tokens**, switch **Side Phases**, or **Show Everyone** the map.'},
+            {kind: 'tip', text: 'Your GM may call for **Advantage** or **Disadvantage**. Choose it before rolling. Public rolls appear in **Log**.'},
           ],
         },
         {
           id: 'editing',
-          title: 'Editing the map',
+          title: 'Prepare a table',
           blocks: [
-            {kind: 'text', text: 'Only the GM can switch from **Play** to **Edit Map**, with the switch in the top bar or the `E` key. The combat bar gives way to the **Map Prep dock**, and an **Editing Map** pill shows at the top. In a co-op room the players see that the GM is preparing the map, and the turn clock waits. Press **Done Editing** or `E` to go back.'},
-            {kind: 'facts', items: [
-              {label: 'Select', value: 'Click a token to move it. Nothing else on the map changes.'},
-              {label: 'Walls & Doors', value: 'Click or drag along grid edges to add or remove walls, and click an edge again to make it a door. This paints on the flat 2D map, so the board switches to 2D while the tool is in hand.'},
-              {label: 'Draw / Notes', value: 'Sketch and add labels. Choose whether the party or only you sees each mark.'},
-              {label: 'Fog of War', value: 'Paint to reveal or hide squares, or reveal or reset the whole map.'},
-              {label: 'Lighting & Theme', value: 'Pick Torchlit, Day, Dusk or Night, move the clock, or swap the ground for a themed map.'},
-              {label: 'Preview as Player', value: 'See the table the way the players do. Hold `V` for a quick look.'},
-              {label: 'Undo', value: '`Ctrl+Z` takes back your last map change.'},
+            {kind: 'steps', items: [
+              'Choose **Run a game**, then **New campaign**. Pick the community that will save the campaign, a starting map and a name. **More options** lets you add a synopsis or a hero.',
+              'Choose **Save and prepare**. Preparing a map leaves combat off and does not count a session. Wait for **Saved** before leaving.',
+              'In **Edit Map**, use **Select** to pick a piece or **Import map** to bring in a picture. Add **Walls & Doors**, then use **Fog of War** to reveal just the entrance.',
+              'Choose **More** to open **Map tools**. Use **Draw and write** for notes, **Lighting** to change the mood and **Stairs** to link floors. Keep secrets in GM-only notes.',
+              'Check **Player view** before showing the party. Choose **Done** to leave the editor.',
             ]},
-            {kind: 'list', items: [
-              '**Freezing tokens:** **Pause Tokens** in the GM tab locks every token in place so nobody wanders off while you edit or explain.',
-              '**View as Player:** in the ⋯ menu, to check what the party can and cannot see.',
-              '**Saving:** a campaign table says **Changes save automatically**. Solo Delve and the sandbox say they are not saved.',
-            ]},
-            {kind: 'tip', text: '`Esc` drops the tool in your hand, and the arrow keys move between the dock\'s tools, so you can prepare a map without the mouse.'},
+            {kind: 'tip', text: 'No community? **Open sandbox** gives you a temporary table. Choose **Keep map** to download the current floor or save it as a new private draft in a campaign you run. Keep each floor separately. Pieces, notes and stair links stay behind.'},
           ],
         },
         {
           id: 'scanning',
-          title: 'Importing and scanning a map',
+          title: 'Turn a picture into a map',
           blocks: [
-            {kind: 'text', text: 'In Edit Map, press **Import / Scan Map**. The importer takes three steps: **Upload or pick** an image, **Check your map**, then **Place on table**.'},
             {kind: 'steps', items: [
-              'Drop an image (PNG, JPG or WebP), paste an image link, or try the sample tavern. The free scan starts as soon as the image loads.',
-              'Choose the **map type**. A **Playable grid map** gets squares, walls and doors for tokens and movement. A **Reference / world map** is a picture to look at and draw on, with no grid.',
-              'Check that the squares line up with the picture. If the scan is a little off, use **Snap 1 Square** and drag from one corner of a printed square to the opposite corner, and the whole grid is re-measured from it.',
-              'Name the map, choose whether to reveal all the fog, let players draw, or show everyone now, then place it.',
+              '**Pick** a map image, a supported Universal VTT file or the sample. Import inside a campaign to save floors together.',
+              '**Check** each floor. Align the grid with the printed squares, inspect the amber walls and blue doors and try walking from the green marker. Correct any blocked passages.',
+              'Use **Grid only** to skip automatic walls or **Picture** for a reference image without tactical movement.',
+              '**Place** the map as a private draft. Reveal the starting area and check the player view. In a campaign or live room, choose **Show players** only when the map is ready.',
             ]},
-            {kind: 'list', items: [
-              '**Multi-floor sheets:** when a picture holds several floors, the importer finds them and shows a chip for each, plus **Whole sheet**. Pick one floor to import it by itself.',
-              '**Grid warning:** if the grid looks like it counts half squares or merges two, the importer says so and offers the size it read.',
-              '**Smart Scan (beta):** for beta testers, it reads room names, landmarks and off-limits areas, and can place labels on the map and mark zones for the GM only.',
-            ]},
-            {kind: 'tip', text: 'Clean maps with clear grid lines scan best. A photo or a map with no grid works too: choose Reference map, or use Snap 1 Square on a printed square.'},
+            {kind: 'text', text: 'If only some floors save, **Retry** finishes the import and stair links. **Keep saved floors** lets you leave with the floors already saved.'},
+            {kind: 'tip', text: '**Remove secrets from the original image first.** Players receive the whole picture, including what lies under fog. Add private clues as GM notes instead.'},
           ],
         },
         {
           id: 'coop',
-          title: 'Playing together',
+          title: 'Invite the party',
           blocks: [
-            {kind: 'text', text: 'Press **Co-op** in the top bar (or **Host Co-op Room** when you start a table) to open a room, and send the **Invite** link to your party. Players join from the link, or from the room list in the same panel.'},
             {kind: 'steps', items: [
-              'The host opens a table and chooses **Host Co-op Room** (or **Host Co-op Delve** for a delve).',
-              'Press **Invite** in the room and share the link.',
-              'Each player opens the **Table** drawer, goes to the **Party** tab, and picks one of their Vault heroes under **Play a Vault Hero**, then presses **Seat**. The table builds the seat from the hero\'s real sheet.',
-              'The GM presses **Start Table**. The top bar shows how many are seated.',
+              'Rooms linked to a saved campaign are invite-only. Open the right floor, choose **Invite party** and send the link privately with **Invite**. Anyone with the link can forward it.',
+              'Players can use a ready hero or choose a Vault hero in **Party**. A paper sheet and manual dice work too.',
+              'The GM chooses **Start table** when everyone is ready. This is when the campaign counts a session. Use **Start combat** separately when the encounter begins.',
             ]},
-            {kind: 'facts', items: [
-              {label: 'Drawing', value: 'The GM chooses whether players can draw on the map. Players\' marks go to the party, and the GM can also draw marks only they see.'},
-              {label: 'Map edits', value: 'Only the GM edits the map, walls and fog. Players see a small notice while the GM is in Edit Map.'},
-              {label: 'Rolls and log', value: 'Everyone sees public rolls in the **Log**. Whispers go to the GM only.'},
-            ]},
-            {kind: 'tip', text: 'A room table is for this sitting. To keep a table between sessions, run it as a campaign table from the hub, which saves for you.'},
+            {kind: 'text', text: 'To join an open **Dungeon Delve**, choose **Join table**, then **Find a table**. Pick a room with a free seat.'},
+            {kind: 'text', text: 'Joining late? Choose **Take a seat**. When the GM asks for a check, choose **Roll check** once. Use **Take the stairs** on a linked square outside combat to move the group. Choose **Rejoin table** to return to a live room.'},
+            {kind: 'text', text: 'If a room save fails, use **Retry save**. When another edit was saved first, use **Download floor record** before leaving. Keep this private record for comparison. It cannot restore the floor. Reopen the campaign for its newest save.'},
+            {kind: 'tip', text: 'Use **Resume table** to prepare for next time. A temporary solo run or sandbox closes when you leave.'},
           ],
         },
         {
@@ -6421,8 +6491,9 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Keyboard and gamepad',
           blocks: [
             {kind: 'facts', items: [
-              {label: 'Keyboard', value: 'For the GM, **E** switches between **Play** and **Edit Map**, **Ctrl+Z** (**Cmd+Z** on a Mac) takes back the last change, and holding **V** shows the map as a player sees it. **Escape** drops the tool in your hand, and the arrow keys move between the tools in a bar.'},
-              {label: 'Gamepad', value: 'The d-pad moves between tools, **A** presses the one in focus and **B** drops the tool in your hand. For the GM, **Y** switches between **Play** and **Edit Map**.'},
+              {label: 'On the board', value: 'Move the cursor with the arrow keys, press `Enter` to choose a square and `Esc` to return to the controls.'},
+              {label: 'GM shortcuts', value: '`E` switches between play and map editing. Hold `V` for the player view. Undo an edit with `Ctrl+Z` or `Cmd+Z` on Mac.'},
+              {label: 'Gamepad', value: 'Use the D-pad to move focus, **A** to choose and **B** to go back. As GM, press **Y** to switch editing modes.'},
             ]},
           ],
         },
@@ -6696,12 +6767,12 @@ export const GUIDES_ENGLISH: GuideBook = {
 
     'truco': {
       title: 'Truco',
-      summary: 'Three cards, the best of three tricks, and calls that raise the hand. Bluff, raise or fold in Argentino or Paulista.',
+      summary: 'Three cards and a chance to bluff. Play Argentino, Paulista or Mineiro, with up to six players in Argentino.',
       quick: [
-        'Two players head to head, or four as two teams sitting across from each other.',
+        'Play head to head, in pairs or, in Argentino, in two trios.',
         'Everyone gets three cards. There is no following suit: play any card on your turn, and take two of the three tricks to win the hand.',
         'Raise the hand\'s stakes on your turn with Truco, or fold to keep what you have hidden.',
-        'Argentino uses Spanish cards with envido on the side; Paulista turns a vira card to name the four manilhas.',
+        'Argentino has Envido. Paulista turns a vira to choose the manilhas. Mineiro uses four fixed manilhas.',
         'Play solo against NotSoBot on Easy, Normal or Hard.',
         'Places pay [game points](guide:game-points) as a head-to-head or two-team match. NotSoBots never earn points for people.',
       ],
@@ -6711,7 +6782,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           'Highest cards: 1♠, 1♣, 7♠, 7♦, then 3s, 2s, 1♥/1♦, 12s, 11s, 10s, 7♥/7♣, 6s, 5s, 4s.',
           'On your first turn, open Envido for extra points on your best two cards of one suit (10, 11 and 12 count 0, plus 20 for a pair).',
           'Call Truco on your turn to raise the hand to 2, Retruco to 3, Vale cuatro to 4. Answer Quiero, No quiero or raise back.',
-          'First side to 30 points (or 15) wins the match.',
+          'Argentino goes to 30 or 15. With six players, alternate team hands and pica-pica once a team has 5 points, until the final five.',
         ],
         paulista: [
           'Three French cards each, and one vira turned face up. The rank right above the vira is the four manilhas (♣ > ♥ > ♠ > ♦).',
@@ -6720,17 +6791,24 @@ export const GUIDES_ENGLISH: GuideBook = {
           'Call Truco on your turn to raise the hand to 3, Seis to 6, Nove to 9, Doze to 12. Answer Aceitar, Correr or raise back.',
           'First side to 12 points wins the game. At 11 points, look at your cards and pick Jogar for 3 or Correr for 1.',
         ],
+        mineiro: [
+          'The highest cards are 4♣ > 7♥ > A♠ > 7♦, in that order. There is no vira. Other cards rank 3 > 2 > A > K > J > Q > 7 > 6 > 5 > 4.',
+          'Hands start at 2. Raise to 4 with Truco, then 6 with Seis, 10 with Dez and 12 with Doze.',
+          'With the eight-point rule on, raise to 4, 8 or 12. Aceitar accepts. Correr gives the other team the previous value.',
+          'At 10 points, partners can see each other’s cards. Choose Jogar to play for 4 or Correr to concede 2. No raises.',
+          'At 10 each, choose a face-down position. The card turns up when played. No signals or raises. First to 12 wins.',
+        ],
       },
       sections: [
         {
           id: 'starting',
           title: 'Starting a match',
-          blocks: [{kind: 'text', text: 'Truco plays with two players or four in teams, with partners sitting across. Unlike most card rooms, Start never adds bots on its own: invite players or add NotSoBots in the lobby. Both rule sets use a 40-card deck, deal three cards each, and never require following suit.'}],
+          blocks: [{kind: 'text', text: 'Invite friends or add NotSoBots before starting a room. Play one on one, in two pairs with partners opposite, or in two alternating trios with Argentino rules. Everyone gets three cards from a deck of 40. You can lead or follow with any suit.'}],
         },
         {
           id: 'playing',
           title: 'Playing a hand',
-          blocks: [{kind: 'steps', items: ['The player after the dealer (mano) leads any card, and play goes round.', 'Each trick goes to the highest card. If both sides tie for the top card, the trick is tied (parda).', 'Win two tricks to take the hand. If the first trick ties, the second decides; if a later trick ties, the winner of the first trick takes the hand.', 'If all three tricks tie, mano\'s side takes the hand in Argentino; in Paulista nobody scores.']}],
+          blocks: [{kind: 'steps', items: ['The player after the dealer (mano) leads any card, and play goes round.', 'Each trick goes to the highest card. If both sides tie for the top card, the trick is tied (parda).', 'Win two tricks to take the hand. If the first trick ties, the second decides; if a later trick ties, the winner of the first trick takes the hand.', 'If all three tricks tie, the team that led the hand wins in Argentino. Neither side scores in Paulista or Mineiro.']}],
         },
         {
           id: 'argentino',
@@ -6738,9 +6816,14 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [{kind: 'list', items: ['Spanish cards rank top to bottom: **1♠ > 1♣ > 7♠ > 7♦ > 3s > 2s > 1♥/1♦ > 12s > 11s > 10s > 7♥/7♣ > 6s > 5s > 4s**.', 'A plain hand is worth 1 point. On your turn, call **Truco** (2), then the other side answers **Quiero**, **No quiero** (gives up the hand for the current points), or raises with **Retruco** (3) and **Vale cuatro** (4).', 'The side that raised cannot raise again until the other side calls back. Calling **Mazo** on your turn folds the hand at its current value.', 'First side to reach 30 points (or 15) wins the match.']}],
         },
         {
+          id: 'pica-pica',
+          title: 'Six players and pica-pica',
+          blocks: [{kind: 'list', items: ['In six-player Argentino, the two teams sit in alternating seats. Play all six together in a **redonda**.', 'When the leading score is 5–24 in a game to 30, or 5–9 in a game to 15, play **pica-pica** on the next deal, then alternate with redondas. Play only redondas in the final five points.', 'Use a single deal for three duels. The first player after the dealer faces the player opposite, then the next two pairs take turns. Only the two playing can act, and signals are off.', 'Each duel adds points directly to the team score. An accepted **Falta envido** is worth 6 in total. The game ends as soon as either side reaches the target.']}],
+        },
+        {
           id: 'envido',
           title: 'Envido and Flor',
-          blocks: [{kind: 'list', items: ['In Argentino, before playing a card on the first trick and before Truco is answered, you can open **Envido** (2), **Real envido** (3) or **Falta envido** (the points the leader still needs to win).', 'Your envido count is your best two cards of the same suit added plus 20 (10, 11 and 12 count 0), or your highest single card if all three suits differ. Ties go to the player nearest mano.', 'If Truco was just called before any envido, the answering side may call envido first: the envido settles before the Truco continues.', 'With **Flor** turned on in House rules, three cards of one suit score 3 points (or 6 if both sides hold a flor) in place of envido.']}],
+          blocks: [{kind: 'list', items: ['In Argentino, before playing a card on the first trick and before Truco is answered, you can open **Envido** (2), **Real envido** (3) or **Falta envido** (the points the leader still needs to win).', 'Your envido count is your best two cards of the same suit added plus 20 (10, 11 and 12 count 0), or your highest single card if all three suits differ. Ties go to the player nearest mano.', 'If Truco was just called before any envido, the answering side may call envido first: the envido settles before the Truco continues.', 'With **Flor** turned on in House rules, three cards of one suit score 3 points (or 6 if both sides hold a flor) in place of envido.', 'With **Contraflor** on, two sides holding flor can play for 4 or raise to 6 (**T**). **Al resto** (**R**) bets the points the leader needs to win. Refusing gives up 3 on flor, 4 on a raise or 6 if the last raise followed contraflor.']}],
         },
         {
           id: 'paulista',
@@ -6750,22 +6833,27 @@ export const GUIDES_ENGLISH: GuideBook = {
         {
           id: 'eleven',
           title: 'Mão de onze',
-          blocks: [{kind: 'text', text: 'In Paulista, when one side reaches 11 points, that side looks at its cards before play begins and picks **Jogar** (play the hand for 3 points) or **Correr** (give the other side 1 point). When both sides reach 11 together, the hand plays for 1 point with no truco calls.'}],
+          blocks: [{kind: 'text', text: 'In Paulista, when one side reaches 11 points, that side looks at its cards before play begins and picks **Jogar** (play the hand for 3 points) or **Correr** (give the other side 1 point). When both sides reach 11 together, the hand plays for 1 point with no truco calls. With **Blind mão de ferro** on, each card stays hidden from everyone until played.'}, {kind: 'text', text: 'If face-down plays are enabled, from the second trick lift a card and press the crossed eye (**C**). It loses to every face-up card and stays hidden. This option is off during a blind hand.'}],
+        },
+        {
+          id: 'mineiro',
+          title: 'Truco Mineiro',
+          blocks: [{kind: 'list', items: ['The highest cards are **4♣ > 7♥ > A♠ > 7♦**, in that order. There is no vira. Other cards rank **3 > 2 > A > K > J > Q > 7 > 6 > 5 > 4**.', 'Hands start at 2. Raise to 4 with **Truco**, then 6 with **Seis**, 10 with **Dez** and 12 with **Doze**.', 'With the eight-point rule on, raise to 4, 8 or 12. **Aceitar** accepts. **Correr** gives the other team the previous value.', 'At 10 points, partners can see each other’s cards. Choose **Jogar** to play for 4 or **Correr** to concede 2. No raises.', 'At 10 each, choose a face-down position. The card turns up when played. No signals or raises. First to 12 wins.']}],
         },
         {
           id: 'keys',
           title: 'Keys and gamepad',
-          blocks: [{kind: 'facts', items: [{label: 'Arrows or D-pad', value: 'Move along your hand and across the call bar'}, {label: 'Enter, Space or A', value: 'Lift a card, then play it'}, {label: 'T', value: 'Call Truco or raise'}, {label: 'Q', value: 'Quiero or Aceitar'}, {label: 'N', value: 'No quiero, Correr or Mazo'}, {label: 'E, then 1, 2 or 3', value: 'Open Envido calls (E or Esc goes back)'}, {label: 'F', value: 'Sing Flor (when on)'}, {label: 'L or Y', value: 'Hold to see the last trick'}]}],
+          blocks: [{kind: 'facts', items: [{label: 'Arrows or D-pad', value: 'Move along your hand and across the call bar'}, {label: 'Enter, Space or A', value: 'Lift a card, then play it'}, {label: 'T', value: 'Call Truco or raise'}, {label: 'Q', value: 'Quiero or Aceitar'}, {label: 'N', value: 'No quiero, Correr or Mazo'}, {label: 'E, then 1, 2 or 3', value: 'Open Envido calls (E or Esc goes back)'}, {label: 'F', value: 'Sing Flor (when on)'}, {label: 'L or Y', value: 'Hold to see the last trick'}, {label: 'R', value: 'Raise Contraflor to the rest'}, {label: 'S, then 1–4', value: 'Signal your teammates'}, {label: 'C', value: 'Play the selected card face down when allowed'}]}],
         },
         {
           id: 'settings',
           title: 'Settings',
-          blocks: [{kind: 'facts', items: [{label: 'Rule set', value: 'Argentino (default) or Paulista'}, {label: 'Points to win', value: 'Argentino: 30 (default) or 15'}, {label: 'Match', value: 'Paulista: one game to 12 (default) or best of three'}, {label: 'Flor', value: 'Argentino only: off by default, in House rules'}, {label: 'Turn clock', value: '30s default, 15s, 60s, or off in server rooms'}]}],
+          blocks: [{kind: 'facts', items: [{label: 'Rule set', value: 'Argentino, Paulista or Mineiro'}, {label: 'Points to win', value: '30 or 15 in Argentino. Brazilian games go to 12, as a single game or best of three.'}, {label: 'House rules', value: 'Argentino offers Flor and Contraflor. Paulista can use blind hands at 11 each. Mineiro offers the eight-point raise. Both Brazilian versions allow optional face-down plays from the second trick.'}, {label: 'Team signals', value: 'Once per hand, on your turn, tap the hand or press S, then choose 1 to 4 to tell your teammates you have the best card, a three, a seven or nothing.'}, {label: 'Turn clock', value: '30 seconds by default. Choose 15, 60 or no clock in server rooms.'}]}],
         },
         {
           id: 'solo',
           title: 'Play solo',
-          blocks: [{kind: 'text', text: 'Play head to head in your browser against NotSoBot on Easy, Normal or Hard, with either rule set. Solo matches have no clock and earn no points, but your wins are kept.'}],
+          blocks: [{kind: 'text', text: 'Choose Easy, Normal or Hard and play against NotSoBots. Pick two, four or six seats for Argentino, or two or four for Paulista and Mineiro. Solo wins are saved. Solo games have no clock and award no game points.'}],
         },
         {
           id: 'rooms',
@@ -7201,19 +7289,21 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'starting',
           title: 'Picking a game',
           blocks: [
-            {kind: 'facts', items: [{label: 'Klondike', value: 'Seven columns, a stock to draw from. Draw 1 or Draw 3'}, {label: 'Spider', value: 'Two decks, ten columns, eight runs to complete. 1 or 2 suits'}, {label: 'FreeCell', value: 'Every card open from the start, with 4, 3 or 2 free cells'}]},
+            {kind: 'facts', items: [{label: 'Klondike', value: 'Seven columns, a stock to draw from. Draw 1 or Draw 3'}, {label: 'Spider', value: 'Two decks, ten columns, eight runs to complete. 1, 2 or 4 suits'}, {label: 'FreeCell', value: 'Every card open from the start, with 4, 3 or 2 free cells'}]},
             {kind: 'text', text: 'Klondike and Spider deals come in three bands: **Calm**, **Normal** and **Tricky**. Every one can be won; the band says how often a player who cannot see the face-down cards still wins it. Where a setting\'s deals do not spread over the bands, it has one pool instead.'},
           ],
         },
         {
           id: 'klondike',
           title: 'Klondike',
-          blocks: [{kind: 'list', items: ['Build columns down in alternating colours: a red 6 on a black 7.', 'Any open run in order moves together. A face-down card left on top turns over by itself.', 'Only a king, or a run headed by a king, goes into an empty column.', 'Tap the stock to turn 1 or 3 cards onto the waste. Only the top of the waste plays. An empty stock turns the waste back over, as often as you like.', 'Build the four foundations up by suit, ace to king. A foundation\'s top card may come back down.']}],
+          blocks: [
+            {kind: 'text', text: 'Open deal shows all 28 cards in the columns and the order of the stock. You still move only descending runs in alternating colours. Draw 1 and Draw 3 each keep separate Open deal records. The Daily uses the usual deal.'},
+            {kind: 'list', items: ['Build columns down in alternating colours: a red 6 on a black 7.', 'Any open run in order moves together. A face-down card left on top turns over by itself.', 'Only a king, or a run headed by a king, goes into an empty column.', 'Tap the stock to turn 1 or 3 cards onto the waste. Only the top of the waste plays. An empty stock turns the waste back over, as often as you like.', 'Build the four foundations up by suit, ace to king. A foundation\'s top card may come back down.']}],
         },
         {
           id: 'spider',
           title: 'Spider',
-          blocks: [{kind: 'list', items: ['Any card goes on a card one rank higher, whatever its suit.', 'Only a run of one suit, in order, moves together. An empty column takes any card or run.', 'Tap the stock to deal one card onto every column. You can\'t deal while a column is empty.', 'A full king-to-ace run of one suit leaves the table by itself. Complete all eight to win.']}],
+          blocks: [{kind: 'list', items: ['Any card goes on a card one rank higher, whatever its suit.', 'Only a run of one suit, in order, moves together. An empty column takes any card or run.', 'Tap the stock to deal one card onto every column. You can\'t deal while a column is empty.', 'A full king-to-ace run of one suit leaves the table by itself. Complete all eight to win.', 'On a narrow phone, use the side arrows to choose a column. The up and down arrows change how many cards you lift. Tap Lift, choose a marked column, then tap Place. Return to the original column to cancel.']}],
         },
         {
           id: 'freecell',
@@ -7284,7 +7374,7 @@ export const GUIDES_ENGLISH: GuideBook = {
         {
           id: 'starting',
           title: 'Starting a match',
-          blocks: [{kind: 'text', text: 'The host picks the rule set in the lobby: Gin for two, Rummy 500 for two to four, Indian Rummy for two to six. Start fills empty seats with NotSoBots. Everyone is dealt a hand, one card goes face up to start the pile, and the rest is the stock.'}],
+          blocks: [{kind: 'text', text: 'The host picks the rule set in the lobby: Gin for two, Rummy 500 for two to six, Indian Rummy for two to six. Start fills empty seats with NotSoBots. Everyone is dealt a hand, one card goes face up to start the pile, and the rest is the stock.'}],
         },
         {
           id: 'melds',
@@ -7306,6 +7396,9 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'five-hundred',
           title: 'Rummy 500',
           blocks: [
+            {kind: 'text', text: 'With five or six players the game uses two decks. Optional jokers add two per deck at 15 points each. A run takes the lowest sequence that fits and each joker keeps its place.'},
+            {kind: 'text', text: 'With **Dig preview**, tap a buried card to see which cards you can play with it. Tap again or press **Take** to draw.'},
+            {kind: 'text', text: 'With **Rummy!** enabled, anyone except the discarder can call before the next draw. Press **R** to take the first playable cards in the pile. They go down automatically as a meld or lay-off, using no cards from your hand. Finish your turn and play continues from you.'},
             {kind: 'steps', items: ['Draw from the stock, or tap a card in the spread pile to take it and everything above it.', 'The deepest card you took must go into a meld or onto a meld right away.', 'Pick three or more cards and press Meld, or pick one card and press Lay off to add it to a meld on the table.', 'Discard to end your turn. Playing your last card, by melding or discarding, ends the hand.']},
             {kind: 'facts', items: [{label: 'Aces', value: '15, or 1 at the low end of a run'}, {label: '2 to 9', value: 'Their face value'}, {label: '10, J, Q, K', value: '10 each'}, {label: 'Score', value: 'Cards you laid down, minus the cards left in your hand'}, {label: 'Empty stock', value: 'Take from the pile, or end the hand there'}]},
           ],
@@ -7354,9 +7447,9 @@ export const GUIDES_ENGLISH: GuideBook = {
 
     'chinchon': {
       title: 'Chinchón',
-      summary: 'The Spanish rummy with forty cards. Close with few points loose, stay under 100, or win at once with a Chinchón.',
+      summary: 'Spanish rummy with 40 or 48 cards. Close with few points loose, stay under 100, or win at once with a Chinchón.',
       quick: [
-        'Seven cards each from a forty-card Spanish deck. Melds are sets of three or four of a rank and runs of three or more in one suit.',
+        'Seven cards each from a Spanish deck. Melds are sets of three or four of a rank and runs of three or more in one suit.',
         'On your turn, draw from the stock or the pile, then discard.',
         'Close when your hand allows it: everyone else lays off what fits and counts what is left. All seven melded scores minus 10.',
         'Over 100 and you are out. The last one in wins. All seven in one run of one suit is a Chinchón and wins the match.',
@@ -7367,12 +7460,12 @@ export const GUIDES_ENGLISH: GuideBook = {
         {
           id: 'starting',
           title: 'Starting a match',
-          blocks: [{kind: 'text', text: 'Two to four players. Start fills empty seats with NotSoBots. The deck is the Spanish forty: 1 to 7, then sota, caballo and rey in four suits. Everyone gets seven cards, one card starts the pile face up, and the rest is the stock.'}],
+          blocks: [{kind: 'text', text: 'Two to four players. Start fills empty seats with NotSoBots. The standard Spanish deck has 40 cards. Choose 48 cards in House rules to add the 8 and 9 of each suit. Everyone gets seven cards, one card starts the pile face up, and the rest is the stock.'}],
         },
         {
           id: 'melds',
           title: 'Sets and runs',
-          blocks: [{kind: 'list', items: ['A **set** is three or four cards of one rank.', 'A **run** is three or more cards in a row in one suit. The order is 1 to 7, then sota, caballo, rey.', 'Runs never wrap: the rey is never followed by the 1.']}],
+          blocks: [{kind: 'list', items: ['A **set** is three or four cards of one rank.', 'A **run** is three or more cards in a row in one suit. The order is 1 to 7 (1 to 9 with 48 cards), then sota, caballo and rey.', 'Runs never wrap: the rey is never followed by the 1.']}],
         },
         {
           id: 'playing',
@@ -7391,7 +7484,7 @@ export const GUIDES_ENGLISH: GuideBook = {
         {
           id: 'scoring',
           title: 'Scoring',
-          blocks: [{kind: 'facts', items: [{label: '1 to 7', value: 'Their face value'}, {label: 'Sota, caballo, rey', value: '10, 11 and 12'}, {label: 'Closer', value: 'Their loose cards, or minus 10 with all seven melded'}, {label: 'Out', value: 'Over 100 points. The last one in wins'}]}],
+          blocks: [{kind: 'facts', items: [{label: '1 to 9', value: 'Their face value'}, {label: 'Sota, caballo, rey', value: '10, 11 and 12'}, {label: 'Closer', value: 'Their loose cards, or minus 10 with all seven melded'}, {label: 'Out', value: 'Over 100 points. The last one in wins'}]}],
         },
         {
           id: 'chinchon',
@@ -7430,7 +7523,7 @@ export const GUIDES_ENGLISH: GuideBook = {
       title: 'Canasta',
       summary: 'Two decks, wild twos and jokers. Build melds of seven, fight over the pile, and reach the target before the other side.',
       quick: [
-        'Two players head to head, or four as two sides. Start fills empty seats with NotSoBots.',
+        'Play head to head, three for themselves or four in pairs. Start fills empty seats with NotSoBots.',
         'On your turn, draw from the stock or take the whole pile, meld if you like, then discard one card.',
         'A meld is three or more cards of one rank. Twos and jokers are wild. Seven or more cards make a canasta.',
         'Your side needs a canasta before anyone on it can go out. With two players you need two.',
@@ -7441,7 +7534,7 @@ export const GUIDES_ENGLISH: GuideBook = {
         {
           id: 'starting',
           title: 'Starting a match',
-          blocks: [{kind: 'text', text: 'Canasta uses 108 cards: two decks and four jokers. With four players everyone gets 11 cards and partners sit across from each other. With two players each gets 15 cards and draws two from the stock each turn. One card starts the pile face up.'}],
+          blocks: [{kind: 'text', text: 'Canasta uses 108 cards: two decks and four jokers. With four players everyone gets 11 cards and partners sit across from each other. With three players each gets 13 cards and keeps a separate score. With two, each gets 15. Both versions draw two cards from the stock per turn. One card starts the pile face up.'}],
         },
         {
           id: 'melds',
@@ -7481,7 +7574,7 @@ export const GUIDES_ENGLISH: GuideBook = {
         {
           id: 'settings',
           title: 'Settings',
-          blocks: [{kind: 'facts', items: [{label: 'Match', value: 'To 2,500 (default), to 5,000, or one hand'}, {label: 'Turn clock', value: '60s default, 15s, 30s, or off in server rooms'}]}],
+          blocks: [{kind: 'facts', items: [{label: 'Match', value: 'To 2,500 (default), to 5,000, or one hand'}, {label: 'Pile points', value: 'Show the combined value of the discards beside the card count.'}, {label: 'Ask to go out', value: 'In pairs, after drawing, select the melds that leave at most one discard. Tap the question or press A. Yes plays your finish for you. No means you must keep a card after discarding.'}, {label: 'Turn clock', value: '60s default, 15s, 30s, or off in server rooms'}]}],
         },
         {
           id: 'solo',
@@ -7511,17 +7604,17 @@ export const GUIDES_ENGLISH: GuideBook = {
         {
           id: 'starting',
           title: 'Starting a match',
-          blocks: [{kind: 'text', text: 'Buraco uses 104 cards: two decks with no jokers. Everyone gets 11 cards. Two more hands of 11, the mortos, wait face down beside the stock. The pile starts empty and is always open: every card in it is known.'}],
+          blocks: [{kind: 'text', text: 'Buraco uses 104 cards: two decks with no jokers. Everyone gets 11 cards. Two more hands of 11, the mortos, wait face down beside the stock. The pile starts empty. In open play, tap the eye or press P to inspect the discards, newest first.'}],
         },
         {
           id: 'runs',
           title: 'Runs and canastras',
-          blocks: [{kind: 'list', items: ['A **run** is three or more cards in a row in one suit. There are no sets.', 'The ace sits low before the two or high after the king, and a full run can hold one at each end.', '**Twos are wild**, at most one in a run. The two of the run\'s own suit can also sit in its natural place under the three.', 'Seven or more cards is a **canastra**: clean with no wild (a ring by its count), dirty with one (a dot). A dirty run turns clean if the card its two stood for arrives and the two is of the same suit.']}, {kind: 'tip', text: 'Pick the cards in your hand and press Meld to lay a new run. Tap one of your runs on the table to add the picked cards to it.'}],
+          blocks: [{kind: 'list', items: ['A **run** is three or more cards in a row in one suit. Sets of one rank are optional in House rules.', 'The ace sits low before the two or high after the king, and a full run can hold one at each end.', '**Twos are wild**, at most one in a run. The two of the run\'s own suit can also sit in its natural place under the three.', 'Seven or more cards is a **canastra**: clean with no wild (a ring by its count), dirty with one (a dot). A dirty run turns clean if the card its two stood for arrives and the two is of the same suit.']}, {kind: 'tip', text: 'Pick the cards in your hand and press Meld to lay a new run. Tap one of your runs on the table to add the picked cards to it.'}],
         },
         {
           id: 'pile',
           title: 'Taking the pile',
-          blocks: [{kind: 'text', text: 'Instead of drawing, you may take the whole pile into your hand, but only when its top card goes into a run at once. That run is a new one, made with cards from your hand or from deeper in the pile, or one your side already has on the table. A two on top only starts a new run.'}, {kind: 'list', items: ['Take pile is off, and the line above your hand says why, when the top card fits no run of yours.', 'After you take the pile its top card is picked for you. It has to go down before you meld anything else or discard.', 'If your time runs out first, the card is melded for you.']}],
+          blocks: [{kind: 'text', text: 'Instead of drawing, you may take the whole pile into your hand, but only when you meld the top card at once. Use your hand and the pile to make a new meld, or add to one your side has on the table. A wild on top must start a new meld.'}, {kind: 'list', items: ['Take pile is off, and the line above your hand says why, when you cannot meld the top card.', 'After you take the pile its top card is picked for you. It has to go down before you meld anything else or discard.', 'If your time runs out first, the card is melded for you.']}],
         },
         {
           id: 'morto',
@@ -7546,7 +7639,7 @@ export const GUIDES_ENGLISH: GuideBook = {
         {
           id: 'settings',
           title: 'Settings',
-          blocks: [{kind: 'facts', items: [{label: 'Match', value: 'To 1,500 (default) or to 3,000'}, {label: 'Turn clock', value: '60s default, 15s, 30s, or off in server rooms'}, {label: 'Clean canastra to go out', value: 'On by default. Off, any canastra will do, in House rules'}, {label: 'Jokers', value: 'Off by default. On, four jokers join as wilds, in House rules'}]}],
+          blocks: [{kind: 'facts', items: [{label: 'Match', value: 'To 1,500 (default) or to 3,000'}, {label: 'Closed pile', value: 'Only the top card is visible. Sets start on, and either type of canastra lets you go out. You can change both rules.'}, {label: 'Sets', value: 'Meld three or more of one rank with up to one wild. A canastra of twos earns 1,000 points.'}, {label: '75-point opening', value: 'From halfway to the target, select your first melds together. Their cards must total at least 75 points.'}, {label: 'Turn clock', value: '60s default, 15s, 30s, or off in server rooms'}, {label: 'Clean canastra to go out', value: 'On by default. Off, any canastra will do, in House rules'}, {label: 'Jokers', value: 'Off by default. On, four jokers join as wilds, in House rules'}]}],
         },
         {
           id: 'solo',

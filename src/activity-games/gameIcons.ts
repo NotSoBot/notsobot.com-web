@@ -28,6 +28,7 @@ import okeyIcon from '@/assets/game-icons/okey.svg';
 import pokerIcon from '@/assets/game-icons/poker.svg';
 import poolIcon from '@/assets/game-icons/pool.svg';
 import retroIcon from '@/assets/game-icons/retro.svg';
+import lanternSiegeIcon from '@/assets/game-icons/lantern-siege.svg';
 import reversiIcon from '@/assets/game-icons/reversi.svg';
 import seaBattleIcon from '@/assets/game-icons/sea-battle.svg';
 import ticTacToeIcon from '@/assets/game-icons/tic-tac-toe.svg';
@@ -64,6 +65,7 @@ import andarBaharIcon from '@/assets/game-icons/andar-bahar.svg';
 import letterHeapIcon from '@/assets/game-icons/letter-heap.svg';
 import crossingsIcon from '@/assets/game-icons/crossings.svg';
 import snapRingIcon from '@/assets/game-icons/snap-ring.svg';
+import tippyTowerIcon from '@/assets/game-icons/tippy-tower.svg';
 import fishingIcon from '@/assets/game-icons/fishing.svg';
 
 import type { GameKind } from './protocol';
@@ -95,6 +97,7 @@ const GAME_ICON_MAP: Partial<Record<GameKind, string>> = {
   bingo: bingoIcon,
   blackjack: blackjackIcon,
   tic_tac_toe: ticTacToeIcon,
+  lantern_siege: lanternSiegeIcon,
   reversi: reversiIcon,
   four_square: foursquareIcon,
   tetherball: tetherballIcon,
@@ -139,6 +142,7 @@ const GAME_ICON_MAP: Partial<Record<GameKind, string>> = {
   letter_heap: letterHeapIcon,
   crossings: crossingsIcon,
   snap_ring: snapRingIcon,
+  tippy_tower: tippyTowerIcon,
   retro: retroIcon,
 };
 

@@ -42,7 +42,7 @@ export const FAQ_SPANISH: FaqTranslation = {
     },
     'chain-effects': {
       question: '¿Puedo aplicar varios efectos a la vez?',
-      answer: 'Sí, con `/media-aiv pipe` (o `.pipe`). Separa los comandos con punto y coma, por ejemplo `/media-aiv pipe commands:flip; flop` o `.pipe flip; flop`. Se pueden encadenar hasta 10 comandos, o 5 si alguno tiene que ejecutarse por separado, y cada uno se aplica sobre el resultado del anterior.',
+      answer: 'Sí, con `/media-aiv pipe` (o `.pipe`). Separa los comandos con punto y coma, por ejemplo `/media-aiv pipe commands:flip; flop` o `.pipe flip; flop`. Se pueden encadenar hasta 10 comandos, o 5 si alguno tiene que ejecutarse por separado, y cada uno se aplica sobre el resultado del anterior.\n\nPrueba `.pipe dither -size 3; ribbedglass -s 40` con una imagen o un vídeo. En Telegram, usa `/pipe` con los mismos pasos. Para conservar la calidad del archivo original, coloca `-document` antes del primer paso.',
     },
     'download-videos': {
       question: '¿Cómo descargo un vídeo de TikTok o Instagram?',

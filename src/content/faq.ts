@@ -79,7 +79,7 @@ export const FAQ_QUESTIONS: Array<FaqQuestion> = [
     id: 'chain-effects',
     section: 'commands',
     question: 'Can I apply several effects at once?',
-    answer: 'Yes, with `/media-aiv pipe` (or `.pipe`). Separate the commands with semicolons, for example `/media-aiv pipe commands:flip; flop` or `.pipe flip; flop`. Up to 10 commands can be chained, or 5 when one of them has to run on its own, and each one runs on the result of the one before it.',
+    answer: 'Yes, with `/media-aiv pipe` (or `.pipe`). Separate the commands with semicolons, for example `/media-aiv pipe commands:flip; flop` or `.pipe flip; flop`. Up to 10 commands can be chained, or 5 when one of them has to run on its own, and each one runs on the result of the one before it.\n\nTry `.pipe dither -size 3; ribbedglass -s 40` on an image or video. On Telegram, use `/pipe` with the same steps. To keep the original file quality, put `-document` before the first step.',
   },
   {
     id: 'download-videos',

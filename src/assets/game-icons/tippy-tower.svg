@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx=".44" cy=".35" r=".74">
+      <stop stop-color="#97643b"/><stop offset=".68" stop-color="#593627"/><stop offset="1" stop-color="#291d1d"/>
+    </radialGradient>
+    <linearGradient id="maple" x2=".1" y2="1">
+      <stop stop-color="#f6ce89"/><stop offset=".65" stop-color="#d29251"/><stop offset="1" stop-color="#ad6234"/>
+    </linearGradient>
+    <linearGradient id="grain" x2=".15" y2="1">
+      <stop stop-color="#ffdf9e"/><stop offset="1" stop-color="#e4ae68"/>
+    </linearGradient>
+    <g id="beam" stroke="#4a281c" stroke-width="4" stroke-linejoin="round">
+      <path fill="url(#maple)" d="M0 0 144-63v40L0 40Z"/>
+      <path fill="#b36639" d="M-48-21 0 0v40l-48-21Z"/>
+      <path fill="url(#grain)" d="M-48-21 96-84l48 21L0 0Z"/>
+      <path stroke="#fff3c6" stroke-opacity=".65" fill="none" stroke-width="3" d="M3 3 141-57"/>
+      <g fill="none" stroke="#712e19" stroke-linecap="round" stroke-width="2.5" opacity=".34">
+        <path d="M12 19q25-6 43-18t31-15 42-19M6 32q35-12 51-24t45-17M17 8q39-16 54-26M117-40l16-7"/>
+        <path d="M-39-11q-6 21 26 34M-30-9q-5 16 19 21M-39 8q3 9 19 15"/>
+      </g>
+    </g>
+    <g id="a"><use href="#beam" x="-96" y="-42"/><use href="#beam" x="-48" y="-21"/><use href="#beam"/></g>
+    <g id="b" transform="scale(-1 1)"><use href="#a"/></g>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)" rx="84"/>
+  <ellipse cx="254" cy="413" rx="186" ry="58" fill="#130f11" opacity=".44"/>
+  <g transform="translate(251 396) scale(1.04)">
+    <use href="#a"/><use href="#b" y="-40"/><use href="#a" y="-80"/>
+    <g transform="translate(0 -120) scale(-1 1)">
+      <use href="#beam" x="-96" y="-42"/><use href="#beam" x="-100" y="2"/><use href="#beam"/>
+    </g>
+    <use href="#a" y="-160"/><use href="#b" y="-200"/>
+    <g transform="translate(0 -240) rotate(-6)">
+      <use href="#beam" x="-96" y="-42"/><use href="#beam" x="-48" y="-21"/>
+    </g>
+    <g transform="translate(-93 -194) rotate(4)">
+      <path d="M0 0h-57m19-18L-57 0l19 18" fill="none" stroke="#ffefbb" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>
