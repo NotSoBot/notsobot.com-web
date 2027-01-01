@@ -40,8 +40,6 @@ export interface ActivityPrefs {
   vibration: boolean,
   // Cup Toss' throw: pull back from the ball and let go, or flick toward the cups (the default flick)
   cupTossThrowStyle: CupTossThrowPref,
-  // Pool's power: pull the cue back from the ball and let go, or drag the power bar beside the table (the default pull)
-  poolShot: PoolShotPref,
   // Darts' throw: flick up toward the board, or aim sight and release (the default flick)
   dartsThrowStyle: DartsThrowPref,
   // Darts' x01 checkout route helper pill (on by default)
@@ -62,7 +60,6 @@ export interface ActivityPrefs {
 }
 
 export type CupTossThrowPref = 'pull' | 'flick';
-export type PoolShotPref = 'pull' | 'bar';
 export type DartsThrowPref = 'flick' | 'aim';
 export type StarClusterBallRollPref = 'sling' | 'flick';
 export type BowlingRollPref = 'flick' | 'meter';
@@ -79,12 +76,11 @@ const STORAGE_KEY = 'nsb.activity.prefs';
 
 export const DEFAULT_ACTIVITY_PREFS: ActivityPrefs = {
   showChat: true, chatPreviews: true, showReactions: true, reactionSounds: true,
-  lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, backgammonAutoRoll: false, backgammonAutoForced: true, sound: true, volume: 100, voice: true, music: true, musicVolume: MUSIC_VOLUME_DEFAULT, vibration: true, cupTossThrowStyle: 'flick', poolShot: 'pull', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', cornholeThrowStyle: 'flick', connectionStats: 'high', connectionPingThreshold: CONNECTION_PING_THRESHOLD_DEFAULT, playerColor: null, playerIcon: null,
+  lobbyRules: 'until_played', guideDots: true, lessMotion: false, fourColourSuits: false, autoDone: true, backgammonAutoRoll: false, backgammonAutoForced: true, sound: true, volume: 100, voice: true, music: true, musicVolume: MUSIC_VOLUME_DEFAULT, vibration: true, cupTossThrowStyle: 'flick', dartsThrowStyle: 'flick', dartsCheckoutHint: true, starClusterBallRollStyle: 'sling', bowlingRollStyle: 'flick', cornholeThrowStyle: 'flick', connectionStats: 'high', connectionPingThreshold: CONNECTION_PING_THRESHOLD_DEFAULT, playerColor: null, playerIcon: null,
 };
 
 const LOBBY_RULES: ReadonlyArray<LobbyRulesPref> = ['until_played', 'always', 'never'];
 const CUP_TOSS_THROWS: ReadonlyArray<CupTossThrowPref> = ['flick', 'pull'];
-const POOL_SHOTS: ReadonlyArray<PoolShotPref> = ['pull', 'bar'];
 const DARTS_THROWS: ReadonlyArray<DartsThrowPref> = ['flick', 'aim'];
 const SCB_ROLLS: ReadonlyArray<StarClusterBallRollPref> = ['sling', 'flick'];
 const BOWLING_ROLLS: ReadonlyArray<BowlingRollPref> = ['flick', 'meter'];
@@ -130,7 +126,6 @@ function readStored(): ActivityPrefs | null {
     musicVolume: (typeof stored.musicVolume === 'number' && Number.isFinite(stored.musicVolume)) ? Math.max(0, Math.min(100, Math.round(stored.musicVolume))) : DEFAULT_ACTIVITY_PREFS.musicVolume,
     vibration: (typeof stored.vibration === 'boolean') ? stored.vibration : DEFAULT_ACTIVITY_PREFS.vibration,
     cupTossThrowStyle: (CUP_TOSS_THROWS.includes(stored.cupTossThrowStyle as CupTossThrowPref)) ? stored.cupTossThrowStyle as CupTossThrowPref : DEFAULT_ACTIVITY_PREFS.cupTossThrowStyle,
-    poolShot: (POOL_SHOTS.includes(stored.poolShot as PoolShotPref)) ? stored.poolShot as PoolShotPref : DEFAULT_ACTIVITY_PREFS.poolShot,
     dartsThrowStyle: (DARTS_THROWS.includes(stored.dartsThrowStyle as DartsThrowPref)) ? stored.dartsThrowStyle as DartsThrowPref : DEFAULT_ACTIVITY_PREFS.dartsThrowStyle,
     dartsCheckoutHint: (typeof stored.dartsCheckoutHint === 'boolean') ? stored.dartsCheckoutHint : DEFAULT_ACTIVITY_PREFS.dartsCheckoutHint,
     starClusterBallRollStyle: (SCB_ROLLS.includes(stored.starClusterBallRollStyle as StarClusterBallRollPref)) ? stored.starClusterBallRollStyle as StarClusterBallRollPref : DEFAULT_ACTIVITY_PREFS.starClusterBallRollStyle,

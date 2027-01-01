@@ -1686,7 +1686,9 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Flags',
           blocks: [
             {kind: 'list', items: [
-              'Hold a cell, right-click it, or switch the bottom switch from **Dig** to **Flag** and tap it, to put a flag on it. Do it again to take the flag off.',
+              'Tap the flag at the top left, then tap a covered square to add or remove a flag. Small mine symbols on every covered square show that flag mode is on. You can also hold or right-click a square.',
+              'Tap the light bulb to outline an area worth checking in red. It leaves the squares for you to solve.',
+              'Pinch to zoom or tap the magnifying glass. Drag to move around and tap the zoom level to see the whole field.',
               'The count at the top is the mines left minus your flags.',
               'Tap a number with as many flags around it as its number and every other hidden cell around it is dug. If a flag was wrong, that dig hits a mine.',
               'Flags are optional. Clearing a board without any is counted.',
@@ -1721,6 +1723,7 @@ export const GUIDES_ENGLISH: GuideBook = {
               {label: 'Medium', value: '16×16, 40 mines.'},
               {label: 'Tall', value: '12×20, 40 mines, made for phones.'},
               {label: 'Large', value: '30×16, 99 mines. On a tall screen it’s turned on its side.'},
+              {label: 'Extra large', value: '30×24, 160 mines.'},
               {label: 'Daily', value: 'One Medium board a day, the same for everyone, its first patch already dug. It changes at midnight UTC.'},
             ]},
             {kind: 'list', items: [
@@ -1737,7 +1740,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'In a race room, everyone starts at the same moment on the exact same **Shared** board with a safe opening already dug. The host can switch **Board** to **Separate** so each player gets their own board laid out around their first dig.'},
             {kind: 'list', items: [
               'Hitting a mine adds **10 seconds** to your time and shows the mine. You keep digging.',
-              'A board ends when everyone has cleared it or its **Standard** time runs out: 2 minutes for Small, 5 for Medium and Tall, 10 for Large. With **Unlimited** time (server rooms only), there is no countdown clock and racers idle for 3 minutes stop being waited for.',
+              'A board ends when everyone has cleared it or its **Standard** time runs out: 2 minutes for Small, 5 for Medium and Tall, 10 for Large and 15 for Extra large. With **Unlimited** time (server rooms only), there is no countdown clock and racers idle for 3 minutes stop being waited for.',
               'Once you clear your board, tap any racer at the top to watch their live board and flags. Watchers see live boards on **Separate** boards, and progress only during a **Shared** board.',
               'Places go by time with the penalties in. Players who didn’t finish are placed by how much they dug. After each board, tap any result row to inspect that player’s board, mines and wrong flags.',
             ]},
@@ -1749,7 +1752,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Only the host changes these, before a game starts or after one ends.'},
             {kind: 'facts', items: [
-              {label: 'Field', value: '**Small**, **Medium** (the default), **Tall** or **Large**.'},
+              {label: 'Field', value: '**Small**, **Medium** (the default), **Tall**, **Large** or **Extra large**.'},
               {label: 'Boards', value: '**1** (the default), **3** or **5** boards a game.'},
               {label: 'Board', value: '**Shared** (the default, one board and opening for everyone) or **Separate** (each player’s own board from their first dig).'},
               {label: 'Time limit', value: '**Standard** (the default per-size cap) or **Unlimited** (no countdown clock; not offered in global rooms).'},
@@ -1763,7 +1766,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'Rooms work the same as Flag Guesser’s: this server’s or global ones, a password or watch-only, the host and the creator, removing people and invites. See [Flag Guesser’s rooms](guide:flag-guesser#rooms) for the details.'},
             {kind: 'list', items: [
               'The host can add up to three NotSoBots (**Easy** or **Normal**) to race. Each digs at a steady pace on its own path, and Easy hits a mine now and then. NotSoBots never score.',
-              'Clearing a board scores **2** on Small, **4** on Medium or Tall and **8** on Large, plus **2** for every player who placed below you. That score goes to your [game points](guide:game-points) when at least two people played.',
+              'Clearing a board scores **2** on Small, **4** on Medium or Tall, **8** on Large and **12** on Extra large, plus **2** for every player who placed below you. That score goes to your [game points](guide:game-points) when at least two people played.',
               'Your Minesweeper record counts the boards you cleared, your best time per size and the boards you cleared without a flag.',
             ]},
           ],
@@ -2125,7 +2128,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'On your throw you look down the table from your end, the ball resting near the bottom. There are two ways to throw; pick one under **Throw** in the Activity’s **Settings**, or with the switch under the table.'},
             {kind: 'facts', items: [
-              {label: 'Flick', value: 'The default. Swipe toward the cups: the ball follows your finger. The swipe’s angle aims, and a faster swipe throws harder.'},
+              {label: 'Flick', value: 'Flick toward a cup and lift your finger while it’s moving. Use a short swipe for a bounce or a longer, quicker one to reach the back row.'},
               {label: 'Pull back', value: 'Press on or near the ball, pull back away from the cups, and let go. The angle you pull at aims (pull down and left to throw right), the length of the pull is the power.'},
             ]},
             {kind: 'text', text: 'On a keyboard, **Left** and **Right** aim, hold **Space** or **Enter** to charge (the power rises, then falls back) and let go to throw. On a gamepad, the left stick aims, hold **A** to charge and let go to throw.'},
@@ -2556,7 +2559,7 @@ export const GUIDES_ENGLISH: GuideBook = {
       summary: 'Two players trade three-dart visits on a 3D bristle board. Count down from 501 or 301 on a double, close Cricket marks, or race Around the Clock.',
       quick: [
         'Each turn gives you a visit of three darts, thrown one after another.',
-        'Throw either with **Flick** (swipe up toward the board; angle aims sideways and swipe speed controls height and power) or **Aim** (press on the board to steady the reticle, drag to adjust, and release). Switch styles under the board or in Settings.',
+        'With **Flick**, swipe toward the board. With **Aim**, press on the board, steady the reticle and release. Change styles by the board or in Settings.',
         '**501** (the default) and **301** count down to zero. You must finish on a **double** ring or the **inner bull** (50). Going below zero, to 1, or to 0 without a double is a **bust** that resets your visit.',
         '**Cricket** races to close **20, 19, 18, 17, 16, 15 and Bull** (three marks each: treble counts 3, double 2, outer bull 1, inner bull 2) while scoring extra points on numbers your opponent has not closed yet.',
         '**Clock** goes from **1** through **20** in order and finishes on the **bull**.',
@@ -2583,7 +2586,7 @@ export const GUIDES_ENGLISH: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Every visit gives you **three darts**. Each dart settles into the bristle before the next one is ready; striking a wire can kick a dart off the board for zero points.'},
             {kind: 'facts', items: [
-              {label: 'Flick (default)', value: 'Swipe upward toward the board. Your swipe angle aims left or right, and your swipe speed sets elevation and velocity.'},
+              {label: 'Flick (default)', value: 'Flick up toward the board. Angle the swipe to aim left or right. Swipe farther or faster to hit higher.'},
               {label: 'Aim', value: 'Press on the board to bring up the sight, hold steady to let your hand settle, drag onto the segment you want, and let go to release.'},
             ]},
             {kind: 'text', text: 'Switch between **Flick** and **Aim** anytime with the control under the board or in **Settings**. The keys for each are under [Keyboard and gamepad](guide:darts#keys).'},
@@ -2719,7 +2722,7 @@ export const GUIDES_ENGLISH: GuideBook = {
             {kind: 'text', text: 'Slide horizontally anywhere along your lane to choose your starting position, then release your ball uphill. Gravity pulls too-soft shots back down the ramp; hard bank shots ricochet off side cushions and metal dividers.'},
             {kind: 'facts', items: [
               {label: 'Sling (default)', value: 'Press behind the ball, pull downward to build power and angle your aim along the lane, then release to roll.'},
-              {label: 'Flick', value: 'Swipe upward toward the cradles; your swipe angle sets the path and swipe speed sets power.'},
+              {label: 'Flick', value: 'Slide along the rail to line up, then flick uphill without lifting your finger. Swipe farther or faster to reach the upper pockets.'},
               {label: 'Top view (V)', value: 'Tap the view toggle under the score strip (or press V) to tilt down over the 21 pockets when eyeing tight gaps.'},
             ]},
             {kind: 'text', text: 'On a keyboard, `←` / `→` shift your lane position, **Q** / **E** turn the angle, and you hold **Space** to charge and let go to roll. Switch between **Sling** and **Flick** anytime below the board or in Settings.'},
@@ -2820,7 +2823,7 @@ export const GUIDES_ENGLISH: GuideBook = {
       title: 'Bowling',
       summary: 'Roll down 39 maple boards through real oil patterns. Play 2 to 4 players in turns or simultaneous frames with optional bumpers, or bowl solo practice to 300.',
       quick: [
-        'Choose **Flick** (swipe up to bowl) or **Aim & Meter** (line up your board, set hook, and hold & release the power swing). Press `V` or tap **Pin deck** anytime to inspect tough leaves up close.',
+        'Flick toward the pins to bowl. Curve your swipe for hook. Tap **Pin deck** or press **V** to see which pins are still standing.',
         'Read the **oil pattern**: **House** helps pull wide shots back into the pocket, **Flat** demands steady accuracy, and **Dry** makes your ball hook sharply across the boards.',
         'Knock all 10 pins on ball 1 for a **Strike (`X`)** (adds your next two rolls as bonus) or clear the rack on ball 2 for a **Spare (`/`)** (adds your next roll). Frame 10 grants up to **3 balls** on a strike or spare.',
         'Hosts can play classic **Turns** or **Simultaneous** pace where everyone bowls each frame concurrently, plus optional **Bumpers** (great for relaxed games — bumpers award `0` online points).',
@@ -2844,13 +2847,13 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'rolling',
           title: 'Rolling & aiming controls',
           blocks: [
-            {kind: 'text', text: 'Adjust your starting board along the foul line and roll across the 39 maple boards toward the range arrows and pins.'},
+            {kind: 'text', text: 'Start in the middle or slide the ball sideways. Lift your finger to leave the ball there, or go straight into your roll.'},
             {kind: 'facts', items: [
-              {label: 'Flick (default)', value: 'Drag horizontally to line up on the foul line, then swipe upward cleanly toward the pocket; your swipe speed sets throw speed and lateral flick imparts hook.'},
-              {label: 'Aim & Meter', value: 'Fine-tune your starting line and hook with sliders or arrow keys, then hold **Hold & Roll** (or Space) and release near the peak of the swing meter.'},
+              {label: 'Flick (default)', value: 'Flick toward the pins. A longer, quicker swipe adds speed. Curve the end of your swipe for hook, or use the dial to set spin before rolling.'},
+              {label: 'Aim & Meter', value: 'Slide sideways to line up, set the spin, then hold **Hold & Roll** or **Space**. Release when the bar reaches the power you want.'},
               {label: 'Pin deck view (V)', value: 'Tap **Pin deck** (or press V) to jump closer to the remaining pins before shooting a split or corner spare.'},
             ]},
-            {kind: 'text', text: 'Switch between **Flick** and **Aim & Meter** anytime below the lane controls or in Settings.'},
+            {kind: 'text', text: 'Choose a roll style by the lane or in Settings.'},
           ],
         },
         {
@@ -2955,7 +2958,7 @@ export const GUIDES_ENGLISH: GuideBook = {
         'Flip between **Slick** (low-friction canvas that slides up the deck and pushes blockers) and **Stick** (grippy suede that stops dead on landing) before every throw.',
         'Score **3 pts** for a bag in the hole (even pushed in later) and **1 pt** for a bag staying on the board without touching the ground.',
         'Under **Cancellation scoring**, only the higher-scoring side adds the net difference (`|A - B|`). Enable **Bust-21** to reset overshoots back to `15` (or `11` in 15-pt matches).',
-        'Play **Flick** (swipe straight up) or **Aim & Meter** (fine aim + loft + swing power bar). Press `V` or tap **Board** anytime to inspect blockers around the hole.',
+        'Flick the bag toward the hole. Tap **Board** or press **V** to check for bags blocking your shot.',
       ],
       sections: [
         {
@@ -3013,8 +3016,8 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Controls',
           blocks: [
             {kind: 'facts', items: [
-              {label: 'Flick (default)', value: 'Swipe straight up from anywhere on the pitch — swipe direction sets horizontal aim and loft, and swipe speed sets power.'},
-              {label: 'Aim & Meter', value: 'Use arrow buttons or `A`/`D` and `W`/`S` to line up your aim, step laterally with Step Left/Right (`Q`/`E`), then hold **Throw** (or Space) and release inside the power meter.'},
+              {label: 'Flick (default)', value: 'Slide sideways to line up. Flick toward the hole. A short swipe lands the bag near the front edge. A longer, quicker swipe carries it farther.'},
+              {label: 'Aim & Meter', value: 'Drag on the field to aim or use **A/D** and **W/S**. Tap once to start the meter and again to throw. **Space** and **Enter** work the same way.'},
               {label: 'Board view (V)', value: 'Toggle **Pitcher / Board** view (or press `V`) anytime to judge blockers around the hole.'},
             ]},
           ],
@@ -3111,8 +3114,8 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Controls',
           blocks: [
             {kind: 'facts', items: [
-              {label: 'Flick (default)', value: 'Drag laterally to aim inside the box, then swipe up smoothly — speed sets distance and vertical steepness sets loft.'},
-              {label: 'Aim & Meter', value: 'Use arrow buttons or `A`/`D`/`W`/`S` to adjust line and arc, `Q`/`E` to step sideways, then hold **Throw** (`Space`/`Enter`) and release on the bar.'},
+              {label: 'Flick (default)', value: 'Slide sideways to line up and flick toward the ring. Swipe farther or faster to throw farther.'},
+              {label: 'Aim & Meter', value: 'Drag on the field to aim or use **A/D** and **W/S**. Tap once to start the meter and again to throw. **Space** and **Enter** work the same way.'},
               {label: 'Ring View (V)', value: 'Toggle **Pitcher / Ring View** (`V`) anytime to check planted darts around the ring.'},
             ]},
           ],
@@ -3211,8 +3214,8 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Controls',
           blocks: [
             {kind: 'facts', items: [
-              {label: 'Flick (default)', value: 'Swipe straight up across the court — aim line sets direction and swipe speed controls roll or lob power.'},
-              {label: 'Aim & Meter', value: 'Fine-tune aim and curve with buttons or `A`/`D`/`W`/`S`, switch **Roll / Spock** (`Q`/`E`), then hold **Throw** (`Space`/`Enter`) and release on the bar.'},
+              {label: 'Flick (default)', value: 'Slide sideways to line up. Choose **Roll** or **Spock** with **Q/E**. Flick gently to stop near the small ball or harder to knock another ball away.'},
+              {label: 'Aim & Meter', value: 'Drag on the field to aim or use **A/D** and **W/S**. Tap once to start the meter and again to throw. **Space** and **Enter** work the same way.'},
               {label: 'Measure (M)', value: 'Tap **Measure** (`M`) anytime to switch to the overhead distance overlay.'},
             ]},
           ],
@@ -3306,8 +3309,8 @@ export const GUIDES_ENGLISH: GuideBook = {
           title: 'Controls',
           blocks: [
             {kind: 'facts', items: [
-              {label: 'Flick / Meter', value: 'Swipe up to fling an underhand tumbling baton (vertical flick distance controls range), or switch to **Meter** for keyboard (`A`/`D`/`W`/`S`, `Space`/`Enter`) precision.'},
-              {label: 'Step left / right (Q / E)', value: 'Strafe laterally along your active throwing line to line up double-kubb hits.'},
+              {label: 'Flick (default)', value: 'Slide sideways to line up two blocks, then flick toward them. Swipe farther or faster for more range.'},
+              {label: 'Aim & Meter', value: 'Drag on the field to aim or use **A/D** and **W/S**. Tap once to start the meter and again to throw. **Space** and **Enter** work the same way.'},
               {label: 'View (V) & Pitch Map (M)', value: 'Press `V` to switch **Thrower / Field** view or `M` to open the tactical top-down **Pitch Map**.'},
             ]},
           ],
@@ -3482,7 +3485,7 @@ export const GUIDES_ENGLISH: GuideBook = {
       summary: 'Two players, or two teams of two, take turns at a pool table seen from above. Pot your group and then the 8 in the pocket you call, or play 9-ball and pot the 9.',
       quick: [
         'Two players (or two teams of two) take turns at the table. Your turn goes on while you pot a ball of yours on a legal shot.',
-        'Drag on the cloth to aim the cue. Then pull the cue back from the cue ball and let go, or drag the power bar beside the table: pick one in Settings or under the table.',
+        'Drag on the cloth to aim. To shoot, pull the cue back or drag down the power bar beside the table, then release.',
         'Tap the small cue ball under the table to put spin on your shot: high to follow through, low to draw back, to one side for side spin.',
         '**8-ball** (the default): the first ball you pot after the break makes you **solids** (1-7) or **stripes** (9-15). Pot all of yours, then call a pocket and pot the 8 in it.',
         '**9-ball**: always hit the lowest-numbered ball on the table first. Pot the 9 on a legal shot to win.',
@@ -3524,11 +3527,11 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'shooting',
           title: 'Shooting',
           blocks: [
-            {kind: 'text', text: 'On your shot the cue lies behind the cue ball. Drag anywhere on the cloth to swing it round: it points from the cue ball toward your finger. For fine aim, hold **Shift**, or drag a second finger while the first is down.'},
-            {kind: 'text', text: 'Then the power, two ways; pick one under **Shot** in the Activity’s **Settings**, or with the switch under the table.'},
+            {kind: 'text', text: 'Drag around the cue ball to turn the cue from its current angle. A click or tap leaves your aim in place. For small adjustments, hold **Shift** as you drag or keep one finger still and drag with a second finger.'},
+            {kind: 'text', text: 'The bar beside the table shows your power either way. Pull farther for a harder shot. Release to shoot or slide back to the starting point to cancel.'},
             {kind: 'facts', items: [
-              {label: 'Pull back', value: 'The default. Press on the cue, drag it back away from the cue ball and let go: the further back, the harder the shot. Bring it back up to the ball to put it down without shooting.'},
-              {label: 'Power bar', value: 'Drag down the bar beside the table and let go: the further down, the harder the shot.'},
+              {label: 'Pull back', value: 'Press on the cue and drag it away from the cue ball.'},
+              {label: 'Power bar', value: 'Drag down the bar beside the table.'},
             ]},
             {kind: 'text', text: 'On a keyboard, **Left** and **Right** aim (finely with **Shift**), hold **Space** or **Enter** to charge (the power rises, then falls back) and let go to shoot. On a gamepad, the left stick aims and the right stick aims finely; hold **A** to charge and let go to shoot, and **B** goes back.'},
             {kind: 'text', text: 'Every shot has a little wobble, more on a hard one, so a perfect line isn’t a sure pot.'},
@@ -3600,7 +3603,8 @@ export const GUIDES_ENGLISH: GuideBook = {
           id: 'aim-guide',
           title: 'The aim guide',
           blocks: [
-            {kind: 'text', text: 'The room’s **Aim guide** setting picks how much help everyone gets while aiming. Everyone at the table and anyone watching sees the shooter’s guide live. It only ever shows what the cue ball hits first, never the whole shot, and aiming at a ball you may not hit first shortens the line in the warning colour with no ghost ball.'},
+            {kind: 'text', text: 'The room’s **Aim guide** sets how much everyone sees, including spectators. If you aim at a ball you can’t hit first, the line turns amber and stops at contact. Neither ball’s path after the hit is shown.'},
+            {kind: 'text', text: 'With the guide on, look beside the turn message for the number of the first ball you’ll hit. Hover over any ball or press and hold it to check its number.'},
             {kind: 'facts', items: [
               {label: 'Full', value: 'The default. A line from the cue ball to the first ball or cushion it would hit, a ghost ball where they’d meet, and short lines for where that ball and the cue ball head after.'},
               {label: 'Short', value: 'The line and the ghost ball only.'},
@@ -3661,7 +3665,6 @@ export const GUIDES_ENGLISH: GuideBook = {
               {label: 'Ball in hand', value: '8-ball only. **Behind the line** (the default) or **Anywhere**: where the cue ball goes after a foul. 9-ball is always anywhere.'},
               {label: 'Doubles', value: 'Off by default. Two against two; it needs four seated.'},
             ]},
-            {kind: 'text', text: 'Pull back or Power bar is your own setting, not the room’s: each player shoots their own way.'},
           ],
         },
         {
@@ -4562,73 +4565,67 @@ export const GUIDES_ENGLISH: GuideBook = {
     },
     'dice-box': {
       title: 'Dice Box',
-      summary: 'Roll tactile 3D polyhedral dice (d4–d20, d100, and brass d2 coin) straight on the felt, by preset or formula, or inside a shaken cup with private peek for 1–16 players.',
+      summary: 'Roll a pair of dice, keep a high roll or shake a secret hand under a cup. Play solo or share a table with up to 16 players.',
       quick: [
-        'Tap dice in the bottom palette (**d4**, **d6**, **d8**, **d10**, **d12**, **d20**, **d100**, or **Coin**) to build your hand, tap any chip in the hand strip to remove one, or open **Presets** for `2d20kh1+5`, `4d6dl1`, or **Deathroll**.',
-        'Tap **Roll** (`Space`) or tap the felt directly to roll — or drag across the felt to scoop dice and flick them with wrist spin.',
-        'Tap any rolled die on the tray, tap its result chip in the top readout, or press **1–9** to **Keep** it locked on the brass rail while rerolling the rest.',
-        'Switch from **Tray** to **Cup** (`C`) to shake your cup or lidded box, then **Roll Out** or **Roll Hidden** upside down.',
-        'When your cup is hidden, press and hold **Hold to Peek (`P`)** to tilt a private `22°` crack beneath the lip that only you see, then tap **Reveal (`L`)** to unveil to the table.',
-        'Host **Shared Tray** (Free, Pass Turn, or Host Only) or **Table Cups** rooms for **1–16** seated players plus unlimited watchers.',
+        'Tap **Roll** to throw the dice on the tray. The total appears when they land.',
+        'Use **+** and **−** beside each die to change how many you roll. For example, `2d6` means two six-sided dice.',
+        'Tap a die on the felt or its result at the top to keep it. Roll again to throw only the dice below the line.',
+        'Use **Cup** for a secret roll or **Presets** for a formula.',
       ],
       sections: [
         {
           id: 'starting',
-          title: 'Getting started & dice palette',
+          title: 'Your first roll',
           blocks: [
-            {kind: 'text', text: 'Open **Play solo** to roll anytime with customizable tray surfaces, dice finishes, and pipped or numbered `d6` faces (**Style**), or create a multiplayer room for **1–16 seated players**.'},
-            {kind: 'facts', items: [
-              {label: 'Full polyhedral set', value: 'Includes d4, d6 (pips or numbers in Style), d8, d10 (`0–9`), percentile d100 (`00–90`), d12, d20 (with `6.`/`9.` underbars), and hammered brass Coin (`d2`).'},
-              {label: 'Keep Rail', value: 'Tap any settled die on the felt, tap a result chip in the top readout, or press `1–9` to lock it for your next reroll (`Unlock` clears all locks).'},
-            ]},
+            {kind: 'text', text: 'A new tray starts with two six-sided dice. The faces you see before you roll are a preview. Press **Roll**, tap the felt or drag and flick. Pause before letting go for a gentle drop.'},
+            {kind: 'text', text: 'The number beside **Clear** shows how many dice you have and how many fit. **Clear** empties your hand. Open **Style** to change the tray, dice, cup or d6 markings.'},
           ],
         },
         {
           id: 'modes',
-          title: 'Tray mode: tap, drag & flick',
+          title: 'Keep a die and reroll the rest',
           blocks: [
-            {kind: 'list', items: [
-              '**Tap or Roll (`Space`):** Press **Roll** or tap the felt to launch your unlocked dice along a clean entry arc.',
-              '**Drag & Flick:** Drag anywhere across the tray to scoop unlocked dice into an orbiting mid-air cluster, swirl for spin, and release to throw with swipe velocity.',
-            ]},
+            {kind: 'text', text: 'Say you roll a 6 and a 2. Tap the 6 to park it above the line. **Reroll 1** throws just the other die. The total includes both. Tap the 6 again to release it, or choose **Unlock** to release them all.'},
+            {kind: 'text', text: 'When the results fill more than one page, use the arrow beside them to see the next dice. **Roll Log** shows previous rolls.'},
           ],
         },
         {
           id: 'shaker',
-          title: 'Cup mode, roll hidden & private peek',
+          title: 'Roll under a cup',
           blocks: [
-            {kind: 'list', items: [
-              '**Shaker Vessels:** Choose between **Leather Cup**, **Walnut Cup**, **Smoked Acrylic**, and **Lidded Shaker Box** in **Style**.',
-              '**Shake & Roll Out:** Drag the cup, tap **Shake**, or enable phone **Motion**, then tap **Roll Out** (or **Pour**) onto the felt.',
-              '**Roll Hidden & Hold to Peek (`P` / `L`):** Tap **Roll Hidden** to slam the inverted cup over your roll without revealing it to opponents. Hold **Hold to Peek (`P`)** to tilt the lip privately on your screen only, then tap **Reveal (`L`)** (or host **Reveal All**) to show the table.',
-            ]},
+            {kind: 'text', text: 'Switch to **Cup**, then drag it or tap **Shake**. Use **Roll Out** to show the roll or **Roll Hidden** to cover a fresh hand.'},
+            {kind: 'text', text: 'Press and hold the peek button to see your own dice. Let go to hide them. **Reveal** shows the table. In a room with separate cups, the host can **Reveal All**.'},
           ],
         },
         {
           id: 'formulas',
-          title: 'Presets, formulas & Deathroll',
+          title: 'Presets and formulas',
           blocks: [
-            {kind: 'text', text: 'Open **Presets** for one-tap rolls like **Advantage** (`2d20kh1`), **Disadvantage** (`2d20kl1`), **Ability Score** (`4d6dl1`), **Fireball** (`8d6`), **Percentile** (`d%`), **Deathroll** countdown chains, or any custom expression.'},
+            {kind: 'text', text: 'Open **Presets** and pick a roll, or enter a formula. In `2d20kh1+5`, roll two d20s, keep the higher number and add 5. In `4d6dl1`, drop the lowest of four d6s. Crossed-out results do not count. **Roll again** repeats the formula. Editing the dice returns to manual rolls.'},
+            {kind: 'text', text: 'Use `d%` for a number from 1 to 100. With separate dice, d100 gives the tens and d10 gives the units. `00` and `0` together mean 100. An unpaired d10 showing `0` counts as 10. On a coin the sun counts as 2 and the moon as 1.'},
+            {kind: 'text', text: 'In **Deathroll**, each roll sets the upper limit for the next. A 1 ends the chain.'},
           ],
         },
         {
           id: 'rooms',
-          title: '1–16 player tables & rooms',
+          title: 'Playing together',
           blocks: [
-            {kind: 'list', items: [
-              '**Shared Tray:** Up to 16 seats share one 3D tray under **Free Roll**, **Pass Turn**, or **Host Only**.',
-              '**Table Cups:** All 1–16 seated players hold independent private cups simultaneously — tap any seat crest chip in the top strip to inspect their cup, peeking indicator, or revealed dice. Unscored fun with zero Game Points wagering.',
-            ]},
+            {kind: 'text', text: 'A **Shared Tray** allows free rolls, turns or host-only rolls. With **Table Cups**, each seat has a separate cup. Select a player to see their public results. Select your own seat to return. Spectators can watch. **Clear** affects only your hand. The host can open **Roll Log** and confirm **Clear all trays** to remove everyone’s dice.'},
+          ],
+        },
+        {
+          id: 'challenge',
+          title: 'Race to 21',
+          blocks: [
+            {kind: 'text', text: 'In the timed game for 2 to 8 players, tap a die to roll it immediately. The range below it shows what you could add. Get as close to 21 as you can in 90 seconds. Bank your points to stop. Going over 21 scores zero.'},
           ],
         },
         {
           id: 'keys',
           title: 'Keyboard and gamepad',
           blocks: [
-            {kind: 'facts', items: [
-              {label: 'Keyboard', value: '**Space** rolls, or lifts the cup when it’s down. **1** to **9** keep that die. **C** switches between the tray and the cup, holding **P** peeks and **L** reveals. **R** clears the tray.'},
-              {label: 'Gamepad', value: 'This game has no gamepad controls yet.'},
-            ]},
+            {kind: 'text', text: 'Move with the arrow keys or D-pad. Press **Enter**, **Space** or **A** to use the focused control. Hold the button to peek. Press **Escape** or **B** to close a panel.'},
+            {kind: 'text', text: 'On the tray, **1** to **9** toggle individual dice. **C** switches between Tray and Cup. Hold **P** to peek and press **L** to reveal. **R** clears your hand.'},
           ],
         },
       ],

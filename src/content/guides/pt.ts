@@ -1669,7 +1669,9 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           title: 'Bandeiras',
           blocks: [
             {kind: 'list', items: [
-              'Segure uma casa, clique nela com o botão direito, ou mude a chave de baixo de **Cavar** para **Bandeira** e toque nela, para pôr uma bandeira. Faça de novo para tirar.',
+              'Toque na bandeira no canto superior esquerdo e depois em uma casa coberta para colocar ou tirar uma bandeira. Os símbolos de mina em todas as casas cobertas indicam que o modo Bandeira está ativo. Você também pode segurar uma casa ou clicar com o botão direito.',
+              'Toque na lâmpada para ver um contorno vermelho ao redor de uma área que você pode resolver.',
+              'Use dois dedos ou toque na lupa para ampliar. Arraste para se mover e toque no nível de zoom para ver o campo inteiro.',
               'O contador no topo é o número de minas que faltam menos as suas bandeiras.',
               'Toque um número com tantas bandeiras em volta quanto o seu valor e todas as outras casas escondidas em volta são cavadas. Se uma bandeira estava errada, essa cavada pisa numa mina.',
               'As bandeiras são opcionais. Limpar um tabuleiro sem nenhuma conta.',
@@ -1704,6 +1706,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
               {label: 'Médio', value: '16×16, 40 minas.'},
               {label: 'Alto', value: '12×20, 40 minas, feito para celulares.'},
               {label: 'Grande', value: '30×16, 99 minas. Numa tela alta ele fica de lado.'},
+              {label: 'Extra grande', value: '30×24, 160 minas.'},
               {label: 'Do dia', value: 'Um tabuleiro médio por dia, o mesmo para todos, com a primeira área já cavada. Muda à meia-noite UTC.'},
             ]},
             {kind: 'list', items: [
@@ -1720,7 +1723,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
             {kind: 'text', text: 'Numa sala de corrida, todos começam no mesmo momento no mesmo tabuleiro **Compartilhado** com uma área segura já cavada. O anfitrião pode mudar **Tabuleiro** para **Separado** para que cada jogador receba o seu próprio tabuleiro montado em volta da sua primeira cavada.'},
             {kind: 'list', items: [
               'Pisar numa mina soma **10 segundos** ao seu tempo e mostra a mina. Você continua cavando.',
-              'Um tabuleiro termina quando todos o limparam ou o tempo **Padrão** acaba: 2 minutos no pequeno, 5 no médio e no alto, 10 no grande. Com tempo **Sem limite** (só em salas de servidor), não há contagem regressiva e após 3 minutos parado não se espera pelo jogador.',
+              'Um tabuleiro termina quando todos o limparam ou o tempo **Padrão** acaba: 2 minutos no pequeno, 5 no médio e no alto, 10 no grande e 15 no extra grande. Com tempo **Sem limite** (só em salas de servidor), não há contagem regressiva e após 3 minutos parado não se espera pelo jogador.',
               'Depois de limpar o seu tabuleiro, toque em qualquer jogador no topo para assistir ao tabuleiro e às bandeiras dele ao vivo. Quem assiste vê os tabuleiros ao vivo no modo **Separado**, e só o progresso durante um tabuleiro **Compartilhado**.',
               'As colocações vão pelo tempo com as penalidades. Quem não terminou é colocado por quanto cavou. Depois de cada tabuleiro, toque em qualquer linha para ver o tabuleiro, as minas e as bandeiras erradas daquele jogador.',
             ]},
@@ -1732,7 +1735,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Só o anfitrião muda estas opções, antes de um jogo começar ou depois de terminar.'},
             {kind: 'facts', items: [
-              {label: 'Terreno', value: '**Pequeno**, **Médio** (o padrão), **Alto** ou **Grande**.'},
+              {label: 'Terreno', value: '**Pequeno**, **Médio** (o padrão), **Alto**, **Grande** ou **Extra grande**.'},
               {label: 'Tabuleiros', value: '**1** (o padrão), **3** ou **5** tabuleiros por jogo.'},
               {label: 'Tabuleiro', value: '**Compartilhado** (o padrão, o mesmo tabuleiro e abertura para todos) ou **Separado** (um tabuleiro próprio a partir da primeira cavada).'},
               {label: 'Limite de tempo', value: '**Padrão** (o padrão por tamanho) ou **Sem limite** (sem contagem regressiva; não disponível em salas globais).'},
@@ -1746,7 +1749,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
             {kind: 'text', text: 'As salas funcionam como as do Flag Guesser: deste servidor ou globais, com senha ou só para assistir, o anfitrião e o criador, remover pessoas e convites. Veja [as salas do Flag Guesser](guide:flag-guesser#rooms) para os detalhes.'},
             {kind: 'list', items: [
               'O anfitrião pode adicionar até três NotSoBots (**Fácil** ou **Normal**) à corrida. Cada um cava num ritmo constante pelo seu próprio caminho, e o Fácil pisa numa mina de vez em quando. NotSoBots nunca pontuam.',
-              'Limpar um tabuleiro vale **2** no pequeno, **4** no médio ou no alto e **8** no grande, mais **2** por cada jogador que ficou atrás de você. Essa pontuação vai para os seus [pontos de jogo](guide:game-points) quando pelo menos duas pessoas jogaram.',
+              'Limpar um tabuleiro vale **2** no pequeno, **4** no médio ou no alto, **8** no grande e **12** no extra grande, mais **2** por cada jogador que ficou atrás de você. Essa pontuação vai para os seus [pontos de jogo](guide:game-points) quando pelo menos duas pessoas jogaram.',
               'Seu histórico de Minesweeper conta os tabuleiros limpos, seu melhor tempo por tamanho e os tabuleiros limpos sem bandeiras.',
             ]},
           ],
@@ -2108,7 +2111,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Na sua vez você olha a mesa do seu lado, com a bola parada perto da parte de baixo. Há dois jeitos de arremessar; escolha um em **Arremesso**, nas **Configurações** da Atividade, ou com a chave embaixo da mesa.'},
             {kind: 'facts', items: [
-              {label: 'Deslizar', value: 'O padrão. Deslize na direção dos copos. O ângulo do gesto mira, e um gesto mais rápido arremessa mais forte.'},
+              {label: 'Deslizar', value: 'Deslize em direção a um copo e levante o dedo em movimento. Um gesto curto faz a bola quicar. Um mais longo e rápido alcança a fileira do fundo.'},
               {label: 'Puxar e soltar', value: 'Toque na bola ou perto dela, puxe para trás, longe dos copos, e solte. O ângulo mira (puxe para baixo e para a esquerda para arremessar para a direita) e a distância é a força.'},
             ]},
             {kind: 'text', text: 'No teclado, **Esquerda** e **Direita** miram, segure **Espaço** ou **Enter** para carregar (a força sobe e depois desce de novo) e solte para arremessar. No controle, o analógico esquerdo mira, segure **A** para carregar e solte para arremessar.'},
@@ -2539,7 +2542,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
       summary: 'Dois jogadores alternam rodadas de três dardos num alvo 3D. Desconte de 501 ou 301 fechando no duplo, feche números no Cricket ou corra na Volta ao relógio.',
       quick: [
         'Cada turno dá direito a uma rodada de três dardos seguidos.',
-        'Arremesse no **Deslize** (deslize para cima em direção ao alvo; o ângulo mira dos lados e a velocidade define altura e força) ou na **Mira** (segure sobre o alvo para firmar a mira, ajuste e solte). Troque embaixo do alvo ou em Configurações.',
+        'Com **Deslize**, deslize em direção ao alvo. Com **Mira**, pressione o alvo, firme a mira e solte. Troque de estilo junto ao alvo ou em Configurações.',
         '**501** (padrão) e **301** descontam até zero. É preciso fechar num **duplo** ou no **centro interno** (50). Passar de zero, ficar em 1 ou zerar sem duplo é **estourar** e volta ao placar do início da rodada.',
         '**Cricket** disputa quem fecha **20, 19, 18, 17, 16, 15 e Centro** (três marcas cada: triplo vale 3, duplo 2, centro externo 1, centro interno 2) pontuando nos números que o oponente ainda não fechou.',
         '**Relógio** vai do **1** ao **20** em ordem e termina no **centro**.',
@@ -2566,7 +2569,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           blocks: [
             {kind: 'text', text: 'Cada turno tem **três dardos**. Acertar direto num arame pode quicar o dardo para fora sem somar pontos.'},
             {kind: 'facts', items: [
-              {label: 'Deslize (padrão)', value: 'Deslize para cima em direção ao alvo. A direção mira para esquerda ou direita e a velocidade define altura e força.'},
+              {label: 'Deslize (padrão)', value: 'Deslize em direção ao alvo. Incline o gesto para mirar à esquerda ou à direita. Deslize mais longe ou mais rápido para acertar mais alto.'},
               {label: 'Mira', value: 'Segure sobre o alvo para abrir a retícula e firmar a mão, arraste até a casa desejada e solte.'},
             ]},
             {kind: 'text', text: 'Troque entre **Deslize** e **Mira** quando quiser abaixo do alvo ou em **Configurações**. As teclas de cada um estão em [Teclado e controle](guide:darts#keys).'},
@@ -2702,7 +2705,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
             {kind: 'text', text: 'Deslize lateralmente dentro da sua faixa para escolher o ponto de partida e solte a bola ladeira acima. A gravidade traz chutes fracos de volta pela rampa; tacadas anguladas quicam nas bordas laterais e pinos.'},
             {kind: 'facts', items: [
               {label: 'Puxar (padrão)', value: 'Pressione atrás da bola, puxe para baixo para regular força e ângulo pela faixa e solte.'},
-              {label: 'Deslize', value: 'Deslize para cima em direção aos arcos; o ângulo mira e a velocidade define a força.'},
+              {label: 'Deslize', value: 'Deslize pela faixa para mirar e depois para cima sem levantar o dedo. Com um gesto mais longo ou rápido a bola alcança os encaixes mais altos.'},
               {label: 'Vista superior (V)', value: 'Toque no botão de vista abaixo do placar (ou pressione V) para ver as 21 caçapas de cima.'},
             ]},
             {kind: 'text', text: 'No teclado, `←` / `→` deslocam sua bola na faixa, **Q** / **E** giram a mira, e você segura **Espaço** para carregar e solta para lançar. Alterne entre **Puxar** e **Deslize** embaixo da mesa ou em Configurações.'},
@@ -2827,13 +2830,13 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'rolling',
           title: 'Controles e mira',
           blocks: [
-            {kind: 'text', text: 'Escolha sua tábua inicial atrás da linha de falta e lance pelas 39 tábuas rumo às setas e aos pinos.'},
+            {kind: 'text', text: 'Comece no centro ou arraste a bola para o lado. Levante o dedo para deixá-la ali ou continue o movimento para jogar.'},
             {kind: 'facts', items: [
-              {label: 'Deslize (padrão)', value: 'Alinhe na linha de falta e deslize para cima: a velocidade define a força e o desvio lateral gera efeito.'},
-              {label: 'Barra', value: 'Ajuste linha e efeito com os controles ou setas do teclado e segure **Segurar** (ou Espaço) para soltar na força desejada.'},
+              {label: 'Deslize (padrão)', value: 'Deslize em direção aos pinos. Um gesto mais longo e rápido dá mais velocidade. Faça uma curva no final para dar efeito ou use o seletor antes de jogar.'},
+              {label: 'Barra', value: 'Arraste para o lado para se posicionar e ajuste o efeito. Segure o botão ou a tecla **Espaço** e solte na força desejada.'},
               {label: 'Vista dos pinos (V)', value: 'Toque em **Pinos** (ou pressione V) para aproximar a câmera antes de matar um spare difícil.'},
             ]},
-            {kind: 'text', text: 'Troque entre **Deslize** e **Barra** abaixo dos controles ou em Configurações.'},
+            {kind: 'text', text: 'Escolha o estilo de jogo junto à pista ou em Configurações.'},
           ],
         },
         {
@@ -2996,8 +2999,8 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           title: 'Controles',
           blocks: [
             {kind: 'facts', items: [
-              {label: 'Deslizar (padrão)', value: 'Deslize para cima em qualquer lugar do campo: o ângulo mira e a velocidade controla a força.'},
-              {label: 'Mira e barra', value: 'Ajuste mira e altura, dê passos laterais e segure **Arremessar** (ou Espaço) para soltar na barra de potência.'},
+              {label: 'Deslizar (padrão)', value: 'Arraste para o lado para se posicionar e deslize em direção ao buraco. Um gesto curto deixa o saco perto da borda da frente. Um mais longo e rápido leva o saco mais longe.'},
+              {label: 'Mira e barra', value: 'Arraste no campo para mirar ou use **A/D** e **W/S**. Toque uma vez para iniciar a barra e de novo para lançar. Também dá para usar **Espaço** duas vezes.'},
               {label: 'Visão da tábua (V)', value: 'Alterne **Arremessador / Tábua** (ou aperte `V`) para ver de perto o entorno do buraco.'},
             ]},
           ],
@@ -3047,7 +3050,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         {id: 'modes', title: 'Clássico e Na Mosca', blocks: [{kind: 'text', text: '**Clássico** joga rodadas de 2 dardos com cancelamento até 21/15; **Na Mosca** soma pontos concêntricos 5 / 3 / 1 em 5 ou 7 rodadas.'}]},
         {id: 'scoring', title: 'Aros, cancelamento e Bust-21', blocks: [{kind: 'text', text: 'No aro vale 3 pts (5 no centro com bônus) ou 1 pt ao mais próximo até 3.5 m. Bust-21 reduz estouros.'}]},
         {id: 'doubles', title: 'Duplas 2v2', blocks: [{kind: 'text', text: 'Com **Duplas 2v2** e 4 jogadores, assentos 1 e 3 enfrentam 2 e 4 alternando rodadas.'}]},
-        {id: 'controls', title: 'Controles', blocks: [{kind: 'facts', items: [{label: 'Deslizar / Barra', value: 'Deslize para cima para lançar, ou use Mira e barra (`A`/`D`/`W`/`S`, passo lateral `Q`/`E`, `Espaço`/`Enter`).'}, {label: 'Vista Aros (V)', value: 'Aperte `V` para alternar entre Arremessador e Vista dos Aros.'}]}]},
+        {id: 'controls', title: 'Controles', blocks: [{kind: 'facts', items: [{label: 'Deslizar / Barra', value: 'Arraste para o lado para se posicionar e deslize em direção ao aro. Um gesto mais longo ou rápido vai mais longe. Com a barra, toque uma vez para começar e de novo para lançar.'}, {label: 'Vista Aros (V)', value: 'Aperte `V` para alternar entre Arremessador e Vista dos Aros.'}]}]},
         {id: 'wind', title: 'Vento', blocks: [{kind: 'text', text: 'Sem vento, Brisa ou Ventando. O vento muda a cada rodada.'}]},
         {id: 'clock', title: 'Relógio do turno', blocks: [{kind: 'text', text: 'Opções: Sem limite, 20 s, 30 s ou 45 s por arremesso.'}]},
         {id: 'solo', title: 'Treino solo e NotSoBots', blocks: [{kind: 'text', text: 'Jogue **Vs NotSoBot** (1v1 ou Duplas 2v2) ou **Treino solo** direto no navegador.'}]},
@@ -3070,7 +3073,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         {id: 'scoring', title: 'Ordem e pontuação', blocks: [{kind: 'text', text: 'Apenas o lado mais próximo pontua ao fim da rodada. Tirar o Pallino da cancha anula a rodada.'}]},
         {id: 'measure', title: 'Vista Medir (M)', blocks: [{kind: 'text', text: 'Aperte **Medir** (`M`) no seu turno para conferir as distâncias exatas em milímetros até o Pallino.'}]},
         {id: 'doubles', title: 'Duplas 2v2', blocks: [{kind: 'text', text: 'Em Duplas 2v2 cada jogador rola 2 bolas por rodada em pontas alternadas.'}]},
-        {id: 'controls', title: 'Controles', blocks: [{kind: 'facts', items: [{label: 'Deslizar / Barra', value: 'Deslize para cima ou use Mira e barra (`A`/`D`/`W`/`S`, `Espaço`/`Intro`). Aperte `Q`/`E` para trocar Rolar/Spock.'}, {label: 'Medir (M)', value: 'Aperte `M` para abrir a visão aérea com distâncias.'}]}]},
+        {id: 'controls', title: 'Controles', blocks: [{kind: 'facts', items: [{label: 'Deslizar / Barra', value: 'Arraste para o lado para se posicionar. Escolha **Rolar** ou **Spock** com **Q/E**. Deslize de leve até a bola pequena ou com força para afastar outra bola. Com a barra, toque uma vez para começar e de novo para lançar.'}, {label: 'Medir (M)', value: 'Aperte `M` para abrir a visão aérea com distâncias.'}]}]},
         {id: 'clock', title: 'Relógio do turno', blocks: [{kind: 'text', text: 'Opções: Sem limite, 20 s, 30 s ou 45 s por lance.'}]},
         {id: 'solo', title: 'Treino solo e NotSoBots', blocks: [{kind: 'text', text: 'Jogue contra o **NotSoBot** em 1v1 ou Duplas 2v2 ou pratique no **Treino solo**.'}]},
         {id: 'rooms', title: 'Salas e pontos', blocks: [{kind: 'text', text: 'Partidas com ao menos **4 bolas roladas** somam [pontos de jogo](guide:game-points).'}]},
@@ -3093,7 +3096,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
         {id: 'inkast', title: 'Inkast e penalidade', blocks: [{kind: 'text', text: 'Devolva kubbs derrubados em 2 tentativas ou o adversário posiciona um kubb de penalidade.'}]},
         {id: 'king', title: 'Derrubando o Rei', blocks: [{kind: 'text', text: 'Só após limpar todos os kubbs de campo e base rivais é permitido derrubar o **Rei** para vencer.'}]},
         {id: 'doubles', title: 'Duplas 2v2', blocks: [{kind: 'text', text: 'Assentos 1 e 3 contra 2 e 4 alternam turnos em equipe.'}]},
-        {id: 'controls', title: 'Controles', blocks: [{kind: 'facts', items: [{label: 'Deslizar / Barra', value: 'Deslize para cima ou use a Barra de potência (`A`/`D`/`W`/`S`, passo lateral `Q`/`E`, `Espaço`/`Intro`).'}, {label: 'Visões (V / M)', value: 'Aperte `V` para alternar **Arremessador / Campo** e `M` para abrir o **Mapa do Campo**.'}]}]},
+        {id: 'controls', title: 'Controles', blocks: [{kind: 'facts', items: [{label: 'Deslizar / Barra', value: 'Arraste para o lado para alinhar dois blocos e deslize em direção a eles. Um gesto mais longo ou rápido vai mais longe. Com a barra, toque uma vez para começar e de novo para lançar.'}, {label: 'Visões (V / M)', value: 'Aperte `V` para alternar **Arremessador / Campo** e `M` para abrir o **Mapa do Campo**.'}]}]},
         {id: 'wind', title: 'Vento', blocks: [{kind: 'text', text: 'Sem vento, Brisa ou Ventando. O vento atualiza a cada turno.'}]},
         {id: 'clock', title: 'Relógio do turno', blocks: [{kind: 'text', text: 'Opções: Sem limite, 20 s, 30 s ou 45 s.'}]},
         {id: 'solo', title: 'Jogando vs NotSoBot', blocks: [{kind: 'text', text: 'Enfrente o NotSoBot em 1v1 ou Duplas 2v2 direto no navegador.'}]},
@@ -3240,7 +3243,7 @@ export const GUIDES_PORTUGUESE: GuideBook = {
       summary: 'Dois jogadores, ou duas duplas, se revezam numa mesa de sinuca vista de cima. Encaçape o seu grupo e depois a 8 na caçapa que você cantar, ou jogue bola 9 e encaçape a 9.',
       quick: [
         'Dois jogadores (ou duas duplas) se revezam na mesa. A sua vez continua enquanto você encaçapar uma bola sua numa tacada válida.',
-        'Arraste no pano para mirar o taco. Depois puxe o taco para trás da bola branca e solte, ou arraste a barra de força ao lado da mesa: escolha um em Configurações ou embaixo da mesa.',
+        'Arraste no pano para mirar. Para dar a tacada, puxe o taco para trás ou arraste a barra de força ao lado da mesa para baixo e solte.',
         'Toque na pequena bola branca embaixo da mesa para dar efeito à tacada: em cima para seguir, embaixo para voltar, de lado para efeito lateral.',
         '**Bola 8** (o padrão): a primeira bola que você encaçapar depois da saída te dá as **lisas** (1-7) ou as **listradas** (9-15). Encaçape todas as suas, depois cante uma caçapa e encaçape a 8 nela.',
         '**Bola 9**: acerte sempre primeiro a bola de número mais baixo na mesa. Encaçape a 9 numa tacada válida para vencer.',
@@ -3282,11 +3285,11 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'shooting',
           title: 'Dar a tacada',
           blocks: [
-            {kind: 'text', text: 'Na sua tacada o taco fica atrás da bola branca. Arraste em qualquer lugar do pano para girar ele: ele aponta da branca na direção do seu dedo. Para mirar com precisão, segure **Shift**, ou arraste um segundo dedo enquanto o primeiro continua na tela.'},
-            {kind: 'text', text: 'Depois a força, de dois jeitos; escolha um em **Tacada**, nas **Configurações** da Atividade, ou com a chave embaixo da mesa.'},
+            {kind: 'text', text: 'Arraste ao redor da branca para girar o taco a partir do ângulo atual. Um clique ou toque mantém a mira no lugar. Para ajustar a mira com precisão, segure **Shift** ao arrastar ou mantenha um dedo parado e arraste com o outro.'},
+            {kind: 'text', text: 'A barra ao lado da mesa mostra a força nos dois casos. Quanto mais você puxar, mais forte será a tacada. Solte para jogar ou volte ao ponto de partida para cancelar.'},
             {kind: 'facts', items: [
-              {label: 'Puxar e soltar', value: 'O padrão. Toque no taco, puxe ele para trás, longe da branca, e solte: quanto mais para trás, mais forte a tacada. Traga ele de volta até a bola para largar sem tacar.'},
-              {label: 'Barra de força', value: 'Arraste para baixo a barra ao lado da mesa e solte: quanto mais para baixo, mais forte a tacada.'},
+              {label: 'Puxar e soltar', value: 'Toque no taco e arraste para trás, afastando o taco da branca.'},
+              {label: 'Barra de força', value: 'Arraste a barra ao lado da mesa para baixo.'},
             ]},
             {kind: 'text', text: 'No teclado, **Esquerda** e **Direita** miram (com precisão segurando **Shift**), segure **Espaço** ou **Enter** para carregar (a força sobe e depois desce de novo) e solte para tacar. No controle, o analógico esquerdo mira e o direito mira com precisão; segure **A** para carregar e solte para tacar, e **B** volta.'},
             {kind: 'text', text: 'Toda tacada tem um pouco de tremida, e uma mais forte tem mais, então uma linha perfeita não é bola caída na certa.'},
@@ -3358,7 +3361,8 @@ export const GUIDES_PORTUGUESE: GuideBook = {
           id: 'aim-guide',
           title: 'O guia de mira',
           blocks: [
-            {kind: 'text', text: 'A configuração **Guia de mira** da sala escolhe quanta ajuda todo mundo tem ao mirar. Todos na mesa e quem assiste veem ao vivo o guia de quem está na vez. Ele só mostra o que a branca acerta primeiro, nunca a tacada inteira, e ao mirar numa bola que você não pode acertar primeiro a linha encurta na cor de aviso, sem bola fantasma.'},
+            {kind: 'text', text: 'O **Guia de mira** da sala é o mesmo para jogadores e espectadores. Se você mirar em uma bola que não pode acertar primeiro, a linha fica âmbar e vai até o ponto de contato. O guia oculta as trajetórias das duas bolas após o choque.'},
+            {kind: 'text', text: 'Com o guia ligado, o número da primeira bola que você vai acertar aparece ao lado da mensagem de turno. Para conferir o número de qualquer bola, passe o cursor sobre ela ou toque e segure.'},
             {kind: 'facts', items: [
               {label: 'Completo', value: 'O padrão. Uma linha da branca até a primeira bola ou tabela que ela acertaria, uma bola fantasma onde elas se encontrariam, e linhas curtas para onde essa bola e a branca vão depois.'},
               {label: 'Curto', value: 'Só a linha e a bola fantasma.'},
@@ -3419,7 +3423,6 @@ export const GUIDES_PORTUGUESE: GuideBook = {
               {label: 'Bola na mão', value: 'Só bola 8. **Atrás da linha** (o padrão) ou **Em qualquer lugar**: onde a branca vai depois de uma falta. A bola 9 é sempre em qualquer lugar.'},
               {label: 'Duplas', value: 'Desligado por padrão. Dois contra dois; precisa de quatro sentados.'},
             ]},
-            {kind: 'text', text: 'Puxar e soltar ou Barra de força é uma configuração sua, não da sala: cada jogador taca do seu jeito.'},
           ],
         },
         {
@@ -4319,73 +4322,67 @@ export const GUIDES_PORTUGUESE: GuideBook = {
     },
     'dice-box': {
       title: 'Dice Box',
-      summary: 'Role dados poliédricos 3D (d4–d20, d100 e moeda d2) direto no feltro, por predefinição ou fórmula, ou no copo agitador com espiada secreta para 1–16 jogadores.',
+      summary: 'Role dois dados, guarde um resultado ou esconda a jogada sob um copo. Jogue a sós ou divida uma mesa com até 16 jogadores.',
       quick: [
-        'Toque nos dados abaixo (**d4**, **d6**, **d8**, **d10**, **d12**, **d20**, **d100** ou **Moeda**) para montar sua mão, toque nas fichas da fila para remover um ou abra **Predefinições** para `2d20kh1+5`, `4d6dl1` ou **Deathroll**.',
-        'Clique em **Rolar** (`Espaço`) ou toque direto no feltro para rolar — ou arraste sobre o feltro para pegar os dados e arremessar.',
-        'Toque em qualquer dado na bandeja, na ficha de resultado no topo ou aperte **1–9** para travá-lo no trilho antes de rolar o restante.',
-        'Mude de **Bandeja** para **Copo** (`C`) para agitar o copo ou caixa e escolher **Despejar** ou **Rolar oculto** virado.',
-        'Com o copo oculto na mesa, segure **Segurar Espiar (`P`)** para inclinar `22°` só para você e depois **Revelar (`L`)** para a mesa.',
-        'Hospede mesas de **Bandeja compartilhada** ou **Copos da mesa** para **1–16** assentos mais espectadores ilimitados.',
+        'Toque em **Rolar** para lançar os dados na bandeja. O total aparece quando eles param.',
+        'Use **+** e **−** ao lado de cada dado para mudar a quantidade. Por exemplo, `2d6` significa dois dados de seis lados.',
+        'Toque em um dado no feltro ou no resultado dele no topo para guardá-lo. Na próxima jogada, só rolam os dados abaixo da linha.',
+        'Escolha **Copo** para rolar em segredo ou **Predefinições** para usar uma fórmula.',
       ],
       sections: [
         {
           id: 'starting',
-          title: 'Começando e paleta de dados',
+          title: 'Sua primeira jogada',
           blocks: [
-            {kind: 'text', text: 'Escolha **Jogar solo** para personalizar superfícies, materiais e estilo do `d6` (pontos ou números em **Estilo**), ou abra uma sala para **1–16 jogadores**.'},
-            {kind: 'facts', items: [
-              {label: 'Conjunto completo', value: 'Inclui d4, d6 (pontos ou números em Estilo), d8, d10 (`0–9`), percentil d100 (`00–90`), d12, d20 (com traço em `6.`/`9.`) e moeda de latão (`d2`).'},
-              {label: 'Trilho de reserva', value: 'Toque nos dados parados, nas fichas do topo ou aperte `1–9` para prendê-los na próxima rolagem.'},
-            ]},
+            {kind: 'text', text: 'Na primeira vez, você verá dois dados de seis lados. As faces que aparecem antes de rolar são uma prévia. Toque em **Rolar**, toque no feltro ou arraste e solte com um movimento rápido. Faça uma pausa antes de soltar para deixar os dados caírem de leve.'},
+            {kind: 'text', text: 'O contador junto a **Limpar** mostra quantos dados você tem e quantos cabem. **Limpar** esvazia sua mão. Em **Estilo**, mude a bandeja, os dados, o copo ou as marcações do d6.'},
           ],
         },
         {
           id: 'modes',
-          title: 'Modo Bandeja: tocar, arrastar e arremessar',
+          title: 'Guardar um dado e rolar os demais',
           blocks: [
-            {kind: 'list', items: [
-              '**Tocar ou Rolar (`Espaço`):** Clique em **Rolar** ou toque no feltro para lançar os dados livres.',
-              '**Arrastar e arremessar:** Arraste pelo feltro para juntar os dados na palma em órbita e solte deslizando.',
-            ]},
+            {kind: 'text', text: 'Se tirar um 6 e um 2, toque no 6 para guardá-lo acima da linha. **Rerrolar 1** lança só o outro dado. O total inclui os dois. Toque no 6 de novo para soltá-lo ou use **Soltar** para liberar todos os dados.'},
+            {kind: 'text', text: 'Se houver mais de uma página de resultados, toque na seta ao lado deles para ver os próximos dados. O **Histórico** mostra as jogadas anteriores.'},
           ],
         },
         {
           id: 'shaker',
-          title: 'Modo Copo, rolar oculto e espiar',
+          title: 'Rolar sob um copo',
           blocks: [
-            {kind: 'list', items: [
-              '**Recipientes:** Escolha entre **Copo de couro**, **Copo de nogueira**, **Acrílico fumê** e **Caixa com tampa** em **Estilo**.',
-              '**Agitar e despejar:** Agite arrastando, tocando em **Agitar** ou por sensor de movimento e clique em **Despejar** na bandeja.',
-              '**Rolar oculto e Espiar (`P` / `L`):** Clique em **Rolar oculto** para esconder os dados sob o copo; segure **Segurar Espiar (`P`)** para ver só no seu aparelho antes de **Revelar (`L`)**.',
-            ]},
+            {kind: 'text', text: 'Escolha **Copo** e arraste o copo ou toque em **Agitar**. Use **Despejar** para rolar à vista de todos ou **Rolar oculto** para cobrir uma nova jogada.'},
+            {kind: 'text', text: 'Segure o botão de espiar para ver seus dados em particular. Solte para escondê-los. **Revelar** mostra os dados à mesa. Em uma sala com copos individuais, o anfitrião pode usar **Revelar tudo**.'},
           ],
         },
         {
           id: 'formulas',
-          title: 'Predefinições, fórmulas e Deathroll',
+          title: 'Predefinições e fórmulas',
           blocks: [
-            {kind: 'text', text: 'Abra **Predefinições** para rolagens rápidas como **Vantagem** (`2d20kh1`), **Desvantagem** (`2d20kl1`), `4d6dl1`, `8d6`, `d100`, **Deathroll** ou qualquer expressão personalizada.'},
+            {kind: 'text', text: 'Abra **Predefinições** e escolha uma jogada ou digite uma fórmula. Com `2d20kh1+5`, role dois d20, use o maior e some 5. Com `4d6dl1`, descarte o menor de quatro d6. Os resultados riscados não contam. **Rolar de novo** repete a fórmula. Ao mudar os dados, você volta às jogadas manuais.'},
+            {kind: 'text', text: 'Use `d%` para obter um número de 1 a 100. Com dados separados, o d100 indica as dezenas e o d10 as unidades. `00` e `0` juntos valem 100. O `0` de um d10 sem par vale 10. Na moeda, o sol vale 2 e a lua vale 1.'},
+            {kind: 'text', text: 'Em **Deathroll**, cada jogada define o limite da próxima. A sequência termina quando sai 1.'},
           ],
         },
         {
           id: 'rooms',
-          title: 'Mesas de 1–16 jogadores',
+          title: 'Jogar em grupo',
           blocks: [
-            {kind: 'list', items: [
-              '**Bandeja compartilhada:** Até 16 assentos rolam juntos em Rolagem livre, Por turnos ou Só anfitrião.',
-              '**Copos da mesa:** Todos os 1–16 assentos agitam seus copos ao mesmo tempo — toque em qualquer brasão no topo para inspecionar o assento. Sem aposta de pontos globais.',
-            ]},
+            {kind: 'text', text: 'Na **Bandeja compartilhada**, as jogadas podem ser livres, por turnos ou restritas ao anfitrião. Em **Copos da mesa**, cada pessoa tem seu próprio copo. Escolha um jogador para ver os resultados públicos dele. Selecione seu lugar para voltar. Os espectadores podem assistir. **Limpar** esvazia apenas a sua mão. O anfitrião pode abrir o **Histórico** e confirmar **Limpar todas as bandejas** para remover os dados de todos.'},
+          ],
+        },
+        {
+          id: 'challenge',
+          title: 'Chegar a 21',
+          blocks: [
+            {kind: 'text', text: 'Na partida cronometrada para 2 a 8 jogadores, toque em um dado para lançá-lo na hora. O intervalo abaixo indica quantos pontos você pode somar. Chegue o mais perto possível de 21 em 90 segundos. Guarde seus pontos para parar. Se passar de 21, você fica com zero.'},
           ],
         },
         {
           id: 'keys',
           title: 'Teclado e controle',
           blocks: [
-            {kind: 'facts', items: [
-              {label: 'Teclado', value: '**Espaço** rola os dados, ou levanta o copo quando ele está abaixado. De **1** a **9** você guarda aquele dado. **C** alterna entre a bandeja e o copo, segurar **P** espia e **L** revela. **R** esvazia a bandeja.'},
-              {label: 'Controle', value: 'Este jogo ainda não se joga com controle.'},
-            ]},
+            {kind: 'text', text: 'Use as setas ou o direcional para navegar. Pressione **Enter**, **Espaço** ou **A** para usar o controle selecionado. Segure para espiar. Feche um painel com **Esc** ou **B**.'},
+            {kind: 'text', text: 'Na bandeja, as teclas de **1** a **9** guardam ou soltam os dados. **C** alterna entre bandeja e copo. Segure **P** para espiar e pressione **L** para revelar. **R** esvazia sua mão.'},
           ],
         },
       ],

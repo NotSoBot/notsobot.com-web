@@ -28,6 +28,17 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 
 export const CHANGELOG: Array<ChangelogDay> = [
   {
+    date: '2027-01-01',
+    title: 'Preview 1280 and speech languages',
+    items: [
+      {kind: 'new', text: 'Remix a photo or video with `.p1280` on Discord or `/p1280` on Telegram. Try `.p1280 3 0.5` to cut a half-second sample starting three seconds in.'},
+      {kind: 'new', text: 'On Telegram, use `/transcribe` to get text or a timed subtitle file. Use `/autosubtitle` to put captions on a video. Both can translate the speech.'},
+      {kind: 'improved', text: 'Tell the bot which language you hear with `-from` when transcribing or adding captions. For example, `-from ja -to es` on a translation command translates Japanese speech into Spanish.'},
+      {kind: 'improved', text: '**MediaScript:** Use `p1280 clip START=3 DURATION=0.5` for a remix or `autosubtitle clip FROM=ja` to identify Japanese speech.'},
+      {kind: 'fixed', text: '`.recaption` and `.uncaption` now recognize thicker, uneven borders, including frames around the whole image.'},
+    ],
+  },
+  {
     date: '2026-12-27',
     title: 'Grumble, shader filters and Tippy Tower stats',
     items: [

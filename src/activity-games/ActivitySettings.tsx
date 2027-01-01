@@ -22,7 +22,6 @@ import {
   type CupTossThrowPref,
   type DartsThrowPref,
   type LobbyRulesPref,
-  type PoolShotPref,
   type StarClusterBallRollPref,
 } from '@/lib/activityPrefs';
 import { useMountedRef } from '@/lib/uiMachine';
@@ -39,7 +38,7 @@ import { forgetPlayedGames } from './howTo';
 // both halves' sheets show the same one.
 
 export type SettingsTabId = 'general' | 'sound' | 'games' | 'controller';
-export type SettingsGameGroupId = 'backgammon' | 'cards' | 'cup_toss' | 'pool' | 'darts' | 'star_cluster_ball' | 'bowling' | 'cornhole';
+export type SettingsGameGroupId = 'backgammon' | 'cards' | 'cup_toss' | 'darts' | 'star_cluster_ball' | 'bowling' | 'cornhole';
 
 const SETTINGS_GAME_BY_SLUG: Readonly<Record<string, SettingsGameGroupId>> = {
   backgammon: 'backgammon',
@@ -51,7 +50,6 @@ const SETTINGS_GAME_BY_SLUG: Readonly<Record<string, SettingsGameGroupId>> = {
   blackjack: 'cards',
   cup_toss: 'cup_toss',
   'cup-toss': 'cup_toss',
-  pool: 'pool',
   darts: 'darts',
   star_cluster_ball: 'star_cluster_ball',
   'star-cluster-ball': 'star_cluster_ball',
@@ -121,7 +119,6 @@ const TAB_ORDER: ReadonlyArray<{id: SettingsTabId, icon: typeof SlidersHorizonta
 const BASE_GAME_ORDER: ReadonlyArray<SettingsGameGroupId> = [
   'cards',
   'cup_toss',
-  'pool',
   'darts',
   'star_cluster_ball',
   'bowling',
@@ -641,10 +638,6 @@ function GamesTabPanel({
     {value: 'flick', label: t('games.settings.cup_toss_flick')},
     {value: 'pull', label: t('games.settings.cup_toss_pull')},
   ];
-  const poolShotOptions: Array<{value: PoolShotPref, label: string}> = [
-    {value: 'pull', label: t('games.settings.pool_pull')},
-    {value: 'bar', label: t('games.settings.pool_bar')},
-  ];
   const dartsThrowOptions: Array<{value: DartsThrowPref, label: string}> = [
     {value: 'flick', label: t('games.settings.darts_flick')},
     {value: 'aim', label: t('games.settings.darts_aim')},
@@ -664,7 +657,6 @@ function GamesTabPanel({
 
   const cardsTitle = t('games.settings.cards');
   const cupTossTitle = t('games.settings.cup_toss');
-  const poolTitle = t('games.settings.pool');
   const dartsTitle = t('games.settings.darts');
   const scbTitle = t('games.settings.scb');
   const bowlingTitle = t('games.settings.bowling');
@@ -724,21 +716,6 @@ function GamesTabPanel({
           options={throwOptions}
           onChange={(value) => updatePrefs({cupTossThrowStyle: value as CupTossThrowPref})}
           hint={t(`games.settings.cup_toss_${prefs.cupTossThrowStyle}_hint`)}
-        />
-      ),
-    },
-    pool: {
-      id: 'pool',
-      title: poolTitle,
-      summary: t(`games.settings.pool_${prefs.poolShot}`),
-      renderBody: () => (
-        <SegmentedControlRow
-          groupTitle={poolTitle}
-          label={t('games.settings.pool_shot')}
-          value={prefs.poolShot}
-          options={poolShotOptions}
-          onChange={(value) => updatePrefs({poolShot: value as PoolShotPref})}
-          hint={t(`games.settings.pool_${prefs.poolShot}_hint`)}
         />
       ),
     },

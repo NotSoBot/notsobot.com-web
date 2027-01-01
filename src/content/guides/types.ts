@@ -98,7 +98,7 @@ export interface GuideSectionIds {
   'lentil-sort': 'starting' | 'controls' | 'modes' | 'solo' | 'rooms',
   'scratch-offs': 'starting' | 'tools' | 'cards' | 'modes' | 'rooms' | 'keys',
   'squish-stack': 'starting' | 'controls' | 'scoring' | 'twists' | 'powerups' | 'attacks' | 'modes' | 'rooms',
-  'dice-box': 'starting' | 'modes' | 'shaker' | 'formulas' | 'rooms' | 'keys',
+  'dice-box': 'starting' | 'modes' | 'shaker' | 'formulas' | 'rooms' | 'challenge' | 'keys',
   'hold-the-line': 'starting' | 'slates' | 'drawing' | 'go' | 'bolts' | 'hearts' | 'dangers' | 'hazards' | 'stars' | 'progress' | 'keys',
   'loose-ends': 'starting' | 'threads' | 'crossing' | 'buttonholes' | 'keys' | 'stars' | 'hints' | 'boards' | 'daily' | 'progress',
   'lantern-siege': 'starting' | 'campaign' | 'duels' | 'controls',
